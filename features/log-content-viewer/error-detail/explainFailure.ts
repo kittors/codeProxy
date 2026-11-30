@@ -20,6 +20,7 @@ export type FailureCategory =
   | "route"
   | "content_moderation"
   | "access_frozen"
+  | "session_safety_blocked"
   | "virtual_model"
   | "context_length"
   | "no_account"
@@ -29,6 +30,7 @@ export type FailureCategory =
   | "upstream_billing"
   | "upstream_model"
   | "upstream_content_refusal"
+  | "upstream_safety_block"
   | "upstream_server"
   | "upstream_request"
   | "upstream_timeout"
@@ -121,6 +123,8 @@ function attemptCategory(step: Pick<RouteTraceStep, "cause" | "status">): Failur
       return "upstream_model";
     case "upstream_error":
       return "upstream_server";
+    case "safety_block":
+      return "upstream_safety_block";
   }
   switch (step.cause) {
     case "request_invalid":
@@ -167,6 +171,11 @@ export function explainFailure(facts: FailureFacts): FailureExplanation | null {
   // 时，前几条日志说的仍是它们自己的失败。
   if (facts.code === "provider_access_frozen" && facts.upstreamStatus === 0) {
     return { category: "access_frozen" };
+  }
+  // 会话连续触发安全拦截后由网关本地熔断（CliRelay `account_safety_cooldown.go`），状态码 400、
+  // 错误码 session_safety_blocked，没有发往上游，需要提示用户新建会话。
+  if (facts.code === "session_safety_blocked" && facts.upstreamStatus === 0) {
+    return { category: "session_safety_blocked" };
   }
   // 网关在调度之前就拒绝的：没有路由轨迹。上游的错误码可能恰好同名，所以额度错误码只在请求根本
   // 没到上游时才认。
@@ -216,6 +225,7 @@ export function explainFailure(facts: FailureFacts): FailureExplanation | null {
   // 轨迹缺失（请求详情没存或读不了）时，上游拒绝的那次只剩失败正文：网关认拒绝用的就是这个码
   // （CliRelay `upstreamContentRefusalCodes`），状态码是普通的 400，不认的话会被当成无效请求。
   if (facts.code === "cyber_policy") return { category: "upstream_content_refusal" };
+  if (facts.code === "misalignment_policy_violation") return { category: "upstream_safety_block" };
   if (NO_ACCOUNT_CODES.has(facts.code)) return { category: "no_account" };
   if (facts.status === 499) return { category: "client_canceled" };
   const category = statusCategory(facts.upstreamStatus || facts.status);
@@ -232,6 +242,7 @@ const GATEWAY_CATEGORIES: ReadonlySet<FailureCategory> = new Set([
   "route",
   "content_moderation",
   "access_frozen",
+  "session_safety_blocked",
   "virtual_model",
   "no_account",
 ]);
