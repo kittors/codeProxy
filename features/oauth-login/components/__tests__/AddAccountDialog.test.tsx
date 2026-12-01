@@ -111,6 +111,38 @@ describe("AddAccountDialog", () => {
     expect(dialog.getByRole("heading", { name: "Claude" })).toBeInTheDocument();
   });
 
+  test("preselects existing proxy and forwards reauthFile on re-authorization, clearing it when switching provider", async () => {
+    const user = userEvent.setup();
+    const { dialog } = renderDialog({
+      providerHint: "codex",
+      initialProxyId: "us-west-res",
+      reauthFileName: "codex-lanlanjiaxin@proton.me-pro.json",
+    });
+
+    await user.click(dialog.getByRole("button", { name: "Sign in with Codex" }));
+    await waitFor(() =>
+      expect(mocks.startAuth).toHaveBeenCalledWith(
+        "codex",
+        expect.objectContaining({
+          proxyId: "us-west-res",
+          reauthFile: "codex-lanlanjiaxin@proton.me-pro.json",
+        }),
+      ),
+    );
+
+    await user.click(dialog.getByRole("tab", { name: "Claude" }));
+    await user.click(dialog.getByRole("button", { name: "Sign in with Claude" }));
+    await waitFor(() =>
+      expect(mocks.startAuth).toHaveBeenLastCalledWith(
+        "anthropic",
+        expect.objectContaining({
+          proxyId: "us-west-res",
+          reauthFile: undefined,
+        }),
+      ),
+    );
+  });
+
   test("opens the provider page from the click and checks a pasted callback before submitting", async () => {
     const user = userEvent.setup();
     const { dialog, onAuthorized, onClose } = renderDialog();

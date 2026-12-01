@@ -33,6 +33,27 @@ describe("OAuth proxy id serialization", () => {
     });
   });
 
+  test("passes reauth_file alongside proxy_id when re-authorizing an existing account", async () => {
+    const { oauthApi } = await import("@code-proxy/api-client/endpoints/oauth");
+    getMock.mockResolvedValue({
+      url: "https://auth.example",
+      state: "state-reauth",
+    });
+
+    await oauthApi.startAuth("codex", {
+      proxyId: "us-west-res",
+      reauthFile: "codex-user-pro.json",
+    });
+
+    expect(getMock).toHaveBeenCalledWith("/codex-auth-url", {
+      params: {
+        is_webui: true,
+        proxy_id: "us-west-res",
+        reauth_file: "codex-user-pro.json",
+      },
+    });
+  });
+
   test("serializes the selected xAI endpoint mode", async () => {
     const { oauthApi } = await import("@code-proxy/api-client/endpoints/oauth");
     getMock.mockResolvedValue({

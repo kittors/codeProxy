@@ -55,6 +55,7 @@ export function OAuthFlowPanel({
   onOptionsChange,
   proxyEntries,
   proxyCheckState,
+  reauthFile,
   serverOnLoopback,
   onSucceeded,
 }: {
@@ -64,6 +65,7 @@ export function OAuthFlowPanel({
   onOptionsChange: (next: Partial<LoginOptionValues>) => void;
   proxyEntries: ProxyPoolEntry[];
   proxyCheckState: ComponentProps<typeof ProxyPoolSelect>["checkState"];
+  reauthFile?: string;
   serverOnLoopback: boolean;
   onSucceeded: (login: StartedLogin) => void;
 }) {
@@ -96,6 +98,7 @@ export function OAuthFlowPanel({
     const pending = openPendingWindow();
     const started = await start({
       proxyId: options.proxyId,
+      reauthFile: reauthFile?.trim() || undefined,
       projectId: provider.projectId ? options.projectId : undefined,
       usingApi: provider.endpointMode ? options.usingApi : undefined,
       callbackMode: askCodePage ? "code" : undefined,

@@ -5,6 +5,7 @@ import {
   Download,
   Eye,
   Gauge,
+  KeyRound,
   Loader2,
   RefreshCw,
   Tags,
@@ -12,6 +13,7 @@ import {
 } from "@code-proxy/ui/icons";
 import type { AuthFileItem } from "@code-proxy/api-client";
 import { formatLatency } from "@features/provider-latency";
+import { canReauthorizeAuthFile } from "../components/AuthFileMoreActionsMenu";
 import { AuthFileSuccessRateCell } from "../components/AuthFileSuccessRateCell";
 import { AuthFilePlanBadge } from "../components/AuthFilePlanBadge";
 import { AuthFileSubscriptionBadge } from "../components/AuthFileSubscriptionBadge";
@@ -82,6 +84,7 @@ interface UseAuthFilesFilesPresentationOptions {
   openDetail: (file: AuthFileItem) => Promise<void>;
   downloadAuthFile: (file: AuthFileItem) => Promise<void>;
   openTagsEditor: (file: AuthFileItem) => void;
+  onReauthorizeFile?: (file: AuthFileItem) => void;
   statusUpdating: Record<string, boolean>;
   setFileEnabled: (file: AuthFileItem, enabled: boolean) => Promise<void>;
   usageIndex: UsageIndex;
@@ -113,6 +116,7 @@ export function useAuthFilesFilesPresentation({
   openDetail,
   downloadAuthFile,
   openTagsEditor,
+  onReauthorizeFile,
   statusUpdating,
   setFileEnabled,
   usageIndex,
@@ -707,6 +711,13 @@ export function useAuthFilesFilesPresentation({
                   },
                 },
                 {
+                  key: "reauthorize",
+                  label: t("auth_files.reauthorize"),
+                  icon: <KeyRound size={16} />,
+                  visible: Boolean(onReauthorizeFile) && canReauthorizeAuthFile(file),
+                  onClick: () => onReauthorizeFile?.(file),
+                },
+                {
                   key: "reset-credit",
                   label: resetCreditTitle,
                   icon: resetCreditBusy ? (
@@ -743,6 +754,7 @@ export function useAuthFilesFilesPresentation({
     masked,
     openDetail,
     openTagsEditor,
+    onReauthorizeFile,
     quotaByFileName,
     resolveQuotaItemMetaText,
     resolveQuotaCardSlots,

@@ -134,10 +134,6 @@ export function AuthFilesPage() {
 
   const [confirm, setConfirm] = useState<AuthFilesConfirmAction | null>(null);
 
-  const [oauthDialogOpen, setOauthDialogOpen] = useState(false);
-  // File type the list was filtered to when the dialog opened; it preselects that provider.
-  const [addAccountHint, setAddAccountHint] = useState("");
-
   const [filter, setFilter] = useState("all");
   const [tagFilter, setTagFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState<AuthFileStatusFilter>("all");
@@ -490,13 +486,12 @@ export function AuthFilesPage() {
   }, []);
 
   const {
-    setDialogOpenWithBaseline: setOAuthDialogOpenWithBaseline,
-    refreshAfterAuthorized: refreshAfterOAuthAuthorized,
-    importAuthFiles: importAuthFilesFromDialog,
+    openAddAccountDialog,
+    openReauthDialog,
+    dialogProps: oauthDialogProps,
   } = useAddAccountDialogSync({
     filesRef,
     loadAll,
-    setDialogOpen: setOauthDialogOpen,
     showProviderFiles,
     handleUpload,
     refreshQuotaForUploadedFiles,
@@ -694,6 +689,7 @@ export function AuthFilesPage() {
     openDetail: openDetailWithQuotaRefresh,
     downloadAuthFile,
     openTagsEditor: (file) => setTagsEditorFileName(file.name),
+    onReauthorizeFile: openReauthDialog,
     statusUpdating,
     setFileEnabled,
     usageIndex,
@@ -755,8 +751,7 @@ export function AuthFilesPage() {
           refreshingAll={refreshingAll || refreshingCurrentPage}
           uploading={uploading}
           uploadProgress={uploadProgress}
-          setAddAccountHint={setAddAccountHint}
-          setOauthDialogOpen={setOAuthDialogOpenWithBaseline}
+          onOpenAddAccountDialog={openAddAccountDialog}
           openConfigModal={() =>
             setConfigModalTab(oauthExcludedEnabled ? "excluded" : "alias")
           }
@@ -809,6 +804,7 @@ export function AuthFilesPage() {
           renderSharingBadges={sharing.renderSharingBadges}
           onShareFiles={sharing.onShareFiles}
           openTagsEditor={(file) => setTagsEditorFileName(file.name)}
+          onReauthorizeFile={openReauthDialog}
           openDetail={openDetailWithQuotaRefresh}
           downloadAuthFile={downloadAuthFile}
           handleDownloadSelection={handleDownloadSelection}
@@ -952,13 +948,9 @@ export function AuthFilesPage() {
 
       <Suspense fallback={null}>
         <LazyAddAccountDialog
-          open={oauthDialogOpen}
-          providerHint={addAccountHint}
+          {...oauthDialogProps}
           proxyPoolEntries={proxyPoolEntries}
           apiBase={auth?.state.apiBase}
-          onClose={() => setOauthDialogOpen(false)}
-          onAuthorized={refreshAfterOAuthAuthorized}
-          onImportAuthFiles={importAuthFilesFromDialog}
         />
       </Suspense>
 
