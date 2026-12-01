@@ -660,11 +660,14 @@ export function SearchableCheckboxMultiSelect({
                           activeIndex === index ? "sn-hl" : null,
                         )}
                       >
-                        <span className={selectCheckboxBox(checked)} aria-hidden="true">
+                        <span className={cn("sn-option-slot", selectCheckboxBox(checked))} aria-hidden="true">
                           {checked ? <Icon name="check" size={12} /> : null}
                         </span>
                         <span
-                          className="min-w-0 flex-1 truncate text-left"
+                          className={cn(
+                            "min-w-0 flex-1 text-left",
+                            typeof option.label === "string" ? "truncate" : null,
+                          )}
                           title={
                             option.title ??
                             (typeof option.label === "string" ? option.label : undefined)
@@ -675,7 +678,7 @@ export function SearchableCheckboxMultiSelect({
                         {option.trailing ? (
                           <>
                             <span className="sr-only">, </span>
-                            <span className="inline-flex flex-none shrink-0 items-center">
+                            <span className="sn-option-slot inline-flex flex-none shrink-0 items-center">
                               {option.trailing}
                             </span>
                           </>

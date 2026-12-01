@@ -826,22 +826,61 @@
 
 @layer components {
   /*
-   * 统一全站下拉/弹出菜单项（.sn-menu .sn-item）的对齐、槽位分配与 Satin 状态反馈：
-   * 1) 强制 justify-content: flex-start / text-align: left，抵御浏览器对 <button> 的默认居中；
-   * 2) 覆盖 Satin 原生 `.sn-menu .sn-item > span:not(.sn-key):not(.sn-chk):not(.sn-ic)`（位于 @layer satin，
+   * 统一全站下拉/弹出菜单项（.sn-menu .sn-item）的高度自适应、对齐、槽位分配与 Satin 状态反馈：
+   * 1) 解除 Satin form.css 写死的单行固定高度（height: 32px; padding: 0 8px; overflow: hidden; line-height: 1），
+   *    改为 min-height: 32px; height: auto; padding-block: 4px; line-height: 18px; overflow-x: clip; overflow-y: visible：
+   *    - 单行项（纯文本、带图标、带 ModelTag/计数胶囊等）在 macOS/Windows 下均稳守紧凑的 32px；
+   *    - 多行富内容项自动撑开高度、零重叠零垂直裁切；显式标注 data-option-multiline 时进一步切换
+   *      align-items: flex-start、8px 上下呼吸留白、首行对齐前导/对勾槽，并允许副文案/报错说明自然折行；
+   * 2) 强制 justify-content: flex-start / text-align: left，抵御浏览器对 <button> 的默认居中；
+   * 3) 覆盖 Satin 原生 `.sn-menu .sn-item > span:not(.sn-key):not(.sn-chk):not(.sn-ic)`（位于 @layer satin，
    *    特异性 0,5,1）对所有直接子 <span> 施加 `flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis` 的假设：
    *    React + Tailwind 菜单项（SearchableSelect、SearchableCheckboxMultiSelect、MultiSelect、GridRowActions、
    *    冷却菜单等）常把图标槽、复选框、计数徽章、右侧副文案或对勾槽写成直接子 <span>（常只写 `shrink-0`，
    *    不含 `flex-grow: 0`），导致非主文本槽被拉宽均分整行，留出大块空白并让主文本在空间充足时提前截断；
    *    同时保护直接子 <svg> 不被挤压；
-   * 3) 补齐 Satin 安静选中底色（.sn-sel → --sn-fill-subtle）与悬停/键盘高亮（--sn-b-ghost-hover、
+   * 4) 补齐 Satin 安静选中底色（.sn-sel → --sn-fill-subtle）与悬停/键盘高亮（--sn-b-ghost-hover、
    *    选中悬停 --sn-fill-active、危险项悬停 --sn-b-danger-soft），亮暗双主题一致且克制。
    * 置于 @layer components（高于 @layer satin、低于 @layer utilities），无须 !important 且允许工具类按需覆盖。
    */
   .sn-menu .sn-item {
+    height: auto;
+    min-height: 32px;
+    padding-block: 4px;
+    line-height: calc(18px * var(--sn-font-scale, 1));
+    overflow-x: clip;
+    overflow-y: visible;
     justify-content: flex-start;
     text-align: left;
     background-color: transparent;
+  }
+  .sn-menu .sn-item:has([data-option-multiline]) {
+    align-items: flex-start;
+    padding-block: 8px;
+  }
+  .sn-menu
+    .sn-item:has([data-option-multiline])
+    > span:not(.sn-key):not(.sn-chk):not(.sn-ic):not(.sn-option-slot):not(.sn-option-check) {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+  }
+  .sn-menu
+    .sn-item:has([data-option-multiline])
+    > :is(.sn-chk, .sn-option-check, .sn-option-slot) {
+    margin-top: 2px;
+  }
+  .sn-menu .sn-item > .sn-option-main {
+    align-items: center;
+  }
+  .sn-menu .sn-item:has([data-option-multiline]) > .sn-option-main {
+    align-items: flex-start;
+  }
+  .sn-menu
+    .sn-item:has([data-option-multiline])
+    > .sn-option-main
+    > :is(.sn-chk, .sn-option-check, .sn-option-slot) {
+    margin-top: 2px;
   }
   .sn-menu .sn-item > svg {
     flex: 0 0 auto;

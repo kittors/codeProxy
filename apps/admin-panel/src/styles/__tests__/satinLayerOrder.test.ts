@@ -55,4 +55,19 @@ describe("Satin CSS cascade layer production guard", () => {
     expect(bridge).toContain("max-width: min(420px, calc(100vw - 16px));");
     expect(bridge).not.toContain("min-width: max-content;");
   });
+
+  test("satin-bridge.css lets .sn-menu .sn-item grow for multiline rich options while keeping single-line rows at 32px", () => {
+    const bridge = fs.readFileSync(
+      path.join(adminPanelRoot, "src/styles/satin-bridge.css"),
+      "utf8",
+    );
+    expect(bridge).toContain("height: auto;");
+    expect(bridge).toContain("min-height: 32px;");
+    expect(bridge).toContain("padding-block: 4px;");
+    expect(bridge).toContain("overflow-y: visible;");
+    expect(bridge).toContain(".sn-menu .sn-item:has([data-option-multiline])");
+    expect(bridge).toContain("align-items: flex-start;");
+    expect(bridge).toContain("padding-block: 8px;");
+    expect(bridge).toContain("white-space: normal;");
+  });
 });

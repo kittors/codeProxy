@@ -232,7 +232,7 @@ export function Select({
               {/* 面板本身保留圆角与投影，滚动交给里面这一层：选项多到要滚时上下渐隐，不会被面板边缘一刀切断。 */}
               <div
                 ref={listFade.ref}
-                style={{ maxHeight: Math.min(280, floating.availableHeight) }}
+                style={{ maxHeight: Math.min(320, floating.availableHeight) }}
                 className="space-y-0.5 overflow-y-auto overscroll-contain p-1.5"
               >
                 {options.map((opt) => {
@@ -250,7 +250,10 @@ export function Select({
                       )}
                     >
                       <span
-                        className="min-w-0 flex-1 truncate text-left"
+                        className={cn(
+                          "min-w-0 flex-1 text-left",
+                          typeof opt.label === "string" ? "truncate" : null,
+                        )}
                         title={typeof opt.label === "string" ? opt.label : undefined}
                       >
                         {opt.label}

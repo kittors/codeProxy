@@ -154,9 +154,11 @@ export function CcSwitchImportConfigModal({
         ),
         searchText: `${option.label} ${path} ${option.description ?? ""}`,
         label: (
-          <span className="flex min-w-0 flex-col gap-0.5">
-            <span className="truncate text-sm font-semibold text-sn-label">{option.label}</span>
-            <span className="truncate font-mono text-xs text-sn-label3">
+          <span data-option-multiline="" className="flex min-w-0 flex-col gap-0.5">
+            <span className="truncate text-sm font-semibold leading-snug text-sn-label">
+              {option.label}
+            </span>
+            <span className="truncate font-mono text-xs leading-snug text-sn-label3">
               {path}
               {option.description ? ` · ${option.description}` : ""}
             </span>

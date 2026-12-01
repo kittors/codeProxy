@@ -105,14 +105,21 @@ function OptionContent({
   const title = typeof label === "string" ? label : undefined;
   return (
     <>
-      {icon ? <span className="inline-flex flex-none shrink-0 items-center">{icon}</span> : null}
-      <span className="min-w-0 flex-1 truncate text-left" title={title}>
+      {icon ? (
+        <span className="sn-option-slot inline-flex flex-none shrink-0 items-center">{icon}</span>
+      ) : null}
+      <span
+        className={cn("min-w-0 flex-1 text-left", typeof label === "string" ? "truncate" : null)}
+        title={title}
+      >
         {label}
       </span>
       {trailing ? (
-        <span className="inline-flex flex-none shrink-0 items-center">{trailing}</span>
+        <span className="sn-option-slot inline-flex flex-none shrink-0 items-center">
+          {trailing}
+        </span>
       ) : null}
-      <span className="ml-auto inline-flex h-4 w-4 flex-none shrink-0 items-center justify-center">
+      <span className="sn-option-check ml-auto inline-flex h-4 w-4 flex-none shrink-0 items-center justify-center">
         {selected ? <Icon name="check" size={15} className="text-[var(--sn-label)]" /> : null}
       </span>
     </>
@@ -445,7 +452,7 @@ export function SearchableSelect({
                             <button
                               type="button"
                               onClick={() => handleSelect(opt.value)}
-                              className="flex min-w-0 flex-1 items-center gap-2 text-left outline-none"
+                              className="sn-option-main flex min-w-0 flex-1 gap-2 text-left outline-none"
                             >
                               <OptionContent
                                 icon={opt.icon}

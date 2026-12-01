@@ -72,4 +72,52 @@ describe("ProxyPoolSelect", () => {
     expect(within(trigger).getByText("Shared")).toBeInTheDocument();
     expect(trigger).toHaveTextContent("HTTP · 203.0.113.9:8080");
   });
+
+  test("marks detailed proxy rows as multiline and renders probe failure messages wrappable without truncation", async () => {
+    const failureMessage =
+      "Failed to connect to upstream service via proxy: dial tcp 204.1.126.176:443: i/o timeout";
+    render(
+      <ProxyPoolSelect
+        value="hk"
+        onChange={() => {}}
+        entries={[ownEntry, sharedEntry]}
+        ariaLabel="Proxy"
+        checkState={{
+          hk: { ok: false, latencyMs: 456, message: failureMessage },
+          sg: { ok: true, latencyMs: 396 },
+        }}
+        showDetails
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("combobox", { name: "Proxy" }));
+
+    const noneOption = screen.getByRole("option", { name: /no proxy/i });
+    expect(noneOption.querySelector("[data-option-multiline]")).toBeNull();
+
+    const failedOption = screen.getByRole("option", { name: /my hk/i });
+    expect(failedOption.querySelector("[data-option-multiline]")).toBeInTheDocument();
+
+    const errorLine = within(failedOption).getByTestId("proxy-pool-option-error");
+    expect(errorLine).toHaveTextContent(failureMessage);
+    expect(errorLine).toHaveAttribute("title", failureMessage);
+    expect(errorLine).toHaveClass("whitespace-normal", "break-words");
+    expect(errorLine).not.toHaveClass("truncate");
+  });
+
+  test("keeps proxy options compact single-line when showDetails is false", async () => {
+    render(
+      <ProxyPoolSelect
+        value=""
+        onChange={() => {}}
+        entries={[ownEntry]}
+        ariaLabel="Proxy"
+        showDetails={false}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("combobox", { name: "Proxy" }));
+    const own = screen.getByRole("option", { name: /my hk/i });
+    expect(own.querySelector("[data-option-multiline]")).toBeNull();
+  });
 });

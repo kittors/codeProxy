@@ -65,16 +65,17 @@ export const selectSearchRow =
 export const selectSearchInput =
   "h-6 w-full bg-transparent text-sm text-[var(--sn-label)] outline-none placeholder:text-[var(--sn-label3)]";
 
-/** 选项：对齐 Satin `.sn-item`（圆角行 + 统一选中柔和底色 + --sn-b-ghost-hover 悬停/高亮反馈）。 */
+/** 选项：对齐 Satin `.sn-item`（圆角行 + 统一选中柔和底色 + --sn-b-ghost-hover 悬停/高亮反馈）。
+ * 不在此写死 items-center，由 @layer satin 默认居中、@layer components 对多行富内容项自动顶对齐。 */
 export const selectOptionBase =
-  "sn-item flex w-full items-center justify-start gap-2.5 border-0 text-left text-sm text-[var(--sn-label)] outline-none";
+  "sn-item flex w-full justify-start gap-2.5 border-0 text-left text-sm text-[var(--sn-label)] outline-none";
 
 export const selectOptionSelected = "sn-sel font-medium text-[var(--sn-label)]";
 
 export const selectOptionIdle = "text-[var(--sn-label)]";
 
 /** 选中项右侧的对勾。 */
-export const selectOptionCheck = "ml-auto flex-none shrink-0 text-[var(--sn-label)]";
+export const selectOptionCheck = "sn-option-check ml-auto flex-none shrink-0 text-[var(--sn-label)]";
 
 /**
  * 多选列表里的 Satin 方形勾选框：实心强调色 + 对勾。
