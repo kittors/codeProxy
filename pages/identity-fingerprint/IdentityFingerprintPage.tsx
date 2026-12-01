@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Sparkles, Trash2 } from "@code-proxy/ui/icons";
+import { SlidersHorizontal, Trash2 } from "@code-proxy/ui/icons";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import { configFileApi } from "@code-proxy/api-client/endpoints/config-file";
 import {
@@ -1037,7 +1037,7 @@ export function IdentityFingerprintPage() {
                       onClick={() => setCodexRecommendationsOpen(true)}
                       disabled={loading || saving}
                     >
-                      <Sparkles size={15} />
+                      <SlidersHorizontal size={15} />
                       {t("identity_fingerprint.recommend_open")}
                     </Button>
                     <Button

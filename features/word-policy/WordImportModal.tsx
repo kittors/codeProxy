@@ -11,7 +11,6 @@ import {
   Modal,
   SegmentedControl,
   Textarea,
-  surface,
   type DataGridColumn,
 } from "@code-proxy/ui";
 import {
@@ -49,7 +48,7 @@ const readTextFile = (file: File): Promise<string> =>
 
 function Stat({ label, value, tone }: { label: string; value: number; tone?: "danger" }) {
   return (
-    <div className={`${surface({ tone: "inset", radius: "xl" })} px-3 py-2.5`}>
+    <div className="rounded-xl bg-sn-subtle px-3 py-2.5">
       <dt className="text-xs text-sn-label3">{label}</dt>
       <dd
         className={[
@@ -203,7 +202,7 @@ export function WordImportModal({
       size="lg"
       footer={
         <>
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="ghost" onClick={onClose}>
             {t("common.cancel")}
           </Button>
           <Button
@@ -353,7 +352,7 @@ export function WordImportModal({
                     count: review.invalid.length,
                   })}
                 </p>
-                <div className={`overflow-hidden ${surface({ tone: "inset", radius: "xl" })}`}>
+                <div className="overflow-hidden rounded-xl bg-sn-subtle">
                   <DataGrid<ImportProblem>
                     frame={false}
                     density="compact"

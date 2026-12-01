@@ -107,7 +107,7 @@ function ImageCard({ image, onPreview }: { image: ModelTestImage; onPreview: () 
           <a
             href={source}
             download={`model-test.${image.format || "png"}`}
-            className="shrink-0 text-sn-label3 transition-colors hover:text-sn-label"
+            className="sn-btn sn-ghost sn-xs sn-ibtn sn-round shrink-0"
             aria-label={t("models_page.test_download_image")}
           >
             <Download size={12} aria-hidden />
@@ -173,7 +173,7 @@ function VideoOutput({ payload }: { payload: ModelTestPayload }) {
         <a
           href={url}
           download
-          className="transition-colors hover:text-sn-label"
+          className="sn-btn sn-ghost sn-xs sn-ibtn sn-round"
           aria-label={t("models_page.test_download_video")}
         >
           <Download size={12} aria-hidden />

@@ -196,10 +196,10 @@ export function RoutingSimulatorDialog({
       }
       footer={
         <>
-          <Button size="sm" variant="secondary" onClick={onClose}>
+          <Button variant="ghost" onClick={onClose}>
             {t("common.close")}
           </Button>
-          <Button size="sm" variant="primary" onClick={() => void run()} disabled={running}>
+          <Button variant="primary" onClick={() => void run()} disabled={running}>
             <Play size={14} />
             {running
               ? t("channel_groups_page.simulator.running")

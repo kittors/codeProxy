@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "satin-ui/react";
-import type { TableColumnReact } from "satin-ui/react";
 import {
   portalBillingApi,
   type BillingOrder,
@@ -12,14 +11,17 @@ import {
   Button,
   Callout,
   Card,
+  DataGrid,
   EmptyState,
+  GridRowActions,
   NumberFlow,
   SkeletonSection,
-  SatinTable,
   Select,
   cn,
+  gridRowActionsColumn,
   surface,
   useToast,
+  type DataGridColumn,
 } from "@code-proxy/ui";
 import { formatExpiryRemaining, formatYuan, orderStatusMeta } from "./billingFormat";
 import { CheckoutQrModal } from "./CheckoutQrModal";
@@ -101,48 +103,79 @@ export function PortalBillingTab({
     }
   };
 
-  const orderColumns = useMemo<TableColumnReact<BillingOrder>[]>(
+  const orderColumns = useMemo<DataGridColumn<BillingOrder>[]>(
     () => [
       {
-        key: "paid_at",
-        title: t("billing.col_time"),
+        id: "paid_at",
+        header: t("billing.col_time"),
         sortable: true,
         sortFirst: "desc",
-        sort: (a, b) =>
-          new Date(a.paid_at || a.created_at).getTime() -
-          new Date(b.paid_at || b.created_at).getTime(),
-        className: "sn-num text-[var(--sn-label3)]",
-        format: (_, order) => new Date(order.paid_at || order.created_at).toLocaleString(),
+        sortValue: (order) => new Date(order.paid_at || order.created_at).getTime(),
+        width: 156,
+        minWidth: 132,
+        cell: (order) => (
+          <span className="font-mono text-xs tabular-nums text-sn-label3">
+            {new Date(order.paid_at || order.created_at).toLocaleString()}
+          </span>
+        ),
       },
       {
-        key: "target_label",
-        title: t("billing.col_target"),
-        className: "font-medium text-[var(--sn-label)]",
+        id: "target_label",
+        header: t("billing.col_target"),
+        width: 152,
+        minWidth: 112,
+        grow: 1,
+        cell: (order) => (
+          <span className="truncate font-medium text-sn-label">{order.target_label}</span>
+        ),
       },
       {
-        key: "plan_name",
-        title: t("billing.col_plan"),
-        render: (_, order) => (
-          <div className="py-1.5">
-            <div>{order.plan_name}</div>
+        id: "plan_name",
+        header: t("billing.col_plan"),
+        width: 204,
+        minWidth: 136,
+        grow: 1.4,
+        skeleton: "two-line",
+        cell: (order) => (
+          <div className="min-w-0 py-1">
+            <div className="truncate text-sn-label">{order.plan_name}</div>
             {order.fulfillment_summary ? (
-              <div className="text-2xs text-[var(--sn-label3)]">{order.fulfillment_summary}</div>
+              <div className="truncate text-2xs text-sn-label3">{order.fulfillment_summary}</div>
             ) : null}
           </div>
         ),
       },
       {
-        key: "amount_cents",
-        title: t("billing.col_amount"),
-        align: "right",
-        sortable: true,
-        className: "font-mono font-semibold text-[var(--sn-label)]",
-        format: (_, order) => formatYuan(order.amount_cents),
+        id: "order_no",
+        header: t("billing.col_order_no", { defaultValue: "订单号" }),
+        width: 176,
+        minWidth: 128,
+        grow: 0.9,
+        cell: (order) => (
+          <span className="truncate font-mono text-xs text-sn-label3">{order.order_no}</span>
+        ),
       },
       {
-        key: "status",
-        title: t("billing.col_status"),
-        render: (_, order) => {
+        id: "amount_cents",
+        header: t("billing.col_amount"),
+        align: "end",
+        sortable: true,
+        sortValue: (order) => order.amount_cents,
+        width: 100,
+        minWidth: 84,
+        cell: (order) => (
+          <span className="font-mono font-semibold tabular-nums text-sn-label">
+            {formatYuan(order.amount_cents)}
+          </span>
+        ),
+      },
+      {
+        id: "status",
+        header: t("billing.col_status"),
+        align: "center",
+        width: 96,
+        minWidth: 80,
+        cell: (order) => {
           const status = orderStatusMeta(order.status, t);
           return (
             <span className={`sn-tag sn-sm ${status.tagTone}`}>
@@ -153,18 +186,23 @@ export function PortalBillingTab({
         },
       },
       {
-        key: "actions",
-        title: t("billing.col_action"),
-        align: "right",
-        render: (_, order) =>
-          order.status === "pending" && (order.qrcode_url || order.pay_url) ? (
-            <Button size="sm" variant="secondary" onClick={() => setActiveOrder(order)}>
-              <Icon name="scan" size={13} />
-              {t("billing.continue_pay")}
-            </Button>
-          ) : (
-            <span className="font-mono text-2xs text-[var(--sn-label3)]">{order.order_no}</span>
-          ),
+        id: "actions",
+        header: t("common.actions", { defaultValue: "操作" }),
+        ...gridRowActionsColumn(1),
+        cell: (order) => (
+          <GridRowActions
+            maxInline={1}
+            actions={[
+              {
+                key: "pay",
+                label: t("billing.continue_pay"),
+                icon: <Icon name="scan" size={16} />,
+                unavailable: !(order.status === "pending" && (order.qrcode_url || order.pay_url)),
+                onClick: () => setActiveOrder(order),
+              },
+            ]}
+          />
+        ),
       },
     ],
     [t],
@@ -301,22 +339,21 @@ export function PortalBillingTab({
       ) : null}
 
       <Card title={t("billing.my_orders_title")}>
-        {orders.length === 0 ? (
-          <EmptyState
-            scene="inbox"
-            compact
-            title={t("billing.no_orders_title")}
-            description={t("billing.no_orders_desc")}
-          />
-        ) : (
-          <SatinTable
-            plain
-            rowKey="id"
-            label={t("billing.my_orders_title")}
-            columns={orderColumns}
-            data={orders}
-          />
-        )}
+        <DataGrid<BillingOrder>
+          frame={false}
+          fitColumns
+          resizable={false}
+          columnReorder={false}
+          rowKey={(order) => order.id}
+          label={t("billing.my_orders_title")}
+          columns={orderColumns}
+          rows={orders}
+          empty={{
+            scene: "inbox",
+            title: t("billing.no_orders_title"),
+            description: t("billing.no_orders_desc"),
+          }}
+        />
       </Card>
 
       <CheckoutQrModal

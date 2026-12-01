@@ -232,7 +232,7 @@ export function ImageGenerationTestModal({
         footerStart={`${modeLabel} · ${t("image_generation.test_shortcut")}`}
         footer={
           <>
-            <Button variant="secondary" onClick={onClose}>
+            <Button variant="ghost" onClick={onClose}>
               {t("common.close")}
             </Button>
             <Button

@@ -157,7 +157,7 @@ export function WordRuleModal({
       onSubmitShortcut={() => void submit()}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={checking}>
+          <Button variant="ghost" onClick={onClose} disabled={checking}>
             {t("common.cancel")}
           </Button>
           {/* 提交按钮挂在表单上：这样在输入框里回车也能保存（与其它弹窗一致）。 */}

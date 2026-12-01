@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import { useOptionalAuth } from "@app/providers/AuthProvider";
@@ -48,7 +48,7 @@ import {
   type FilesViewMode,
 } from "@code-proxy/domain";
 import { AuthFilesConfigModal } from "./components/AuthFilesConfigModal";
-import { WarmupPolicyModal } from "./components/WarmupPolicyModal";
+const LazyWarmupPolicyModal = lazy(() => import("./components/WarmupPolicyModal").then((m) => ({ default: m.WarmupPolicyModal })));
 import {
   AuthFilesConfirmModal,
   type AuthFilesConfirmAction,
@@ -992,11 +992,11 @@ export function AuthFilesPage() {
         }}
       />
 
-      <WarmupPolicyModal
-        open={warmupPolicyModalOpen}
-        onClose={() => setWarmupPolicyModalOpen(false)}
-        allFileNames={files.map((f) => f.name)}
-      />
+      {warmupPolicyModalOpen ? (
+        <Suspense fallback={null}>
+          <LazyWarmupPolicyModal open onClose={() => setWarmupPolicyModalOpen(false)} allFileNames={files.map((f) => f.name)} />
+        </Suspense>
+      ) : null}
     </div>
   );
 }

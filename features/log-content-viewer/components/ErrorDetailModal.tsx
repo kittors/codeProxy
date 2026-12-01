@@ -83,7 +83,7 @@ export function ErrorDetailModal({ open, logId, model, onClose }: ErrorDetailMod
       size="lg"
       onClose={onClose}
       footer={
-        <Button variant="secondary" onClick={onClose}>
+        <Button variant="ghost" onClick={onClose}>
           {t("common.close")}
         </Button>
       }

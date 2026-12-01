@@ -75,7 +75,7 @@ function VersionRow({
               href={commitUrl}
               target="_blank"
               rel="noreferrer"
-              className="shrink-0 text-sn-label hover:underline"
+              className="sn-link shrink-0"
             >
               {short}
             </a>
@@ -132,7 +132,7 @@ function ReleaseNotes({ candidate }: { candidate: UpdateCheckResponse }) {
             href={candidate.release_url}
             target="_blank"
             rel="noreferrer"
-            className="text-xs font-medium text-sn-label hover:underline"
+            className="sn-link text-xs font-medium"
           >
             {t("auto_update.release_notes_open")}
           </a>
@@ -141,7 +141,7 @@ function ReleaseNotes({ candidate }: { candidate: UpdateCheckResponse }) {
 
       <div
         data-testid="update-release-notes"
-        className={`mt-2 overflow-y-auto break-words rounded-lg border border-sn-line bg-sn-raised p-3 text-sm text-sn-label2 ${
+        className={`mt-2 overflow-y-auto break-words rounded-lg bg-sn-subtle p-3 text-sm text-sn-label2 ${
           expanded ? "max-h-72" : "max-h-32"
         }`}
       >
@@ -263,7 +263,7 @@ export function UpdateModal({
           </Button>
         ) : (
           <>
-            <Button variant="secondary" onClick={onClose} disabled={updating}>
+            <Button variant="ghost" onClick={onClose} disabled={updating}>
               {t("common.close")}
             </Button>
             {failed || !showProgress ? (

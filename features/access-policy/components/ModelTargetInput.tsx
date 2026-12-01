@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
-import { Bot } from "@code-proxy/ui/icons";
+import { Cpu } from "@code-proxy/ui/icons";
 import { VendorIcon } from "@code-proxy/assets";
 import { HUE_GLYPH, TextInput, cn, floatingPanelSurface, resolvePortalContainer } from "@code-proxy/ui";
 import type { ModelOption } from "./ModelPatternInput";
@@ -118,7 +118,7 @@ export function ModelTargetInput({
             trimmed ? (
               <VendorIcon modelId={trimmed} size={14} />
             ) : (
-              <Bot size={14} aria-hidden="true" className={cn("text-sn-label3", HUE_GLYPH.violet)} />
+              <Cpu size={14} aria-hidden="true" className={cn("text-sn-label3", HUE_GLYPH.violet)} />
             )
           }
           onChange={(event) => {

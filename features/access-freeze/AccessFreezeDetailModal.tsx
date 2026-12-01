@@ -293,7 +293,7 @@ export function AccessFreezeDetailModal({
           </Button>
         }
         footer={
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="ghost" onClick={onClose}>
             {t("common.close")}
           </Button>
         }

@@ -96,7 +96,7 @@ export function GroupOverviewModal({
       size="xl"
       bodyHeightClassName="max-h-[68vh]"
       footer={
-        <Button variant="secondary" onClick={onClose}>
+        <Button variant="ghost" onClick={onClose}>
           {t("auth_files.close")}
         </Button>
       }

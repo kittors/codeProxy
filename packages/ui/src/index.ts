@@ -151,6 +151,9 @@ export {
 } from "./primitives/EntityCard";
 export type { EntityCardProps } from "./primitives/EntityCard";
 export { DateTimePicker } from "./primitives/DateTimePicker";
+export type { DateTimePickerLabels, DateTimePickerProps } from "./primitives/DateTimePicker";
+export { TimePicker } from "./primitives/TimePicker";
+export type { TimePickerProps } from "./primitives/TimePicker";
 export { DropdownMenu } from "./primitives/DropdownMenu";
 export type { DropdownMenuRootProps } from "./primitives/DropdownMenu";
 export {

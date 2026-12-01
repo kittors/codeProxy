@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CalendarClock, Check, Coins, RotateCcw, Sparkles, Wallet } from "@code-proxy/ui/icons";
+import { CalendarClock, Check, Coins, RotateCcw, Tag, Wallet } from "@code-proxy/ui/icons";
 import type { PortalBillingPlan, PortalBillingTarget } from "@code-proxy/api-client";
 import { Button, TextInput, cn, surface } from "@code-proxy/ui";
 import { describePlanBenefits, formatYuan, planKindLabel } from "./billingFormat";
@@ -152,7 +152,7 @@ export function PlanPickerPanel({
                         <span className="text-sm font-semibold text-sn-label">{plan.name}</span>
                         {plan.badge ? (
                           <span className="inline-flex items-center gap-1 rounded-full bg-sn-accent-soft px-2 py-0.5 text-2xs font-medium text-sn-accent-ink">
-                            <Sparkles size={11} />
+                            <Tag size={11} aria-hidden="true" />
                             {plan.badge}
                           </span>
                         ) : null}
@@ -164,7 +164,7 @@ export function PlanPickerPanel({
 
                 {!isSinglePlan ? (
                   <div className="flex items-baseline gap-1.5">
-                    <span className="font-mono text-2xl font-bold tabular-nums text-sn-label">
+                    <span className="font-mono text-2xl font-semibold tabular-nums text-sn-label">
                       {plan.kind === "custom_quota"
                         ? t("billing.custom_price_label")
                         : formatYuan(plan.price_cents)}
@@ -184,7 +184,7 @@ export function PlanPickerPanel({
                 <ul className={cn("text-xs text-sn-label2", isSinglePlan ? "flex flex-wrap gap-x-4 gap-y-1.5" : "space-y-1")}>
                   {benefits.map((line) => (
                     <li key={line} className="flex items-center gap-1.5">
-                      <Check size={13} className="shrink-0 text-emerald-500" />
+                      <Check size={13} className="shrink-0 text-sn-success" />
                       <span>{line}</span>
                     </li>
                   ))}
@@ -194,7 +194,7 @@ export function PlanPickerPanel({
               {isSinglePlan ? (
                 <div className="flex shrink-0 items-center justify-between gap-4 border-t border-sn-line pt-3 sm:flex-col sm:items-end sm:justify-center sm:gap-2 sm:border-t-0 sm:pt-0">
                   <div className="flex items-baseline gap-1.5">
-                    <span className="font-mono text-2xl font-bold tabular-nums text-sn-label">
+                    <span className="font-mono text-2xl font-semibold tabular-nums text-sn-label">
                       {plan.kind === "custom_quota"
                         ? t("billing.custom_price_label")
                         : formatYuan(plan.price_cents)}
@@ -255,13 +255,13 @@ export function PlanPickerPanel({
               value={customYuan}
               onChange={(e) => setCustomYuan(e.target.value)}
             />
-            {customError ? <p className="text-xs text-rose-500">{customError}</p> : null}
+            {customError ? <p className="text-xs text-sn-danger">{customError}</p> : null}
           </div>
           <div className="text-right">
             <div className="text-xs text-sn-label3">
               {t("billing.estimated_credit", { usd: estimatedCustomUsd })}
             </div>
-            <div className="font-mono text-xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
+            <div className="font-mono text-xl font-semibold tabular-nums text-sn-success">
               +${estimatedCustomUsd}
             </div>
           </div>

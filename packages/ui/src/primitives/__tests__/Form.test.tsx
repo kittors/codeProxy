@@ -6,6 +6,7 @@ import { TextInput } from "../Input";
 import { Textarea } from "../Textarea";
 import { ToggleSwitch } from "../ToggleSwitch";
 import { DateTimePicker } from "../DateTimePicker";
+import { TimePicker } from "../TimePicker";
 import { MultiSelect } from "../MultiSelect";
 import { SearchableCheckboxMultiSelect } from "../SearchableCheckboxMultiSelect";
 import { SearchableSelect } from "../SearchableSelect";
@@ -109,6 +110,23 @@ describe("FormField", () => {
     expect(container.querySelector("[data-slot='form-field']")).toHaveClass("sn-field", "sn-bad");
   });
 
+  test("does not insert invisible vertical spacer by default unless reserveMeta is enabled", () => {
+    const { container, rerender } = render(
+      <FormField label="名称" htmlFor="compact-field">
+        <TextInput />
+      </FormField>,
+    );
+    expect(container.querySelector("[data-slot='form-field-meta']")).toBeNull();
+    expect(container.querySelector("[data-slot='form-field']")).toHaveClass("content-start");
+
+    rerender(
+      <FormField label="名称" htmlFor="compact-field" reserveMeta>
+        <TextInput />
+      </FormField>,
+    );
+    expect(container.querySelector("[data-slot='form-field-error-slot']")).toHaveClass("invisible");
+  });
+
   test("wires FormField label and description to ToggleSwitch", () => {
     render(
       <FormField label="清除 API Key" description="保存后立即生效" htmlFor="clear-key">
@@ -156,6 +174,16 @@ describe("FormField with composite controls", () => {
       control: (
         <DateTimePicker value="" onChange={() => undefined} aria-label="到期时间" labels={pickerLabels} />
       ),
+      role: "textbox",
+    },
+    {
+      name: "DateTimePicker (default labels)",
+      control: <DateTimePicker value="" onChange={() => undefined} />,
+      role: "textbox",
+    },
+    {
+      name: "TimePicker",
+      control: <TimePicker value="09:00" onChange={() => undefined} />,
       role: "textbox",
     },
   ] as const;

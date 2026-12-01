@@ -34,7 +34,7 @@ export function RoutingIssueModal({
       size="md"
       footer={
         <>
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="ghost" onClick={onClose}>
             {t("common.close")}
           </Button>
           {hasIssues ? (
@@ -51,15 +51,15 @@ export function RoutingIssueModal({
             tone="danger"
             title={t("channel_groups_page.stale_alert_title")}
             actions={
-              <span className="rounded-full bg-sn-raised px-2.5 py-1 text-xs font-medium text-rose-700 dark:text-rose-300">
+              <span className="rounded-full bg-sn-raised px-2.5 py-1 text-xs font-medium text-sn-danger">
                 {t("channel_groups_page.deleted_channels_count", { count: staleChannels.length })}
               </span>
             }
           >
             {t("channel_groups_page.stale_alert_message", { count: staleChannels.length })}
           </Callout>
-          <div className="overflow-hidden rounded-xl border border-sn-line bg-sn-raised">
-            <div className="grid grid-cols-[minmax(0,1fr)_88px] border-b border-sn-line px-3 py-2 text-xs font-medium text-sn-label3">
+          <div className="overflow-hidden rounded-xl bg-sn-subtle">
+            <div className="grid grid-cols-[minmax(0,1fr)_88px] px-3 py-2 text-xs font-medium text-sn-label3">
               <span>{t("channel_groups_page.table_channels")}</span>
               <span className="text-center">{t("channel_groups_page.table_status")}</span>
             </div>
@@ -72,7 +72,7 @@ export function RoutingIssueModal({
                   <OverflowTooltip content={channel.name} className="block min-w-0">
                     <span className="block truncate font-medium text-sn-label">{channel.name}</span>
                   </OverflowTooltip>
-                  <span className="inline-flex justify-center rounded-full bg-rose-500/10 px-2 py-0.5 text-xs font-medium text-rose-700 dark:text-rose-300">
+                  <span className="inline-flex justify-center rounded-full bg-sn-danger/10 px-2 py-0.5 text-xs font-medium text-sn-danger">
                     {t("channel_groups_page.deleted_badge")}
                   </span>
                 </li>
@@ -81,7 +81,7 @@ export function RoutingIssueModal({
           </div>
         </div>
       ) : (
-        <p className="rounded-xl border border-sn-line bg-sn-raised px-4 py-6 text-center text-sm text-sn-label3">
+        <p className="rounded-xl bg-sn-subtle px-4 py-6 text-center text-sm text-sn-label3">
           {t("channel_groups_page.issue_modal_empty")}
         </p>
       )}

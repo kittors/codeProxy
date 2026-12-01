@@ -124,7 +124,7 @@ export function RuleFormModal({ open, preset, onClose, onCreated }: RuleFormModa
       }}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={saving}>
+          <Button variant="ghost" onClick={onClose} disabled={saving}>
             {t("common.cancel")}
           </Button>
           <Button type="submit" form="ip-rule-form" variant="primary" loading={saving}>

@@ -3,9 +3,9 @@ import { useTranslation } from "react-i18next";
 import {
   Activity,
   CircleDollarSign,
+  Cpu,
   Gauge,
   ShieldCheck,
-  Sparkles,
   Timer,
   type SatinIconComponent,
 } from "@code-proxy/ui/icons";
@@ -217,7 +217,7 @@ export function MetricTiles({
     {
       key: "tokens",
       label: t("monitor_center.tiles.tokens"),
-      icon: Sparkles,
+      icon: Cpu,
       hue: METRIC_HUE.tokens,
       color: sparkColor("tokens", isDark),
       value: current.total_tokens,

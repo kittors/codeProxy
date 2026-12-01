@@ -160,7 +160,7 @@ export function PasteJsonDialog({
       footerStart={t("auth_files.paste_json_shortcut")}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={uploading}>
+          <Button variant="ghost" onClick={onClose} disabled={uploading}>
             {t("auth_files.cancel")}
           </Button>
           <Button variant="primary" onClick={onSubmit} disabled={!canSubmit} loading={uploading}>
@@ -245,7 +245,7 @@ export function ModelOwnerGroupDialog({
       onClose={onClose}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="ghost" onClick={onClose}>
             {t("common.cancel")}
           </Button>
           <Button

@@ -219,7 +219,7 @@ export function CcSwitchImportConfigModal({
       onSubmitShortcut={submit}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="ghost" onClick={onClose}>
             {t("common.cancel")}
           </Button>
           <Button type="submit" form={FORM_ID} variant="primary">

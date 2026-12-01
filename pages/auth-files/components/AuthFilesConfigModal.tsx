@@ -56,8 +56,7 @@ export function AuthFilesConfigModal({
       footer={
         <>
           <Button
-            variant="secondary"
-            size="sm"
+            variant="ghost"
             onClick={closeConfigModal}
             disabled={configSaving}
           >
@@ -65,7 +64,6 @@ export function AuthFilesConfigModal({
           </Button>
           <Button
             variant="primary"
-            size="sm"
             onClick={() => void saveConfigModal()}
             disabled={excludedLoading || aliasLoading || isPending}
             loading={configSaving}
