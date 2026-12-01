@@ -436,6 +436,7 @@ export interface BedrockProviderConfig extends ProviderSimpleConfig {
 }
 
 export type OAuthProvider =
+  | "devin"
   | "codex"
   | "anthropic"
   | "antigravity"

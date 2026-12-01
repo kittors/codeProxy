@@ -1,6 +1,7 @@
 import type { OAuthProvider } from "@code-proxy/api-client";
 
 export type AccountProviderId =
+  | "devin"
   | "codex"
   | "anthropic"
   | "gemini-cli"
@@ -90,6 +91,17 @@ export const ACCOUNT_PROVIDERS: readonly AccountProvider[] = [
     callbackHint: "http://localhost:51121/oauth-callback",
   },
   {
+    // Devin signs in through the panel's generic callback handoff: the browser
+    // returns to the server, which forwards the code to the flow that started it.
+    id: "devin",
+    group: "browser",
+    icon: "",
+    copyKey: "devin",
+    methods: ["oauth"],
+    oauth: "devin",
+    callbackHint: "http://127.0.0.1:8317/devin-oauth-callback",
+  },
+  {
     id: "xai",
     group: "browser",
     icon: "grok",
@@ -138,6 +150,8 @@ const PROVIDER_ALIASES: Record<string, AccountProviderId> = {
   "gemini-cli": "gemini-cli",
   gemini: "gemini-cli",
   antigravity: "antigravity",
+  devin: "devin",
+  cognition: "devin",
   xai: "xai",
   grok: "xai",
   iflow: "iflow",

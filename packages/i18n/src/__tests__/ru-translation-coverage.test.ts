@@ -42,6 +42,7 @@ const SAME_AS_ENGLISH = new Set<string>([
   "add_account.providers.anthropic.name",
   "add_account.providers.gemini_cli.name",
   "add_account.providers.antigravity.name",
+  "add_account.providers.devin.name",
   "add_account.providers.xai.name",
   "add_account.providers.iflow.name",
   "add_account.providers.qwen.name",

@@ -157,6 +157,7 @@ describe("AuthFilesPage add-account dialog", () => {
       "Claude",
       "Gemini CLI",
       "Antigravity",
+      "Devin",
       "Grok",
       "iFlow",
       "Qwen",

@@ -4551,6 +4551,10 @@
         "name": "Antigravity",
         "tagline": "Google account · Antigravity quota"
       },
+      "devin": {
+        "name": "Devin",
+        "tagline": "Cognition account · Devin models"
+      },
       "xai": {
         "name": "Grok",
         "tagline": "SuperGrok / X Premium subscription"

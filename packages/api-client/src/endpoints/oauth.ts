@@ -17,6 +17,7 @@ export interface CredentialImportInput {
 }
 
 const WEBUI_SUPPORTED: OAuthProvider[] = [
+  "devin",
   "codex",
   "anthropic",
   "antigravity",

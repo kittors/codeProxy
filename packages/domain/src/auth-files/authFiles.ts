@@ -1425,7 +1425,7 @@ export const formatPlanBadgeLabel = (planType: string | null | undefined): strin
  */
 // prettier-ignore
 const KNOWN_AUTH_FILE_PROVIDER_KEYS = [
-  "qwen", "kimi", "gemini", "gemini-cli", "aistudio", "claude", "codex", "antigravity", "iflow", "vertex",
+  "qwen", "kimi", "gemini", "gemini-cli", "aistudio", "claude", "codex", "antigravity", "devin", "iflow", "vertex",
 ].sort((left, right) => right.length - left.length);
 
 const trimAuthFileExtension = (name: string): string =>

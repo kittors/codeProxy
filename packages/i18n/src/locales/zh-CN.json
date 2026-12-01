@@ -5060,6 +5060,10 @@
         "name": "Antigravity",
         "tagline": "Google 账号 · Antigravity 额度"
       },
+      "devin": {
+        "name": "Devin",
+        "tagline": "Cognition 账号 · Devin 模型"
+      },
       "xai": {
         "name": "Grok",
         "tagline": "SuperGrok / X Premium 订阅账号"
