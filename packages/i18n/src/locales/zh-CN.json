@@ -1214,6 +1214,7 @@
     "no_custom_tags": "还没有自定义标签，输入后按回车添加。",
     "display_tags_desc": "勾选的标签会显示在列表和卡片上；默认标签来自账号类型与套餐。",
     "proxy_url_title": "代理地址",
+    "proxy_url_label": "代理地址（可选）",
     "proxy_url_fallback_hint": "没有绑定代理池时使用；绑定了代理池则作为它的回退。留空表示移除。",
     "custom_tags_section": "我的标签",
     "batch_delete_lead": "将删除下面 {{count}} 个 AI 账号，无法恢复。",

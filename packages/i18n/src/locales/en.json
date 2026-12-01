@@ -1210,6 +1210,7 @@
     "no_custom_tags": "No custom tags yet — type one and press Enter.",
     "display_tags_desc": "Checked tags appear in lists and cards; default tags come from the account type and plan.",
     "proxy_url_title": "Proxy address",
+    "proxy_url_label": "Proxy address (optional)",
     "proxy_url_fallback_hint": "Used when no proxy-pool entry is bound; otherwise it's the fallback. Leave empty to remove it.",
     "custom_tags_section": "Custom tags",
     "batch_delete_lead_one": "This deletes the AI account below. It can't be undone.",
