@@ -308,7 +308,10 @@ describe("CcSwitchImportSettingsPage", () => {
     expect(saved.routePath).toMatch(/^\/pro\/cs_[a-z0-9]+$/);
     expect(saved).not.toHaveProperty("codexModelCatalog");
     expect(saved).not.toHaveProperty("apiKeyField");
-    expect(await screen.findByText(/1 saved CC Switch config preset/i)).toBeInTheDocument();
+    await waitFor(() => {
+      const flowText = document.querySelector("[data-flow-text]")?.getAttribute("data-flow-text") ?? "";
+      expect(flowText).toMatch(/1 saved CC Switch config preset/i);
+    });
   });
 
   test("blocks saving until a group, a name and a model are set", async () => {

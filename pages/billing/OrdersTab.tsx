@@ -19,6 +19,7 @@ import {
   FormField,
   GridSearchInput,
   Modal,
+  NumberFlow,
   SatinTable,
   Select,
   TextInput,
@@ -312,22 +313,39 @@ export function OrdersTab({
         {[
           {
             label: t("billing_admin.kpi_today_revenue"),
-            value: formatYuan(summary?.today_amount_cents ?? 0),
+            value: <NumberFlow value={summary?.today_amount_cents ?? 0} format={formatYuan} />,
             iconName: "receipt",
           },
           {
             label: t("billing_admin.kpi_month_revenue"),
-            value: formatYuan(summary?.month_amount_cents ?? 0),
+            value: <NumberFlow value={summary?.month_amount_cents ?? 0} format={formatYuan} />,
             iconName: "chart-column",
           },
           {
             label: t("billing_admin.kpi_paid_orders"),
-            value: String(summary?.paid_count ?? 0),
+            value: (
+              <NumberFlow
+                value={summary?.paid_count ?? 0}
+                format={(v) => Math.round(v).toLocaleString()}
+              />
+            ),
             iconName: "circle-check",
           },
           {
             label: t("billing_admin.kpi_pending_orders"),
-            value: `${summary?.pending_count ?? 0} / ${summary?.failed_count ?? 0}`,
+            value: (
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                <NumberFlow
+                  value={summary?.pending_count ?? 0}
+                  format={(v) => Math.round(v).toLocaleString()}
+                />
+                <span>/</span>
+                <NumberFlow
+                  value={summary?.failed_count ?? 0}
+                  format={(v) => Math.round(v).toLocaleString()}
+                />
+              </span>
+            ),
             iconName: "clock",
           },
         ].map((kpi) => (

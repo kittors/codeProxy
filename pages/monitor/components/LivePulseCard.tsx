@@ -18,7 +18,7 @@ interface LiveStat {
   value: number;
   format: (value: number) => string;
   className?: string;
-  /** 没有样本时显示「—」而不是 0。 */
+  /** 没有样本时自然隐去该空统计项，不显示 — 或 0。 */
   empty?: boolean;
 }
 
@@ -111,20 +111,18 @@ export function LivePulseCard({
     <Card title={title} className="h-full" bodyClassName="flex flex-col gap-4">
       {realtime ? (
         <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3 lg:grid-cols-5">
-          {stats.map((stat) => (
-            <div key={stat.key} className="min-w-0">
-              <dt className="truncate text-xs text-sn-label3">{stat.label}</dt>
-              <dd
-                className={`mt-1 text-2xl leading-none font-semibold tracking-tight tabular-nums ${stat.className ?? "text-sn-label"}`}
-              >
-                {stat.empty ? (
-                  <span className="text-sn-label-off">—</span>
-                ) : (
+          {stats
+            .filter((stat) => !stat.empty)
+            .map((stat) => (
+              <div key={stat.key} className="min-w-0">
+                <dt className="truncate text-xs text-sn-label3">{stat.label}</dt>
+                <dd
+                  className={`mt-1 text-2xl leading-snug font-semibold tracking-tight tabular-nums ${stat.className ?? "text-sn-label"}`}
+                >
                   <AnimatedNumber value={stat.value} format={stat.format} />
-                )}
-              </dd>
-            </div>
-          ))}
+                </dd>
+              </div>
+            ))}
         </dl>
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">

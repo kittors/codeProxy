@@ -1,8 +1,11 @@
 /* Satin：数字变化（NumberFlow）。只动 transform、opacity、filter 和单独一位的宽度。 */
 @layer satin {
-.sn-nf { position: relative; display: inline-flex; align-items: center; white-space: nowrap; font-variant-numeric: tabular-nums; vertical-align: baseline; }
+/* `.sn-nf-d`/`.sn-nf-c` 使用 overflow:hidden 裁剪滚筒，导致 inline-flex 基线退化为底边；用 -0.22em 补回文字基线，保证在普通行内文本中与中英文精准对齐（在 flex 容器中自动由 align-items 接管） */
+.sn-nf { position: relative; display: inline-flex; align-items: center; white-space: nowrap; font-variant-numeric: tabular-nums; vertical-align: -.22em; }
 /* 每一位的窗口比字高一些（1.4em），上下各多出的 0.1em 用负外边距吃掉，不撑高所在那一行 */
 .sn-nf-d, .sn-nf-c { position: relative; display: inline-block; height: 1.4em; line-height: 1.4em; margin-block: -.1em; overflow: hidden; }
+/* 保留格式化值中的空格（如 "1.7 GB"、"10d 0h 0m"），避免 inline-flex + nowrap 将纯空格槽位折叠成 0px */
+.sn-nf-c { white-space: pre; }
 .sn-nf-d { width: 1ch; text-align: center; }
 .sn-nf-col { position: absolute; left: 0; top: 0; width: 100%; white-space: pre; line-height: 1.4em; text-align: center; will-change: transform; }
 .sn-nf-g { position: absolute; inset: 0; text-align: center; }

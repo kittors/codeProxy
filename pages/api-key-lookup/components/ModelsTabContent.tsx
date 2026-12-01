@@ -5,6 +5,7 @@ import { VendorIcon } from "@code-proxy/assets";
 import {
   Card,
   EmptyState,
+  NumberFlow,
   Tabs,
   TabsList,
   TabsTrigger,
@@ -252,11 +253,14 @@ export function ModelsTabContent({
               {t("model_plaza.subtitle")}
             </p>
           </div>
-          <span className="rounded-full bg-sn-label/[0.05] px-2 py-0.5 text-xs font-bold tabular-nums text-sn-label dark:bg-white/[0.07]">
-            {filteredModels.length}
+          <span className="inline-flex items-center rounded-full bg-sn-label/[0.05] px-2 py-0.5 text-xs font-bold tabular-nums text-sn-label dark:bg-white/[0.07]">
+            <NumberFlow effect="fade" value={filteredModels.length} format={(v) => String(Math.round(v))} />
           </span>
           {isFilterActive && filteredModels.length !== models.length ? (
-            <span className="text-2xs text-sn-label3">/ {models.length}</span>
+            <span className="inline-flex items-center gap-0.5 text-2xs tabular-nums text-sn-label3">
+              <span>/</span>
+              <NumberFlow effect="fade" value={models.length} format={(v) => String(Math.round(v))} />
+            </span>
           ) : null}
         </div>
       </div>
@@ -275,13 +279,17 @@ export function ModelsTabContent({
               <TabsTrigger value="all">
                 <Layers size={12} aria-hidden="true" />
                 {t("common.all", { defaultValue: "All" })}
-                <span className="tabular-nums text-sn-label3">{models.length}</span>
+                <span className="tabular-nums text-sn-label3">
+                  <NumberFlow effect="fade" value={models.length} format={(v) => String(Math.round(v))} />
+                </span>
               </TabsTrigger>
               {vendorStats.map((stat) => (
                 <TabsTrigger key={stat.key} value={stat.key}>
                   <VendorIcon modelId={stat.key} size={12} />
                   {stat.label}
-                  <span className="tabular-nums text-sn-label3">{stat.count}</span>
+                  <span className="tabular-nums text-sn-label3">
+                    <NumberFlow effect="fade" value={stat.count} format={(v) => String(Math.round(v))} />
+                  </span>
                 </TabsTrigger>
               ))}
             </TabsList>

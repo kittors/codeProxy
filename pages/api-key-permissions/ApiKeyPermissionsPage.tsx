@@ -18,6 +18,7 @@ import {
   EntityCard,
   HUE_GLYPH,
   HUE_SOFT,
+  NumberFlowText,
   cn,
   entityCardGridClass,
   ScrollFade,
@@ -260,7 +261,11 @@ export function ApiKeyPermissionsPage() {
                     titleAdornment={
                       <span className={cn(CHIP, NEUTRAL, HUE_SOFT.violet)}>
                         <Users size={12} aria-hidden="true" className={cn("text-sn-label3", HUE_GLYPH.violet)} />
-                        {t("access_policy.bound_accounts", { count: bound })}
+                        <NumberFlowText
+                          effect="fade"
+                          template={t("access_policy.bound_accounts", { count: bound, skipInterpolation: true })}
+                          tokens={{ count: { value: bound, format: (v) => String(Math.round(v)) } }}
+                        />
                       </span>
                     }
                     header={<ScopeLine profile={profile} />}

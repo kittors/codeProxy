@@ -21,7 +21,9 @@ describe("DataGridPagination", () => {
       screen.getByRole("navigation", { name: tr("data_grid.pagination") }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(tr("data_grid.page_range", { start: "1", end: "50", total: "1,354" })),
+      document.querySelector(
+        `[data-flow-text="${tr("data_grid.page_range", { start: "1", end: "50", total: "1,354" })}"]`,
+      ),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("combobox", { name: tr("data_grid.rows_per_page") }),
@@ -45,7 +47,7 @@ describe("DataGridPagination", () => {
     expect(screen.queryByRole("textbox", { name: tr("data_grid.go_to_page") })).toBeNull();
   });
 
-  test("没有数据时不写「第 0–0 条」，总数未到时只显示占位", () => {
+  test("没有数据时不写「第 0–0 条」，总数未到时显示轻量微骨架而非横线占位", () => {
     const { rerender } = render(
       <DataGridPagination page={1} pageSize={50} total={0} onPageChange={() => undefined} />,
     );
@@ -59,6 +61,8 @@ describe("DataGridPagination", () => {
         onPageChange={() => undefined}
       />,
     );
-    expect(screen.getByText("—")).toBeInTheDocument();
+    expect(screen.getByTestId("pagination-pending-skeleton")).toHaveClass("sn-sk");
+    expect(screen.queryByText("—")).toBeNull();
+    expect(screen.queryByText("--")).toBeNull();
   });
 });

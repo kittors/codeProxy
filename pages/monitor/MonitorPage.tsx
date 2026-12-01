@@ -59,13 +59,17 @@ export function MonitorPage() {
 
   const overview = data.overview;
   const health = useMemo(() => (overview ? computeMonitorHealth(overview) : null), [overview]);
-  const switching = data.switching;
-  const shared = { legacy, loading: switching, isDark };
-  const activeFilters = {
-    consumers: query.consumers,
-    models: query.models,
-    channels: query.channels,
-  };
+  // 已有数据时切范围 / 切筛选 / 自动刷新严格保持 stale-while-revalidate：绝不盖毛玻璃加载遮罩或闪半透明，
+  // 顶部工具栏「更新中」与刷新旋转图标给出轻量反馈，新数据落盘后由 NumberFlow / ShareBar / Sparkline 原地平滑过渡。
+  const shared = { legacy, loading: false, isDark };
+  const activeFilters = useMemo(
+    () => ({
+      consumers: query.consumers,
+      models: query.models,
+      channels: query.channels,
+    }),
+    [query.channels, query.consumers, query.models],
+  );
 
   return (
     <div className="space-y-4">
@@ -102,7 +106,7 @@ export function MonitorPage() {
         <Fragment key={chartAppearanceKey}>
           <Rise index={0}>
             <section className="grid gap-4 xl:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
-              <HealthCard report={health} loading={switching} legacy={legacy} />
+              <HealthCard report={health} loading={false} legacy={legacy} />
               <LivePulseCard
                 realtime={realtime.realtime}
                 unavailable={legacy || realtime.unavailable}
@@ -120,9 +124,7 @@ export function MonitorPage() {
             </Rise>
           )}
           <Rise index={1}>
-            <div className={`transition-opacity duration-200 ${switching ? "opacity-60" : ""}`}>
-              <MetricTiles overview={overview} legacy={legacy} isDark={isDark} />
-            </div>
+            <MetricTiles overview={overview} legacy={legacy} isDark={isDark} />
           </Rise>
           <Rise index={2}>
             <TrafficTrendCard overview={overview} {...shared} />
@@ -133,7 +135,7 @@ export function MonitorPage() {
               <FailureCard
                 overview={overview}
                 legacy={legacy}
-                loading={switching}
+                loading={false}
                 canViewDetail={can("request_logs.content.read")}
                 activeFilters={activeFilters}
                 onSelect={view.toggleFilter}

@@ -75,14 +75,14 @@ describe("model ranking performance columns", () => {
       ]),
     );
     const row = rowOf("gemini-3.8-flash-high");
-    const speed = row.getByText("146 tok/s").parentElement;
-    expect(speed).toHaveTextContent("P90 207 tok/s");
+    const speed = row.getByText("146 tok/s").closest("[title]");
+    expect(speed).toHaveTextContent("P90207 tok/s");
     expect(speed).toHaveAttribute(
       "title",
       "P50 146 tok/s · P90 207 tok/s · 981 个请求 · 平均 152 tok/s",
     );
-    const firstToken = row.getByText("8.40s").parentElement;
-    expect(firstToken).toHaveTextContent("P90 25.0s");
+    const firstToken = row.getByText("8.40s").closest("[title]");
+    expect(firstToken).toHaveTextContent("P9025.0s");
     expect(firstToken?.getAttribute("title")).toContain("P50 8.40s · P90 25.0s");
     expect(row.getByText("112ms")).toBeInTheDocument();
   });
@@ -106,13 +106,13 @@ describe("model ranking performance columns", () => {
       ]),
     );
     const row = rowOf("expired-model");
-    const speed = row.getByText("62 tok/s").parentElement;
+    const speed = row.getByText("62 tok/s").closest("[title]");
     expect(speed).toHaveTextContent("均值");
     expect(speed).toHaveAttribute("title", "这段时间的请求明细已过期，显示的是平均值");
-    expect(row.getByText("2.50s").parentElement).toHaveTextContent("均值");
+    expect(row.getByText("2.50s").closest("[title]")).toHaveTextContent("均值");
   });
 
-  test("shows a dash, not 0, when no request measured the speed", () => {
+  test("leaves the cell blank (no — / -- or 0) when no request measured the speed", () => {
     renderCard(
       overviewWith([
         {
@@ -131,10 +131,13 @@ describe("model ranking performance columns", () => {
       ]),
     );
     const row = rowOf("batch-model");
-    // No "0 tok/s": a dash says nothing was measured.
+    const tr = screen.getByText("batch-model").closest("tr")!;
+    // No "0 tok/s" and no "—" / "--": natural blank cell with hover title intact.
     expect(row.queryByText(/tok\/s/)).toBeNull();
-    const dashes = row.getAllByText("—");
-    expect(dashes.map((cell) => cell.getAttribute("title"))).toEqual(
+    expect(row.queryByText("—")).toBeNull();
+    expect(row.queryByText("--")).toBeNull();
+    const emptyCells = [...tr.querySelectorAll("[data-metric-empty='true']")];
+    expect(emptyCells.map((cell) => cell.getAttribute("title"))).toEqual(
       expect.arrayContaining([
         "这段时间没有记录首字时间的流式请求",
         "这段时间没有可算生成速度的请求：需要成功的流式请求，出字耗时 ≥ 0.5 秒且输出 ≥ 50 token",
@@ -156,13 +159,17 @@ describe("model ranking performance columns", () => {
       ]),
     );
     const row = rowOf("older");
+    const tr = screen.getByText("older").closest("tr")!;
     expect(row.queryByText(/tok\/s/)).toBeNull();
-    const titles = row.getAllByText("—").map((cell) => cell.getAttribute("title"));
+    expect(row.queryByText("—")).toBeNull();
+    const titles = [...tr.querySelectorAll("[data-metric-empty='true']")].map((cell) =>
+      cell.getAttribute("title"),
+    );
     expect(titles).toContain(
       "Upgrade CliRelay to see it: older versions counted the wait for the first token as generation time",
     );
     // The first-token average of an older backend is still worth showing.
-    expect(row.getByText("3.00s").parentElement).toHaveTextContent("avg");
+    expect(row.getByText("3.00s").closest("[title]")).toHaveTextContent("avg");
   });
 
   test("explains each measurement on its header", async () => {

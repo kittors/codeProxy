@@ -52,15 +52,18 @@ describe("ApiKeyUsageModal", () => {
     expect(await screen.findByText("No usage records")).toBeInTheDocument();
     expect(document.querySelector("[data-empty-state]")).not.toBeNull();
     expect(screen.getByRole("grid", { name: "Usage records" })).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "Token usage" })).toHaveTextContent(
-      "Input120Current pageOutput30Current pageTotal tokens150Filtered results",
-    );
-    expect(screen.getByRole("region", { name: "Requests" })).toHaveTextContent(
-      "Requests8Filtered results",
-    );
-    expect(screen.getByRole("region", { name: "Success rate" })).toHaveTextContent(
-      "Success rate87.5%Filtered results",
-    );
+    const tokenRegion = screen.getByRole("region", { name: "Token usage" });
+    expect(tokenRegion.querySelector('.sn-nf[aria-label="120"]')).toBeInTheDocument();
+    expect(tokenRegion.querySelector('.sn-nf[aria-label="30"]')).toBeInTheDocument();
+    expect(tokenRegion.querySelector('.sn-nf[aria-label="150"]')).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "Requests" }).querySelector('.sn-nf[aria-label="8"]'),
+    ).toBeInTheDocument();
+    expect(
+      screen
+        .getByRole("region", { name: "Success rate" })
+        .querySelector('.sn-nf[aria-label="87.5%"]'),
+    ).toBeInTheDocument();
   });
 
   test("renders key/channel/model/status filters without channel group", async () => {

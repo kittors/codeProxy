@@ -30,7 +30,7 @@ export function Card({
   children,
 }: PropsWithChildren<{
   title?: ReactNode;
-  description?: string;
+  description?: ReactNode;
   actions?: ReactNode;
   loading?: boolean;
   /**

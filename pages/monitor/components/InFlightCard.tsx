@@ -7,7 +7,7 @@ import {
   type MonitorInFlightAccount,
   type MonitorInFlightRequest,
 } from "@code-proxy/api-client";
-import { Card, DataGrid, type DataGridColumn } from "@code-proxy/ui";
+import { Card, DataGrid, NumberFlowText, type DataGridColumn } from "@code-proxy/ui";
 import { formatMonitorDuration } from "../model/monitorFormat";
 import { useLiveNow } from "../hooks/useLiveNow";
 import { usePageVisible } from "../hooks/usePageVisible";
@@ -114,9 +114,30 @@ export function InFlightCard({
           label={t("monitor_center.in_flight.title")}
           note={
             inFlight
-              ? total > rows.length
-                ? t("monitor_center.in_flight.note_listed", { shown: rows.length, total })
-                : t("monitor_center.in_flight.note", { count: total })
+              ? total > rows.length ? (
+                  <NumberFlowText
+                    effect="fade"
+                    template={t("monitor_center.in_flight.note_listed", {
+                      shown: "{{shown}}",
+                      total: "{{total}}",
+                    })}
+                    tokens={{
+                      shown: { value: rows.length, format: (v) => String(Math.round(v)) },
+                      total: { value: total, format: (v) => String(Math.round(v)) },
+                    }}
+                  />
+                ) : (
+                  <NumberFlowText
+                    effect="fade"
+                    template={t("monitor_center.in_flight.note", {
+                      count: total,
+                      skipInterpolation: true,
+                    })}
+                    tokens={{
+                      count: { value: total, format: (v) => String(Math.round(v)) },
+                    }}
+                  />
+                )
               : undefined
           }
         />

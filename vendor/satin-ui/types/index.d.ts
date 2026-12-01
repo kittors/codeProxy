@@ -47,6 +47,23 @@ export function tipTarget(): HTMLElement | null;
 export function resetTipLayer(): void;
 export function dismissToast(id?: string | number, options?: { instant?: boolean }): void;
 export function dismissAllToasts(instant?: boolean): void;
+export type NumberFlowStyle = "roll" | "blur" | "push" | "fade";
+export interface NumberFlowHandle {
+  set(value: number, options?: { instant?: boolean }): void;
+  get(): number;
+  setFormat(format: (value: number) => string): void;
+  setStyle(style: NumberFlowStyle): void;
+  destroy(): void;
+}
+export function numberFlow(
+  el: HTMLElement,
+  options?: {
+    value?: number;
+    format?: (value: number) => string;
+    style?: NumberFlowStyle;
+    reduced?: () => boolean;
+  },
+): NumberFlowHandle;
 export interface FloatingPosition {
   left: number;
   top: number;

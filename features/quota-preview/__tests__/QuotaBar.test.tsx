@@ -22,27 +22,28 @@ describe("QuotaBar", () => {
     // 首次出现从 0 长到实际值，之后宽度变化走过渡；减少动态效果时都关掉。
     expect(fill.className).toContain("motion-safe:animate-[quota-bar-grow");
     expect(fill).toHaveClass("transition-[width]", "motion-reduce:transition-none");
-    expect(screen.getByText("64%")).toHaveClass("text-sn-label");
+    expect(screen.getByText("64%").closest(".sn-nf")?.parentElement).toHaveClass("text-sn-label");
   });
 
   test("takes amber and red only once a window needs attention", () => {
     const { rerender } = render(<QuotaBar label="Weekly" percent={31} />);
     expect(screen.getByTestId("quota-bar-fill")).toHaveClass("bg-amber-500");
-    expect(screen.getByText("31%")).toHaveClass("text-amber-700");
+    expect(screen.getByText("31%").closest(".sn-nf")?.parentElement).toHaveClass("text-amber-700");
 
     rerender(<QuotaBar label="Weekly" percent={5} />);
     expect(screen.getByTestId("quota-bar-fill")).toHaveClass("bg-rose-500");
-    expect(screen.getByText("5%")).toHaveClass("text-rose-600");
+    expect(screen.getByText("5%").closest(".sn-nf")?.parentElement).toHaveClass("text-rose-600");
   });
 
   test("leaves an empty track for 0% and for an unknown percent", () => {
     const { rerender } = render(<QuotaBar label="Weekly" percent={0} />);
     expect(screen.queryByTestId("quota-bar-fill")).toBeNull();
-    expect(screen.getByText("0%")).toHaveClass("text-rose-600");
+    expect(screen.getByText("0%").closest(".sn-nf")?.parentElement).toHaveClass("text-rose-600");
 
     rerender(<QuotaBar label="Weekly" percent={null} />);
     expect(screen.queryByTestId("quota-bar-fill")).toBeNull();
-    expect(screen.getByText("--")).toHaveClass("text-sn-label3");
+    expect(screen.queryByText("--")).toBeNull();
+    expect(screen.queryByText("—")).toBeNull();
   });
 
   test("uses the thinner bar when compact", () => {

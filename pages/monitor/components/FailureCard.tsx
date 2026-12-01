@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CircleCheck, FileWarning, OctagonAlert } from "@code-proxy/ui/icons";
 import type { MonitorBreakdownRow, MonitorOverview } from "@code-proxy/api-client";
-import { Button, Card, ScrollArea, Tabs, TabsList, TabsTrigger } from "@code-proxy/ui";
+import { Button, Card, NumberFlow, NumberFlowText, ScrollArea, Tabs, TabsList, TabsTrigger } from "@code-proxy/ui";
 import { ErrorDetailModal } from "@features/log-content-viewer";
 import { MeterBar, meterTone } from "@features/monitor-widgets/monitorVisuals";
 import {
@@ -63,12 +63,19 @@ export function FailureCard({
           hue="rose"
           label={t("monitor_center.failures.title")}
           note={
-            current.failed > 0
-              ? t("monitor_center.failures.note", {
-                  failed: formatMonitorCompact(current.failed),
-                  rate: formatMonitorPercent(failureRate),
-                })
-              : undefined
+            current.failed > 0 ? (
+              <NumberFlowText
+                effect="fade"
+                template={t("monitor_center.failures.note", {
+                  failed: "{{failed}}",
+                  rate: "{{rate}}",
+                })}
+                tokens={{
+                  failed: { value: current.failed, format: formatMonitorCompact },
+                  rate: { value: failureRate, format: (v) => formatMonitorPercent(v) },
+                }}
+              />
+            ) : undefined
           }
         />
       }
@@ -140,13 +147,16 @@ export function FailureCard({
                     ].join(" ")}
                   >
                     <span className="truncate text-sm text-sn-label">{labelOf(row)}</span>
-                    <span className="text-xs tabular-nums text-sn-label2">
+                    <span className="inline-flex items-center text-xs tabular-nums text-sn-label2">
                       <span className="font-semibold text-rose-600 dark:text-rose-300">
-                        {formatMonitorCompact(row.failed)}
+                        <NumberFlow value={row.failed} format={formatMonitorCompact} />
                       </span>
-                      <span className="text-sn-label-off"> / {formatMonitorCompact(row.requests)}</span>
-                      <span className="ml-2 inline-block w-12 text-right">
-                        {formatMonitorPercent(rowRate, 1)}
+                      <span className="mx-1 text-sn-label-off">/</span>
+                      <span className="text-sn-label-off">
+                        <NumberFlow value={row.requests} format={formatMonitorCompact} />
+                      </span>
+                      <span className="ml-2 inline-flex w-12 justify-end">
+                        <NumberFlow value={rowRate} format={(v) => formatMonitorPercent(v, 1)} />
                       </span>
                     </span>
                     <span className="col-span-2">
@@ -185,9 +195,11 @@ export function FailureCard({
                             .join(" · ")}
                         </span>
                       </span>
-                      <span className="shrink-0 tabular-nums text-sn-label2">
-                        {failure.latency_ms > 0 ? formatMonitorDuration(failure.latency_ms) : "—"}
-                      </span>
+                      {failure.latency_ms > 0 ? (
+                        <span className="shrink-0 tabular-nums text-sn-label2">
+                          {formatMonitorDuration(failure.latency_ms)}
+                        </span>
+                      ) : null}
                       {canViewDetail ? (
                         <Button
                           variant="ghost"

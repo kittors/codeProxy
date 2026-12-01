@@ -6,6 +6,7 @@ export { t, setLocale, addLocale, getLocale, intlLocale, onLocaleChange } from "
 export { defineComponent, track, useShared } from "./core/lifecycle.js";
 export { $, $$, reduced, TICK, injectIcons, edgeFrames, fitScroll, fitStack, initSeg, showTip, hideTip, retip, tipTarget, resetTipLayer } from "./core/core.js";
 export { dismissToast, dismissAllToasts } from "./feedback/feedback.js";
+export { numberFlow } from "./feedback/number.js";
 export { computeFloating, getViewportBounds, isAnchorOutOfView } from "./overlay/floating.js";
 export { hitAny, pushDismiss, dropDismiss, findDismiss } from "./overlay/dismiss.js";
 export { icon } from "./foundation/icons.js";

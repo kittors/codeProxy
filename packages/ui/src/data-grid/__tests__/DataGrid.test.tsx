@@ -181,7 +181,7 @@ describe("DataGrid selection", () => {
     const bar = document.querySelector<HTMLElement>("[data-grid-selection-bar]");
     expect(bar).not.toBeNull();
     expect(
-      within(bar as HTMLElement).getByText(tr("data_grid.selected_rows", { count: 3 })),
+      bar?.querySelector(`[data-flow-text="${tr("data_grid.selected_rows", { count: 3 })}"]`),
     ).toBeInTheDocument();
 
     await user.click(selectPage);

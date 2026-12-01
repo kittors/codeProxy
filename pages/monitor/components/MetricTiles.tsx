@@ -22,6 +22,7 @@ import {
   formatMonitorPercent,
   formatMonitorRate,
   formatMonitorStamp,
+  monitorCacheRate,
 } from "../model/monitorFormat";
 import { carryForward, elapsedWindowMinutes, seriesValues } from "../model/monitorSeries";
 import { DeltaBadge } from "./DeltaBadge";
@@ -49,7 +50,7 @@ interface TileSpec {
   spark: number[];
   sparkFailed?: number[];
   sparkLabel: string;
-  /** 旧后端给不出这个指标：显示「—」而不是一个看起来真实的 0。 */
+  /** 旧后端给不出这个指标：数值位自然留空（绝不渲染 — 或假 0），并在下方提示说明原因。 */
   unavailable?: boolean;
 }
 
@@ -222,14 +223,15 @@ export function MetricTiles({
       value: current.total_tokens,
       format: formatMonitorCount,
       delta: computeRelativeDelta(current.total_tokens, previous.total_tokens, "neutral"),
-      hint: legacy
-        ? t("monitor_center.tiles.tokens_hint_legacy", {
-            output: formatMonitorCompact(current.output_tokens),
-          })
-        : t("monitor_center.tiles.tokens_hint", {
-            cache: formatMonitorCacheRate(current),
-            output: formatMonitorCompact(current.output_tokens),
-          }),
+      hint:
+        legacy || monitorCacheRate(current) === null
+          ? t("monitor_center.tiles.tokens_hint_legacy", {
+              output: formatMonitorCompact(current.output_tokens),
+            })
+          : t("monitor_center.tiles.tokens_hint", {
+              cache: formatMonitorCacheRate(current),
+              output: formatMonitorCompact(current.output_tokens),
+            }),
       spark: seriesValues(series, (point) => point.total_tokens),
       sparkLabel: t("monitor_center.tiles.tokens_spark"),
     },
@@ -311,10 +313,10 @@ function MetricTile({
         {tile.unavailable ? null : <DeltaBadge delta={tile.delta} hint={deltaHint} />}
       </div>
       <div
-        className={`mt-3 truncate text-2xl leading-none font-semibold tracking-tight tabular-nums ${tile.valueClassName ?? "text-sn-label"}`}
+        className={`mt-3 text-2xl leading-snug font-semibold tracking-tight tabular-nums ${tile.valueClassName ?? "text-sn-label"}`}
       >
         {tile.unavailable ? (
-          <span className="text-sn-label-off">—</span>
+          <span className="inline-block min-h-[1em]" aria-hidden="true" />
         ) : (
           <AnimatedNumber value={tile.value} format={tile.format} />
         )}

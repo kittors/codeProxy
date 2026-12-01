@@ -2536,7 +2536,7 @@ describe("AuthFilesPage files table", () => {
 
     expect(screen.getByText("codex-vip.json")).toBeInTheDocument();
     expect(screen.queryByText("qwen-lab.json")).not.toBeInTheDocument();
-    expect(screen.getByText("1–1 of 1")).toBeInTheDocument();
+    expect(document.querySelector('[data-flow-text="1–1 of 1"]')).toBeInTheDocument();
   });
 
   test("keeps an emptied custom tag filter clearable after deleting selected files", async () => {
@@ -5118,7 +5118,7 @@ describe("AuthFilesPage files table", () => {
     expect(await screen.findByText("Code: 5h")).toBeInTheDocument();
     expect(screen.getByText("Code: Weekly")).toBeInTheDocument();
     expect(screen.queryByText("Review: Weekly")).not.toBeInTheDocument();
-    expect(screen.getByText("0%")).toHaveClass("text-rose-600");
+    expect(screen.getByText("0%").closest(".sn-nf")?.parentElement).toHaveClass("text-rose-600");
   });
 
   test("cards view shows codex team subscription quota instead of empty stable placeholders", async () => {

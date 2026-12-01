@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { Check, RefreshCw, Save } from "@code-proxy/ui/icons";
-import { Button } from "@code-proxy/ui";
+import { Button, NumberFlowText } from "@code-proxy/ui";
 
 type SaveBarStatus = "saved" | "dirty" | "saving" | "loading" | "error" | "offline";
 
@@ -103,9 +103,15 @@ export function FloatingSaveBar({
 
   const displayTone = justSaved ? STATUS_TONE.saved : toneConfig;
   const displayLabel =
-    !justSaved && status === "dirty" && changeCount && changeCount > 0
-      ? t("config_ui.unsaved_count", { count: changeCount })
-      : t(justSaved ? STATUS_LABEL_KEYS.saved : STATUS_LABEL_KEYS[status]);
+    !justSaved && status === "dirty" && changeCount && changeCount > 0 ? (
+      <NumberFlowText
+        effect="fade"
+        template={t("config_ui.unsaved_count", { count: changeCount, skipInterpolation: true })}
+        tokens={{ count: { value: changeCount, format: (v) => String(Math.round(v)) } }}
+      />
+    ) : (
+      t(justSaved ? STATUS_LABEL_KEYS.saved : STATUS_LABEL_KEYS[status])
+    );
 
   // 挂到 body 上：主内容区有滚动渐隐遮罩，mask 会把区内 fixed 定位的子孙一起裁掉、淡掉，
   // 这条贴在窗口底部的保存条正好落在底部渐隐带里。

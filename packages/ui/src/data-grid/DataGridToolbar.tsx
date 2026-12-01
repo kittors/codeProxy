@@ -2,6 +2,7 @@ import { Icon } from "satin-ui/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../primitives/Button";
+import { NumberFlow } from "../feedback/NumberFlow";
 import { GridPopover } from "./GridPopover";
 import { OptionsFilterEditor } from "./GridFilterEditors";
 import { listGridFilterChips } from "./gridFilterText";
@@ -217,7 +218,13 @@ export function GridFacetFilter({
                 : "scale-75 opacity-0",
             ].join(" ")}
           >
-            {active ? (values.length > 99 ? "99+" : values.length) : null}
+            {active ? (
+              <NumberFlow
+                value={values.length}
+                effect="fade"
+                format={(v) => (v > 99 ? "99+" : String(Math.round(v)))}
+              />
+            ) : null}
           </span>
         </span>
       </button>

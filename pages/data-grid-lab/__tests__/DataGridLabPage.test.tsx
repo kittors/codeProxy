@@ -106,11 +106,11 @@ describe("DataGridLabPage", () => {
     const bar = document.querySelector<HTMLElement>("[data-grid-selection-bar]");
     expect(bar).not.toBeNull();
     expect(
-      within(bar as HTMLElement).getByText(tr("data_grid.selected_rows", { count: 10 })),
+      bar?.querySelector(`[data-flow-text="${tr("data_grid.selected_rows", { count: 10 })}"]`),
     ).toBeInTheDocument();
     await user.click(within(bar as HTMLElement).getByRole("button", { name: "选中全部 26 个" }));
     expect(
-      within(bar as HTMLElement).getByText(tr("data_grid.selected_rows", { count: 26 })),
+      bar?.querySelector(`[data-flow-text="${tr("data_grid.selected_rows", { count: 26 })}"]`),
     ).toBeInTheDocument();
     await user.click(within(bar as HTMLElement).getByRole("button", { name: /停用/ }));
     await waitFor(() => expect(within(grid).getAllByText("已停用")).toHaveLength(10));

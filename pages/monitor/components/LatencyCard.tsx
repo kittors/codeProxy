@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Hourglass, Timer } from "@code-proxy/ui/icons";
 import type { MonitorOverview } from "@code-proxy/api-client";
-import { Card, EChart, Tabs, TabsList, TabsTrigger } from "@code-proxy/ui";
+import { Card, EChart, NumberFlow, NumberFlowText, Tabs, TabsList, TabsTrigger } from "@code-proxy/ui";
 import { createLatencyOption } from "../charts/latencyOption";
 import {
   formatMonitorCompact,
@@ -100,19 +100,27 @@ export function LatencyCard({
                 >
                   {item.label}
                 </dt>
-                <dd className="mt-1 truncate text-lg leading-none font-semibold tabular-nums text-sn-label">
-                  {formatMonitorDuration(stats[item.key])}
+                <dd className="mt-1 text-lg leading-snug font-semibold tabular-nums text-sn-label">
+                  <NumberFlow value={stats[item.key]} format={formatMonitorDuration} />
                 </dd>
               </div>
             ))}
           </dl>
           <EChart option={option} className="min-h-44 flex-1" notMerge />
           <p className="text-xs text-sn-label3">
-            {t("monitor_center.latency.summary", {
-              avg: formatMonitorDuration(stats.avg_ms),
-              max: formatMonitorDuration(stats.max_ms),
-              samples: formatMonitorCompact(stats.samples),
-            })}
+            <NumberFlowText
+              effect="fade"
+              template={t("monitor_center.latency.summary", {
+                avg: "{{avg}}",
+                max: "{{max}}",
+                samples: "{{samples}}",
+              })}
+              tokens={{
+                avg: { value: stats.avg_ms, format: formatMonitorDuration },
+                max: { value: stats.max_ms, format: formatMonitorDuration },
+                samples: { value: stats.samples, format: formatMonitorCompact },
+              }}
+            />
             {truncated
               ? ` · ${t("monitor_center.latency.coverage", { since: formatMonitorStamp(coverage) })}`
               : null}

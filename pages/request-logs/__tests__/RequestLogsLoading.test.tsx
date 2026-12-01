@@ -67,7 +67,7 @@ describe("RequestLogsPage loading states", () => {
     mocks.getUsageLogs.mockReset();
   });
 
-  test("first load: only the table's skeleton, and the summary and pager say — instead of 0", async () => {
+  test("first load: table skeleton + inline micro-skeletons in summary and pager (no — / -- or 0)", async () => {
     const first = deferred<ReturnType<typeof oneRow>>();
     mocks.getUsageLogs.mockReturnValue(first.promise);
     renderRequestLogsPage();
@@ -76,10 +76,11 @@ describe("RequestLogsPage loading states", () => {
     // No page overlay on top of the skeleton (it used to blur it), and the grid says it is busy.
     expect(blurOverlay()).toBeNull();
     expect(screen.getByRole("grid")).toHaveAttribute("aria-busy", "true");
-    // "0 requests / 0.0% / 0–0 of 0" looked like there was no data at all.
-    expect(summaryValue("Requests")).toBe("—");
-    expect(summaryValue("Success Rate")).toBe("—");
-    expect(pager().getByText("—")).toBeInTheDocument();
+    // 首次真正无数据加载中渲染轻量微骨架胶囊，绝不渲染 "—" / "--" 或假 0。
+    expect(document.querySelectorAll("[data-summary-skeleton='true']").length).toBeGreaterThanOrEqual(4);
+    expect(screen.getByTestId("pagination-pending-skeleton")).toHaveClass("sn-sk");
+    expect(screen.queryByText("—")).toBeNull();
+    expect(screen.queryByText("--")).toBeNull();
     expect(screen.queryByText("No records")).toBeNull();
 
     first.resolve(oneRow());
@@ -87,7 +88,10 @@ describe("RequestLogsPage loading states", () => {
     expect(await within(grid).findByText("gpt-5.1-codex")).toBeInTheDocument();
     expect(summaryValue("Requests")).toBe("1");
     expect(summaryValue("Success Rate")).toBe("100.0%");
-    expect(pager().getByText("1–1 of 1")).toBeInTheDocument();
+    expect(document.querySelectorAll("[data-summary-skeleton='true']")).toHaveLength(0);
+    expect(
+      screen.getByRole("navigation", { name: "Pagination" }).querySelector('[data-flow-text="1–1 of 1"]'),
+    ).toBeInTheDocument();
     expect(grid).not.toHaveAttribute("aria-busy");
   });
 
@@ -108,6 +112,10 @@ describe("RequestLogsPage loading states", () => {
     expect(blurOverlay()).toBeNull();
     expect(summaryValue("Requests")).toBe("1");
     expect(summaryValue("Success Rate")).toBe("100.0%");
+    // Stale-while-revalidate: 已有数据刷新时绝不退回骨架或横线。
+    expect(document.querySelectorAll("[data-summary-skeleton='true']")).toHaveLength(0);
+    expect(screen.queryByTestId("pagination-pending-skeleton")).toBeNull();
+    expect(pager().queryByText("—")).toBeNull();
   });
 
   test("a failed load is the table's error state with a retry, not a toast", async () => {

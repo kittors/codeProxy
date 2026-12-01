@@ -13,7 +13,7 @@ import {
   NO_CC_SWITCH_IMPORT_CAPABILITIES,
   type CcSwitchImportCapabilities,
 } from "@code-proxy/api-client/endpoints/ccswitch-import-configs";
-import { Button, GRID_WIDTH } from "@code-proxy/ui";
+import { Button, GRID_WIDTH, NumberFlowText } from "@code-proxy/ui";
 import { Card } from "@code-proxy/ui";
 import { ConfirmModal } from "@code-proxy/ui";
 import { useToast } from "@code-proxy/ui";
@@ -390,7 +390,15 @@ export function CcSwitchImportSettingsPage() {
       <Card
         flat
         title={t("ccswitch.config_table_title")}
-        description={t("ccswitch.config_table_description", { count: configs.length })}
+        description={
+          <NumberFlowText
+            template={t("ccswitch.config_table_description", {
+              count: configs.length,
+              skipInterpolation: true,
+            })}
+            tokens={{ count: { value: configs.length, format: (v) => Math.round(v).toLocaleString() } }}
+          />
+        }
         className="md:flex md:min-h-0 md:flex-1 md:flex-col"
         bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
       >

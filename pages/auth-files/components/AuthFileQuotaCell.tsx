@@ -30,15 +30,11 @@ export interface AuthFileQuotaCellProps {
   errorText: string;
 }
 
-const Dash = () => <span className="text-xs text-slate-400 dark:text-white/40">--</span>;
-
 /**
  * The quota column of the AI accounts table.
  *
  * Four states, kept apart on purpose: no quota concept for this provider, a
- * failed probe with nothing cached, a probe still running, and data. The middle
- * two both used to print "--", so a row that was merely still loading looked
- * exactly like one that had nothing to report.
+ * failed probe with nothing cached, a probe still running, and data.
  */
 export function AuthFileQuotaCell({
   provider,
@@ -51,7 +47,7 @@ export function AuthFileQuotaCell({
   resolvePercentText,
   errorText,
 }: AuthFileQuotaCellProps) {
-  if (!provider) return <Dash />;
+  if (!provider) return null;
 
   const rawItems = Array.isArray(state.items) ? (state.items as QuotaItem[]) : [];
   const items = provider === "antigravity" ? filterAntigravityQuotaItems(rawItems) : rawItems;
@@ -65,7 +61,7 @@ export function AuthFileQuotaCell({
     if (shouldShowQuotaPlaceholder(state, pageProbing)) {
       return <QuotaMetricChipsSkeleton chips={expectedQuotaSlotCount(provider)} />;
     }
-    return <Dash />;
+    return null;
   }
 
   return (

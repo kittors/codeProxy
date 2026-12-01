@@ -10,8 +10,7 @@ import {
   getCompactNumberParts,
   type CompactNumberOptions,
 } from "@code-proxy/domain";
-import { HoverTooltip, chartGradient, chartTooltipStyle } from "@code-proxy/ui";
-import { AnimatedNumber } from "@code-proxy/ui";
+import { HoverTooltip, NumberFlow, chartGradient, chartTooltipStyle } from "@code-proxy/ui";
 
 export const DASHBOARD_COMPACT_OPTIONS = {
   threshold: 10_000,
@@ -39,7 +38,7 @@ export const formatDashboardTooltipCost = (value: number) =>
 export function DashboardMetricValue({
   value,
   variant = "number",
-  animated = false,
+  animated = true,
   className,
 }: {
   value: number;
@@ -56,7 +55,7 @@ export function DashboardMetricValue({
       : formatDashboardTooltipNumber(value);
   const compact = getCompactNumberParts(value, compactOptions).compact;
   const content = animated ? (
-    <AnimatedNumber value={value} format={format} className={className} />
+    <NumberFlow value={value} format={format} className={className} />
   ) : (
     <span className={["inline-block tabular-nums", className].filter(Boolean).join(" ")}>
       {format(value)}
@@ -68,7 +67,9 @@ export function DashboardMetricValue({
       content={tooltip}
       disabled={!compact}
       placement="top"
-      className={compact ? "cursor-help" : undefined}
+      className={[animated ? "align-[-0.22em]" : null, compact ? "cursor-help" : null]
+        .filter(Boolean)
+        .join(" ") || undefined}
     >
       {content}
     </HoverTooltip>

@@ -167,7 +167,7 @@ export function ModerationMetricsModal({ open, onClose }: ModerationMetricsModal
                   <Icon size={14} className={`shrink-0 text-sn-label3 ${iconHueClass(Icon)}`} aria-hidden="true" />
                   <span className="min-w-0 truncate">{tile.title}</span>
                 </p>
-                <div className="mt-2.5 min-w-0 overflow-hidden text-2xl font-semibold tracking-tight tabular-nums text-sn-label">
+                <div className="mt-2.5 min-w-0 text-2xl leading-snug font-semibold tracking-tight tabular-nums text-sn-label">
                   {loading && !metrics ? (
                     <Skeleton className="my-1 h-6 w-16" />
                   ) : (

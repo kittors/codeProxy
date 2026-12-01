@@ -13,6 +13,7 @@ import { Progress } from "satin-ui/react";
 import { Table as SatinTable } from "satin-ui/react/table";
 import type { SatinInstance, TableApi } from "satin-ui/react";
 import { EmptyState } from "../feedback/EmptyState";
+import { NumberFlowText } from "../feedback/NumberFlow";
 import { Button } from "../primitives/Button";
 import { GridColumnMenu } from "./GridColumnMenu";
 import { GridPopover } from "./GridPopover";
@@ -659,9 +660,12 @@ export function DataGrid<T>({
   const bulkNode =
     selectable && selectedCount > 0 ? (
       <>
-        <span className="whitespace-nowrap font-semibold tabular-nums">
-          {t("data_grid.selected_rows", { count: selectedCount })}
-        </span>
+        <NumberFlowText
+          className="font-semibold"
+          effect="fade"
+          template={t("data_grid.selected_rows", { count: selectedCount, skipInterpolation: true })}
+          tokens={{ count: { value: selectedCount, format: (v) => Math.round(v).toLocaleString() } }}
+        />
         {selectionSummary ? (
           <span className="max-w-56 truncate text-xs opacity-80">
             {selectionSummary({ count: selectedCount, clear: clearSelection })}

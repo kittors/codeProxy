@@ -11,7 +11,7 @@ import {
   Sparkles,
 } from "@code-proxy/ui/icons";
 import type { AuthFileTrendResponse } from "@code-proxy/api-client/endpoints/usage";
-import { DialogIcon, type Hue } from "@code-proxy/ui";
+import { DialogIcon, NumberFlow, type Hue } from "@code-proxy/ui";
 import { QUOTA_HUE } from "../helpers/quotaSeriesColors";
 import { buildTrendQuotaSummary, formatCurrency, formatPercent } from "../hooks/trendQuotaSummary";
 
@@ -133,7 +133,7 @@ export function TrendSummaryGrid({
           icon={<History />}
           hue="blue"
           label={t("auth_files.trend_last_7_days_requests")}
-          value={formatCount(trend.request_total)}
+          value={<NumberFlow value={trend.request_total} format={formatCount} />}
         />
       ) : null}
       {displayCycleRequestTotal > 0 ? (
@@ -141,7 +141,7 @@ export function TrendSummaryGrid({
           icon={<Activity />}
           hue="blue"
           label={t("auth_files.trend_current_weekly_cycle")}
-          value={formatCount(displayCycleRequestTotal)}
+          value={<NumberFlow value={displayCycleRequestTotal} format={formatCount} />}
         />
       ) : null}
       {displayCycleCostTotal > 0 ? (
@@ -149,23 +149,28 @@ export function TrendSummaryGrid({
           icon={<CircleDollarSign />}
           hue="amber"
           label={t("auth_files.trend_current_cycle_cost")}
-          value={formatCurrency(displayCycleCostTotal)}
+          value={<NumberFlow value={displayCycleCostTotal} format={formatCurrency} />}
         />
       ) : null}
-      <TrendSummaryTile
-        icon={<Sparkles />}
-        hue="violet"
-        label={t("auth_files.trend_current_cycle_tokens")}
-        value={
-          displayCycleTotalTokens === null ? "--" : displayCycleTotalTokens.toLocaleString(i18n.language)
-        }
-      />
+      {displayCycleTotalTokens !== null ? (
+        <TrendSummaryTile
+          icon={<Sparkles />}
+          hue="violet"
+          label={t("auth_files.trend_current_cycle_tokens")}
+          value={
+            <NumberFlow
+              value={displayCycleTotalTokens}
+              format={(v) => Math.round(v).toLocaleString(i18n.language)}
+            />
+          }
+        />
+      ) : null}
       {fiveHourQuotaKey !== null && estimatedFiveHourQuota > 0 ? (
         <TrendSummaryTile
           icon={<Gauge />}
           hue={QUOTA_HUE}
           label={t("auth_files.trend_predicted_5h_window_quota")}
-          value={formatCurrency(estimatedFiveHourQuota)}
+          value={<NumberFlow value={estimatedFiveHourQuota} format={formatCurrency} />}
         />
       ) : null}
       {showPredictedWeeklyQuota && estimatedWeeklyQuota > 0 ? (
@@ -174,7 +179,7 @@ export function TrendSummaryGrid({
           icon={<Gauge />}
           hue={QUOTA_HUE}
           label={t("auth_files.trend_predicted_week_window_quota")}
-          value={formatCurrency(estimatedWeeklyQuota)}
+          value={<NumberFlow value={estimatedWeeklyQuota} format={formatCurrency} />}
           hint={
             projectionIsAttributable
               ? t("auth_files.trend_predicted_quota_attributable_hint", {
@@ -189,7 +194,7 @@ export function TrendSummaryGrid({
           icon={<ChartPie />}
           hue={QUOTA_HUE}
           label={t("auth_files.trend_weekly_quota_used")}
-          value={formatPercent(weeklyQuotaUsedPercent)}
+          value={<NumberFlow value={weeklyQuotaUsedPercent} format={formatPercent} />}
         />
       ) : null}
       {showExternalQuotaUsed ? (
@@ -198,7 +203,7 @@ export function TrendSummaryGrid({
           icon={<ExternalLink />}
           hue={QUOTA_HUE}
           label={t("auth_files.trend_external_quota_used")}
-          value={formatPercent(externalQuotaUsedPercent)}
+          value={<NumberFlow value={externalQuotaUsedPercent} format={formatPercent} />}
         />
       ) : null}
       {trend.cycle_start ? (

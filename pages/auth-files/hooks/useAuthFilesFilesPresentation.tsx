@@ -17,7 +17,7 @@ import { AuthFilePlanBadge } from "../components/AuthFilePlanBadge";
 import { AuthFileSubscriptionBadge } from "../components/AuthFileSubscriptionBadge";
 import { ProviderTag, Tabs, TabsList, TabsTrigger } from "@code-proxy/ui";
 import { GRID_ROW_ACTIONS_COLUMN, GRID_WIDTH, GridRowActions, HoverTooltip } from "@code-proxy/ui";
-import { Checkbox, ToggleSwitch, type DataGridColumn } from "@code-proxy/ui";
+import { Checkbox, Skeleton, ToggleSwitch, type DataGridColumn } from "@code-proxy/ui";
 import {
   type FilesViewMode,
   type UsageIndex,
@@ -562,10 +562,8 @@ export function useAuthFilesFilesPresentation({
               {typeof calls === "number" ? (
                 calls
               ) : !statusUsageReady && statusUsageLoading ? (
-                <Loader2 size={12} className="animate-spin" aria-label={t("common.loading")} />
-              ) : (
-                "--"
-              )}
+                <Skeleton className="h-3.5 w-8" rounded="full" />
+              ) : null}
             </span>
           );
         },
@@ -580,7 +578,7 @@ export function useAuthFilesFilesPresentation({
           const hasUsage = stats.success + stats.failure > 0;
           return (
             <span className="text-xs font-semibold tabular-nums text-sn-label2 colorful:text-emerald-700 colorful:dark:text-emerald-200">
-              {statusUsageReady || hasUsage ? stats.success : "--"}
+              {statusUsageReady || hasUsage ? stats.success : statusUsageLoading ? <Skeleton className="h-3.5 w-8" rounded="full" /> : null}
             </span>
           );
         },
@@ -595,7 +593,7 @@ export function useAuthFilesFilesPresentation({
           const hasUsage = stats.success + stats.failure > 0;
           return (
             <span className="text-xs font-semibold tabular-nums text-rose-700 dark:text-rose-200">
-              {statusUsageReady || hasUsage ? stats.failure : "--"}
+              {statusUsageReady || hasUsage ? stats.failure : statusUsageLoading ? <Skeleton className="h-3.5 w-8" rounded="full" /> : null}
             </span>
           );
         },
@@ -630,7 +628,7 @@ export function useAuthFilesFilesPresentation({
             resolveResetText={(item) => formatQuotaResetTextChip(item?.resetAtMs)}
             resolvePercentText={(item, tone) =>
               (item?.value ? translateQuotaText(item.value) : undefined) ??
-              (tone.normalized === null ? "--" : `${Math.round(tone.normalized)}%`)
+              (tone.normalized === null ? "" : `${Math.round(tone.normalized)}%`)
             }
             errorText={t("common.error")}
           />
