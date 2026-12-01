@@ -192,7 +192,7 @@ export function MetricCell({
       </div>
       <p
         title={valueTitle ?? (typeof value === "string" ? value : undefined)}
-        className={`truncate text-base font-semibold leading-snug tabular-nums ${levelText(level)}`}
+        className={`min-h-[1.375em] truncate text-base font-semibold leading-snug tabular-nums ${levelText(level)}`}
       >
         {value}
       </p>
@@ -230,7 +230,7 @@ export function Stat({
   return (
     <div className="min-w-0" title={title}>
       <dt className="truncate text-2xs text-sn-label3">{label}</dt>
-      <dd className={`truncate text-xs font-semibold leading-snug tabular-nums ${levelText(level)}`}>{value}</dd>
+      <dd className={`min-h-[1.375em] truncate text-xs font-semibold leading-snug tabular-nums ${levelText(level)}`}>{value}</dd>
     </div>
   );
 }

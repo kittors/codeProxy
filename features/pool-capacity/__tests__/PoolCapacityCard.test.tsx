@@ -100,7 +100,8 @@ describe("PoolCapacityCard", () => {
     expect(
       within(row).getByText("No quota data yet for the Kiro pool in monthly credits"),
     ).toBeInTheDocument();
-    expect(within(row).getByText("--")).toBeInTheDocument();
+    expect(within(row).queryByText("--")).toBeNull();
+    expect(within(row).queryByText("—")).toBeNull();
     expect(row).toHaveAttribute("data-tone", "unknown");
   });
 

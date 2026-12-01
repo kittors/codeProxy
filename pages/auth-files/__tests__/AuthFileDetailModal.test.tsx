@@ -414,7 +414,8 @@ describe("AuthFileDetailModal", () => {
     });
 
     expectSummaryCard("Current weekly cycle", "2");
-    expectSummaryCard("Current cycle tokens", "--");
+    expect(screen.queryByText("Current cycle tokens")).not.toBeInTheDocument();
+    expect(screen.queryByText("--")).not.toBeInTheDocument();
     expect(screen.queryByText("Current cycle cost")).not.toBeInTheDocument();
     expect(screen.queryByText("Predicted 5-hour window quota")).not.toBeInTheDocument();
     expect(screen.queryByText("Predicted weekly window quota")).not.toBeInTheDocument();

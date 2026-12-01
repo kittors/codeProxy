@@ -1,6 +1,7 @@
 import {
   HoverTooltip,
   NumberFlow,
+  Skeleton,
   formatCompactNumber,
   formatInteger,
   formatUsd,
@@ -11,11 +12,22 @@ import { useTranslation } from "react-i18next";
 /**
  * 标题下的一行汇总：跟随当前时间范围与筛选重算，悬停每一项看口径与精确值。
  * 数值占固定的最小宽度（等宽数字）：筛选后「1,354」变成「263」时后面几项不会往左挪。
- * 第一页还没回来时是占位「—」，不显示 0（「0 条记录、成功率 0%」看起来像真的没有数据）。
+ * 首次真正无数据加载中渲染与数值同宽同高的轻量 Satin 微骨架胶囊（绝不显示 — / -- 或假 0）；
+ * 已有数据后切时间范围、筛选或刷新维持 stale-while-revalidate，原地保留旧值并由 NumberFlow 滚动过渡；
+ * 真实无该指标（如 0 请求时的成功率、无缓存上报时的缓存命中率）按语义自然隐去，不留横线噪音。
  */
 
-const PENDING = "—";
 const formatRate = (value: number) => `${value.toFixed(1)}%`;
+
+function StatSkeleton({ widthClass = "w-10" }: { widthClass?: string }) {
+  return (
+    <Skeleton
+      data-summary-skeleton="true"
+      className={`h-3.5 ${widthClass}`}
+      rounded="full"
+    />
+  );
+}
 
 function Stat({
   label,
@@ -46,7 +58,7 @@ export interface RequestLogSummaryStats {
   successRate: number;
   totalTokens: number;
   totalCost: number;
-  /** 缓存命中率（0–100）与它的口径；null 是没人报告缓存用量，显示「—」。 */
+  /** 缓存命中率（0–100）与它的口径；null 是没人报告缓存用量，自然隐去该项。 */
   cache?: { percent: number | null; label: string; hint: string };
 }
 
@@ -58,34 +70,49 @@ export function RequestLogSummary({
   pending: boolean;
 }) {
   const { t } = useTranslation();
-  const show = (render: () => ReactNode) => (pending ? PENDING : render());
+  const hasCachePercent = stats.cache?.percent !== null && stats.cache?.percent !== undefined;
+
   return (
     <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs" aria-live="polite">
       <Stat
         label={t("request_logs.summary_requests")}
         width="min-w-[6ch]"
-        value={show(() => (
-          <NumberFlow value={stats.total} format={(v) => formatCompactNumber(v)} />
-        ))}
+        value={
+          pending ? (
+            <StatSkeleton widthClass="w-11" />
+          ) : (
+            <NumberFlow value={stats.total} format={(v) => formatCompactNumber(v)} />
+          )
+        }
         hint={
           pending
             ? t("request_logs.summary_requests_hint")
             : `${t("request_logs.summary_requests_hint")} · ${formatInteger(stats.total)}`
         }
       />
-      <Stat
-        label={t("common.success_rate")}
-        width="min-w-[5.5ch]"
-        value={show(() =>
-          stats.total > 0 ? <NumberFlow value={stats.successRate} format={formatRate} /> : PENDING,
-        )}
-        hint={t("request_logs.summary_success_hint")}
-      />
+      {pending || stats.total > 0 ? (
+        <Stat
+          label={t("common.success_rate")}
+          width="min-w-[5.5ch]"
+          value={
+            pending ? (
+              <StatSkeleton widthClass="w-10" />
+            ) : (
+              <NumberFlow value={stats.successRate} format={formatRate} />
+            )
+          }
+          hint={t("request_logs.summary_success_hint")}
+        />
+      ) : null}
       <Stat
         label={t("request_logs.col_total_token")}
-        value={show(() => (
-          <NumberFlow value={stats.totalTokens} format={(v) => formatCompactNumber(v)} />
-        ))}
+        value={
+          pending ? (
+            <StatSkeleton widthClass="w-10" />
+          ) : (
+            <NumberFlow value={stats.totalTokens} format={(v) => formatCompactNumber(v)} />
+          )
+        }
         hint={
           pending
             ? t("request_logs.summary_tokens_hint")
@@ -95,21 +122,25 @@ export function RequestLogSummary({
       <Stat
         label={t("request_logs.col_cost")}
         width="min-w-[7ch]"
-        value={show(() => (
-          <NumberFlow value={stats.totalCost} format={(v) => formatUsd(v)} />
-        ))}
+        value={
+          pending ? (
+            <StatSkeleton widthClass="w-12" />
+          ) : (
+            <NumberFlow value={stats.totalCost} format={(v) => formatUsd(v)} />
+          )
+        }
         hint={t("request_logs.summary_cost_hint")}
       />
-      {stats.cache ? (
+      {stats.cache && (pending || hasCachePercent) ? (
         <Stat
           label={stats.cache.label}
-          value={show(() =>
-            stats.cache?.percent === null || stats.cache?.percent === undefined ? (
-              PENDING
+          value={
+            pending ? (
+              <StatSkeleton widthClass="w-10" />
             ) : (
-              <NumberFlow value={stats.cache.percent} format={formatRate} />
-            ),
-          )}
+              <NumberFlow value={stats.cache.percent as number} format={formatRate} />
+            )
+          }
           hint={stats.cache.hint}
         />
       ) : null}

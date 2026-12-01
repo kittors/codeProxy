@@ -152,21 +152,19 @@ export function TrendSummaryGrid({
           value={<NumberFlow value={displayCycleCostTotal} format={formatCurrency} />}
         />
       ) : null}
-      <TrendSummaryTile
-        icon={<Sparkles />}
-        hue="violet"
-        label={t("auth_files.trend_current_cycle_tokens")}
-        value={
-          displayCycleTotalTokens === null ? (
-            "--"
-          ) : (
+      {displayCycleTotalTokens !== null ? (
+        <TrendSummaryTile
+          icon={<Sparkles />}
+          hue="violet"
+          label={t("auth_files.trend_current_cycle_tokens")}
+          value={
             <NumberFlow
               value={displayCycleTotalTokens}
               format={(v) => Math.round(v).toLocaleString(i18n.language)}
             />
-          )
-        }
-      />
+          }
+        />
+      ) : null}
       {fiveHourQuotaKey !== null && estimatedFiveHourQuota > 0 ? (
         <TrendSummaryTile
           icon={<Gauge />}

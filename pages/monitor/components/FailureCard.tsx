@@ -195,9 +195,11 @@ export function FailureCard({
                             .join(" · ")}
                         </span>
                       </span>
-                      <span className="shrink-0 tabular-nums text-sn-label2">
-                        {failure.latency_ms > 0 ? formatMonitorDuration(failure.latency_ms) : "—"}
-                      </span>
+                      {failure.latency_ms > 0 ? (
+                        <span className="shrink-0 tabular-nums text-sn-label2">
+                          {formatMonitorDuration(failure.latency_ms)}
+                        </span>
+                      ) : null}
                       {canViewDetail ? (
                         <Button
                           variant="ghost"

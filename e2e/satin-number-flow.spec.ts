@@ -94,6 +94,15 @@ test.describe("Satin NumberFlow across codeProxy", () => {
   }) => {
     await seedAdminSession(page);
 
+    let releaseFirstLoad: (() => void) | null = null;
+    let firstLoadReleased = false;
+    const firstLoadGate = new Promise<void>((resolve) => {
+      releaseFirstLoad = () => {
+        firstLoadReleased = true;
+        resolve();
+      };
+    });
+
     await page.route("**/v0/management/**", async (route) => {
       const url = new URL(route.request().url());
       const json = (body: unknown) =>
@@ -106,6 +115,11 @@ test.describe("Satin NumberFlow across codeProxy", () => {
       if (url.pathname.endsWith("/usage/logs")) {
         const days = Number(url.searchParams.get("days") ?? "7");
         const is30d = days >= 30;
+        if (!firstLoadReleased) {
+          await firstLoadGate;
+        } else if (is30d) {
+          await new Promise((r) => setTimeout(r, 260));
+        }
         const total = is30d ? 182_410 : 50_059;
         return json({
           items: makeLogRows(is30d ? 9000 : 3000),
@@ -155,6 +169,22 @@ test.describe("Satin NumberFlow across codeProxy", () => {
     });
 
     await page.goto("/#/runtime/request-logs");
+
+    // 1. 首次真正无数据加载态：顶部汇总条与左下分页显示轻量 Satin 微骨架，绝不出现 "—" 或 "--"
+    await expect(page.locator("[data-summary-skeleton='true']").first()).toBeVisible({ timeout: 10_000 });
+    expect(await page.locator("[data-summary-skeleton='true']").count()).toBeGreaterThanOrEqual(4);
+    await expect(page.getByTestId("pagination-pending-skeleton")).toBeVisible();
+    const pendingHeaderAndPager = await page.evaluate(() => {
+      const headerText = document.querySelector("header")?.textContent ?? "";
+      const pagerText = document.querySelector('nav[aria-label*="分页"], nav[aria-label*="Pagination"]')?.textContent ?? "";
+      return `${headerText}\n${pagerText}`;
+    });
+    expect(pendingHeaderAndPager).not.toContain("—");
+    expect(pendingHeaderAndPager).not.toContain("--");
+    await maybeScreenshot(page, "00-request-logs-loading.png");
+
+    // 放行首次数据
+    releaseFirstLoad?.();
     await expect(page.locator("tr[data-row-key]").first()).toBeVisible({ timeout: 15_000 });
 
     // 验证 5 项汇总均挂载真实 Satin .sn-nf[data-nf-style="roll"] 滚筒组件
@@ -200,8 +230,14 @@ test.describe("Satin NumberFlow across codeProxy", () => {
     await page.waitForTimeout(350);
     await maybeScreenshot(page, "01-request-logs-7d.png");
 
-    // 切换时间范围到 30 天，验证顶部汇总与分页总条数均以 Satin NumberFlow 实时更新
+    // 切换时间范围到 30 天：验证 stale-while-revalidate（切换期间旧值原地保留、绝不回退骨架或横线），
+    // 数据到达后顶部汇总与分页总条数以 Satin NumberFlow 丝滑滚动到新值
     await page.getByRole("tab", { name: "30 天" }).click();
+    await page.waitForTimeout(80);
+    expect(await page.locator("[data-summary-skeleton='true']").count()).toBe(0);
+    expect(await page.getByTestId("pagination-pending-skeleton").count()).toBe(0);
+    await expect(page.locator('.sn-nf[aria-label="50.1K"]').first()).toBeVisible();
+
     const expected30d = ["182K", "99.3%", "24.9B", "$9,124.50", "96.4%"];
     for (const value of expected30d) {
       await expect(page.locator(`.sn-nf[aria-label="${value}"]`).first()).toBeVisible();
@@ -358,7 +394,7 @@ test.describe("Satin NumberFlow across codeProxy", () => {
     await expect(page.locator('.sn-nf[aria-label="95.80%"]').first()).toBeVisible();
   });
 
-  test("监控中心健康评分、黄金指标、环比胶囊与分位数均接入 Satin NumberFlow", async ({
+  test("监控中心健康评分、黄金指标、环比胶囊与模型性能三联动微动效零闪烁验证", async ({
     page,
   }) => {
     await seedAdminSession(page);
@@ -367,6 +403,7 @@ test.describe("Satin NumberFlow across codeProxy", () => {
     const histogram = Array.from({ length: bounds.length + 1 }, (_, i) =>
       i === 4 ? 420 : i === 5 ? 310 : i === 6 ? 180 : 40,
     );
+    let overviewRound = 0;
 
     await page.route("**/v0/**", async (route) => {
       const url = new URL(route.request().url());
@@ -378,11 +415,109 @@ test.describe("Satin NumberFlow across codeProxy", () => {
       if (url.pathname.endsWith("/update/check")) return json({ has_update: false });
 
       if (url.pathname.endsWith("/usage/monitor/overview")) {
+        overviewRound += 1;
+        if (overviewRound > 1) {
+          await new Promise((r) => setTimeout(r, 180));
+        }
+        const bump = (overviewRound - 1) * 1;
+        const swap = overviewRound % 2 === 0;
+        const modelRows = [
+          {
+            key: "gpt-5.4-codex",
+            label: "gpt-5.4-codex",
+            requests: 2_384 + bump * 240,
+            success: 2_382 + bump * 238,
+            failed: 2 + bump * 2,
+            success_rate: 99.92 - bump * 0.08,
+            latency_avg_ms: 17_800 - bump * 600,
+            total_tokens: 461_400_000 + bump * 24_000_000,
+            cost: 168.7 + bump * 11.4,
+            first_token_avg_ms: 4_850,
+            generation_samples: 1_900,
+            generation_tokens_per_second: 148 + bump * 9,
+            performance: {
+              first_token_ms: { samples: 1_900, p50: 4_790 - bump * 220, p90: 21_500 - bump * 800 },
+              generation_speed: { samples: 1_900, p50: 146 + bump * 8, p90: 207 + bump * 6 },
+              first_token_ms_per_1k_input: 112,
+            },
+            trend: swap ? [380, 520, 460, 610, 580, 740] : [220, 260, 410, 340, 590, 490],
+            trend_failed: [0, 1, 0, 1, 0, 1],
+          },
+          {
+            key: "claude-opus-4-6",
+            label: "claude-opus-4-6",
+            requests: 1_960 + bump * 380,
+            success: 1_942 + bump * 375,
+            failed: 18 + bump * 5,
+            success_rate: 99.08 + bump * 0.14,
+            latency_avg_ms: 14_200 - bump * 500,
+            total_tokens: 342_000_000 + bump * 38_000_000,
+            cost: 214.35 + bump * 18.2,
+            first_token_avg_ms: 3_120,
+            generation_samples: 1_520,
+            generation_tokens_per_second: 92 + bump * 11,
+            performance: {
+              first_token_ms: { samples: 1_520, p50: 2_940 - bump * 160, p90: 11_400 - bump * 400 },
+              generation_speed: { samples: 1_520, p50: 89 + bump * 10, p90: 132 + bump * 9 },
+              first_token_ms_per_1k_input: 86,
+            },
+            trend: swap ? [620, 410, 590, 320, 690, 540] : [180, 390, 250, 520, 310, 460],
+            trend_failed: [2, 4, 1, 3, 2, 1],
+          },
+          {
+            key: "gemini-3.8-pro",
+            label: "gemini-3.8-pro",
+            requests: 1_120 + bump * 160,
+            success: 1_108 + bump * 158,
+            failed: 12 + bump * 2,
+            success_rate: 98.93,
+            latency_avg_ms: 9_600,
+            total_tokens: 198_500_000 + bump * 12_000_000,
+            cost: 84.12 + bump * 6.5,
+            first_token_avg_ms: 2_250,
+            generation_samples: 980,
+            generation_tokens_per_second: 168 + bump * 7,
+            performance: {
+              first_token_ms: { samples: 980, p50: 2_180, p90: 6_840 },
+              generation_speed: { samples: 980, p50: 164 + bump * 6, p90: 238 + bump * 5 },
+              first_token_ms_per_1k_input: 64,
+            },
+            trend: swap ? [160, 290, 220, 360, 280, 410] : [260, 180, 310, 240, 190, 280],
+            trend_failed: [1, 0, 2, 1, 0, 1],
+          },
+          {
+            key: "gpt-5.6-terra",
+            label: "gpt-5.6-terra",
+            requests: 420 + bump * 50,
+            success: 416 + bump * 49,
+            failed: 4 + bump,
+            success_rate: 99.05,
+            latency_avg_ms: 6_400,
+            total_tokens: 48_200_000 + bump * 4_000_000,
+            cost: 19.8 + bump * 2.1,
+            first_token_avg_ms: 1_820,
+            generation_samples: 0,
+            generation_tokens_per_second: null,
+            performance: {
+              first_token_ms: { samples: 280, p50: 1_750, p90: 4_120 },
+              generation_speed: { samples: 0, p50: 0, p90: 0 },
+              first_token_ms_per_1k_input: null,
+            },
+            trend: swap ? [50, 95, 70, 110, 85, 130] : [80, 60, 105, 75, 90, 65],
+            trend_failed: [0, 0, 1, 0, 0, 1],
+          },
+        ];
+        if (swap) {
+          // 模拟刷新时前两名排名互换，验证稳定 rowKey 下行 DOM 与子组件不重建、不闪烁
+          const [first, second, ...rest] = modelRows;
+          modelRows.splice(0, modelRows.length, second, first, ...rest);
+        }
+        const totalReq = modelRows.reduce((acc, row) => acc + row.requests, 0) + 8_936;
         return json({
           generated_at: "2026-12-01T11:20:00+08:00",
           capabilities: { "in-flight-requests": true },
           range: {
-            key: "24h",
+            key: url.searchParams.get("range") ?? "24h",
             start: "2026-11-30T11:20:00+08:00",
             end: "2026-12-01T11:20:00+08:00",
             previous_start: "2026-11-29T11:20:00+08:00",
@@ -392,16 +527,16 @@ test.describe("Satin NumberFlow across codeProxy", () => {
           },
           summary: {
             current: {
-              requests: 14_820,
-              success: 14_672,
+              requests: totalReq,
+              success: totalReq - 148,
               failed: 148,
               streaming: 11_900,
               success_rate: 99.0,
-              total_tokens: 1_840_000_000,
+              total_tokens: 1_840_000_000 + bump * 80_000_000,
               output_tokens: 120_000_000,
               cached_tokens: 1_580_000_000,
               cache_hit_rate: 95.4,
-              cost: 682.45,
+              cost: 682.45 + bump * 35.2,
               latency_avg_ms: 1_840,
               first_token_avg_ms: 420,
             },
@@ -422,8 +557,8 @@ test.describe("Satin NumberFlow across codeProxy", () => {
           },
           series: Array.from({ length: 12 }, (_, idx) => ({
             start: `2026-12-01T${String(idx).padStart(2, "0")}:00:00+08:00`,
-            requests: 1_050 + idx * 45,
-            success: 1_040 + idx * 44,
+            requests: 1_050 + idx * 45 + bump * 20,
+            success: 1_040 + idx * 44 + bump * 20,
             failed: 10 + (idx % 3),
             success_rate: 98.8 + (idx % 3) * 0.2,
             total_tokens: 140_000_000 + idx * 5_000_000,
@@ -456,29 +591,8 @@ test.describe("Satin NumberFlow across codeProxy", () => {
             },
           },
           models: {
-            rows: [
-              {
-                key: "claude-opus-4-6",
-                label: "claude-opus-4-6",
-                requests: 8_420,
-                success: 8_360,
-                failed: 60,
-                success_rate: 99.29,
-                trend: [600, 720, 740],
-                trend_failed: [4, 5, 6],
-              },
-              {
-                key: "gpt-5.4",
-                label: "gpt-5.4",
-                requests: 6_400,
-                success: 6_312,
-                failed: 88,
-                success_rate: 98.63,
-                trend: [500, 520, 580],
-                trend_failed: [8, 7, 6],
-              },
-            ],
-            total: 2,
+            rows: modelRows,
+            total: modelRows.length,
           },
           channels: {
             rows: [
@@ -490,6 +604,7 @@ test.describe("Satin NumberFlow across codeProxy", () => {
                 requests: 8_420,
                 failed: 60,
                 success_rate: 99.29,
+                trend: [600, 720, 740],
               },
               {
                 key: "codex-main",
@@ -499,6 +614,7 @@ test.describe("Satin NumberFlow across codeProxy", () => {
                 requests: 6_400,
                 failed: 88,
                 success_rate: 98.63,
+                trend: [500, 520, 580],
               },
             ],
             total: 2,
@@ -534,7 +650,7 @@ test.describe("Satin NumberFlow across codeProxy", () => {
           },
           recent_failures: [],
           filters: {
-            models: [{ value: "claude-opus-4-6", label: "claude-opus-4-6", requests: 8_420 }],
+            models: modelRows.map((row) => ({ value: row.key, label: row.label, requests: row.requests })),
             channels: [{ value: "claude-main", label: "Claude Main", requests: 8_420, provider: "claude" }],
             consumers: [{ value: "eu:team", label: "核心研发", requests: 14_820, kind: "end_user" }],
           },
@@ -583,11 +699,105 @@ test.describe("Satin NumberFlow across codeProxy", () => {
 
     await page.goto("/#/runtime/monitor");
     await expect(page.locator('.sn-nf[data-nf-style="roll"]').first()).toBeVisible({ timeout: 15_000 });
-    // 校验滚筒主指标与环比 fade 小胶囊同时存在
-    expect(await page.locator('.sn-nf[data-nf-style="roll"]').count()).toBeGreaterThanOrEqual(12);
+    expect(await page.locator('.sn-nf[data-nf-style="roll"]').count()).toBeGreaterThanOrEqual(18);
     expect(await page.locator('.sn-nf[data-nf-style="fade"]').count()).toBeGreaterThanOrEqual(6);
 
     await page.waitForTimeout(450);
     await maybeScreenshot(page, "03-monitor.png");
+
+    // 滚动到「模型性能」卡片并校验三联动（ShareBar scaleX + 7 列轻量 NumberFlow + Sparkline Morphing）与零 "—" / "--"
+    const modelSection = page.locator("section", { has: page.getByRole("heading", { name: /^模型性能/ }) }).first();
+    await modelSection.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(200);
+    await maybeScreenshot(page, "04-monitor-model-performance.png");
+
+    const beforeSnapshot = await page.evaluate(() => {
+      const heading = Array.from(document.querySelectorAll("h3")).find((h) => h.textContent?.includes("模型性能"));
+      const card = heading?.closest("section");
+      const tr = Array.from(card?.querySelectorAll("tr[data-row-key]") ?? []).find((r) =>
+        r.textContent?.includes("claude-opus-4-6"),
+      ) as HTMLTableRowElement | undefined;
+      const bar = tr?.querySelector("[data-share-bar-fill='true']") as HTMLElement | null;
+      const svg = tr?.querySelector("svg[data-sparkline-morph='true']") as SVGSVGElement | null;
+      const line = svg?.querySelector("[data-sparkline-line='true']") as SVGPathElement | null;
+      const grad = svg?.querySelector("linearGradient") as SVGLinearGradientElement | null;
+      (window as unknown as Record<string, unknown>).__item302Refs = { tr, bar, svg, line, grad };
+      return {
+        found: Boolean(tr && bar && svg && line && grad),
+        cardText: card?.textContent ?? "",
+        barTransform: bar?.style.transform ?? "",
+        barClass: bar?.className ?? "",
+        svgClass: svg?.getAttribute("class") ?? "",
+        gradId: grad?.getAttribute("id") ?? "",
+        lineD: line?.getAttribute("d") ?? "",
+        nfCount: tr?.querySelectorAll(".sn-nf").length ?? 0,
+        blurCount: tr?.querySelectorAll(".sn-nf-blur").length ?? 0,
+      };
+    });
+
+    expect(beforeSnapshot.found).toBe(true);
+    expect(beforeSnapshot.barTransform).toContain("scaleX(");
+    expect(beforeSnapshot.barClass).not.toContain("quota-bar-grow");
+    expect(beforeSnapshot.svgClass).not.toContain("monitor-sparkline-reveal");
+    expect(beforeSnapshot.nfCount).toBeGreaterThanOrEqual(8);
+    expect(beforeSnapshot.blurCount).toBe(0);
+    // 整张「模型性能」卡片（含无生成速度样本的 gpt-5.6-terra）绝不出现 "—" 或 "--"
+    expect(beforeSnapshot.cardText).not.toContain("—");
+    expect(beforeSnapshot.cardText).not.toContain("--");
+
+    // 触发刷新 + 切换时间范围（含排名互换与曲线变动）：验证无毛玻璃闪烁、DOM 100% 复用、Sparkline 真正 Path Morphing
+    await page.getByRole("button", { name: "刷新" }).click();
+    await page.waitForTimeout(80);
+    // 刷新过程中绝不盖毛玻璃加载遮罩
+    expect(await modelSection.locator(".backdrop-blur-\\[2px\\]").count()).toBe(0);
+
+    // 等响应落盘后，在 400ms 形变窗口中采样一次中间帧，再等待收敛
+    await page.waitForTimeout(230);
+    const midLineD = await page.evaluate(() => {
+      const refs = (window as unknown as Record<string, { line?: SVGPathElement }>)
+        .__item302Refs;
+      return refs?.line?.getAttribute("d") ?? "";
+    });
+    await page.waitForTimeout(500);
+
+    // 再切一次时间范围「7 天」确认切换态同样零遮罩、DOM 零重建
+    await page.getByRole("tab", { name: "7 天" }).click();
+    await page.waitForTimeout(80);
+    expect(await modelSection.locator(".backdrop-blur-\\[2px\\]").count()).toBe(0);
+    await page.waitForTimeout(600);
+
+    const afterSnapshot = await page.evaluate(() => {
+      const heading = Array.from(document.querySelectorAll("h3")).find((h) => h.textContent?.includes("模型性能"));
+      const card = heading?.closest("section");
+      const tr = Array.from(card?.querySelectorAll("tr[data-row-key]") ?? []).find((r) =>
+        r.textContent?.includes("claude-opus-4-6"),
+      ) as HTMLTableRowElement | undefined;
+      const bar = tr?.querySelector("[data-share-bar-fill='true']") as HTMLElement | null;
+      const svg = tr?.querySelector("svg[data-sparkline-morph='true']") as SVGSVGElement | null;
+      const line = svg?.querySelector("[data-sparkline-line='true']") as SVGPathElement | null;
+      const grad = svg?.querySelector("linearGradient") as SVGLinearGradientElement | null;
+      const refs = (window as unknown as Record<string, Record<string, unknown>>).__item302Refs;
+      return {
+        sameTr: Boolean(tr && tr === refs.tr),
+        sameBar: Boolean(bar && bar === refs.bar),
+        sameSvg: Boolean(svg && svg === refs.svg),
+        sameLine: Boolean(line && line === refs.line),
+        sameGradId: Boolean(grad && grad.getAttribute("id") === (refs.grad as Element)?.getAttribute("id")),
+        barTransform: bar?.style.transform ?? "",
+        lineD: line?.getAttribute("d") ?? "",
+        cardText: card?.textContent ?? "",
+      };
+    });
+
+    expect(afterSnapshot.sameTr).toBe(true);
+    expect(afterSnapshot.sameBar).toBe(true);
+    expect(afterSnapshot.sameSvg).toBe(true);
+    expect(afterSnapshot.sameLine).toBe(true);
+    expect(afterSnapshot.sameGradId).toBe(true);
+    expect(afterSnapshot.barTransform).not.toBe(beforeSnapshot.barTransform);
+    expect(midLineD).not.toBe(beforeSnapshot.lineD);
+    expect(afterSnapshot.lineD).not.toBe(beforeSnapshot.lineD);
+    expect(afterSnapshot.cardText).not.toContain("—");
+    expect(afterSnapshot.cardText).not.toContain("--");
   });
 });

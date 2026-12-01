@@ -166,9 +166,7 @@ export function ClusterNodeCard({
                   template={t("cluster_nodes.cores", { value: "{{value}}" })}
                   tokens={{ value: { value: cpu.busyCores, format: formatCores } }}
                 />
-              ) : (
-                EMPTY
-              )
+              ) : null
             }
             valueTitle={cpu ? t("cluster_nodes.cores", { value: formatCores(cpu.busyCores) }) : undefined}
             bar={cpu ? <CpuSplitBar cpu={cpu} /> : undefined}
@@ -196,9 +194,7 @@ export function ClusterNodeCard({
                   <span>/</span>
                   <NumberFlow value={memory.totalBytes} format={formatBytes} />
                 </span>
-              ) : (
-                EMPTY
-              )
+              ) : null
             }
             valueTitle={memory ? `${formatBytes(memory.usedBytes)} / ${formatBytes(memory.totalBytes)}` : undefined}
             bar={memory ? <MeterBar pct={memory.pct} tone={meterTone(memory.level, "violet")} className="h-bar-sm" /> : undefined}
@@ -227,9 +223,7 @@ export function ClusterNodeCard({
                   template={t("cluster_nodes.disk_available", { size: "{{size}}" })}
                   tokens={{ size: { value: topDisk.availableBytes, format: formatBytes } }}
                 />
-              ) : (
-                EMPTY
-              )
+              ) : null
             }
             valueTitle={topDisk ? t("cluster_nodes.disk_available", { size: formatBytes(topDisk.availableBytes) }) : undefined}
             bar={
@@ -259,9 +253,7 @@ export function ClusterNodeCard({
             }
             level={slot?.cpuLevel}
             value={
-              slot?.usageCores == null ? (
-                EMPTY
-              ) : (
+              slot?.usageCores == null ? null : (
                 <NumberFlowText
                   template={t("cluster_nodes.cores", { value: "{{value}}" })}
                   tokens={{ value: { value: slot.usageCores, format: formatCores } }}
@@ -301,7 +293,7 @@ export function ClusterNodeCard({
         <StatStrip dimmed={dimmed}>
           <Stat
             label={t("cluster_nodes.stat_load")}
-            value={load ? <NumberFlow value={load.load1} format={(v) => v.toFixed(2)} /> : EMPTY}
+            value={load ? <NumberFlow value={load.load1} format={(v) => v.toFixed(2)} /> : null}
             title={
               load
                 ? t("cluster_nodes.load_title", {
@@ -312,14 +304,12 @@ export function ClusterNodeCard({
           />
           <Stat
             label={t("cluster_nodes.stat_in_flight")}
-            value={traffic ? <NumberFlow value={traffic.inFlight} format={(v) => Math.round(v).toLocaleString()} /> : EMPTY}
+            value={traffic ? <NumberFlow value={traffic.inFlight} format={(v) => Math.round(v).toLocaleString()} /> : null}
           />
           <Stat
             label={t("cluster_nodes.stat_rpm")}
             value={
-              traffic?.requestsPerMinute == null ? (
-                EMPTY
-              ) : (
+              traffic?.requestsPerMinute == null ? null : (
                 <NumberFlow value={traffic.requestsPerMinute} format={(v) => Math.round(v).toLocaleString()} />
               )
             }
@@ -327,9 +317,7 @@ export function ClusterNodeCard({
           <Stat
             label={t("cluster_nodes.stat_traffic")}
             value={
-              traffic?.bytesInPerSecond == null || traffic.bytesOutPerSecond == null ? (
-                EMPTY
-              ) : (
+              traffic?.bytesInPerSecond == null || traffic.bytesOutPerSecond == null ? null : (
                 <span className="inline-flex items-center gap-1 whitespace-nowrap">
                   <NumberFlow value={traffic.bytesInPerSecond} format={formatRateShort} />
                   <span>/</span>

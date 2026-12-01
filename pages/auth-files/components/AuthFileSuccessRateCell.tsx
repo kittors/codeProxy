@@ -31,5 +31,5 @@ export function AuthFileSuccessRateCell({ data, ready, loading }: AuthFileSucces
     );
   }
 
-  return <span className="text-xs text-slate-400 dark:text-white/40">--</span>;
+  return null;
 }

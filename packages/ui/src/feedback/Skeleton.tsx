@@ -1,3 +1,5 @@
+import type { HTMLAttributes } from "react";
+
 /**
  * 基于 Satin `.sn-sk` 的骨架屏占位：
  * 整列共用一道视口级微光扫过（纯 CSS，1.6s 节奏），尊重 prefers-reduced-motion。
@@ -5,7 +7,8 @@
 export function Skeleton({
   className,
   rounded = "md",
-}: {
+  ...rest
+}: HTMLAttributes<HTMLSpanElement> & {
   className?: string;
   rounded?: "sm" | "md" | "lg" | "full";
 }) {
@@ -16,7 +19,13 @@ export function Skeleton({
     full: "rounded-full",
   }[rounded];
 
-  return <span aria-hidden className={["sn-sk", roundedClass, className].filter(Boolean).join(" ")} />;
+  return (
+    <span
+      aria-hidden
+      {...rest}
+      className={["sn-sk", roundedClass, className].filter(Boolean).join(" ")}
+    />
+  );
 }
 
 /** 表格/列表的多行骨架。行宽递减，更贴近真实文本块节奏。 */

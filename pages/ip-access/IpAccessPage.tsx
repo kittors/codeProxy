@@ -90,32 +90,33 @@ export function IpAccessPage() {
             </h2>
             {status ? (
               <div className="hidden shrink-0 items-center gap-2 text-xs text-sn-label3 min-[720px]:flex">
-                <span className="text-sn-label-off">|</span>
-                <span className="inline-flex items-center gap-1">
-                  <span>{t("ip_access.stat_active_rules")}</span>
-                  <span className="font-mono tabular-nums text-sn-label">
-                    {typeof status.active_rules === "number" ? (
-                      <NumberFlow
-                        value={status.active_rules}
-                        format={(v) => Math.round(v).toLocaleString()}
-                      />
-                    ) : (
-                      "—"
-                    )}
-                  </span>
-                </span>
-                <span className="text-sn-label-off">|</span>
-                <span>
-                  {t("ip_access.stat_auto_ban")}{" "}
-                  <span className="font-mono text-sn-label">
-                    {/* 字段缺失（旧后端）时写「—」，未知取值原样显示，不把 i18n 键名露出来。 */}
-                    {status.auto_ban_mode
-                      ? t(`ip_access.auto_ban_mode_${status.auto_ban_mode}`, {
+                {typeof status.active_rules === "number" ? (
+                  <>
+                    <span className="text-sn-label-off">|</span>
+                    <span className="inline-flex items-center gap-1">
+                      <span>{t("ip_access.stat_active_rules")}</span>
+                      <span className="font-mono tabular-nums text-sn-label">
+                        <NumberFlow
+                          value={status.active_rules}
+                          format={(v) => Math.round(v).toLocaleString()}
+                        />
+                      </span>
+                    </span>
+                  </>
+                ) : null}
+                {status.auto_ban_mode ? (
+                  <>
+                    <span className="text-sn-label-off">|</span>
+                    <span>
+                      {t("ip_access.stat_auto_ban")}{" "}
+                      <span className="font-mono text-sn-label">
+                        {t(`ip_access.auto_ban_mode_${status.auto_ban_mode}`, {
                           defaultValue: status.auto_ban_mode,
-                        })
-                      : "—"}
-                  </span>
-                </span>
+                        })}
+                      </span>
+                    </span>
+                  </>
+                ) : null}
                 {status.lockdown ? (
                   <>
                     <span className="text-sn-label-off">|</span>

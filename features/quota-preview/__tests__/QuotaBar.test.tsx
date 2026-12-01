@@ -42,7 +42,8 @@ describe("QuotaBar", () => {
 
     rerender(<QuotaBar label="Weekly" percent={null} />);
     expect(screen.queryByTestId("quota-bar-fill")).toBeNull();
-    expect(screen.getByText("--")).toHaveClass("text-sn-label3");
+    expect(screen.queryByText("--")).toBeNull();
+    expect(screen.queryByText("—")).toBeNull();
   });
 
   test("uses the thinner bar when compact", () => {

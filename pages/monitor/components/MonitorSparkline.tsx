@@ -1,14 +1,97 @@
-import { useId } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef } from "react";
+
+const VIEW_WIDTH = 100;
+const VIEW_HEIGHT = 32;
+const MORPH_SAMPLES = 32;
+const MORPH_DURATION_MS = 400;
+const FLAT_Y = VIEW_HEIGHT - 0.5;
+const EPSILON = 0.01;
+
+/** 与 Satin 过渡曲线 cubic-bezier(0.2, 0.85, 0.25, 1) 完全同频的纯函数缓动器。 */
+function easeSatin(progress: number): number {
+  if (progress <= 0) return 0;
+  if (progress >= 1) return 1;
+  const x1 = 0.2;
+  const y1 = 0.85;
+  const x2 = 0.25;
+  const y2 = 1;
+  const sampleX = (u: number) => ((3 * (1 - u) * (1 - u) * x1 + 3 * (1 - u) * u * x2) + u * u) * u;
+  const sampleDX = (u: number) =>
+    3 * (1 - u) * (1 - u) * x1 + 6 * (1 - u) * u * (x2 - x1) + 3 * u * u * (1 - x2);
+  const sampleY = (u: number) => ((3 * (1 - u) * (1 - u) * y1 + 3 * (1 - u) * u * y2) + u * u) * u;
+
+  let u = progress;
+  for (let i = 0; i < 5; i++) {
+    const err = sampleX(u) - progress;
+    if (Math.abs(err) < 1e-6) break;
+    const dx = sampleDX(u);
+    if (Math.abs(dx) < 1e-6) break;
+    u = Math.max(0, Math.min(1, u - err / dx));
+  }
+  return sampleY(u);
+}
+
+function prefersReducedMotion(): boolean {
+  if (typeof window === "undefined") return false;
+  if (typeof document !== "undefined" && document.documentElement.classList.contains("sn-reduce-motion")) {
+    return true;
+  }
+  return Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
+}
+
+/** 将任意长度序列映射到统一采样点数的 Y 坐标数组，便于旧/新曲线直接做 SVG Path Morphing。 */
+function sampleTargetYs(values: readonly number[], baseline: "zero" | "auto"): number[] {
+  const count = values.length;
+  if (count < 2) {
+    return Array.from({ length: MORPH_SAMPLES }, () => FLAT_Y);
+  }
+  const peak = Math.max(...values, 0);
+  const floor = baseline === "auto" ? Math.min(...values) : 0;
+  const span = peak - floor;
+  // 自适应下限留出 15% 的底边，线不会贴着卡片底；整条线都一样时画在中间。
+  const low = baseline === "auto" ? floor - span * 0.15 : 0;
+  const high = baseline === "auto" ? peak : Math.max(1, peak);
+
+  const rawYs = values.map((value) =>
+    high - low <= 0
+      ? VIEW_HEIGHT / 2
+      : VIEW_HEIGHT - ((Math.max(low, value) - low) / (high - low)) * (VIEW_HEIGHT - 4) - 1,
+  );
+
+  return Array.from({ length: MORPH_SAMPLES }, (_, idx) => {
+    const pos = (idx / (MORPH_SAMPLES - 1)) * (count - 1);
+    const lo = Math.floor(pos);
+    const hi = Math.min(count - 1, lo + 1);
+    const frac = pos - lo;
+    return rawYs[lo] + (rawYs[hi] - rawYs[lo]) * frac;
+  });
+}
+
+function ysEqual(a: readonly number[], b: readonly number[]): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    if (Math.abs(a[i] - b[i]) > EPSILON) return false;
+  }
+  return true;
+}
+
+function buildPaths(ys: readonly number[]): { line: string; area: string } {
+  const n = ys.length;
+  const points = ys.map((y, index) => ({
+    x: n <= 1 ? VIEW_WIDTH / 2 : (index / (n - 1)) * VIEW_WIDTH,
+    y,
+  }));
+  const line = smoothPath(points);
+  const area = `${line} L ${points[points.length - 1].x.toFixed(2)} ${VIEW_HEIGHT} L ${points[0].x.toFixed(2)} ${VIEW_HEIGHT} Z`;
+  return { line, area };
+}
 
 /**
- * 迷你趋势线（纯 SVG）。指标卡和三张排行表加起来有三十多条，每条一个 echarts 实例太重，
- * 这里只画一条平滑线 + 同色渐隐面积；有失败的点在底部画一道红色短柱，失败尖峰一眼可见。
+ * 迷你趋势线（纯 SVG + SVG Path Morphing）。
  *
- * viewBox 横向拉伸（preserveAspectRatio="none"），线宽用 non-scaling-stroke 保持不变。
- * 首次出现时从左到右展开（monitor-sparkline-reveal），系统要求减少动态效果时直接显示。
- *
- * 量（请求、Token、费用）从 0 起画，看的是多少；比率与耗时用 baseline="auto"，从序列最小值
- * 起画——成功率在 98%–100% 之间的起伏，按 0–100 的刻度画出来就是一条直线。
+ * 指标卡和排行表共几十条趋势线：保持同一个 <svg>、渐变 ID、折线 <path> 与填充 <path> 稳定挂载，
+ * 绝不因轮询或切时间窗重建节点或重播入场动画。新序列到来时重采样到统一采样点数，通过 rAF 与
+ * Satin 节奏（400ms cubic-bezier(.2, .85, .25, 1)）连续插值更新路径，中途再次更新则从当前帧无缝续播。
  */
 export function MonitorSparkline({
   values,
@@ -27,43 +110,104 @@ export function MonitorSparkline({
   baseline?: "zero" | "auto";
 }) {
   const gradientId = `monitor-spark-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const lineRef = useRef<SVGPathElement | null>(null);
+  const areaRef = useRef<SVGPathElement | null>(null);
+  const currentYsRef = useRef<number[] | null>(null);
+  const rafRef = useRef<number>(0);
+
   const count = values.length;
-  const width = 100;
-  const height = 32;
-  const peak = Math.max(...values, 0);
-  const floor = baseline === "auto" ? Math.min(...values) : 0;
-  const span = peak - floor;
-  // 自适应下限留出 15% 的底边，线不会贴着卡片底；整条线都一样时画在中间。
-  const low = baseline === "auto" ? floor - span * 0.15 : 0;
-  const high = baseline === "auto" ? peak : Math.max(1, peak);
-  const max = Math.max(1, peak);
+  const hasTrend = count >= 2;
+  const targetYs = useMemo(() => sampleTargetYs(values, baseline), [values, baseline]);
 
-  if (count < 2) {
-    // 只有一个点（比如旧后端的「今天」只有一个日桶）画不出趋势，只留一条淡基线。
-    return (
-      <div className={`${className} flex items-end`} aria-hidden="true">
-        <span className="h-px w-full bg-line" />
-      </div>
-    );
-  }
+  const applyPaths = (ys: readonly number[]) => {
+    const { line, area } = buildPaths(ys);
+    lineRef.current?.setAttribute("d", line);
+    areaRef.current?.setAttribute("d", area);
+  };
 
-  const points = values.map((value, index) => ({
-    x: count === 1 ? width / 2 : (index / (count - 1)) * width,
-    // 顶部留 3 个单位给线宽与圆角，底部贴住基线。
-    y:
-      high - low <= 0
-        ? height / 2
-        : height - ((Math.max(low, value) - low) / (high - low)) * (height - 4) - 1,
-  }));
-  const line = smoothPath(points);
-  const area = `${line} L ${points[points.length - 1].x} ${height} L ${points[0].x} ${height} Z`;
-  const barWidth = Math.max(0.6, Math.min(2.2, (width / count) * 0.55));
+  useLayoutEffect(() => {
+    const prev = currentYsRef.current;
+    // 首次挂载同步落位，首帧即完整图形、零闪绘。
+    if (!prev) {
+      currentYsRef.current = targetYs.slice();
+      applyPaths(currentYsRef.current);
+      return;
+    }
+    if (ysEqual(prev, targetYs)) {
+      applyPaths(prev);
+      return;
+    }
+
+    if (rafRef.current) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
+    }
+
+    if (prefersReducedMotion() || typeof window === "undefined" || typeof window.requestAnimationFrame !== "function") {
+      currentYsRef.current = targetYs.slice();
+      applyPaths(currentYsRef.current);
+      return;
+    }
+
+    const from = prev.slice();
+    const to = targetYs.slice();
+    let startTime: number | null = null;
+
+    const tick = (now: number) => {
+      if (startTime === null) startTime = now;
+      const progress = Math.min(1, Math.max(0, (now - startTime) / MORPH_DURATION_MS));
+      const eased = easeSatin(progress);
+      const frame = from.map((startY, idx) => startY + (to[idx] - startY) * eased);
+      currentYsRef.current = frame;
+      applyPaths(frame);
+      if (progress < 1) {
+        rafRef.current = window.requestAnimationFrame(tick);
+      } else {
+        rafRef.current = 0;
+        currentYsRef.current = to;
+      }
+    };
+
+    rafRef.current = window.requestAnimationFrame(tick);
+  }, [targetYs]);
+
+  useEffect(
+    () => () => {
+      if (rafRef.current) {
+        window.cancelAnimationFrame(rafRef.current);
+        rafRef.current = 0;
+      }
+    },
+    [],
+  );
+
+  const max = Math.max(1, ...values, 0);
+  const barWidth = count > 0 ? Math.max(0.6, Math.min(2.2, (VIEW_WIDTH / count) * 0.55)) : 1;
+  const failedBars = useMemo(() => {
+    if (!hasTrend || !failed || failed.length === 0) return [];
+    const bars: { index: number; x: number; height: number }[] = [];
+    for (let index = 0; index < failed.length; index++) {
+      const value = failed[index];
+      if (!(value > 0) || index >= count) continue;
+      // 失败按与请求同一刻度画；零星失败（看不见、且不到该时段 5%）不画，免得满底红点。
+      const barHeight = (value / max) * (VIEW_HEIGHT - 4);
+      const share = value / Math.max(1, values[index] ?? 0);
+      if (barHeight < 1.5 && share < 0.05) continue;
+      bars.push({
+        index,
+        x: (index / (count - 1)) * VIEW_WIDTH - barWidth / 2,
+        height: Math.max(1.5, barHeight),
+      });
+    }
+    return bars;
+  }, [barWidth, count, failed, hasTrend, max, values]);
 
   return (
     <svg
-      viewBox={`0 0 ${width} ${height}`}
+      viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
       preserveAspectRatio="none"
-      className={`${className} overflow-visible motion-safe:animate-[monitor-sparkline-reveal_900ms_cubic-bezier(0.16,1,0.3,1)]`}
+      data-sparkline-morph="true"
+      className={`${className} overflow-visible`}
       role={label ? "img" : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
@@ -74,35 +218,36 @@ export function MonitorSparkline({
           <stop offset="100%" stopColor={color} stopOpacity={0} />
         </linearGradient>
       </defs>
-      <path d={area} fill={`url(#${gradientId})`} />
       <path
-        d={line}
+        ref={areaRef}
+        data-sparkline-area="true"
+        fill={`url(#${gradientId})`}
+        className="transition-opacity duration-[400ms] ease-[cubic-bezier(0.2,0.85,0.25,1)] motion-reduce:transition-none"
+        style={{ opacity: hasTrend ? 1 : 0 }}
+      />
+      <path
+        ref={lineRef}
+        data-sparkline-line="true"
         fill="none"
-        stroke={color}
-        strokeWidth={1.75}
+        stroke={hasTrend ? color : "var(--sn-line)"}
+        strokeWidth={hasTrend ? 1.75 : 1}
         strokeLinecap="round"
         strokeLinejoin="round"
         vectorEffect="non-scaling-stroke"
+        className="transition-colors duration-[400ms] ease-[cubic-bezier(0.2,0.85,0.25,1)] motion-reduce:transition-none"
       />
-      {(failed ?? []).map((value, index) => {
-        if (!(value > 0) || !points[index]) return null;
-        // 失败按与请求同一刻度画；零星失败（看不见、且不到该时段 5%）不画，免得满底红点。
-        const barHeight = (value / max) * (height - 4);
-        const share = value / Math.max(1, values[index] ?? 0);
-        if (barHeight < 1.5 && share < 0.05) return null;
-        const drawn = Math.max(1.5, barHeight);
-        return (
-          <rect
-            key={index}
-            x={points[index].x - barWidth / 2}
-            y={height - drawn}
-            width={barWidth}
-            height={drawn}
-            rx={0.6}
-            className="fill-rose-500/80 dark:fill-rose-400/80"
-          />
-        );
-      })}
+      {failedBars.map((bar) => (
+        <rect
+          key={bar.index}
+          x={bar.x}
+          y={VIEW_HEIGHT - bar.height}
+          width={barWidth}
+          height={bar.height}
+          rx={0.6}
+          className="fill-rose-500/80 transition-[opacity,transform] duration-[400ms] ease-[cubic-bezier(0.2,0.85,0.25,1)] motion-reduce:transition-none dark:fill-rose-400/80"
+          style={{ transformBox: "fill-box", transformOrigin: "bottom center" }}
+        />
+      ))}
     </svg>
   );
 }
@@ -111,14 +256,14 @@ export function MonitorSparkline({
 function smoothPath(points: { x: number; y: number }[]): string {
   if (points.length === 1) {
     const p = points[0];
-    return `M ${p.x - 1} ${p.y} L ${p.x + 1} ${p.y}`;
+    return `M ${(p.x - 1).toFixed(2)} ${p.y.toFixed(2)} L ${(p.x + 1).toFixed(2)} ${p.y.toFixed(2)}`;
   }
-  let d = `M ${points[0].x} ${points[0].y}`;
+  let d = `M ${points[0].x.toFixed(2)} ${points[0].y.toFixed(2)}`;
   for (let i = 0; i < points.length - 1; i++) {
     const p0 = points[i];
     const p1 = points[i + 1];
     const dx = (p1.x - p0.x) / 2;
-    d += ` C ${p0.x + dx} ${p0.y}, ${p1.x - dx} ${p1.y}, ${p1.x} ${p1.y}`;
+    d += ` C ${(p0.x + dx).toFixed(2)} ${p0.y.toFixed(2)}, ${(p1.x - dx).toFixed(2)} ${p1.y.toFixed(2)}, ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}`;
   }
   return d;
 }

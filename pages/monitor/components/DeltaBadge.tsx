@@ -11,13 +11,7 @@ const TONE_CLASS: Record<MonitorDelta["tone"], string> = {
 /** 环比小胶囊：箭头 + 变化量，颜色按指标的好坏方向（见 monitorDelta）。 */
 export function DeltaBadge({ delta, hint }: { delta: MonitorDelta; hint: string }) {
   if (delta.noBaseline) {
-    return (
-      <HoverTooltip content={hint}>
-        <span className="rounded-full bg-sn-label/[0.05] px-1.5 py-0.5 text-2xs font-medium text-sn-label3 dark:bg-white/[0.07]">
-          —
-        </span>
-      </HoverTooltip>
-    );
+    return null;
   }
   const Icon =
     delta.direction === "up" ? ArrowUpRight : delta.direction === "down" ? ArrowDownRight : Minus;

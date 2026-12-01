@@ -156,14 +156,20 @@ export function QuotaMetricChips({
                 {resetText}
               </span>
             ) : null}
-            <span
-              className={[
-                "shrink-0 whitespace-nowrap text-2xs font-semibold tabular-nums",
-                tone.percentClass,
-              ].join(" ")}
-            >
-              {resolvePercentText(slot.item, tone)}
-            </span>
+            {(() => {
+              const rawPercent = resolvePercentText(slot.item, tone);
+              if (!rawPercent || rawPercent === "--" || rawPercent === "—") return null;
+              return (
+                <span
+                  className={[
+                    "shrink-0 whitespace-nowrap text-2xs font-semibold tabular-nums",
+                    tone.percentClass,
+                  ].join(" ")}
+                >
+                  {rawPercent}
+                </span>
+              );
+            })()}
           </div>
         );
       })}

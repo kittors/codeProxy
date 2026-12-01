@@ -108,9 +108,7 @@ export function ClusterDatabaseCard({
                 <span>/</span>
                 <NumberFlow value={connections.max} format={(v) => String(Math.round(v))} />
               </span>
-            ) : (
-              EMPTY
-            )
+            ) : null
           }
           valueTitle={connections ? `${connections.client} / ${connections.max}` : undefined}
           bar={
@@ -164,7 +162,7 @@ export function ClusterDatabaseCard({
           testId="db-wal"
           label={t("cluster_nodes.wal")}
           level={worstLevel(view.walLevel, slotsLevel)}
-          value={walBytes === undefined ? EMPTY : <NumberFlow value={walBytes} format={formatBytes} />}
+          value={walBytes === undefined ? null : <NumberFlow value={walBytes} format={formatBytes} />}
           valueTitle={walBytes === undefined ? undefined : formatBytes(walBytes)}
           bar={
             mainSlot?.keepRatio == null ? undefined : (
@@ -190,7 +188,7 @@ export function ClusterDatabaseCard({
           testId="db-throughput"
           label={t("cluster_nodes.cache_hit")}
           level={view.cacheLevel}
-          value={view.cacheHitRatio === null ? EMPTY : <NumberFlow value={view.cacheHitRatio} format={formatHitRatio} />}
+          value={view.cacheHitRatio === null ? null : <NumberFlow value={view.cacheHitRatio} format={formatHitRatio} />}
           valueTitle={view.cacheHitRatio === null ? undefined : formatHitRatio(view.cacheHitRatio)}
           bar={
             view.cacheHitRatio === null ? undefined : (
@@ -214,9 +212,7 @@ export function ClusterDatabaseCard({
         <Stat
           label={t("cluster_nodes.stat_tps")}
           value={
-            view.commitsPerSecond === null ? (
-              EMPTY
-            ) : (
+            view.commitsPerSecond === null ? null : (
               <NumberFlow value={view.commitsPerSecond} format={(v) => v.toFixed(1)} />
             )
           }
@@ -229,7 +225,7 @@ export function ClusterDatabaseCard({
         />
         <Stat
           label={t("cluster_nodes.stat_host_load")}
-          value={hostLoad ? <NumberFlow value={hostLoad.load1} format={(v) => v.toFixed(2)} /> : EMPTY}
+          value={hostLoad ? <NumberFlow value={hostLoad.load1} format={(v) => v.toFixed(2)} /> : null}
           title={
             hostLoad
               ? t("cluster_nodes.load_title", {

@@ -2,6 +2,7 @@ import { useMemo, type ReactNode } from "react";
 import { Pager as SatinPager, Select as SatinSelect } from "satin-ui/react";
 import { useTranslation } from "react-i18next";
 import { NumberFlowText } from "../feedback/NumberFlow";
+import { Skeleton } from "../feedback/Skeleton";
 import { formatInteger } from "./gridFormat";
 import { getPageCount } from "./gridModel";
 
@@ -87,7 +88,11 @@ export function DataGridPagination({
         <div className="sn-tbl-foot-l min-w-0 text-xs text-[var(--sn-label3)]">
           <span className="inline-flex items-center whitespace-nowrap leading-snug tabular-nums" aria-live="polite">
             {pending ? (
-              "—"
+              <Skeleton
+                data-testid="pagination-pending-skeleton"
+                className="h-3.5 w-28"
+                rounded="full"
+              />
             ) : total === 0 ? (
               t("data_grid.page_empty")
             ) : (

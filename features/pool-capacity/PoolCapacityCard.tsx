@@ -124,9 +124,7 @@ function PoolRowView({ row, nowMs, locale }: { row: PoolRow; nowMs: number; loca
         <span
           className={`w-9 shrink-0 text-right text-sm font-semibold tabular-nums ${style.text}`}
         >
-          {percent === null ? (
-            "--"
-          ) : (
+          {percent === null ? null : (
             <NumberFlow value={percent} format={(v) => `${Math.round(v)}%`} />
           )}
         </span>
