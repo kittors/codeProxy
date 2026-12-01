@@ -111,6 +111,18 @@ export function Select({
     if (disabled) setOpen(false);
   }, [disabled]);
 
+  // Scroll the selected option into view when opening long lists.
+  useEffect(() => {
+    if (!isOpen) return;
+    const frame = window.requestAnimationFrame(() => {
+      const selectedEl = listRef.current?.querySelector<HTMLElement>('[aria-selected="true"]');
+      if (selectedEl && typeof selectedEl.scrollIntoView === "function") {
+        selectedEl.scrollIntoView({ block: "nearest" });
+      }
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [isOpen]);
+
   /* Keyboard navigation */
   useEffect(() => {
     if (!isOpen) return;
@@ -149,9 +161,10 @@ export function Select({
   }, [options, value]);
 
   const handleSelect = useCallback(
-    (v: string) => {
+    (v: string, viaKeyboard = false) => {
       onChange(v);
       setOpen(false);
+      if (viaKeyboard) triggerRef.current?.focus({ preventScroll: true });
     },
     [onChange],
   );
@@ -212,7 +225,7 @@ export function Select({
                 top: floating.top,
                 left: floating.left,
                 minWidth: Math.max(floating.anchorWidth, 120),
-                maxWidth: "min(500px, 90vw)",
+                maxWidth: "min(420px, calc(100vw - 16px))",
                 transformOrigin: floating.origin,
               }}
             >
@@ -220,7 +233,7 @@ export function Select({
               <div
                 ref={listFade.ref}
                 style={{ maxHeight: Math.min(280, floating.availableHeight) }}
-                className="overflow-y-auto overscroll-contain p-1.5"
+                className="space-y-0.5 overflow-y-auto overscroll-contain p-1.5"
               >
                 {options.map((opt) => {
                   const selected = opt.value === value;
@@ -230,13 +243,18 @@ export function Select({
                       type="button"
                       role="option"
                       aria-selected={selected}
-                      onClick={() => handleSelect(opt.value)}
+                      onClick={(event) => handleSelect(opt.value, event.detail === 0)}
                       className={cn(
                         selectOptionBase,
                         selected ? selectOptionSelected : selectOptionIdle,
                       )}
                     >
-                      <span className="min-w-0 flex-1">{opt.label}</span>
+                      <span
+                        className="min-w-0 flex-1 truncate text-left"
+                        title={typeof opt.label === "string" ? opt.label : undefined}
+                      >
+                        {opt.label}
+                      </span>
                       {selected ? (
                         <Icon name="check" size={15} className={selectOptionCheck} />
                       ) : null}

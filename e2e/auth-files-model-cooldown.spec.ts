@@ -170,9 +170,32 @@ test("Auth Files: a cooling account says why, and one model can be retried now",
   await trigger.click();
   const menu = page.getByRole("menu");
   await expect(menu.getByRole("menuitem")).toHaveCount(2);
-  await expect(menu.getByRole("menuitem", { name: /Retry gpt-5\.4 now/ })).toContainText(
-    /Upstream error · 1\dm/,
-  );
+  const gpt54Item = menu.getByRole("menuitem", { name: /Retry gpt-5\.4 now/ });
+  await expect(gpt54Item).toContainText(/Upstream error · 1\dm/);
+  // Regression guard: trailing cooldown detail must stay compact (flex-none) and never
+  // split width evenly with the model label via Satin's generic .sn-item > span rule.
+  const cooldownItemLayout = await gpt54Item.evaluate((item) => {
+    const spans = Array.from(item.children).filter(
+      (child): child is HTMLElement => child.tagName === "SPAN",
+    );
+    const modelEl = spans[0];
+    const detailEl = spans[1];
+    const modelRect = modelEl?.getBoundingClientRect();
+    const detailRect = detailEl?.getBoundingClientRect();
+    const itemRect = item.getBoundingClientRect();
+    return {
+      itemWidth: itemRect.width,
+      modelWidth: modelRect?.width ?? 0,
+      detailWidth: detailRect?.width ?? 0,
+      modelTruncated: modelEl ? modelEl.scrollWidth > modelEl.clientWidth : false,
+      detailTruncated: detailEl ? detailEl.scrollWidth > detailEl.clientWidth : false,
+      detailRightGap: detailRect ? itemRect.right - detailRect.right : 999,
+    };
+  });
+  expect(cooldownItemLayout.modelTruncated).toBe(false);
+  expect(cooldownItemLayout.detailTruncated).toBe(false);
+  expect(cooldownItemLayout.detailRightGap).toBeLessThanOrEqual(16);
+  expect(cooldownItemLayout.modelWidth).toBeGreaterThan(cooldownItemLayout.detailWidth * 0.7);
   await menu.getByRole("menuitem", { name: /Retry gpt-5\.5 now/ }).click();
 
   await expect.poll(() => mock.cleared).toEqual([{ auth_index: "cool-1", model: "gpt-5.5" }]);

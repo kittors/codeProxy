@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useState, type CSSProperties, 
 
 const MAX_HEIGHT = 300;
 const GAP = 4;
+const VIEWPORT_MARGIN = 8;
 
 /**
  * 把建议列表固定定位在输入框下方（空间不够时翻到上方）。列表渲染在 body 上：编辑器常在
@@ -14,17 +15,24 @@ export function useAnchoredPopover(anchorRef: RefObject<HTMLElement | null>, ope
     const anchor = anchorRef.current;
     if (!anchor) return;
     const rect = anchor.getBoundingClientRect();
-    const below = window.innerHeight - rect.bottom - GAP;
-    const above = rect.top - GAP;
+    const maxWidth = Math.max(160, Math.min(500, window.innerWidth - VIEWPORT_MARGIN * 2));
+    const minWidth = Math.min(rect.width, maxWidth);
+    const left = Math.max(
+      VIEWPORT_MARGIN,
+      Math.min(rect.left, window.innerWidth - minWidth - VIEWPORT_MARGIN),
+    );
+    const below = window.innerHeight - rect.bottom - GAP - VIEWPORT_MARGIN;
+    const above = rect.top - GAP - VIEWPORT_MARGIN;
     const flip = below < Math.min(MAX_HEIGHT, 200) && above > below;
     setStyle({
       position: "fixed",
-      left: rect.left,
-      width: rect.width,
-      zIndex: 99999,
+      left,
+      minWidth,
+      maxWidth,
+      zIndex: 9999,
       ...(flip
-        ? { bottom: window.innerHeight - rect.top + GAP, maxHeight: Math.min(MAX_HEIGHT, above) }
-        : { top: rect.bottom + GAP, maxHeight: Math.min(MAX_HEIGHT, below) }),
+        ? { bottom: window.innerHeight - rect.top + GAP, maxHeight: Math.max(120, Math.min(MAX_HEIGHT, above)) }
+        : { top: rect.bottom + GAP, maxHeight: Math.max(120, Math.min(MAX_HEIGHT, below)) }),
     });
   }, [anchorRef]);
 
