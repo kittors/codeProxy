@@ -289,7 +289,7 @@ export function AuthFileDetailIdentityTab({
                   {outboundLabel ? (
                     <p className="flex min-w-0 items-baseline justify-between gap-2">
                       <span className="shrink-0 text-sn-label3">
-                        {t("auth_files.identity_current_outbound")}:
+                        {t("auth_files.identity_current_outbound")}
                       </span>
                       <span className="min-w-0 truncate font-medium text-sn-label">
                         {outboundLabel}
@@ -299,7 +299,7 @@ export function AuthFileDetailIdentityTab({
                   {selectionReason ? (
                     <p className="flex min-w-0 items-baseline justify-between gap-2">
                       <span className="shrink-0 text-sn-label3">
-                        {t("auth_files.identity_selection_reason")}:
+                        {t("auth_files.identity_selection_reason")}
                       </span>
                       <span className="min-w-0 truncate text-sn-label2">{selectionReason}</span>
                     </p>
@@ -498,7 +498,7 @@ export function AuthFileDetailIdentityTab({
 
           {identityFingerprintDetail ? (
             <>
-              <div className="flex min-w-0 shrink-0 items-baseline justify-between gap-3 pb-3">
+              <div className="flex min-w-0 shrink-0 items-baseline justify-between gap-3 pb-3.5">
                 <h3 className="text-sm font-semibold text-sn-label">
                   {t("auth_files.identity_fingerprint_title")}
                 </h3>
@@ -509,7 +509,7 @@ export function AuthFileDetailIdentityTab({
                 <EmptyState title={t("auth_files.identity_fingerprint_no_fields")} />
               ) : (
                 <div
-                  className="min-h-0 flex-1 space-y-6 pb-4 lg:overflow-y-auto lg:overscroll-contain lg:pr-1"
+                  className="min-h-0 flex-1 space-y-7 pb-6 lg:overflow-y-auto lg:overscroll-contain lg:pr-1"
                   data-testid="auth-file-identity-kv-scroll"
                 >
                   {fieldSections.map((section) => (

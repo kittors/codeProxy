@@ -94,11 +94,11 @@ export function ProxyPoolSelect({
       base.push({
         value: id,
         triggerLabel: showDetails ? (
-          <span className="flex min-w-0 items-center gap-2">
+          <span className="flex min-w-0 items-center gap-1.5">
             <Network size={14} className="shrink-0 text-sn-label3" aria-hidden="true" />
             <span className="min-w-0 flex-1 truncate">{displayName}</span>
             {sharedTag}
-            <span className="shrink-0 text-xs font-semibold text-sn-label3">
+            <span className="shrink-0 pr-1.5 text-xs font-medium text-sn-label3">
               {protocol} · {endpoint}
             </span>
           </span>

@@ -389,7 +389,9 @@ export function AuthFileDetailModal({
           />
 
           <ScrollFade
+            // 底栏自带 1px 分隔线，缩小渐隐上限至 10px 避免把底端最后一行字段文案压灰变暗；
             // 左右各留 4px（再用负边距拉回对齐）：输入框聚焦轮廓画在框外，贴滚动边会被裁掉。
+            fadeSize={10}
             className={[
               "-mx-1 mt-4 min-h-0 flex-1 px-1",
               detailTab === "identity"
