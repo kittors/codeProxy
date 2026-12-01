@@ -99,7 +99,7 @@ export const ACCOUNT_PROVIDERS: readonly AccountProvider[] = [
     copyKey: "devin",
     methods: ["oauth"],
     oauth: "devin",
-    callbackHint: "http://127.0.0.1:8317/devin-oauth-callback",
+    callbackHint: "http://127.0.0.1:8317/v0/management/public/devin/oauth-callback",
   },
   {
     id: "xai",
