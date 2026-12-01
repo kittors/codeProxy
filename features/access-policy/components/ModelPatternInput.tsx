@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useId,
   useMemo,
   useRef,
@@ -218,6 +219,14 @@ export function ModelPatternInput({
   };
 
   const showList = open && !disabled && suggestions.length > 0;
+
+  useEffect(() => {
+    if (!showList || active < 0) return;
+    const el = document.getElementById(`${listboxId}-${active}`);
+    if (el && typeof el.scrollIntoView === "function") {
+      el.scrollIntoView({ block: "nearest" });
+    }
+  }, [active, listboxId, showList]);
 
   return (
     <>

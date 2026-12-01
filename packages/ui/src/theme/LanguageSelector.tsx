@@ -116,9 +116,13 @@ export function LanguageSelector({
       }
       const cur = items.indexOf(document.activeElement as HTMLElement);
       const nextIdx =
-        e.key === "ArrowDown"
-          ? (cur + 1 + items.length) % items.length
-          : (cur - 1 + items.length) % items.length;
+        cur < 0
+          ? e.key === "ArrowDown"
+            ? 0
+            : items.length - 1
+          : e.key === "ArrowDown"
+            ? (cur + 1 + items.length) % items.length
+            : (cur - 1 + items.length) % items.length;
       items[nextIdx]?.focus();
     };
     document.addEventListener("keydown", handleKey);
@@ -136,7 +140,7 @@ export function LanguageSelector({
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         onKeyDown={(event) => {
-          if (event.key === "ArrowDown" && !open) {
+          if ((event.key === "ArrowDown" || event.key === "ArrowUp") && !open) {
             event.preventDefault();
             setOpen(true);
           }
@@ -168,7 +172,7 @@ export function LanguageSelector({
               data-side={floating.side}
               aria-label={label}
               className={cn(
-                "sn-menu sn-float sn-solid !w-44 !min-w-44 outline-none",
+                "sn-menu sn-float sn-solid min-w-44 space-y-0.5 outline-none",
                 floating.isOpen ? "sn-open" : null,
                 floating.up ? "sn-up" : null,
                 floating.end ? "sn-end" : null,
@@ -189,7 +193,7 @@ export function LanguageSelector({
                     aria-selected={selected}
                     onClick={() => handleLanguageChange(lng)}
                     className={cn(
-                      "sn-item w-full border-0 bg-transparent text-left outline-none hover:bg-[var(--sn-b-ghost-hover)] focus:bg-[var(--sn-b-ghost-hover)]",
+                      "sn-item w-full border-0 text-left outline-none",
                       selected ? "sn-sel font-medium" : null,
                     )}
                   >

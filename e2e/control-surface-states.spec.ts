@@ -173,4 +173,42 @@ test.describe("下拉控件表面状态", () => {
     const closedFill = await compositedOnWhite(refreshSelect);
     expect(Math.max(...closedFill)).toBeLessThanOrEqual(Math.max(...idleFill));
   });
+
+  test("带图标与计数徽章的 SearchableSelect 列表槽位保持紧凑且标签不被提前截断", async ({ page }) => {
+    await openPage(page);
+
+    const providerSelect = page.getByRole("combobox", { name: "文件分组" });
+    await providerSelect.click();
+    const listbox = page.getByRole("listbox", { name: "文件分组" });
+    await expect(listbox).toBeVisible();
+
+    const codexOption = listbox.getByRole("option", { name: /codex/i });
+    await expect(codexOption).toBeVisible();
+    const layout = await codexOption.evaluate((option) => {
+      const spans = Array.from(option.children).filter(
+        (child): child is HTMLElement => child.tagName === "SPAN",
+      );
+      const [iconEl, labelEl, trailingEl, checkEl] = spans;
+      const iconRect = iconEl?.getBoundingClientRect();
+      const labelRect = labelEl?.getBoundingClientRect();
+      const trailingRect = trailingEl?.getBoundingClientRect();
+      const checkRect = checkEl?.getBoundingClientRect();
+      return {
+        spanCount: spans.length,
+        iconWidth: iconRect?.width ?? 0,
+        labelWidth: labelRect?.width ?? 0,
+        trailingWidth: trailingRect?.width ?? 0,
+        checkWidth: checkRect?.width ?? 0,
+        iconToLabelGap: iconRect && labelRect ? labelRect.left - iconRect.right : 0,
+        labelTruncated: labelEl ? labelEl.scrollWidth > labelEl.clientWidth : false,
+      };
+    });
+    expect(layout.spanCount).toBe(4);
+    expect(layout.iconWidth).toBeLessThanOrEqual(24);
+    expect(layout.trailingWidth).toBeLessThanOrEqual(48);
+    expect(layout.checkWidth).toBeLessThanOrEqual(24);
+    expect(layout.iconToLabelGap).toBeLessThanOrEqual(16);
+    expect(layout.labelWidth).toBeGreaterThanOrEqual(140);
+    expect(layout.labelTruncated).toBe(false);
+  });
 });

@@ -4,14 +4,24 @@ import {
   useMemo,
   useRef,
   useState,
+  type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import { Check, ChevronDown } from "@code-proxy/ui/icons";
+import { Check, ChevronDown, Search } from "@code-proxy/ui/icons";
 import {
   cn,
   getSelectTriggerBase,
   resolvePortalContainer,
+  searchableSelectPanel,
+  selectCheckboxBox,
+  selectEmptyState,
+  selectOptionBase,
+  selectOptionIdle,
+  selectOptionSelected,
+  selectSearchInput,
+  selectSearchRow,
+  selectTextAction,
   selectTriggerState,
   useSatinFloatingLayer,
   type MultiSelectOption,
@@ -70,6 +80,7 @@ export function RestrictionMultiSelect({
   const [open, setOpen] = useState(false);
   const isOpen = open && !disabled;
   const [search, setSearch] = useState("");
+  const [activeIndex, setActiveIndex] = useState(-1);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -146,6 +157,60 @@ export function RestrictionMultiSelect({
     onChange([]);
   }, [onChange]);
 
+  useEffect(() => {
+    if (!isOpen) {
+      setActiveIndex(-1);
+      return;
+    }
+    setActiveIndex(filteredOptions.length > 0 ? 0 : -1);
+  }, [filteredOptions.length, isOpen, search]);
+
+  useEffect(() => {
+    if (!isOpen || activeIndex < 0) return;
+    const target = dropdownRef.current?.querySelector<HTMLElement>(
+      `[data-option-index="${activeIndex}"]`,
+    );
+    if (target && typeof target.scrollIntoView === "function") {
+      target.scrollIntoView({ block: "nearest" });
+    }
+  }, [activeIndex, isOpen]);
+
+  const handleSearchKeyDown = useCallback(
+    (event: ReactKeyboardEvent<HTMLInputElement>) => {
+      if (event.nativeEvent.isComposing) return;
+      const count = filteredOptions.length;
+      if (event.key === "ArrowDown") {
+        if (count === 0) return;
+        event.preventDefault();
+        setActiveIndex((current) => (current < 0 ? 0 : (current + 1) % count));
+        return;
+      }
+      if (event.key === "ArrowUp") {
+        if (count === 0) return;
+        event.preventDefault();
+        setActiveIndex((current) => (current <= 0 ? count - 1 : (current - 1) % count));
+        return;
+      }
+      if (event.key === "Home") {
+        if (count === 0) return;
+        event.preventDefault();
+        setActiveIndex(0);
+        return;
+      }
+      if (event.key === "End") {
+        if (count === 0) return;
+        event.preventDefault();
+        setActiveIndex(count - 1);
+        return;
+      }
+      if (event.key === "Enter" && activeIndex >= 0 && activeIndex < count) {
+        event.preventDefault();
+        toggle(filteredOptions[activeIndex].value);
+      }
+    },
+    [activeIndex, filteredOptions, toggle],
+  );
+
   const triggerSummary = useMemo(() => {
     if (selectedValues.length === 0) {
       return (
@@ -181,30 +246,35 @@ export function RestrictionMultiSelect({
           style={{
             top: floating.top,
             left: floating.left,
-            width: Math.max(floating.anchorWidth, 240),
+            minWidth: Math.max(floating.anchorWidth, 240),
+            maxWidth: "min(420px, calc(100vw - 16px))",
             maxHeight: Math.min(320, floating.availableHeight),
             transformOrigin: floating.origin,
           }}
           data-state={floating.isOpen ? "open" : "closed"}
           data-side={floating.side}
           className={cn(
-            "sn-menu sn-float sn-solid !p-0 flex flex-col overflow-hidden outline-none",
+            searchableSelectPanel,
             floating.isOpen ? "sn-open" : null,
             floating.up ? "sn-up" : null,
             floating.end ? "sn-end" : null,
           )}
         >
-          <div className="px-2 pt-2">
+          <div className={cn(selectSearchRow, "shrink-0")}>
+            <Search size={14} className="shrink-0 text-[var(--sn-label3)]" aria-hidden="true" />
             <input
               ref={searchRef}
               type="text"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
+              onKeyDown={handleSearchKeyDown}
               placeholder={searchPlaceholder}
-              className="sn-input sn-sm w-full"
+              className={selectSearchInput}
+              autoComplete="off"
+              spellCheck={false}
             />
           </div>
-          <div className="flex items-center justify-between gap-2 px-3 pt-2 pb-1">
+          <div className="flex items-center justify-between gap-2 border-b border-[var(--sn-line)] py-2 pr-2 pl-3.5">
             <span
               className={`text-xs font-medium text-[var(--sn-label3)] ${
                 selectedValues.length === 0 ? "colorful:text-emerald-600 colorful:dark:text-emerald-300" : ""
@@ -214,54 +284,56 @@ export function RestrictionMultiSelect({
                 ? unrestrictedLabel
                 : selectedCountLabel(selectedValues.length)}
             </span>
-            <div className="flex items-center gap-1">
+            <div className="flex shrink-0 items-center gap-1">
               <button
                 type="button"
                 onClick={selectFiltered}
                 disabled={filteredOptions.length === 0}
-                className="sn-btn sn-ghost sn-xs !h-7 !px-2 !text-xs"
+                className={selectTextAction}
               >
                 {selectFilteredLabel}
               </button>
               <button
                 type="button"
                 onClick={clearRestriction}
-                className="sn-btn sn-ghost sn-xs !h-7 !px-2 !text-xs text-[var(--sn-label2)]"
+                className={selectTextAction}
               >
                 {clearRestrictionLabel}
               </button>
             </div>
           </div>
-          <ScrollFade className="min-h-0 flex-1 overflow-y-auto p-1">
+          <ScrollFade className="min-h-0 flex-1 space-y-0.5 overflow-y-auto p-1.5">
             {filteredOptions.length === 0 ? (
-              <div className="px-3 py-4 text-center text-xs text-[var(--sn-label3)]">
-                {noResultsLabel}
-              </div>
+              <div className={selectEmptyState}>{noResultsLabel}</div>
             ) : (
-              filteredOptions.map((option) => {
+              filteredOptions.map((option, index) => {
                 const checked = selectedSet.has(option.value);
                 return (
                   <button
                     key={option.value}
+                    data-option-index={index}
                     type="button"
+                    aria-pressed={checked}
+                    onMouseEnter={() => setActiveIndex(index)}
                     onClick={() => toggle(option.value)}
                     className={cn(
-                      "sn-item flex w-full items-center gap-2 border-0 bg-transparent text-left text-sm hover:bg-[var(--sn-b-ghost-hover)]",
-                      checked ? "sn-sel text-[var(--sn-label)]" : "text-[var(--sn-label2)]",
+                      selectOptionBase,
+                      checked ? selectOptionSelected : selectOptionIdle,
+                      activeIndex === index ? "sn-hl" : null,
                     )}
                   >
-                    {/* 勾选框的 1px 描边是控件轮廓，与共享 Satin Checkbox 一致，不是盒子描边。 */}
-                    <div
-                      className={`flex h-4 w-4 flex-shrink-0 items-center justify-center rounded border transition ${
-                        checked
-                          ? "border-[var(--sn-accent)] bg-[var(--sn-accent)] text-[var(--sn-on-primary)]"
-                          : "border-[var(--sn-line-control-hover)]"
-                      }`}
-                    >
+                    <span className={selectCheckboxBox(checked)} aria-hidden="true">
                       {checked && <Check size={12} />}
-                    </div>
-                    {option.icon && <span className="flex-shrink-0">{option.icon}</span>}
-                    <span className="truncate font-mono text-xs">{option.label}</span>
+                    </span>
+                    {option.icon && (
+                      <span className="inline-flex flex-none shrink-0 items-center">{option.icon}</span>
+                    )}
+                    <span
+                      className="min-w-0 flex-1 truncate text-left font-mono text-xs"
+                      title={option.label}
+                    >
+                      {option.label}
+                    </span>
                   </button>
                 );
               })
@@ -288,6 +360,12 @@ export function RestrictionMultiSelect({
         disabled={disabled}
         data-state={selectTriggerState(isOpen)}
         onClick={() => setOpen((prev) => !prev)}
+        onKeyDown={(event) => {
+          if ((event.key === "ArrowDown" || event.key === "ArrowUp") && !isOpen) {
+            event.preventDefault();
+            setOpen(true);
+          }
+        }}
         className={`${getSelectTriggerBase()} w-full text-left`}
       >
         <div className="min-w-0 flex-1">

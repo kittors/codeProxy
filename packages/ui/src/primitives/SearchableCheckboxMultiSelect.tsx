@@ -1,9 +1,11 @@
 import {
   useCallback,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
+  type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
@@ -123,9 +125,11 @@ export function SearchableCheckboxMultiSelect({
   allSelectionLabel = "",
   selectionHint = "",
 }: SearchableCheckboxMultiSelectProps) {
+  const listboxId = useId();
   const [open, setOpen] = useState(false);
   const isOpen = open && !disabled;
   const [query, setQuery] = useState("");
+  const [activeIndex, setActiveIndex] = useState(-1);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const searchRef = useRef<HTMLInputElement | null>(null);
@@ -234,6 +238,24 @@ export function SearchableCheckboxMultiSelect({
     }
   }, [isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) {
+      setActiveIndex(-1);
+      return;
+    }
+    setActiveIndex(filteredOptions.length > 0 ? 0 : -1);
+  }, [filteredOptions.length, isOpen, query]);
+
+  useEffect(() => {
+    if (!isOpen || activeIndex < 0) return;
+    const target = dropdownRef.current?.querySelector<HTMLElement>(
+      `[data-option-index="${activeIndex}"]`,
+    );
+    if (target && typeof target.scrollIntoView === "function") {
+      target.scrollIntoView({ block: "nearest" });
+    }
+  }, [activeIndex, isOpen]);
+
   const normalizeSelection = useCallback(
     (next: string[]) => {
       const allowed = new Set(options.map((option) => option.value));
@@ -278,6 +300,42 @@ export function SearchableCheckboxMultiSelect({
       updateSelection([...effectiveValue, optionValue]);
     },
     [effectiveValue, selectedSet, updateSelection],
+  );
+
+  const handleSearchKeyDown = useCallback(
+    (event: ReactKeyboardEvent<HTMLInputElement>) => {
+      if (event.nativeEvent.isComposing) return;
+      const count = filteredOptions.length;
+      if (event.key === "ArrowDown") {
+        if (count === 0) return;
+        event.preventDefault();
+        setActiveIndex((current) => (current < 0 ? 0 : (current + 1) % count));
+        return;
+      }
+      if (event.key === "ArrowUp") {
+        if (count === 0) return;
+        event.preventDefault();
+        setActiveIndex((current) => (current <= 0 ? count - 1 : (current - 1) % count));
+        return;
+      }
+      if (event.key === "Home") {
+        if (count === 0) return;
+        event.preventDefault();
+        setActiveIndex(0);
+        return;
+      }
+      if (event.key === "End") {
+        if (count === 0) return;
+        event.preventDefault();
+        setActiveIndex(count - 1);
+        return;
+      }
+      if (event.key === "Enter" && activeIndex >= 0 && activeIndex < count) {
+        event.preventDefault();
+        toggleOption(filteredOptions[activeIndex].value);
+      }
+    },
+    [activeIndex, filteredOptions, toggleOption],
   );
 
   const toggleFiltered = useCallback(() => {
@@ -397,6 +455,16 @@ export function SearchableCheckboxMultiSelect({
             }
             setOpen((current) => !current);
           }}
+          onKeyDown={(event) => {
+            if ((event.key === "ArrowDown" || event.key === "ArrowUp") && !isOpen) {
+              event.preventDefault();
+              if (manualApply) {
+                setDraftExplicitValue(sanitizedExplicitValue);
+                setDraftEmptyMeansAllSelected(committedEmptyMeansAllSelected);
+              }
+              setOpen(true);
+            }
+          }}
           className={cn(getSelectTriggerBase(size), "w-full justify-between text-left")}
         >
           <span
@@ -464,8 +532,8 @@ export function SearchableCheckboxMultiSelect({
                   : {
                       top: floating.top,
                       left: floating.left,
-                      width: desktopMinWidth,
-                      maxWidth: "min(500px, 90vw)",
+                      minWidth: desktopMinWidth,
+                      maxWidth: "min(420px, calc(100vw - 16px))",
                       maxHeight: maxPanelHeight,
                       transformOrigin: floating.origin,
                     }
@@ -484,7 +552,14 @@ export function SearchableCheckboxMultiSelect({
                   type="text"
                   value={query}
                   onChange={(event) => setQuery(event.currentTarget.value)}
+                  onKeyDown={handleSearchKeyDown}
                   placeholder={searchPlaceholder}
+                  aria-controls={listboxId}
+                  aria-activedescendant={
+                    activeIndex >= 0 && activeIndex < filteredOptions.length
+                      ? `${listboxId}-opt-${activeIndex}`
+                      : undefined
+                  }
                   className={selectSearchInput}
                   autoComplete="off"
                   spellCheck={false}
@@ -552,12 +627,14 @@ export function SearchableCheckboxMultiSelect({
                 </div>
               ) : null}
               <ScrollArea
+                id={listboxId}
                 role="listbox"
+                aria-multiselectable="true"
                 aria-label={ariaLabel}
                 className="min-h-0 flex-1 [&_[data-scroll-area-scrollbar='y']]:right-1"
                 viewportClassName="!h-auto"
                 viewportStyle={{ maxHeight: listMaxHeight }}
-                contentClassName="p-1.5"
+                contentClassName="space-y-0.5 p-1.5"
                 scrollbarVisibility="always"
                 scrollbarTrackInset={4}
                 edgeFade={24}
@@ -565,18 +642,22 @@ export function SearchableCheckboxMultiSelect({
                 {filteredOptions.length === 0 ? (
                   <div className={selectEmptyState}>{noResultsLabel}</div>
                 ) : (
-                  filteredOptions.map((option) => {
+                  filteredOptions.map((option, index) => {
                     const checked = selectedSet.has(option.value);
                     return (
                       <button
                         key={option.value}
+                        id={`${listboxId}-opt-${index}`}
+                        data-option-index={index}
                         type="button"
                         role="option"
                         aria-selected={checked}
+                        onMouseEnter={() => setActiveIndex(index)}
                         onClick={() => toggleOption(option.value)}
                         className={cn(
                           selectOptionBase,
                           checked ? selectOptionSelected : selectOptionIdle,
+                          activeIndex === index ? "sn-hl" : null,
                         )}
                       >
                         <span className={selectCheckboxBox(checked)} aria-hidden="true">
@@ -594,7 +675,7 @@ export function SearchableCheckboxMultiSelect({
                         {option.trailing ? (
                           <>
                             <span className="sr-only">, </span>
-                            <span className="inline-flex shrink-0 items-center">
+                            <span className="inline-flex flex-none shrink-0 items-center">
                               {option.trailing}
                             </span>
                           </>

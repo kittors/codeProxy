@@ -264,9 +264,13 @@ export function ThemeToggleButton({
       }
       const cur = items.indexOf(document.activeElement as HTMLElement);
       const nextIdx =
-        event.key === "ArrowDown"
-          ? (cur + 1 + items.length) % items.length
-          : (cur - 1 + items.length) % items.length;
+        cur < 0
+          ? event.key === "ArrowDown"
+            ? 0
+            : items.length - 1
+          : event.key === "ArrowDown"
+            ? (cur + 1 + items.length) % items.length
+            : (cur - 1 + items.length) % items.length;
       items[nextIdx]?.focus();
     };
     document.addEventListener("keydown", handleKey);
@@ -286,7 +290,7 @@ export function ThemeToggleButton({
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         onKeyDown={(event) => {
-          if (event.key === "ArrowDown" && !open) {
+          if ((event.key === "ArrowDown" || event.key === "ArrowUp") && !open) {
             event.preventDefault();
             setOpen(true);
           }
@@ -317,7 +321,7 @@ export function ThemeToggleButton({
               data-side={floating.side}
               aria-label={buttonLabel}
               className={cn(
-                "sn-menu sn-float sn-solid !w-48 !min-w-48 outline-none",
+                "sn-menu sn-float sn-solid min-w-48 space-y-0.5 outline-none",
                 floating.isOpen ? "sn-open" : null,
                 floating.up ? "sn-up" : null,
                 floating.end ? "sn-end" : null,
@@ -338,7 +342,7 @@ export function ThemeToggleButton({
                     aria-checked={selected}
                     onClick={() => handleModeChange(value)}
                     className={cn(
-                      "sn-item w-full border-0 bg-transparent text-left outline-none hover:bg-[var(--sn-b-ghost-hover)] focus:bg-[var(--sn-b-ghost-hover)]",
+                      "sn-item w-full border-0 text-left outline-none",
                       selected ? "sn-sel font-medium" : null,
                     )}
                   >
