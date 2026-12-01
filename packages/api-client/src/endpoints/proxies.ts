@@ -56,9 +56,13 @@ export interface ProxyCheckRequest {
 
 export interface ProxyCheckResult {
   ok: boolean;
+  code?: string;
   statusCode?: number;
   latencyMs?: number;
   message?: string;
+  errorSummary?: string;
+  errorDetail?: string;
+  suggestion?: string;
 }
 
 /** 出口熔断的原因：代理拒绝了账号密码，或者连不上代理。 */
@@ -128,12 +132,18 @@ type RawProxyPoolResponse =
 
 type RawProxyCheckResult = {
   ok?: unknown;
+  code?: unknown;
+  error_code?: unknown;
   status_code?: unknown;
   statusCode?: unknown;
   latency_ms?: unknown;
   latencyMs?: unknown;
   message?: unknown;
   error?: unknown;
+  error_summary?: unknown;
+  error_detail?: unknown;
+  detail?: unknown;
+  suggestion?: unknown;
 };
 
 const normalizeString = (value: unknown): string => (typeof value === "string" ? value.trim() : "");
@@ -238,7 +248,11 @@ export const selectableProxyEntries = (listing: ProxyPoolListing): ProxyPoolEntr
 export const normalizeProxyCheckResult = (item: RawProxyCheckResult): ProxyCheckResult => {
   const statusCode = normalizeNumber(item.status_code ?? item.statusCode);
   const latencyMs = normalizeNumber(item.latency_ms ?? item.latencyMs);
-  const message = normalizeString(item.message ?? item.error);
+  const code = normalizeString(item.error_code ?? item.code);
+  const errorSummary = normalizeString(item.error_summary);
+  const errorDetail = normalizeString(item.error_detail ?? item.detail);
+  const suggestion = normalizeString(item.suggestion);
+  const message = normalizeString(item.message ?? item.error_summary ?? item.error);
   const ok =
     typeof item.ok === "boolean"
       ? item.ok
@@ -248,9 +262,13 @@ export const normalizeProxyCheckResult = (item: RawProxyCheckResult): ProxyCheck
 
   return {
     ok,
+    ...(code ? { code } : {}),
     ...(typeof statusCode === "number" ? { statusCode } : {}),
     ...(typeof latencyMs === "number" ? { latencyMs: Math.round(latencyMs) } : {}),
     ...(message ? { message } : {}),
+    ...(errorSummary ? { errorSummary } : {}),
+    ...(errorDetail ? { errorDetail } : {}),
+    ...(suggestion ? { suggestion } : {}),
   };
 };
 

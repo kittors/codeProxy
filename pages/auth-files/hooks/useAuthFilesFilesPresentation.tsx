@@ -22,6 +22,7 @@ import {
   type FilesViewMode,
   type UsageIndex,
   formatModified,
+  formatStructuredError,
   resolveClaudeOAuthHealthBadges,
   isRuntimeOnlyAuthFile,
   maskSensitiveIdentity,
@@ -345,38 +346,31 @@ export function useAuthFilesFilesPresentation({
     [translateQuotaText],
   );
 
-  const resolveQuotaErrorBadgeLabel = useCallback(
-    (errorText: string) => {
-      const translated = translateQuotaText(errorText);
-      const statusMatch = translated.match(/^(\d{3})\b/);
-      if (statusMatch) {
-        return t("auth_files.restriction_http_label", { status: statusMatch[1] });
-      }
-      return t("common.error");
-    },
-    [t, translateQuotaText],
-  );
-
   const renderQuotaErrorBadge = useCallback(
-    (errorText: string): ReactNode => {
-      const detail = translateQuotaText(errorText || t("common.error"));
-      const label = resolveQuotaErrorBadgeLabel(detail);
+    (errorText: string, state?: QuotaState): ReactNode => {
+      const translated = translateQuotaText(errorText || "");
+      const formatted = formatStructuredError(t, {
+        code: state?.errorCode,
+        summary: translated,
+        detail: state?.errorDetail,
+      });
       return (
-        <HoverTooltip content={detail} placement="top" className="max-w-full">
+        <HoverTooltip content={formatted.tooltip} placement="top" className="max-w-full">
           <span
             data-testid="auth-file-quota-error-badge"
+            data-error-code={formatted.code}
             className={[
               "inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-2xs font-semibold tabular-nums",
               RESTRICTION_TONE_CLASSES.danger,
             ].join(" ")}
           >
             <AlertTriangle size={11} className="shrink-0" />
-            <span className="min-w-0 truncate">{label}</span>
+            <span className="min-w-0 truncate">{formatted.badge}</span>
           </span>
         </HoverTooltip>
       );
     },
-    [resolveQuotaErrorBadgeLabel, t, translateQuotaText],
+    [t, translateQuotaText],
   );
 
   const renderQuotaBar = useQuotaBarRenderer(

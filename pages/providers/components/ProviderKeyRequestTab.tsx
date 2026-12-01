@@ -1,5 +1,6 @@
 import { type Dispatch, type SetStateAction, useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { diagnoseUrl } from "@code-proxy/domain";
 import { TextInput } from "@code-proxy/ui";
 import { SearchableSelect } from "@code-proxy/ui";
 import { ToggleSwitch } from "@code-proxy/ui";
@@ -73,6 +74,12 @@ export function ProviderKeyRequestTab({
     ? t("providers.cline_usage_title")
     : t("providers.ollama_cloud_usage_title");
   const dashboardUsageHint = t("providers.dashboard_usage_config_hint");
+  const baseUrlIssue = keyDraft.baseUrl.trim()
+    ? diagnoseUrl(keyDraft.baseUrl, { protocols: ["http", "https"] })
+    : null;
+  const baseUrlError = baseUrlIssue
+    ? t(`validation.${baseUrlIssue.key}`, { ...baseUrlIssue.params, defaultValue: t("validation.url") })
+    : null;
 
   return (
     <div className="space-y-6">
@@ -256,6 +263,7 @@ export function ProviderKeyRequestTab({
               </p>
               <TextInput
                 value={keyDraft.baseUrl}
+                invalid={Boolean(baseUrlError)}
                 onChange={(e) => {
                   const val = e.currentTarget.value;
                   setKeyDraft((prev) => ({ ...prev, baseUrl: val }));
@@ -270,6 +278,11 @@ export function ProviderKeyRequestTab({
                         : t("providers.base_url_placeholder")
                 }
               />
+              {baseUrlError ? (
+                <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">
+                  {baseUrlError}
+                </p>
+              ) : null}
             </div>
           )}
           <div className="space-y-2">

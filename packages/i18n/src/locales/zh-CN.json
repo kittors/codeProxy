@@ -1240,7 +1240,9 @@
     "copies_elsewhere_lead": "这些租户也导入了同一个上游账号的凭据。它们共用账号额度；同一份凭据文件的副本每次刷新都会让对方的 refresh token 失效。建议只留一份，让其余租户删除：",
     "sharing_saved": "已更新「{{name}}」的共享设置",
     "sharing_saved_batch": "已更新 {{count}} 个账号的共享设置",
-    "batch_delete_consequence_shared": "其中 {{count}} 个账号共享给了其它租户，删除后那些租户也无法再使用。"
+    "batch_delete_consequence_shared": "其中 {{count}} 个账号共享给了其它租户，删除后那些租户也无法再使用。",
+    "status_error_banner_title": "最近一次状态探测失败",
+    "status_error_detail_label": "排查细节"
   },
   "antigravity_quota": {
     "title": "Antigravity 额度",
@@ -2733,11 +2735,11 @@
     "select_placeholder": "选择代理",
     "select_missing": "代理不存在：{{id}}",
     "validation_name": "请填写代理名称",
-    "validation_url": "代理 URL 必须以 http://、https:// 或 socks5:// 开头",
+    "validation_url": "代理 URL 必须以 http://、https://、socks5:// 或 socks5h:// 开头并包含合法主机",
     "form_desc": "保存后可以在 AI 供应商和 AI 账号里选它作为出口。",
     "name_hint": "在下拉框和列表里用这个名字认出它。",
     "name_placeholder": "例如：香港住宅 IP",
-    "url_hint": "支持 http、https、socks5，账号密码直接写在地址里。",
+    "url_hint": "支持 http、https、socks5、socks5h，账号密码直接写在地址里。",
     "remark_placeholder": "例如：Codex 专用出口",
     "enabled_hint": "停用后不会出现在可选列表里，已绑定的配置不受影响。",
     "egress_column": "出口状态",
@@ -2795,7 +2797,9 @@
     "adopt_blocked_disabled": "这条代理已停用，先启用它，租户才能改用共享版本。",
     "delete_consequence_granted": "它已共享给其它租户，那些租户里选用它的账号也会失去这个代理。",
     "edit_shared_all_notice": "这条代理共享给了全部租户。保存后，所有租户里选用它的账号都会立即用上新设置。",
-    "edit_shared_notice": "这条代理共享给了 {{count}} 个租户。保存后，这些租户里选用它的账号会立即用上新设置。"
+    "edit_shared_notice": "这条代理共享给了 {{count}} 个租户。保存后，这些租户里选用它的账号会立即用上新设置。",
+    "tooltip_suggestion": "排查建议",
+    "tooltip_detail": "技术详情"
   },
   "resource_sharing": {
     "column": "共享",
@@ -5206,7 +5210,12 @@
       "failed": "登录没有完成：{{message}}",
       "failed_generic": "登录没有完成，请重试。",
       "start_failed": "无法开始登录：{{message}}",
-      "start_failed_generic": "无法开始登录，请重试。"
+      "start_failed_generic": "无法开始登录，请重试。",
+      "proxy_auth_failed": "出站代理用户名或密码认证失败，请先在「代理管理」核对凭据后再发起登录。",
+      "proxy_breaker_open": "所选出站代理已熔断不可用，请在「代理管理」检查代理状态或改选其他代理后重试。",
+      "proxy_unreachable": "无法连通所选出站代理（超时、拒绝连接或网络不可达），请检查代理后重试。",
+      "proxy_invalid_url": "代理地址格式不正确，请使用 http://、https://、socks5:// 或 socks5h:// 完整地址。",
+      "invalid_redirect_url": "回调地址格式不正确，请复制浏览器地址栏中以 http:// 或 https:// 开头的完整链接。"
     },
     "success": {
       "title": "已添加 {{provider}} 账号",
@@ -6182,7 +6191,12 @@
       "upstream_request": "上游拒绝了这个请求",
       "upstream_timeout": "首 token 超时",
       "stream_cut": "回复中途断开",
-      "network": "连不上上游"
+      "network": "连不上上游",
+      "proxy_auth_failed": "出站代理用户名或密码认证失败",
+      "proxy_breaker_open": "出站代理已熔断，请求未发出",
+      "proxy_timeout": "连接出站代理超时",
+      "proxy_unreachable": "出站代理不可达或拒绝连接",
+      "proxy_invalid_url": "出站代理地址配置无效"
     },
     "hint": {
       "client_canceled": "客户端在回复完成前断开了连接，网关随即停止：没有再请求上游，也不会重试。",
@@ -6215,7 +6229,12 @@
       "upstream_timeout": "经常发生时，调大渠道分组的首 token 超时。",
       "stream_cut": "回复已经有一部分发给了客户端，网关不能换账号接着发：客户端需要重新发起请求。",
       "stream_cut_before": "那时还没有内容发给客户端，网关可以换账号重试。",
-      "network": "通常是临时的；同一个代理反复出错时，检查账号用的代理。"
+      "network": "通常是临时的；同一个代理反复出错时，检查账号用的代理。",
+      "proxy_auth_failed": "请求在出站代理层被拒，未到达上游。请到「代理管理」核对代理账号和密码后重新探测。",
+      "proxy_breaker_open": "该出站代理连续故障已触发熔断，请求未发出也不计入账号失败。请在「代理管理」排查代理状态或更换出口。",
+      "proxy_timeout": "经出站代理建立连接或握手超时。请到「代理管理」测速并检查代理负载或更换更稳定节点。",
+      "proxy_unreachable": "无法连通绑定的出站代理（连接被拒、DNS 解析失败或链路中断）。请到「代理管理」检查代理状态。",
+      "proxy_invalid_url": "账号或渠道绑定的代理地址不合法（缺少协议、协议不支持或端口越界）。请在配置中修正后重试。"
     }
   },
   "system_page": {
@@ -8106,7 +8125,7 @@
     "port": "端口应为 1–65535 之间的数字",
     "cidr": "请输入 IP 或 CIDR，例如 203.0.113.0/24",
     "json": "不是合法的 JSON",
-    "proxy_port_required": "SOCKS5 代理必须填写端口",
+    "proxy_port_required": "SOCKS5 / SOCKS5H 代理必须填写端口",
     "proxy_username_required": "填了密码时也要填写用户名",
     "summary": "还有 {{count}} 项需要修改",
     "max_bytes": "最多 {{max}} 个字节（一个汉字算 3 个）",
@@ -8128,7 +8147,13 @@
     "exceeds_account_limit": "不能超过账号上限 {{limit}}",
     "password_mismatch": "两次输入的密码不一致",
     "decimal_range": "请输入 {{min}}–{{max}} 之间的数",
-    "api_key_cleared_required": "当前检查策略需要 API Key：请关闭「清除」，或改用「仅关键词」"
+    "api_key_cleared_required": "当前检查策略需要 API Key：请关闭「清除」，或改用「仅关键词」",
+    "url_control_chars": "网址不能包含不可见控制字符",
+    "url_whitespace": "网址不能包含空格或换行符",
+    "url_missing_scheme": "缺少协议前缀，请以 {{protocols}} 开头",
+    "url_missing_host": "缺少主机名或 IP 地址，例如 https://example.com",
+    "url_invalid_host": "主机名 {{host}} 格式不正确，请填有效域名、IPv4 或 IPv6",
+    "url_invalid_port": "端口号无效，应为 1–65535 之间的整数"
   },
   "proxy_input": {
     "scheme": "代理协议",
@@ -8140,11 +8165,11 @@
     "paste_cancel": "收起",
     "paste_label": "粘贴代理地址",
     "paste_hint": "粘贴或输入整串地址后按回车，会自动拆成下面各项。",
-    "paste_invalid": "没能识别这个地址，只支持 http、https、socks5。",
+    "paste_invalid": "无法识别这个地址，仅支持 http://、https://、socks5://、socks5h://。",
     "preview": "将保存为",
     "empty_means_direct": "留空表示不使用代理。",
     "unrecognized_title": "当前地址无法识别",
-    "unrecognized_desc": "协议不是 http / https / socks5，或格式不完整。在下方重新填写后会替换它。",
+    "unrecognized_desc": "协议不是 http / https / socks5 / socks5h，或格式不完整。在下方重新填写后会替换它。",
     "add": "填写代理地址",
     "remove": "移除"
   },
@@ -9291,6 +9316,173 @@
       "extend_current": "从当前到期日顺延",
       "from_paid_at": "从付款日期起算",
       "record_only": "仅记账，不改到期时间"
+    }
+  },
+  "structured_errors": {
+    "next_step": "排查建议",
+    "detail": "技术详情",
+    "fallback": {
+      "badge": "请求异常",
+      "title": "操作未能完成",
+      "suggestion": "请检查配置与网络连接后重试，或查看技术详情进一步排查。"
+    },
+    "codes": {
+      "proxy_auth_failed": {
+        "badge": "代理认证失败",
+        "title": "出站代理{{proxy}}用户名或密码认证被拒",
+        "suggestion": "请前往「代理管理」核对代理账号和密码，保存后重新探测。"
+      },
+      "proxy_breaker_open": {
+        "badge": "代理已熔断",
+        "title": "出站代理{{proxy}}连续故障已触发熔断，本次请求未发出",
+        "suggestion": "请在「代理管理」检查该代理连通性或为账号切换其他可用代理。"
+      },
+      "proxy_timeout": {
+        "badge": "代理超时",
+        "title": "连接出站代理{{proxy}}或经代理握手超时",
+        "suggestion": "请检查代理节点负载与网络延迟，或在「代理管理」重新测速并切换节点。"
+      },
+      "proxy_connection_refused": {
+        "badge": "代理拒绝连接",
+        "title": "出站代理{{proxy}}目标端口拒绝连接",
+        "suggestion": "请确认代理服务已启动、监听端口正确且防火墙已放行。"
+      },
+      "proxy_dns_failed": {
+        "badge": "代理域名解析失败",
+        "title": "无法解析出站代理{{proxy}}的主机域名",
+        "suggestion": "请核对代理主机名拼写及服务器 DNS 解析配置。"
+      },
+      "proxy_tls_failed": {
+        "badge": "代理 TLS 失败",
+        "title": "与出站代理{{proxy}}建立 TLS 加密连接失败",
+        "suggestion": "请核对代理协议（HTTP/HTTPS）是否与服务端配置一致，以及证书是否有效。"
+      },
+      "proxy_unreachable": {
+        "badge": "代理不可达",
+        "title": "出站代理{{proxy}}网络不可达或连接被中断",
+        "suggestion": "请检查代理节点在线状态、安全组规则或更换其他出站代理。"
+      },
+      "proxy_invalid_url": {
+        "badge": "代理地址无效",
+        "title": "出站代理{{proxy}}地址配置不合法",
+        "suggestion": "请填写完整协议与主机端口（支持 http://、https://、socks5://、socks5h://）。"
+      },
+      "upstream_unauthorized": {
+        "badge": "授权失效 401",
+        "title": "上游返回 401，账号凭据已失效或未通过认证",
+        "suggestion": "请重新授权登录该账号或更换有效的 API 凭据后重试。"
+      },
+      "upstream_forbidden": {
+        "badge": "访问受限 403",
+        "title": "上游返回 403，账号无权访问该接口或已被限制",
+        "suggestion": "请检查账号订阅状态、风控封禁情况或更换出口代理地区。"
+      },
+      "upstream_rate_limited": {
+        "badge": "触发限流 429",
+        "title": "上游返回 429，请求频率受限或额度已耗尽",
+        "suggestion": "请等待限流窗口恢复、降低并发，或检查账号剩余额度。"
+      },
+      "upstream_server_error": {
+        "badge": "上游异常",
+        "badge_with_status": "上游异常 {{status}}",
+        "title": "上游服务返回异常响应（HTTP {{status}}）",
+        "suggestion": "通常为上游临时故障，请稍后重试或切换其他可用账号。"
+      },
+      "upstream_timeout": {
+        "badge": "上游超时",
+        "title": "等待上游服务响应超时",
+        "suggestion": "请检查当前网络或代理延迟，稍后重新刷新状态。"
+      },
+      "upstream_connection_failed": {
+        "badge": "上游连接失败",
+        "title": "无法连接上游服务，网络握手或传输失败",
+        "suggestion": "请检查服务器外网连通性、DNS 或账号绑定的出站代理状态。"
+      },
+      "upstream_bad_request": {
+        "badge": "上游拒绝请求",
+        "title": "上游拒绝了本次探测或调用请求",
+        "suggestion": "请核对账号类型、端点地址与请求参数配置。"
+      },
+      "request_canceled": {
+        "badge": "请求已取消",
+        "title": "本次探测或请求已被取消",
+        "suggestion": "如需查看最新状态，请重新发起刷新。"
+      },
+      "unsupported_probe": {
+        "badge": "不支持探测",
+        "title": "当前账号类型暂不支持在线状态探测",
+        "suggestion": "该类型账号无法拉取实时额度，请以实际调用结果为准。"
+      },
+      "stale_refresh": {
+        "badge": "刷新已过期",
+        "title": "已有更新的刷新结果覆盖本次探测",
+        "suggestion": "页面已保留最新状态，无需重复操作。"
+      },
+      "invalid_url": {
+        "badge": "地址无效",
+        "title": "URL 地址格式不正确",
+        "suggestion": "请输入包含有效协议、主机名与合法端口（1–65535）的完整地址。"
+      },
+      "invalid_redirect_url": {
+        "badge": "回调地址无效",
+        "title": "OAuth 回调地址格式不正确",
+        "suggestion": "请从浏览器地址栏复制包含 http:// 或 https:// 的完整回调链接。"
+      },
+      "invalid_request_body": {
+        "badge": "请求参数无效",
+        "title": "提交的请求内容格式不正确",
+        "suggestion": "请检查表单字段填写是否完整合法后重试。"
+      },
+      "empty_request_body": {
+        "badge": "请求体为空",
+        "title": "提交的请求体为空",
+        "suggestion": "请填写必要配置后再提交保存。"
+      },
+      "invalid_json_syntax": {
+        "badge": "JSON 语法错误",
+        "title": "请求体不是合法的 JSON 格式",
+        "suggestion": "请检查引号、逗号或括号配对是否正确。"
+      },
+      "invalid_field_type": {
+        "badge": "字段类型错误",
+        "title": "提交的字段类型与接口要求不符",
+        "suggestion": "请核对数字、布尔值或数组字段的输入格式。"
+      },
+      "missing_required_field": {
+        "badge": "缺少必填项",
+        "title": "缺少必需的配置字段",
+        "suggestion": "请补全所有带必填标记的字段后重新提交。"
+      },
+      "invalid_field": {
+        "badge": "字段值无效",
+        "title": "部分配置字段的值不合法",
+        "suggestion": "请按错误提示修正对应字段后重新保存。"
+      },
+      "request_body_too_large": {
+        "badge": "内容过大",
+        "title": "提交的请求体超过大小限制",
+        "suggestion": "请缩减单次提交的数据量或拆分文件后重试。"
+      },
+      "read_body_failed": {
+        "badge": "读取请求失败",
+        "title": "服务端读取请求数据时连接中断",
+        "suggestion": "请检查网络连接稳定性后重新提交。"
+      },
+      "not_found": {
+        "badge": "资源不存在",
+        "title": "目标资源或接口不存在",
+        "suggestion": "请刷新页面同步最新列表，或确认后端版本是否支持该功能。"
+      },
+      "service_unavailable": {
+        "badge": "服务暂不可用",
+        "title": "服务端暂时无法处理当前请求",
+        "suggestion": "请稍后重试，或检查后端依赖组件（数据库/存储）健康状态。"
+      },
+      "internal_error": {
+        "badge": "服务内部异常",
+        "title": "服务端处理请求时发生内部错误",
+        "suggestion": "请稍后重试，若持续出现请结合服务端日志排查。"
+      }
     }
   }
 }

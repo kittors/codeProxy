@@ -44,14 +44,22 @@ describe("rules", () => {
     expect(rules.maxLength(6)("中文名")).toBeNull();
   });
 
-  test("url checks the scheme and the host", () => {
+  test("url checks the scheme, host, whitespace, and port with precise reasons", () => {
     expect(rules.url()("https://example.com/v1")).toBeNull();
     expect(rules.url()("ftp://example.com")).toEqual({
       key: "url_protocol",
-      params: { protocols: "http / https" },
+      params: { scheme: "ftp://", protocols: "http / https" },
     });
-    expect(rules.url({ protocols: ["socks5"] })("socks5://127.0.0.1:1080")).toBeNull();
-    expect(rules.url()("not a url")).toEqual({ key: "url" });
+    expect(rules.url({ protocols: ["socks5", "socks5h"] })("socks5h://127.0.0.1:1080")).toBeNull();
+    expect(rules.url()("example.com/v1")).toEqual({
+      key: "url_missing_scheme",
+      params: { protocols: "http:// / https://" },
+    });
+    expect(rules.url()("https://example.com:99999")).toEqual({
+      key: "url_invalid_port",
+      params: { port: "99999" },
+    });
+    expect(rules.url()("not a url")).toEqual({ key: "url_whitespace" });
   });
 
   test("host, port and cidr accept real addresses only", () => {

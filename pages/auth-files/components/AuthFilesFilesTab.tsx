@@ -176,7 +176,7 @@ interface AuthFilesFilesTabProps {
     compact?: boolean,
     hint?: string,
   ) => ReactNode;
-  renderQuotaErrorBadge: (errorText: string) => ReactNode;
+  renderQuotaErrorBadge: (errorText: string, state?: QuotaState) => ReactNode;
   /** 平台共享：共享状态、账号副本、与共享账号重复等徽标；后端不支持共享时返回 null。 */
   renderSharingBadges?: (file: AuthFileItem) => ReactNode | null;
   /** 平台共享：能管理共享时才有，账号菜单与批量工具栏里出现「共享给租户…」。 */
@@ -1078,7 +1078,7 @@ export function AuthFilesFilesTab({
                     renderClaudeOAuthHealthBadges(file);
                   const quotaErrorBadge =
                     provider && (state.status === "error" || state.error)
-                      ? renderQuotaErrorBadge(state.error ?? t("common.error"))
+                      ? renderQuotaErrorBadge(state.error ?? t("common.error"), state)
                       : null;
                   const cardErrorBadges: Array<{ key: string; node: ReactNode }> =
                     [];

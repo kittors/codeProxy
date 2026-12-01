@@ -219,6 +219,19 @@ describe("explainFailure", () => {
     expect(category({ trace: passedOver })).toBe("virtual_model");
   });
 
+  test("classifies egress proxy fault codes explicitly", () => {
+    expect(category({ code: "proxy_auth_failed" })).toBe("proxy_auth_failed");
+    expect(category({ code: "proxy_breaker_open" })).toBe("proxy_breaker_open");
+    expect(category({ code: "egress_unavailable" })).toBe("proxy_breaker_open");
+    expect(category({ code: "proxy_timeout" })).toBe("proxy_timeout");
+    expect(category({ code: "proxy_connection_refused" })).toBe("proxy_unreachable");
+    expect(category({ code: "proxy_invalid_url" })).toBe("proxy_invalid_url");
+    expect(failureExplanationKeys({ category: "proxy_auth_failed" }, false)).toEqual({
+      label: "error_detail.category.proxy_auth_failed",
+      hint: "error_detail.hint.proxy_auth_failed",
+    });
+  });
+
   test("falls back to the status, and to nothing when there is none", () => {
     expect(category({ upstreamStatus: 401 })).toBe("upstream_auth");
     expect(category({ upstreamStatus: 403 })).toBe("upstream_billing");

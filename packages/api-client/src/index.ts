@@ -16,8 +16,13 @@ export {
   ApiError,
   ApiClientError,
   extractApiErrorCode,
+  extractApiErrorDetail,
   extractApiErrorDetails,
+  extractApiErrorField,
   extractApiErrorMessage,
+  extractApiErrorSuggestion,
+  extractStructuredApiError,
+  formatApiError,
   isApiClientError,
 } from "./client/errors";
 export type { ApiErrorBody, ApiErrorOptions, ApiClientErrorOptions } from "./client/errors";

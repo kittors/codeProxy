@@ -5613,9 +5613,10 @@ describe("AuthFilesPage files table", () => {
       within(screen.getByTestId("auth-files-cards")).getByRole("button", { name: "Refresh" }),
     );
     const errorBadge = await screen.findByTestId("auth-file-quota-error-badge");
-    expect(errorBadge).toHaveTextContent("Error");
+    expect(errorBadge).toHaveTextContent("Upstream unreachable");
+    expect(errorBadge).toHaveAttribute("data-error-code", "upstream_connection_failed");
     fireEvent.mouseEnter(errorBadge);
-    expect(await screen.findByRole("tooltip")).toHaveTextContent("Request failed");
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Failed to connect to the upstream service");
   });
 
   test("group overview summarizes current filtered results from shared quota state", async () => {

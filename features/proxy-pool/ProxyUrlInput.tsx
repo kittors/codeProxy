@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type ClipboardEvent, type ReactNode } from "react";
 import { Icon } from "satin-ui/react";
 import { useTranslation } from "react-i18next";
+import { diagnoseUrl } from "@code-proxy/domain";
 import { Callout, SegmentedControl, TextInput } from "@code-proxy/ui";
 import {
   composeProxyUrl,
@@ -16,7 +17,12 @@ import {
 
 type PartField = "host" | "port" | "username" | "password";
 
-const SCHEME_LABEL: Record<ProxyScheme, string> = { http: "HTTP", https: "HTTPS", socks5: "SOCKS5" };
+const SCHEME_LABEL: Record<ProxyScheme, string> = {
+  http: "HTTP",
+  https: "HTTPS",
+  socks5: "SOCKS5",
+  socks5h: "SOCKS5H",
+};
 
 /** 看起来像一整串地址（带协议、带账号，或「主机:端口」）时，粘贴到主机框里就整体拆开。 */
 const looksLikeFullAddress = (text: string) =>
@@ -70,7 +76,7 @@ export function ProxyUrlInput({
   const [touched, setTouched] = useState<ReadonlySet<PartField>>(() => new Set());
   const [pasteOpen, setPasteOpen] = useState(false);
   const [pasteText, setPasteText] = useState("");
-  const [pasteError, setPasteError] = useState(false);
+  const [pasteErrorMessage, setPasteErrorMessage] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(() => !collapsible || Boolean(value.trim()));
 
   // 外部换了值（加载完成、切换到另一条记录）才重新拆分；自己刚发出去的值不回灌。
@@ -116,6 +122,20 @@ export function ProxyUrlInput({
     if (applyAddress(text)) event.preventDefault();
   };
 
+  const diagnosePastedProxyAddress = (raw: string): string => {
+    const trimmed = raw.trim();
+    const hasScheme = trimmed.includes("://");
+    const candidate = hasScheme || /\s/.test(trimmed) ? trimmed : `${parts.scheme}://${trimmed}`;
+    const issue = diagnoseUrl(candidate, { protocols: PROXY_SCHEMES, allowEmpty: false });
+    if (issue && issue.key !== "empty") {
+      return t(`validation.${issue.key}`, {
+        ...issue.params,
+        defaultValue: t("proxy_input.paste_invalid"),
+      });
+    }
+    return t("proxy_input.paste_invalid");
+  };
+
   const submitPaste = () => {
     if (!pasteText.trim()) {
       setPasteOpen(false);
@@ -123,10 +143,10 @@ export function ProxyUrlInput({
     }
     if (applyAddress(pasteText)) {
       setPasteText("");
-      setPasteError(false);
+      setPasteErrorMessage(null);
       setPasteOpen(false);
     } else {
-      setPasteError(true);
+      setPasteErrorMessage(diagnosePastedProxyAddress(pasteText));
     }
   };
 
@@ -208,7 +228,7 @@ export function ProxyUrlInput({
           type="button"
           onClick={() => {
             setPasteOpen((open) => !open);
-            setPasteError(false);
+            setPasteErrorMessage(null);
           }}
           aria-expanded={pasteOpen}
           className="sn-btn sn-ghost sn-xs ml-auto text-[var(--sn-label2)]"
@@ -237,7 +257,7 @@ export function ProxyUrlInput({
           <TextInput
             autoFocus
             value={pasteText}
-            invalid={pasteError}
+            invalid={Boolean(pasteErrorMessage)}
             placeholder="socks5://user:password@203.0.113.7:1080"
             aria-label={t("proxy_input.paste_label")}
             className="font-mono"
@@ -245,13 +265,14 @@ export function ProxyUrlInput({
             autoComplete="off"
             onChange={(event) => {
               setPasteText(event.currentTarget.value);
-              setPasteError(false);
+              setPasteErrorMessage(null);
             }}
             onPaste={(event) => {
               const text = event.clipboardData.getData("text");
               if (text && applyAddress(text)) {
                 event.preventDefault();
                 setPasteText("");
+                setPasteErrorMessage(null);
                 setPasteOpen(false);
               }
             }}
@@ -262,8 +283,8 @@ export function ProxyUrlInput({
               }
             }}
           />
-          <p className={pasteError ? errorText : "mt-1 text-xs text-sn-label3"} role={pasteError ? "alert" : undefined}>
-            {pasteError ? t("proxy_input.paste_invalid") : t("proxy_input.paste_hint")}
+          <p className={pasteErrorMessage ? errorText : "mt-1 text-xs text-sn-label3"} role={pasteErrorMessage ? "alert" : undefined}>
+            {pasteErrorMessage ?? t("proxy_input.paste_hint")}
           </p>
         </div>
       ) : null}

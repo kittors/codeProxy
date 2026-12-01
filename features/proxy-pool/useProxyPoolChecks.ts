@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { formatApiError } from "@code-proxy/api-client";
 import {
   proxiesApi,
   type ProxyCheckResult,
   type ProxyPoolEntry,
 } from "@code-proxy/api-client/endpoints/proxies";
 import {
+  normalizeProxyCheckResultForDisplay,
   readCachedProxyCheckState,
   writeCachedProxyCheckState,
   type ProxyCheckState,
@@ -24,13 +26,17 @@ export function useProxyPoolChecks(entries: ProxyPoolEntry[], active: boolean): 
     setCheckState(readCachedProxyCheckState());
   }, [active]);
 
-  const storeProxyCheckResult = useCallback((id: string, result: ProxyCheckResult) => {
-    setCheckState((prev) => {
-      const next = { ...prev, [id]: result };
-      writeCachedProxyCheckState(next);
-      return next;
-    });
-  }, []);
+  const storeProxyCheckResult = useCallback(
+    (id: string, result: ProxyCheckResult) => {
+      const normalized = normalizeProxyCheckResultForDisplay(t, result);
+      setCheckState((prev) => {
+        const next = { ...prev, [id]: normalized };
+        writeCachedProxyCheckState(next);
+        return next;
+      });
+    },
+    [t],
+  );
 
   useEffect(() => {
     if (!active || entries.length === 0) return;
@@ -58,12 +64,17 @@ export function useProxyPoolChecks(entries: ProxyPoolEntry[], active: boolean): 
       void proxiesApi
         .check({ id })
         .then((result) => storeProxyCheckResult(id, result))
-        .catch((error) =>
+        .catch((error) => {
+          const formatted = formatApiError(error, t, t("common.error"));
           storeProxyCheckResult(id, {
             ok: false,
-            message: error instanceof Error ? error.message : t("common.error"),
-          }),
-        );
+            code: formatted.code,
+            errorSummary: formatted.title,
+            errorDetail: formatted.detail,
+            suggestion: formatted.suggestion,
+            message: formatted.title,
+          });
+        });
     });
   }, [active, checkState, entries, storeProxyCheckResult, t]);
 

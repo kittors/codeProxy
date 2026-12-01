@@ -20,6 +20,8 @@ export type QuotaState = {
   resetCreditCount?: number;
   resetCreditExpirations?: string[];
   error?: string;
+  errorCode?: string;
+  errorDetail?: string;
   updatedAt?: number;
   fetchedAt?: number;
   source?: string;

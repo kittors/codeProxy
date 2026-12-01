@@ -177,6 +177,7 @@ export const normalizeAccountStatusView = (
     error_summary: normalizeString(value.error_summary ?? value.errorSummary),
     error_code: normalizeString(value.error_code ?? value.errorCode),
     error_message: normalizeString(value.error_message ?? value.errorMessage),
+    error_detail: normalizeString(value.error_detail ?? value.errorDetail),
     quotas,
     usage: normalizeUsageSummary(value.usage),
     subscription_started_at: normalizeString(
@@ -283,7 +284,9 @@ const normalizeAccountResult = (
       normalizeString(value.auth_subject_id ?? value.authSubjectId) ?? undefined,
     state,
     error_code: normalizeString(value.error_code ?? value.errorCode),
+    error_summary: normalizeString(value.error_summary ?? value.errorSummary),
     error_message: normalizeString(value.error_message ?? value.errorMessage),
+    error_detail: normalizeString(value.error_detail ?? value.errorDetail),
     updated_at: normalizeString(value.updated_at ?? value.updatedAt),
     result: normalizeAccountStatusView(value.result),
   };

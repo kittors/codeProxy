@@ -1240,7 +1240,9 @@
     "sharing_saved": "Sharing updated for {{name}}",
     "sharing_saved_batch": "Sharing updated for {{count}} accounts",
     "batch_delete_consequence_shared_one": "{{count}} of them is shared with other tenants, who lose it too.",
-    "batch_delete_consequence_shared_other": "{{count}} of them are shared with other tenants, who lose them too."
+    "batch_delete_consequence_shared_other": "{{count}} of them are shared with other tenants, who lose them too.",
+    "status_error_banner_title": "Latest status probe failed",
+    "status_error_detail_label": "Diagnostic detail"
   },
   "antigravity_quota": {
     "title": "Antigravity Quota",
@@ -2731,11 +2733,11 @@
     "select_placeholder": "Select proxy",
     "select_missing": "Missing proxy: {{id}}",
     "validation_name": "Proxy name is required",
-    "validation_url": "Proxy URL must start with http://, https://, or socks5://",
+    "validation_url": "Proxy URL must start with http://, https://, socks5://, or socks5h:// and include a valid host",
     "form_desc": "Once saved, AI providers and AI accounts can use it as their egress.",
     "name_hint": "How it shows up in lists and pickers.",
     "name_placeholder": "e.g. HK residential IP",
-    "url_hint": "http, https or socks5; put credentials in the address.",
+    "url_hint": "Supports http, https, socks5, and socks5h; credentials can be included in the URL.",
     "remark_placeholder": "e.g. Codex egress",
     "enabled_hint": "Disabled proxies disappear from pickers; existing bindings are unaffected.",
     "egress_column": "Egress",
@@ -2797,7 +2799,9 @@
     "delete_consequence_granted": "It's shared with other tenants; their accounts that use it lose it too.",
     "edit_shared_all_notice": "This proxy is shared with every tenant. Once saved, every account that uses it, in any tenant, picks up the new settings right away.",
     "edit_shared_notice_one": "This proxy is shared with {{count}} tenant. Once saved, that tenant's accounts that use it pick up the new settings right away.",
-    "edit_shared_notice_other": "This proxy is shared with {{count}} tenants. Once saved, their accounts that use it pick up the new settings right away."
+    "edit_shared_notice_other": "This proxy is shared with {{count}} tenants. Once saved, their accounts that use it pick up the new settings right away.",
+    "tooltip_suggestion": "Next step",
+    "tooltip_detail": "Details"
   },
   "resource_sharing": {
     "column": "Sharing",
@@ -4697,7 +4701,12 @@
       "failed": "Sign-in didn't complete: {{message}}",
       "failed_generic": "Sign-in didn't complete. Try again.",
       "start_failed": "Couldn't start the sign-in: {{message}}",
-      "start_failed_generic": "Couldn't start the sign-in. Try again."
+      "start_failed_generic": "Couldn't start the sign-in. Try again.",
+      "proxy_auth_failed": "Egress proxy authentication failed. Verify the proxy username and password under Proxies before retrying.",
+      "proxy_breaker_open": "The selected egress proxy is circuit-broken. Check it under Proxies or pick another proxy.",
+      "proxy_unreachable": "Could not reach the selected egress proxy (timeout, refused, or unreachable). Check the proxy and retry.",
+      "proxy_invalid_url": "Invalid proxy URL format. Use a complete http://, https://, socks5://, or socks5h:// address.",
+      "invalid_redirect_url": "Invalid callback URL. Copy the full http:// or https:// URL from your browser address bar."
     },
     "success": {
       "title": "{{provider}} account added",
@@ -5987,7 +5996,12 @@
       "upstream_request": "The upstream refused the request",
       "upstream_timeout": "No first token within the timeout",
       "stream_cut": "The reply broke off",
-      "network": "The upstream could not be reached"
+      "network": "The upstream could not be reached",
+      "proxy_auth_failed": "Egress proxy authentication failed",
+      "proxy_breaker_open": "Egress proxy circuit is open; request not sent",
+      "proxy_timeout": "Egress proxy connection timed out",
+      "proxy_unreachable": "Egress proxy unreachable or refused connection",
+      "proxy_invalid_url": "Invalid egress proxy URL configuration"
     },
     "hint": {
       "client_canceled": "The client disconnected before the reply finished. The gateway stopped at once: nothing more was sent upstream, and nothing will be retried.",
@@ -6020,7 +6034,12 @@
       "upstream_timeout": "If this happens often, raise the channel group's first-token timeout.",
       "stream_cut": "Part of the reply had already reached the client, so the gateway cannot finish it on another account: the client has to send the request again.",
       "stream_cut_before": "Nothing had reached the client yet, so the gateway could try another account.",
-      "network": "Usually passing. If the same proxy keeps failing, check the proxy the account uses."
+      "network": "Usually passing. If the same proxy keeps failing, check the proxy the account uses.",
+      "proxy_auth_failed": "The request was rejected by the egress proxy before reaching upstream. Verify the proxy username and password under Proxies.",
+      "proxy_breaker_open": "Repeated proxy failures opened the egress circuit breaker, so the request was not sent and the account was not penalized. Check proxy health under Proxies.",
+      "proxy_timeout": "Connecting or handshaking through the egress proxy timed out. Re-probe the proxy under Proxies or switch to a healthier node.",
+      "proxy_unreachable": "Could not reach the bound egress proxy (connection refused, DNS error, or dropped link). Check the proxy under Proxies.",
+      "proxy_invalid_url": "The bound proxy URL is invalid (missing/unsupported scheme or invalid port). Fix the proxy URL and retry."
     }
   },
   "system_page": {
@@ -8147,7 +8166,7 @@
     "port": "Port must be a number from 1 to 65535",
     "cidr": "Enter an IP or CIDR, e.g. 203.0.113.0/24",
     "json": "Not valid JSON",
-    "proxy_port_required": "SOCKS5 proxies need a port",
+    "proxy_port_required": "Port is required for SOCKS5 / SOCKS5H proxies",
     "proxy_username_required": "A password needs a username too",
     "summary_one": "{{count}} field needs attention",
     "summary_other": "{{count}} fields need attention",
@@ -8170,7 +8189,13 @@
     "exceeds_account_limit": "Can't exceed the account limit of {{limit}}",
     "password_mismatch": "The passwords don't match",
     "decimal_range": "Enter a number from {{min}} to {{max}}",
-    "api_key_cleared_required": "This check strategy needs an API key: turn off Clear, or switch to keywords only"
+    "api_key_cleared_required": "This check strategy needs an API key: turn off Clear, or switch to keywords only",
+    "url_control_chars": "URL cannot contain control characters",
+    "url_whitespace": "URL cannot contain spaces or line breaks",
+    "url_missing_scheme": "Missing protocol prefix; start with {{protocols}}",
+    "url_missing_host": "Missing hostname or IP address, e.g. https://example.com",
+    "url_invalid_host": "Invalid hostname {{host}}; enter a valid domain, IPv4, or IPv6",
+    "url_invalid_port": "Invalid port number; must be an integer between 1 and 65535"
   },
   "proxy_input": {
     "scheme": "Proxy protocol",
@@ -8182,11 +8207,11 @@
     "paste_cancel": "Hide",
     "paste_label": "Paste proxy address",
     "paste_hint": "Paste or type the whole address and press Enter — it's split into the fields below.",
-    "paste_invalid": "Couldn't read that address. Only http, https and socks5 are supported.",
+    "paste_invalid": "Could not parse this address. Supported schemes: http://, https://, socks5://, socks5h://.",
     "preview": "Saved as",
     "empty_means_direct": "Leave empty to connect directly.",
     "unrecognized_title": "The current address can't be read",
-    "unrecognized_desc": "Its protocol isn't http / https / socks5, or it's incomplete. Filling the fields below replaces it.",
+    "unrecognized_desc": "Scheme is not http / https / socks5 / socks5h, or the URL is incomplete. Filling in the fields below replaces it.",
     "add": "Add a proxy address",
     "remove": "Remove"
   },
@@ -9356,6 +9381,173 @@
       "extend_current": "Extend from current expiry",
       "from_paid_at": "Start from payment date",
       "record_only": "Ledger only (keep expiry unchanged)"
+    }
+  },
+  "structured_errors": {
+    "next_step": "Next step",
+    "detail": "Details",
+    "fallback": {
+      "badge": "Request error",
+      "title": "Operation failed",
+      "suggestion": "Verify your configuration and network connectivity, then try again."
+    },
+    "codes": {
+      "proxy_auth_failed": {
+        "badge": "Proxy auth failed",
+        "title": "Egress proxy{{proxy}} rejected the username or password",
+        "suggestion": "Check the proxy credentials under Proxies, save, and probe again."
+      },
+      "proxy_breaker_open": {
+        "badge": "Proxy circuit open",
+        "title": "Egress proxy{{proxy}} is circuit-broken after repeated failures",
+        "suggestion": "Check the proxy health under Proxies or switch this account to another proxy."
+      },
+      "proxy_timeout": {
+        "badge": "Proxy timeout",
+        "title": "Timed out connecting or handshaking through egress proxy{{proxy}}",
+        "suggestion": "Check proxy latency and availability under Proxies, or switch to a healthier node."
+      },
+      "proxy_connection_refused": {
+        "badge": "Proxy refused",
+        "title": "Egress proxy{{proxy}} actively refused the connection",
+        "suggestion": "Verify the proxy daemon is running, listening on the configured port, and allowed by firewall."
+      },
+      "proxy_dns_failed": {
+        "badge": "Proxy DNS failed",
+        "title": "Failed to resolve hostname for egress proxy{{proxy}}",
+        "suggestion": "Check the proxy hostname spelling and server DNS resolution."
+      },
+      "proxy_tls_failed": {
+        "badge": "Proxy TLS failed",
+        "title": "TLS handshake failed with egress proxy{{proxy}}",
+        "suggestion": "Confirm whether the proxy expects HTTP or HTTPS and verify its TLS certificate."
+      },
+      "proxy_unreachable": {
+        "badge": "Proxy unreachable",
+        "title": "Egress proxy{{proxy}} is unreachable or dropped the connection",
+        "suggestion": "Verify the proxy host is online and reachable from this server, or choose another proxy."
+      },
+      "proxy_invalid_url": {
+        "badge": "Invalid proxy URL",
+        "title": "Egress proxy{{proxy}} URL configuration is invalid",
+        "suggestion": "Provide a valid URL using http://, https://, socks5://, or socks5h:// with host and port."
+      },
+      "upstream_unauthorized": {
+        "badge": "Unauthorized 401",
+        "title": "Upstream returned 401; account credentials are invalid or expired",
+        "suggestion": "Re-authenticate this account or update its API credentials, then retry."
+      },
+      "upstream_forbidden": {
+        "badge": "Access denied 403",
+        "title": "Upstream returned 403; account access is restricted or forbidden",
+        "suggestion": "Check subscription status, account restrictions, or try a different egress proxy region."
+      },
+      "upstream_rate_limited": {
+        "badge": "Rate limited 429",
+        "title": "Upstream returned 429; rate limit reached or quota exhausted",
+        "suggestion": "Wait for the rate-limit window to reset, reduce concurrency, or inspect remaining quota."
+      },
+      "upstream_server_error": {
+        "badge": "Upstream error",
+        "badge_with_status": "Upstream {{status}}",
+        "title": "Upstream service returned an error (HTTP {{status}})",
+        "suggestion": "Usually a temporary upstream outage. Retry shortly or switch to another account."
+      },
+      "upstream_timeout": {
+        "badge": "Upstream timeout",
+        "title": "Timed out waiting for upstream response",
+        "suggestion": "Check network or proxy latency and refresh again shortly."
+      },
+      "upstream_connection_failed": {
+        "badge": "Upstream unreachable",
+        "title": "Failed to connect to the upstream service",
+        "suggestion": "Check server outbound connectivity, DNS, or the egress proxy bound to this account."
+      },
+      "upstream_bad_request": {
+        "badge": "Upstream rejected",
+        "title": "Upstream rejected the probe or API request",
+        "suggestion": "Verify the account type, endpoint URL, and request settings."
+      },
+      "request_canceled": {
+        "badge": "Canceled",
+        "title": "The probe or request was canceled",
+        "suggestion": "Trigger a refresh again if you need the latest status."
+      },
+      "unsupported_probe": {
+        "badge": "Probe unsupported",
+        "title": "Live status probing is not supported for this account type",
+        "suggestion": "Real-time quota is unavailable for this provider; rely on live request results."
+      },
+      "stale_refresh": {
+        "badge": "Refresh stale",
+        "title": "A newer refresh result already superseded this probe",
+        "suggestion": "The latest status is already shown; no action needed."
+      },
+      "invalid_url": {
+        "badge": "Invalid URL",
+        "title": "The URL format is invalid",
+        "suggestion": "Enter a full URL with a supported scheme, valid host, and port between 1 and 65535."
+      },
+      "invalid_redirect_url": {
+        "badge": "Invalid callback URL",
+        "title": "The OAuth callback URL is invalid",
+        "suggestion": "Copy the complete http:// or https:// callback URL from your browser address bar."
+      },
+      "invalid_request_body": {
+        "badge": "Invalid payload",
+        "title": "The request body format is invalid",
+        "suggestion": "Review the form inputs and submit again."
+      },
+      "empty_request_body": {
+        "badge": "Empty request",
+        "title": "The request body is empty",
+        "suggestion": "Provide the required fields before saving."
+      },
+      "invalid_json_syntax": {
+        "badge": "Invalid JSON",
+        "title": "The request body contains malformed JSON",
+        "suggestion": "Check quotes, commas, and brackets before retrying."
+      },
+      "invalid_field_type": {
+        "badge": "Invalid field type",
+        "title": "One or more fields have an unexpected value type",
+        "suggestion": "Verify numeric, boolean, and list inputs and try again."
+      },
+      "missing_required_field": {
+        "badge": "Missing field",
+        "title": "One or more required fields are missing",
+        "suggestion": "Complete all required fields and submit again."
+      },
+      "invalid_field": {
+        "badge": "Invalid field",
+        "title": "One or more field values are invalid",
+        "suggestion": "Fix the highlighted fields according to the validation message."
+      },
+      "request_body_too_large": {
+        "badge": "Payload too large",
+        "title": "The request payload exceeds the size limit",
+        "suggestion": "Reduce the payload size or split the import into smaller batches."
+      },
+      "read_body_failed": {
+        "badge": "Read failed",
+        "title": "Connection interrupted while the server read the request body",
+        "suggestion": "Check network stability and submit again."
+      },
+      "not_found": {
+        "badge": "Not found",
+        "title": "The requested resource or endpoint was not found",
+        "suggestion": "Refresh the page to sync the latest list, or verify backend version support."
+      },
+      "service_unavailable": {
+        "badge": "Service unavailable",
+        "title": "The server is temporarily unable to handle this request",
+        "suggestion": "Retry shortly or verify backend database/storage health."
+      },
+      "internal_error": {
+        "badge": "Internal error",
+        "title": "An internal server error occurred while processing the request",
+        "suggestion": "Retry shortly; if it persists, inspect the backend logs."
+      }
     }
   }
 }

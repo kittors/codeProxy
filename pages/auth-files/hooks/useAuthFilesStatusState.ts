@@ -1,47 +1,13 @@
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type Dispatch,
-  type SetStateAction,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  aiAccountsStatusApi,
-  authFilesApi,
-  extractApiErrorCode,
-  isApiClientError,
-  type AiAccountLatestStatusDto,
-  type AiAccountStatusRefreshJobDto,
-  type AuthFileItem,
-  type EntityStatsResponse,
-} from "@code-proxy/api-client";
-import {
-  AUTH_FILES_QUOTA_AUTO_REFRESH_KEY,
-  getActiveCacheTenantId,
-  normalizeAuthIndexValue,
-  readAndMigrateQuotaAutoRefreshMs,
-  readAuthFilesDataCache,
-  sharedSubscriptionFromStatus,
-  writeAuthFilesDataCache,
-  type AuthFileCycleBudgetStats,
-} from "@code-proxy/domain";
+import { aiAccountsStatusApi, authFilesApi, extractApiErrorCode, isApiClientError, type AiAccountLatestStatusDto, type AiAccountStatusRefreshJobDto, type AuthFileItem, type EntityStatsResponse } from "@code-proxy/api-client";
+import { AUTH_FILES_QUOTA_AUTO_REFRESH_KEY, getActiveCacheTenantId, normalizeAuthIndexValue, readAndMigrateQuotaAutoRefreshMs, readAuthFilesDataCache, sharedSubscriptionFromStatus, writeAuthFilesDataCache, type AuthFileCycleBudgetStats } from "@code-proxy/domain";
 import { useInterval, useLocalStorage, useToast } from "@code-proxy/ui";
 import { type QuotaItem, type QuotaState } from "@features/quota-preview/quota-helpers";
-import {
-  type QuotaProvider,
-} from "@features/quota-preview/quota-fetch";
+import { type QuotaProvider } from "@features/quota-preview/quota-fetch";
 import { mergeQuotaState } from "./mergeQuotaState";
 import { resolveQuotaCardSlots as resolveQuotaCardSlotsFor } from "./quotaCardSlots";
-import {
-  applyAccountStatuses,
-  isAccountStatusFresher,
-  readAccountStatusFreshness,
-  type AccountStatusFreshness,
-  type AuthFileCycleUsageSnapshot,
-} from "./mapAccountStatusToUi";
+import { applyAccountStatuses, isAccountStatusFresher, readAccountStatusFreshness, type AccountStatusFreshness, type AuthFileCycleUsageSnapshot } from "./mapAccountStatusToUi";
 
 const STATUS_POLL_INTERVAL_MS = 1_500;
 const STATUS_REFRESH_TIMEOUT_MS = 120_000;
@@ -636,25 +602,30 @@ export function useAuthFilesStatusState({
     });
   }, []);
 
-  const markFilesError = useCallback((files: AuthFileItem[], message: string) => {
-    setQuotaByFileName((prev) => {
-      const next = { ...prev };
-      for (const file of files) {
-        next[file.name] = {
-          status: "error",
-          items: prev[file.name]?.items ?? [],
-          planType: prev[file.name]?.planType,
-          resetCreditCount: prev[file.name]?.resetCreditCount,
-          resetCreditExpirations: prev[file.name]?.resetCreditExpirations,
-          error: message,
-          updatedAt: Date.now(),
-        };
-        quotaInFlightRef.current.delete(file.name);
-        quotaAutoRefreshingRef.current.delete(file.name);
-      }
-      return next;
-    });
-  }, []);
+  const markFilesError = useCallback(
+    (files: AuthFileItem[], message: string, errorCode?: string, errorDetail?: string) => {
+      setQuotaByFileName((prev) => {
+        const next = { ...prev };
+        for (const file of files) {
+          next[file.name] = {
+            status: "error",
+            items: prev[file.name]?.items ?? [],
+            planType: prev[file.name]?.planType,
+            resetCreditCount: prev[file.name]?.resetCreditCount,
+            resetCreditExpirations: prev[file.name]?.resetCreditExpirations,
+            error: message,
+            errorCode,
+            errorDetail,
+            updatedAt: Date.now(),
+          };
+          quotaInFlightRef.current.delete(file.name);
+          quotaAutoRefreshingRef.current.delete(file.name);
+        }
+        return next;
+      });
+    },
+    [],
+  );
 
   const clearFilesLoading = useCallback((files: AuthFileItem[]) => {
     for (const file of files) {
@@ -883,7 +854,9 @@ export function useAuthFilesStatusState({
             } else {
               markFilesError(
                 matched,
-                progress.error_message ?? progress.error_code ?? t("auth_files.unknown_error"),
+                progress.error_summary ?? progress.error_message ?? progress.error_code ?? t("auth_files.unknown_error"),
+                progress.error_code ?? undefined,
+                progress.error_detail ?? undefined,
               );
               for (const file of matched) pendingNames.delete(file.name);
             }

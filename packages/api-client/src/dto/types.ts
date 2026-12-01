@@ -634,6 +634,7 @@ export interface AiAccountLatestStatusDto {
   error_summary?: string | null;
   error_code?: string | null;
   error_message?: string | null;
+  error_detail?: string | null;
   quotas: AiAccountQuotaItemDto[];
   usage?: AiAccountUsageSummaryDto | null;
   subscription_started_at?: string | null;
@@ -691,7 +692,9 @@ export interface AiAccountStatusRefreshAccountResultDto {
   auth_subject_id?: string;
   state: AiAccountStatusRefreshAccountState;
   error_code?: string | null;
+  error_summary?: string | null;
   error_message?: string | null;
+  error_detail?: string | null;
   updated_at?: string | null;
   result?: AiAccountLatestStatusDto | null;
 }

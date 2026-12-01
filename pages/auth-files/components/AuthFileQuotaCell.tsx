@@ -22,7 +22,7 @@ export interface AuthFileQuotaCellProps {
    */
   pageProbing: boolean;
   resolveSlots: (provider: QuotaProvider, items: QuotaItem[]) => QuotaMetricSlot[];
-  renderErrorBadge: (errorText: string) => ReactNode;
+  renderErrorBadge: (errorText: string, state?: QuotaState) => ReactNode;
   resolveMetaText: (item: QuotaItem | null) => string | null;
   resolveResetText: (item: QuotaItem | null) => string | null;
   resolvePercentText: (item: QuotaItem | null, tone: QuotaVisualTone) => string;
@@ -55,7 +55,7 @@ export function AuthFileQuotaCell({
   const hasError = state.status === "error" || Boolean(state.error);
 
   if (slots.length === 0) {
-    if (hasError) return renderErrorBadge(state.error ?? errorText);
+    if (hasError) return renderErrorBadge(state.error ?? errorText, state);
     // Placeholders only while a probe is in flight; "--" stays reserved for an
     // account that genuinely reports nothing.
     if (shouldShowQuotaPlaceholder(state, pageProbing)) {
@@ -67,7 +67,7 @@ export function AuthFileQuotaCell({
   return (
     <QuotaMetricChips
       slots={slots}
-      errorBadge={hasError ? renderErrorBadge(state.error ?? errorText) : undefined}
+      errorBadge={hasError ? renderErrorBadge(state.error ?? errorText, state) : undefined}
       resolveMetaText={resolveMetaText}
       resolveResetText={resolveResetText}
       resolvePercentText={resolvePercentText}

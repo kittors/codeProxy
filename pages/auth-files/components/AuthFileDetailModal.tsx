@@ -1,49 +1,19 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type Dispatch,
-  type SetStateAction,
-} from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
 import { Download, RefreshCw, ShieldCheck } from "@code-proxy/ui/icons";
 import type { AuthFileTrendResponse } from "@code-proxy/api-client/endpoints/usage";
-import type {
-  AuthFileItem,
-  IdentityFingerprintAccountDetail,
-  IdentityFingerprintFieldSource,
-} from "@code-proxy/api-client";
+import type { AuthFileItem, IdentityFingerprintAccountDetail, IdentityFingerprintFieldSource } from "@code-proxy/api-client";
 import type { ProxyPoolEntry } from "@code-proxy/api-client/endpoints/proxies";
 import { VendorIcon } from "@code-proxy/assets";
-import {
-  Button,
-  Checkbox,
-  confirmDialog,
-  DataGrid,
-  GRID_WIDTH,
-  EmptyState,
-  Modal,
-  ScrollFade,
-  Select,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-  TextInput,
-  ToggleSwitch,
-  type DataGridColumn,
-} from "@code-proxy/ui";
+import { Button, Checkbox, confirmDialog, DataGrid, EChart, EmptyState, GRID_WIDTH, Modal, ScrollFade, Select, Tabs, TabsContent, TabsList, TabsTrigger, TextInput, ToggleSwitch, useTheme, type DataGridColumn } from "@code-proxy/ui";
 import { CodexImageGenerationBridgePanel } from "./CodexImageGenerationBridgePanel";
 import { AuthFilePlanBadge } from "./AuthFilePlanBadge";
+import { AuthFileStatusAlert } from "./AuthFileStatusAlert";
 import { useIdentityDesktopLayout } from "./useIdentityDesktopLayout";
 import { AuthFileSchedulingFields } from "./AuthFileSchedulingFields";
 import { AuthFileSubscriptionFields } from "./AuthFileSubscriptionFields";
 import { buildDetailTrendChartOption } from "./detailTrendChartOption";
 import { TrendSummaryGrid } from "./TrendSummaryGrid";
-import { EChart, useTheme } from "@code-proxy/ui";
 import { ProxyPoolSelect, ProxyUrlInput, useProxyPoolChecks } from "@features/proxy-pool";
 import { ModerationProfileSelect } from "@features/content-moderation";
 import { useModerationPermissions } from "@app/providers/useModerationPermissions";
@@ -1111,6 +1081,7 @@ export function AuthFileDetailModal({
       ) : (
         <Tabs value={detailTab} onValueChange={(next) => setDetailTab(next as DetailTab)} size="sm">
           <div className="flex min-h-0 flex-1 flex-col">
+            <AuthFileStatusAlert quotaState={quotaState} file={detailFile} />
             <div className="shrink-0">
               <TabsList>
                 {supportsUsageTrend ? (
