@@ -257,7 +257,7 @@ export function AuthFileDetailFieldsTab({
     : [];
 
   return (
-    <div className="space-y-7 pb-2" data-testid="auth-file-fields-grid">
+    <div className="space-y-6 pb-6" data-testid="auth-file-fields-grid">
       {hasCapabilitiesSection ? (
         <ModalSettingSection title={t("auth_files.detail_fields_section_capabilities")}>
           {moderationCanRead ? (
@@ -471,18 +471,18 @@ export function AuthFileDetailFieldsTab({
                 }
               />
 
-              <div className="py-3.5">
-                <div className="max-w-[32rem]">
-                  <ProxyUrlInput
-                    collapsible
-                    label={t("auth_files.proxy_url_title")}
-                    description={t("auth_files.proxy_url_fallback_hint")}
-                    value={prefixProxyEditor.proxyUrl}
-                    onChange={(proxyUrl) =>
-                      setPrefixProxyEditor((prev) => ({ ...prev, proxyUrl }))
-                    }
-                  />
-                </div>
+              <div className="py-3.5" data-testid="auth-file-proxy-url-row">
+                <ProxyUrlInput
+                  layout="inline"
+                  collapsible
+                  hideOptionalSuffix
+                  label={t("auth_files.proxy_url_label")}
+                  description={t("auth_files.proxy_url_fallback_hint")}
+                  value={prefixProxyEditor.proxyUrl}
+                  onChange={(proxyUrl) =>
+                    setPrefixProxyEditor((prev) => ({ ...prev, proxyUrl }))
+                  }
+                />
               </div>
 
               <AuthFileSubscriptionFields

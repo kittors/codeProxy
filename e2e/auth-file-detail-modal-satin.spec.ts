@@ -309,6 +309,9 @@ const setupMockPage = async (
       route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
 
     if (pathname.endsWith("/ai-accounts/status")) return json({ items: statusItems });
+    if (pathname.includes("/ai-accounts/status-refresh")) {
+      return json({ job_id: "j", state: "completed", total: 1, completed: 1, failed: 0, results: [] });
+    }
     if (pathname.endsWith("/identity-fingerprint/account")) return json(identityDetail);
     if (pathname.endsWith("/auth-files/download")) {
       if (options?.holdDownload) {
@@ -431,9 +434,30 @@ test.describe("AI 账号详情弹窗纯正 Satin 全 4 Tab 重构（Item #334）
     // 砍掉「分组」列和鸡肋「共 13 条」灰胶囊
     await expect(identityFields).not.toContainText("分组");
     await expect(identityFields).not.toContainText("共 13 条");
+    // 左栏三行出站概览标点一致（无多余英文冒号）
+    await expect(identitySummary).not.toContainText("当前出站身份:");
+    await expect(identitySummary).not.toContainText("选择原因:");
+    await expect(identitySummary).toContainText("当前出站身份");
+    await expect(identitySummary).toContainText("选择原因");
     // 同名档案去重：codex-tui 只显示一次，不拼 codex-tui / codex-tui
     const tuiCard = identitySummary.getByTestId("identity-profile-codex-tui");
     await expect(tuiCard).not.toContainText("codex-tui / codex-tui");
+    // 右栏底部不紧贴分割线露出 2-3px 下一分组残影（「观测请求头」应完全位于首屏可视边界下方）
+    const identityBottomClip = await identityFields.evaluate((el) => {
+      const scroller = el.querySelector<HTMLElement>('[data-testid="auth-file-identity-kv-scroll"]');
+      const observed = el.querySelector<HTMLElement>(
+        '[data-testid="identity-fields-section-observed"]',
+      );
+      if (!scroller || !observed) return null;
+      return {
+        scrollerBottom: scroller.getBoundingClientRect().bottom,
+        observedTop: observed.getBoundingClientRect().top,
+      };
+    });
+    expect(identityBottomClip).not.toBeNull();
+    expect(identityBottomClip?.observedTop ?? 0).toBeGreaterThanOrEqual(
+      (identityBottomClip?.scrollerBottom ?? 0) - 0.5,
+    );
     // 超长 user-agent 完整换行无横向截断
     const uaMetrics = await identityFields
       .locator('[data-identity-field-value="user-agent"]')
@@ -467,11 +491,63 @@ test.describe("AI 账号详情弹窗纯正 Satin 全 4 Tab 重构（Item #334）
       );
       expect(width).toBeGreaterThanOrEqual(200);
     }
+    // 帮助图标统一使用精巧 `?`（不回退为 ⓘ）
+    expect(await fieldsGrid.locator('[data-icon="help-circle"]').count()).toBeGreaterThanOrEqual(2);
+    expect(await fieldsGrid.locator('[data-icon="info"]').count()).toBe(0);
+    // 代理地址与 prefix 统一使用括号式可选标注，且右侧 21rem 控件列与 prefix 输入框水平齐平无空洞
+    const proxyUrlRow = fieldsGrid.getByTestId("auth-file-proxy-url-row");
+    await expect(proxyUrlRow).toContainText("代理地址（可选）");
+    await expect(proxyUrlRow.getByText("可选", { exact: true })).toHaveCount(0);
+    const prefixInputBox = await fieldsGrid.locator("#auth-file-prefix").boundingBox();
+    const proxyUrlTrigger = proxyUrlRow.getByTestId("proxy-url-inline-trigger");
+    await expect(proxyUrlTrigger).toBeVisible();
+    const proxyUrlTriggerBox = await proxyUrlTrigger.boundingBox();
+    expect(prefixInputBox).not.toBeNull();
+    expect(proxyUrlTriggerBox).not.toBeNull();
+    expect(
+      Math.abs((proxyUrlTriggerBox?.x ?? 0) - (prefixInputBox?.x ?? 0)),
+      "proxy_url right control must align horizontally with prefix input",
+    ).toBeLessThanOrEqual(1);
+    expect(
+      Math.abs((proxyUrlTriggerBox?.width ?? 0) - (prefixInputBox?.width ?? 0)),
+      "proxy_url right control must match the 21rem control column width",
+    ).toBeLessThanOrEqual(1);
+    // proxy_id 触发框端点摘要与右侧下拉箭头保留舒适呼吸间距，且名称不被截断
+    const proxyTrigger = fieldsGrid.getByRole("combobox", { name: /proxy_id/i });
+    const proxyTriggerSpacing = await proxyTrigger.evaluate((el) => {
+      const svgs = Array.from(el.querySelectorAll<SVGElement>("svg"));
+      const chevron = svgs[svgs.length - 1];
+      const spans = Array.from(el.querySelectorAll<HTMLElement>("span"));
+      const nameSpan = spans.find(
+        (node) => node.children.length === 0 && node.textContent?.trim() === "美西住宅ip1",
+      );
+      const endpointSpan = spans.find(
+        (node) => node.children.length === 0 && node.textContent?.includes("SOCKS5 ·"),
+      );
+      if (!chevron || !nameSpan || !endpointSpan) return null;
+      const endpointPadRight = parseFloat(getComputedStyle(endpointSpan).paddingRight || "0");
+      return {
+        nameOverflow: nameSpan.scrollWidth - nameSpan.clientWidth,
+        // pr-2 加在外层 endpointSpan 上，比较文字视觉右界到箭头左缘的间距
+        gapToChevron:
+          chevron.getBoundingClientRect().left -
+          (endpointSpan.getBoundingClientRect().right - endpointPadRight),
+      };
+    });
+    expect(proxyTriggerSpacing).not.toBeNull();
+    expect(proxyTriggerSpacing?.nameOverflow ?? 99).toBeLessThanOrEqual(1);
+    expect(proxyTriggerSpacing?.gapToChevron ?? 0).toBeGreaterThanOrEqual(10);
     await page.waitForTimeout(180);
     await maybeSaveScreenshot(page, "02-fields-tab-light.png");
 
+    // 交互检查：点击「填写代理地址」展开结构化输入，点击「移除」平滑收起
+    await proxyUrlTrigger.scrollIntoViewIfNeeded();
+    await proxyUrlTrigger.click();
+    await expect(proxyUrlRow.getByRole("radio", { name: "HTTP", exact: true })).toBeVisible();
+    await proxyUrlRow.getByRole("button", { name: /移除|Remove/i }).click();
+    await expect(proxyUrlTrigger).toBeVisible();
+
     // PR #1146 ProxyPoolSelect 多行自适应无裁切回归验证
-    const proxyTrigger = fieldsGrid.getByRole("combobox", { name: /proxy_id/i });
     await proxyTrigger.scrollIntoViewIfNeeded();
     await proxyTrigger.click();
     const proxyListbox = page.getByRole("listbox", { name: /proxy_id/i });
@@ -556,8 +632,35 @@ test.describe("AI 账号详情弹窗纯正 Satin 全 4 Tab 重构（Item #334）
     const dialog = await openAccountDetailModal(page);
 
     await dialog.getByRole("tab", { name: /字段|Fields/i }).click();
-    await expect(dialog.getByTestId("auth-file-fields-grid")).toBeVisible();
+    const fieldsGrid = dialog.getByTestId("auth-file-fields-grid");
+    await expect(fieldsGrid).toBeVisible();
+    const proxyUrlRow = fieldsGrid.getByTestId("auth-file-proxy-url-row");
+    const proxyUrlTrigger = proxyUrlRow.getByTestId("proxy-url-inline-trigger");
+    await expect(proxyUrlTrigger).toBeVisible();
     await page.waitForTimeout(220);
+
+    // 验证暗色模式下「代理地址（可选）」行与右侧 21rem 控件齐平且完整落在可视区内（不被底部裁切）
+    const darkProxyLayout = await dialog.evaluate((root) => {
+      const scroller = root.querySelector<HTMLElement>('[data-testid="auth-file-detail-scroll"]');
+      const row = root.querySelector<HTMLElement>('[data-testid="auth-file-proxy-url-row"]');
+      const trigger = root.querySelector<HTMLElement>('[data-testid="proxy-url-inline-trigger"]');
+      const prefix = root.querySelector<HTMLElement>("#auth-file-prefix");
+      if (!scroller || !row || !trigger || !prefix) return null;
+      const scrollerRect = scroller.getBoundingClientRect();
+      const rowRect = row.getBoundingClientRect();
+      const triggerRect = trigger.getBoundingClientRect();
+      const prefixRect = prefix.getBoundingClientRect();
+      return {
+        xDiff: Math.abs(triggerRect.x - prefixRect.x),
+        widthDiff: Math.abs(triggerRect.width - prefixRect.width),
+        triggerVisibleAboveBottom: scrollerRect.bottom - triggerRect.bottom,
+        rowOverflowBottom: rowRect.bottom - scrollerRect.bottom,
+      };
+    });
+    expect(darkProxyLayout).not.toBeNull();
+    expect(darkProxyLayout?.xDiff ?? 99).toBeLessThanOrEqual(1);
+    expect(darkProxyLayout?.widthDiff ?? 99).toBeLessThanOrEqual(1);
+    expect(darkProxyLayout?.triggerVisibleAboveBottom ?? -99).toBeGreaterThanOrEqual(0);
 
     const surfaceRgb = await dialog.evaluate((el) => {
       const canvas = document.createElement("canvas");

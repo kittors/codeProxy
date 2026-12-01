@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { CircleHelp } from "@code-proxy/ui/icons";
 import { HoverTooltip } from "@code-proxy/ui";
 
 export type ModalSettingControlWidth = "auto" | "sm" | "md" | "lg" | "full";
@@ -11,6 +10,29 @@ const CONTROL_GRID_CLASS: Record<Exclude<ModalSettingControlWidth, "full">, stri
   md: "sm:grid-cols-[minmax(0,1fr)_21rem]",
   lg: "sm:grid-cols-[minmax(0,1fr)_21rem]",
 };
+
+/** 遵循 Satin 1.5–1.75px 圆头描边规范的圆圈问号图标（Satin 内置图标库无 help-circle，CircleHelp 原指向 info）。 */
+function HelpCircleGlyph() {
+  return (
+    <svg
+      width={13}
+      height={13}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="sn-ic"
+      aria-hidden="true"
+      data-icon="help-circle"
+    >
+      <circle cx="12" cy="12" r="9.5" className="sn-ic-d" />
+      <path d="M9.4 9.25a2.7 2.7 0 0 1 5.2 1c0 1.75-2.6 2.35-2.6 3.5" />
+      <circle cx="12" cy="16.9" r="0.7" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
 
 /**
  * 精巧 `?` 详细说明触发器：无框纯图标 ghost，悬停或键盘聚焦弹出 Satin Tooltip。
@@ -33,7 +55,7 @@ export function FieldInfoTooltip({
         aria-label={ariaLabel}
         className="sn-btn sn-ghost sn-ibtn !size-5 !min-h-0 !min-w-0 shrink-0 rounded-full !p-0 text-sn-label3 hover:text-sn-label focus-visible:text-sn-label"
       >
-        <CircleHelp size={13} aria-hidden="true" />
+        <HelpCircleGlyph />
       </button>
     </HoverTooltip>
   );

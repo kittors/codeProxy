@@ -1066,7 +1066,7 @@ describe("AuthFileDetailModal", () => {
     );
 
     fireEvent.click(screen.getByTestId("identity-profile-codex_desktop"));
-    const outboundRow = screen.getByText(/Current outbound identity:/).closest("p");
+    const outboundRow = screen.getByText("Current outbound identity").closest("p");
     expect(outboundRow).not.toBeNull();
     expect(outboundRow).toHaveTextContent("codex_cli_rs");
     expect(screen.getByTestId("auth-file-identity-fields")).toHaveTextContent(
@@ -1236,10 +1236,14 @@ describe("AuthFileDetailModal", () => {
     expect(within(grid).queryByText("Disabled")).not.toBeInTheDocument();
     expect(within(grid).getByPlaceholderText("e.g. team-a")).toHaveValue("team-a");
     expect(within(grid).getByLabelText("proxy_id (proxy pool)")).toBeInTheDocument();
-    // 已有的代理地址拆成结构化的协议 / 主机 / 端口回填。
+    // 已有的代理地址拆成结构化的协议 / 主机 / 端口回填，标题统一为括号式可选标注。
+    expect(within(grid).getByText("Proxy address (optional)")).toBeInTheDocument();
     expect(within(grid).getByRole("radio", { name: "HTTP" })).toHaveAttribute("aria-checked", "true");
     expect(within(grid).getByLabelText("Host")).toHaveValue("127.0.0.1");
     expect(within(grid).getByLabelText("Port")).toHaveValue("7890");
+    // 帮助说明图标使用精巧圆圈问号（不再回退为 info 圆圈 i）。
+    expect(grid.querySelectorAll('[data-icon="help-circle"]').length).toBeGreaterThan(0);
+    expect(grid.querySelector('[data-icon="info"]')).toBeNull();
     expect(within(grid).getByLabelText(/Subscription start/)).toBeInTheDocument();
     expect(screen.queryByTestId("auth-file-fields-preview")).not.toBeInTheDocument();
     expect(screen.queryByText(/"prefix"/)).not.toBeInTheDocument();

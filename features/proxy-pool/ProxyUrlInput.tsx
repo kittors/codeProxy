@@ -47,6 +47,8 @@ export function ProxyUrlInput({
   disabled = false,
   showErrors = false,
   collapsible = false,
+  layout = "stacked",
+  hideOptionalSuffix = false,
   onValidityChange,
 }: {
   value: string;
@@ -63,6 +65,14 @@ export function ProxyUrlInput({
    * 回退代理这类大多数人不填的项，不必一上来就摊开五个输入框。
    */
   collapsible?: boolean;
+  /**
+   * 排版方式：
+   * - stacked（默认）：垂直堆叠，适合弹窗独立表单；
+   * - inline：左标题说明、右 21rem 定宽控件，与 Satin 设置页其他行齐平。
+   */
+  layout?: "stacked" | "inline";
+  /** 调用方 label 已自带「（可选）」标注时关闭组件内置后缀，避免重复或样式割裂。 */
+  hideOptionalSuffix?: boolean;
   onValidityChange?: (valid: boolean) => void;
 }) {
   const { t } = useTranslation();
@@ -166,29 +176,74 @@ export function ProxyUrlInput({
   };
 
   const fieldId = (field: PartField) => `${baseId}-${field}`;
+  const titleId = `${baseId}-title`;
   const preview = maskedProxyUrl(parts);
   const subLabel = "mb-1.5 block text-xs font-medium text-sn-label2";
-  const errorText = "mt-1 text-xs text-rose-600 dark:text-rose-400";
+  const errorText = "mt-1 text-xs text-sn-danger";
+  const isInline = layout === "inline";
+
+  const labelSuffix = required ? (
+    <span className="ml-0.5 text-sn-danger" aria-hidden="true">
+      *
+    </span>
+  ) : !hideOptionalSuffix ? (
+    <span className="ml-1.5 text-xs font-normal text-sn-label3">{t("common.optional")}</span>
+  ) : null;
 
   const header = (
     <>
       {label ? (
         <legend className="mb-1 text-sm font-medium text-sn-label">
           {label}
-          {required ? (
-            <span className="ml-0.5 text-rose-500" aria-hidden="true">
-              *
-            </span>
-          ) : (
-            <span className="ml-1.5 text-xs font-normal text-sn-label3">{t("common.optional")}</span>
-          )}
+          {labelSuffix}
         </legend>
       ) : null}
       {description ? <p className="-mt-1 text-xs leading-5 text-sn-label3">{description}</p> : null}
     </>
   );
 
+  // inline 模式避免把 <legend> 直接放进 CSS Grid（浏览器对 fieldset legend 的特殊布局会导致列错位），
+  // 改由 aria-labelledby 关联视觉标题，同时保留 <fieldset disabled> 的整组禁用能力。
+  const inlineMeta = (
+    <div className="min-w-0">
+      {label ? (
+        <p id={titleId} className="text-sm font-medium text-sn-label">
+          {label}
+          {labelSuffix}
+        </p>
+      ) : null}
+      {description ? (
+        <p className="mt-0.5 text-xs leading-5 text-sn-label3">{description}</p>
+      ) : null}
+    </div>
+  );
+
   if (collapsible && !expanded) {
+    if (isInline) {
+      return (
+        <fieldset
+          aria-labelledby={label ? titleId : undefined}
+          className="min-w-0 border-0 p-0"
+          disabled={disabled}
+        >
+          <div className="grid min-w-0 grid-cols-1 gap-x-8 gap-y-2.5 sm:grid-cols-[minmax(0,1fr)_21rem] sm:items-center">
+            {inlineMeta}
+            <div className="min-w-0 sm:w-full">
+              <button
+                type="button"
+                onClick={() => setExpanded(true)}
+                data-testid="proxy-url-inline-trigger"
+                className="sn-btn sn-secondary inline-flex h-9 w-full justify-start gap-2 rounded-[var(--sn-btn-r)] border border-sn-line-control bg-sn-field px-3.5 text-sm font-normal text-sn-label2 shadow-none hover:border-sn-line-control-hover hover:bg-sn-hover/40 hover:text-sn-label focus-visible:border-sn-focus focus-visible:shadow-[0_0_0_3px_var(--sn-ring)] disabled:cursor-not-allowed disabled:border-sn-line disabled:bg-sn-subtle disabled:text-sn-label-off"
+              >
+                <Icon name="plus" size={14} className="shrink-0 text-sn-label3" />
+                <span className="truncate">{t("proxy_input.add")}</span>
+              </button>
+            </div>
+          </div>
+        </fieldset>
+      );
+    }
+
     return (
       <fieldset className="min-w-0 space-y-2 border-0 p-0" disabled={disabled}>
         {header}
@@ -204,10 +259,55 @@ export function ProxyUrlInput({
     );
   }
 
-  return (
-    <fieldset className="min-w-0 space-y-3 border-0 p-0" disabled={disabled}>
-      {header}
+  const schemeControl = (
+    <SegmentedControl
+      ariaLabel={t("proxy_input.scheme")}
+      value={parts.scheme}
+      onChange={(scheme) => update({ scheme })}
+      disabled={disabled}
+      size="sm"
+      options={PROXY_SCHEMES.map((scheme) => ({ value: scheme, label: SCHEME_LABEL[scheme] }))}
+    />
+  );
 
+  const actionButtons = (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          setPasteOpen((open) => !open);
+          setPasteErrorMessage(null);
+        }}
+        aria-expanded={pasteOpen}
+        className={[
+          "sn-btn sn-ghost sn-xs text-[var(--sn-label2)]",
+          isInline ? "" : "ml-auto",
+        ]
+          .filter(Boolean)
+          .join(" ")}
+      >
+        <Icon name={pasteOpen ? "x" : "clipboard"} size={13} />
+        {pasteOpen ? t("proxy_input.paste_cancel") : t("proxy_input.paste_open")}
+      </button>
+      {collapsible ? (
+        <button
+          type="button"
+          onClick={() => {
+            emit(EMPTY_PROXY_PARTS);
+            setPasteOpen(false);
+            setExpanded(false);
+          }}
+          className="sn-btn sn-ghost sn-xs text-sn-danger"
+        >
+          <Icon name="trash-2" size={13} />
+          {t("proxy_input.remove")}
+        </button>
+      ) : null}
+    </>
+  );
+
+  const structuredFields = (
+    <>
       {unrecognized ? (
         <Callout tone="warning" title={t("proxy_input.unrecognized_title")}>
           <span className="break-all font-mono text-xs">{unrecognized}</span>
@@ -215,42 +315,14 @@ export function ProxyUrlInput({
         </Callout>
       ) : null}
 
-      <div className="flex flex-wrap items-center gap-2">
-        <SegmentedControl
-          ariaLabel={t("proxy_input.scheme")}
-          value={parts.scheme}
-          onChange={(scheme) => update({ scheme })}
-          disabled={disabled}
-          size="sm"
-          options={PROXY_SCHEMES.map((scheme) => ({ value: scheme, label: SCHEME_LABEL[scheme] }))}
-        />
-        <button
-          type="button"
-          onClick={() => {
-            setPasteOpen((open) => !open);
-            setPasteErrorMessage(null);
-          }}
-          aria-expanded={pasteOpen}
-          className="sn-btn sn-ghost sn-xs ml-auto text-[var(--sn-label2)]"
-        >
-          <Icon name={pasteOpen ? "x" : "clipboard"} size={13} />
-          {pasteOpen ? t("proxy_input.paste_cancel") : t("proxy_input.paste_open")}
-        </button>
-        {collapsible ? (
-          <button
-            type="button"
-            onClick={() => {
-              emit(EMPTY_PROXY_PARTS);
-              setPasteOpen(false);
-              setExpanded(false);
-            }}
-            className="sn-btn sn-ghost-danger sn-xs"
-          >
-            <Icon name="trash-2" size={13} />
-            {t("proxy_input.remove")}
-          </button>
-        ) : null}
-      </div>
+      {isInline ? (
+        <div className="flex flex-wrap items-center justify-end gap-1.5">{actionButtons}</div>
+      ) : (
+        <div className="flex flex-wrap items-center gap-2">
+          {schemeControl}
+          {actionButtons}
+        </div>
+      )}
 
       {pasteOpen ? (
         <div>
@@ -384,6 +456,31 @@ export function ProxyUrlInput({
       ) : !required ? (
         <p className="text-xs text-sn-label3">{t("proxy_input.empty_means_direct")}</p>
       ) : null}
+    </>
+  );
+
+  if (isInline) {
+    return (
+      <fieldset
+        aria-labelledby={label ? titleId : undefined}
+        className="min-w-0 border-0 p-0"
+        disabled={disabled}
+      >
+        <div className="grid min-w-0 grid-cols-1 gap-x-8 gap-y-2.5 sm:grid-cols-[minmax(0,1fr)_21rem] sm:items-center">
+          {inlineMeta}
+          <div className="flex min-w-0 sm:justify-end">{schemeControl}</div>
+        </div>
+        <div className="mt-3 space-y-3 border-t border-sn-line/70 pt-3 pl-4">
+          <div className="max-w-[34rem] space-y-3">{structuredFields}</div>
+        </div>
+      </fieldset>
+    );
+  }
+
+  return (
+    <fieldset className="min-w-0 space-y-3 border-0 p-0" disabled={disabled}>
+      {header}
+      {structuredFields}
     </fieldset>
   );
 }
