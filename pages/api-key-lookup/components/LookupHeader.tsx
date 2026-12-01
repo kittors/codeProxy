@@ -98,7 +98,7 @@ export function LookupHeader({
                     <DropdownMenu.Sub>
                       <DropdownMenu.SubTrigger data-testid="apikey-lookup-switch-account-trigger">
                         <Users size={15} />
-                        <span className="min-w-0 flex-1">
+                        <span className="min-w-0 flex-1 truncate text-left">
                           {t("apikey_lookup.switch_account", { defaultValue: "切换账号" })}
                         </span>
                         <ChevronRight size={14} className="ml-auto shrink-0 text-sn-label3" />
@@ -106,7 +106,7 @@ export function LookupHeader({
                       <DropdownMenu.Portal>
                         <DropdownMenu.SubContent
                           sideOffset={6}
-                          className="min-w-44"
+                          className="min-w-44 space-y-0.5"
                           data-testid="apikey-lookup-switch-account-menu"
                         >
                           {switchablePortalAccounts.map((account) => {
@@ -115,7 +115,11 @@ export function LookupHeader({
                               <DropdownMenu.Item
                                 key={account.accountKey}
                                 disabled={isCurrent}
-                                className={isCurrent ? "data-[disabled]:opacity-100" : undefined}
+                                className={
+                                  isCurrent
+                                    ? "sn-sel font-medium text-[var(--sn-label)]"
+                                    : undefined
+                                }
                                 data-testid={
                                   isCurrent
                                     ? "apikey-lookup-current-account"

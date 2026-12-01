@@ -59,28 +59,29 @@ export const selectPanel = "sn-menu sn-float sn-solid !p-0 overflow-hidden outli
 
 export const searchableSelectPanel = "sn-menu sn-float sn-solid !p-0 flex flex-col overflow-hidden outline-none";
 
-export const selectSearchRow = "flex items-center gap-2 border-b border-[var(--sn-line)] px-3.5 py-2.5";
+export const selectSearchRow =
+  "flex items-center gap-2 border-b border-[var(--sn-line)] px-3.5 py-2.5 transition-colors duration-150 focus-within:border-[var(--sn-line-control-hover)] [&:focus-within_svg]:text-[var(--sn-label2)]";
 
 export const selectSearchInput =
   "h-6 w-full bg-transparent text-sm text-[var(--sn-label)] outline-none placeholder:text-[var(--sn-label3)]";
 
-/** 选项：对齐 Satin `.sn-item`（圆角行 + --sn-b-ghost-hover 悬停 + 按压反馈）。 */
+/** 选项：对齐 Satin `.sn-item`（圆角行 + 统一选中柔和底色 + --sn-b-ghost-hover 悬停/高亮反馈）。 */
 export const selectOptionBase =
-  "sn-item flex w-full items-center gap-2.5 border-0 bg-transparent text-left text-sm text-[var(--sn-label)] outline-none hover:bg-[var(--sn-b-ghost-hover)] focus-visible:bg-[var(--sn-b-ghost-hover)]";
+  "sn-item flex w-full items-center justify-start gap-2.5 border-0 text-left text-sm text-[var(--sn-label)] outline-none";
 
 export const selectOptionSelected = "sn-sel font-medium text-[var(--sn-label)]";
 
 export const selectOptionIdle = "text-[var(--sn-label)]";
 
 /** 选中项右侧的对勾。 */
-export const selectOptionCheck = "ml-auto shrink-0 text-[var(--sn-label)]";
+export const selectOptionCheck = "ml-auto flex-none shrink-0 text-[var(--sn-label)]";
 
 /**
  * 多选列表里的 Satin 方形勾选框：实心强调色 + 对勾。
  */
 export const selectCheckboxBox = (checked: boolean) =>
   cn(
-    "flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border transition-all duration-150 ease-[var(--sn-ease-overshoot)]",
+    "flex h-4 w-4 flex-none shrink-0 items-center justify-center rounded-sm border transition-[background-color,border-color,color,transform] duration-150 ease-[var(--sn-ease-overshoot)]",
     checked
       ? "border-[var(--sn-accent)] bg-[var(--sn-accent)] text-[var(--sn-on-primary)]"
       : "border-[var(--sn-line-control-hover)] bg-[var(--sn-field)]",

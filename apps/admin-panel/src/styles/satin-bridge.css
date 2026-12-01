@@ -419,9 +419,12 @@
   }
 
   /* Satin 原生浮层菜单（.sn-menu.sn-float）与弹出面板（.sn-pop）：
-     保留 Satin 原生 160ms/220ms 双向缩放位移过渡，仅设置顶层 z-index、宽度防撑满视口及 @starting-style 首帧起播。 */
+     保留 Satin 原生 160ms/220ms 双向缩放位移过渡，仅设置顶层 z-index、取消原生 min-width: 100%
+     防撑满视口（仍由 .sn-menu 的 width: max-content 按内容撑宽，且不压过调用方显式 w-*），
+     同时放宽 overlay.css 的 260px max-width 避免长菜单文案在桌面端空间充足时提前截断，及 @starting-style 首帧起播。 */
   .sn-menu.sn-float {
-    min-width: max-content;
+    min-width: 0;
+    max-width: min(420px, calc(100vw - 16px));
     z-index: 9999;
   }
   .sn-menu.sn-float.sn-sub {
@@ -818,5 +821,77 @@
     .cp-side-hl {
       transition: none !important;
     }
+  }
+}
+
+@layer components {
+  /*
+   * 统一全站下拉/弹出菜单项（.sn-menu .sn-item）的对齐、槽位分配与 Satin 状态反馈：
+   * 1) 强制 justify-content: flex-start / text-align: left，抵御浏览器对 <button> 的默认居中；
+   * 2) 覆盖 Satin 原生 `.sn-menu .sn-item > span:not(.sn-key):not(.sn-chk):not(.sn-ic)`（位于 @layer satin，
+   *    特异性 0,5,1）对所有直接子 <span> 施加 `flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis` 的假设：
+   *    React + Tailwind 菜单项（SearchableSelect、SearchableCheckboxMultiSelect、MultiSelect、GridRowActions、
+   *    冷却菜单等）常把图标槽、复选框、计数徽章、右侧副文案或对勾槽写成直接子 <span>（常只写 `shrink-0`，
+   *    不含 `flex-grow: 0`），导致非主文本槽被拉宽均分整行，留出大块空白并让主文本在空间充足时提前截断；
+   *    同时保护直接子 <svg> 不被挤压；
+   * 3) 补齐 Satin 安静选中底色（.sn-sel → --sn-fill-subtle）与悬停/键盘高亮（--sn-b-ghost-hover、
+   *    选中悬停 --sn-fill-active、危险项悬停 --sn-b-danger-soft），亮暗双主题一致且克制。
+   * 置于 @layer components（高于 @layer satin、低于 @layer utilities），无须 !important 且允许工具类按需覆盖。
+   */
+  .sn-menu .sn-item {
+    justify-content: flex-start;
+    text-align: left;
+    background-color: transparent;
+  }
+  .sn-menu .sn-item > svg {
+    flex: 0 0 auto;
+  }
+  .sn-menu .sn-item.sn-sel {
+    background-color: var(--sn-fill-subtle);
+  }
+  /* 深色浮层菜单底色为 #2c2c2e（亮于 #1c1c1e），原生 --sn-label-off (#48484a) 叠在上面对比度过低；
+     提升至柔和三级灰确保禁用说明文案仍清晰可读，同时与可用项 --sn-label 保持明显层级差。 */
+  :is([data-theme="dark"], .dark) .sn-menu .sn-item.sn-is-off,
+  :is([data-theme="dark"], .dark) .sn-menu .sn-item.sn-is-off .sn-ic {
+    color: var(--sn-label3);
+  }
+  @media (hover: hover) {
+    .sn-menu .sn-item:hover:not(.sn-is-off):not(:disabled):not([aria-disabled="true"]) {
+      background-color: var(--sn-b-ghost-hover);
+    }
+    .sn-menu .sn-item.sn-sel:hover:not(.sn-is-off):not(:disabled):not([aria-disabled="true"]) {
+      background-color: var(--sn-fill-active);
+    }
+    .sn-menu
+      .sn-item.sn-danger-item:hover:not(.sn-is-off):not(:disabled):not([aria-disabled="true"]) {
+      background-color: var(--sn-b-danger-soft);
+    }
+  }
+  .sn-menu
+    .sn-item:is(:focus-visible, .sn-hl):not(.sn-is-off):not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--sn-b-ghost-hover);
+  }
+  .sn-menu
+    .sn-item.sn-sel:is(:focus-visible, .sn-hl):not(.sn-is-off):not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--sn-fill-active);
+  }
+  .sn-menu
+    .sn-item.sn-danger-item:is(:focus-visible, .sn-hl):not(.sn-is-off):not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--sn-b-danger-soft);
+  }
+  .sn-menu .sn-item > span:is(.shrink-0, .flex-shrink-0, .flex-none, .grow-0, .sn-ld, .sn-spinner) {
+    flex: 0 0 auto;
+    overflow: visible;
+    text-overflow: clip;
+  }
+  .sn-menu .sn-item > span.sr-only {
+    flex: 0 0 auto;
+  }
+  .sn-menu
+    .sn-item:has(> .flex-1)
+    > span:not(.flex-1):not(.sn-key):not(.sn-chk):not(.sn-ic):not(.sr-only) {
+    flex: 0 1 auto;
+    overflow: visible;
+    text-overflow: clip;
   }
 }

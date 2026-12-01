@@ -182,6 +182,7 @@ function TenantSwitcher() {
   return (
     <SearchableSelect
       variant="ghost"
+      align="end"
       value={effectiveTenantId}
       onChange={handleTenantChange}
       options={tenantOptions}
