@@ -106,7 +106,7 @@ export function LoginOptions({
       </button>
       {open ? (
         <div id={panelId} className="sn-fade-up overflow-hidden">
-          <div className="grid gap-4 rounded-xl bg-sn-subtle p-4">
+          <div className="grid gap-4 rounded-xl border border-sn-line bg-sn-raised p-4">
             {showProxy ? (
               <ProxyPoolSelect
                 value={values.proxyId}

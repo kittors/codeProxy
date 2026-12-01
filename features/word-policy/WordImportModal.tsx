@@ -353,11 +353,7 @@ export function WordImportModal({
                     count: review.invalid.length,
                   })}
                 </p>
-                {/* 弹窗里的小表：嵌在浅底框里、不再套外框，最高 13rem 后表内滚动（表头吸顶）。
-                    浅底框不设 --sn-backdrop，这里补上，表格的行底色、悬停色才和框一致。 */}
-                <div
-                  className={`overflow-hidden [--sn-backdrop:var(--sn-fill-subtle)] ${surface({ tone: "inset", radius: "xl" })}`}
-                >
+                <div className={`overflow-hidden ${surface({ tone: "inset", radius: "xl" })}`}>
                   <DataGrid<ImportProblem>
                     frame={false}
                     density="compact"

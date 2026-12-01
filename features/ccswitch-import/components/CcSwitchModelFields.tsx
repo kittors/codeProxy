@@ -275,7 +275,7 @@ export function CcSwitchModelFields({
               return (
                 <li
                   key={`${alias.requestModel}::${alias.targetModel}`}
-                  className="flex items-center gap-2 rounded-xl bg-sn-subtle py-1 pl-3 pr-1 font-mono text-xs text-sn-label2"
+                  className="flex items-center gap-2 rounded-xl border border-sn-line bg-sn-raised py-1 pl-3 pr-1 font-mono text-xs text-sn-label2"
                 >
                   <span className="min-w-0 truncate" title={alias.requestModel}>
                     {alias.requestModel}

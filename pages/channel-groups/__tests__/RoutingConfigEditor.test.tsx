@@ -1580,7 +1580,7 @@ describe("RoutingConfigEditor scheduling", () => {
     await user.click(screen.getByRole("button", { name: "新增分组" }));
     await user.click(screen.getByRole("combobox", { name: "分配方式" }));
     await user.click(screen.getByRole("option", { name: /按重置时间/ }));
-    expect(screen.getByText(/优先用额度最先重置的账号/)).toBeInTheDocument();
+    expect(screen.getByText(/优先消耗最早重置额度的账号/)).toBeInTheDocument();
     await user.type(screen.getByPlaceholderText("pro"), "team-smart");
     await user.type(screen.getByPlaceholderText("/pro"), "/team-smart");
     await user.click(screen.getByRole("combobox", { name: "选择渠道" }));
@@ -1671,9 +1671,9 @@ describe("RoutingConfigEditor scheduling", () => {
       const user = userEvent.setup();
       render(<Harness streamGuardsSupported />);
       await editDefaultGroup(user);
-      const hint = screen.getByText(/^未设置时关闭/);
-      expect(hint).toHaveTextContent("每个请求最多等待两次");
-      expect(hint).toHaveTextContent("非流式请求以及图片、视频提交会静默等待");
+      const hint = screen.getByText(/^默认关闭/);
+      expect(hint).toHaveTextContent("最多等待两次");
+      expect(hint).toHaveTextContent("非流式及图片、视频请求会静默等待");
     });
 
     // Each capability unlocks its own field: a backend could ship one first.

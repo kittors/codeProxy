@@ -44,10 +44,8 @@ export function BrowserMock({
 
   return (
     <figure className="m-0" aria-label={t("add_account.mock.label")}>
-      {/* 一扇窗的示意：窗框是一层淡底，页面区是框里的白底（圆角 12 − 内边距 4 = 8，同一个圆心），
-          不再用描边卡片和分隔线画窗户。 */}
-      <div className="overflow-hidden rounded-xl bg-sn-subtle p-1">
-        <div className="flex items-center gap-3 px-2 py-1.5">
+      <div className="overflow-hidden rounded-xl border border-sn-line bg-sn-raised p-1">
+        <div className="flex items-center gap-3 border-b border-sn-line px-2 py-1.5">
           <span className="flex shrink-0 gap-1.5" aria-hidden="true">
             <span className="h-2.5 w-2.5 rounded-full bg-sn-label-off/70" />
             <span className="h-2.5 w-2.5 rounded-full bg-sn-label-off/70" />
@@ -89,7 +87,7 @@ export function BrowserMock({
         ) : (
           <div className="grid justify-items-center gap-2 rounded-lg bg-sn-raised px-4 py-4 text-center">
             <p className="text-sm font-semibold text-sn-label">{t("add_account.mock.code_title")}</p>
-            <div className="flex max-w-full items-center gap-2 rounded-lg bg-sn-subtle px-3 py-2">
+            <div className="flex max-w-full items-center gap-2 rounded-lg border border-sn-line bg-sn-raised px-3 py-2">
               <span className="truncate font-mono text-xs text-sn-label2">
                 Wq3k8••••••••9xZ#a1b2••••
               </span>

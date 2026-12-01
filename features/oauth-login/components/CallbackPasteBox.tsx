@@ -241,7 +241,7 @@ export function CallbackPasteBox({
         />
         <div
           data-callback-footer=""
-          className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--sn-line)] bg-[var(--sn-fill-subtle)] px-3 py-2"
+          className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--sn-line)] px-3 py-2"
         >
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5" aria-live="polite">
             {chips.map(({ key, ...chip }) => (

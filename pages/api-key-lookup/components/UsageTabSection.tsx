@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from "react";
 import { Activity, CalendarClock, Coins, MessagesSquare, ShieldCheck, Sigma } from "@code-proxy/ui/icons";
-import { AnimatedNumber, Button, ScrollFade, cn } from "@code-proxy/ui";
+import { AnimatedNumber, Button, ScrollFade, Skeleton, cn } from "@code-proxy/ui";
 import { Reveal } from "@code-proxy/ui";
 import { Tabs, TabsList, TabsTrigger } from "@code-proxy/ui";
 import { EChart } from "@code-proxy/ui";
@@ -176,34 +176,21 @@ function HeatmapSkeleton() {
           style={{ gridAutoColumns: "0.75rem" }}
         >
           {Array.from({ length: 371 }, (_, index) => (
-            <span
-              key={index}
-              className="h-3 w-3 rounded-sm bg-sn-sunken motion-safe:animate-pulse"
-            />
+            <Skeleton key={index} className="h-3 w-3" rounded="sm" />
           ))}
         </div>
       </div>
-      <div className="ml-auto h-3 w-28 rounded bg-sn-sunken motion-safe:animate-pulse" />
+      <Skeleton className="ml-auto block h-3 w-28" rounded="sm" />
     </div>
   );
 }
 
 function ChartSkeleton() {
-  return (
-    <div
-      className="h-72 rounded-inner bg-sn-sunken motion-safe:animate-pulse"
-      aria-hidden="true"
-    />
-  );
+  return <Skeleton className="block h-72 w-full rounded-inner" />;
 }
 
 function KpiValueSkeleton() {
-  return (
-    <span
-      className="block h-8 w-24 rounded-md bg-sn-sunken motion-safe:animate-pulse"
-      aria-hidden="true"
-    />
-  );
+  return <Skeleton className="block h-8 w-24" rounded="md" />;
 }
 
 export function UsageTabSection({

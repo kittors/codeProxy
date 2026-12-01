@@ -31,24 +31,21 @@ const brandStyle = (vendor: string | null | undefined, style?: CSSProperties): C
 };
 
 /**
- * 会员等级的样式：颜色来自厂商品牌色，由低到高越来越「隆重」——
- * - free：极淡的品牌底、偏灰的字；
- * - entry：品牌淡底 + 品牌色字；
- * - pro：品牌实色；
- * - max：品牌实色 + 闪电；多彩风格下是品牌主色到辅色的渐变 + 柔光；
- * - ultra：品牌实色 + 皇冠；多彩风格下是辅色—主色—辅色的双向渐变 + 光晕 + 流光。
- *
- * 渐变、光晕和流光只在「外观 → 配色风格」为多彩时出现（colorful: 变体，流光见 brandBadges.css）；
- * 简约风格里一张卡上它们是最抢眼的东西，比账号状态还显眼，所以只留品牌实色和图标。
+ * 会员等级的样式：遵循 Satin 克制美学（无实心高饱和色块、无双色渐变、无发光投影与扫光动画）。
+ * 用细腻 1px 描边与极轻层次区分等级，颜色保持低饱和克制，确保账号状态与核心指标始终是视觉主角：
+ * - free：最轻中性描边与三级字色；
+ * - entry：纯白/深石墨细描边微标；
+ * - pro：极淡品牌微透底 + 细腻 1px 品牌发丝描边 + 高对比品牌字色；
+ * - max：柔和品牌微底 + 清晰 1px 品牌描边 + 精巧闪电线标；
+ * - ultra：柔和品牌微底 + 清晰 1px 品牌描边 + 克制皇冠线标。
  */
 const TIER_CLASS: Record<PlanBadgeTier, string> = {
-  free: "bg-[color-mix(in_oklab,var(--brand)_7%,transparent)] text-[color-mix(in_oklab,var(--brand-text)_70%,var(--color-ink-2))] dark:bg-[color-mix(in_oklab,var(--brand)_12%,transparent)]",
-  entry:
-    "bg-[color-mix(in_oklab,var(--brand)_13%,transparent)] text-[var(--brand-text)] dark:bg-[color-mix(in_oklab,var(--brand)_18%,transparent)]",
-  pro: "bg-[var(--brand-fill)] text-[var(--brand-on)] colorful:shadow-[inset_0_1px_0_rgb(255_255_255/0.2)]",
-  max: "bg-[var(--brand-fill)] text-[var(--brand-on)] colorful:bg-[linear-gradient(120deg,var(--brand-fill),var(--brand-fill-2))] colorful:shadow-[inset_0_1px_0_rgb(255_255_255/0.22),0_2px_8px_-3px_color-mix(in_oklab,var(--brand)_70%,transparent)]",
+  free: "border border-sn-line bg-transparent text-sn-label3",
+  entry: "border border-sn-line-control bg-sn-raised text-sn-label2",
+  pro: "border border-[color-mix(in_oklab,var(--brand)_22%,var(--sn-line))] bg-[color-mix(in_oklab,var(--brand)_6%,var(--sn-raised))] text-[var(--brand-text)] dark:border-[color-mix(in_oklab,var(--brand)_30%,var(--sn-line))] dark:bg-[color-mix(in_oklab,var(--brand)_12%,var(--sn-raised))]",
+  max: "border border-[color-mix(in_oklab,var(--brand)_28%,var(--sn-line))] bg-[color-mix(in_oklab,var(--brand)_8%,var(--sn-raised))] text-[var(--brand-text)] dark:border-[color-mix(in_oklab,var(--brand)_36%,var(--sn-line))] dark:bg-[color-mix(in_oklab,var(--brand)_14%,var(--sn-raised))]",
   ultra:
-    "brand-badge-shine bg-[var(--brand-fill)] text-[var(--brand-on)] colorful:bg-[linear-gradient(115deg,var(--brand-fill-2),var(--brand-fill)_48%,var(--brand-fill-2))] colorful:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.25),inset_0_1px_0_rgb(255_255_255/0.28),0_3px_12px_-3px_color-mix(in_oklab,var(--brand)_80%,transparent)]",
+    "border border-[color-mix(in_oklab,var(--brand)_34%,var(--sn-line))] bg-[color-mix(in_oklab,var(--brand)_10%,var(--sn-raised))] text-[var(--brand-text)] dark:border-[color-mix(in_oklab,var(--brand)_42%,var(--sn-line))] dark:bg-[color-mix(in_oklab,var(--brand)_16%,var(--sn-raised))]",
 };
 
 /**
@@ -102,7 +99,7 @@ export function PlanBadge({
     variant === "subtle"
       ? "rounded-md border border-sn-line-control bg-transparent px-1.5 py-0.5 text-2xs font-medium tracking-normal text-sn-label2"
       : cn(
-          "rounded-md px-1.5 py-px text-2xs font-bold tracking-wide",
+          "rounded-md px-1.5 py-px text-2xs font-semibold tracking-wide",
           TIER_CLASS[tier],
         );
   return (

@@ -18,7 +18,7 @@ import {
   Button,
   Callout,
   EmptyState,
-  PageLoader,
+  SkeletonSection,
   Tabs,
   TabsContent,
   TabsList,
@@ -121,11 +121,7 @@ function BillingWorkspace() {
   }, [searchParams, setSearchParams]);
 
   if (loading && !settings) {
-    return (
-      <div className="flex flex-1 items-center justify-center py-16">
-        <PageLoader variant="inline" text={t("common.loading")} />
-      </div>
-    );
+    return <SkeletonSection rows={4} label={t("common.loading")} />;
   }
 
   if (error || !settings) {
@@ -201,11 +197,7 @@ export function BillingPage() {
   const caps = useConfigCapabilities();
 
   if (caps.status === "loading") {
-    return (
-      <div className="flex flex-1 items-center justify-center py-16">
-        <PageLoader variant="inline" text={t("common.loading")} />
-      </div>
-    );
+    return <SkeletonSection rows={4} label={t("common.loading")} />;
   }
   if (caps.status === "error") {
     return (

@@ -47,9 +47,8 @@ export function EndUserResetHistoryModal({
       events={events}
       showEventId
       summary={
-        // 两张数字卡：简约风格下同一种淡底、靠标题区分；多彩风格下「实际消耗」卡是琥珀淡底。
         <div className="grid gap-2 sm:grid-cols-2">
-          <div className="rounded-xl bg-sn-subtle px-4 py-3 colorful:bg-amber-500/[0.08]">
+          <div className="rounded-xl border border-sn-line bg-sn-raised px-4 py-3">
             <div className="text-xs font-medium text-sn-label3 colorful:text-amber-700 colorful:dark:text-amber-300">
               {t("end_users.reset_history_raw_today_summary")}
             </div>
@@ -57,7 +56,7 @@ export function EndUserResetHistoryModal({
               {hasRawTodayCost ? formatQuotaUsdAmount(rawTodayCost) : unavailable}
             </div>
           </div>
-          <div className="rounded-xl bg-sn-subtle px-4 py-3">
+          <div className="rounded-xl border border-sn-line bg-sn-raised px-4 py-3">
             <div className="text-xs font-medium text-sn-label3">
               {t("end_users.reset_history_effective_used_summary")}
             </div>

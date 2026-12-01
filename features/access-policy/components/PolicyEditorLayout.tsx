@@ -84,7 +84,7 @@ export function PolicyEditorLayout({
 
   return (
     <div className="flex h-full min-h-0 flex-col sm:flex-row">
-      <aside className="flex shrink-0 flex-col sm:w-60 sm:bg-sn-subtle">
+      <aside className="flex shrink-0 flex-col border-sn-line max-sm:border-b sm:w-60 sm:border-r">
         <div className="flex items-center gap-3 px-5 pb-2 pt-5 pr-14 sm:pr-5">
           <DialogIcon>{icon}</DialogIcon>
           <div className="min-w-0">

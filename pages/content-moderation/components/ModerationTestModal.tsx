@@ -260,11 +260,7 @@ export function ModerationTestModal({ profile, onClose }: ModerationTestModalPro
             ) : null}
 
             {scoreRows.length ? (
-              // 浅底框里的小表：不再套外框，最高 13rem 后表内滚动（表头吸顶）；
-              // 浅底框不设 --sn-backdrop，这里补上，行底色才和框一致。
-              <div
-                className={`overflow-hidden [--sn-backdrop:var(--sn-fill-subtle)] ${surface({ tone: "inset", radius: "xl" })}`}
-              >
+              <div className={`overflow-hidden ${surface({ tone: "inset", radius: "xl" })}`}>
                 <DataGrid<ScoreRow>
                   frame={false}
                   density="compact"

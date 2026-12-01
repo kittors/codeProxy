@@ -259,7 +259,7 @@ export function NavList({
         ref={thumbRef}
         aria-hidden="true"
         data-nav-thumb=""
-        className="pointer-events-none absolute top-0 left-0 rounded-xl border border-sn-line bg-sn-raised opacity-0 shadow-sn-card"
+        className="pointer-events-none absolute top-0 left-0 rounded-xl border border-sn-line bg-sn-hover opacity-0"
         style={{ transformOrigin: "top left" }}
       />
       {groups.map((group) => {
@@ -295,7 +295,7 @@ export function NavList({
                     selected
                       ? thumbReady
                         ? "text-sn-label"
-                        : "border border-sn-line bg-sn-raised text-sn-label shadow-sn-card"
+                        : "border border-sn-line bg-sn-hover text-sn-label"
                       : "text-sn-label2 hover:bg-sn-hover hover:text-sn-label",
                   )}
                 >

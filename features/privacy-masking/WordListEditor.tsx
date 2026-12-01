@@ -77,7 +77,7 @@ export function WordListEditor({
           {values.map((word, index) => (
             <li
               key={`${word}-${index}`}
-              className="group inline-flex max-w-full items-center gap-1 rounded-lg bg-sn-subtle py-1 pr-1 pl-2.5 text-xs text-sn-label"
+              className="group inline-flex max-w-full items-center gap-1 rounded-lg border border-sn-line bg-sn-raised py-1 pr-1 pl-2.5 text-xs text-sn-label"
             >
               <span className={`truncate font-mono ${conceal}`}>{word}</span>
               <button
@@ -117,7 +117,7 @@ export function WordListEditor({
       </form>
 
       {importing ? (
-        <div className="space-y-2 rounded-xl bg-sn-subtle p-3">
+        <div className="space-y-2 rounded-xl border border-sn-line bg-sn-raised p-3">
           <Textarea
             rows={4}
             value={bulk}

@@ -89,7 +89,7 @@ export function CredentialImport({
             {rows.map((row) => (
               <li
                 key={row.id}
-                className="flex items-center gap-2.5 rounded-lg bg-sn-subtle px-3 py-2"
+                className="flex items-center gap-2.5 rounded-lg border border-sn-line bg-sn-raised px-3 py-2"
               >
                 <span className={["shrink-0", STATUS_TONE[row.status]].join(" ")}>
                   <RowIcon status={row.status} />

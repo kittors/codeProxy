@@ -261,10 +261,8 @@ export function AddAccountDialog({
       bodyClassName="!p-0"
       bodyTestId="add-account-dialog-body"
     >
-      {/* 左栏用一层淡底和右侧分开，不画竖线（窄屏横排时也不画横线）：选中项是一张浮起的白片，
-          落在淡底上才读得出来。 */}
       <div className="flex h-full min-h-0 flex-col sm:flex-row">
-        <nav className="shrink-0 sm:w-56 sm:overflow-y-auto sm:bg-sn-subtle">
+        <nav className="shrink-0 max-sm:border-b sm:w-56 sm:overflow-y-auto sm:border-r border-sn-line">
           <ProviderList providers={providers} value={providerId} onChange={selectProvider} />
         </nav>
         <section

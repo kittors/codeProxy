@@ -1,7 +1,7 @@
 import type { Dispatch, SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
 import { Plus, RefreshCw, ShieldCheck, X } from "@code-proxy/ui/icons";
-import { Button, Checkbox, EmptyState, ProviderTag, TextInput, surface } from "@code-proxy/ui";
+import { Button, Checkbox, EmptyState, ProviderTag, SkeletonSection, TextInput, surface } from "@code-proxy/ui";
 import type { AliasRow } from "@code-proxy/domain";
 
 interface AuthFilesAliasTabProps {
@@ -64,9 +64,7 @@ export function AuthFilesAliasTab({
       </div>
 
       {aliasLoading ? (
-        <div className="flex h-32 items-center justify-center text-sm text-sn-label3">
-          {t("common.loading_ellipsis")}
-        </div>
+        <SkeletonSection rows={3} header={false} label={t("common.loading")} />
       ) : (
         <div className="space-y-4">
           {aliasUnsupported ? (

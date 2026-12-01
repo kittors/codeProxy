@@ -104,7 +104,7 @@ export function VideoGenerationPageContent() {
           </Tabs>
         </div>
 
-        <div className="mt-4 rounded-xl bg-sn-subtle p-4">
+        <div className="mt-4 rounded-xl border border-sn-line bg-sn-raised p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
               <h3 className="text-sm font-semibold text-sn-label">
@@ -114,7 +114,7 @@ export function VideoGenerationPageContent() {
                 {t(`video_generation.${doc.descriptionKey}`)}
               </p>
             </div>
-            <span className="inline-flex items-center gap-2 rounded-full bg-sn-raised px-3 py-1 font-mono text-xs text-sn-label2">
+            <span className="inline-flex items-center gap-2 rounded-full border border-sn-line bg-sn-raised px-3 py-1 font-mono text-xs text-sn-label2">
               <span className="font-semibold text-sn-label">
                 {doc.method}
               </span>

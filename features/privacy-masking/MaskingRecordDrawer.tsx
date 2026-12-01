@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, ChevronDown, ChevronUp, ShieldAlert, ShieldCheck } from "@code-proxy/ui/icons";
 import { VendorIcon } from "@code-proxy/assets";
-import { Button, Drawer, SegmentedControl } from "@code-proxy/ui";
+import { Button, Drawer, SegmentedControl, SkeletonLines } from "@code-proxy/ui";
 import type { MaskRecord, MaskRecordDetail, MaskValueHit } from "@code-proxy/api-client";
 import { ACTION_CHIP, FINDER_KEYS, clientMeta, kindStyle, valueShape } from "./maskKinds";
 import { KindDot, useKindLabel } from "./KindChip";
@@ -182,11 +182,13 @@ export function MaskingRecordDrawer({
             />
           </div>
           {loading ? (
-            <p className="rounded-xl bg-sn-subtle px-4 py-6 text-center text-xs text-sn-label3">{t("common.loading")}</p>
+            <div className="rounded-xl border border-sn-line bg-sn-raised p-4" aria-busy="true">
+              <SkeletonLines rows={3} />
+            </div>
           ) : detail?.snippets && detail.snippets.length > 0 ? (
             <ul className="space-y-2">
               {detail.snippets.map((snippet, index) => (
-                <li key={index} className="rounded-xl bg-sn-subtle px-3.5 py-3">
+                <li key={index} className="rounded-xl border border-sn-line bg-sn-raised px-3.5 py-3">
                   <p className="mb-1.5 flex items-center gap-2 text-2xs text-sn-label3">
                     {snippet.role ? <span className="rounded bg-sn-label/[0.06] px-1.5 py-px font-medium text-sn-label2 dark:bg-white/[0.08]">{snippet.role}</span> : null}
                     <span className="truncate font-mono">{snippet.field}</span>
@@ -196,7 +198,7 @@ export function MaskingRecordDrawer({
               ))}
             </ul>
           ) : (
-            <p className="rounded-xl bg-sn-subtle px-4 py-6 text-center text-xs text-sn-label3">{t("privacy_masking.detail.snippets_gone")}</p>
+            <p className="rounded-xl border border-sn-line bg-sn-raised px-4 py-6 text-center text-xs text-sn-label3">{t("privacy_masking.detail.snippets_gone")}</p>
           )}
         </section>
 
@@ -215,8 +217,10 @@ export function MaskingRecordDrawer({
                     onClick={() => setPicked(active || !value.placeholder ? "" : value.placeholder)}
                     aria-pressed={active}
                     className={[
-                      "w-full rounded-xl px-3.5 py-3 text-left transition-colors",
-                      active ? "bg-violet-500/10 dark:bg-violet-400/15" : "bg-sn-subtle hover:bg-sn-label/[0.05] dark:hover:bg-white/[0.07]",
+                      "w-full rounded-xl border px-3.5 py-3 text-left transition-colors",
+                      active
+                        ? "border-sn-line-control bg-sn-hover"
+                        : "border-sn-line bg-sn-raised hover:bg-sn-hover",
                     ].join(" ")}
                   >
                     <span className="flex items-center gap-1.5 text-xs">

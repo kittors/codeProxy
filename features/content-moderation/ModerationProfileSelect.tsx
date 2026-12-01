@@ -76,10 +76,19 @@ function SelectShell({
   }
 
   return (
-    <div className={["space-y-2", className].filter(Boolean).join(" ")}>
-      <p className="text-sm font-medium text-sn-label">{label}</p>
-      {selectEl}
-      <p className="text-xs leading-5 text-sn-label3">{hint}</p>
+    <div
+      className={[
+        "grid items-center gap-x-6 gap-y-2 sm:grid-cols-[minmax(0,1fr)_minmax(13rem,19rem)]",
+        className,
+      ]
+        .filter(Boolean)
+        .join(" ")}
+    >
+      <div className="min-w-0">
+        <p className="text-sm font-medium text-sn-label">{label}</p>
+        <p className="mt-1 text-xs leading-5 text-sn-label3">{hint}</p>
+      </div>
+      <div className="min-w-0 sm:w-full sm:justify-self-end">{selectEl}</div>
     </div>
   );
 }
@@ -227,31 +236,20 @@ function BoundModerationProfileSelect({
   );
 
   return (
-    <div
-      className={[
-        layout === "inline"
-          ? "grid grid-cols-1 items-center gap-x-8 gap-y-2.5 sm:grid-cols-[minmax(0,1fr)_21rem]"
-          : "space-y-2",
-        className,
-      ]
-        .filter(Boolean)
-        .join(" ")}
-    >
-      {layout === "inline" ? (
-        <>
-          <div className="min-w-0">
-            <p className="text-sm font-medium text-sn-label">{resolvedLabel}</p>
-            <p className="mt-0.5 text-xs leading-5 text-sn-label3">{resolvedHint}</p>
-          </div>
-          <div className="min-w-0 sm:w-full">{selectControl}</div>
-        </>
-      ) : (
-        <>
+    <div className={className}>
+      <div
+        className={
+          layout === "inline"
+            ? "grid grid-cols-1 items-center gap-x-8 gap-y-2.5 sm:grid-cols-[minmax(0,1fr)_21rem]"
+            : "grid items-center gap-x-6 gap-y-2 sm:grid-cols-[minmax(0,1fr)_minmax(13rem,19rem)]"
+        }
+      >
+        <div className="min-w-0">
           <p className="text-sm font-medium text-sn-label">{resolvedLabel}</p>
-          {selectControl}
-          <p className="text-xs leading-5 text-sn-label3">{resolvedHint}</p>
-        </>
-      )}
+          <p className="mt-0.5 text-xs leading-5 text-sn-label3">{resolvedHint}</p>
+        </div>
+        <div className="min-w-0 sm:w-full sm:justify-self-end">{selectControl}</div>
+      </div>
 
       {/* 这是「替换」不是删除：旧绑定换成新配置、随时能改回来，所以用琥珀色 + 双向箭头，
           并把「旧配置 → 新配置」摆在卡片里。本地还没读到旧绑定（服务端报冲突）时显示「另一个配置」。 */}

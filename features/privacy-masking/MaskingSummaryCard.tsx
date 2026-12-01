@@ -146,7 +146,7 @@ export function MaskingSummaryCard({
               channelsSelectable={scope !== "portal"}
             />
           ) : (
-            <div className="grid place-items-center rounded-xl bg-sn-subtle px-6 py-10 text-center text-sm text-sn-label3">
+            <div className="grid place-items-center rounded-xl border border-sn-line bg-sn-raised px-6 py-10 text-center text-sm text-sn-label3">
               {t("privacy_masking.summary.nothing_yet")}
             </div>
           )}

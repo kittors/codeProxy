@@ -354,7 +354,7 @@ export function CcSwitchImportConfigModal({
               // Without a group there is no route yet, so an endpoint here would be wrong.
               <p
                 data-testid="ccswitch-import-preview-pending"
-                className="rounded-xl bg-sn-subtle px-4 py-6 text-center text-sm text-sn-label3"
+                className="rounded-xl border border-sn-line bg-sn-raised px-4 py-6 text-center text-sm text-sn-label3"
               >
                 {t("ccswitch.preview_pending_group")}
               </p>

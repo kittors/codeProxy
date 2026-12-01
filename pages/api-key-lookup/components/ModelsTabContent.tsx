@@ -51,11 +51,8 @@ function PriceChip({
   );
 }
 
-/*
- * 价格区是卡片底部的一块无描边淡底：贴着卡片的两个下角，所以圆角取 rounded-inner，
- * 与卡片圆角同一个圆心（Card compact：24 − 12 = 12）。
- */
-const PRICE_GRID = "rounded-inner bg-sn-subtle px-2.5 py-2";
+/* 价格区与卡片正文用 1px 极细线分隔，保持卡片通透纯白/深石墨底色。 */
+const PRICE_GRID = "border-t border-sn-line pt-2.5";
 
 function formatPriceCell(amount: number, notPriced: string): string {
   if (!Number.isFinite(amount) || amount <= 0) return notPriced;

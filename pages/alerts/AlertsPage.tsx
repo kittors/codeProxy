@@ -5,7 +5,7 @@ import {
   Button,
   Callout,
   EmptyState,
-  PageLoader,
+  SkeletonSection,
   Tabs,
   TabsContent,
   TabsList,
@@ -76,11 +76,7 @@ function AlertsWorkspace() {
   }, [notify, save, t]);
 
   if (status === "loading") {
-    return (
-      <div className="flex flex-1 items-center justify-center py-16">
-        <PageLoader variant="inline" text={t("common.loading")} />
-      </div>
-    );
+    return <SkeletonSection rows={4} label={t("common.loading")} />;
   }
   if (status === "error" || !settings.draft) {
     return (
@@ -210,11 +206,7 @@ export function AlertsPage() {
   const capabilities = useConfigCapabilities();
 
   if (capabilities.status === "loading") {
-    return (
-      <div className="flex flex-1 items-center justify-center py-16">
-        <PageLoader variant="inline" text={t("common.loading")} />
-      </div>
-    );
+    return <SkeletonSection rows={4} label={t("common.loading")} />;
   }
   if (capabilities.status === "error") {
     return (

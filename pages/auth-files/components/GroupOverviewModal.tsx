@@ -28,7 +28,7 @@ function StatCard({
   help: ReactNode;
 }) {
   return (
-    <div className="flex flex-col rounded-xl bg-sn-subtle px-4 py-3.5">
+    <div className="flex flex-col rounded-xl border border-sn-line bg-sn-raised px-4 py-3.5">
       <div className="flex items-center gap-2">
         <span
           aria-hidden="true"
@@ -238,7 +238,7 @@ export function GroupOverviewModal({
 
         <div className="min-h-0 flex-1">
           {activeGroupRows.length === 0 ? (
-            <div className="grid place-items-center rounded-xl bg-sn-subtle px-4 py-12 text-center text-sm text-sn-label3">
+            <div className="grid place-items-center rounded-xl border border-sn-line bg-sn-raised px-4 py-12 text-center text-sm text-sn-label3">
               <BarChart3 size={20} className="mb-2 text-sn-label-off" aria-hidden="true" />
               {t("auth_files.group_overview_empty")}
             </div>

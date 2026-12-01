@@ -185,7 +185,7 @@ export function ProtectionPolicyTab({ status, onPolicySaved }: ProtectionPolicyT
           // Without this an operator is guessing which hops to declare, and a
           // chain declared one hop short resolves to loopback and silently
           // exempts everyone.
-          <div className="mt-3 rounded-inner bg-sn-subtle px-3 py-2">
+          <div className="mt-3 rounded-inner border border-sn-line bg-sn-raised px-3 py-2">
             <p className="text-xs font-medium text-sn-label2">{t("ip_access.chain_title")}</p>
             <p className="mt-1 font-mono text-xs text-sn-label2">
               {[...status.forwarded_chain, status.peer].filter(Boolean).join("  ←  ")}

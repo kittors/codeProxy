@@ -40,7 +40,8 @@ describe("LogContentModal", () => {
     expect(modalSource).toContain(
       '<ScrollFade className="h-full overflow-y-auto overscroll-contain">',
     );
-    expect(modalSource).toContain("min-h-0 flex-1 items-center justify-center");
+    expect(modalSource).toContain("<SkeletonSection");
+    expect(modalSource).not.toContain('t("common.loading_ellipsis")');
   });
 
   test("is a labelled modal dialog that closes on Escape through the shared overlay stack", async () => {

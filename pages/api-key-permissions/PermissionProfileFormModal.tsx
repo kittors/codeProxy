@@ -161,20 +161,22 @@ export function PermissionProfileFormModal({
       title: t("api_key_permissions_page.basics_section"),
       description: t("access_policy.profile_basics_desc"),
       content: (
-        <FormField
-          label={t("api_key_permissions_page.form_name")}
-          required
-          description={t("api_key_permissions_page.form_name_hint")}
-          error={validation.error("name")}
-        >
-          <TextInput
-            value={draft.name}
-            aria-label={t("api_key_permissions_page.form_name")}
-            onChange={(event) => setDraft((prev) => ({ ...prev, name: event.target.value }))}
-            placeholder={t("api_key_permissions_page.form_name_placeholder")}
-            {...validation.bind("name")}
-          />
-        </FormField>
+        <div className="max-w-md">
+          <FormField
+            label={t("api_key_permissions_page.form_name")}
+            required
+            description={t("api_key_permissions_page.form_name_hint")}
+            error={validation.error("name")}
+          >
+            <TextInput
+              value={draft.name}
+              aria-label={t("api_key_permissions_page.form_name")}
+              onChange={(event) => setDraft((prev) => ({ ...prev, name: event.target.value }))}
+              placeholder={t("api_key_permissions_page.form_name_placeholder")}
+              {...validation.bind("name")}
+            />
+          </FormField>
+        </div>
       ),
     },
     {

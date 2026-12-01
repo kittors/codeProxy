@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { HoverTooltip } from "@code-proxy/ui";
+import { HoverTooltip, Skeleton } from "@code-proxy/ui";
 import {
   formatProxyCheckFailure,
   proxyLatencyTone,
@@ -27,9 +27,15 @@ const latencyToneClasses: Record<ProxyLatencyTone, string> = {
 export function ProxyLatencyCell({ result }: { result?: ProxyCheckStateEntry }) {
   const { t } = useTranslation();
   if (!result || typeof result.ok !== "boolean") {
-    return (
+    return result?.checking ? (
+      <Skeleton
+        className="inline-block h-4 w-12 align-middle"
+        rounded="full"
+        aria-label={t("common.loading")}
+      />
+    ) : (
       <span className="text-xs text-sn-label3">
-        {result?.checking ? t("common.loading_ellipsis") : "--"}
+        {t("proxies.latency_untested", { defaultValue: "未测" })}
       </span>
     );
   }

@@ -44,7 +44,7 @@ export function AuthFilesSelectionToolbar({
   const names = () => [...selectedFileNames];
 
   return (
-    <div className="inline-flex h-9 max-w-full min-w-0 items-center gap-1.5 overflow-x-auto rounded-full bg-slate-50/90 px-1.5 text-xs transition-colors duration-200 ease-out dark:bg-white/[0.04]">
+    <div className="inline-flex h-9 max-w-full min-w-0 items-center gap-1.5 overflow-x-auto rounded-full border border-sn-line bg-sn-raised px-1.5 text-xs transition-colors duration-200 ease-out">
       {selectionActionsMenu}
       <span className="min-w-0 truncate px-1 font-medium text-slate-600 dark:text-white/65">
         {t("auth_files.batch_selected", { count: selectedCount })}

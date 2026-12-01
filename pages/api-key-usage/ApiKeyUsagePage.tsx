@@ -7,7 +7,7 @@ import {
   isApiClientError,
   type APIKeyBillingOverview,
 } from "@code-proxy/api-client";
-import { Button, DropdownMenu, LanguageSelector, PageBackground, PageLoader, Reveal, ThemeToggleButton, cn } from "@code-proxy/ui";
+import { Button, DropdownMenu, LanguageSelector, PageBackground, Reveal, SkeletonSection, ThemeToggleButton, cn } from "@code-proxy/ui";
 import type { TimeRange } from "@features/monitor-widgets/monitor-constants";
 import { fetchPublicLogs, fetchPublicUsageSummary } from "../api-key-lookup/api";
 import {
@@ -576,11 +576,7 @@ export function ApiKeyUsagePage() {
               {activeTab === "billing" && showBillingTab ? (
                 <Reveal>
                   <Suspense
-                    fallback={
-                      <div className="flex items-center justify-center py-16">
-                        <PageLoader variant="inline" text={t("common.loading")} />
-                      </div>
-                    }
+                    fallback={<SkeletonSection rows={4} label={t("common.loading")} />}
                   >
                     <KeyBillingPanel
                       apiKey={queriedKey}

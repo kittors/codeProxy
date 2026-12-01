@@ -22,8 +22,8 @@ export interface ModelRulesEditorProps {
   idPrefix: string;
 }
 
-/** 卡片底：弹窗本身已是一张卡，规则卡用无边的淡色井，不再叠一层描边。 */
-const RULE_CARD = "rounded-xl bg-sn-subtle p-4";
+/** 卡片底：通透主底色 + 1px 细分隔线，避免灰底套娃。 */
+const RULE_CARD = "rounded-xl border border-sn-line bg-sn-raised p-4";
 
 /**
  * 按模型规则：一组模型模式配一套自己的额度，叠加在总额度之上——命中的请求两层都要满足。

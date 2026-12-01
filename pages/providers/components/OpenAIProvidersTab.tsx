@@ -147,9 +147,11 @@ export function OpenAIProvidersTab({
                     prefix: {provider.prefix}
                   </p>
                 ) : null}
-                <p className="mt-1 truncate font-mono text-xs text-sn-label2">
-                  baseUrl: {provider.baseUrl || "--"}
-                </p>
+                {provider.baseUrl ? (
+                  <p className="mt-1 truncate font-mono text-xs text-sn-label2">
+                    baseUrl: {provider.baseUrl}
+                  </p>
+                ) : null}
 
                 {headerEntries.length ? (
                   <div className="mt-2 flex flex-wrap gap-1">

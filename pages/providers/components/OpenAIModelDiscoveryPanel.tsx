@@ -101,7 +101,7 @@ export function OpenAIModelDiscoveryPanel({
       </div>
 
       {discoveredModels.length ? (
-        <div ref={discoveredSectionRef} className="rounded-xl bg-sn-subtle p-4">
+        <div ref={discoveredSectionRef} className="rounded-xl border border-sn-line bg-sn-raised p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs font-medium text-sn-label2">
               {t("providers.found_models", { count: discoveredModels.length })}

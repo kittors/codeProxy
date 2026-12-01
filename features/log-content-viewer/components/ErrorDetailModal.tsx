@@ -60,7 +60,7 @@ export function ErrorDetailModal({ open, logId, model, onClose }: ErrorDetailMod
   // 加载失败时原因写在正文的红色提示里，这里不再重复。
   // 没有正文但认得出类别（比如客户端取消）时不说「未记录上游错误响应」：本来就没有。
   const description = loading
-    ? t("common.loading_ellipsis")
+    ? undefined
     : error
       ? undefined
       : hasErrorContent
@@ -135,7 +135,7 @@ export function ErrorDetailModal({ open, logId, model, onClose }: ErrorDetailMod
                 <h3 className="text-xs font-medium text-sn-label3">{t("error_detail.full_response")}</h3>
                 <CopyButton value={errorContent} label={t("error_detail.copy_response")} />
               </div>
-              <pre className="max-h-[40vh] overflow-auto rounded-xl bg-sn-subtle p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap text-sn-label2 [overflow-wrap:anywhere]">
+              <pre className="max-h-[40vh] overflow-auto rounded-xl border border-sn-line bg-sn-raised p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap text-sn-label2 [overflow-wrap:anywhere]">
                 {formattedContent}
               </pre>
             </section>
