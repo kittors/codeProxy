@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { NumberFlow } from "@code-proxy/ui";
 import type { MonitorLoopGuard } from "@code-proxy/api-client";
 import { formatMonitorCompact, formatMonitorCost } from "../model/monitorFormat";
 
@@ -38,18 +39,18 @@ export function LoopGuardSummary({ guard }: { guard: MonitorLoopGuard }) {
       <h4 className="text-xs font-medium text-sn-label3">{t("monitor_center.loop_guard.title")}</h4>
       <dl className="space-y-1 px-2.5 text-xs">
         {rows.map((row) => (
-          <div key={row.key} className="flex items-baseline justify-between gap-3">
+          <div key={row.key} className="flex items-center justify-between gap-3">
             <dt className="min-w-0 text-sn-label2">{row.label}</dt>
             <dd className="shrink-0 font-semibold tabular-nums text-amber-600 dark:text-amber-300">
-              {formatMonitorCompact(row.value)}
+              <NumberFlow value={row.value} format={formatMonitorCompact} />
             </dd>
           </div>
         ))}
         {guard.estimated_saved_cost > 0 ? (
-          <div className="flex items-baseline justify-between gap-3">
+          <div className="flex items-center justify-between gap-3">
             <dt className="min-w-0 text-sn-label2">{t("monitor_center.loop_guard.saved")}</dt>
             <dd className="shrink-0 tabular-nums text-sn-label2">
-              {formatMonitorCost(guard.estimated_saved_cost)}
+              <NumberFlow value={guard.estimated_saved_cost} format={formatMonitorCost} />
             </dd>
           </div>
         ) : null}

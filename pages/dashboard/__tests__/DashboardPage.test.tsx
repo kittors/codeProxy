@@ -74,6 +74,10 @@ vi.mock("@code-proxy/ui", async () => {
     AnimatedNumber: ({ value, format }: { value: number; format?: (value: number) => string }) => (
       <span>{format ? format(value) : value}</span>
     ),
+    NumberFlow: ({ value, format }: { value: number; format?: (value: number) => string }) => (
+      <span>{format ? format(value) : value}</span>
+    ),
+    NumberFlowText: ({ template }: { template: string }) => <span>{template}</span>,
     Button: ({ children, type = "button", ...props }: any) => (
       <button type={type} {...props}>
         {children}

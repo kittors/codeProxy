@@ -4,6 +4,7 @@ import { RefreshCw, ShieldBan } from "@code-proxy/ui/icons";
 import { ipAccessApi, type IpAccessEffect, type IpAccessStatus } from "@code-proxy/api-client";
 import {
   Button,
+  NumberFlow,
   Tabs,
   TabsContent,
   TabsList,
@@ -90,9 +91,18 @@ export function IpAccessPage() {
             {status ? (
               <div className="hidden shrink-0 items-center gap-2 text-xs text-sn-label3 min-[720px]:flex">
                 <span className="text-sn-label-off">|</span>
-                <span>
-                  {t("ip_access.stat_active_rules")}{" "}
-                  <span className="font-mono tabular-nums text-sn-label">{status.active_rules ?? "—"}</span>
+                <span className="inline-flex items-center gap-1">
+                  <span>{t("ip_access.stat_active_rules")}</span>
+                  <span className="font-mono tabular-nums text-sn-label">
+                    {typeof status.active_rules === "number" ? (
+                      <NumberFlow
+                        value={status.active_rules}
+                        format={(v) => Math.round(v).toLocaleString()}
+                      />
+                    ) : (
+                      "—"
+                    )}
+                  </span>
                 </span>
                 <span className="text-sn-label-off">|</span>
                 <span>

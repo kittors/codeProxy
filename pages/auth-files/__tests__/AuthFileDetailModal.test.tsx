@@ -393,7 +393,7 @@ describe("AuthFileDetailModal", () => {
       expect(hueTile?.className ?? "").not.toMatch(hueClass);
     }
     const costCard = screen.getByText("Current cycle cost").closest("div") as HTMLElement;
-    expect(within(costCard).getByText("$1.2345")).toHaveClass("text-sn-label");
+    expect(within(costCard).getByText("$1.2345").closest("p")).toHaveClass("text-sn-label");
   });
 
   test("hides zero and empty summary cards when Codex trend data is incomplete", () => {

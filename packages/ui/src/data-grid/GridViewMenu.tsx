@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../primitives/Button";
 import { Checkbox } from "../primitives/Checkbox";
+import { NumberFlowText } from "../feedback/NumberFlow";
 import { SegmentedControl } from "../forms/SegmentedControl";
 import { GridPopover } from "./GridPopover";
 import type { DataGridColumn, GridDensity, GridLines } from "./types";
@@ -78,7 +79,13 @@ export function GridViewMenu<T>({
         {t("data_grid.view")}
         {hiddenCount > 0 ? (
           <span className="sn-badge sn-soft ml-0.5 tabular-nums">
-            {t("data_grid.hidden_count", { count: hiddenCount })}
+            <NumberFlowText
+              effect="fade"
+              template={t("data_grid.hidden_count", { count: hiddenCount, skipInterpolation: true })}
+              tokens={{
+                count: { value: hiddenCount, format: (v) => String(Math.round(v)) },
+              }}
+            />
           </span>
         ) : null}
       </Button>

@@ -1,6 +1,7 @@
 import { useMemo, type ReactNode } from "react";
 import { Pager as SatinPager, Select as SatinSelect } from "satin-ui/react";
 import { useTranslation } from "react-i18next";
+import { NumberFlowText } from "../feedback/NumberFlow";
 import { formatInteger } from "./gridFormat";
 import { getPageCount } from "./gridModel";
 
@@ -63,6 +64,20 @@ export function DataGridPagination({
     [t],
   );
 
+  const formatCount = useMemo(
+    () => (value: number) => formatInteger(Math.round(value), locale),
+    [locale],
+  );
+  const rangeTemplate = useMemo(
+    () =>
+      t("data_grid.page_range", {
+        start: "{{start}}",
+        end: "{{end}}",
+        total: "{{total}}",
+      }),
+    [t],
+  );
+
   return (
     <nav
       aria-label={t("data_grid.pagination")}
@@ -70,16 +85,21 @@ export function DataGridPagination({
     >
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div className="sn-tbl-foot-l min-w-0 text-xs text-[var(--sn-label3)]">
-          <span className="truncate whitespace-nowrap tabular-nums" aria-live="polite">
-            {pending
-              ? "—"
-              : total === 0
-                ? t("data_grid.page_empty")
-                : t("data_grid.page_range", {
-                    start: formatInteger(start, locale),
-                    end: formatInteger(end, locale),
-                    total: formatInteger(total, locale),
-                  })}
+          <span className="inline-flex items-center whitespace-nowrap leading-snug tabular-nums" aria-live="polite">
+            {pending ? (
+              "—"
+            ) : total === 0 ? (
+              t("data_grid.page_empty")
+            ) : (
+              <NumberFlowText
+                template={rangeTemplate}
+                tokens={{
+                  start: { value: start, format: formatCount },
+                  end: { value: end, format: formatCount },
+                  total: { value: total, format: formatCount },
+                }}
+              />
+            )}
           </span>
           {onPageSizeChange ? (
             <SatinSelect

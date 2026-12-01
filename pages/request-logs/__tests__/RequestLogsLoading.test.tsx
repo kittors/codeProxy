@@ -87,7 +87,9 @@ describe("RequestLogsPage loading states", () => {
     expect(await within(grid).findByText("gpt-5.1-codex")).toBeInTheDocument();
     expect(summaryValue("Requests")).toBe("1");
     expect(summaryValue("Success Rate")).toBe("100.0%");
-    expect(pager().getByText("1–1 of 1")).toBeInTheDocument();
+    expect(
+      screen.getByRole("navigation", { name: "Pagination" }).querySelector('[data-flow-text="1–1 of 1"]'),
+    ).toBeInTheDocument();
     expect(grid).not.toHaveAttribute("aria-busy");
   });
 

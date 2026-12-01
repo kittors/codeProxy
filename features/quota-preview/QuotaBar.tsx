@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Icon } from "satin-ui/react";
-import { HoverTooltip, Skeleton } from "@code-proxy/ui";
+import { HoverTooltip, NumberFlow, Skeleton } from "@code-proxy/ui";
 import { clampPercent } from "./quota-helpers";
 
 export type QuotaVisualTone = {
@@ -269,7 +269,14 @@ export function QuotaBar({
             tone.percentClass,
           ].join(" ")}
         >
-          {shownPercent}
+          {normalized !== null && (percentText === undefined || /\d/.test(percentText)) ? (
+            <NumberFlow
+              value={normalized}
+              format={(v) => percentText ?? `${Math.round(v)}%`}
+            />
+          ) : (
+            shownPercent
+          )}
         </span>
       </div>
       <div

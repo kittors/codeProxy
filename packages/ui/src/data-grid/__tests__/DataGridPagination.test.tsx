@@ -21,7 +21,9 @@ describe("DataGridPagination", () => {
       screen.getByRole("navigation", { name: tr("data_grid.pagination") }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(tr("data_grid.page_range", { start: "1", end: "50", total: "1,354" })),
+      document.querySelector(
+        `[data-flow-text="${tr("data_grid.page_range", { start: "1", end: "50", total: "1,354" })}"]`,
+      ),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("combobox", { name: tr("data_grid.rows_per_page") }),

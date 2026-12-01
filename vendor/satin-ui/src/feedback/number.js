@@ -12,17 +12,24 @@ const NS = "http://www.w3.org/2000/svg", COPIES = 5, REST = 20, STAGGER = 30;
 // 竖条是 0～9 重复 5 遍，平时停在第 3 遍
 const EASE = "cubic-bezier(.2, .85, .25, 1)";
 // 起步快、收尾柔
-let fid = 0, defs = null;
+let fid = 0, defs = null, defsSvg = null;
 function filterDefs() {
-  if (defs) return defs;
+  if (defs && defsSvg?.isConnected) return defs;
   const s = document.createElementNS(NS, "svg"); s.setAttribute("width", "0"); s.setAttribute("height", "0"); s.setAttribute("aria-hidden", "true"); s.style.position = "absolute";
-  defs = document.createElementNS(NS, "defs"); s.append(defs); document.body.append(s); return defs;
+  defs = document.createElementNS(NS, "defs"); s.append(defs); document.body.append(s); defsSvg = s; return defs;
+}
+function pruneFilterDefs() {
+  if (defs && defs.childElementCount === 0) {
+    defsSvg?.remove();
+    defs = null;
+    defsSvg = null;
+  }
 }
 const STRIP = /* @__PURE__ */ Array.from({ length: COPIES * 10 }, (_, i) => i % 10).join("\n");
 export function numberFlow(el, { value = 0, format = (v) => Number(v).toLocaleString("zh-CN"), style = "roll", reduced = () => false } = {}) {
   el.classList.add("sn-nf"); el.dataset.nfStyle = style; el.textContent = "";
   const sr = document.createElement("span"); sr.className = "sn-nf-sr"; el.append(sr);
-  let cur = value, slots = [];
+  let cur = value, slots = [], destroyed = false;
   const rolls = () => style === "roll" || style === "blur";
   // ———— 一位 ————
   function makeSlot(ch) {
@@ -40,13 +47,30 @@ export function numberFlow(el, { value = 0, format = (v) => Number(v).toLocaleSt
     } else { s.g = document.createElement("span"); s.g.className = "sn-nf-g"; s.g.textContent = ch; s.el.append(s.g); }
     return s;
   }
-  const dropSlot = (s) => { s.el.remove(); s.filter?.remove(); };
+  const stopAnim = (a) => { if (!a) return; a.onfinish = null; a.cancel(); };
+  const dropSlot = (s) => {
+    clearTimeout(s.blurT); s.blurT = 0;
+    stopAnim(s.anim); s.anim = null;
+    stopAnim(s.enterAnim); s.enterAnim = null;
+    stopAnim(s.exitAnim); s.exitAnim = null;
+    if (s.swapAnims) { for (const a of s.swapAnims) stopAnim(a); s.swapAnims = null; }
+    s.el.remove();
+    if (s.filter) { s.filter.remove(); s.filter = null; s.blurAnim = null; pruneFilterDefs(); }
+  };
   // ———— 滚动：在 0～9 的竖条上往对应方向走到目标数字；中途又来新值就从当前位置接着走 ————
-  const lineOf = (s) => s.col.offsetHeight / (COPIES * 10) || 1;
-  function curPos(s) { const m = new DOMMatrixReadOnly(getComputedStyle(s.col).transform); return -m.f / lineOf(s); }
+  const lineOf = (s) => s.col.offsetHeight / (COPIES * 10);
+  function curPos(s) {
+    const line = lineOf(s);
+    if (!(line > 0)) return s.pos;
+    const tf = getComputedStyle(s.col).transform;
+    if (!tf || tf === "none") return s.pos;
+    const m = new DOMMatrixReadOnly(tf);
+    const pos = -m.f / line;
+    return Number.isFinite(pos) ? pos : s.pos;
+  }
   function roll(s, to, dir, delay) {
     let start = s.pos;
-    if (s.anim) { start = curPos(s); s.anim.cancel(); s.anim = null; }
+    if (s.anim) { start = curPos(s); stopAnim(s.anim); s.anim = null; }
     let target = Math.floor(start) + ((to - (Math.floor(start) % 10)) % 10 + 10) % 10; // 往上：start 以上第一个 to
     if (dir < 0) { target = Math.ceil(start) - ((((Math.ceil(start) % 10) - to) % 10) + 10) % 10; } // 往下：start 以下第一个 to
     if (dir > 0 && target <= start - .001) target += 10;
@@ -56,37 +80,48 @@ export function numberFlow(el, { value = 0, format = (v) => Number(v).toLocaleSt
     s.v = to; s.pos = target;
     const a = s.col.animate([{ transform: `translateY(${-start * 1.4}em)` }, { transform: `translateY(${-target * 1.4}em)` }], { duration: dur, delay, easing: EASE, fill: "both" });
     s.anim = a;
-    a.onfinish = () => { if (s.anim !== a) return; s.anim = null; a.cancel(); s.pos = REST + to; s.col.style.transform = `translateY(${-s.pos * 1.4}em)`; }; // 回到第 3 遍的同一个数字，看不出来
+    a.onfinish = () => { if (destroyed || s.anim !== a) return; s.anim = null; a.cancel(); s.pos = REST + to; s.col.style.transform = `translateY(${-s.pos * 1.4}em)`; }; // 回到第 3 遍的同一个数字，看不出来
     if (s.blurAnim && steps > .2) { // 竖直方向的运动模糊：走得快时糊，停下变清晰
       const peak = Math.min(2.6, .7 + steps * .22).toFixed(2);
       s.blurAnim.setAttribute("dur", dur + "ms"); s.blurAnim.setAttribute("keyTimes", "0; .22; .7; 1"); s.blurAnim.setAttribute("values", `0 0; 0 ${peak}; 0 ${(peak * .2).toFixed(2)}; 0 0`);
-      clearTimeout(s.blurT); s.blurT = setTimeout(() => s.blurAnim.beginElement(), delay);
+      clearTimeout(s.blurT); s.blurT = setTimeout(() => { if (!destroyed && s.blurAnim) s.blurAnim.beginElement?.(); }, delay);
     }
   }
   // ———— 推入 / 淡入：旧数字走掉，新数字进来 ————
   function swap(s, to, dir, delay) {
-    for (const g of s.el.querySelectorAll(".sn-nf-g")) g.getAnimations().forEach((a) => a.finish());
+    if (s.swapAnims) { for (const a of s.swapAnims) a.finish(); s.swapAnims = null; }
+    for (const g of s.el.querySelectorAll(".sn-nf-g")) g.getAnimations?.().forEach((a) => a.finish());
     const old = s.g, g = document.createElement("span"); g.className = "sn-nf-g"; g.textContent = to; s.el.append(g); s.g = g; s.v = to;
     const fade = style === "fade", o = { duration: fade ? 300 : 380, delay, easing: EASE, fill: "both" }, D = dir >= 0 ? -100 : 100;
     const outK = fade ? [{ opacity: 1, transform: "none", filter: "blur(0)" }, { opacity: 0, transform: "scale(.7)", filter: "blur(3px)" }] : [{ opacity: 1, transform: "none", filter: "blur(0)" }, { opacity: 0, transform: `translateY(${D}%)`, filter: "blur(2px)" }];
     const inK = fade ? [{ opacity: 0, transform: "scale(1.35)", filter: "blur(3px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }] : [{ opacity: 0, transform: `translateY(${-D}%)`, filter: "blur(2px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }];
-    old.animate(outK, o).onfinish = () => old.remove();
-    g.animate(inK, o);
+    const outAnim = old.animate(outK, o);
+    const inAnim = g.animate(inK, o);
+    s.swapAnims = [outAnim, inAnim];
+    outAnim.onfinish = () => { if (!destroyed) old.remove(); };
   }
   // ———— 宽度：新增的一位从 0 宽长出来，去掉的收成 0 宽（留在原位，旁边的数字平滑让开） ————
-  const widthOf = (s) => (s.kind === "d" ? "1ch" : s.el.getBoundingClientRect().width + "px");
+  const widthOf = (s) => {
+    if (s.kind === "d") return "1ch";
+    const w = s.el.getBoundingClientRect().width;
+    return w > 0 ? w + "px" : "auto";
+  };
   function enter(s, delay, fromDigit) {
     if (reduced()) return;
-    const w = widthOf(s); s.el.animate([{ width: "0px", opacity: 0 }, { width: w, opacity: 1 }], { duration: 320, delay, easing: EASE, fill: "backwards" });
+    const w = widthOf(s);
+    s.enterAnim = s.el.animate([{ width: "0px", opacity: 0 }, { width: w, opacity: 1 }], { duration: 320, delay, easing: EASE, fill: "backwards" });
     if (s.kind === "d" && s.col) { const v = s.v; s.pos = REST + fromDigit; s.col.style.transform = `translateY(${-s.pos * 1.4}em)`; roll(s, v, v >= fromDigit ? 1 : -1, delay); }
   }
-  function exit(s) {
-    if (reduced()) { dropSlot(s); return; }
+  function exit(s, immediate = false) {
+    if (immediate || reduced()) { dropSlot(s); return; }
     s.leaving = true; s.el.style.width = widthOf(s);
-    s.el.animate([{ opacity: 1 }, { width: "0px", opacity: 0 }], { duration: 260, easing: EASE, fill: "forwards" }).onfinish = () => dropSlot(s);
+    const a = s.el.animate([{ opacity: 1 }, { width: "0px", opacity: 0 }], { duration: 260, easing: EASE, fill: "forwards" });
+    s.exitAnim = a;
+    a.onfinish = () => { if (!destroyed) dropSlot(s); };
   }
   // ———— 换值：从右往左一位一位对齐（数字靠个位对齐） ————
   function set(v, { instant = false } = {}) {
+    if (destroyed) return;
     const prev = cur, str = format(v); cur = v; sr.textContent = str; el.setAttribute("aria-label", str);
     const dir = v > prev ? 1 : v < prev ? -1 : 0, chars = [...str], live = slots.filter((s) => !s.leaving), next = [];
     let oi = live.length - 1, rightRef = null, rank = 0;
@@ -96,22 +131,36 @@ export function numberFlow(el, { value = 0, format = (v) => Number(v).toLocaleSt
       if (old && old.kind === (isD ? "d" : "c") && (isD || old.ch === ch)) {
         if (isD && old.v !== +ch) {
           const delay = quiet ? 0 : rank++ * STAGGER;
-          if (quiet) { if (old.col) { old.anim?.cancel(); old.anim = null; old.pos = REST + +ch; old.col.style.transform = `translateY(${-old.pos * 1.4}em)`; } else old.g.textContent = ch; old.v = +ch; }
+          if (quiet) { if (old.col) { stopAnim(old.anim); old.anim = null; old.pos = REST + +ch; old.col.style.transform = `translateY(${-old.pos * 1.4}em)`; } else old.g.textContent = ch; old.v = +ch; }
           else if (old.col) roll(old, +ch, dir || 1, delay); else swap(old, +ch, dir || 1, delay);
         }
         next.unshift(old); rightRef = old.el;
       } else {
-        if (old) exit(old);
+        if (old) exit(old, quiet);
         const s = makeSlot(ch); el.insertBefore(s.el, rightRef); next.unshift(s); rightRef = s.el;
         if (!quiet && slots.length) enter(s, rank * STAGGER, 0);
       }
     }
-    for (; oi >= 0; oi--) exit(live[oi]);
+    for (; oi >= 0; oi--) exit(live[oi], quiet);
     slots = [...next, ...slots.filter((s) => s.leaving && s.el.isConnected)];
   }
   set(value, { instant: true });
   return {
-    set, get: () => cur,
-    setStyle(st) { style = st; el.dataset.nfStyle = st; for (const s of slots) dropSlot(s); slots = []; set(cur, { instant: true }); },
+    set,
+    get: () => cur,
+    setFormat(nextFormat) {
+      if (typeof nextFormat === "function") format = nextFormat;
+    },
+    setStyle(st) {
+      if (destroyed) return;
+      style = st; el.dataset.nfStyle = st; for (const s of slots) dropSlot(s); slots = []; set(cur, { instant: true });
+    },
+    destroy() {
+      if (destroyed) return;
+      destroyed = true;
+      for (const s of slots) dropSlot(s);
+      slots = [];
+      el.textContent = "";
+    },
   };
 }

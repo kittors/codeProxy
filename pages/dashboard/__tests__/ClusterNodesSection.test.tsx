@@ -240,27 +240,28 @@ describe("ClusterNodesSection", () => {
     const cpu = within(card.getByTestId("node-cpu"));
     expect(cpu.getByText("CPU · 8 vCPU")).toBeInTheDocument();
     expect(cpu.getByText("44%")).toBeInTheDocument();
-    expect(cpu.getByText("0.76 cores")).toBeInTheDocument();
+    expect(card.getByTestId("node-cpu").querySelector('[data-flow-text="0.76 cores"]')).toBeInTheDocument();
     expect(cpu.getByText("Steal 2.76 cores · 78%")).toBeInTheDocument();
     expect(cpu.getByRole("img", { name: "Running 0.76 cores, steal 2.76 cores, 8 vCPU in all" })).toBeInTheDocument();
     expect(cpu.getByTestId("node-cpu-busy")).toHaveStyle({ width: "9.5%" });
     expect(cpu.getByTestId("node-cpu-steal")).toHaveStyle({ left: "9.5%", width: "34.5%" });
 
     const memory = within(card.getByTestId("node-memory"));
-    expect(memory.getByText("6.0 GB / 8.0 GB")).toBeInTheDocument();
+    expect(card.getByTestId("node-memory").querySelector('.sn-nf[aria-label="6.0 GB"]')).toBeInTheDocument();
+    expect(card.getByTestId("node-memory").querySelector('.sn-nf[aria-label="8.0 GB"]')).toBeInTheDocument();
     expect(memory.getByText("75%")).toBeInTheDocument();
     expect(memory.getByText("2.0 GB available")).toBeInTheDocument();
 
     const disk = within(card.getByTestId("node-disk"));
     expect(disk.getByText("Disk · /")).toBeInTheDocument();
     expect(disk.getByText("47%")).toBeInTheDocument();
-    expect(disk.getByText("16.0 GB free")).toBeInTheDocument();
+    expect(card.getByTestId("node-disk").querySelector('[data-flow-text="16.0 GB free"]')).toBeInTheDocument();
     expect(disk.getByText("14.0 GB / 32.0 GB")).toBeInTheDocument();
 
     const slot = within(card.getByTestId("node-slot"));
     expect(slot.getByText("Slot · 7.00 cores")).toBeInTheDocument();
     expect(slot.getByText("36%")).toBeInTheDocument();
-    expect(slot.getByText("2.55 cores")).toBeInTheDocument();
+    expect(card.getByTestId("node-slot").querySelector('[data-flow-text="2.55 cores"]')).toBeInTheDocument();
     expect(slot.getByText("Throttled 12% · memory 1.5 GB / 3.0 GB")).toBeInTheDocument();
     expect(card.getByTestId("node-slot")).toHaveAttribute("data-level", "warn");
 
@@ -271,7 +272,11 @@ describe("ClusterNodesSection", () => {
     expect(strip.getByText("In flight")).toBeInTheDocument();
     expect(strip.getByText("120")).toBeInTheDocument();
     expect(strip.getByText("840")).toBeInTheDocument();
-    expect(strip.getByText("1.0M / 102K").closest("div")).toHaveAttribute("title", "In 1.00 MB/s, out 102.4 KB/s");
+    expect(card.getByTestId("stat-strip").querySelector('.sn-nf[aria-label="1.0M"]')?.closest("div")).toHaveAttribute(
+      "title",
+      "In 1.00 MB/s, out 102.4 KB/s",
+    );
+    expect(card.getByTestId("stat-strip").querySelector('.sn-nf[aria-label="102K"]')).toBeInTheDocument();
     expect(card.getByText("Egress OK")).toBeInTheDocument();
     expect(card.getByText("DB 8.2 ms")).toBeInTheDocument();
     expect(card.getByText("Shared Redis 7.9 ms")).toBeInTheDocument();
@@ -362,7 +367,7 @@ describe("ClusterNodesSection", () => {
     const disk = card.getByTestId("node-disk");
     expect(disk).toHaveAttribute("data-level", "critical");
     expect(within(disk).getByText("Disk · /tmp")).toBeInTheDocument();
-    expect(within(disk).getByText("143.4 MB free")).toBeInTheDocument();
+    expect(disk.querySelector('[data-flow-text="143.4 MB free"]')).toBeInTheDocument();
     expect(within(disk).getByText("1.9 GB / 2.0 GB · 1 more")).toBeInTheDocument();
   });
 
@@ -376,13 +381,14 @@ describe("ClusterNodesSection", () => {
     expect(within(card.getByTestId("health-pill")).getByText("Healthy")).toBeInTheDocument();
 
     const connections = within(card.getByTestId("db-connections"));
-    expect(connections.getByText("19 / 200")).toBeInTheDocument();
+    expect(card.getByTestId("db-connections").querySelector('.sn-nf[aria-label="19"]')).toBeInTheDocument();
+    expect(card.getByTestId("db-connections").querySelector('.sn-nf[aria-label="200"]')).toBeInTheDocument();
     expect(connections.getByText("10%")).toBeInTheDocument();
     expect(connections.getByText("0 active · 18 idle · 0 in tx")).toBeInTheDocument();
     const hostDisk = within(card.getByTestId("db-host-disk"));
     expect(hostDisk.getByText("Host disk · /")).toBeInTheDocument();
     expect(hostDisk.getByText("64%")).toBeInTheDocument();
-    expect(hostDisk.getByText("13.7 GB free")).toBeInTheDocument();
+    expect(card.getByTestId("db-host-disk").querySelector('[data-flow-text="13.7 GB free"]')).toBeInTheDocument();
     const wal = within(card.getByTestId("db-wal"));
     expect(wal.getByText("80.0 MB")).toBeInTheDocument();
     expect(wal.getByText("Slot holds 814.5 KB of 4.0 GB")).toHaveAttribute("title", "clirelay_walarchive");

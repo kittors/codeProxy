@@ -331,7 +331,7 @@ export function ThroughputTrendChart({
               {reading.label}
             </div>
             <div className="mt-0.5 text-xl font-semibold tabular-nums text-sn-label">
-              <DashboardMetricValue value={reading.value} />
+              <DashboardMetricValue value={reading.value} animated />
             </div>
           </div>
         ))}

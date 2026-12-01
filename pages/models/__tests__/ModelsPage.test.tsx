@@ -731,7 +731,8 @@ describe("ModelsPage", () => {
     expect(ownerRow).not.toBeNull();
     expect(ownerRow).toHaveClass("group/owner", "relative", "overflow-hidden");
 
-    const countBadge = within(ownerRow!).getByText(/0 models/i);
+    const countBadge = ownerRow!.querySelector('[data-flow-text="0 models"]')?.parentElement as HTMLElement;
+    expect(countBadge).not.toBeNull();
     expect(countBadge).toHaveClass(
       "transition-transform",
       "group-hover/owner:-translate-x-16",
@@ -842,9 +843,7 @@ describe("ModelsPage", () => {
     await userEvent.click(within(seedRow).getByRole("checkbox", { name: "Select row" }));
 
     expect(
-      within(libraryCard.querySelector("[data-grid-selection-bar]") as HTMLElement).getByText(
-        /1 selected/i,
-      ),
+      libraryCard.querySelector('[data-grid-selection-bar] [data-flow-text="1 selected"]'),
     ).toBeInTheDocument();
     await userEvent.click(
       within(libraryCard).getByRole("button", { name: /delete selected \(1\)/i }),
@@ -919,9 +918,7 @@ describe("ModelsPage", () => {
     );
 
     expect(
-      within(libraryCard.querySelector("[data-grid-selection-bar]") as HTMLElement).getByText(
-        /2 selected/i,
-      ),
+      libraryCard.querySelector('[data-grid-selection-bar] [data-flow-text="2 selected"]'),
     ).toBeInTheDocument();
     const rowBox = (model: string) =>
       within(within(libraryCard).getByText(model).closest("tr") as HTMLElement).getByRole(

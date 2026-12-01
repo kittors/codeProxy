@@ -182,12 +182,12 @@ describe("ProvidersPage openai tab", () => {
     const openCodeGoTab = screen.getByRole("tab", { name: /OpenCode Go/ });
     const geminiTab = screen.getByRole("tab", { name: /Gemini/ });
 
-    const codexBadge = within(codexTab).getByText("2");
-    const openCodeGoBadge = within(openCodeGoTab).getByText("1");
+    const codexBadge = codexTab.querySelector('.sn-nf[aria-label="2"]')?.parentElement as HTMLElement;
+    const openCodeGoBadge = openCodeGoTab.querySelector('.sn-nf[aria-label="1"]')?.parentElement as HTMLElement;
 
     expect(codexBadge).toHaveClass("inline-flex", "items-center", "justify-center");
     expect(openCodeGoBadge).toHaveClass("inline-flex", "items-center", "justify-center");
-    expect(within(geminiTab).queryByText("0")).not.toBeInTheDocument();
+    expect(geminiTab.querySelector('.sn-nf[aria-label="0"]')).toBeNull();
   });
 
   test("shows skeleton cards instead of the card loading overlay before the first empty result", async () => {

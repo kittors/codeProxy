@@ -1,4 +1,10 @@
-import { HoverTooltip, formatCompactNumber, formatInteger, formatUsd } from "@code-proxy/ui";
+import {
+  HoverTooltip,
+  NumberFlow,
+  formatCompactNumber,
+  formatInteger,
+  formatUsd,
+} from "@code-proxy/ui";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -9,6 +15,7 @@ import { useTranslation } from "react-i18next";
  */
 
 const PENDING = "—";
+const formatRate = (value: number) => `${value.toFixed(1)}%`;
 
 function Stat({
   label,
@@ -23,9 +30,11 @@ function Stat({
 }) {
   return (
     <HoverTooltip content={hint} placement="bottom">
-      <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap">
+      <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
         <span className="text-sn-label3">{label}</span>
-        <span className={`inline-block font-medium tabular-nums text-sn-label ${width}`}>{value}</span>
+        <span className={`inline-flex items-center font-medium tabular-nums text-sn-label ${width}`}>
+          {value}
+        </span>
       </span>
     </HoverTooltip>
   );
@@ -55,7 +64,9 @@ export function RequestLogSummary({
       <Stat
         label={t("request_logs.summary_requests")}
         width="min-w-[6ch]"
-        value={show(() => formatCompactNumber(stats.total))}
+        value={show(() => (
+          <NumberFlow value={stats.total} format={(v) => formatCompactNumber(v)} />
+        ))}
         hint={
           pending
             ? t("request_logs.summary_requests_hint")
@@ -65,12 +76,16 @@ export function RequestLogSummary({
       <Stat
         label={t("common.success_rate")}
         width="min-w-[5.5ch]"
-        value={show(() => (stats.total > 0 ? `${stats.successRate.toFixed(1)}%` : PENDING))}
+        value={show(() =>
+          stats.total > 0 ? <NumberFlow value={stats.successRate} format={formatRate} /> : PENDING,
+        )}
         hint={t("request_logs.summary_success_hint")}
       />
       <Stat
         label={t("request_logs.col_total_token")}
-        value={show(() => formatCompactNumber(stats.totalTokens))}
+        value={show(() => (
+          <NumberFlow value={stats.totalTokens} format={(v) => formatCompactNumber(v)} />
+        ))}
         hint={
           pending
             ? t("request_logs.summary_tokens_hint")
@@ -80,16 +95,20 @@ export function RequestLogSummary({
       <Stat
         label={t("request_logs.col_cost")}
         width="min-w-[7ch]"
-        value={show(() => formatUsd(stats.totalCost))}
+        value={show(() => (
+          <NumberFlow value={stats.totalCost} format={(v) => formatUsd(v)} />
+        ))}
         hint={t("request_logs.summary_cost_hint")}
       />
       {stats.cache ? (
         <Stat
           label={stats.cache.label}
           value={show(() =>
-            stats.cache?.percent === null || stats.cache?.percent === undefined
-              ? PENDING
-              : `${stats.cache.percent.toFixed(1)}%`,
+            stats.cache?.percent === null || stats.cache?.percent === undefined ? (
+              PENDING
+            ) : (
+              <NumberFlow value={stats.cache.percent} format={formatRate} />
+            ),
           )}
           hint={stats.cache.hint}
         />

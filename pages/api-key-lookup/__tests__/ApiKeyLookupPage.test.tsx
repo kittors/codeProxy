@@ -659,7 +659,8 @@ describe("ApiKeyLookupPage", () => {
 
     const logsQuota = await screen.findByTestId("apikey-lookup-logs-quota");
     expect(logsQuota).toHaveTextContent(/daily requests/i);
-    expect(logsQuota).toHaveTextContent("25 / 100");
+    expect(logsQuota.querySelector('.sn-nf[aria-label="25"]')).toBeInTheDocument();
+    expect(logsQuota.querySelector('.sn-nf[aria-label="100"]')).toBeInTheDocument();
     expect(mocks.fetchPublicUsageSummary).toHaveBeenCalledTimes(2);
 
     await userEvent.click(screen.getByRole("button", { name: /refresh/i }));

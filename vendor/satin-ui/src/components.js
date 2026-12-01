@@ -391,7 +391,19 @@ export const createNumberFlow = /* @__PURE__ */ defineComponent({
   mount(el, o) {
     // reduced 默认跟系统的"减少动态效果"（和页面上的开关）：打开时直接换数字
     const f = numberFlow(el, { value: o.value, format: o.format, style: effectOf(o), reduced: o.reduced ?? reducedMotion });
-    return { update(n, p) { if (n.value != null && n.value !== p.value && n.value !== f.get()) f.set(n.value); const e = effectOf(n); if (e && e !== effectOf(p)) f.setStyle(e); }, get value() { return f.get(); }, set: f.set, get: f.get, setStyle: f.setStyle };
+    return {
+      update(n, p) {
+        if (n.format && n.format !== p.format) f.setFormat(n.format);
+        const e = effectOf(n);
+        if (e && e !== effectOf(p)) f.setStyle(e);
+        if (n.value != null && n.value !== p.value && n.value !== f.get()) f.set(n.value);
+      },
+      destroy: f.destroy,
+      get value() { return f.get(); },
+      set: f.set,
+      get: f.get,
+      setStyle: f.setStyle,
+    };
   },
 });
 

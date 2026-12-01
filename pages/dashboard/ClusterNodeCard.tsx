@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { NumberFlow, NumberFlowText } from "@code-proxy/ui";
 import { Server } from "@code-proxy/ui/icons";
 import type { ClusterNode } from "@code-proxy/api-client";
 import { MeterBar, meterTone, type UsageLevel } from "@features/monitor-widgets/monitorVisuals";
@@ -153,9 +154,23 @@ export function ClusterNodeCard({
                 {cpu ? t("cluster_nodes.cpu_with_cores", { count: cpu.cpus }) : t("cluster_nodes.cpu")}
               </span>
             }
-            aside={cpu ? `${Math.round(cpu.busyPct + cpu.stealPct)}%` : undefined}
+            aside={
+              cpu ? (
+                <NumberFlow value={Math.round(cpu.busyPct + cpu.stealPct)} format={(v) => `${Math.round(v)}%`} />
+              ) : undefined
+            }
             level={cpu?.usageLevel}
-            value={cpu ? t("cluster_nodes.cores", { value: formatCores(cpu.busyCores) }) : EMPTY}
+            value={
+              cpu ? (
+                <NumberFlowText
+                  template={t("cluster_nodes.cores", { value: "{{value}}" })}
+                  tokens={{ value: { value: cpu.busyCores, format: formatCores } }}
+                />
+              ) : (
+                EMPTY
+              )
+            }
+            valueTitle={cpu ? t("cluster_nodes.cores", { value: formatCores(cpu.busyCores) }) : undefined}
             bar={cpu ? <CpuSplitBar cpu={cpu} /> : undefined}
             foot={
               !cpu
@@ -172,9 +187,20 @@ export function ClusterNodeCard({
           <MetricCell
             testId="node-memory"
             label={t("cluster_nodes.memory")}
-            aside={memory ? `${Math.round(memory.pct)}%` : undefined}
+            aside={memory ? <NumberFlow value={Math.round(memory.pct)} format={(v) => `${Math.round(v)}%`} /> : undefined}
             level={memory?.level}
-            value={memory ? `${formatBytes(memory.usedBytes)} / ${formatBytes(memory.totalBytes)}` : EMPTY}
+            value={
+              memory ? (
+                <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                  <NumberFlow value={memory.usedBytes} format={formatBytes} />
+                  <span>/</span>
+                  <NumberFlow value={memory.totalBytes} format={formatBytes} />
+                </span>
+              ) : (
+                EMPTY
+              )
+            }
+            valueTitle={memory ? `${formatBytes(memory.usedBytes)} / ${formatBytes(memory.totalBytes)}` : undefined}
             bar={memory ? <MeterBar pct={memory.pct} tone={meterTone(memory.level, "violet")} className="h-bar-sm" /> : undefined}
             foot={
               memory
@@ -193,9 +219,19 @@ export function ClusterNodeCard({
                 t("cluster_nodes.disk")
               )
             }
-            aside={topDisk ? `${Math.round(topDisk.pct)}%` : undefined}
+            aside={topDisk ? <NumberFlow value={Math.round(topDisk.pct)} format={(v) => `${Math.round(v)}%`} /> : undefined}
             level={topDisk?.level}
-            value={topDisk ? t("cluster_nodes.disk_available", { size: formatBytes(topDisk.availableBytes) }) : EMPTY}
+            value={
+              topDisk ? (
+                <NumberFlowText
+                  template={t("cluster_nodes.disk_available", { size: "{{size}}" })}
+                  tokens={{ size: { value: topDisk.availableBytes, format: formatBytes } }}
+                />
+              ) : (
+                EMPTY
+              )
+            }
+            valueTitle={topDisk ? t("cluster_nodes.disk_available", { size: formatBytes(topDisk.availableBytes) }) : undefined}
             bar={
               topDisk ? <MeterBar pct={topDisk.pct} tone={meterTone(topDisk.level, "sky")} className="h-bar-sm" /> : undefined
             }
@@ -216,9 +252,25 @@ export function ClusterNodeCard({
                   : t("cluster_nodes.slot")}
               </span>
             }
-            aside={slotUsagePct === null ? undefined : `${Math.round(slotUsagePct)}%`}
+            aside={
+              slotUsagePct === null ? undefined : (
+                <NumberFlow value={Math.round(slotUsagePct)} format={(v) => `${Math.round(v)}%`} />
+              )
+            }
             level={slot?.cpuLevel}
-            value={slot?.usageCores == null ? EMPTY : t("cluster_nodes.cores", { value: formatCores(slot.usageCores) })}
+            value={
+              slot?.usageCores == null ? (
+                EMPTY
+              ) : (
+                <NumberFlowText
+                  template={t("cluster_nodes.cores", { value: "{{value}}" })}
+                  tokens={{ value: { value: slot.usageCores, format: formatCores } }}
+                />
+              )
+            }
+            valueTitle={
+              slot?.usageCores == null ? undefined : t("cluster_nodes.cores", { value: formatCores(slot.usageCores) })
+            }
             bar={
               slotUsagePct === null ? undefined : (
                 <MeterBar pct={slotUsagePct} tone={meterTone(slot?.cpuLevel ?? "normal", "sky")} className="h-bar-sm" />
@@ -249,7 +301,7 @@ export function ClusterNodeCard({
         <StatStrip dimmed={dimmed}>
           <Stat
             label={t("cluster_nodes.stat_load")}
-            value={load ? load.load1.toFixed(2) : EMPTY}
+            value={load ? <NumberFlow value={load.load1} format={(v) => v.toFixed(2)} /> : EMPTY}
             title={
               load
                 ? t("cluster_nodes.load_title", {
@@ -258,17 +310,32 @@ export function ClusterNodeCard({
                 : undefined
             }
           />
-          <Stat label={t("cluster_nodes.stat_in_flight")} value={traffic ? traffic.inFlight.toLocaleString() : EMPTY} />
+          <Stat
+            label={t("cluster_nodes.stat_in_flight")}
+            value={traffic ? <NumberFlow value={traffic.inFlight} format={(v) => Math.round(v).toLocaleString()} /> : EMPTY}
+          />
           <Stat
             label={t("cluster_nodes.stat_rpm")}
-            value={traffic?.requestsPerMinute == null ? EMPTY : Math.round(traffic.requestsPerMinute).toLocaleString()}
+            value={
+              traffic?.requestsPerMinute == null ? (
+                EMPTY
+              ) : (
+                <NumberFlow value={traffic.requestsPerMinute} format={(v) => Math.round(v).toLocaleString()} />
+              )
+            }
           />
           <Stat
             label={t("cluster_nodes.stat_traffic")}
             value={
-              traffic?.bytesInPerSecond == null || traffic.bytesOutPerSecond == null
-                ? EMPTY
-                : `${formatRateShort(traffic.bytesInPerSecond)} / ${formatRateShort(traffic.bytesOutPerSecond)}`
+              traffic?.bytesInPerSecond == null || traffic.bytesOutPerSecond == null ? (
+                EMPTY
+              ) : (
+                <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                  <NumberFlow value={traffic.bytesInPerSecond} format={formatRateShort} />
+                  <span>/</span>
+                  <NumberFlow value={traffic.bytesOutPerSecond} format={formatRateShort} />
+                </span>
+              )
             }
             title={
               traffic?.bytesInPerSecond == null || traffic.bytesOutPerSecond == null

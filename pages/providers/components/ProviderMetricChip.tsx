@@ -1,4 +1,5 @@
 import { type ReactNode } from "react";
+import { NumberFlow } from "@code-proxy/ui";
 
 /**
  * 语义色调 danger 只给「失败」这种出了问题的数，两种配色风格都是红色淡底。
@@ -42,7 +43,13 @@ export function ProviderMetricChip({
       {icon ? <span className="shrink-0">{icon}</span> : null}
       <span className="min-w-0 truncate">{label}</span>
       {value !== undefined ? (
-        <span className="shrink-0 tabular-nums">{value}</span>
+        <span className="shrink-0 tabular-nums">
+          {typeof value === "number" ? (
+            <NumberFlow effect="fade" value={value} format={(v) => Math.round(v).toLocaleString()} />
+          ) : (
+            value
+          )}
+        </span>
       ) : null}
     </span>
   );

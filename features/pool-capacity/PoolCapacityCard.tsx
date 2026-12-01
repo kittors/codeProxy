@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Gauge, RefreshCw } from "@code-proxy/ui/icons";
 import { VendorIcon } from "@code-proxy/assets";
-import { Button, Skeleton, surface } from "@code-proxy/ui";
+import { Button, NumberFlow, Skeleton, surface } from "@code-proxy/ui";
 import {
   KNOWN_WINDOW_KEYS,
   buildPoolRows,
@@ -124,7 +124,11 @@ function PoolRowView({ row, nowMs, locale }: { row: PoolRow; nowMs: number; loca
         <span
           className={`w-9 shrink-0 text-right text-sm font-semibold tabular-nums ${style.text}`}
         >
-          {percent === null ? "--" : `${percent}%`}
+          {percent === null ? (
+            "--"
+          ) : (
+            <NumberFlow value={percent} format={(v) => `${Math.round(v)}%`} />
+          )}
         </span>
       </div>
     </li>

@@ -13,6 +13,7 @@ import {
   Callout,
   Card,
   EmptyState,
+  NumberFlow,
   PageLoader,
   SatinTable,
   cn,
@@ -247,9 +248,18 @@ export function KeyBillingPanel({
             <div className="space-y-0.5">
               <div className="text-[var(--sn-label3)]">{t("billing.lifetime_quota_label")}</div>
               <div className="font-mono font-semibold tabular-nums text-[var(--sn-label)]">
-                {target.lifetime_limit_usd > 0
-                  ? `$${remainingUsd.toFixed(2)} / $${target.lifetime_limit_usd.toFixed(2)}`
-                  : t("billing.unlimited_quota")}
+                {target.lifetime_limit_usd > 0 ? (
+                  <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                    <NumberFlow value={remainingUsd} format={(v) => `$${v.toFixed(2)}`} />
+                    <span>/</span>
+                    <NumberFlow
+                      value={target.lifetime_limit_usd}
+                      format={(v) => `$${v.toFixed(2)}`}
+                    />
+                  </span>
+                ) : (
+                  t("billing.unlimited_quota")
+                )}
               </div>
             </div>
             <Button size="sm" variant="secondary" onClick={() => void loadAll()} disabled={loading}>

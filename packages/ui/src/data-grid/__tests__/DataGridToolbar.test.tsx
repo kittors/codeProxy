@@ -53,7 +53,8 @@ describe("GridFacetFilter", () => {
     await user.click(within(dialog).getByRole("button", { name: tr("data_grid.apply") }));
 
     expect(button).toHaveAttribute("data-active", "true");
-    expect(button).toHaveTextContent(/^Model2$/);
+    expect(button).toHaveTextContent(/^Model/);
+    expect(button.querySelector(".sn-nf")).toHaveAttribute("aria-label", "2");
     expect(button).not.toHaveTextContent("Alpha");
   });
 });

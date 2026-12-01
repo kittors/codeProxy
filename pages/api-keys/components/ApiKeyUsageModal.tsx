@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import {
   Button,
   Modal,
+  NumberFlow,
   SearchableSelect,
   useGridPreferences,
   type DataGridColumn,
@@ -212,7 +213,7 @@ export function ApiKeyUsageModal({
               ).map(([labelKey, value, scopeKey]) => (
                 <div key={labelKey} className="min-w-0">
                   <div className={metricLabel}>{t(`api_keys_page.${labelKey}`)}</div>
-                  <RequestLogUsageMetricValue value={value} compact className={metricValue} />
+                  <RequestLogUsageMetricValue value={value} compact animated className={metricValue} />
                   <div className={`mt-0.5 ${metricLabel}`}>{t(`api_keys_page.${scopeKey}`)}</div>
                 </div>
               ))}
@@ -226,6 +227,7 @@ export function ApiKeyUsageModal({
             <RequestLogUsageMetricValue
               value={usageSummary.requestCount}
               compact
+              animated
               className="mt-2 font-mono text-xl font-semibold tabular-nums text-sn-label"
             />
             <div className={`mt-0.5 ${metricLabel}`}>{t("api_keys_page.usage_summary_filtered")}</div>
@@ -239,7 +241,10 @@ export function ApiKeyUsageModal({
               {t("api_keys_page.usage_summary_success_rate")}
             </div>
             <div className="mt-2 font-mono text-xl font-semibold tabular-nums text-sn-label colorful:text-emerald-700 colorful:dark:text-emerald-300">
-              {usageSummary.successRate.toFixed(1)}%
+              <NumberFlow
+                value={usageSummary.successRate}
+                format={(v) => `${v.toFixed(1)}%`}
+              />
             </div>
             <div className={`mt-0.5 ${metricLabel}`}>{t("api_keys_page.usage_summary_filtered")}</div>
           </section>

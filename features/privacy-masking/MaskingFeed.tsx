@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { ArrowRight, Ban, Boxes, ChevronRight, ShieldAlert, TerminalSquare, X, type SatinIconComponent } from "@code-proxy/ui/icons";
 import { Loader } from "satin-ui/react";
 import { VendorIcon, hasVendorIcon } from "@code-proxy/assets";
-import { Button, SegmentedControl, surface } from "@code-proxy/ui";
+import { Button, NumberFlow, SegmentedControl, surface } from "@code-proxy/ui";
 import type { MaskRecord, MaskSummary } from "@code-proxy/api-client";
 import { formatCompact } from "./format";
 import { ACTION_CHIP, clientMeta, maskCategory } from "./maskKinds";
@@ -146,7 +146,7 @@ export function MaskingFeed({
                 {f ? <span aria-hidden="true" className={`size-1.5 rounded-full ${FACET_DOT[f]}`} /> : null}
                 <span>{t(`privacy_masking.facet.${f || "all"}`)}</span>
                 <span className={`font-semibold tabular-nums ${active ? "" : "text-sn-label"}`}>
-                  {formatCompact(counts[f])}
+                  <NumberFlow effect="fade" value={counts[f]} format={formatCompact} />
                 </span>
               </button>
             );

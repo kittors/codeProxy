@@ -919,7 +919,7 @@ describe("ApiKeysPage", () => {
     // 「2 selected」也会出现在读屏播报区里：只看选择条上的那一处。
     const selectionBar = document.querySelector<HTMLElement>("[data-grid-selection-bar]");
     expect(selectionBar).not.toBeNull();
-    expect(within(selectionBar as HTMLElement).getByText("2 selected")).toBeInTheDocument();
+    expect(selectionBar?.querySelector('[data-flow-text="2 selected"]')).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /clear selection/i })).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: /batch delete/i }));

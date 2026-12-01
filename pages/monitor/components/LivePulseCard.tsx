@@ -115,7 +115,7 @@ export function LivePulseCard({
             <div key={stat.key} className="min-w-0">
               <dt className="truncate text-xs text-sn-label3">{stat.label}</dt>
               <dd
-                className={`mt-1 text-2xl leading-none font-semibold tracking-tight tabular-nums ${stat.className ?? "text-sn-label"}`}
+                className={`mt-1 text-2xl leading-snug font-semibold tracking-tight tabular-nums ${stat.className ?? "text-sn-label"}`}
               >
                 {stat.empty ? (
                   <span className="text-sn-label-off">—</span>

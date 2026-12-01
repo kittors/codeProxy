@@ -1,5 +1,12 @@
 export type { SatinIconComponent, SatinIconProps } from "./icons";
 export { AnimatedNumber } from "./feedback/AnimatedNumber";
+export { NumberFlow, NumberFlowText } from "./feedback/NumberFlow";
+export type {
+  NumberFlowEffect,
+  NumberFlowProps,
+  NumberFlowTextProps,
+  NumberFlowToken,
+} from "./feedback/NumberFlow";
 export { EmptyState } from "./feedback/EmptyState";
 export { PageLoader } from "./feedback/PageLoader";
 export { Skeleton, SkeletonLines } from "./feedback/Skeleton";
@@ -23,7 +30,6 @@ export {
   Lightbox as SatinLightbox,
   Loader,
   Menu as SatinMenu,
-  NumberFlow,
   Otp as SatinOtp,
   Pager as SatinPager,
   Popconfirm,
