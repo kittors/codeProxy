@@ -44,6 +44,41 @@ describe("Select", () => {
 
     expect(screen.getByRole("combobox", { name: "Mode" })).not.toHaveClass("w-full");
   });
+
+  test("keeps truncate on plain string labels while letting multiline rich ReactNode labels expand naturally", () => {
+    render(
+      <Select
+        value="rich"
+        onChange={() => undefined}
+        aria-label="Proxy"
+        options={[
+          { value: "", label: "No proxy" },
+          {
+            value: "rich",
+            label: (
+              <span data-option-multiline="">
+                <span>US West Residential</span>
+                <span>Probe failed: upstream dial timeout</span>
+              </span>
+            ),
+          },
+        ]}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("combobox", { name: "Proxy" }));
+
+    const singleLine = screen.getByRole("option", { name: "No proxy" });
+    expect(singleLine).not.toHaveClass("items-center");
+    expect(singleLine.querySelector("span")).toHaveClass("min-w-0", "flex-1", "truncate");
+
+    const rich = screen.getByRole("option", { name: /US West Residential/i });
+    const richLabelSlot = rich.firstElementChild as HTMLElement;
+    expect(richLabelSlot).toHaveClass("min-w-0", "flex-1");
+    expect(richLabelSlot).not.toHaveClass("truncate");
+    expect(rich.querySelector("[data-option-multiline]")).toBeInTheDocument();
+    expect(rich.querySelector(".sn-option-check")).toBeInTheDocument();
+  });
 });
 
 describe("SearchableSelect", () => {
@@ -148,6 +183,9 @@ describe("DropdownMenu keyboard navigation", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Actions" }));
     fireEvent.keyDown(document, { key: "ArrowUp" });
-    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Third" }));
+    const third = screen.getByRole("menuitem", { name: "Third" });
+    expect(document.activeElement).toBe(third);
+    // Menu items use adaptive height rather than hard-locked !h-8 so rich content never clips.
+    expect(third.className).not.toMatch(/!h-\d/);
   });
 });

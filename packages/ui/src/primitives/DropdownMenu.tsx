@@ -222,9 +222,9 @@ const CONTENT_SIZE_CLASS: Record<ControlSize, string> = {
 const EXPLICIT_WIDTH_CLASS = /(?:^|\s)!?(?:min-w-|w-)/;
 
 const ITEM_SIZE_CLASS: Record<ControlSize, string> = {
-  sm: "!h-7 !text-xs",
-  default: "!h-8 !text-sm",
-  lg: "!h-9 !text-sm",
+  sm: "min-h-7 py-1 text-xs",
+  default: "text-sm",
+  lg: "min-h-9 text-sm",
 };
 
 interface ContentProps extends HTMLAttributes<HTMLDivElement> {
