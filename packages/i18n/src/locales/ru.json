@@ -991,6 +991,7 @@
     "channel_name_required": "Введите название канала",
     "download": "Скачать",
     "edit_tags": "Изменить теги",
+    "reauthorize": "Повторная авторизация",
     "clear_status": "Очистить статус",
     "clear_status_success": "Статус для «{{name}}» очищен",
     "clear_status_failed": "Не удалось очистить статус для «{{name}}»: {{message}}",

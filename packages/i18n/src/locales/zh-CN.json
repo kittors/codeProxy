@@ -932,6 +932,7 @@
     "channel_name_required": "请填写渠道名称",
     "download": "下载",
     "edit_tags": "编辑标签",
+    "reauthorize": "重新登录授权",
     "clear_status": "清空状态",
     "clear_status_success": "已清空 \"{{name}}\" 的状态",
     "clear_status_failed": "清空 \"{{name}}\" 的状态失败：{{message}}",

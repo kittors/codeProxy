@@ -9,11 +9,11 @@ import {
   type ReactNode,
 } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { CircleOff, Columns3, Download, Ellipsis, Eye, Gauge, Power, RefreshCw, Search, Settings2, Share2, SlidersHorizontal, Tags } from "@code-proxy/ui/icons";
+import { Columns3, Eye, Gauge, Power, RefreshCw, Search, Settings2, SlidersHorizontal } from "@code-proxy/ui/icons";
 import { Loader } from "satin-ui/react";
 import type { AuthFileItem } from "@code-proxy/api-client";
 import { VendorIcon } from "@code-proxy/assets";
-import { Button, Card, DataGrid, DataGridPagination, DropdownMenu, EmptyState, EntityCard, HoverTooltip, ProviderTag, ScrollArea, SearchableSelect, Select, TextInput, ToggleSwitch, buttonClassName, entityCardGridClass, iconHueClass, type DataGridColumn, type SearchableSelectOption } from "@code-proxy/ui";
+import { Button, Card, DataGrid, DataGridPagination, EmptyState, EntityCard, HoverTooltip, ProviderTag, ScrollArea, SearchableSelect, Select, TextInput, ToggleSwitch, buttonClassName, entityCardGridClass, iconHueClass, type DataGridColumn, type SearchableSelectOption } from "@code-proxy/ui";
 import type { AuthFilesUploadProgress } from "@pages/auth-files/hooks/useAuthFilesFileActions";
 import type {
   AuthFileModelOwnerGroup,
@@ -48,6 +48,7 @@ import type { QuotaProvider } from "@features/quota-preview/quota-fetch";
 import type { QuotaCardSlot } from "../hooks/quotaCardSlots";
 import { shouldShowQuotaPlaceholder } from "../hooks/quotaProbeState";
 import { AuthFileCardQuota } from "./AuthFileCardQuota";
+import { AuthFileMoreActionsMenu } from "./AuthFileMoreActionsMenu";
 import { AuthFilePlanBadge } from "./AuthFilePlanBadge";
 import { AuthFileWarmupButton } from "./AuthFileWarmupButton";
 import { ModelOwnerGroupDialog, PasteJsonDialog, UploadProgressDialog } from "./AuthFilesFileDialogs";
@@ -110,9 +111,8 @@ interface AuthFilesFilesTabProps {
   refreshingAll: boolean;
   uploading: boolean;
   uploadProgress: AuthFilesUploadProgress;
-  /** Preselects the provider for the add-account dialog from the current filter. */
-  setAddAccountHint: (hint: string) => void;
-  setOauthDialogOpen: (open: boolean) => void;
+  /** Opens the add-account dialog with the current provider filter preselected. */
+  onOpenAddAccountDialog: (providerHint: string) => void;
   openConfigModal: () => void;
   selectableFilteredFiles: AuthFileItem[];
   selectedCount: number;
@@ -182,6 +182,7 @@ interface AuthFilesFilesTabProps {
   /** 平台共享：能管理共享时才有，账号菜单与批量工具栏里出现「共享给租户…」。 */
   onShareFiles?: (names: string[]) => void;
   openTagsEditor: (file: AuthFileItem) => void;
+  onReauthorizeFile?: (file: AuthFileItem) => void;
   openDetail: (file: AuthFileItem) => Promise<void>;
   downloadAuthFile: (file: AuthFileItem) => Promise<void>;
   handleDownloadSelection: (names: string[]) => Promise<void>;
@@ -225,8 +226,7 @@ export function AuthFilesFilesTab({
   refreshingAll,
   uploading,
   uploadProgress,
-  setAddAccountHint,
-  setOauthDialogOpen,
+  onOpenAddAccountDialog,
   openConfigModal,
   selectableFilteredFiles,
   selectedCount,
@@ -280,6 +280,7 @@ export function AuthFilesFilesTab({
   renderSharingBadges,
   onShareFiles,
   openTagsEditor,
+  onReauthorizeFile,
   openDetail,
   downloadAuthFile,
   handleDownloadSelection,
@@ -946,10 +947,7 @@ export function AuthFilesFilesTab({
                     setJsonImportError("");
                     setJsonImportOpen(true);
                   }}
-                  onAddOAuth={() => {
-                    setAddAccountHint(normalizeProviderKey(filter));
-                    setOauthDialogOpen(true);
-                  }}
+                  onAddOAuth={() => onOpenAddAccountDialog(normalizeProviderKey(filter))}
                   uploading={uploading}
                   onOpenWarmupPolicy={onOpenWarmupPolicy}
                   configActionsMenu={configActionsMenu}
@@ -1497,62 +1495,19 @@ export function AuthFilesFilesTab({
                             </Button>
                           </HoverTooltip>
 
-                          <DropdownMenu.Root>
-                            <DropdownMenu.Trigger asChild>
-                              <button
-                                type="button"
-                                className={buttonClassName({
-                                  variant: "ghost",
-                                  size: actionSize,
-                                  iconOnly: true,
-                                })}
-                                aria-label={t("auth_files.more_actions")}
-                                title={t("auth_files.more_actions")}
-                                data-tooltip-placement="top"
-                              >
-                                <Ellipsis size={actionIconSize} />
-                              </button>
-                            </DropdownMenu.Trigger>
-                            <DropdownMenu.Portal>
-                              <DropdownMenu.Content
-                                align="end"
-                                sideOffset={8}
-                                className="min-w-44"
-                              >
-                                <DropdownMenu.Item
-                                  onSelect={() => openTagsEditor(file)}
-                                >
-                                  <Tags size={15} />
-                                  <span>{t("auth_files.edit_tags")}</span>
-                                </DropdownMenu.Item>
-                                {onShareFiles && !runtimeOnly ? (
-                                  <DropdownMenu.Item onSelect={() => onShareFiles([file.name])}>
-                                    <Share2 size={15} />
-                                    <span>{t("resource_sharing.share_action")}</span>
-                                  </DropdownMenu.Item>
-                                ) : null}
-                                <DropdownMenu.Item
-                                  disabled={clearStatusDisabled}
-                                  onSelect={() =>
-                                    void clearAuthFileStatus(file)
-                                  }
-                                >
-                                  {clearStatusBusy ? (
-                                    <Loader variant="arc" size={15} label={t("common.loading")} />
-                                  ) : (
-                                    <CircleOff size={15} />
-                                  )}
-                                  <span>{t("auth_files.clear_status")}</span>
-                                </DropdownMenu.Item>
-                                <DropdownMenu.Item
-                                  onSelect={() => void downloadAuthFile(file)}
-                                >
-                                  <Download size={15} />
-                                  <span>{t("auth_files.download")}</span>
-                                </DropdownMenu.Item>
-                              </DropdownMenu.Content>
-                            </DropdownMenu.Portal>
-                          </DropdownMenu.Root>
+                          <AuthFileMoreActionsMenu
+                            file={file}
+                            runtimeOnly={runtimeOnly}
+                            actionSize={actionSize}
+                            actionIconSize={actionIconSize}
+                            clearStatusDisabled={clearStatusDisabled}
+                            clearStatusBusy={clearStatusBusy}
+                            openTagsEditor={openTagsEditor}
+                            onReauthorizeFile={onReauthorizeFile}
+                            onShareFiles={onShareFiles}
+                            clearAuthFileStatus={clearAuthFileStatus}
+                            downloadAuthFile={downloadAuthFile}
+                          />
                         </div>
                         </>
                       }

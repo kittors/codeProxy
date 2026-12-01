@@ -31,6 +31,8 @@ const CALLBACK_PROVIDER_MAP: Partial<Record<OAuthProvider, string>> = {
 export interface OAuthProxyOptions {
   projectId?: string;
   proxyId?: string;
+  /** Existing auth-file name when re-authorizing an account so the server reuses its bound proxy. */
+  reauthFile?: string;
   usingApi?: boolean;
   /**
    * Claude only: "code" redirects to Anthropic's code page instead of a
@@ -60,6 +62,7 @@ export const oauthApi = {
     }
     const projectId = normalizeString(options?.projectId);
     const proxyId = normalizeString(options?.proxyId);
+    const reauthFile = normalizeString(options?.reauthFile);
     if (provider === "gemini-cli" && projectId) {
       params.project_id = projectId;
     }
@@ -71,6 +74,9 @@ export const oauthApi = {
     }
     if (proxyId) {
       params.proxy_id = proxyId;
+    }
+    if (reauthFile) {
+      params.reauth_file = reauthFile;
     }
     return apiClient.get<OAuthStartResponse>(`/${provider}-auth-url`, {
       params,
