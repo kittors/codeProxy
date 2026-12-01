@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowRightLeft, CheckCircle2, Pencil, Plus, RefreshCw, Share2, Trash2 } from "@code-proxy/ui/icons";
+import { formatApiError } from "@code-proxy/api-client";
 import {
   NO_SHARING_CAPABILITY,
   type ResourceSharingCapability,
@@ -19,6 +20,7 @@ import { useToast } from "@code-proxy/ui";
 import { DataGrid, GRID_ROW_ACTIONS_COLUMN, GridRowActions, type DataGridColumn } from "@code-proxy/ui";
 import {
   emptyProxyDraft,
+  normalizeProxyCheckResultForDisplay,
   proxyEndpoint,
   proxyProtocol,
   readCachedProxyCheckState,
@@ -76,13 +78,17 @@ export function ProxiesPage() {
     [sharedEntries],
   );
 
-  const storeCheckResult = useCallback((id: string, result: ProxyCheckResult) => {
-    setCheckState((prev) => {
-      const next = { ...prev, [id]: result };
-      writeCachedProxyCheckState(next);
-      return next;
-    });
-  }, []);
+  const storeCheckResult = useCallback(
+    (id: string, result: ProxyCheckResult) => {
+      const normalized = normalizeProxyCheckResultForDisplay(t, result);
+      setCheckState((prev) => {
+        const next = { ...prev, [id]: normalized };
+        writeCachedProxyCheckState(next);
+        return next;
+      });
+    },
+    [t],
+  );
 
   // 按 ID 在服务端检测：自有代理和平台共享代理都一样（共享代理的地址不下发到面板）。
   const refreshCheckResults = useCallback(
@@ -103,9 +109,14 @@ export function ProxiesPage() {
             const result = await proxiesApi.check({ id });
             storeCheckResult(id, result);
           } catch (error) {
+            const formatted = formatApiError(error, t, t("common.error"));
             storeCheckResult(id, {
               ok: false,
-              message: error instanceof Error ? error.message : t("common.error"),
+              code: formatted.code,
+              errorSummary: formatted.title,
+              errorDetail: formatted.detail,
+              suggestion: formatted.suggestion,
+              message: formatted.title,
             });
           }
         }),
@@ -128,7 +139,7 @@ export function ProxiesPage() {
         ...listing.sharedItems.filter((entry) => !entry.overridden).map((entry) => entry.id),
       ]);
     } catch (error) {
-      setLoadError(error instanceof Error ? error.message : t("common.error"));
+      setLoadError(formatApiError(error, t, t("common.error")).summary);
     } finally {
       setLoading(false);
     }
@@ -203,7 +214,7 @@ export function ProxiesPage() {
     } catch (error) {
       notify({
         type: "error",
-        message: error instanceof Error ? error.message : t("common.error"),
+        message: formatApiError(error, t, t("common.error")).summary,
       });
     } finally {
       setSaving(false);
@@ -230,7 +241,7 @@ export function ProxiesPage() {
       } catch (error) {
         notify({
           type: "error",
-          message: error instanceof Error ? error.message : t("common.error"),
+          message: formatApiError(error, t, t("common.error")).summary,
         });
         return false;
       } finally {

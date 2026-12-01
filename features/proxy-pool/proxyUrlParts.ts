@@ -1,7 +1,7 @@
 import { isValidHost, isValidPort, type ValidationIssue } from "@code-proxy/ui";
 
-/** 后端（config.ValidateProxyURL 与共享 transport）只认这三种协议。 */
-export const PROXY_SCHEMES = ["http", "https", "socks5"] as const;
+/** 后端（config.ValidateProxyURL 与共享 transport）支持这四种协议。 */
+export const PROXY_SCHEMES = ["http", "https", "socks5", "socks5h"] as const;
 export type ProxyScheme = (typeof PROXY_SCHEMES)[number];
 
 export interface ProxyUrlParts {
@@ -24,6 +24,7 @@ export const DEFAULT_PROXY_PORT: Record<ProxyScheme, string> = {
   http: "8080",
   https: "443",
   socks5: "1080",
+  socks5h: "1080",
 };
 
 const safeDecode = (value: string) => {
@@ -109,7 +110,7 @@ export function validateProxyParts(parts: ProxyUrlParts, required: boolean): Pro
   const port = parts.port.trim();
   if (port) {
     if (!isValidPort(port)) issues.port = { key: "port" };
-  } else if (host && parts.scheme === "socks5") {
+  } else if (host && (parts.scheme === "socks5" || parts.scheme === "socks5h")) {
     issues.port = { key: "proxy_port_required" };
   }
   if (parts.password && !parts.username.trim()) issues.username = { key: "proxy_username_required" };

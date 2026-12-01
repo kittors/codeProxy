@@ -1,4 +1,5 @@
 import { extractApiErrorCode, extractApiErrorMessage, isApiClientError } from "@code-proxy/api-client";
+import { sanitizeClientErrorText } from "@code-proxy/domain";
 
 /**
  * Why a credential import failed, in terms the panel can act on. The server
@@ -28,6 +29,7 @@ const CODE_MAP: Record<string, ImportProblem["kind"]> = {
   authorization_denied: "authorization_denied",
   upstream_blocked: "upstream_blocked",
   upstream_timeout: "upstream_timeout",
+  proxy_timeout: "upstream_timeout",
   upstream_error: "failed",
   save_failed: "save_failed",
 };
@@ -37,12 +39,14 @@ export function describeImportError(error: unknown): ImportProblem {
     if (error.status === 404) return { kind: "unsupported" };
     if (error.status === 0 || error.isTimeout) return { kind: "network" };
     const mapped = CODE_MAP[extractApiErrorCode(error.payload)];
-    const message = extractApiErrorMessage(error.payload, error.message);
+    const message = sanitizeClientErrorText(extractApiErrorMessage(error.payload, error.message));
     if (mapped) return mapped === "failed" ? { kind: "failed", message } : ({ kind: mapped } as ImportProblem);
     return { kind: "failed", message };
   }
   if (error instanceof TypeError) return { kind: "network" };
-  const message = error instanceof Error ? error.message : typeof error === "string" ? error : "";
+  const message = sanitizeClientErrorText(
+    error instanceof Error ? error.message : typeof error === "string" ? error : "",
+  );
   return { kind: "failed", message };
 }
 

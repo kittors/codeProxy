@@ -116,7 +116,7 @@ describe("VideoGenerationPage", () => {
     await user.click(within(dialog).getByRole("button", { name: "开始生成" }));
 
     expect(startTaskMock()).not.toHaveBeenCalled();
-    expect(within(dialog).getByText(/请输入完整的网址/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/缺少协议前缀/)).toBeInTheDocument();
 
     await user.clear(imageInput);
     await user.type(imageInput, "https://example.com/still.png");

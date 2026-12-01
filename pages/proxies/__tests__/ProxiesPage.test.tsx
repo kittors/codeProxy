@@ -16,14 +16,18 @@ const mocks = vi.hoisted(() => ({
 
 const proxyCheckCacheKeyV1 = "proxiesPage.checkState.v1";
 
-vi.mock("@code-proxy/api-client", () => ({
-  apiClient: {
-    get: mocks.apiGet,
-    put: mocks.apiPut,
-    patch: mocks.apiPatch,
-    post: mocks.apiPost,
-  },
-}));
+vi.mock("@code-proxy/api-client", async (importOriginal) => {
+  const mod = await importOriginal<typeof import("@code-proxy/api-client")>();
+  return {
+    ...mod,
+    apiClient: {
+      get: mocks.apiGet,
+      put: mocks.apiPut,
+      patch: mocks.apiPatch,
+      post: mocks.apiPost,
+    },
+  };
+});
 
 vi.mock("@code-proxy/api-client/endpoints/proxies", async (importOriginal) => {
   const mod = await importOriginal<typeof import("@code-proxy/api-client/endpoints/proxies")>();
@@ -415,8 +419,8 @@ describe("ProxiesPage", () => {
     await userEvent.type(within(dialog).getByLabelText("Host"), "198.51.100.9");
     await userEvent.type(within(dialog).getByLabelText(/^password/i), "p@ss:word/1");
     await userEvent.click(within(dialog).getByRole("button", { name: /^save$/i }));
-    // SOCKS5 必须有端口；有密码就得有用户名。
-    expect(within(dialog).getByText("SOCKS5 proxies need a port")).toBeInTheDocument();
+    // SOCKS5/SOCKS5H 必须有端口；有密码就得有用户名。
+    expect(within(dialog).getByText("Port is required for SOCKS5 / SOCKS5H proxies")).toBeInTheDocument();
     expect(within(dialog).getByText("A password needs a username too")).toBeInTheDocument();
     expect(mocks.apiPut).not.toHaveBeenCalled();
 
@@ -439,8 +443,20 @@ describe("ProxiesPage", () => {
       within(dialog).getByRole("textbox", { name: /paste proxy address/i }),
       "ftp://203.0.113.7:21{Enter}",
     );
-    expect(within(dialog).getByRole("alert")).toHaveTextContent(/only http, https and socks5/i);
+    expect(within(dialog).getByRole("alert")).toHaveTextContent(/only http \/ https \/ socks5 \/ socks5h/i);
     expect(within(dialog).getByLabelText("Host")).toHaveValue("");
+  });
+
+  test("a pasted address with an invalid port shows the exact port validation error", async () => {
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: /add proxy/i }));
+    const dialog = await screen.findByRole("dialog", { name: /add proxy/i });
+    await userEvent.click(within(dialog).getByRole("button", { name: /paste full address/i }));
+    await userEvent.type(
+      within(dialog).getByRole("textbox", { name: /paste proxy address/i }),
+      "socks5://203.0.113.7:99999{Enter}",
+    );
+    expect(within(dialog).getByRole("alert")).toHaveTextContent(/1 and 65535/i);
   });
 
   test("checks a proxy and renders the last check result", async () => {
@@ -489,8 +505,9 @@ describe("ProxiesPage", () => {
 
     await userEvent.click(await screen.findByRole("button", { name: /check hk proxy/i }));
 
-    const failedBadge = await screen.findByText(/probe failed/i);
+    const failedBadge = await screen.findByText(/proxy timeout/i);
     expect(failedBadge).toBeInTheDocument();
+    expect(failedBadge.closest("[data-error-code]")).toHaveAttribute("data-error-code", "proxy_timeout");
     expect(screen.queryByText(/proxy dial timeout/i)).not.toBeInTheDocument();
     await userEvent.hover(failedBadge);
     const tooltip = (await screen.findAllByRole("tooltip")).find((node) =>
@@ -499,6 +516,30 @@ describe("ProxiesPage", () => {
     expect(tooltip).toBeDefined();
     expect(tooltip).toHaveTextContent(/proxy dial timeout/i);
     expect(tooltip).toHaveTextContent(/latency:\s*12001 ms/i);
+  });
+
+  test("renders proxy authentication failures with actionable badge and sanitized details", async () => {
+    mocks.apiPost.mockResolvedValue({
+      ok: false,
+      code: "proxy_auth_failed",
+      status_code: 407,
+      latency_ms: 42,
+      error_summary: "Egress proxy rejected credentials",
+      error_detail: "socks5://alice:topsecret@203.0.113.7:1080: username/password authentication failed",
+      message: "Egress proxy rejected credentials",
+    });
+
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: /check hk proxy/i }));
+
+    const failedBadge = await screen.findByText(/proxy auth failed/i);
+    expect(failedBadge.closest("[data-error-code]")).toHaveAttribute("data-error-code", "proxy_auth_failed");
+    await userEvent.hover(failedBadge);
+    const tooltip = (await screen.findAllByRole("tooltip")).find((node) =>
+      /username\/password authentication failed/i.test(node.textContent ?? ""),
+    );
+    expect(tooltip).toBeDefined();
+    expect(tooltip?.textContent ?? "").not.toContain("topsecret");
   });
   describe("egress breaker", () => {
     const withTwoProxies = () =>

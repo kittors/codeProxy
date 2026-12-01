@@ -35,7 +35,12 @@ export type FailureCategory =
   | "upstream_request"
   | "upstream_timeout"
   | "stream_cut"
-  | "network";
+  | "network"
+  | "proxy_auth_failed"
+  | "proxy_breaker_open"
+  | "proxy_timeout"
+  | "proxy_unreachable"
+  | "proxy_invalid_url";
 
 /** Key 额度多久恢复：并发（在途请求结束）、一分钟、按天、按周期、永不（总额度）。 */
 export type QuotaWindow = "concurrency" | "minute" | "day" | "period" | "lifetime";
@@ -142,6 +147,21 @@ function attemptCategory(step: Pick<RouteTraceStep, "cause" | "status">): Failur
       return "stream_cut";
     case "network_error":
       return "network";
+    case "proxy_auth_failed":
+      return "proxy_auth_failed";
+    case "proxy_breaker_open":
+    case "egress_unavailable":
+      return "proxy_breaker_open";
+    case "proxy_timeout":
+      return "proxy_timeout";
+    case "proxy_invalid_url":
+      return "proxy_invalid_url";
+    case "proxy_connection_refused":
+    case "proxy_dns_failed":
+    case "proxy_tls_failed":
+    case "proxy_unreachable":
+    case "proxy_connection_failed":
+      return "proxy_unreachable";
   }
   return statusCategory(step.status);
 }
@@ -187,6 +207,21 @@ export function explainFailure(facts: FailureFacts): FailureExplanation | null {
     return { category: "key_quota", quotaWindow: quotaWindowOf(facts) };
   }
   if (facts.code === "quota_usage_unavailable") return { category: "quota_unavailable" };
+  if (facts.code === "proxy_auth_failed") return { category: "proxy_auth_failed" };
+  if (facts.code === "proxy_breaker_open" || facts.code === "egress_unavailable") {
+    return { category: "proxy_breaker_open" };
+  }
+  if (facts.code === "proxy_timeout") return { category: "proxy_timeout" };
+  if (facts.code === "proxy_invalid_url") return { category: "proxy_invalid_url" };
+  if (
+    facts.code === "proxy_connection_refused" ||
+    facts.code === "proxy_dns_failed" ||
+    facts.code === "proxy_tls_failed" ||
+    facts.code === "proxy_unreachable" ||
+    facts.code === "proxy_connection_failed"
+  ) {
+    return { category: "proxy_unreachable" };
+  }
   if (facts.source === "local_auth") {
     return { category: facts.code === "tenant_unavailable" ? "tenant_unavailable" : "relay_auth" };
   }

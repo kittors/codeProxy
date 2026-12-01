@@ -1,28 +1,23 @@
+import { diagnoseUrl } from "@code-proxy/domain";
+
 /**
  * 验证工具函数
  */
 
+export { diagnoseUrl };
+
 /**
  * 验证 URL 格式
  */
-export function isValidUrl(url: string): boolean {
-  try {
-    new URL(url);
-    return true;
-  } catch {
-    return false;
-  }
+export function isValidUrl(url: string, protocols: readonly string[] = ["http", "https"]): boolean {
+  return diagnoseUrl(url, { protocols, allowEmpty: false }) === null;
 }
 
 /**
  * 验证 API Base URL
  */
 export function isValidApiBase(apiBase: string): boolean {
-  if (!apiBase) return false;
-
-  // 允许 http/https 协议
-  const urlPattern = /^https?:\/\/.+/i;
-  return urlPattern.test(apiBase);
+  return diagnoseUrl(apiBase, { protocols: ["http", "https"], allowEmpty: false }) === null;
 }
 
 /**

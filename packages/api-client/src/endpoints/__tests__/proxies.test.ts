@@ -61,6 +61,28 @@ describe("proxiesApi", () => {
       expect.objectContaining({ timeoutMs: 12000 }),
     );
     expect(result).toEqual({ ok: true, statusCode: 204, latencyMs: 24 });
+
+    postMock.mockResolvedValue({
+      ok: false,
+      code: "proxy_auth_failed",
+      status_code: 407,
+      latency_ms: 19,
+      error_summary: "proxy authentication rejected",
+      error_detail: "HTTP 407",
+      suggestion: "verify credentials",
+      message: "proxy authentication rejected",
+    });
+    const failed = await proxiesApi.check({ id: "hk" });
+    expect(failed).toEqual({
+      ok: false,
+      code: "proxy_auth_failed",
+      statusCode: 407,
+      latencyMs: 19,
+      errorSummary: "proxy authentication rejected",
+      errorDetail: "HTTP 407",
+      suggestion: "verify credentials",
+      message: "proxy authentication rejected",
+    });
   });
 
   test("updates one proxy entry through the single-item patch API", async () => {

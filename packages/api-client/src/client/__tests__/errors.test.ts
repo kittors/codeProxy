@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { ApiClient } from "@code-proxy/api-client";
-import { extractApiErrorMessage } from "../errors";
+import { ApiClient, ApiError } from "@code-proxy/api-client";
+import {
+  extractApiErrorCode,
+  extractApiErrorDetail,
+  extractApiErrorField,
+  extractApiErrorMessage,
+  formatApiError,
+} from "../errors";
 import { PortalApiClient } from "../portal-client";
 import { PublicApiClient } from "../public-client";
 
@@ -156,5 +162,24 @@ describe("ApiClient error messages", () => {
       status: 502,
       message: "Service temporarily returned an HTML error page (502 Bad Gateway).",
     });
+  });
+
+  test("extracts structured error fields and formats actionable sanitized messages", () => {
+    const payload = {
+      code: "proxy_invalid_url",
+      field: "proxy_url",
+      error: "proxy_url 缺少协议前缀",
+      detail: "socks5://alice:topsecret@203.0.113.1:99999",
+    };
+    expect(extractApiErrorCode(payload)).toBe("proxy_invalid_url");
+    expect(extractApiErrorField(payload)).toBe("proxy_url");
+    expect(extractApiErrorDetail(payload)).toBe("socks5://alice:topsecret@203.0.113.1:99999");
+
+    const apiErr = new ApiError({ message: "bad url", status: 400, payload });
+    const formatted = formatApiError(apiErr, (key, opts) => String(opts?.defaultValue ?? key));
+    expect(formatted.code).toBe("proxy_invalid_url");
+    expect(formatted.title).toContain("proxy_url 缺少协议前缀");
+    expect(formatted.detail).toContain("socks5://***@203.0.113.1:99999");
+    expect(formatted.detail).not.toContain("topsecret");
   });
 });

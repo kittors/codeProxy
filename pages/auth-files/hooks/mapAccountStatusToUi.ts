@@ -147,7 +147,9 @@ export const mapAccountStatusToQuotaState = (
   const freshness = readAccountStatusFreshness(account);
   const updatedAt = freshness.timeMs ?? undefined;
   const errorMessage =
-    account.error_message ?? account.error_summary ?? account.error_code ?? null;
+    account.error_summary ?? account.error_message ?? account.error_code ?? null;
+  const errorCode = account.error_code?.trim() || undefined;
+  const errorDetail = account.error_detail?.trim() || undefined;
   const isError =
     Boolean(errorMessage) ||
     account.health_status === "error" ||
@@ -166,6 +168,8 @@ export const mapAccountStatusToQuotaState = (
         : undefined,
     resetCreditExpirations: account.reset_credit_expirations,
     error: isError ? (errorMessage ?? "status_error") : undefined,
+    errorCode: isError ? errorCode : undefined,
+    errorDetail: isError ? errorDetail : undefined,
     updatedAt,
   };
 };
