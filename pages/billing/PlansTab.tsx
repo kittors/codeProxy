@@ -276,7 +276,7 @@ export function PlansTab({
                       </span>
                     ))}
                     {plan.permission_profile_id ? (
-                      <span className="rounded-lg bg-violet-500/10 px-2 py-0.5 text-2xs text-violet-700 dark:text-violet-300">
+                      <span className="rounded-lg border border-sn-line bg-sn-raised px-2 py-0.5 text-2xs text-sn-label2">
                         {t("billing_admin.plan_profile_tag", {
                           name: profileName(plan.permission_profile_id),
                         })}

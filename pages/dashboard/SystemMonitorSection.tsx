@@ -347,7 +347,7 @@ function AverageLatencyCard({
    ═══════════════════════════════════════════════════════════ */
 
 function Skeleton({ className = "" }: { className?: string }) {
-  return <div className={`rounded bg-sn-sunken motion-safe:animate-pulse ${className}`} />;
+  return <span aria-hidden className={`sn-sk block rounded-md ${className}`} />;
 }
 
 function SkeletonLayout() {

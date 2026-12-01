@@ -53,18 +53,20 @@ export function ChannelCoolingField({
   }
 
   return (
-    <div className="grid gap-2">
-      <p
-        className={
-          variant === "section"
-            ? "text-sm font-semibold text-sn-label"
-            : "text-xs font-semibold text-sn-label2"
-        }
-      >
-        {label}
-      </p>
-      {selectControl}
-      <p className="text-xs text-sn-label3">{hint}</p>
+    <div className="grid items-center gap-x-6 gap-y-2 sm:grid-cols-[minmax(0,1fr)_minmax(13rem,18rem)]">
+      <div className="min-w-0">
+        <p
+          className={
+            variant === "section"
+              ? "text-sm font-semibold text-sn-label"
+              : "text-xs font-semibold text-sn-label2"
+          }
+        >
+          {label}
+        </p>
+        <p className="mt-1 text-xs leading-5 text-sn-label3">{hint}</p>
+      </div>
+      <div className="min-w-0 sm:w-full sm:justify-self-end">{selectControl}</div>
     </div>
   );
 }

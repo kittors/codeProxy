@@ -77,7 +77,7 @@ export function MaskingExplainer() {
                   <ArrowRight size={14} />
                 </span>
               ) : null}
-              <div className="rounded-xl bg-sn-subtle px-3.5 py-3">
+              <div className="rounded-xl border border-sn-line bg-sn-raised px-3.5 py-3">
                 <p className="text-2xs font-medium text-sn-label3">
                   {index + 1}. {step.label}
                 </p>

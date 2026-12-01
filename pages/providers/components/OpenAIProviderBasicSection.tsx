@@ -34,7 +34,7 @@ export function OpenAIProviderBasicSection({
     <div className="space-y-6">
       <FieldGroup>
         {openaiDraft.id ? (
-          <div className="mb-4 rounded-xl bg-sn-subtle px-4 py-3">
+          <div className="mb-4 rounded-xl border border-sn-line px-4 py-3">
             <p className="text-xs font-semibold text-sn-label3">
               {t("content_moderation.channel_id")}
             </p>
@@ -75,10 +75,12 @@ export function OpenAIProviderBasicSection({
                 {baseUrlError}
               </p>
             ) : null}
-            <p className="text-xs text-sn-label3">
-              {t("providers.models_fetch_url")}
-              {openaiDraft.baseUrl.trim() ? buildModelsEndpoint(openaiDraft.baseUrl) : "--"}
-            </p>
+            {openaiDraft.baseUrl.trim() ? (
+              <p className="text-xs text-sn-label3">
+                {t("providers.models_fetch_url")}
+                {buildModelsEndpoint(openaiDraft.baseUrl)}
+              </p>
+            ) : null}
           </div>
         </div>
 

@@ -84,7 +84,7 @@ export function ApiKeyUsageModal({
   const { t } = useTranslation();
   const metricLabel = "text-2xs text-sn-label3";
   const metricValue = "mt-0.5 font-mono text-base font-semibold tabular-nums text-sn-label";
-  const summaryCard = "rounded-xl bg-sn-subtle px-4 py-3";
+  const summaryCard = "rounded-xl border border-sn-line bg-sn-raised px-4 py-3";
   const defaultHidden = useMemo(
     () => usageLogColumns.filter((column) => column.defaultHidden).map((column) => column.id),
     [usageLogColumns],

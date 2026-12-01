@@ -86,7 +86,7 @@ export function ChannelSection({
             className="flex items-center gap-2 text-sm font-semibold text-sn-label"
           >
             {t("alerts_page.channels.title")}
-            <span className="rounded-full bg-sn-subtle px-2 py-px text-2xs font-medium tabular-nums text-sn-label3">
+            <span className="text-xs font-normal tabular-nums text-sn-label3">
               {channels.length} / {maxChannels}
             </span>
           </h3>
@@ -124,9 +124,9 @@ export function ChannelSection({
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                   <span
                     aria-hidden="true"
-                    className="flex size-8 shrink-0 items-center justify-center rounded-full bg-sn-subtle text-sn-label3"
+                    className="flex size-5 shrink-0 items-center justify-center text-sn-label3"
                   >
-                    <Icon size={15} />
+                    <Icon size={16} />
                   </span>
                   <div className="min-w-0 flex-1 basis-48">
                     <p className="flex min-w-0 items-center gap-2 text-sm font-medium text-sn-label">

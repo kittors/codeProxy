@@ -23,7 +23,7 @@ import {
   Card,
   EmptyState,
   PageBackground,
-  PageLoader,
+  SkeletonSection,
   cn,
   surface,
   useToast,
@@ -124,9 +124,7 @@ export function PublicPayPage() {
 
           {loading && !info ? (
             <Card>
-              <div className="flex items-center justify-center py-16">
-                <PageLoader variant="inline" text={t("common.loading")} />
-              </div>
+              <SkeletonSection rows={4} header={false} label={t("common.loading")} />
             </Card>
           ) : error ? (
             <Callout

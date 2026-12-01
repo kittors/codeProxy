@@ -1,9 +1,8 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, Ban, Boxes, ChevronRight, ShieldAlert, TerminalSquare, X, type SatinIconComponent } from "@code-proxy/ui/icons";
-import { Loader } from "satin-ui/react";
 import { VendorIcon, hasVendorIcon } from "@code-proxy/assets";
-import { Button, NumberFlow, SegmentedControl, surface } from "@code-proxy/ui";
+import { Button, NumberFlow, SegmentedControl, SkeletonLines, surface } from "@code-proxy/ui";
 import type { MaskRecord, MaskSummary } from "@code-proxy/api-client";
 import { formatCompact } from "./format";
 import { ACTION_CHIP, clientMeta, maskCategory } from "./maskKinds";
@@ -156,8 +155,8 @@ export function MaskingFeed({
       {mode === "value" ? (
         <MaskingValueRanking summary={summary} facet={facet} onPickKind={onPickKind} />
       ) : loading && records.length === 0 ? (
-        <div className="grid place-items-center py-16 text-sn-label3">
-          <Loader variant="arc" size={20} label={t("common.loading")} />
+        <div className="px-5 py-6" aria-busy="true" aria-label={t("common.loading")}>
+          <SkeletonLines rows={5} />
         </div>
       ) : records.length === 0 ? (
         <p className="px-5 py-14 text-center text-sm text-sn-label3">

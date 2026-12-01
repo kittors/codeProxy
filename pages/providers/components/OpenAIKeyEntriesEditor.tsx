@@ -11,11 +11,11 @@ import { ModerationProfileSelect } from "@features/content-moderation";
 import { useModerationPermissions } from "@app/providers/useModerationPermissions";
 
 /**
- * 一条密钥：可以有很多条、结构相同，用一层无边淡底把每条框在一起（不描边、不投影）；
- * 条目里面的审核配置不再垫第二层底。
+ * 一条密钥：结构相同且可能有多条，使用极细 1px 分隔线围出清晰边界，
+ * 继承弹窗主底色以保持亮暗主题通透一致，避免嵌套深浅灰块。
  */
 const FieldGroup = ({ children }: { children: React.ReactNode }) => (
-  <div className="rounded-xl bg-sn-subtle p-4">{children}</div>
+  <div className="rounded-xl border border-sn-line p-4">{children}</div>
 );
 
 interface OpenAIKeyEntriesEditorProps {
@@ -92,9 +92,6 @@ export function OpenAIKeyEntriesEditor({
                     }));
                   }}
                 />
-                <span className="text-xs font-semibold text-sn-label3">
-                  {!entry.disabled ? t("providers.enabled") : t("providers.disabled")}
-                </span>
               </div>
               <Button
                 variant="ghost-danger"
@@ -143,7 +140,11 @@ export function OpenAIKeyEntriesEditor({
                   placeholder={t("providers.api_key_placeholder")}
                 />
                 <div className="flex items-center justify-between text-xs text-sn-label3">
-                  <span>{t("providers.show_masked_key", { key: maskApiKey(entry.apiKey) })}</span>
+                  <span>
+                    {entry.apiKey.trim()
+                      ? t("providers.show_masked_key", { key: maskApiKey(entry.apiKey) })
+                      : t("common.not_set")}
+                  </span>
                   <Button
                     variant="ghost"
                     size="sm"

@@ -117,7 +117,7 @@ export function VertexImport({
         {summary && file ? (
           <div
             key="preview"
-            className="sn-fade-up flex items-center gap-3 rounded-xl bg-sn-subtle px-4 py-3"
+            className="sn-fade-up flex items-center gap-3 rounded-xl border border-sn-line bg-sn-raised px-4 py-3"
           >
             <FileJson size={18} className={`shrink-0 text-sn-label3 ${iconHueClass(FileJson)}`} aria-hidden="true" />
             <div className="min-w-0 flex-1">

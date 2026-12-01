@@ -17,7 +17,9 @@ import type { ProviderKeyDraft } from "../providers-helpers";
  * 叠着五六张描边小卡，读起来像一摞框。只读的说明（固定端点、调用地址）传 `well`，用无边淡底和可编辑的字段区分开。
  */
 const FieldGroup = ({ children, well = false }: { children: React.ReactNode; well?: boolean }) => (
-  <div className={well ? "rounded-xl bg-sn-subtle px-4 py-3" : undefined}>{children}</div>
+  <div className={well ? "rounded-xl border border-sn-line bg-sn-raised px-4 py-3" : undefined}>
+    {children}
+  </div>
 );
 
 const OPENCODE_GO_MODELS_URL = "https://opencode.ai/zen/go/v1/models";

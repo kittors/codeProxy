@@ -111,7 +111,7 @@ export function ConfirmModal({
       {hasBody ? (
         <div className="space-y-4">
           {subject ? (
-            <div className="rounded-xl bg-sn-subtle px-3.5 py-2.5 text-sm text-sn-label">
+            <div className="rounded-xl border border-sn-line bg-sn-raised px-3.5 py-2.5 text-sm text-sn-label">
               {subject}
             </div>
           ) : null}

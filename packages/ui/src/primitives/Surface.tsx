@@ -15,21 +15,21 @@ const RADIUS: Record<SurfaceRadius, string> = {
 
 /**
  * Satin 原生表面边框与分层：
- * - 顶层卡片（card / plain / panel）对齐 Satin `.sn-panel`：1px 实线描边（--sn-line）+ 抬升表面（--sn-raised），无脏阴影；
- * - 卡片内嵌槽（raised / inset）使用柔和浅灰槽（--sn-fill-subtle），绝不叠第二层卡片框线；
+ * - 所有容器表面统一采用通透主底色（浅色纯白 / 暗色深石墨 `--sn-raised`）+ 极细 1px 分隔线（`--sn-line`），
+ *   彻底消除弹窗/卡片内部堆叠大片浅灰底块（`bg-sn-subtle` 套娃）；
  * - 不透明表面同步导出 `--sn-backdrop`，确保内部冻结列与所在容器底色严丝合缝。
  */
 const EDGE = "border border-sn-line";
 
 const TONE: Record<SurfaceTone, string> = {
   card: "bg-sn-raised [--sn-backdrop:var(--sn-raised)]",
-  raised: "bg-sn-subtle",
-  inset: "bg-sn-subtle",
+  raised: "bg-sn-raised [--sn-backdrop:var(--sn-raised)]",
+  inset: "bg-sn-raised [--sn-backdrop:var(--sn-raised)]",
   plain: "bg-sn-raised [--sn-backdrop:var(--sn-raised)]",
   panel: "bg-sn-raised [--sn-backdrop:var(--sn-raised)]",
 };
 
-const EDGED_TONES = new Set<SurfaceTone>(["card", "plain", "panel"]);
+const EDGED_TONES = new Set<SurfaceTone>(["card", "raised", "inset", "plain", "panel"]);
 
 export type SurfaceOptions = {
   tone?: SurfaceTone;

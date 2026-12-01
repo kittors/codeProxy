@@ -12,7 +12,9 @@ import { isModelAccessProvider } from "../provider-model-access";
  * 叠着五六张描边小卡，读起来像一摞框。只读的渠道 ID 传 `well`，用无边淡底和可编辑的字段区分开。
  */
 const FieldGroup = ({ children, well = false }: { children: React.ReactNode; well?: boolean }) => (
-  <div className={well ? "rounded-xl bg-sn-subtle px-4 py-3" : undefined}>{children}</div>
+  <div className={well ? "rounded-xl border border-sn-line bg-sn-raised px-4 py-3" : undefined}>
+    {children}
+  </div>
 );
 
 interface ProviderKeyBasicTabProps {
@@ -132,7 +134,9 @@ export function ProviderKeyBasicTab({
               {isBedrock ? t("providers.bedrock_auth_api_key") : t("providers.api_key")}
             </p>
             <span className="text-xs text-sn-label3">
-              {t("providers.show_masked_key", { key: maskApiKey(keyDraft.apiKey) })}
+              {keyDraft.apiKey.trim()
+                ? t("providers.show_masked_key", { key: maskApiKey(keyDraft.apiKey) })
+                : t("common.not_set")}
             </span>
           </div>
           <div className="mt-2">

@@ -9,7 +9,7 @@ export type {
 } from "./feedback/NumberFlow";
 export { EmptyState } from "./feedback/EmptyState";
 export { PageLoader } from "./feedback/PageLoader";
-export { Skeleton, SkeletonLines } from "./feedback/Skeleton";
+export { Skeleton, SkeletonLines, SkeletonSection } from "./feedback/Skeleton";
 export type { PageLoaderVariant } from "./feedback/PageLoader";
 export { Reveal } from "./feedback/Reveal";
 export { StatusTag } from "./feedback/StatusTag";

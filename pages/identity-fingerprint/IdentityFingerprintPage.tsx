@@ -1936,7 +1936,7 @@ function RuntimeStatePanel({
           {effective.map((record, index) => (
             <div
               key={`${record.account_key || "default"}-${index}`}
-              className="rounded-xl bg-sn-subtle p-3"
+              className="rounded-xl border border-sn-line bg-sn-raised p-3"
             >
               <RecordHeader
                 accountKey={record.account_key}
@@ -1963,7 +1963,7 @@ function RuntimeStatePanel({
           ))}
         </div>
       ) : (
-        <p className="rounded-xl bg-sn-subtle px-3 py-2 text-xs leading-5 text-sn-label3">
+        <p className="rounded-xl border border-sn-line bg-sn-raised px-3 py-2 text-xs leading-5 text-sn-label3">
           {t("identity_fingerprint.no_effective_records")}
         </p>
       )}
@@ -1976,7 +1976,7 @@ function RuntimeStatePanel({
           {learned.map((record) => (
             <div
               key={record.account_key}
-              className="space-y-2 rounded-xl bg-sn-subtle p-3"
+              className="space-y-2 rounded-xl border border-sn-line bg-sn-raised p-3"
             >
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <RecordHeader

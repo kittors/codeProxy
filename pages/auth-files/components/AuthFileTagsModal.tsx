@@ -203,10 +203,11 @@ export function AuthFileTagsModal({
                 return (
                   <label
                     key={tag}
-                    // 不描边：未选是淡底，选中换成强调色淡底（勾选框本身也是强调色）。
                     className={[
-                      "flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-sm transition-colors",
-                      checked ? "bg-sn-accent-soft text-sn-label" : "bg-sn-subtle text-sn-label2 hover:bg-sn-hover",
+                      "flex cursor-pointer items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-sm transition-colors",
+                      checked
+                        ? "border-sn-line-control bg-sn-hover text-sn-label"
+                        : "border-sn-line bg-sn-raised text-sn-label2 hover:bg-sn-hover",
                     ].join(" ")}
                   >
                     <span className="flex min-w-0 items-center gap-2.5">

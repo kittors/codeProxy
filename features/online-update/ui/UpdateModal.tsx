@@ -5,7 +5,7 @@ import type {
   UpdateCheckResponse,
   UpdateProgressResponse,
 } from "@code-proxy/api-client/endpoints/update";
-import { Button, Callout, Modal } from "@code-proxy/ui";
+import { Button, Callout, Modal, SkeletonLines } from "@code-proxy/ui";
 import type { UpdateLinkState } from "../progress/progressStream";
 import { UpdateProgressPanel } from "./UpdateProgressPanel";
 import { selectLocalizedReleaseNotes } from "../model/releaseNotes";
@@ -141,7 +141,7 @@ function ReleaseNotes({ candidate }: { candidate: UpdateCheckResponse }) {
 
       <div
         data-testid="update-release-notes"
-        className={`mt-2 overflow-y-auto break-words rounded-lg bg-sn-subtle p-3 text-sm text-sn-label2 ${
+        className={`mt-2 overflow-y-auto break-words rounded-lg border border-sn-line bg-sn-raised p-3 text-sm text-sn-label2 ${
           expanded ? "max-h-72" : "max-h-32"
         }`}
       >
@@ -282,10 +282,9 @@ export function UpdateModal({
     >
       <div className="min-w-0 space-y-4">
         {checking ? (
-          <p className="flex items-center gap-2 text-sm text-sn-label2">
-            <RefreshCw size={14} className="animate-spin" />
-            {t("common.loading")}
-          </p>
+          <div className="py-1" aria-busy="true" aria-label={t("common.loading")}>
+            <SkeletonLines rows={2} />
+          </div>
         ) : null}
 
         {error ? (
@@ -296,8 +295,7 @@ export function UpdateModal({
 
         {display ? (
           <>
-            {/* 弹窗里的版本摘要是一块无边淡底；行与行之间的细线是数据分隔线。 */}
-            <dl className="min-w-0 divide-y divide-sn-line rounded-xl bg-sn-subtle px-3">
+            <dl className="min-w-0 divide-y divide-sn-line rounded-xl border border-sn-line bg-sn-raised px-3">
               <VersionRow
                 label={t("auto_update.service_version")}
                 from={versionLabel(

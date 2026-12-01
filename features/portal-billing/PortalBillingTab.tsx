@@ -14,7 +14,7 @@ import {
   Card,
   EmptyState,
   NumberFlow,
-  PageLoader,
+  SkeletonSection,
   SatinTable,
   Select,
   cn,
@@ -171,11 +171,7 @@ export function PortalBillingTab({
   );
 
   if (loading && !overview) {
-    return (
-      <div className="flex items-center justify-center py-16">
-        <PageLoader variant="inline" text={t("common.loading")} />
-      </div>
-    );
+    return <SkeletonSection rows={4} label={t("common.loading")} />;
   }
 
   if (error) {

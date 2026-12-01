@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { ShieldOff } from "@code-proxy/ui/icons";
-import { Button, Callout, EmptyState, PageLoader } from "@code-proxy/ui";
+import { Button, Callout, EmptyState, SkeletonSection } from "@code-proxy/ui";
 import { useOptionalAuth } from "@app/providers/AuthProvider";
 import { useConfigCapabilities } from "@features/backend-capabilities";
 import { PrivacyMaskingWorkspace } from "@features/privacy-masking";
@@ -19,11 +19,7 @@ export function PrivacyMaskingPage() {
   const canWrite = auth?.can("content_moderation.write") ?? true;
 
   if (capabilities.status === "loading") {
-    return (
-      <div className="flex flex-1 items-center justify-center py-16">
-        <PageLoader variant="inline" text={t("common.loading")} />
-      </div>
-    );
+    return <SkeletonSection rows={4} label={t("common.loading")} />;
   }
   if (capabilities.status === "error") {
     return (

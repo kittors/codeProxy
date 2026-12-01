@@ -73,7 +73,7 @@ describe("chart hues", () => {
 });
 
 describe("brand badges", () => {
-  test("plan badges carry the vendor colours, and the flagship tiers glow only in the colourful palette", () => {
+  test("plan badges carry the vendor colours with restrained Satin hairline styling and no neon gradient or shine", () => {
     render(
       <>
         <PlanBadge vendor="codex" tier="ultra">
@@ -90,11 +90,11 @@ describe("brand badges", () => {
     const codex = screen.getByText("PRO 20X").closest("[data-plan-tier]") as HTMLElement;
     expect(codex).toHaveAttribute("data-plan-tier", "ultra");
     expect(codex.style.getPropertyValue("--brand-l")).toBe("#3941ff");
-    // 旗舰档：简约风格是品牌实色 + 皇冠；多彩风格叠双向渐变与光晕，流光由 brandBadges.css
-    // 只在 data-palette="colorful" 下播放。
-    expect(codex).toHaveClass("bg-[var(--brand-fill)]", "brand-badge-shine");
-    expect(codex.className).toContain("colorful:bg-[linear-gradient(115deg");
-    expect(codex.className).not.toMatch(/(^|\s)bg-\[linear-gradient/);
+    // 遵循 Satin 克制美学：柔和品牌微底 + 细腻 1px 描边 + 品牌深字色，彻底去除刺眼实心底、渐变和流光。
+    expect(codex).toHaveClass("border", "text-[var(--brand-text)]");
+    expect(codex.className).not.toContain("brand-badge-shine");
+    expect(codex.className).not.toContain("bg-[var(--brand-fill)]");
+    expect(codex.className).not.toContain("linear-gradient");
     expect(codex.querySelector('svg[data-icon="crown"]')).not.toBeNull();
 
     const claude = screen.getByText("PLUS").closest("[data-plan-tier]") as HTMLElement;

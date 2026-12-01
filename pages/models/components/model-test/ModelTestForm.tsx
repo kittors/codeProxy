@@ -117,7 +117,7 @@ export function ModelTestForm({
           {t("models_page.test_channel")}
         </label>
         {noChannels ? (
-          <p className="bg-sn-subtle rounded-lg px-3 py-2 text-sm text-sn-label3">
+          <p className="rounded-lg border border-sn-line bg-sn-raised px-3 py-2 text-sm text-sn-label3">
             {t("models_page.test_no_channels")}
           </p>
         ) : (
@@ -160,7 +160,7 @@ export function ModelTestForm({
                 type="button"
                 disabled={disabled}
                 onClick={() => fileInput.current?.click()}
-                className="flex h-16 w-16 flex-col items-center justify-center gap-1 rounded-lg bg-sn-subtle text-sn-label3 transition-colors hover:bg-sn-hover hover:text-sn-label disabled:opacity-50"
+                className="flex h-16 w-16 flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-sn-line-control bg-sn-raised text-sn-label3 transition-colors hover:bg-sn-hover hover:text-sn-label disabled:opacity-50"
               >
                 <ImagePlus size={16} aria-hidden />
                 <span className="text-2xs">{t("models_page.test_add_image")}</span>

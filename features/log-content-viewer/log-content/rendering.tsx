@@ -302,7 +302,7 @@ export function MessageBlock({
   // 一条消息是弹窗里的一块淡底（不描边），标题行与正文之间靠留白分开，不画分隔线。
   // 多彩风格下有角色色的标题行是一条色带，正文补回上边距，不贴着色带。
   return (
-    <div className="overflow-hidden rounded-xl bg-sn-subtle [contain:layout_paint]">
+    <div className="overflow-hidden rounded-xl border border-sn-line bg-sn-raised [contain:layout_paint]">
       <button
         type="button"
         onClick={() => setExpanded((prev) => !prev)}

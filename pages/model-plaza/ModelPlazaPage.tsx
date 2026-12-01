@@ -146,10 +146,10 @@ function ModelPlazaCard({
     onCopied();
   };
 
-  // 价格条贴着卡片底边，用同心内圆角（rounded-inner = 卡片圆角 − 内边距）的一块淡底。
+  // 价格条与卡片正文用 1px 极细线分隔，保持卡片通透底色。
   const priceGrid =
     model.pricing.mode === "call" ? (
-      <div className="grid grid-cols-1 gap-2 rounded-inner bg-sn-subtle px-2.5 py-2">
+      <div className="grid grid-cols-1 gap-2 border-t border-sn-line pt-2.5">
         <PriceChip
           label={t("model_plaza.price_per_call")}
           value={formatPriceCell(model.pricing.pricePerCall, notPriced)}
@@ -157,7 +157,7 @@ function ModelPlazaCard({
         />
       </div>
     ) : (
-      <div className="grid grid-cols-3 gap-2 rounded-inner bg-sn-subtle px-2.5 py-2">
+      <div className="grid grid-cols-3 gap-2 border-t border-sn-line pt-2.5">
         <PriceChip
           label={t("model_plaza.input_price")}
           value={formatPriceCell(model.pricing.inputPricePerMillion, notPriced)}

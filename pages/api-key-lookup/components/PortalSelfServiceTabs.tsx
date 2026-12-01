@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { PageLoader, ScrollFade } from "@code-proxy/ui";
+import { ScrollFade, SkeletonSection } from "@code-proxy/ui";
 import type { PortalGrants } from "../portalGrants";
 import type { ApiKeyLookupTab } from "./LookupResultsToolbar";
 import { PortalWordsTab } from "./PortalWordsTab";
@@ -45,13 +45,7 @@ export function PortalSelfServiceTabs({
     <>
       {grants.billing && billingOpened ? (
         <div hidden={activeTab !== "billing"}>
-          <Suspense
-            fallback={
-              <div className="flex items-center justify-center py-16">
-                <PageLoader variant="inline" text={t("common.loading")} />
-              </div>
-            }
-          >
+          <Suspense fallback={<SkeletonSection rows={4} label={t("common.loading")} />}>
             <PortalBillingTab
               active={activeTab === "billing"}
               onOrderFulfilled={onOrderFulfilled}
@@ -73,13 +67,7 @@ export function PortalSelfServiceTabs({
           hidden={activeTab !== "privacy"}
           className="-mx-4 flex flex-col px-4 sm:-mx-6 sm:px-6 md:min-h-0 md:flex-1 md:overflow-y-auto md:pointer-fine:overscroll-y-none"
         >
-          <Suspense
-            fallback={
-              <div className="flex items-center justify-center py-16">
-                <PageLoader variant="inline" text={t("common.loading")} />
-              </div>
-            }
-          >
+          <Suspense fallback={<SkeletonSection rows={4} label={t("common.loading")} />}>
             {/* 门户只读：要不要脱敏、遮什么由管理员决定 */}
             <PrivacyMaskingWorkspace
               scope="portal"

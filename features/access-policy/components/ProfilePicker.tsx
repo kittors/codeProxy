@@ -66,10 +66,10 @@ export function ProfilePicker({
             disabled={disabled}
             onClick={() => onChange(profile.id)}
             className={cn(
-              "flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left transition-colors",
+              "flex w-full items-center gap-3 rounded-xl border px-3.5 py-3 text-left transition-colors",
               selected
-                ? "bg-sn-accent-soft border border-sn-line-control"
-                : "bg-sn-subtle hover:bg-sn-hover",
+                ? "border-sn-line-control bg-sn-hover"
+                : "border-sn-line bg-sn-raised hover:bg-sn-hover",
               disabled ? "cursor-not-allowed opacity-60" : null,
             )}
           >

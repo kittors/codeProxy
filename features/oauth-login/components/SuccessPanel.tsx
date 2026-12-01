@@ -44,7 +44,7 @@ export function SuccessPanel({
       }
     >
       {account || resolvingAccount ? (
-        <span className="inline-flex max-w-full items-center gap-2 rounded-full bg-sn-subtle px-3 py-1.5 text-sm text-sn-label">
+        <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-sn-line bg-sn-raised px-3 py-1.5 text-sm text-sn-label">
           {icon ? <VendorIcon modelId={icon} size={16} /> : null}
           {account ? (
             <span className="truncate font-medium">{account}</span>

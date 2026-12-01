@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button, Callout, PageLoader, Tabs, TabsContent, TabsList, TabsTrigger, useToast } from "@code-proxy/ui";
+import { Button, Callout, SkeletonSection, Tabs, TabsContent, TabsList, TabsTrigger, useToast } from "@code-proxy/ui";
 import {
   privacyMaskingApi,
   privacyMaskingPortalApi,
@@ -208,9 +208,7 @@ export function PrivacyMaskingWorkspace({
           ) : settings ? (
             <MaskingSettingsPanel key={settings.updated_at ?? "initial"} settings={settings} scope={scope} canWrite={canWrite} saving={saving} onSave={(next) => void save(next)} actionsSlot={actionsSlot} />
           ) : (
-            <div className="flex items-center justify-center py-16">
-              <PageLoader variant="inline" text={t("common.loading")} />
-            </div>
+            <SkeletonSection rows={4} label={t("common.loading")} />
           )}
         </TabsContent>
         <MaskingCredit />
