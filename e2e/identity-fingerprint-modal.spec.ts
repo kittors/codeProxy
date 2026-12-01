@@ -358,12 +358,16 @@ test("learned Codex runtime state is visible from account details", async ({
   await expect(summary).toContainText("codex_cli_rs / Codex Desktop");
   await expect(fields).toContainText(codexTerminalUserAgent);
   await expect(fields).toContainText(codexBetaFeatures);
-  await expect(fields).toContainText(/Section|分组/i);
-  await expect(fields).toContainText(/Field|字段/i);
-  await expect(fields).toContainText(/Value|值/i);
-  await expect(fields).toContainText(/Source|来源/i);
+  // 彻底砍掉冗余「分组」列，改用轻量分组小节标题 + 纯净两列键值表，user-agent 完整换行无横向截断。
+  await expect(fields).not.toContainText(/Section|分组/i);
+  await expect(fields).toContainText(/Effective Fields|生效字段/i);
   await expect(fields).toContainText(/Learned Fields|自学习字段/i);
   await expect(fields).toContainText(/Observed Headers|观测请求头/i);
+  const uaOverflow = await fields
+    .locator('[data-identity-field-value="user-agent"]')
+    .first()
+    .evaluate((el) => el.scrollWidth - el.clientWidth);
+  expect(uaOverflow).toBeLessThanOrEqual(1);
   await expect(panel).not.toContainText("Session_id");
   await expect(panel).not.toContainText("Conversation_id");
   const summaryBox = await summary.boundingBox();

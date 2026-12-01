@@ -209,4 +209,25 @@ describe("useAuthFilesDetailEditors race condition and confirmation", () => {
     expect(result.current.detailTrend?.auth_index).toBe("auth-a");
   });
 
+  it("reuses downloaded detailText when switching to the fields tab without refetching", async () => {
+    mocks.getAuthFileTrend.mockImplementation(async (authIndex: string) => ({ auth_index: authIndex }));
+    mocks.downloadText.mockResolvedValue('{"prefix":"team-x","proxy_id":"p1"}');
+    const { result } = renderHook(() =>
+      useAuthFilesDetailEditors(async (): Promise<AuthFileItem[]> => [], undefined, false),
+    );
+    await act(async () => {
+      await result.current.openDetail(makeCodexFile("cached.json", "auth-c"));
+    });
+    expect(mocks.downloadText).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      result.current.setDetailTab("fields");
+    });
+
+    expect(mocks.downloadText).toHaveBeenCalledTimes(1);
+    expect(result.current.prefixProxyEditor.loading).toBe(false);
+    expect(result.current.prefixProxyEditor.prefix).toBe("team-x");
+    expect(result.current.prefixProxyEditor.proxyId).toBe("p1");
+  });
+
 });

@@ -6,6 +6,7 @@ import "./brandBadges.css";
 
 /** 与 domain 的 PlanTier 同一组取值（ui 包不依赖 domain，这里单独声明）。 */
 export type PlanBadgeTier = "free" | "entry" | "pro" | "max" | "ultra";
+export type PlanBadgeVariant = "brand" | "subtle";
 
 /**
  * 当前主题下的品牌变量，深浅色由 `dark:` 选出对应的一组；没有登记品牌色的厂商回落到墨色（中性）：
@@ -58,6 +59,7 @@ const TIER_CLASS: Record<PlanBadgeTier, string> = {
 export function PlanBadge({
   vendor,
   tier,
+  variant = "brand",
   children,
   className,
   ...rest
@@ -65,11 +67,19 @@ export function PlanBadge({
   /** 厂商或供应商类型（codex、claude、gemini-cli、xai……），决定品牌色。 */
   vendor: string | null | undefined;
   tier: PlanBadgeTier;
+  /**
+   * 展示变体：
+   * - brand（默认）：列表/卡片用，厂商品牌色 × 等级档位；
+   * - subtle：弹窗顶栏等克制场景用，中性 1px 细描边微标，无高饱和渐变与皇冠图标。
+   */
+  variant?: PlanBadgeVariant;
   children: ReactNode;
   className?: string;
 } & Omit<React.HTMLAttributes<HTMLSpanElement>, "children" | "className">) {
   const icon =
-    tier === "ultra" ? (
+    variant === "subtle"
+      ? null
+      : tier === "ultra" ? (
       <svg
         width={10}
         height={10}
@@ -88,15 +98,23 @@ export function PlanBadge({
     ) : tier === "max" ? (
       <Icon name="zap" size={10} className="relative shrink-0" />
     ) : null;
+  const appearanceClass =
+    variant === "subtle"
+      ? "rounded-md border border-sn-line-control bg-transparent px-1.5 py-0.5 text-2xs font-medium tracking-normal text-sn-label2"
+      : cn(
+          "rounded-md px-1.5 py-px text-2xs font-bold tracking-wide",
+          TIER_CLASS[tier],
+        );
   return (
     <span
       {...rest}
       data-plan-tier={tier}
+      data-plan-variant={variant}
       style={brandStyle(vendor, rest.style)}
       className={cn(
         BRAND_VARS,
-        "relative inline-flex shrink-0 items-center gap-1 overflow-hidden rounded-md px-1.5 py-px text-2xs font-bold tracking-wide whitespace-nowrap uppercase",
-        TIER_CLASS[tier],
+        "relative inline-flex shrink-0 items-center gap-1 overflow-hidden whitespace-nowrap uppercase",
+        appearanceClass,
         className,
       )}
     >

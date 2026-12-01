@@ -38,6 +38,10 @@ import {
   createCodexImageGenerationBridgeEditorState,
   mergeSavedCodexImageGenerationBridgeFields,
 } from "./codexImageGenerationBridgeEditor";
+import {
+  parsePrefixProxyEditorText,
+  readSubscriptionStartValue,
+} from "./prefixProxyParser";
 
 type DetailTab = "usage" | "identity" | "fields" | "models";
 type DetailTrendWindow = "5h" | "week";
@@ -151,12 +155,6 @@ const buildXAIEndpointEditorState = (file: AuthFileItem): XAIEndpointEditorState
   };
 };
 
-const readSubscriptionStartValue = (json: Record<string, unknown>): unknown =>
-  json.subscription_started_at ??
-  json.subscriptionStartedAt ??
-  json.subscription_start_at ??
-  json.subscriptionStartAt;
-
 const removeSubscriptionFields = (json: Record<string, unknown>) => {
   delete json.subscription_started_at;
   delete json.subscriptionStartedAt;
@@ -264,6 +262,7 @@ export function useAuthFilesDetailEditors(
   const providerDiscoveryCacheRef = useRef<Map<string, AuthFileModelItem[]>>(
     new Map(),
   );
+  const detailTextCacheRef = useRef<Map<string, string>>(new Map());
   const detailTrendInFlightRef = useRef<Map<string, Promise<void>>>(new Map());
   const identityFingerprintDetailKeyRef = useRef("");
 
@@ -661,6 +660,7 @@ export function useAuthFilesDetailEditors(
       setDetailFile(file);
       setDetailLoading(true);
       setDetailText("");
+      detailTextCacheRef.current.delete(file.name);
       setDetailTrend(null);
       setDetailTrendError(null);
       setIdentityFingerprintDetail(null);
@@ -674,6 +674,7 @@ export function useAuthFilesDetailEditors(
       }
       try {
         const text = await authFilesApi.downloadText(file.name);
+        detailTextCacheRef.current.set(file.name, text);
         if (detailFileRef.current?.name === file.name) {
           setDetailText(text);
         }
@@ -695,6 +696,35 @@ export function useAuthFilesDetailEditors(
 
   const openPrefixProxyEditor = useCallback(
     async (file: AuthFileItem) => {
+      const applyParsedText = (rawText: string) => {
+        const parsed = parsePrefixProxyEditorText(rawText);
+        if (!parsed.ok) {
+          setPrefixProxyEditor({
+            ...createPrefixProxyEditorState(),
+            open: true,
+            fileName: file.name,
+            loading: false,
+            error: t(parsed.errorKey),
+          });
+          return;
+        }
+        setPrefixProxyEditor({
+          ...createPrefixProxyEditorState(),
+          open: true,
+          fileName: file.name,
+          loading: false,
+          ...parsed.fields,
+          error: null,
+        });
+      };
+
+      // 若打开弹窗时已经拉取到同一份凭据 JSON，直接秒解析初始化，切到「字段」Tab 零等待不闪烁。
+      const cachedText = detailTextCacheRef.current.get(file.name);
+      if (cachedText) {
+        applyParsedText(cachedText);
+        return;
+      }
+
       setPrefixProxyEditor({
         ...createPrefixProxyEditorState(),
         open: true,
@@ -704,73 +734,9 @@ export function useAuthFilesDetailEditors(
 
       try {
         const rawText = await authFilesApi.downloadText(file.name);
-        const trimmed = rawText.trim();
-
-        let parsed: unknown;
-        try {
-          parsed = JSON.parse(trimmed) as unknown;
-        } catch {
-          setPrefixProxyEditor((prev) => ({
-            ...prev,
-            loading: false,
-            error: t("auth_files.not_valid_json"),
-          }));
-          return;
-        }
-
-        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-          setPrefixProxyEditor((prev) => ({
-            ...prev,
-            loading: false,
-            error: t("auth_files.not_json_object"),
-          }));
-          return;
-        }
-
-        const json = parsed as Record<string, unknown>;
-        const prefix = typeof json.prefix === "string" ? json.prefix : "";
-        const proxyUrl = typeof json.proxy_url === "string" ? json.proxy_url : "";
-        const proxyId = typeof json.proxy_id === "string" ? json.proxy_id : "";
-        const subscriptionStartedAt = dateLikeToDateTimeLocalInput(
-          readSubscriptionStartValue(json),
-        );
-        const subscriptionPeriod = normalizeAuthFileSubscriptionPeriod(
-          json.subscription_period ?? json.subscriptionPeriod,
-        );
-        const rawConcurrency =
-          json.concurrency_limit ?? json.concurrency ?? json["concurrency-limit"];
-        const concurrencyLimit =
-          rawConcurrency !== undefined && rawConcurrency !== null && rawConcurrency !== ""
-            ? String(rawConcurrency).trim()
-            : "";
-        const rawConvergenceMode =
-          json.codex_convergence_mode ?? json.convergence_mode ?? json["codex-convergence-mode"];
-        const codexConvergenceMode =
-          rawConvergenceMode !== undefined && rawConvergenceMode !== null
-            ? String(rawConvergenceMode).trim().toLowerCase()
-            : "";
-        const rawServiceTier =
-          json.codex_service_tier ?? json.service_tier ?? json["codex-service-tier"];
-        const codexServiceTier =
-          rawServiceTier !== undefined && rawServiceTier !== null
-            ? String(rawServiceTier).trim().toLowerCase()
-            : "";
-
-        setPrefixProxyEditor((prev) => ({
-          ...prev,
-          loading: false,
-          json,
-          prefix,
-          proxyUrl,
-          proxyId,
-          subscriptionStartedAt,
-          subscriptionPeriod,
-          concurrencyLimit,
-          codexConvergenceMode,
-          codexServiceTier,
-          disableCooling: coolingModeFromAuthJson(json),
-          error: null,
-        }));
+        detailTextCacheRef.current.set(file.name, rawText);
+        if (detailFileRef.current && detailFileRef.current.name !== file.name) return;
+        applyParsedText(rawText);
       } catch (err: unknown) {
         notify({
           type: "error",
@@ -1243,6 +1209,7 @@ export function useAuthFilesDetailEditors(
             ? parsedPayload
             : prev.json,
       }));
+      detailTextCacheRef.current.set(name, payload);
       setDetailText((prev) => (name && detailFile?.name === name ? payload : prev));
       setDetailOpen(false);
       setDetailTab("fields");

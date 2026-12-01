@@ -17,6 +17,12 @@ export interface ModerationProfileSelectProps {
   hint?: string;
   unpersistedHint?: string;
   className?: string;
+  /**
+   * 排版方式：
+   * - stacked（默认）：垂直堆叠，适合普通表单；
+   * - inline：左标题说明、右紧凑定宽下拉，适合 Satin 现代设置页流式布局。
+   */
+  layout?: "stacked" | "inline";
   onBindingChanged?: (profileId: string) => void;
   /**
    * Permission flags injected by the consuming page (features cannot read
@@ -30,23 +36,49 @@ function SelectShell({
   label,
   hint,
   className,
+  layout = "stacked",
 }: {
   label: string;
   hint: string;
   className?: string;
+  layout?: "stacked" | "inline";
 }) {
   const { t } = useTranslation();
+  const selectEl = (
+    <Select
+      value=""
+      onChange={() => undefined}
+      options={[{ value: "", label: t("content_moderation.profile_none") }]}
+      aria-label={label}
+      placeholder={t("content_moderation.profile_select_placeholder")}
+      disabled
+      className="w-full"
+    />
+  );
+
+  if (layout === "inline") {
+    return (
+      <div
+        className={[
+          "grid grid-cols-1 items-center gap-x-8 gap-y-2.5 sm:grid-cols-[minmax(0,1fr)_21rem]",
+          className,
+        ]
+          .filter(Boolean)
+          .join(" ")}
+      >
+        <div className="min-w-0">
+          <p className="text-sm font-medium text-sn-label">{label}</p>
+          <p className="mt-0.5 text-xs leading-5 text-sn-label3">{hint}</p>
+        </div>
+        <div className="min-w-0 sm:w-full">{selectEl}</div>
+      </div>
+    );
+  }
+
   return (
     <div className={["space-y-2", className].filter(Boolean).join(" ")}>
       <p className="text-sm font-medium text-sn-label">{label}</p>
-      <Select
-        value=""
-        onChange={() => undefined}
-        options={[{ value: "", label: t("content_moderation.profile_none") }]}
-        aria-label={label}
-        placeholder={t("content_moderation.profile_select_placeholder")}
-        disabled
-      />
+      {selectEl}
       <p className="text-xs leading-5 text-sn-label3">{hint}</p>
     </div>
   );
@@ -63,6 +95,7 @@ function BoundModerationProfileSelect({
   channelId,
   hint,
   className,
+  layout = "stacked",
   onBindingChanged,
   canWrite,
   resolvedLabel,
@@ -180,20 +213,45 @@ function BoundModerationProfileSelect({
     void applyBinding(nextProfileId, false);
   };
 
+  const resolvedHint = hint ?? t("content_moderation.profile_select_hint");
+  const selectControl = (
+    <Select
+      value={profileId}
+      onChange={handleChange}
+      options={options}
+      aria-label={resolvedLabel}
+      placeholder={t("content_moderation.profile_select_placeholder")}
+      disabled={!canWrite || loading || saving}
+      className="w-full"
+    />
+  );
+
   return (
-    <div className={["space-y-2", className].filter(Boolean).join(" ")}>
-      <p className="text-sm font-medium text-sn-label">{resolvedLabel}</p>
-      <Select
-        value={profileId}
-        onChange={handleChange}
-        options={options}
-        aria-label={resolvedLabel}
-        placeholder={t("content_moderation.profile_select_placeholder")}
-        disabled={!canWrite || loading || saving}
-      />
-      <p className="text-xs leading-5 text-sn-label3">
-        {hint ?? t("content_moderation.profile_select_hint")}
-      </p>
+    <div
+      className={[
+        layout === "inline"
+          ? "grid grid-cols-1 items-center gap-x-8 gap-y-2.5 sm:grid-cols-[minmax(0,1fr)_21rem]"
+          : "space-y-2",
+        className,
+      ]
+        .filter(Boolean)
+        .join(" ")}
+    >
+      {layout === "inline" ? (
+        <>
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-sn-label">{resolvedLabel}</p>
+            <p className="mt-0.5 text-xs leading-5 text-sn-label3">{resolvedHint}</p>
+          </div>
+          <div className="min-w-0 sm:w-full">{selectControl}</div>
+        </>
+      ) : (
+        <>
+          <p className="text-sm font-medium text-sn-label">{resolvedLabel}</p>
+          {selectControl}
+          <p className="text-xs leading-5 text-sn-label3">{resolvedHint}</p>
+        </>
+      )}
 
       {/* 这是「替换」不是删除：旧绑定换成新配置、随时能改回来，所以用琥珀色 + 双向箭头，
           并把「旧配置 → 新配置」摆在卡片里。本地还没读到旧绑定（服务端报冲突）时显示「另一个配置」。 */}
@@ -245,6 +303,7 @@ export function ModerationProfileSelect(props: ModerationProfileSelectProps) {
         label={resolvedLabel}
         hint={props.unpersistedHint ?? t("content_moderation.profile_select_save_first")}
         className={props.className}
+        layout={props.layout}
       />
     );
   }

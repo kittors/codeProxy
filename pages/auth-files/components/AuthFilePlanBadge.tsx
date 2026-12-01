@@ -1,4 +1,4 @@
-import { PlanBadge } from "@code-proxy/ui";
+import { PlanBadge, type PlanBadgeVariant } from "@code-proxy/ui";
 import { formatPlanBadgeLabel, planTierOf } from "@code-proxy/domain";
 
 /**
@@ -9,12 +9,15 @@ import { formatPlanBadgeLabel, planTierOf } from "@code-proxy/domain";
 export function AuthFilePlanBadge({
   provider,
   planType,
+  variant = "brand",
   className,
 }: {
   /** resolveFileType() 给出的供应商类型，决定品牌色。 */
   provider: string;
   /** 展示用套餐（含 Codex 按周预算推断出的 pro_5x / pro_20x）。 */
   planType: string;
+  /** 弹窗顶栏等克制位置传 "subtle"，去掉饱和色块与皇冠图标。 */
+  variant?: PlanBadgeVariant;
   className?: string;
 }) {
   return (
@@ -22,6 +25,7 @@ export function AuthFilePlanBadge({
       data-testid="auth-file-plan-badge"
       vendor={provider}
       tier={planTierOf(planType)}
+      variant={variant}
       className={className}
     >
       {formatPlanBadgeLabel(planType)}
