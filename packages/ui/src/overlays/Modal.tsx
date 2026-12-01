@@ -97,6 +97,7 @@ export function Modal({
   size,
   footer,
   footerStart,
+  footerClassName,
   maxWidth,
   panelClassName,
   bodyHeightClassName,
@@ -125,6 +126,8 @@ export function Modal({
   footer?: ReactNode;
   /** 尾部左侧的辅助信息（例如「已选 3 项」「保存后立即生效」），按钮仍在右侧。 */
   footerStart?: ReactNode;
+  /** 可选自定义底栏容器样式（例如通栏 1px 顶部分割线）。 */
+  footerClassName?: string;
   maxWidth?: string;
   panelClassName?: string;
   bodyHeightClassName?: string;
@@ -638,7 +641,10 @@ export function Modal({
             className={[
               "flex shrink-0 flex-wrap items-center gap-x-4 gap-y-3 px-5 pt-3.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-5",
               snapshot.footerStart ? "justify-between" : "justify-end",
-            ].join(" ")}
+              footerClassName ?? "",
+            ]
+              .filter(Boolean)
+              .join(" ")}
           >
             {snapshot.footerStart ? (
               <div className="min-w-0 flex-1 text-xs text-sn-label3">{snapshot.footerStart}</div>

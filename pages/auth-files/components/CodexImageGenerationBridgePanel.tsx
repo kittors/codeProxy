@@ -2,16 +2,18 @@ import type { Dispatch, SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
 import { Select, ToggleSwitch } from "@code-proxy/ui";
 import type { CodexImageGenerationBridgeEditorState } from "@code-proxy/domain";
+import { ModalSettingRow } from "./detail-modal/ModalSettingLayout";
 
 /**
  * Per-account Codex image generation settings.
  *
  * The bridge injects a Responses-native image_generation tool for clients that
  * cannot expose a local image_gen namespace. Which image model that tool asks
- * for used to be compiled in, so an operator comparing gpt-image releases had no
- * way to move the conversation path off the default. The model list comes from
- * the server with the account, not from a constant here, because Codex adds
- * releases over time.
+ * for comes from the server with the account, not from a constant here, because
+ * Codex adds releases over time.
+ *
+ * 纯正 Satin 设置行：无大灰卡片外壳、无重复「已启用/已禁用」胶囊、合并单一干净开关行，
+ * 详细说明收入 `?` 悬浮提示，关闭时自然收起生图模型子行以释放垂直空间。
  */
 export function CodexImageGenerationBridgePanel({
   editor,
@@ -34,63 +36,58 @@ export function CodexImageGenerationBridgePanel({
     })),
   ];
 
+  const bridgeDetailTooltip = `${t("auth_files.codex_image_generation_bridge_desc")}\n${t("auth_files.codex_image_generation_bridge_toggle_hint")}`;
+
   return (
-    <div
-      className="min-w-0 space-y-4 rounded-lg bg-sn-subtle px-4 py-4 lg:col-span-2"
-      data-testid="codex-image-generation-bridge-panel"
-    >
-      <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-sm font-semibold text-sn-label">
-            {t("auth_files.codex_image_generation_bridge_title")}
-          </p>
-          <p className="mt-1 text-xs text-sn-label3">
-            {t("auth_files.codex_image_generation_bridge_desc")}
-          </p>
-        </div>
-        <span className="rounded-full bg-sn-label/[0.05] px-2.5 py-1 text-xs font-semibold text-sn-label2 dark:bg-white/[0.07]">
-          {editor.enabled ? t("auth_files.enabled") : t("auth_files.disabled")}
-        </span>
-      </div>
-
-      {/* 面板本身就是一层淡底：开关和模型选择直接放在里面，不再各自套一张描边白卡。 */}
-      <div data-testid="codex-image-generation-bridge-toggle">
-        <ToggleSwitch
-          checked={editor.enabled}
-          onCheckedChange={(checked) =>
-            setEditor((prev) => ({ ...prev, enabled: checked, error: null }))
-          }
-          disabled={editor.saving}
-          label={t("auth_files.codex_image_generation_bridge_toggle")}
-          description={t("auth_files.codex_image_generation_bridge_toggle_hint")}
-        />
-      </div>
-
-      {editor.availableModels.length > 0 ? (
-        <div className="space-y-2" data-testid="codex-image-generation-model-select">
-          <label
-            htmlFor="codex-image-generation-model"
-            className="block text-sm font-medium text-sn-label"
+    <div className="min-w-0" data-testid="codex-image-generation-bridge-panel">
+      <ModalSettingRow
+        label={t("auth_files.codex_image_generation_bridge_title")}
+        description={t("auth_files.codex_image_generation_bridge_short")}
+        infoTooltip={bridgeDetailTooltip}
+        error={editor.error}
+        controlWidth="auto"
+        control={
+          <div data-testid="codex-image-generation-bridge-toggle">
+            <ToggleSwitch
+              checked={editor.enabled}
+              onCheckedChange={(checked) =>
+                setEditor((prev) => ({ ...prev, enabled: checked, error: null }))
+              }
+              disabled={editor.saving}
+              ariaLabel={t("auth_files.codex_image_generation_bridge_toggle")}
+            />
+          </div>
+        }
+      >
+        {editor.enabled && editor.availableModels.length > 0 ? (
+          <div
+            className="border-t border-sn-line/70 pt-3 pl-4"
+            data-testid="codex-image-generation-model-select"
           >
-            {t("auth_files.codex_image_generation_model_label")}
-          </label>
-          <Select
-            id="codex-image-generation-model"
-            value={editor.model}
-            onChange={(value) => setEditor((prev) => ({ ...prev, model: value, error: null }))}
-            options={modelOptions}
-            disabled={editor.saving || !editor.enabled}
-            aria-label={t("auth_files.codex_image_generation_model_label")}
-          />
-          <p className="text-xs text-sn-label3">
-            {t("auth_files.codex_image_generation_model_hint")}
-          </p>
-        </div>
-      ) : null}
-
-      {editor.error ? (
-        <p className="text-sm text-rose-600 dark:text-rose-300">{editor.error}</p>
-      ) : null}
+            <ModalSettingRow
+              className="py-0"
+              label={t("auth_files.codex_image_generation_model_label")}
+              htmlFor="codex-image-generation-model"
+              description={t("auth_files.codex_image_generation_model_short")}
+              infoTooltip={t("auth_files.codex_image_generation_model_hint")}
+              controlWidth="md"
+              control={
+                <Select
+                  id="codex-image-generation-model"
+                  value={editor.model}
+                  onChange={(value) =>
+                    setEditor((prev) => ({ ...prev, model: value, error: null }))
+                  }
+                  options={modelOptions}
+                  disabled={editor.saving}
+                  aria-label={t("auth_files.codex_image_generation_model_label")}
+                  className="w-full"
+                />
+              }
+            />
+          </div>
+        ) : null}
+      </ModalSettingRow>
     </div>
   );
 }

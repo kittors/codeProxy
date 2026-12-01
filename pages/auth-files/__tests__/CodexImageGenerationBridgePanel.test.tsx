@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, test, vi } from "vitest";
 import i18n from "@code-proxy/i18n";
@@ -66,13 +66,14 @@ describe("CodexImageGenerationBridgePanel", () => {
     expect(update(baseEditor).model).toBe("gpt-image-2.5-flare");
   });
 
-  // The tool is not injected at all while the bridge is off, so a model pinned
-  // in that state would be a setting with no effect.
-  test("the model selector is disabled while the bridge is off", async () => {
+  // The tool is not injected at all while the bridge is off, so collapsing the
+  // model selector reclaims vertical space and avoids disabled control clutter.
+  test("collapses the model selector while the bridge is off and renders no duplicate status pill", async () => {
     await i18n.changeLanguage("en");
     renderPanel({ enabled: false });
-    const wrapper = screen.getByTestId("codex-image-generation-model-select");
-    expect(within(wrapper).getByLabelText(/image model/i)).toBeDisabled();
+    expect(screen.queryByTestId("codex-image-generation-model-select")).not.toBeInTheDocument();
+    expect(screen.queryByText("Enabled")).not.toBeInTheDocument();
+    expect(screen.queryByText("Disabled")).not.toBeInTheDocument();
   });
 
   test("renders nothing for an account the bridge does not support", async () => {

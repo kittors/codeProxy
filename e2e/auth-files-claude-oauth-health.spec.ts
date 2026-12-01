@@ -187,6 +187,7 @@ test("Auth Files: Claude OAuth health is visible in table rows and detail fields
 
   const dialog = page.getByRole("dialog", { name: /Claude OAuth Primary|查看/i });
   await expect(dialog).toBeVisible();
+  await dialog.getByRole("tab", { name: /Fields|字段/i }).click();
   await expect(dialog.getByRole("tab", { name: /Fields|字段/i })).toHaveAttribute(
     "aria-selected",
     "true",

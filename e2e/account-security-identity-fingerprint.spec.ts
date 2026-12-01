@@ -758,10 +758,8 @@ test("AI Accounts shows auth files and account identity fingerprint details", as
   await expect(identityFields).toContainText(codexCLIBetaFeatures);
   await expect(identityFields).not.toContainText(codexDesktopUserAgent);
   await expect(identityFields).not.toContainText(codexDesktopBetaFeatures);
-  await expect(identityFields).toContainText(/Section|分组/i);
-  await expect(identityFields).toContainText(/Field|字段/i);
-  await expect(identityFields).toContainText(/Value|值/i);
-  await expect(identityFields).toContainText(/Source|来源/i);
+  // 已彻底砍掉冗余「分组」列与厚灰表头，改用轻量分组小节 + 纯净两列键值表。
+  await expect(identityFields).not.toContainText(/Section|分组/i);
   await expect(identityFields).toContainText(/Effective Fields|生效字段/i);
   await expect(identityFields).toContainText(/Learned Fields|自学习字段/i);
   await expect(identityFields).toContainText(/Observed Headers|观测请求头/i);
@@ -784,29 +782,24 @@ test("AI Accounts shows auth files and account identity fingerprint details", as
   const identityDetailScroller = dialog.getByTestId("auth-file-detail-scroll");
   await expect(identityDetailScroller).toHaveCSS("overflow-x", "hidden");
   await expect(identityDetailScroller).toHaveCSS("overflow-y", "hidden");
-  const identityTableViewport = identityFields.locator(".sn-tbl-sc");
-  await expect(identityTableViewport).toBeVisible();
-  const desktopTableScrollState = await identityTableViewport.evaluate(
+  const identityKvScroller = identityFields.getByTestId("auth-file-identity-kv-scroll");
+  await expect(identityKvScroller).toBeVisible();
+  const desktopKvScrollState = await identityKvScroller.evaluate(
     (node: HTMLElement) => {
       node.scrollTop = 120;
-      node.scrollLeft = 160;
       const style = window.getComputedStyle(node);
       return {
-        canScrollX: node.scrollWidth > node.clientWidth,
+        canScrollX: node.scrollWidth > node.clientWidth + 2,
         canScrollY: node.scrollHeight > node.clientHeight,
-        overflowX: style.overflowX,
         overflowY: style.overflowY,
-        scrollLeft: node.scrollLeft,
         scrollTop: node.scrollTop,
       };
     },
   );
-  expect(desktopTableScrollState.overflowX).toBe("auto");
-  expect(desktopTableScrollState.overflowY).toBe("auto");
-  expect(desktopTableScrollState.canScrollX).toBe(true);
-  expect(desktopTableScrollState.canScrollY).toBe(true);
-  expect(desktopTableScrollState.scrollLeft).toBeGreaterThan(0);
-  expect(desktopTableScrollState.scrollTop).toBeGreaterThan(0);
+  expect(desktopKvScrollState.overflowY).toBe("auto");
+  expect(desktopKvScrollState.canScrollX).toBe(false);
+  expect(desktopKvScrollState.canScrollY).toBe(true);
+  expect(desktopKvScrollState.scrollTop).toBeGreaterThan(0);
 
   await desktopProfileCard.click();
   await expect(currentOutbound).toContainText("codex_cli_rs / CLI");
@@ -1170,13 +1163,8 @@ test("AI Accounts identity detail stacks cleanly on mobile", async ({
   const detailScroller = dialog.getByTestId("auth-file-detail-scroll");
   await expect(detailScroller).toHaveCSS("overflow-x", "hidden");
   await expect(detailScroller).toHaveCSS("overflow-y", "auto");
-  const mobileTable = identityFields.getByTestId(
-    "auth-file-identity-table-mobile",
-  );
-  await expect(mobileTable).toBeVisible();
-  // 窄屏：表格按行收高（不铺满），横向在表格自己的 Satin 视口里滚。
-  await expect(mobileTable.locator('.sn-tbl-wrap[data-fill="false"]')).toBeVisible();
-  const mobileTableViewport = mobileTable.locator(".sn-tbl-sc");
+  const mobileKvList = identityFields.getByTestId("auth-file-identity-kv-scroll");
+  await expect(mobileKvList).toBeVisible();
 
   const detailScrollState = await detailScroller.evaluate(
     (node: HTMLElement) => {
@@ -1193,37 +1181,28 @@ test("AI Accounts identity detail stacks cleanly on mobile", async ({
   expect(detailScrollState.canScrollY).toBe(true);
   expect(detailScrollState.scrollTop).toBeGreaterThan(0);
 
-  const mobileTableScrollState = await mobileTableViewport.evaluate(
-    (node: HTMLElement) => {
-      node.scrollLeft = 160;
-      const style = window.getComputedStyle(node);
-      return {
-        canScrollX: node.scrollWidth > node.clientWidth,
-        overflowX: style.overflowX,
-        scrollLeft: node.scrollLeft,
-      };
-    },
+  // 窄屏下长字段值自然换行，零横向溢出。
+  const mobileKvOverflowX = await mobileKvList.evaluate(
+    (node: HTMLElement) => node.scrollWidth - node.clientWidth,
   );
-  expect(mobileTableScrollState.overflowX).toBe("auto");
-  expect(mobileTableScrollState.canScrollX).toBe(true);
-  expect(mobileTableScrollState.scrollLeft).toBeGreaterThan(0);
+  expect(mobileKvOverflowX).toBeLessThanOrEqual(2);
 
-  await mobileTable.evaluate((node: HTMLElement) => {
+  await mobileKvList.evaluate((node: HTMLElement) => {
     node.scrollIntoView({ block: "center", inline: "nearest" });
   });
-  const mobileTableBox = await mobileTable.boundingBox();
+  const mobileKvBox = await mobileKvList.boundingBox();
   const viewportSize = page.viewportSize();
-  if (!mobileTableBox || !viewportSize) {
-    throw new Error("mobile identity fingerprint table must be visible");
+  if (!mobileKvBox || !viewportSize) {
+    throw new Error("mobile identity fingerprint fields must be visible");
   }
-  const visibleLeft = Math.max(mobileTableBox.x, 16);
+  const visibleLeft = Math.max(mobileKvBox.x, 16);
   const visibleRight = Math.min(
-    mobileTableBox.x + mobileTableBox.width,
+    mobileKvBox.x + mobileKvBox.width,
     viewportSize.width - 16,
   );
-  const visibleTop = Math.max(mobileTableBox.y, 120);
+  const visibleTop = Math.max(mobileKvBox.y, 120);
   const visibleBottom = Math.min(
-    mobileTableBox.y + mobileTableBox.height,
+    mobileKvBox.y + mobileKvBox.height,
     viewportSize.height - 96,
   );
   expect(visibleRight).toBeGreaterThan(visibleLeft + 20);
