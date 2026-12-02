@@ -352,19 +352,18 @@ export function WordImportModal({
                     count: review.invalid.length,
                   })}
                 </p>
-                <div className="overflow-hidden rounded-xl bg-sn-subtle">
-                  <DataGrid<ImportProblem>
-                    frame={false}
-                    density="compact"
-                    label={t("content_moderation.words.import_invalid_title", {
-                      count: review.invalid.length,
-                    })}
-                    columns={problemColumns}
-                    rows={review.invalid.slice(0, PROBLEM_PREVIEW_LIMIT)}
-                    rowKey={(item) => `${item.line}:${item.text}`}
-                    maxHeight="13rem"
-                  />
-                </div>
+                <DataGrid<ImportProblem>
+                  frame
+                  fitColumns
+                  density="compact"
+                  label={t("content_moderation.words.import_invalid_title", {
+                    count: review.invalid.length,
+                  })}
+                  columns={problemColumns}
+                  rows={review.invalid.slice(0, PROBLEM_PREVIEW_LIMIT)}
+                  rowKey={(item) => `${item.line}:${item.text}`}
+                  maxHeight="13rem"
+                />
                 {review.invalid.length > PROBLEM_PREVIEW_LIMIT ? (
                   <p className="text-xs text-sn-label3">
                     {t("content_moderation.words.import_more_problems", {

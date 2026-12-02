@@ -250,13 +250,12 @@ export function ApiKeyUsageModal({
           </section>
         </div>
 
-        {/* 表格铺满弹窗剩余高度：加载、空、行少行多同一个框，分页固定在框底。
-            弹窗本身就是面板，表格不再套一层卡片外框。 */}
+        {/* 表格铺满弹窗剩余高度：使用标准 Satin 圆角细边表格框，分页稳稳贴底。 */}
         <div className="flex min-h-0 flex-1 flex-col pt-1">
           <RequestLogGrid
             id={REQUEST_LOG_GRID_IDS.keyUsage}
             label={t("api_keys_page.usage_table_caption")}
-            frame={false}
+            frame
             columns={usageLogColumns}
             rows={usageRows}
             loading={usageLoading}

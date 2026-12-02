@@ -177,13 +177,14 @@ const openEndUsers = async (page: Page) => {
   await page.locator('td[data-col="actions"]').first().waitFor({ state: "visible" });
 };
 
-for (const { label, scale, expectedRootFontSizePx } of [
-  { label: "the shipped 0.9 UI scale", scale: 0.9, expectedRootFontSizePx: 14.4 },
-  { label: "an unscaled 1.0 UI", scale: 1, expectedRootFontSizePx: 16 },
-  { label: "an enlarged 1.25 UI scale", scale: 1.25, expectedRootFontSizePx: 20 },
+for (const { label, scale, expectedRootFontSizePx, viewportWidth } of [
+  // 两阶段 fitColumns 下 1440×900 的 0.9 缩放已能完整一屏放下零横滚；用 1120 宽明确触发横滚以验证固定列对齐。
+  { label: "the shipped 0.9 UI scale", scale: 0.9, expectedRootFontSizePx: 14.4, viewportWidth: 1120 },
+  { label: "an unscaled 1.0 UI", scale: 1, expectedRootFontSizePx: 16, viewportWidth: 1440 },
+  { label: "an enlarged 1.25 UI scale", scale: 1.25, expectedRootFontSizePx: 20, viewportWidth: 1440 },
 ]) {
   test(`End Users: the fixed action column hugs its edges under ${label}`, async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.setViewportSize({ width: viewportWidth, height: 900 });
     await setAuthed(page);
     await setRootFontScale(page, scale);
     await mockEndUsersApis(page);

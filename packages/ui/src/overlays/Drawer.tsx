@@ -18,7 +18,7 @@ import {
   EASE_OUT,
   OVERLAY_NUDGE_MS,
 } from "../utils/motion";
-import { DialogIcon, type DialogTone } from "./DialogIcon";
+import type { DialogTone } from "./DialogIcon";
 import { useOverlayPresence } from "./overlayMotion";
 import {
   useDialogBehavior,
@@ -246,20 +246,35 @@ export function Drawer({
           .filter(Boolean)
           .join(" ")}
       >
-        {/* 抽屉内容通常很长：头尾不画硬分隔线，正文滚动时上下渐隐，和 Modal 一致。 */}
+        {/* 抽屉内容通常很长：头尾不画硬分隔线，正文滚动时上下渐隐，和 Modal 一致；遵循 Satin no-icon-box 不套灰底小方盒。 */}
         <div className="flex shrink-0 items-start justify-between gap-3 py-3.5 pr-4 pl-5">
-          <div className="flex min-w-0 items-start gap-3">
-            {icon ? <DialogIcon tone={tone}>{icon}</DialogIcon> : null}
-            <div className={["min-w-0", icon ? "pt-px" : "pt-0.5"].join(" ")}>
-              <h2 id={titleId} className="truncate text-base font-semibold tracking-tight text-sn-label">
-                {title}
-              </h2>
-              {description ? (
-                <div id={descriptionId} className="mt-0.5 text-sm text-sn-label2">
-                  {description}
-                </div>
+          <div className="min-w-0 flex-1 pt-0.5">
+            <h2
+              id={titleId}
+              className="flex min-w-0 items-center gap-2 text-base font-semibold tracking-tight text-sn-label"
+            >
+              {icon ? (
+                <span
+                  aria-hidden="true"
+                  className={[
+                    "inline-flex shrink-0 items-center justify-center [&_svg:is(.lucide,.sn-ic)]:size-[17px]",
+                    tone === "danger"
+                      ? "text-sn-danger"
+                      : tone === "warning"
+                        ? "text-sn-warning"
+                        : "text-sn-label2",
+                  ].join(" ")}
+                >
+                  {icon}
+                </span>
               ) : null}
-            </div>
+              <span className="min-w-0 truncate">{title}</span>
+            </h2>
+            {description ? (
+              <div id={descriptionId} className="mt-0.5 text-sm text-sn-label2">
+                {description}
+              </div>
+            ) : null}
           </div>
           <button
             type="button"

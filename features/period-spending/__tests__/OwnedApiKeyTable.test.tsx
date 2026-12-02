@@ -243,12 +243,24 @@ describe("injected columns for the access-policy view", () => {
     // 弹窗里放得下：密钥、状态、当日、重置次数、创建时间不单列。
     expect(columns.map((column) => column.id)).toEqual(["name", "quota", "rules", "lifetimeSpending", "actions"]);
     expect(columns.find((column) => column.id === "quota")?.header).toBe("Quota usage");
+    // 紧凑模式总设计列宽应保持在弹窗可用宽度内，不靠横向滚动容纳 6 列。
+    const compactWidthSum = columns.reduce((sum, column) => sum + (column.width ?? 140), 0);
+    expect(compactWidthSum).toBeLessThanOrEqual(820);
 
     const nameColumn = columns.find((column) => column.id === "name");
     render(<div>{nameColumn?.cell({ ...row, disabled: true }, { rowIndex: 0, selected: false, expanded: false })}</div>);
     expect(screen.getByText("Policy key")).toBeInTheDocument();
     expect(screen.getByText("sk-****abcd")).toBeInTheDocument();
     expect(screen.getByText("Disabled")).toBeInTheDocument();
+  });
+
+  test("renders Satin framed table without sn-plain when frame is enabled in modal contexts", () => {
+    const { container } = render(
+      <OwnedApiKeysTable t={t} keys={[row]} actions={{}} fill frame compact />,
+    );
+    const wrap = container.querySelector(".sn-tbl-wrap");
+    expect(wrap).toHaveAttribute("data-fill", "true");
+    expect(wrap).not.toHaveClass("sn-plain");
   });
 
   test("full layout keeps the key and status columns and the default quota header", () => {

@@ -194,9 +194,10 @@ export function DataGrid<T>({
         minWidth: column.minWidth ?? DEFAULT_MIN_COLUMN_WIDTH,
         shrink:
           fitColumns &&
-          Boolean(column.grow) &&
           !column.pin &&
-          widthOverrides[column.id] === undefined,
+          widthOverrides[column.id] === undefined &&
+          (Boolean(column.grow) ||
+            (column.minWidth !== undefined && column.minWidth < designWidths[column.id])),
       })),
     ],
     [designWidths, fitColumns, leadingColumns, visibleColumns, widthOverrides],
@@ -210,13 +211,12 @@ export function DataGrid<T>({
   const layoutSpecRef = useRef({ layoutColumns, scale });
   layoutSpecRef.current = { layoutColumns, scale };
 
-  // ---------- 视口宽度与根字号缩放观测（零 React 重渲染直写列宽） ----------
-  useLayoutEffect(() => {
-    const inst = tableRef.current;
-    const scroller = inst?.scroller ?? inst?.el ?? null;
-    if (!scroller) return undefined;
-    const applyViewportWidths = (nextWidth: number, nextScale: number) => {
-      const nextLayout = computeGridLayout(layoutSpecRef.current.layoutColumns, nextScale, nextWidth);
+  // 列集合 / 列定义重建 / 用户拖宽覆盖 / 缩放变更时，按当前已知视口宽度重新落位列宽，
+  // 防止数据加载或排序/筛选重建 satinColumns 后把已压缩适配的列宽冲回 0 视口默认值。
+  const syncViewportLayout = useCallback(
+    (vw: number, nextScale: number) => {
+      if (vw <= 0) return;
+      const nextLayout = computeGridLayout(layoutSpecRef.current.layoutColumns, nextScale, vw);
       tableRef.current?.setLayoutWidths?.({
         widths: nextLayout.widths,
         tableWidth: nextLayout.totalWidth || "100%",
@@ -225,7 +225,14 @@ export function DataGrid<T>({
         expandColWidth: nextLayout.widths[GRID_EXPAND_COLUMN_ID] ?? EXPAND_COLUMN_WIDTH,
         reorderColWidth: nextLayout.widths[GRID_REORDER_COLUMN_ID] ?? REORDER_COLUMN_WIDTH,
       });
-    };
+    },
+    [],
+  );
+
+  useLayoutEffect(() => {
+    const inst = tableRef.current;
+    const scroller = inst?.scroller ?? inst?.el ?? null;
+    if (!scroller) return undefined;
     const sync = () => {
       const currentInst = tableRef.current;
       const currentScroller = currentInst?.scroller ?? currentInst?.el ?? scroller;
@@ -237,7 +244,7 @@ export function DataGrid<T>({
       if (scaleChanged) {
         setScale(nextScale);
       } else if (widthChanged) {
-        applyViewportWidths(nextWidth, layoutSpecRef.current.scale);
+        syncViewportLayout(nextWidth, layoutSpecRef.current.scale);
       }
     };
     sync();
@@ -248,22 +255,7 @@ export function DataGrid<T>({
       ro?.disconnect();
       window.removeEventListener("resize", sync);
     };
-  }, []);
-
-  // 列集合 / 用户拖宽覆盖 / 缩放变更时，按当前视口宽度同步最新列宽
-  useLayoutEffect(() => {
-    const vw = viewportWidthRef.current;
-    if (vw <= 0) return;
-    const nextLayout = computeGridLayout(layoutColumns, scale, vw);
-    tableRef.current?.setLayoutWidths?.({
-      widths: nextLayout.widths,
-      tableWidth: nextLayout.totalWidth || "100%",
-      fluidColumnId: nextLayout.fluidColumnId,
-      selectColWidth: nextLayout.widths[GRID_SELECT_COLUMN_ID] ?? SELECT_COLUMN_WIDTH,
-      expandColWidth: nextLayout.widths[GRID_EXPAND_COLUMN_ID] ?? EXPAND_COLUMN_WIDTH,
-      reorderColWidth: nextLayout.widths[GRID_REORDER_COLUMN_ID] ?? REORDER_COLUMN_WIDTH,
-    });
-  }, [layoutColumns, scale]);
+  }, [syncViewportLayout]);
 
   const commitWidth = useCallback(
     (columnId: string, designPx: number | null) => {
@@ -608,6 +600,10 @@ export function DataGrid<T>({
       t,
     ],
   );
+
+  useLayoutEffect(() => {
+    syncViewportLayout(viewportWidthRef.current, scale);
+  }, [satinColumns, layoutColumns, scale, syncViewportLayout]);
 
   const resolvedLines = useGridLines(id, lines);
   const interactive = selectable || expandable || Boolean(onRowClick) || Boolean(rowReorder);

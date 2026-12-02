@@ -191,17 +191,16 @@ export function WordTestResult({ input, result }: WordTestResultProps) {
 
       {result.matches.length > 0 ? (
         <div className="space-y-1.5">
-          <div className={`overflow-hidden ${surface({ tone: "inset", radius: "xl" })}`}>
-            <DataGrid<Match>
-              frame={false}
-              density="compact"
-              label={t("content_moderation.words.test_hits_in_text")}
-              columns={matchColumns}
-              rows={result.matches}
-              rowKey={(match) => `${match.layer}:${match.rule_id}:${match.start}:${match.end}`}
-              maxHeight="13rem"
-            />
-          </div>
+          <DataGrid<Match>
+            frame
+            fitColumns
+            density="compact"
+            label={t("content_moderation.words.test_hits_in_text")}
+            columns={matchColumns}
+            rows={result.matches}
+            rowKey={(match) => `${match.layer}:${match.rule_id}:${match.start}:${match.end}`}
+            maxHeight="13rem"
+          />
           {result.match_count > result.matches.length ? (
             <p className="text-xs text-sn-label3">
               {t("content_moderation.words.test_more_hits", {
