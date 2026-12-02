@@ -269,7 +269,7 @@ export function DashboardPage() {
             <DashboardMetricValue key="input" value={kpi?.input_tokens ?? 0} />,
             <DashboardMetricValue key="output" value={kpi?.output_tokens ?? 0} />,
           )}
-          icon="sparkles"
+          icon="cpu"
           hue="violet"
           option={totalTokenOption}
         />

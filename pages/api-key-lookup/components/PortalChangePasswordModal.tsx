@@ -92,7 +92,7 @@ export function PortalChangePasswordModal({
       footer={
         <>
           {!forced ? (
-            <Button variant="secondary" onClick={onClose} disabled={busy}>
+            <Button variant="ghost" onClick={onClose} disabled={busy}>
               {t("common.cancel", { defaultValue: "取消" })}
             </Button>
           ) : null}

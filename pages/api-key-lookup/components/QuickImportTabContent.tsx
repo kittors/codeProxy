@@ -382,7 +382,7 @@ export function QuickImportTabContent({
             href={CC_SWITCH_RELEASES_URL}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-sn-raised px-3 text-xs font-semibold text-sn-label border border-sn-line-control transition-[background-color,box-shadow] hover:bg-sn-hover-solid hover:border-sn-line-control-hover focus-visible:border-sn-focus focus-visible:shadow-[0_0_0_3px_var(--sn-ring)]"
+            className="sn-btn sn-secondary shrink-0"
           >
             {t("apikey_lookup.quick_import_download_latest")}
             <ExternalLink size={13} />

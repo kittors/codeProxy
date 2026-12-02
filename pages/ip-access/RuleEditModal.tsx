@@ -10,7 +10,6 @@ import {
   Modal,
   Select,
   TextInput,
-  surface,
   useToast,
 } from "@code-proxy/ui";
 
@@ -107,7 +106,7 @@ export function RuleEditModal({
       }}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={saving}>
+          <Button variant="ghost" onClick={onClose} disabled={saving}>
             {t("common.cancel")}
           </Button>
           <Button type="submit" form="ip-rule-edit-form" variant="primary" loading={saving}>
@@ -125,7 +124,7 @@ export function RuleEditModal({
         }}
       >
         {rule ? (
-          <div className={`space-y-3 px-4 py-3.5 ${surface({ tone: "inset" })}`}>
+          <div className="space-y-3 rounded-2xl bg-sn-subtle px-4 py-3.5">
             <DetailList
               items={[
                 {

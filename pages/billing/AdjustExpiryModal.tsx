@@ -2,11 +2,21 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CalendarClock, Infinity as InfinityIcon, Minus, Plus } from "@code-proxy/ui/icons";
 import { billingAdminApi, type BillingBinding } from "@code-proxy/api-client";
-import { Button, FormField, Modal, SegmentedControl, TextInput, surface, useToast } from "@code-proxy/ui";
+import {
+  Button,
+  DateTimePicker,
+  FormField,
+  Modal,
+  SegmentedControl,
+  TextInput,
+  cn,
+  useToast,
+} from "@code-proxy/ui";
 import { formatExpiryRemaining } from "@features/portal-billing";
 
 const QUICK_ADD_DAYS = [7, 15, 30, 60, 90, 180, 365] as const;
 const QUICK_SUB_DAYS = [-7, -30] as const;
+const ADJUST_EXPIRY_FORM_ID = "billing-adjust-expiry-form";
 
 const toLocalDatetimeInput = (iso: string | null | undefined): string => {
   if (!iso) return "";
@@ -67,7 +77,7 @@ export function AdjustExpiryModal({
   const currentExpiry = formatExpiryRemaining(target?.expires_at, t);
 
   const submit = async (clearToUnlimited = false) => {
-    if (!target) return;
+    if (!target || saving) return;
     setSaving(true);
     try {
       if (clearToUnlimited) {
@@ -111,38 +121,50 @@ export function AdjustExpiryModal({
     <Modal
       open={Boolean(target)}
       title={t("billing_admin.adjust_expiry_title")}
-      size="sm"
+      description={t("billing_admin.adjust_expiry_desc")}
+      size="md"
       onClose={onClose}
+      onSubmitShortcut={() => {
+        if (mode === "set" || deltaValid) void submit(false);
+      }}
+      footerStart={
+        <Button
+          size="sm"
+          variant="ghost"
+          disabled={saving || !target?.expires_at}
+          onClick={() => void submit(true)}
+        >
+          <InfinityIcon size={14} />
+          {t("billing_admin.clear_expiry")}
+        </Button>
+      }
       footer={
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <Button
-            size="sm"
-            variant="ghost"
-            disabled={saving || !target?.expires_at}
-            onClick={() => void submit(true)}
-          >
-            <InfinityIcon size={14} />
-            {t("billing_admin.clear_expiry")}
+        <>
+          <Button variant="ghost" onClick={onClose} disabled={saving}>
+            {t("common.cancel")}
           </Button>
-          <div className="flex items-center gap-2">
-            <Button size="sm" variant="secondary" onClick={onClose}>
-              {t("common.cancel")}
-            </Button>
-            <Button
-              size="sm"
-              variant="primary"
-              disabled={saving || (mode === "add_days" && !deltaValid)}
-              onClick={() => void submit(false)}
-            >
-              {saving ? t("common.saving") : t("billing_admin.confirm_adjust_expiry")}
-            </Button>
-          </div>
-        </div>
+          <Button
+            type="submit"
+            form={ADJUST_EXPIRY_FORM_ID}
+            variant="primary"
+            loading={saving}
+            disabled={mode === "add_days" && !deltaValid}
+          >
+            {t("billing_admin.confirm_adjust_expiry")}
+          </Button>
+        </>
       }
     >
       {target ? (
-        <div className="space-y-4">
-          <div className={`${surface({ tone: "inset", radius: "xl" })} space-y-1 px-3.5 py-2.5 text-xs`}>
+        <form
+          id={ADJUST_EXPIRY_FORM_ID}
+          className="space-y-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (mode === "set" || deltaValid) void submit(false);
+          }}
+        >
+          <div className="space-y-1 rounded-xl bg-sn-subtle px-3.5 py-2.5 text-xs">
             <div className="font-semibold text-sn-label">
               {target.target_label}
               {target.key_masked ? (
@@ -174,33 +196,35 @@ export function AdjustExpiryModal({
           />
 
           {mode === "add_days" ? (
-            <div className="space-y-3">
-              <div className="space-y-1.5">
-                <div className="text-2xs font-medium text-sn-label3">
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <div className="text-xs font-medium text-sn-label2">
                   {t("billing_admin.quick_extend_days")}
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {QUICK_ADD_DAYS.map((d) => (
-                    <Button
+                    <button
                       key={d}
-                      size="sm"
-                      variant={parsedDelta === d ? "primary" : "secondary"}
+                      type="button"
+                      aria-pressed={parsedDelta === d}
+                      className={cn("sn-chip", parsedDelta === d ? "sn-on" : null)}
                       onClick={() => setDeltaDaysText(String(d))}
                     >
-                      <Plus size={12} />
+                      <Plus size={12} aria-hidden="true" />
                       {t("billing.days_short", { days: d })}
-                    </Button>
+                    </button>
                   ))}
                   {QUICK_SUB_DAYS.map((d) => (
-                    <Button
+                    <button
                       key={d}
-                      size="sm"
-                      variant={parsedDelta === d ? "primary" : "secondary"}
+                      type="button"
+                      aria-pressed={parsedDelta === d}
+                      className={cn("sn-chip", parsedDelta === d ? "sn-on" : null)}
                       onClick={() => setDeltaDaysText(String(d))}
                     >
-                      <Minus size={12} />
+                      <Minus size={12} aria-hidden="true" />
                       {t("billing.days_short", { days: Math.abs(d) })}
-                    </Button>
+                    </button>
                   ))}
                 </div>
               </div>
@@ -223,23 +247,21 @@ export function AdjustExpiryModal({
               label={t("billing_admin.exact_expiry_label")}
               description={t("billing_admin.exact_expiry_desc")}
             >
-              <TextInput
-                type="datetime-local"
+              <DateTimePicker
                 value={exactLocal}
-                onChange={(e) => setExactLocal(e.target.value)}
+                onChange={setExactLocal}
+                aria-label={t("billing_admin.exact_expiry_label")}
               />
             </FormField>
           )}
 
-          <div
-            className={`${surface({ tone: "inset", radius: "xl" })} flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs`}
-          >
+          <div className="flex items-center justify-between gap-2 rounded-xl bg-sn-subtle px-3.5 py-2.5 text-xs">
             <span className="text-sn-label3">{t("billing_admin.preview_new_expiry")}</span>
-            <span className="font-mono font-semibold text-sn-label">
+            <span className="font-mono font-semibold tabular-nums text-sn-label">
               {previewDate ? previewDate.toLocaleString() : t("billing.no_expiry_limit")}
             </span>
           </div>
-        </div>
+        </form>
       ) : null}
     </Modal>
   );

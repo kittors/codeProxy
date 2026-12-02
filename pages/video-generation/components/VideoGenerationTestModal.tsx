@@ -190,7 +190,7 @@ export function VideoGenerationTestModal({
       footerStart={t("video_generation.test_shortcut")}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="ghost" onClick={onClose}>
             {t("common.close")}
           </Button>
           <Button
@@ -332,7 +332,7 @@ export function VideoGenerationTestModal({
               href={test.result.video.url}
               target="_blank"
               rel="noreferrer"
-              className="text-xs text-sn-label underline"
+              className="sn-link text-xs"
             >
               {t("video_generation.result_open_original")}
             </a>

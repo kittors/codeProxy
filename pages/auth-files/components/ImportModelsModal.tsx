@@ -80,7 +80,7 @@ export function ImportModelsModal({
       }
       footer={
         <>
-          <Button variant="secondary" onClick={() => setImportOpen(false)}>
+          <Button variant="ghost" onClick={() => setImportOpen(false)}>
             {t("auth_files.cancel")}
           </Button>
           <Button
@@ -116,8 +116,8 @@ export function ImportModelsModal({
             data-dismiss-safe=""
           />
 
-          <div className="overflow-hidden rounded-xl border border-sn-line bg-sn-raised">
-            <div className="flex items-center justify-between gap-3 border-b border-sn-line px-3 py-2.5">
+          <div className="overflow-hidden rounded-xl bg-sn-subtle">
+            <div className="flex items-center justify-between gap-3 px-3 py-2.5">
               <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-sn-label2">
                 <Checkbox
                   checked={allVisibleSelected}
@@ -130,13 +130,13 @@ export function ImportModelsModal({
                 {t("auth_files.import_select_visible")}
               </label>
               {importSelected.size > 0 ? (
-                <button
-                  type="button"
+                <Button
+                  size="xs"
+                  variant="ghost"
                   onClick={() => setImportSelected(new Set())}
-                  className="rounded-full px-2 py-0.5 text-xs text-sn-label3 transition-colors hover:bg-sn-hover hover:text-sn-label"
                 >
                   {t("auth_files.import_clear_selection")}
-                </button>
+                </Button>
               ) : null}
             </div>
             {importFilteredModels.length === 0 ? (

@@ -18,7 +18,7 @@ import {
   strategyFromScheduling,
 } from "@features/visual-config-editor";
 import { Button, Callout, Checkbox, ConfirmModal, GRID_WIDTH, Modal, ScrollArea, Select } from "@code-proxy/ui";
-import { SearchableCheckboxMultiSelect, surface, TextInput, useToast } from "@code-proxy/ui";
+import { SearchableCheckboxMultiSelect, TextInput, useToast } from "@code-proxy/ui";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@code-proxy/ui";
 import { HoverTooltip, OverflowTooltip, TooltipChip } from "@code-proxy/ui";
 import { DataGrid, GridRowActions, gridRowActionsColumn, type DataGridColumn } from "@code-proxy/ui";
@@ -1223,7 +1223,7 @@ export function RoutingConfigEditor({
         footer={
           <>
             <Button
-              variant="secondary"
+              variant="ghost"
               onClick={closeGroupEditor}
               disabled={disabled || groupSaving}
             >
@@ -1351,7 +1351,7 @@ export function RoutingConfigEditor({
                       }
                     />
 
-                    <label className={[surface({ tone: "inset", radius: "lg" }), "flex items-start gap-3 px-3 py-3 text-sm"].join(" ")}>
+                    <label className="flex items-start gap-3 rounded-xl bg-sn-subtle px-3 py-3 text-sm">
                       <Checkbox
                         checked={groupDraft.scheduling.sticky.enabled}
                         onCheckedChange={(checked) =>
@@ -1408,7 +1408,7 @@ export function RoutingConfigEditor({
 
                     {!editingSystemDefaultGroup ? (
                       <>
-                        <label className={[surface({ tone: "inset", radius: "lg" }), "flex items-start gap-3 px-3 py-3 text-sm"].join(" ")}>
+                        <label className="flex items-start gap-3 rounded-xl bg-sn-subtle px-3 py-3 text-sm">
                           <Checkbox
                             checked={groupDraft.excludeFromDefault}
                             onCheckedChange={(checked) =>

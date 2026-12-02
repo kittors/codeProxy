@@ -1,6 +1,11 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { Card } from "../primitives/Card";
+import { FormField } from "../primitives/Form";
+import { TextInput } from "../primitives/Input";
+import { DateTimePicker } from "../primitives/DateTimePicker";
+import { TimePicker } from "../primitives/TimePicker";
+import { ConfirmModal } from "../overlays/ConfirmModal";
 import { surface } from "../primitives/Surface";
 import { SkeletonSection } from "../feedback/Skeleton";
 import { PlanBadge } from "../brand/BrandBadges";
@@ -48,5 +53,45 @@ describe("Satin anti-AI shared primitives", () => {
       expect(badge.className).not.toContain("linear-gradient");
       unmount();
     }
+  });
+
+  test("ConfirmModal uses restrained Satin ghost cancel button and borderless subject block", () => {
+    render(
+      <ConfirmModal
+        open
+        title="Delete item"
+        description="Cannot be undone."
+        confirmText="Delete"
+        cancelText="Cancel"
+        subject={<span>Sample target</span>}
+        onConfirm={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+    const cancelBtn = screen.getByRole("button", { name: "Cancel" });
+    expect(cancelBtn.className).toContain("sn-ghost");
+    expect(cancelBtn.className).not.toContain("sn-secondary");
+    const subjectEl = screen.getByText("Sample target").parentElement!;
+    expect(subjectEl.className).toContain("bg-sn-subtle");
+    expect(subjectEl.className).not.toContain("border-sn-line");
+  });
+
+  test("FormField defaults to compact vertical rhythm and exposes Satin date/time pickers without native pickers", () => {
+    const { container } = render(
+      <div className="grid grid-cols-2 gap-4">
+        <FormField label="金额">
+          <TextInput type="number" defaultValue="100" />
+        </FormField>
+        <FormField label="时间">
+          <DateTimePicker value="" onChange={vi.fn()} />
+        </FormField>
+        <FormField label="每日开始">
+          <TimePicker value="09:00" onChange={vi.fn()} />
+        </FormField>
+      </div>,
+    );
+    expect(container.querySelector("[data-slot='form-field-error-slot']")).toBeNull();
+    expect(container.querySelector("input[type='datetime-local']")).toBeNull();
+    expect(container.querySelector("input[type='time']")).toBeNull();
   });
 });

@@ -278,7 +278,7 @@ export function VirtualModelEditorModal({
       onSubmitShortcut={submit}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={saving}>
+          <Button variant="ghost" onClick={onClose} disabled={saving}>
             {t("models_page.cancel")}
           </Button>
           <Button type="submit" form={FORM_ID} variant="primary" loading={saving}>

@@ -276,7 +276,7 @@ export function ModelTestModal({
       maxWidth={mediaModel ? "max-w-5xl" : "max-w-2xl"}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={running}>
+          <Button variant="ghost" onClick={onClose} disabled={running}>
             {t("models_page.cancel")}
           </Button>
           <Button variant="primary" onClick={run} disabled={!canRun || noChannels}>

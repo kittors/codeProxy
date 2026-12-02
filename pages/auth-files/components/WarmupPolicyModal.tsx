@@ -6,6 +6,7 @@ import {
   Callout,
   Checkbox,
   CheckboxField,
+  DateTimePicker,
   FormField,
   FormSection,
   Modal,
@@ -13,6 +14,7 @@ import {
   SettingRow,
   Skeleton,
   TextInput,
+  TimePicker,
   ToggleSwitch,
   toast,
 } from "@code-proxy/ui";
@@ -194,7 +196,7 @@ export function WarmupPolicyModal({ open, onClose, allFileNames }: WarmupPolicyM
       size="lg"
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={saving}>
+          <Button variant="ghost" onClick={onClose} disabled={saving}>
             {t("common.cancel")}
           </Button>
           <Button
@@ -239,7 +241,7 @@ export function WarmupPolicyModal({ open, onClose, allFileNames }: WarmupPolicyM
             void handleSave();
           }}
         >
-          <div className="overflow-hidden rounded-xl border border-sn-line bg-sn-raised">
+          <div className="overflow-hidden rounded-xl bg-sn-subtle">
             <SettingRow
               label={t("antigravity_quota.warmup_policy_enabled")}
               description={t("antigravity_quota.warmup_tooltip")}
@@ -315,7 +317,7 @@ export function WarmupPolicyModal({ open, onClose, allFileNames }: WarmupPolicyM
                 />
               </FormField>
             </div>
-            <div className="overflow-hidden rounded-xl border border-sn-line bg-sn-raised">
+            <div className="overflow-hidden rounded-xl bg-sn-subtle">
               <SettingRow
                 label={t("antigravity_quota.warmup_daily_window_enable")}
                 description={t("antigravity_quota.warmup_daily_window_desc")}
@@ -330,21 +332,21 @@ export function WarmupPolicyModal({ open, onClose, allFileNames }: WarmupPolicyM
                 }
               >
                 {dailyWindowEnabled ? (
-                  <div className="grid gap-x-4 sm:grid-cols-2">
-                    <FormField label={t("antigravity_quota.warmup_daily_start")} reserveMeta={false}>
-                      <TextInput
-                        type="time"
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <FormField label={t("antigravity_quota.warmup_daily_start")}>
+                      <TimePicker
                         value={dailyStart}
                         disabled={disabled}
-                        onChange={(e) => setDailyStart(e.target.value)}
+                        onChange={setDailyStart}
+                        aria-label={t("antigravity_quota.warmup_daily_start")}
                       />
                     </FormField>
-                    <FormField label={t("antigravity_quota.warmup_daily_end")} reserveMeta={false}>
-                      <TextInput
-                        type="time"
+                    <FormField label={t("antigravity_quota.warmup_daily_end")}>
+                      <TimePicker
                         value={dailyEnd}
                         disabled={disabled}
-                        onChange={(e) => setDailyEnd(e.target.value)}
+                        onChange={setDailyEnd}
+                        aria-label={t("antigravity_quota.warmup_daily_end")}
                       />
                     </FormField>
                   </div>
@@ -358,30 +360,28 @@ export function WarmupPolicyModal({ open, onClose, allFileNames }: WarmupPolicyM
             description={t("antigravity_quota.warmup_schedule_desc")}
             icon={<CalendarClock />}
           >
-            <div className="grid gap-x-4 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2">
               <FormField
                 label={t("antigravity_quota.warmup_start_label")}
                 description={t("antigravity_quota.warmup_start_hint")}
-                reserveMeta={false}
               >
-                <TextInput
-                  type="datetime-local"
+                <DateTimePicker
                   value={startAt}
                   disabled={disabled}
-                  onChange={(e) => setStartAt(e.target.value)}
+                  onChange={setStartAt}
+                  aria-label={t("antigravity_quota.warmup_start_label")}
                 />
               </FormField>
               <FormField
                 label={t("antigravity_quota.warmup_stop_label")}
                 description={t("antigravity_quota.warmup_stop_hint")}
                 optional
-                reserveMeta={false}
               >
-                <TextInput
-                  type="datetime-local"
+                <DateTimePicker
                   value={stopAt}
                   disabled={disabled}
-                  onChange={(e) => setStopAt(e.target.value)}
+                  onChange={setStopAt}
+                  aria-label={t("antigravity_quota.warmup_stop_label")}
                 />
               </FormField>
             </div>
@@ -401,9 +401,9 @@ export function WarmupPolicyModal({ open, onClose, allFileNames }: WarmupPolicyM
                 </span>
               }
             >
-              <div className="overflow-hidden rounded-xl border border-sn-line bg-sn-raised">
+              <div className="overflow-hidden rounded-xl bg-sn-subtle">
                 {allFileNames.length > 6 ? (
-                  <div className="border-b border-sn-line p-2">
+                  <div className="p-2 pb-1">
                     <TextInput
                       size="sm"
                       value={accountQuery}

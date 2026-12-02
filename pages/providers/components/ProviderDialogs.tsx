@@ -122,7 +122,7 @@ export function ProviderImportPreviewModal({
       }}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={importing}>
+          <Button variant="ghost" onClick={onClose} disabled={importing}>
             {t("common.cancel")}
           </Button>
           <Button

@@ -13,7 +13,6 @@ import {
   FormField,
   Modal,
   Textarea,
-  surface,
   type DataGridColumn,
 } from "@code-proxy/ui";
 
@@ -145,7 +144,7 @@ export function ModerationTestModal({ profile, onClose }: ModerationTestModalPro
       onSubmitShortcut={() => void run()}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={running}>
+          <Button variant="ghost" onClick={onClose} disabled={running}>
             {t("common.close")}
           </Button>
           <Button
@@ -260,7 +259,7 @@ export function ModerationTestModal({ profile, onClose }: ModerationTestModalPro
             ) : null}
 
             {scoreRows.length ? (
-              <div className={`overflow-hidden ${surface({ tone: "inset", radius: "xl" })}`}>
+              <div className="overflow-hidden rounded-xl bg-sn-subtle">
                 <DataGrid<ScoreRow>
                   frame={false}
                   density="compact"

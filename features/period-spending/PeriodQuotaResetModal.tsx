@@ -8,7 +8,7 @@ import {
   LIFETIME_QUOTA_PERIOD,
   type QuotaResetPeriod,
 } from "@code-proxy/api-client";
-import { Button, Callout, CheckboxField, ConfirmModal, Modal, surface } from "@code-proxy/ui";
+import { Button, Callout, CheckboxField, ConfirmModal, Modal } from "@code-proxy/ui";
 import { formatQuotaUsd } from "./PeriodSpendingCell";
 
 export type PeriodQuotaResetScope = "account" | "key";
@@ -156,7 +156,7 @@ export function PeriodQuotaResetModal({
       onClose={onClose}
       footer={
         <>
-          <Button variant="secondary" disabled={busy} onClick={onClose}>
+          <Button variant="ghost" disabled={busy} onClick={onClose}>
             {t("common.cancel")}
           </Button>
           <Button
@@ -171,7 +171,7 @@ export function PeriodQuotaResetModal({
       }
     >
       <div className="space-y-4">
-        <div className={`${surface({ tone: "inset", radius: "2xl" })} px-4 py-3 text-sm text-sn-label`}>
+        <div className="rounded-2xl bg-sn-subtle px-4 py-3 text-sm text-sn-label">
           {subject}
         </div>
         <div className="space-y-2">

@@ -104,7 +104,7 @@ export function SegmentedControl<T extends string>({
             disabled={disabled || option.disabled}
             onClick={() => onChange(option.value)}
             className={cn(
-              "!inline-flex h-full items-center justify-center gap-1.5 whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-45",
+              "box-border !inline-flex h-full items-center justify-center gap-1.5 whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-45",
               isBlock ? "min-w-0 w-full" : null,
               size === "sm" ? "!px-2.5 !text-xs" : "!px-3.5 !text-sm",
             )}

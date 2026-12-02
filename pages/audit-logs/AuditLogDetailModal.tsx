@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Code2, ScrollText, Workflow } from "@code-proxy/ui/icons";
 import type { AuditLogIdentity } from "@code-proxy/api-client";
-import { DetailList, FormSection, Modal, SkeletonLines, surface } from "@code-proxy/ui";
+import { DetailList, FormSection, Modal, SkeletonLines } from "@code-proxy/ui";
 import { asCallChain, formatActor, formatWhatHappened, resultBadge } from "./auditLogFormat";
 
 /**
@@ -88,7 +88,7 @@ export function AuditLogDetailModal({
                 {callChain.map((step, index) => (
                   <li
                     key={`${step.step ?? index}-${step.name ?? "step"}`}
-                    className={`px-3 py-2 text-sm ${surface({ tone: "inset", radius: "xl" })}`}
+                    className="rounded-xl bg-sn-subtle px-3 py-2 text-sm"
                   >
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-sn-active px-1.5 text-2xs font-semibold text-sn-label2 tabular-nums">
@@ -124,9 +124,7 @@ export function AuditLogDetailModal({
             {loading ? (
               <SkeletonLines rows={2} />
             ) : projectMethod ? (
-              <div
-                className={`px-3 py-2 font-mono text-xs text-sn-label2 ${surface({ tone: "inset", radius: "xl" })}`}
-              >
+              <div className="rounded-xl bg-sn-subtle px-3 py-2 font-mono text-xs text-sn-label2">
                 <div>
                   {[projectMethod.package, projectMethod.handler || projectMethod.method]
                     .filter(Boolean)

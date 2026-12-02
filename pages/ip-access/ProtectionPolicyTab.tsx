@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Save, ShieldAlert, Wand2, X } from "@code-proxy/ui/icons";
+import { CheckCircle2, Save, ShieldAlert, X } from "@code-proxy/ui/icons";
 import {
   ipAccessApi,
   type AutoBanMode,
@@ -232,7 +232,7 @@ export function ProtectionPolicyTab({ status, onPolicySaved }: ProtectionPolicyT
                 variant="primary"
                 onClick={() => addProxy(status.suggested_trusted_proxies?.[0] ?? "")}
               >
-                <Wand2 size={14} />
+                <CheckCircle2 size={14} />
                 {t("ip_access.proxy_add_detected", {
                   cidr: status.suggested_trusted_proxies[0],
                 })}

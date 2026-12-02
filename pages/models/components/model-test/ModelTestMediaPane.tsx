@@ -160,7 +160,7 @@ function ImageCaption({ image, durationBadge }: { image: ModelTestImage; duratio
           <a
             href={imageSource(image)}
             download={`model-test.${image.format || "png"}`}
-            className="inline-flex h-6 w-6 items-center justify-center rounded-full text-sn-label3 transition-colors hover:bg-sn-hover hover:text-sn-label"
+            className="sn-btn sn-ghost sn-xs sn-ibtn sn-round"
             aria-label={t("models_page.test_download_image")}
           >
             <Download size={13} aria-hidden />

@@ -17,7 +17,6 @@ import {
   Modal,
   SecretRevealModal,
   copyTextToClipboard,
-  surface,
   useToast,
   type DataGridColumn,
 } from "@code-proxy/ui";
@@ -301,7 +300,7 @@ export function EndUserKeysModal({
       >
         <div className="flex h-full min-h-0 flex-col gap-3 px-6 pb-6 pt-1">
           {accountLimits ? (
-            <div className={`${surface({ tone: "inset", radius: "2xl" })} flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3`}>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl bg-sn-subtle px-4 py-3">
               <span className="shrink-0 text-xs font-semibold text-sn-label2">{t("access_policy.account_ceiling")}</span>
               <QuotaUsageCell
                 limits={accountLimits}
@@ -340,6 +339,7 @@ export function EndUserKeysModal({
               t={t}
               id="end-user-owned-keys"
               fill
+              frame={false}
               keys={keys}
               busyKeyId={busyKeyId}
               busy={saving}

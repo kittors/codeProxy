@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Ban, Bot, ListFilter, Server, ShieldCheck, Sparkles } from "@code-proxy/ui/icons";
+import { Ban, Cpu, ListFilter, Server, Shield, ShieldCheck } from "@code-proxy/ui/icons";
 import {
   NO_CONTENT_MODERATION_PROFILE_CAPABILITIES,
   type ContentModerationBackend,
@@ -303,7 +303,7 @@ export function ProfileEditorModal({
       }
       footer={
         <>
-          <Button type="button" variant="secondary" onClick={onClose} disabled={saving}>
+          <Button type="button" variant="ghost" onClick={onClose} disabled={saving}>
             {t("common.cancel")}
           </Button>
           <Button
@@ -353,13 +353,13 @@ export function ProfileEditorModal({
                   value: "openai_moderations",
                   label: t("content_moderation.backend_openai_moderations"),
                   description: t("content_moderation.backend_openai_moderations_desc"),
-                  icon: <Sparkles />,
+                  icon: <Shield />,
                 },
                 {
                   value: "qwen3guard",
                   label: t("content_moderation.backend_qwen3guard"),
                   description: t("content_moderation.backend_qwen3guard_desc"),
-                  icon: <Bot />,
+                  icon: <Cpu />,
                 },
               ]}
             />

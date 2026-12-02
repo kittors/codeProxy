@@ -64,7 +64,7 @@ export function WordTestDialog({ open, usesDraft, description, run, onClose }: W
       onSubmitShortcut={() => void start()}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="ghost" onClick={onClose}>
             {t("common.close")}
           </Button>
           <Button variant="primary" loading={running} disabled={!input.trim()} onClick={() => void start()}>

@@ -489,7 +489,7 @@ export function ModerationChannelPickerModal({
       }
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={saving || tagScanning}>
+          <Button variant="ghost" onClick={onClose} disabled={saving || tagScanning}>
             {t("common.close")}
           </Button>
           {selectedUnbindableCount > 0 ? (

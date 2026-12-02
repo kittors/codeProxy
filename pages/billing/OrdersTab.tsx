@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "satin-ui/react";
-import type { TableColumnReact } from "satin-ui/react";
 import {
   billingAdminApi,
   type BillingManualExtendMode,
@@ -14,19 +13,30 @@ import {
 } from "@code-proxy/api-client";
 import {
   Button,
+  DataGrid,
   DataGridPagination,
-  EmptyState,
+  DateTimePicker,
   FormField,
+  GridRowActions,
   GridSearchInput,
   Modal,
   NumberFlow,
-  SatinTable,
   Select,
   TextInput,
-  surface,
+  gridRowActionsColumn,
   useToast,
+  type DataGridColumn,
 } from "@code-proxy/ui";
 import { formatYuan, orderStatusMeta } from "@features/portal-billing";
+
+const MANUAL_ORDER_FORM_ID = "billing-manual-order-form";
+
+function formatOrderTime(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}/${pad(date.getMonth() + 1)}/${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+}
 
 export function OrdersTab({
   plans,
@@ -172,7 +182,7 @@ export function OrdersTab({
   );
 
   const submitManual = async () => {
-    if (!manualTargetId || !manualPlanId) return;
+    if (!manualTargetId || !manualPlanId || creatingManual) return;
     setCreatingManual(true);
     try {
       const cents = Math.max(0, Math.round((Number.parseFloat(manualYuan) || 0) * 100));
@@ -206,62 +216,91 @@ export function OrdersTab({
   const items = data?.items ?? [];
   const totalOrders = data?.total ?? 0;
 
-  const orderColumns = useMemo<TableColumnReact<BillingOrder>[]>(
-    () => [
+  const orderColumns = useMemo<DataGridColumn<BillingOrder>[]>(() => {
+    const columns: DataGridColumn<BillingOrder>[] = [
       {
-        key: "order_no",
-        title: t("billing_admin.col_order_no"),
-        render: (_, o) => (
-          <div className="py-1.5">
-            <div className="font-mono font-medium text-[var(--sn-label)]">{o.order_no}</div>
+        id: "order_no",
+        header: t("billing_admin.col_order_no"),
+        pin: "start",
+        width: 204,
+        minWidth: 156,
+        grow: 1.1,
+        skeleton: "two-line",
+        overflowTooltip: (o) =>
+          o.provider_order_id ? `${o.order_no} / ${o.provider_order_id}` : o.order_no,
+        cell: (o) => (
+          <div className="min-w-0 py-1">
+            <div className="truncate font-mono text-xs font-medium text-sn-label">{o.order_no}</div>
             {o.provider_order_id ? (
-              <div className="font-mono text-2xs text-[var(--sn-label3)]">{o.provider_order_id}</div>
+              <div className="truncate font-mono text-2xs text-sn-label3">{o.provider_order_id}</div>
             ) : null}
           </div>
         ),
       },
       {
-        key: "target_label",
-        title: t("billing.col_target"),
-        className: "font-medium text-[var(--sn-label)]",
+        id: "target_label",
+        header: t("billing.col_target"),
+        width: 164,
+        minWidth: 112,
+        grow: 1,
+        cell: (o) => <span className="min-w-0 truncate font-medium text-sn-label">{o.target_label}</span>,
       },
       {
-        key: "plan_name",
-        title: t("billing.col_plan"),
-        render: (_, o) => (
-          <div className="py-1.5">
-            <div>{o.plan_name}</div>
+        id: "plan_name",
+        header: t("billing.col_plan"),
+        width: 204,
+        minWidth: 136,
+        grow: 1.4,
+        skeleton: "two-line",
+        overflowTooltip: (o) => o.fulfillment_summary || o.fulfillment_error || o.plan_name,
+        cell: (o) => (
+          <div className="min-w-0 py-1">
+            <div className="truncate text-sn-label">{o.plan_name}</div>
             {o.fulfillment_summary ? (
-              <div className="text-2xs text-[var(--sn-success)]">{o.fulfillment_summary}</div>
+              <div className="truncate text-2xs text-sn-success">{o.fulfillment_summary}</div>
             ) : o.fulfillment_error ? (
-              <div className="text-2xs text-[var(--sn-danger)]">{o.fulfillment_error}</div>
+              <div className="truncate text-2xs text-sn-danger">{o.fulfillment_error}</div>
             ) : null}
           </div>
         ),
       },
       {
-        key: "pay_channel",
-        title: t("billing_admin.col_channel"),
-        className: "text-[var(--sn-label2)]",
-        format: (_, o) =>
-          o.pay_channel === "wechat"
-            ? t("billing.channel_wechat")
-            : o.pay_channel === "alipay"
-              ? t("billing.channel_alipay")
-              : t("billing_admin.channel_manual"),
+        id: "pay_channel",
+        header: t("billing_admin.col_channel"),
+        width: 92,
+        minWidth: 80,
+        cell: (o) => (
+          <span className="truncate text-sn-label2">
+            {o.pay_channel === "wechat"
+              ? t("billing.channel_wechat")
+              : o.pay_channel === "alipay"
+                ? t("billing.channel_alipay")
+                : t("billing_admin.channel_manual")}
+          </span>
+        ),
       },
       {
-        key: "amount_cents",
-        title: t("billing.col_amount"),
-        align: "right",
+        id: "amount_cents",
+        header: t("billing.col_amount"),
+        align: "end",
         sortable: true,
-        className: "font-mono font-semibold text-[var(--sn-label)]",
-        format: (_, o) => formatYuan(o.amount_cents),
+        sortValue: (o) => o.amount_cents,
+        width: 100,
+        minWidth: 84,
+        cell: (o) => (
+          <span className="font-mono font-semibold tabular-nums text-sn-label">
+            {formatYuan(o.amount_cents)}
+          </span>
+        ),
       },
       {
-        key: "status",
-        title: t("billing.col_status"),
-        render: (_, o) => {
+        id: "status",
+        header: t("billing.col_status"),
+        align: "center",
+        width: 92,
+        minWidth: 80,
+        skeleton: "pill",
+        cell: (o) => {
           const status = orderStatusMeta(o.status, t);
           return (
             <span className={`sn-tag sn-sm ${status.tagTone}`}>
@@ -272,99 +311,109 @@ export function OrdersTab({
         },
       },
       {
-        key: "paid_at",
-        title: t("billing.col_time"),
+        id: "paid_at",
+        header: t("billing.col_time"),
+        align: "end",
         sortable: true,
         sortFirst: "desc",
-        sort: (a, b) =>
-          new Date(a.paid_at || a.created_at).getTime() -
-          new Date(b.paid_at || b.created_at).getTime(),
-        className: "sn-num text-[var(--sn-label3)]",
-        format: (_, o) => new Date(o.paid_at || o.created_at).toLocaleString(),
+        sortValue: (o) => new Date(o.paid_at || o.created_at).getTime(),
+        width: 176,
+        minWidth: 168,
+        cell: (o) => (
+          <span className="whitespace-nowrap font-mono text-xs tabular-nums text-sn-label3">
+            {formatOrderTime(o.paid_at || o.created_at)}
+          </span>
+        ),
       },
-      {
-        key: "actions",
-        title: t("billing.col_action"),
-        align: "right",
-        render: (_, o) => {
+    ];
+
+    if (canWrite) {
+      columns.push({
+        id: "actions",
+        header: t("common.actions", { defaultValue: "操作" }),
+        ...gridRowActionsColumn(2),
+        cell: (o) => {
           const busy = busyOrderNo === o.order_no;
-          if (!canWrite || o.status === "fulfilled" || o.status === "closed") return null;
+          const actionable = o.status !== "fulfilled" && o.status !== "closed";
           return (
-            <div className="inline-flex items-center justify-end gap-1">
-              {o.provider === "xunhupay" ? (
-                <Button size="sm" variant="secondary" disabled={busy} onClick={() => void handleSync(o)}>
-                  {t("billing_admin.sync_order")}
-                </Button>
-              ) : null}
-              <Button size="sm" variant="primary" disabled={busy} onClick={() => void handleFulfill(o)}>
-                {t("billing_admin.manual_fulfill")}
-              </Button>
-            </div>
+            <GridRowActions
+              maxInline={2}
+              actions={[
+                {
+                  key: "sync",
+                  label: t("billing_admin.sync_order"),
+                  icon: <Icon name="refresh-cw" size={16} className={busy ? "animate-spin" : ""} />,
+                  disabled: busy,
+                  unavailable: !actionable || o.provider !== "xunhupay",
+                  onClick: () => void handleSync(o),
+                },
+                {
+                  key: "fulfill",
+                  label: t("billing_admin.manual_fulfill"),
+                  icon: <Icon name="circle-check" size={16} />,
+                  disabled: busy,
+                  unavailable: !actionable,
+                  onClick: () => void handleFulfill(o),
+                },
+              ]}
+            />
           );
         },
-      },
-    ],
-    [busyOrderNo, canWrite, handleFulfill, handleSync, t],
-  );
+      });
+    }
+
+    return columns;
+  }, [busyOrderNo, canWrite, handleFulfill, handleSync, t]);
+
+  const selectedPlan = plans.find((p) => p.id === manualPlanId);
 
   return (
-    <div className="space-y-4">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          {
-            label: t("billing_admin.kpi_today_revenue"),
-            value: <NumberFlow value={summary?.today_amount_cents ?? 0} format={formatYuan} />,
-            iconName: "receipt",
-          },
-          {
-            label: t("billing_admin.kpi_month_revenue"),
-            value: <NumberFlow value={summary?.month_amount_cents ?? 0} format={formatYuan} />,
-            iconName: "chart-column",
-          },
-          {
-            label: t("billing_admin.kpi_paid_orders"),
-            value: (
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-sn-label3">
+          <span className="inline-flex items-center gap-1.5">
+            <span>{t("billing_admin.kpi_today_revenue")}</span>
+            <span className="font-mono text-sm font-semibold tabular-nums text-sn-label">
+              <NumberFlow value={summary?.today_amount_cents ?? 0} format={formatYuan} />
+            </span>
+          </span>
+          <span aria-hidden="true" className="text-sn-label-off">|</span>
+          <span className="inline-flex items-center gap-1.5">
+            <span>{t("billing_admin.kpi_month_revenue")}</span>
+            <span className="font-mono text-sm font-semibold tabular-nums text-sn-label">
+              <NumberFlow value={summary?.month_amount_cents ?? 0} format={formatYuan} />
+            </span>
+          </span>
+          <span aria-hidden="true" className="text-sn-label-off">|</span>
+          <span className="inline-flex items-center gap-1.5">
+            <span>{t("billing_admin.kpi_paid_orders")}</span>
+            <span className="font-mono text-sm font-semibold tabular-nums text-sn-label">
               <NumberFlow
                 value={summary?.paid_count ?? 0}
                 format={(v) => Math.round(v).toLocaleString()}
               />
-            ),
-            iconName: "circle-check",
-          },
-          {
-            label: t("billing_admin.kpi_pending_orders"),
-            value: (
-              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                <NumberFlow
-                  value={summary?.pending_count ?? 0}
-                  format={(v) => Math.round(v).toLocaleString()}
-                />
-                <span>/</span>
-                <NumberFlow
-                  value={summary?.failed_count ?? 0}
-                  format={(v) => Math.round(v).toLocaleString()}
-                />
-              </span>
-            ),
-            iconName: "clock",
-          },
-        ].map((kpi) => (
-          <div key={kpi.label} className={`${surface({ tone: "card", radius: "2xl" })} p-4`}>
-            <div className="flex items-center justify-between text-xs text-[var(--sn-label3)]">
-              <span>{kpi.label}</span>
-              <Icon name={kpi.iconName} size={15} />
-            </div>
-            <div className="mt-2 font-mono text-2xl font-bold tabular-nums text-[var(--sn-label)]">
-              {kpi.value}
-            </div>
-          </div>
-        ))}
-      </div>
+            </span>
+          </span>
+          <span aria-hidden="true" className="text-sn-label-off">|</span>
+          <span className="inline-flex items-center gap-1.5">
+            <span>{t("billing_admin.kpi_pending_orders")}</span>
+            <span className="inline-flex items-center gap-1 font-mono text-sm font-semibold tabular-nums text-sn-label">
+              <NumberFlow
+                value={summary?.pending_count ?? 0}
+                format={(v) => Math.round(v).toLocaleString()}
+              />
+              <span className="text-sn-label3">/</span>
+              <NumberFlow
+                value={summary?.failed_count ?? 0}
+                format={(v) => Math.round(v).toLocaleString()}
+              />
+            </span>
+          </span>
+        </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <GridSearchInput
-            className="w-64"
+            className="w-60"
             value={search}
             placeholder={t("billing_admin.order_search_placeholder")}
             onChange={(value) => {
@@ -372,7 +421,7 @@ export function OrdersTab({
               setPage(1);
             }}
           />
-          <div className="w-36">
+          <div className="w-32">
             <Select
               size="sm"
               value={statusFilter}
@@ -389,9 +438,6 @@ export function OrdersTab({
               ]}
             />
           </div>
-        </div>
-
-        <div className="flex items-center gap-2">
           <Button size="sm" variant="secondary" onClick={() => void loadOrders()} disabled={loading}>
             <Icon name="refresh-cw" size={14} className={loading ? "animate-spin" : ""} />
             {t("common.refresh")}
@@ -410,103 +456,118 @@ export function OrdersTab({
         </div>
       </div>
 
-      {items.length === 0 && !loading ? (
-        <div className="sn-tbl-wrap">
-          <EmptyState
-            scene="inbox"
-            title={t("billing.no_orders_title")}
-            description={t("billing_admin.no_orders_desc")}
-          />
-        </div>
-      ) : (
-        <SatinTable
-          rowKey="id"
-          label={t("billing_admin.col_order_no")}
-          loading={loading && items.length === 0}
-          columns={orderColumns}
-          data={items}
-          footer={
-            totalOrders > 0 ? (
-              <DataGridPagination
-                page={page}
-                pageSize={20}
-                total={totalOrders}
-                pending={loading && !data}
-                onPageChange={setPage}
-              />
-            ) : undefined
-          }
-        />
-      )}
+      <DataGrid<BillingOrder>
+        id="billing-orders"
+        fill
+        fitColumns
+        label={t("billing_admin.tab_orders")}
+        loading={loading && items.length === 0}
+        columns={orderColumns}
+        rows={items}
+        rowKey={(o) => o.id}
+        empty={{
+          scene: "inbox",
+          title: t("billing.no_orders_title"),
+          description: t("billing_admin.no_orders_desc"),
+        }}
+        footer={
+          totalOrders > 0 ? (
+            <DataGridPagination
+              page={page}
+              pageSize={20}
+              total={totalOrders}
+              pending={loading && !data}
+              onPageChange={setPage}
+            />
+          ) : undefined
+        }
+      />
 
       <Modal
         open={manualOpen}
         title={t("billing_admin.record_manual_order")}
-        size="sm"
+        description={t("billing_admin.manual_order_desc")}
+        size="md"
         onClose={() => setManualOpen(false)}
+        onSubmitShortcut={() => void submitManual()}
         footer={
-          <div className="flex justify-end gap-2">
-            <Button size="sm" variant="secondary" onClick={() => setManualOpen(false)}>
+          <>
+            <Button variant="ghost" onClick={() => setManualOpen(false)} disabled={creatingManual}>
               {t("common.cancel")}
             </Button>
             <Button
-              size="sm"
+              type="submit"
+              form={MANUAL_ORDER_FORM_ID}
               variant="primary"
-              disabled={creatingManual || !manualTargetId || !manualPlanId}
-              onClick={() => void submitManual()}
+              loading={creatingManual}
+              disabled={!manualTargetId || !manualPlanId}
             >
-              {creatingManual ? t("common.saving") : t("billing_admin.confirm_manual_order")}
+              {t("billing_admin.confirm_manual_order")}
             </Button>
-          </div>
+          </>
         }
       >
-        <div className="space-y-4">
-          <FormField label={t("billing_admin.target_kind_label")}>
-            <Select
-              value={manualKind}
-              onChange={(v) => {
-                const next = v as BillingTargetKind;
-                setManualKind(next);
-                setManualTargetId(
-                  next === "api_key" ? (keyOptions[0]?.value ?? "") : (userOptions[0]?.value ?? ""),
-                );
-              }}
-              options={[
-                { value: "api_key", label: t("billing_admin.target_kind.api_key") },
-                { value: "end_user", label: t("billing_admin.target_kind.end_user") },
-              ]}
-            />
-          </FormField>
-          <FormField label={t("billing_admin.target_select_label")}>
+        <form
+          id={MANUAL_ORDER_FORM_ID}
+          className="space-y-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void submitManual();
+          }}
+        >
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField label={t("billing_admin.target_kind_label")}>
+              <Select
+                value={manualKind}
+                onChange={(v) => {
+                  const next = v as BillingTargetKind;
+                  setManualKind(next);
+                  setManualTargetId(
+                    next === "api_key" ? (keyOptions[0]?.value ?? "") : (userOptions[0]?.value ?? ""),
+                  );
+                }}
+                options={[
+                  { value: "api_key", label: t("billing_admin.target_kind.api_key") },
+                  { value: "end_user", label: t("billing_admin.target_kind.end_user") },
+                ]}
+              />
+            </FormField>
+            <FormField label={t("billing_admin.manual_plan_label")} required>
+              <Select
+                value={manualPlanId}
+                onChange={(pid) => {
+                  setManualPlanId(pid);
+                  const found = plans.find((p) => p.id === pid);
+                  if (found) {
+                    setManualYuan((found.price_cents / 100).toFixed(2));
+                    setManualDurationDays(
+                      found.kind === "subscription" && found.duration_days > 0
+                        ? String(found.duration_days)
+                        : "",
+                    );
+                  }
+                }}
+                options={plans.map((p) => ({
+                  value: p.id,
+                  label: `${p.name} (${p.kind === "custom_quota" ? t("billing.custom_price_label") : formatYuan(p.price_cents)})`,
+                }))}
+              />
+            </FormField>
+          </div>
+
+          <FormField label={t("billing_admin.target_select_label")} required>
             <Select
               value={manualTargetId}
               onChange={setManualTargetId}
               options={manualKind === "api_key" ? keyOptions : userOptions}
             />
           </FormField>
-          <FormField label={t("billing_admin.manual_plan_label")}>
-            <Select
-              value={manualPlanId}
-              onChange={(pid) => {
-                setManualPlanId(pid);
-                const found = plans.find((p) => p.id === pid);
-                if (found) {
-                  setManualYuan((found.price_cents / 100).toFixed(2));
-                  setManualDurationDays(
-                    found.kind === "subscription" && found.duration_days > 0
-                      ? String(found.duration_days)
-                      : "",
-                  );
-                }
-              }}
-              options={plans.map((p) => ({
-                value: p.id,
-                label: `${p.name} (${p.kind === "custom_quota" ? t("billing.custom_price_label") : formatYuan(p.price_cents)})`,
-              }))}
-            />
-          </FormField>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <FormField label={t("billing_admin.manual_amount_label")}>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField
+              label={t("billing_admin.manual_amount_label")}
+              description={t("billing_admin.manual_amount_desc")}
+            >
               <TextInput
                 type="number"
                 step="0.01"
@@ -517,17 +578,19 @@ export function OrdersTab({
             </FormField>
             <FormField
               label={t("billing_admin.manual_paid_at_label")}
+              optional
               description={t("billing_admin.manual_paid_at_desc")}
             >
-              <TextInput
-                type="datetime-local"
+              <DateTimePicker
                 value={manualPaidAtLocal}
-                onChange={(e) => setManualPaidAtLocal(e.target.value)}
+                onChange={setManualPaidAtLocal}
+                aria-label={t("billing_admin.manual_paid_at_label")}
               />
             </FormField>
           </div>
-          {plans.find((p) => p.id === manualPlanId)?.kind === "subscription" ? (
-            <div className="grid gap-3 sm:grid-cols-2">
+
+          {selectedPlan?.kind === "subscription" ? (
+            <div className="grid gap-4 sm:grid-cols-2">
               <FormField
                 label={t("billing_admin.manual_duration_days_label")}
                 description={t("billing_admin.manual_duration_days_desc")}
@@ -553,14 +616,15 @@ export function OrdersTab({
               </FormField>
             </div>
           ) : null}
-          <FormField label={t("billing_admin.manual_note_label")}>
+
+          <FormField label={t("billing_admin.manual_note_label")} optional>
             <TextInput
               value={manualNote}
               placeholder={t("billing_admin.manual_note_placeholder")}
               onChange={(e) => setManualNote(e.target.value)}
             />
           </FormField>
-        </div>
+        </form>
       </Modal>
     </div>
   );

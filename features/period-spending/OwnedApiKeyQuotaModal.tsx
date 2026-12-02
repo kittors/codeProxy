@@ -123,7 +123,7 @@ export function OwnedApiKeyQuotaModal({
       size="md"
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={saving}>
+          <Button variant="ghost" onClick={onClose} disabled={saving}>
             {t("common.cancel")}
           </Button>
           <Button type="submit" form={formId} variant="primary" loading={saving}>

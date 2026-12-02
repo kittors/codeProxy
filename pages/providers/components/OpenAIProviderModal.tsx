@@ -78,7 +78,7 @@ export function OpenAIProviderModal({
       }
       footer={
         <>
-          <Button variant="secondary" onClick={closeOpenAIEditor}>
+          <Button variant="ghost" onClick={closeOpenAIEditor}>
             {t("providers.cancel")}
           </Button>
           <Button variant="primary" onClick={() => void saveOpenAIDraft()}>
@@ -88,10 +88,10 @@ export function OpenAIProviderModal({
         </>
       }
     >
-      <div className="space-y-5">
+      <div className="space-y-6">
         <OpenAIProviderBasicSection openaiDraft={openaiDraft} setOpenaiDraft={setOpenaiDraft} />
 
-        <div className="border-t border-sn-line pt-5">
+        <div>
           <ModerationProfileSelect
             canRead={moderationPerms.canRead}
             canWrite={moderationPerms.canWrite}

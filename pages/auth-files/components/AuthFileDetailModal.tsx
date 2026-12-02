@@ -335,7 +335,6 @@ export function AuthFileDetailModal({
       bodyHeightClassName="h-[72vh]"
       bodyClassName="flex flex-col !overflow-hidden !pt-1"
       bodyTestId="auth-file-detail-body"
-      footerClassName="border-t border-sn-line pt-3.5"
       onClose={closeModal}
       footer={
         <div
@@ -346,7 +345,6 @@ export function AuthFileDetailModal({
             {detailFile ? (
               <Button
                 variant="secondary"
-                size="sm"
                 onClick={() => downloadTextAsFile(detailText, detailFile.name)}
                 disabled={detailLoading}
               >
@@ -360,7 +358,6 @@ export function AuthFileDetailModal({
             {detailTab === "fields" && !prefixProxyEditor.loading ? (
               <Button
                 variant={hasUnsavedFieldChanges ? "primary" : "secondary"}
-                size="sm"
                 onClick={() => void saveFields()}
                 disabled={saveFieldsDisabled}
                 loading={isFieldsSaving}
@@ -369,7 +366,7 @@ export function AuthFileDetailModal({
               </Button>
             ) : null}
 
-            <Button variant="secondary" size="sm" onClick={closeModal}>
+            <Button variant="ghost" onClick={closeModal}>
               {t("auth_files.close")}
             </Button>
           </div>

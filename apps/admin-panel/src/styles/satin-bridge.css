@@ -239,10 +239,23 @@
     --sn-icon: 18px;
   }
 
+  .sn-field {
+    align-content: start;
+  }
   .sn-input {
     --sn-h: 2.25rem;
     --sn-px: 11px;
     font-size: calc(0.875rem * var(--sn-font-scale, 1));
+  }
+  /* 隐藏浏览器原生 number 输入框上下箭头，保持 Satin 纯净控件观感。 */
+  input.sn-input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  input.sn-input[type="number"]::-webkit-inner-spin-button,
+  input.sn-input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
   }
   .sn-input.sn-sm {
     --sn-h: 2rem;
@@ -339,6 +352,11 @@
     width: 100%;
     grid-auto-flow: column;
     grid-auto-columns: 1fr;
+  }
+  /* form.css 中 `.sn-seg button { all: unset }` 会把 box-sizing 还原成 content-box，
+     全宽分段控件叠加 w-full + padding 时会把按钮与滑块向右撑出轨道，需显式恢复 border-box。 */
+  .sn-seg button {
+    box-sizing: border-box;
   }
   .dark:not([data-theme="dark"]) .sn-seg .sn-thumb {
     background: #3a3a3c;
@@ -506,7 +524,8 @@
   /* 弹窗内 Top Layer 浮层宿主：挂在 <dialog> 内故非 inert，同时处于 Top Layer 弹窗之上且视口定位不受拖拽影响。 */
   [data-modal-portal-host] {
     position: fixed;
-    inset: 0;
+    top: 0;
+    left: 0;
     width: 100%;
     height: 100%;
     max-width: none;
@@ -518,6 +537,11 @@
     color: inherit;
     overflow: visible;
     pointer-events: none;
+  }
+  /* 弹窗内弹出的日期/时间等面板与弹窗同属 --sn-overlay，需要更高阴影与细边区分层级。 */
+  [data-modal-portal-host] .sn-pop {
+    box-shadow: var(--sn-e2);
+    border: 1px solid var(--sn-line);
   }
 
   /* Satin 原生抽屉适配（对齐 overlay.css `.sn-drawer` / `.sn-drawer-scrim` 并兼容仅带 .dark 的场景） */

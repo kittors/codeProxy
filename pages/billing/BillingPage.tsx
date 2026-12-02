@@ -140,10 +140,15 @@ function BillingWorkspace() {
     );
   }
 
+  const isListTab = tab === "bindings" || tab === "orders";
+
   return (
-    <Tabs value={tab} onValueChange={(next) => setTab(next as BillingTabKey)} size="sm">
-      <section className="flex flex-col gap-4">
-        <div className="sticky top-0 z-20 -mx-4 bg-sn-workspace px-4 pt-3 pb-1 sm:-mx-6 sm:px-6">
+    <section
+      data-page-fill={isListTab ? "always" : undefined}
+      className={isListTab ? "flex min-h-0 flex-1 flex-col gap-3" : "flex flex-col gap-4"}
+    >
+      <Tabs value={tab} onValueChange={(next) => setTab(next as BillingTabKey)} size="sm">
+        <div className={isListTab ? "shrink-0 pb-1" : "sticky top-0 z-20 -mx-4 bg-sn-workspace px-4 pt-3 pb-1 sm:-mx-6 sm:px-6"}>
           <TabsList aria-label={t("shell.nav_billing")} className="max-w-full">
             <TabsTrigger value="gateway">{t("billing_admin.tab_gateway")}</TabsTrigger>
             <TabsTrigger value="plans">{t("billing_admin.tab_plans")}</TabsTrigger>
@@ -165,7 +170,7 @@ function BillingWorkspace() {
           />
         </TabsContent>
 
-        <TabsContent value="bindings" className="mt-0">
+        <TabsContent value="bindings" className="mt-0 flex min-h-0 flex-1 flex-col">
           <BindingsTab
             bindings={bindings}
             plans={plans}
@@ -178,7 +183,7 @@ function BillingWorkspace() {
           />
         </TabsContent>
 
-        <TabsContent value="orders" className="mt-0">
+        <TabsContent value="orders" className="mt-0 flex min-h-0 flex-1 flex-col">
           <OrdersTab
             plans={plans}
             users={users}
@@ -187,8 +192,8 @@ function BillingWorkspace() {
             onOrderMutated={loadWorkspace}
           />
         </TabsContent>
-      </section>
-    </Tabs>
+      </Tabs>
+    </section>
   );
 }
 

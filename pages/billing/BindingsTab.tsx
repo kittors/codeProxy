@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "satin-ui/react";
-import type { TableColumnReact } from "satin-ui/react";
 import {
   billingAdminApi,
   type BillingBinding,
@@ -12,21 +11,22 @@ import {
 } from "@code-proxy/api-client";
 import {
   Button,
-  Card,
   Checkbox,
   ConfirmModal,
   CopyButton,
-  EmptyState,
+  DataGrid,
+  DateTimePicker,
   FormField,
+  GridRowActions,
   Modal,
-  SatinTable,
   Select,
   TextInput,
   Textarea,
   ToggleSwitch,
   cn,
-  surface,
+  gridRowActionsColumn,
   useToast,
+  type DataGridColumn,
 } from "@code-proxy/ui";
 import {
   QrCodeSvg,
@@ -35,6 +35,8 @@ import {
   formatYuan,
 } from "@features/portal-billing";
 import { AdjustExpiryModal } from "./AdjustExpiryModal";
+
+const BINDING_FORM_ID = "billing-binding-form";
 
 interface BindingDraft {
   targetKind: BillingTargetKind;
@@ -161,7 +163,7 @@ export function BindingsTab({
       setModalOpen(true);
     }
     onClearInitialTarget?.();
-  }, [bindings, initialTarget, onClearInitialTarget, plans]);
+  }, [bindings, initialTarget, onClearInitialTarget, openEditBinding, plans]);
 
   const openCreate = () => {
     const defaultId = allKeyOptions[0]?.value ?? userOptions[0]?.value ?? "";
@@ -183,7 +185,7 @@ export function BindingsTab({
   };
 
   const handleSave = async () => {
-    if (!draft.targetId) return;
+    if (!draft.targetId || draft.planIds.length === 0 || saving) return;
     setSaving(true);
     try {
       const price_overrides: Record<string, number> = {};
@@ -263,28 +265,34 @@ export function BindingsTab({
     return `${window.location.origin}/#/pay/${b.public_code}`;
   };
 
-  const bindingColumns = useMemo<TableColumnReact<BillingBinding>[]>(
+  const bindingColumns = useMemo<DataGridColumn<BillingBinding>[]>(
     () => [
       {
-        key: "target_label",
-        title: t("billing_admin.col_target"),
+        id: "target_label",
+        header: t("billing_admin.col_target"),
+        pin: "start",
         sortable: true,
-        render: (_, b) => (
-          <div className="flex items-center gap-2.5 py-2">
-            <span className="inline-flex shrink-0 items-center text-[var(--sn-label3)]">
+        sortValue: (b) => b.target_label || b.target_id,
+        width: 228,
+        minWidth: 168,
+        grow: 1.4,
+        skeleton: "two-line",
+        cell: (b) => (
+          <div className="flex min-w-0 items-center gap-2.5 py-1">
+            <span className="inline-flex shrink-0 items-center text-sn-label3">
               <Icon name={b.target_kind === "api_key" ? "key-round" : "user"} size={16} />
             </span>
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 font-medium text-[var(--sn-label)]">
+              <div className="flex items-center gap-1.5 font-medium text-sn-label">
                 <span className="truncate">{b.target_label || b.target_id}</span>
                 {!b.enabled ? (
-                  <span className="sn-tag sn-sm">
+                  <span className="sn-tag sn-sm shrink-0">
                     <i />
                     {t("common.disabled")}
                   </span>
                 ) : null}
               </div>
-              <div className="font-mono text-2xs text-[var(--sn-label3)]">
+              <div className="truncate font-mono text-2xs text-sn-label3">
                 {b.target_subtitle ? `${b.target_subtitle} · ` : ""}
                 {b.key_masked || t(`billing_admin.target_kind.${b.target_kind}`)}
               </div>
@@ -293,10 +301,14 @@ export function BindingsTab({
         ),
       },
       {
-        key: "plan_ids",
-        title: t("billing_admin.col_bound_plans"),
-        render: (_, b) => (
-          <div className="flex flex-wrap gap-1 py-1.5">
+        id: "plan_ids",
+        header: t("billing_admin.col_bound_plans"),
+        width: 248,
+        minWidth: 152,
+        grow: 1.5,
+        overflowTooltip: false,
+        cell: (b) => (
+          <div className="flex flex-wrap gap-1 py-1">
             {b.plan_ids.map((pid) => {
               const p = planById.get(pid);
               const override = b.price_overrides?.[pid];
@@ -311,26 +323,30 @@ export function BindingsTab({
         ),
       },
       {
-        key: "expires_at",
-        title: t("billing_admin.col_expiry_quota"),
-        render: (_, b) => {
+        id: "expires_at",
+        header: t("billing_admin.col_expiry_quota"),
+        width: 196,
+        minWidth: 148,
+        grow: 0.9,
+        skeleton: "two-line",
+        cell: (b) => {
           const exp = formatExpiryRemaining(b.expires_at, t);
           return (
-            <div className="space-y-0.5 py-1.5">
+            <div className="min-w-0 space-y-0.5 py-1">
               <div
                 className={cn(
-                  "inline-flex items-center gap-1.5 text-xs",
+                  "inline-flex max-w-full items-center gap-1.5 text-xs",
                   exp?.expired
-                    ? "text-[var(--sn-danger)]"
+                    ? "text-sn-danger"
                     : exp?.soon
-                      ? "text-[var(--sn-warning)]"
-                      : "text-[var(--sn-label2)]",
+                      ? "text-sn-warning"
+                      : "text-sn-label2",
                 )}
               >
-                <Icon name="calendar" size={13} />
-                <span>{exp ? exp.text : t("billing.no_expiry_limit")}</span>
+                <Icon name="calendar" size={13} className="shrink-0" />
+                <span className="truncate">{exp ? exp.text : t("billing.no_expiry_limit")}</span>
               </div>
-              <div className="font-mono text-2xs text-[var(--sn-label3)]">
+              <div className="truncate font-mono text-2xs text-sn-label3">
                 {b.lifetime_limit_usd > 0
                   ? t("billing_admin.lifetime_cap", {
                       usd: b.lifetime_limit_usd.toFixed(2),
@@ -342,54 +358,68 @@ export function BindingsTab({
         },
       },
       {
-        key: "public_code",
-        title: t("billing_admin.col_public_qr"),
-        render: (_, b) =>
+        id: "public_code",
+        header: t("billing_admin.col_public_qr"),
+        align: "center",
+        width: 120,
+        minWidth: 100,
+        cell: (b) =>
           b.allow_public_pay && b.public_code ? (
-            <Button size="sm" variant="secondary" onClick={() => setQrTarget(b)}>
-              <Icon name="scan" size={13} />
-              {t("billing_admin.view_qr_code")}
-            </Button>
+            <span className="sn-tag sn-sm sn-ok">
+              <i />
+              {t("common.enabled")}
+            </span>
           ) : (
-            <span className="text-xs text-[var(--sn-label3)]">{t("billing_admin.portal_only")}</span>
+            <span className="text-xs text-sn-label3">{t("billing_admin.portal_only")}</span>
           ),
       },
       {
-        key: "actions",
-        title: t("billing.col_action"),
-        align: "right",
-        render: (_, b) =>
-          canWrite ? (
-            <div className="inline-flex items-center justify-end gap-1">
-              <Button size="sm" variant="secondary" onClick={() => setAdjustTarget(b)}>
-                <Icon name="calendar" size={13} />
-                {t("billing_admin.adjust_expiry_btn")}
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => openEditBinding(b)}
-                aria-label={t("common.edit")}
-              >
-                <Icon name="pencil" size={14} />
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => setDeleteTarget(b)}
-                aria-label={t("common.delete")}
-              >
-                <Icon name="trash-2" size={14} />
-              </Button>
-            </div>
-          ) : null,
+        id: "actions",
+        header: t("common.actions", { defaultValue: "操作" }),
+        ...gridRowActionsColumn(canWrite ? 4 : 1),
+        cell: (b) => (
+          <GridRowActions
+            maxInline={canWrite ? 4 : 1}
+            actions={[
+              {
+                key: "qr",
+                label: t("billing_admin.view_qr_code"),
+                icon: <Icon name="scan" size={16} />,
+                unavailable: !(b.allow_public_pay && b.public_code),
+                onClick: () => setQrTarget(b),
+              },
+              {
+                key: "adjust",
+                label: t("billing_admin.adjust_expiry_btn"),
+                icon: <Icon name="calendar" size={16} />,
+                visible: canWrite,
+                onClick: () => setAdjustTarget(b),
+              },
+              {
+                key: "edit",
+                label: t("common.edit"),
+                icon: <Icon name="pencil" size={16} />,
+                visible: canWrite,
+                onClick: () => openEditBinding(b),
+              },
+              {
+                key: "delete",
+                label: t("common.delete"),
+                icon: <Icon name="trash-2" size={16} />,
+                destructive: true,
+                visible: canWrite,
+                onClick: () => setDeleteTarget(b),
+              },
+            ]}
+          />
+        ),
       },
     ],
     [canWrite, openEditBinding, planById, t],
   );
 
   return (
-    <div className="space-y-4">
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-sn-label3">{t("billing_admin.bindings_intro")}</p>
         {canWrite ? (
@@ -400,53 +430,60 @@ export function BindingsTab({
         ) : null}
       </div>
 
-      {bindings.length === 0 ? (
-        <Card>
-          <EmptyState
-            scene="projects"
-            title={t("billing_admin.no_bindings_title")}
-            description={t("billing_admin.no_bindings_desc")}
-            action={
-              canWrite && plans.length > 0 ? (
-                <Button size="sm" variant="primary" onClick={openCreate}>
-                  <Icon name="plus" size={14} />
-                  {t("billing_admin.create_binding")}
-                </Button>
-              ) : undefined
-            }
-          />
-        </Card>
-      ) : (
-        <SatinTable
-          rowKey="id"
-          label={t("billing_admin.col_target")}
-          columns={bindingColumns}
-          data={bindings}
-        />
-      )}
+      <DataGrid<BillingBinding>
+        id="billing-bindings"
+        fill
+        fitColumns
+        label={t("billing_admin.tab_bindings")}
+        columns={bindingColumns}
+        rows={bindings}
+        rowKey={(b) => b.id}
+        empty={{
+          scene: "projects",
+          title: t("billing_admin.no_bindings_title"),
+          description: t("billing_admin.no_bindings_desc"),
+          action:
+            canWrite && plans.length > 0 ? (
+              <Button size="sm" variant="primary" onClick={openCreate}>
+                <Icon name="plus" size={14} />
+                {t("billing_admin.create_binding")}
+              </Button>
+            ) : undefined,
+        }}
+      />
 
       <Modal
         open={modalOpen}
         title={t("billing_admin.binding_modal_title")}
+        description={t("billing_admin.binding_modal_desc")}
         size="md"
         onClose={() => setModalOpen(false)}
+        onSubmitShortcut={() => void handleSave()}
         footer={
-          <div className="flex justify-end gap-2">
-            <Button size="sm" variant="secondary" onClick={() => setModalOpen(false)}>
+          <>
+            <Button variant="ghost" onClick={() => setModalOpen(false)} disabled={saving}>
               {t("common.cancel")}
             </Button>
             <Button
-              size="sm"
+              type="submit"
+              form={BINDING_FORM_ID}
               variant="primary"
-              disabled={saving || !draft.targetId || draft.planIds.length === 0}
-              onClick={() => void handleSave()}
+              loading={saving}
+              disabled={!draft.targetId || draft.planIds.length === 0}
             >
-              {saving ? t("common.saving") : t("common.save")}
+              {t("common.save")}
             </Button>
-          </div>
+          </>
         }
       >
-        <div className="space-y-4">
+        <form
+          id={BINDING_FORM_ID}
+          className="space-y-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void handleSave();
+          }}
+        >
           <div className="grid gap-4 sm:grid-cols-2 [&>*]:min-w-0">
             <FormField label={t("billing_admin.target_kind_label")}>
               <Select
@@ -484,7 +521,7 @@ export function BindingsTab({
                 return (
                   <div
                     key={plan.id}
-                    className={`${surface({ tone: "inset", radius: "xl" })} flex flex-wrap items-center justify-between gap-2 px-3 py-2`}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-sn-subtle px-3 py-2"
                   >
                     <label className="flex cursor-pointer items-center gap-2 text-xs text-sn-label">
                       <Checkbox checked={checked} onCheckedChange={() => togglePlan(plan.id)} />
@@ -556,7 +593,7 @@ export function BindingsTab({
             </div>
           </div>
 
-          <FormField label={t("billing_admin.binding_note_label")}>
+          <FormField label={t("billing_admin.binding_note_label")} optional>
             <Textarea
               rows={2}
               value={draft.note}
@@ -565,7 +602,7 @@ export function BindingsTab({
             />
           </FormField>
 
-          <div className={`${surface({ tone: "inset", radius: "xl" })} space-y-2 p-3`}>
+          <div className="space-y-3 rounded-xl bg-sn-subtle p-3">
             <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-sn-label">
               <Checkbox
                 checked={draft.setExpiresAt}
@@ -575,14 +612,15 @@ export function BindingsTab({
             </label>
             {draft.setExpiresAt ? (
               <div className="flex flex-wrap items-center gap-2">
-                <TextInput
-                  type="datetime-local"
+                <DateTimePicker
+                  className="min-w-0 flex-1"
                   value={draft.expiresAtLocal}
-                  onChange={(e) => setDraft((p) => ({ ...p, expiresAtLocal: e.target.value }))}
+                  onChange={(value) => setDraft((p) => ({ ...p, expiresAtLocal: value }))}
+                  aria-label={t("billing_admin.manual_expiry_toggle")}
                 />
                 <Button
                   size="sm"
-                  variant="secondary"
+                  variant="ghost"
                   onClick={() => setDraft((p) => ({ ...p, expiresAtLocal: "" }))}
                 >
                   {t("billing_admin.clear_expiry")}
@@ -590,14 +628,53 @@ export function BindingsTab({
               </div>
             ) : null}
           </div>
-        </div>
+        </form>
       </Modal>
 
       <Modal
         open={Boolean(qrTarget)}
         title={t("billing_admin.qr_modal_title")}
+        description={t("billing_admin.qr_modal_desc")}
         size="sm"
+        dirty={false}
         onClose={() => setQrTarget(null)}
+        footerStart={
+          qrTarget && canWrite ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={rotating}
+              onClick={() => void handleRotateCode(qrTarget)}
+            >
+              <Icon name="refresh-cw" size={14} className={rotating ? "animate-spin" : ""} />
+              {t("billing_admin.rotate_qr_code")}
+            </Button>
+          ) : undefined
+        }
+        footer={
+          qrTarget ? (
+            <>
+              <a
+                href={resolvePublicUrl(qrTarget)}
+                target="_blank"
+                rel="noreferrer"
+                className="sn-btn sn-secondary"
+              >
+                <Icon name="external-link" size={14} />
+                {t("billing_admin.open_pay_page")}
+              </a>
+              <Button
+                variant="primary"
+                onClick={() =>
+                  downloadQrPng(resolvePublicUrl(qrTarget), `pay-${qrTarget.public_code}.png`)
+                }
+              >
+                <Icon name="download" size={14} />
+                {t("billing_admin.download_qr_png")}
+              </Button>
+            </>
+          ) : undefined
+        }
       >
         {qrTarget ? (
           <div className="flex flex-col items-center gap-4 py-1 text-center">
@@ -607,50 +684,16 @@ export function BindingsTab({
                 <div className="font-mono text-xs text-sn-label3">{qrTarget.key_masked}</div>
               ) : null}
             </div>
-            <div className="rounded-xl bg-white p-3 shadow-sm ring-1 ring-sn-label/10">
+            <div className="rounded-xl bg-white p-3">
               <QrCodeSvg
                 value={resolvePublicUrl(qrTarget)}
                 size={216}
                 label={qrTarget.target_label}
               />
             </div>
-            <div
-              className={`${surface({ tone: "inset", radius: "xl" })} flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs`}
-            >
+            <div className="flex w-full items-center justify-between gap-2 rounded-xl bg-sn-subtle px-3 py-2 text-left text-xs">
               <span className="truncate font-mono text-sn-label2">{resolvePublicUrl(qrTarget)}</span>
               <CopyButton value={resolvePublicUrl(qrTarget)} label={t("common.copy")} />
-            </div>
-            <div className="flex flex-wrap justify-center gap-2">
-              <Button
-                size="sm"
-                variant="primary"
-                onClick={() =>
-                  downloadQrPng(resolvePublicUrl(qrTarget), `pay-${qrTarget.public_code}.png`)
-                }
-              >
-                <Icon name="download" size={14} />
-                {t("billing_admin.download_qr_png")}
-              </Button>
-              <a
-                href={resolvePublicUrl(qrTarget)}
-                target="_blank"
-                rel="noreferrer"
-                className="sn-btn sn-tertiary sn-sm"
-              >
-                <Icon name="external-link" size={13} />
-                {t("billing_admin.open_pay_page")}
-              </a>
-              {canWrite ? (
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  disabled={rotating}
-                  onClick={() => void handleRotateCode(qrTarget)}
-                >
-                  <Icon name="refresh-cw" size={13} className={rotating ? "animate-spin" : ""} />
-                  {t("billing_admin.rotate_qr_code")}
-                </Button>
-              ) : null}
             </div>
           </div>
         ) : null}
