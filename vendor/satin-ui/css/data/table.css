@@ -1,11 +1,28 @@
 /* Satin：数据表格（从 data.css 拆出的独立样式分片）。 */
 @layer satin {
-.sn-tbl-wrap { position: relative; min-width: 0; border-radius: var(--sn-r-lg); border: 1px solid var(--sn-line); overflow: hidden; --sn-rh: 52px; }
-[data-theme="dark"] .sn-tbl-wrap, .dark .sn-tbl-wrap { border-color: var(--sn-line); }
+.sn-tbl-wrap { position: relative; min-width: 0; border-radius: var(--sn-r-lg); border: 1px solid var(--sn-line); overflow: hidden; --sn-rh: 52px;
+  --sn-tbl-bg: var(--sn-raised);
+  --sn-tbl-head-bg: color-mix(in srgb, var(--sn-label) 2.5%, var(--sn-tbl-bg));
+  --sn-tbl-hover-bg: color-mix(in srgb, #000 4%, var(--sn-tbl-bg));
+  --sn-tbl-active-bg: color-mix(in srgb, #000 7%, var(--sn-tbl-bg));
+  --sn-tbl-detail-bg: color-mix(in srgb, var(--sn-label) 2%, var(--sn-tbl-bg));
+  --sn-tbl-stripe-bg: color-mix(in srgb, var(--sn-label) 3%, var(--sn-tbl-bg));
+  background: var(--sn-tbl-bg); }
+[data-theme="dark"] .sn-tbl-wrap, .dark .sn-tbl-wrap { border-color: var(--sn-line);
+  --sn-tbl-head-bg: color-mix(in srgb, #fff 3%, var(--sn-tbl-bg));
+  --sn-tbl-hover-bg: color-mix(in srgb, #fff 5.5%, var(--sn-tbl-bg));
+  --sn-tbl-active-bg: color-mix(in srgb, #fff 9.5%, var(--sn-tbl-bg));
+  --sn-tbl-detail-bg: color-mix(in srgb, #fff 2.4%, var(--sn-tbl-bg));
+  --sn-tbl-stripe-bg: color-mix(in srgb, #fff 2.5%, var(--sn-tbl-bg)); }
 .sn-tbl-wrap.sn-compact { --sn-rh: 40px; }
 .sn-tbl-wrap.sn-comfortable { --sn-rh: 60px; }
 .sn-tbl { width: 100%; border-collapse: separate; border-spacing: 0; font: 400 calc(13px * var(--sn-font-scale, 1))/calc(20px * var(--sn-font-scale, 1)) var(--sn-sans); outline: none; } /* 表格本身不画浏览器的焦点框：键盘走格子时由选中框表示焦点 */
-.sn-tbl th { height: 40px; padding: 0 12px; text-align: left; font: 500 calc(12px * var(--sn-font-scale, 1))/calc(16px * var(--sn-font-scale, 1)) var(--sn-sans); color: var(--sn-label3); white-space: nowrap; box-shadow: inset 0 -1px 0 var(--sn-line); background: var(--sn-raised); }
+.sn-tbl th { height: 40px; padding: 0 12px; text-align: left; font: 500 calc(12px * var(--sn-font-scale, 1))/calc(16px * var(--sn-font-scale, 1)) var(--sn-sans); color: var(--sn-label3); white-space: nowrap; box-shadow: inset 0 -1px 0 var(--sn-line); background: var(--sn-tbl-head-bg); }
+/* 有外框表格首末数据列保持 16px 舒展呼吸边距，贴合卡片与工具条左/右缘 */
+.sn-tbl-wrap:not(.sn-plain) .sn-tbl th:first-child:not(.sn-ck):not(.sn-ck-only):not(.sn-tbl-pick):not(.sn-tbl-exp),
+.sn-tbl-wrap:not(.sn-plain) .sn-tbl td:first-child:not(.sn-ck):not(.sn-ck-only):not(.sn-tbl-pick):not(.sn-tbl-exp) { padding-left: 16px; }
+.sn-tbl-wrap:not(.sn-plain) .sn-tbl th:last-child:not(.sn-acts),
+.sn-tbl-wrap:not(.sn-plain) .sn-tbl td:last-child:not(.sn-acts) { padding-right: 16px; }
 .sn-tbl th.sn-r, .sn-tbl td.sn-r { text-align: right; }
 .sn-tbl th.sn-c, .sn-tbl td.sn-c { text-align: center; }
 .sn-tbl th.sn-r .sn-sort { flex-direction: row-reverse; } /* 数字列：标题贴右边，和下面的数字对齐，排序箭头放在标题左边（和数据表格一样） */
@@ -25,7 +42,7 @@
 .sn-tbl th .sn-sort.sn-on { color: var(--sn-label); }
 .sn-tbl th .sn-sort.sn-on .sn-ic { opacity: 1; }
 .sn-tbl th .sn-sort.sn-desc .sn-ic { rotate: 180deg; }
-.sn-tbl td { height: var(--sn-rh); padding: 0 12px; background-color: var(--sn-raised); box-shadow: inset 0 -1px 0 var(--sn-line); transition: height .24s var(--sn-ease-in-out), background-color .1s var(--sn-ease-out); white-space: nowrap; }
+.sn-tbl td { height: var(--sn-rh); padding: 0 12px; background-color: var(--sn-tbl-bg); box-shadow: inset 0 -1px 0 var(--sn-line); transition: height .24s var(--sn-ease-in-out), background-color .1s var(--sn-ease-out); white-space: nowrap; }
 /* 最后一行（看得见的最后一行：收起的下级、空状态行藏着时不算）不画底线——下面要么是合计行（它自己画上线，吸附在底部时也要这条线），要么是外框 */
 .sn-tbl tbody tr:nth-last-child(1 of :not([hidden])) td { box-shadow: none; }
 /* 限高与横滚：表头、合计行吸附；横向永久禁回弹并隐藏原生粗滚动条；表内悬浮细滚动条避让表头/合计行、高于固定列且不压数字列 */
@@ -48,18 +65,18 @@
 .sn-tbl tbody tr:is(.adding, .leaving) > td::before,
 .sn-tbl tbody tr.sn-open:is(.adding, .leaving) > td::after { opacity: var(--sn-row-op, 1); }
 @media (hover: hover) {
-.sn-tbl tbody tr:not(.sn-tbl-empty):not(.sn-tbl-detail):hover td { background: var(--sn-fill-hover-solid); } } /* 格子的底都不透明（悬停、选中也是）：行和行、列和列交叉时一个盖住另一个，不叠字 */
+.sn-tbl tbody tr:not(.sn-tbl-empty):not(.sn-tbl-detail):hover td { background: var(--sn-tbl-hover-bg); } } /* 格子的底都不透明（悬停、选中也是）：行和行、列和列交叉时一个盖住另一个，不叠字 */
 /* 有批量操作条时，表格底部让出位置，条不压住最后一行 */
 .sn-tbl-wrap { transition: padding-bottom .26s var(--sn-ease-open); }
 .sn-tbl-wrap.sn-has-bulk { padding-bottom: 64px; }
 .sn-tbl tbody tr.sn-sel td,
-.sn-tbl tbody tr[data-active="true"] td { background: var(--sn-fill-active-solid); }
-.sn-tbl tbody tr[data-tone="danger"] td { background: color-mix(in srgb, var(--sn-raised) 94%, var(--sn-danger)); }
+.sn-tbl tbody tr[data-active="true"] td { background: var(--sn-tbl-active-bg); }
+.sn-tbl tbody tr[data-tone="danger"] td { background: color-mix(in srgb, var(--sn-tbl-bg) 94%, var(--sn-danger)); }
 @media (hover: hover) {
-.sn-tbl tbody tr[data-tone="danger"]:not(.sn-tbl-empty):hover td { background: color-mix(in srgb, var(--sn-raised) 90%, var(--sn-danger)); } }
-.sn-tbl tbody tr[data-tone="warning"] td { background: color-mix(in srgb, var(--sn-raised) 93%, var(--sn-warning)); }
+.sn-tbl tbody tr[data-tone="danger"]:not(.sn-tbl-empty):hover td { background: color-mix(in srgb, var(--sn-tbl-bg) 90%, var(--sn-danger)); } }
+.sn-tbl tbody tr[data-tone="warning"] td { background: color-mix(in srgb, var(--sn-tbl-bg) 93%, var(--sn-warning)); }
 @media (hover: hover) {
-.sn-tbl tbody tr[data-tone="warning"]:not(.sn-tbl-empty):hover td { background: color-mix(in srgb, var(--sn-raised) 89%, var(--sn-warning)); } }
+.sn-tbl tbody tr[data-tone="warning"]:not(.sn-tbl-empty):hover td { background: color-mix(in srgb, var(--sn-tbl-bg) 89%, var(--sn-warning)); } }
 .sn-tbl tbody tr[data-tone="muted"] td > * { opacity: .55; }
 .sn-tbl tbody tr.sn-clickable { cursor: pointer; }
 .sn-tbl tbody tr:focus-visible { outline: 2px solid var(--sn-focus); outline-offset: -2px; }
@@ -122,38 +139,38 @@
 .sn-tbl .sn-ck .sn-check { vertical-align: middle; }
 .sn-tbl .sn-exp { margin: 0 -4px 0 -6px; } /* 展开箭头本身是共用的 .disc（buttons.css） */
 .sn-tbl .sn-cnt { font: 400 calc(12px * var(--sn-font-scale, 1))/calc(16px * var(--sn-font-scale, 1)) var(--sn-sans); color: var(--sn-label3); }
-.sn-tbl tr.sn-kid td { background: color-mix(in srgb, var(--sn-label) 1.5%, var(--sn-raised)); }
-.sn-tbl tbody tr td.sn-mg, .sn-tbl tbody tr.sn-sel td.sn-mg, .sn-tbl tbody tr td.sn-mg-x, .sn-tbl tbody tr.sn-sel td.sn-mg-x { background: var(--sn-raised); transition-property: height; }
+.sn-tbl tr.sn-kid td { background: color-mix(in srgb, var(--sn-label) 1.5%, var(--sn-tbl-bg)); }
+.sn-tbl tbody tr td.sn-mg, .sn-tbl tbody tr.sn-sel td.sn-mg, .sn-tbl tbody tr td.sn-mg-x, .sn-tbl tbody tr.sn-sel td.sn-mg-x { background: var(--sn-tbl-bg); transition-property: height; }
 @media (hover: hover) {
-.sn-tbl tbody tr:not(.sn-tbl-empty):hover td.sn-mg, .sn-tbl tbody tr:not(.sn-tbl-empty):hover td.sn-mg-x { background: var(--sn-raised); } } /* 合并的负责人格子不跟着某一行变色且不做背景色过渡，杜绝过渡瞬间闪灰横条 */
+.sn-tbl tbody tr:not(.sn-tbl-empty):hover td.sn-mg, .sn-tbl tbody tr:not(.sn-tbl-empty):hover td.sn-mg-x { background: var(--sn-tbl-bg); } } /* 合并的负责人格子不跟着某一行变色且不做背景色过渡，杜绝过渡瞬间闪灰横条 */
 /* 限高滚动表中的长合并块：内容在可视区间内优雅吸附于表头下方与合计行上方，既保持自然居中又永不被表头腰斩 */
 .sn-tbl-sc .sn-tbl tbody td.sn-mg > :first-child { position: sticky; top: calc(40px + (var(--sn-rh, 48px) - 20px) / 2); bottom: calc((var(--sn-rh, 48px) - 20px) / 2); }
 .sn-tbl-wrap.sn-tbl-fill .sn-tbl-sc .sn-tbl tbody td.sn-mg > :first-child { top: calc(42px + (var(--sn-rh, 48px) - 20px) / 2); }
 .sn-tbl-sc:has(tfoot) .sn-tbl tbody td.sn-mg > :first-child { bottom: calc(44px + (var(--sn-rh, 48px) - 20px) / 2); }
 .sn-tbl td.sn-mg-y { box-shadow: none; } /* 过渡期间合并块里不画行线 */
-.sn-tbl-wrap.sn-sel-on .sn-tbl td.sn-on.sn-mg-x, .sn-tbl-wrap.sn-sel-on .sn-tbl td.sn-on.sn-mg-o { border-radius: 0; box-shadow: inset 1px 0 0 var(--sn-line), inset -1px -1px 0 var(--sn-line); background: var(--sn-raised); } /* 过渡期间合并块的选中框先不画，到位再出来 */
+.sn-tbl-wrap.sn-sel-on .sn-tbl td.sn-on.sn-mg-x, .sn-tbl-wrap.sn-sel-on .sn-tbl td.sn-on.sn-mg-o { border-radius: 0; box-shadow: inset 1px 0 0 var(--sn-line), inset -1px -1px 0 var(--sn-line); background: var(--sn-tbl-bg); } /* 过渡期间合并块的选中框先不画，到位再出来 */
 .sn-tbl-wrap.sn-sel-on .sn-tbl td.sn-on.sn-mg-x.sn-mg-y { box-shadow: inset 1px 0 0 var(--sn-line), inset -1px 0 0 var(--sn-line); }
 .sn-tbl-wrap.sn-rowsizing td { transition: background-color .1s var(--sn-ease-out); } /* 拖行高时格子高度紧跟指针 */
-.sn-tbl tfoot td { height: 44px; padding: 0 12px; box-shadow: inset 0 1px 0 var(--sn-line); background: color-mix(in srgb, var(--sn-label) 2%, var(--sn-raised)); font: 500 calc(13px * var(--sn-font-scale, 1))/calc(20px * var(--sn-font-scale, 1)) var(--sn-sans); color: var(--sn-label2); }
+.sn-tbl tfoot td { height: 44px; padding: 0 12px; box-shadow: inset 0 1px 0 var(--sn-line); background: color-mix(in srgb, var(--sn-label) 2%, var(--sn-tbl-bg)); font: 500 calc(13px * var(--sn-font-scale, 1))/calc(20px * var(--sn-font-scale, 1)) var(--sn-sans); color: var(--sn-label2); }
 .sn-tbl tfoot b { color: var(--sn-label); font-variant-numeric: tabular-nums; }
 .sn-tbl-merge { margin-right: 8px; font: 400 calc(13px * var(--sn-font-scale, 1))/calc(20px * var(--sn-font-scale, 1)) var(--sn-sans); color: var(--sn-label2); }
 /* 选中：仅可文字编辑单元格出现 1.5px 柔和细框 + 微圆角；键盘落在不可编辑单元格时仅铺极淡中性定位底色（无边框）；改名：白底输入框 */
-.sn-tbl-wrap.sn-sel-on .sn-tbl td.sn-on { border-radius: 2px; box-shadow: inset 0 0 0 1.5px var(--sn-sel-ring), inset 0 0 0 3px color-mix(in srgb, var(--sn-accent) 6%, transparent); background: color-mix(in srgb, var(--sn-accent) 4%, var(--sn-raised)); }
-.sn-tbl-wrap.sn-kbd-on .sn-tbl td.sn-on { background: color-mix(in srgb, var(--sn-label) 5%, var(--sn-raised)); }
+.sn-tbl-wrap.sn-sel-on .sn-tbl td.sn-on { border-radius: 2px; box-shadow: inset 0 0 0 1.5px var(--sn-sel-ring), inset 0 0 0 3px color-mix(in srgb, var(--sn-accent) 6%, transparent); background: color-mix(in srgb, var(--sn-accent) 4%, var(--sn-tbl-bg)); }
+.sn-tbl-wrap.sn-kbd-on .sn-tbl td.sn-on { background: color-mix(in srgb, var(--sn-label) 5%, var(--sn-tbl-bg)); }
 .sn-tbl td.sn-editing { position: relative; }
 .sn-tbl .sn-cell-ed { --sn-ed-inset: 4px 6px; font-weight: 500; } /* 编辑框本身是共用的 .cell-ed（form.css） */
 /* 拖行：被拖的块就在落点（底色略亮 + 外框 + 一点阴影），其他行让开 */
 .sn-tbl tbody tr.sn-lift { z-index: 3; transition: opacity .15s var(--sn-ease-out); } /* 被拖的项目（连同分集）：浮起来跟着指针走 */
-.sn-tbl tbody tr.sn-lift td { background: var(--sn-raised); box-shadow: none; }
+.sn-tbl tbody tr.sn-lift td { background: var(--sn-tbl-bg); box-shadow: none; }
 @media (hover: hover) {
-.sn-tbl tbody tr.sn-lift:not(.sn-tbl-empty):hover td { background: var(--sn-raised); box-shadow: none; } } /* 实色底：不透出下面的行（悬停的半透明底不能盖过它） */
+.sn-tbl tbody tr.sn-lift:not(.sn-tbl-empty):hover td { background: var(--sn-tbl-bg); box-shadow: none; } } /* 实色底：不透出下面的行（悬停的半透明底不能盖过它） */
 .sn-tbl tbody tr.sn-lift.sn-out { opacity: .55; }
 .sn-tbl-lift { position: absolute; left: 0; right: 0; z-index: 4; pointer-events: none; box-shadow: var(--sn-lift-shadow); transition: opacity .16s var(--sn-ease-out); animation: sn-g-lift-in .16s var(--sn-ease-out); } /* 被拖的那一块的投影和细边 */
 .sn-tbl-lift.sn-out { opacity: .55; }
 .sn-tbl-lift.sn-settle { opacity: 0; } /* 松手：落进空位的同时投影淡掉 */
-.sn-tbl-gap { position: absolute; left: 0; right: 0; background: color-mix(in srgb, var(--sn-label) 5%, var(--sn-raised)); pointer-events: none; } /* 贴边、不圆角不描边：像空出来的一行 */ /* 让出来的空位 = 落点（放在表格前面，滑过的行盖在它上面） */
+.sn-tbl-gap { position: absolute; left: 0; right: 0; background: color-mix(in srgb, var(--sn-label) 5%, var(--sn-tbl-bg)); pointer-events: none; } /* 贴边、不圆角不描边：像空出来的一行 */ /* 让出来的空位 = 落点（放在表格前面，滑过的行盖在它上面） */
 .sn-tbl-colgap { left: 0; right: auto; } /* 拖列时被拖那一列留下的空位：竖着的一条，跟着这一列的位置走 */
-.sn-tbl-colghost { position: absolute; z-index: 5; pointer-events: none; border-radius: 8px; overflow: hidden; background: var(--sn-raised); box-shadow: var(--sn-lift-shadow); transition: opacity .16s var(--sn-ease-out); } /* 拖列：浮起来的整列（表头、每一行、合计），和拖起来的行同一套细边 + 投影 */
+.sn-tbl-colghost { position: absolute; z-index: 5; pointer-events: none; border-radius: 8px; overflow: hidden; background: var(--sn-tbl-bg); box-shadow: var(--sn-lift-shadow); transition: opacity .16s var(--sn-ease-out); } /* 拖列：浮起来的整列（表头、每一行、合计），和拖起来的行同一套细边 + 投影 */
 .sn-tbl-colghost .sn-tbl { table-layout: fixed; }
 .sn-tbl-colghost.sn-away { opacity: .55; } /* 拿到表格外：变淡，松手就回原处 */
 /* 拖行高：每行左边那一格里一条和表格一样宽的手柄（任何一列的下边线都能拖），悬停出细线；拖的时候一条横线和高度数字 */
@@ -217,8 +234,7 @@
 .sn-tbl .sn-leaf.sn-leaf-empty::after { display: none; }
 /* 通用行详情展开面板（createTable 的 detail 选项）：平滑推开、零硬跳、与主行自然衔接 */
 .sn-tbl tbody tr.sn-detail-open > td { box-shadow: none; }
-.sn-tbl tbody tr.sn-tbl-detail > td { height: auto; padding: 0; white-space: normal; background: color-mix(in srgb, var(--sn-label) 2%, var(--sn-raised)); box-shadow: inset 0 -1px 0 var(--sn-line); }
-[data-theme="dark"] .sn-tbl tbody tr.sn-tbl-detail > td { background: color-mix(in srgb, #fff 2.4%, var(--sn-raised)); }
+.sn-tbl tbody tr.sn-tbl-detail > td { height: auto; padding: 0; white-space: normal; background: var(--sn-tbl-detail-bg); box-shadow: inset 0 -1px 0 var(--sn-line); }
 .sn-tbl tbody tr.sn-tbl-detail[hidden] { display: none; }
 .sn-tbl-detail-bd { position: sticky; left: 0; max-width: var(--sn-tbl-vw, 100%); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows calc(240ms * var(--sn-motion-scale, 1)) var(--sn-ease-open), opacity calc(180ms * var(--sn-motion-scale, 1)) var(--sn-ease-out); }
 .sn-tbl tbody tr.sn-tbl-detail.sn-open .sn-tbl-detail-bd { grid-template-rows: 1fr; opacity: 1; }
@@ -240,26 +256,25 @@
 /* ———— 表格的展示形式 ———— */
 /* 斑马纹：隔行一层很淡的底，不画行线（两样都有就重复了）；悬停照样盖一层 */
 .sn-tbl-wrap.sn-striped .sn-tbl tbody td { box-shadow: none; }
-.sn-tbl-wrap.sn-striped .sn-tbl tbody tr:nth-child(even of :not([hidden]):not(.sn-tbl-detail)) td { background: color-mix(in srgb, var(--sn-label) 3%, var(--sn-raised)); }
+.sn-tbl-wrap.sn-striped .sn-tbl tbody tr:nth-child(even of :not([hidden]):not(.sn-tbl-detail)) td { background: var(--sn-tbl-stripe-bg); }
 @media (hover: hover) {
-.sn-tbl-wrap.sn-striped .sn-tbl tbody tr:not(.sn-tbl-empty):not(.sn-tbl-detail):hover td { background: var(--sn-fill-hover-solid); } }
-/* 无外框：放进卡片、面板里，外框和圆角交给外面；表头不另铺底；宽表时可水平平滑滚动不回弹 */
-.sn-tbl-wrap.sn-plain { border: 0; border-radius: 0; overflow: hidden; }
+.sn-tbl-wrap.sn-striped .sn-tbl tbody tr:not(.sn-tbl-empty):not(.sn-tbl-detail):hover td { background: var(--sn-tbl-hover-bg); } }
+/* 无外框：放进卡片、面板里，外框和圆角交给外面；底色继承宿主 --sn-backdrop，保证表头吸顶与固定列不透字且与宿主无缝同色 */
+.sn-tbl-wrap.sn-plain { border: 0; border-radius: 0; overflow: hidden; --sn-tbl-bg: var(--sn-backdrop, var(--sn-raised)); background: var(--sn-tbl-bg); }
 .sn-tbl-wrap.sn-plain > .sn-tbl-sc,
-.sn-tbl-wrap.sn-plain > .sn-sa > .sn-tbl-sc { overflow-x: auto; }
-.sn-tbl-wrap.sn-plain .sn-tbl th { background: transparent; }
-.sn-tbl-wrap.sn-plain .sn-tbl td { background: transparent; }
-/* 无外框表格的固定列与悬停/选中态保持不透明实色底，防止横滚时底下滚动列透字 */
-.sn-tbl-wrap.sn-plain .sn-tbl th.sn-pin-l,
-.sn-tbl-wrap.sn-plain .sn-tbl th.sn-pin-r,
-.sn-tbl-wrap.sn-plain .sn-tbl td.sn-pin-l,
-.sn-tbl-wrap.sn-plain .sn-tbl td.sn-pin-r { background: var(--sn-raised); }
+.sn-tbl-wrap.sn-plain > .sn-sa > .sn-tbl-sc { overflow-x: auto; background: var(--sn-tbl-bg); }
+.sn-tbl-wrap.sn-plain .sn-tbl th { background: var(--sn-tbl-bg); }
+.sn-tbl-wrap.sn-plain .sn-tbl td { background: var(--sn-tbl-bg); }
+/* 无外框表格的悬停/选中态基于宿主底色 --sn-tbl-bg 柔和提亮，避免在弹窗(--sn-overlay)中反向变黑 */
 @media (hover: hover) {
-.sn-tbl-wrap.sn-plain .sn-tbl tbody tr:not(.sn-tbl-empty):not(.sn-tbl-detail):hover td { background: var(--sn-fill-hover-solid); } }
+.sn-tbl-wrap.sn-plain .sn-tbl tbody tr:not(.sn-tbl-empty):not(.sn-tbl-detail):hover td { background: var(--sn-tbl-hover-bg); } }
 .sn-tbl-wrap.sn-plain .sn-tbl tbody tr.sn-sel td,
-.sn-tbl-wrap.sn-plain .sn-tbl tbody tr[data-active="true"] td { background: var(--sn-fill-active-solid); }
-.sn-tbl-wrap.sn-plain .sn-tbl th:first-child, .sn-tbl-wrap.sn-plain .sn-tbl td:first-child { padding-left: 0; }
-.sn-tbl-wrap.sn-plain .sn-tbl th:last-child, .sn-tbl-wrap.sn-plain .sn-tbl td:last-child { padding-right: 0; }
+.sn-tbl-wrap.sn-plain .sn-tbl tbody tr[data-active="true"] td { background: var(--sn-tbl-active-bg); }
+/* 仅纯静态无固定列、无横向溢出的轻量卡片内嵌表允许首末列齐平外层容器；fill / 固定列 / 溢出表保留安全内边距杜绝 0px 贴壁 */
+.sn-tbl-wrap.sn-plain:not(.sn-tbl-fill):not(.sn-has-pin):not([data-x-overflow="true"]) .sn-tbl th:first-child:not(.sn-ck):not(.sn-ck-only):not(.sn-tbl-pick):not(.sn-tbl-exp),
+.sn-tbl-wrap.sn-plain:not(.sn-tbl-fill):not(.sn-has-pin):not([data-x-overflow="true"]) .sn-tbl td:first-child:not(.sn-ck):not(.sn-ck-only):not(.sn-tbl-pick):not(.sn-tbl-exp) { padding-left: 0; }
+.sn-tbl-wrap.sn-plain:not(.sn-tbl-fill):not(.sn-has-pin):not([data-x-overflow="true"]) .sn-tbl th:last-child,
+.sn-tbl-wrap.sn-plain:not(.sn-tbl-fill):not(.sn-has-pin):not([data-x-overflow="true"]) .sn-tbl td:last-child { padding-right: 0; }
 /* 放入无内边距卡片（.sn-panel.sn-flush）时，首末列自动对齐面板 20px 内边距，避免文字贴壁 0px 裁切 */
 .sn-panel.sn-flush > .sn-tbl-wrap.sn-plain .sn-tbl th:first-child,
 .sn-panel.sn-flush > .sn-tbl-wrap.sn-plain .sn-tbl td:first-child { padding-left: var(--sn-sp-20); }
@@ -283,18 +298,19 @@
 .sn-tbl .sn-tbl-pick { width: 44px; padding: 0 8px 0 16px; text-align: center; }
 .sn-tbl .sn-tbl-pick .sn-check { display: inline-flex; align-items: center; justify-content: center; gap: 0; line-height: 0; vertical-align: middle; }
 @media (hover: hover) {
-.sn-tbl tbody tr.sn-tbl-loading:hover td { background-color: var(--sn-raised); } }
+.sn-tbl tbody tr.sn-tbl-loading:hover td { background-color: var(--sn-tbl-bg); } }
 
 /* ———— 表格增强：占满底部剩余高度（.sn-tbl-fill）、左右固定列（.sn-pin-l / .sn-pin-r）、贴底分页栏（.sn-tbl-foot） ———— */
 /* 必须用 flex: 1 1 0%（而非无单位 0）：桌面定高容器里 0% 解析为 0px 精准撑满并内部滚动；移动端 height:auto 容器里 0% 按规范退回内容高度，不会压扁成 0px */
-.sn-tbl-wrap.sn-tbl-fill { display: flex; flex-direction: column; flex: 1 1 0%; min-height: 0; height: 100%; background: var(--sn-raised); }
-.sn-tbl-wrap.sn-tbl-fill .sn-tbl th { height: 42px; background: color-mix(in srgb, var(--sn-label) 2.5%, var(--sn-raised)); }
+.sn-tbl-wrap.sn-tbl-fill { display: flex; flex-direction: column; flex: 1 1 0%; min-height: 0; height: 100%; background: var(--sn-tbl-bg); }
+.sn-tbl-wrap.sn-tbl-fill .sn-tbl th { height: 42px; background: var(--sn-tbl-head-bg); }
+.sn-tbl-wrap.sn-tbl-fill.sn-plain .sn-tbl th { background: var(--sn-tbl-bg); }
 .sn-tbl-wrap.sn-tbl-fill .sn-tbl th.sn-acts,
 .sn-tbl-wrap.sn-tbl-fill .sn-tbl td.sn-acts { padding: 0 16px 0 8px; }
 .sn-tbl-wrap.sn-tbl-fill .sn-tbl td.sn-acts .sn-btn { vertical-align: middle; }
 .sn-tbl-wrap.sn-tbl-fill > .sn-sa { flex: 1 1 0%; min-height: 0; display: flex; flex-direction: column; }
 .sn-tbl-wrap.sn-tbl-fill > .sn-tbl-sc,
-.sn-tbl-wrap.sn-tbl-fill > .sn-sa > .sn-tbl-sc { flex: 1 1 0%; min-height: 0; max-height: none; height: auto; overflow: auto; background: var(--sn-raised); }
+.sn-tbl-wrap.sn-tbl-fill > .sn-sa > .sn-tbl-sc { flex: 1 1 0%; min-height: 0; max-height: none; height: auto; overflow: auto; background: var(--sn-tbl-bg); }
 /* 占满高度时数据行少于可视高度：最后一行保留底部分隔线，与下方干净留白利落收口 */
 .sn-tbl-wrap.sn-tbl-fill .sn-tbl tbody tr:nth-last-child(1 of :not([hidden])) td { box-shadow: inset 0 -1px 0 var(--sn-line); }
 .sn-tbl-wrap.sn-tbl-fill.sn-striped .sn-tbl tbody tr:nth-last-child(1 of :not([hidden])) td { box-shadow: none; }
@@ -305,7 +321,7 @@
 .sn-tbl-wrap.sn-has-foot > .sn-tbl-foot { border-radius: 0 0 calc(var(--sn-r-lg) - 1px) calc(var(--sn-r-lg) - 1px); }
 .sn-tbl-wrap:has(.sn-select.sn-open) { overflow: visible; }
 .sn-tbl-foot { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; min-height: 52px; padding: 10px 16px;
-  border-top: 1px solid var(--sn-line); background: var(--sn-raised); font: 400 calc(12px * var(--sn-font-scale, 1))/1 var(--sn-sans); color: var(--sn-label3); font-variant-numeric: tabular-nums; }
+  border-top: 1px solid var(--sn-line); background: var(--sn-tbl-bg); font: 400 calc(12px * var(--sn-font-scale, 1))/1 var(--sn-sans); color: var(--sn-label3); font-variant-numeric: tabular-nums; }
 .sn-tbl-foot-l { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .sn-tbl-foot-sel { color: var(--sn-label); font-weight: 500; }
 .sn-tbl-ps.sn-select { min-width: 0; }
@@ -347,9 +363,9 @@
 .sn-tbl td.sn-pin-l-end, .sn-tbl th.sn-pin-l-end,
 .sn-tbl td.sn-pin-r-start, .sn-tbl th.sn-pin-r-start { overflow: visible; }
 .sn-tbl .sn-pin-l-end::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 1px; pointer-events: none; opacity: 0;
-  background: var(--sn-line-control); box-shadow: 6px 0 16px 2px var(--sn-tbl-pin-shadow), 2px 0 6px 0 var(--sn-tbl-pin-shadow); transition: opacity .16s var(--sn-ease-out); }
+  background: var(--sn-line); box-shadow: 4px 0 12px 1px var(--sn-tbl-pin-shadow); transition: opacity .16s var(--sn-ease-out); }
 .sn-tbl .sn-pin-r-start::before { content: ""; position: absolute; top: 0; left: 0; bottom: 0; width: 1px; pointer-events: none; opacity: 0;
-  background: var(--sn-line-control); box-shadow: -6px 0 16px 2px var(--sn-tbl-pin-shadow), -2px 0 6px 0 var(--sn-tbl-pin-shadow); transition: opacity .16s var(--sn-ease-out); }
+  background: var(--sn-line); box-shadow: -4px 0 12px 1px var(--sn-tbl-pin-shadow); transition: opacity .16s var(--sn-ease-out); }
 .sn-tbl-wrap.sn-pin-scrolled-l .sn-tbl .sn-pin-l-end::after { opacity: 1; }
 .sn-tbl-wrap.sn-pin-scrolled-r .sn-tbl .sn-pin-r-start::before { opacity: 1; }
 /* 触屏没有悬停：悬停才出现的操作一直显示（09 号 §11） */

@@ -287,7 +287,8 @@ export function CodexRecommendationsModal({
               点一行在右边看详情；当前那一行是选中行的底色与左侧色条。 */}
           <div className="min-w-0 [--rec-max:220px] sm:[--rec-max:300px] lg:[--rec-max:430px]">
             <DataGrid<CodexFingerprintRecommendation>
-              frame={false}
+              frame
+              fitColumns
               rows={items}
               columns={columns}
               rowKey={(item) => item.id}

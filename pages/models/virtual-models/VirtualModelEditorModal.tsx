@@ -374,9 +374,10 @@ export function VirtualModelEditorModal({
                 })}
               </span>
             </div>
-            {/* 成员的先后就是回退顺序：拖行首把手（或聚焦把手按 ↑/↓）调整。表单里的小表，不套外框、按行收高。 */}
+            {/* 成员的先后就是回退顺序：拖行首把手（或聚焦把手按 ↑/↓）调整。 */}
             <DataGrid<VirtualModelMemberDraft>
-              frame={false}
+              frame
+              fitColumns
               rows={draft.members}
               columns={columns}
               rowKey={(member) => member.id}

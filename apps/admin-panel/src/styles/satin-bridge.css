@@ -78,7 +78,7 @@
   --sn-workspace: #ffffff;
   --sn-workspace-line: rgba(0, 0, 0, 0.06);
   --sn-backdrop: var(--sn-workspace);
-  --sn-tbl-pin-shadow: rgba(0, 0, 0, 0.10);
+  --sn-tbl-pin-shadow: rgba(0, 0, 0, 0.08);
   --sn-accent: var(--sn-pref-accent, #1d1d1f);
   --sn-b-primary-hover: var(--sn-pref-accent-hover, color-mix(in srgb, var(--sn-accent) 86%, #fff));
   --sn-on-primary: var(--sn-pref-accent-fg, #ffffff);
@@ -93,14 +93,14 @@
 
 [data-theme="dark"],
 .dark {
-  --sn-shell: #0b0b0e;
-  --sn-side-bg: #0b0b0e;
+  --sn-shell: #121215;
+  --sn-side-bg: #121215;
   --sn-side-active: rgba(255, 255, 255, 0.09);
   --sn-side-active-line: rgba(255, 255, 255, 0.07);
-  --sn-workspace: #16161a;
+  --sn-workspace: #17171b;
   --sn-workspace-line: rgba(255, 255, 255, 0.06);
   --sn-backdrop: var(--sn-workspace);
-  --sn-tbl-pin-shadow: rgba(0, 0, 0, 0.72);
+  --sn-tbl-pin-shadow: rgba(0, 0, 0, 0.36);
   --sn-accent: var(--sn-pref-accent-dark, #f5f5f7);
   --sn-b-primary-hover: var(--sn-pref-accent-hover-dark, color-mix(in srgb, var(--sn-accent) 70%, #fff));
   --sn-on-primary: var(--sn-pref-accent-fg-dark, #000000);
@@ -116,15 +116,15 @@
 /* 兼容仅带 .dark 类的深色上下文（完整同步 satin-ui/css/tokens.css 的 [data-theme="dark"] 令牌）。 */
 .dark:not([data-theme="dark"]) {
   color-scheme: dark;
-  --sn-canvas: #000;
-  --sn-raised: #1c1c1e;
-  --sn-overlay: #2c2c2e;
-  --sn-sunken: #0e0e10;
-  --sn-shell: #0b0b0e;
-  --sn-side-bg: #0b0b0e;
+  --sn-canvas: #121215;
+  --sn-raised: #1c1c21;
+  --sn-overlay: #26262c;
+  --sn-sunken: #17171b;
+  --sn-shell: #121215;
+  --sn-side-bg: #121215;
   --sn-side-active: rgba(255, 255, 255, 0.085);
   --sn-side-active-line: rgba(255, 255, 255, 0.05);
-  --sn-workspace: #16161a;
+  --sn-workspace: #17171b;
   --sn-workspace-line: rgba(255, 255, 255, 0.06);
   --sn-fill-hover: rgba(255, 255, 255, 0.06);
   --sn-fill-active: rgba(255, 255, 255, 0.1);
@@ -140,7 +140,7 @@
   --sn-line-control: rgba(255, 255, 255, 0.14);
   --sn-line-control-hover: rgba(255, 255, 255, 0.24);
   --sn-focus: rgba(255, 255, 255, 0.5);
-  --sn-field: #1c1c1e;
+  --sn-field: #1c1c21;
   --sn-ring: rgba(255, 255, 255, 0.09);
   --sn-danger-ring: rgba(255, 105, 97, 0.18);
   --sn-card-line: rgba(255, 255, 255, 0.09);
@@ -176,7 +176,7 @@
   --sn-tip-shadow: 0 4px 14px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
   --sn-menu-shadow: 0 18px 34px rgba(0, 0, 0, 0.42), 0 2px 4px rgba(0, 0, 0, 0.2),
     inset 0 0 0 1px rgba(255, 255, 255, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  --sn-tbl-pin-shadow: rgba(0, 0, 0, 0.48);
+  --sn-tbl-pin-shadow: rgba(0, 0, 0, 0.36);
   --sn-sa-thumb: rgba(255, 255, 255, 0.28);
   --sn-sa-thumb-hover: rgba(255, 255, 255, 0.48);
   --sn-sk-shine: rgba(255, 255, 255, 0.07);

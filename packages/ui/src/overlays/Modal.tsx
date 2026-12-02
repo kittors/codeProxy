@@ -24,7 +24,7 @@ import {
   OVERLAY_PANEL_EXIT_MS,
   OVERLAY_TRANSFORM_ENTER_MS,
 } from "../utils/motion";
-import { DialogIcon, type DialogTone } from "./DialogIcon";
+import type { DialogTone } from "./DialogIcon";
 import { useOverlayPresence } from "./overlayMotion";
 import {
   hideTopLayerPopover,
@@ -578,16 +578,32 @@ export function Modal({
           ) : null
         ) : (
           // 头部使用 Satin `.sn-hd`（支持按住拖拽与双击复位），头尾不画硬分隔线。
+          // 遵循 Satin 去 AI 规范 `no-icon-box`：不再套 40×40 灰底圆角小方盒；仅 danger / warning 确认语义
+          // 使用 Satin 原生圆形语义标 `.sn-dlg-icon`，其余图标以干净裸矢量方式轻盈呈现。
           <div className="sn-hd flex shrink-0 items-start justify-between gap-3">
-            <div className="flex min-w-0 flex-1 items-start gap-3">
-              {snapshot.icon ? <DialogIcon tone={tone}>{snapshot.icon}</DialogIcon> : null}
-              <div className={["min-w-0", snapshot.icon ? "pt-px" : "pt-0.5"].join(" ")}>
-                <h2
-                  className={[
-                    "flex min-w-0 items-center gap-2 font-semibold tracking-tight text-sn-label",
-                    snapshot.icon ? "text-base" : "text-lg",
-                  ].join(" ")}
+            <div className="flex min-w-0 flex-1 items-start gap-2.5">
+              {snapshot.icon && (tone === "danger" || tone === "warning") ? (
+                <span
+                  aria-hidden="true"
+                  className={
+                    tone === "danger"
+                      ? "sn-dlg-icon mt-0.5 shrink-0"
+                      : "mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-amber-500/12 text-amber-600 dark:bg-amber-400/15 dark:text-amber-300 [&_svg:is(.lucide,.sn-ic)]:size-[18px]"
+                  }
                 >
+                  {snapshot.icon}
+                </span>
+              ) : null}
+              <div className="min-w-0 flex-1 pt-0.5">
+                <h2 className="flex min-w-0 items-center gap-2 text-base font-semibold tracking-tight text-sn-label">
+                  {snapshot.icon && tone !== "danger" && tone !== "warning" ? (
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex shrink-0 items-center justify-center text-sn-label2 [&_svg:is(.lucide,.sn-ic)]:size-[18px]"
+                    >
+                      {snapshot.icon}
+                    </span>
+                  ) : null}
                   <span id={titleId} className="min-w-0 truncate">
                     {snapshot.title}
                   </span>
@@ -598,7 +614,7 @@ export function Modal({
                   ) : null}
                 </h2>
                 {snapshot.description ? (
-                  <div id={descriptionId} className="mt-0.5 text-sm leading-relaxed text-sn-label2">
+                  <div id={descriptionId} className="mt-1 text-sm leading-relaxed text-sn-label2">
                     {snapshot.description}
                   </div>
                 ) : null}

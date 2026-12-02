@@ -119,6 +119,7 @@ export function ManageKeysTabContent({
         <OwnedApiKeysTable
           t={t}
           keys={keys}
+          fitColumns
           busy={busy}
           loading={loading}
           canDelete={() => keys.length > 1}

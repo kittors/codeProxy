@@ -259,17 +259,16 @@ export function ModerationTestModal({ profile, onClose }: ModerationTestModalPro
             ) : null}
 
             {scoreRows.length ? (
-              <div className="overflow-hidden rounded-xl bg-sn-subtle">
-                <DataGrid<ScoreRow>
-                  frame={false}
-                  density="compact"
-                  label={t("content_moderation.score")}
-                  columns={scoreColumns}
-                  rows={scoreRows}
-                  rowKey={(row) => row.category}
-                  maxHeight="13rem"
-                />
-              </div>
+              <DataGrid<ScoreRow>
+                frame
+                fitColumns
+                density="compact"
+                label={t("content_moderation.score")}
+                columns={scoreColumns}
+                rows={scoreRows}
+                rowKey={(row) => row.category}
+                maxHeight="13rem"
+              />
             ) : null}
           </section>
         ) : null}
