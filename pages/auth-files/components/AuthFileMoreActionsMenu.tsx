@@ -9,7 +9,7 @@ import {
 } from "@code-proxy/ui/icons";
 import { Loader } from "satin-ui/react";
 import type { AuthFileItem } from "@code-proxy/api-client";
-import { DropdownMenu, buttonClassName } from "@code-proxy/ui";
+import { Button, DropdownMenu, HoverTooltip, buttonClassName } from "@code-proxy/ui";
 import {
   isRuntimeOnlyAuthFile,
   normalizeProviderKey,
@@ -37,6 +37,40 @@ export function canReauthorizeAuthFile(file: AuthFileItem): boolean {
   if (isRuntimeOnlyAuthFile(file)) return false;
   const provider = normalizeProviderKey(resolveFileType(file));
   return REAUTHORIZABLE_PROVIDERS.has(provider);
+}
+
+const REAUTH_MESSAGE_RE =
+  /reauth_required|invalid_refresh_token|refresh_token_invalidated|refresh_token_reused|token_revoked|your session has ended|try signing in again|sign in again|重新登录|重新授权/i;
+
+/**
+ * Reports whether an auth file is currently stuck in an OAuth re-login state so
+ * the card surfaces a direct one-click re-authorize button alongside the menu
+ * instead of hiding it under "more actions" (where operators often fall back to
+ * the top-right "Add account" button and lose the account's bound proxy).
+ */
+export function needsReauthorizeAuthFile(file: AuthFileItem): boolean {
+  if (!canReauthorizeAuthFile(file)) return false;
+  if (Array.isArray(file.restrictions)) {
+    for (const item of file.restrictions) {
+      if (!item) continue;
+      if (item.cooldown_reason === "reauth_required") return true;
+      if (item.http_status === 401) return true;
+      if (typeof item.status_message === "string" && REAUTH_MESSAGE_RE.test(item.status_message)) {
+        return true;
+      }
+      if (typeof item.reason === "string" && REAUTH_MESSAGE_RE.test(item.reason)) {
+        return true;
+      }
+    }
+  }
+  const claudeHealth = String(file.claude_oauth_health?.status ?? "")
+    .trim()
+    .toLowerCase();
+  if (claudeHealth === "reauth_required" || claudeHealth === "expired" || claudeHealth === "invalid") {
+    return true;
+  }
+  const statusMsg = String(file.status_message ?? "").trim();
+  return statusMsg !== "" && REAUTH_MESSAGE_RE.test(statusMsg);
 }
 
 interface AuthFileMoreActionsMenuProps {
@@ -68,59 +102,76 @@ export function AuthFileMoreActionsMenu({
 }: AuthFileMoreActionsMenuProps) {
   const { t } = useTranslation();
   const showReauthorize = Boolean(onReauthorizeFile) && canReauthorizeAuthFile(file);
+  const showQuickReauthorize = showReauthorize && needsReauthorizeAuthFile(file);
 
   return (
-    <DropdownMenu.Root>
-      <DropdownMenu.Trigger asChild>
-        <button
-          type="button"
-          className={buttonClassName({
-            variant: "ghost",
-            size: actionSize,
-            iconOnly: true,
-          })}
-          aria-label={t("auth_files.more_actions")}
-          title={t("auth_files.more_actions")}
-          data-tooltip-placement="top"
-        >
-          <Ellipsis size={actionIconSize} />
-        </button>
-      </DropdownMenu.Trigger>
-      <DropdownMenu.Portal>
-        <DropdownMenu.Content align="end" sideOffset={8} className="min-w-44">
-          {showReauthorize && onReauthorizeFile ? (
-            <DropdownMenu.Item onSelect={() => onReauthorizeFile(file)}>
-              <KeyRound size={15} />
-              <span>{t("auth_files.reauthorize")}</span>
-            </DropdownMenu.Item>
-          ) : null}
-          <DropdownMenu.Item onSelect={() => openTagsEditor(file)}>
-            <Tags size={15} />
-            <span>{t("auth_files.edit_tags")}</span>
-          </DropdownMenu.Item>
-          {onShareFiles && !runtimeOnly ? (
-            <DropdownMenu.Item onSelect={() => onShareFiles([file.name])}>
-              <Share2 size={15} />
-              <span>{t("resource_sharing.share_action")}</span>
-            </DropdownMenu.Item>
-          ) : null}
-          <DropdownMenu.Item
-            disabled={clearStatusDisabled}
-            onSelect={() => void clearAuthFileStatus(file)}
+    <>
+      {showQuickReauthorize && onReauthorizeFile ? (
+        <HoverTooltip content={t("auth_files.reauthorize")}>
+          <Button
+            variant="ghost"
+            size={actionSize}
+            onClick={() => onReauthorizeFile(file)}
+            title={t("auth_files.reauthorize")}
+            aria-label={t("auth_files.reauthorize")}
+            className="text-amber-600 hover:text-amber-700 dark:text-amber-300 dark:hover:text-amber-200"
           >
-            {clearStatusBusy ? (
-              <Loader variant="arc" size={15} label={t("common.loading")} />
-            ) : (
-              <CircleOff size={15} />
-            )}
-            <span>{t("auth_files.clear_status")}</span>
-          </DropdownMenu.Item>
-          <DropdownMenu.Item onSelect={() => void downloadAuthFile(file)}>
-            <Download size={15} />
-            <span>{t("auth_files.download")}</span>
-          </DropdownMenu.Item>
-        </DropdownMenu.Content>
-      </DropdownMenu.Portal>
-    </DropdownMenu.Root>
+            <KeyRound size={actionIconSize} />
+          </Button>
+        </HoverTooltip>
+      ) : null}
+      <DropdownMenu.Root>
+        <DropdownMenu.Trigger asChild>
+          <button
+            type="button"
+            className={buttonClassName({
+              variant: "ghost",
+              size: actionSize,
+              iconOnly: true,
+            })}
+            aria-label={t("auth_files.more_actions")}
+            title={t("auth_files.more_actions")}
+            data-tooltip-placement="top"
+          >
+            <Ellipsis size={actionIconSize} />
+          </button>
+        </DropdownMenu.Trigger>
+        <DropdownMenu.Portal>
+          <DropdownMenu.Content align="end" sideOffset={8} className="min-w-44">
+            {showReauthorize && onReauthorizeFile ? (
+              <DropdownMenu.Item onSelect={() => onReauthorizeFile(file)}>
+                <KeyRound size={15} />
+                <span>{t("auth_files.reauthorize")}</span>
+              </DropdownMenu.Item>
+            ) : null}
+            <DropdownMenu.Item onSelect={() => openTagsEditor(file)}>
+              <Tags size={15} />
+              <span>{t("auth_files.edit_tags")}</span>
+            </DropdownMenu.Item>
+            {onShareFiles && !runtimeOnly ? (
+              <DropdownMenu.Item onSelect={() => onShareFiles([file.name])}>
+                <Share2 size={15} />
+                <span>{t("resource_sharing.share_action")}</span>
+              </DropdownMenu.Item>
+            ) : null}
+            <DropdownMenu.Item
+              disabled={clearStatusDisabled}
+              onSelect={() => void clearAuthFileStatus(file)}
+            >
+              {clearStatusBusy ? (
+                <Loader variant="arc" size={15} label={t("common.loading")} />
+              ) : (
+                <CircleOff size={15} />
+              )}
+              <span>{t("auth_files.clear_status")}</span>
+            </DropdownMenu.Item>
+            <DropdownMenu.Item onSelect={() => void downloadAuthFile(file)}>
+              <Download size={15} />
+              <span>{t("auth_files.download")}</span>
+            </DropdownMenu.Item>
+          </DropdownMenu.Content>
+        </DropdownMenu.Portal>
+      </DropdownMenu.Root>
+    </>
   );
 }

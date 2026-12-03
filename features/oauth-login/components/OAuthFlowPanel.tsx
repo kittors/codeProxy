@@ -91,6 +91,10 @@ export function OAuthFlowPanel({
   const autoReturn = flow === "redirect" && serverOnLoopback;
   const busy = phase.name === "submitting" || phase.name === "finishing";
   const starting = phase.name === "starting";
+  const trimmedReauthFile = reauthFile?.trim() ?? "";
+  const hasEnabledProxies = proxyEntries.some((entry) => entry.enabled !== false);
+  const showCodexCrossProxyTip =
+    provider.oauth === "codex" && !trimmedReauthFile && !options.proxyId.trim() && hasEnabledProxies;
 
   const launch = async () => {
     setPopupBlocked(false);
@@ -169,6 +173,21 @@ export function OAuthFlowPanel({
               </div>
             ) : (
               <div className="grid gap-3">
+                {trimmedReauthFile ? (
+                  <p
+                    role="note"
+                    className="rounded-xl border border-sn-line bg-sn-raised px-3 py-2 text-xs leading-relaxed text-sn-label2"
+                  >
+                    {t("add_account.options.reauth_proxy_notice", { file: trimmedReauthFile })}
+                  </p>
+                ) : showCodexCrossProxyTip ? (
+                  <p
+                    role="note"
+                    className="rounded-xl border border-amber-500/30 bg-amber-500/[0.08] px-3 py-2 text-xs leading-relaxed text-amber-800 dark:text-amber-200"
+                  >
+                    {t("add_account.options.codex_proxy_reauth_tip")}
+                  </p>
+                ) : null}
                 <div>
                   <Button variant="primary" loading={starting} onClick={() => void launch()}>
                     {starting ? null : <ExternalLink size={15} aria-hidden="true" />}

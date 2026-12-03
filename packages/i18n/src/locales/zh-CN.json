@@ -5199,6 +5199,8 @@
       "proxy_label": "账号网络",
       "proxy_hint": "这个账号之后的请求都走所选代理，部分平台登录时也经过它；留空则跟随全局代理，没有配置全局代理时才用服务器本机网络。",
       "proxy_none": "跟随全局代理",
+      "reauth_proxy_notice": "正在为 {{file}} 重新登录授权，将复用该账号原绑定代理换取令牌；请尽量保持浏览器登录网络与所选代理同地区。",
+      "codex_proxy_reauth_tip": "如需为已有 Codex 账号重新登录，建议直接点该账号卡片上的「重新登录授权」，或在下方「登录选项」中选中其原绑定代理，避免换码与运行跨 IP 触发异常会话。",
       "project_label": "Google Cloud 项目 ID",
       "project_placeholder": "留空自动选择",
       "project_hint": "可选。留空时会自动选择一个可用的项目。",
