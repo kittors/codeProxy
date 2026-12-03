@@ -568,6 +568,92 @@ test.describe("Satin billing tables & modals audit regressions", () => {
       }
       expect(endUsersFanOutCalls).toBe(0);
     });
+
+    test(`Switching across all four billing tabs keeps tablist and toolbar vertically steady with intact board border (${theme})`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await setupBillingPage(page, { dark: theme === "dark" });
+      await page.goto("/#/access/billing?tab=bindings");
+      await expect(page.getByText("曹俊涛 (sk-b****78o1)")).toBeVisible();
+
+      const measureTab = async (tabName: string, actionButtonName?: string) => {
+        await page.getByRole("tab", { name: tabName }).click();
+        if (actionButtonName) {
+          await expect(page.getByRole("button", { name: actionButtonName })).toBeVisible();
+        }
+        await waitForSettled(page.locator('[role="tablist"]').first());
+        return page.evaluate((btnName) => {
+          const board = document.querySelector<HTMLElement>(".cp-work-board");
+          const tablist = document.querySelector<HTMLElement>('[role="tablist"]');
+          const activeTab = tablist?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+          const thumb = tablist?.querySelector<HTMLElement>(".sn-thumb");
+          const boardRect = board?.getBoundingClientRect();
+          const tabRect = tablist?.getBoundingClientRect();
+          const activeRect = activeTab?.getBoundingClientRect();
+          const thumbRect = thumb?.getBoundingClientRect();
+          const boardStyle = board ? getComputedStyle(board) : null;
+          const tabWrapper = tablist?.parentElement;
+          const wrapperRect = tabWrapper?.getBoundingClientRect();
+          const actionBtn = btnName
+            ? [...document.querySelectorAll<HTMLButtonElement>("button")].find((b) =>
+                b.textContent?.includes(btnName),
+              )
+            : null;
+          const actionRect = actionBtn?.getBoundingClientRect();
+          return {
+            tabTop: tabRect?.top ?? -1,
+            tabLeft: tabRect?.left ?? -1,
+            actionTop: actionRect?.top ?? null,
+            boardBorderLeft: boardStyle?.borderLeftWidth ?? "",
+            boardBorderTop: boardStyle?.borderTopWidth ?? "",
+            wrapperClearsLeftBorder: Boolean(
+              boardRect && wrapperRect && wrapperRect.left >= boardRect.left + 0.5,
+            ),
+            thumbMatchesActive: Boolean(
+              activeRect &&
+                thumbRect &&
+                Math.abs(thumbRect.left - activeRect.left) <= 1.5 &&
+                Math.abs(thumbRect.right - activeRect.right) <= 1.5,
+            ),
+          };
+        }, actionButtonName ?? "");
+      };
+
+      const mBindings = await measureTab("绑定与收款码", "新建绑定");
+      const mPlans = await measureTab("付费套餐", "新建套餐");
+      if (SCREENSHOT_DIR) {
+        await page.screenshot({ path: `${SCREENSHOT_DIR}/billing-plans-steady-${theme}.png` });
+      }
+      const mGateway = await measureTab("支付通道配置");
+      if (SCREENSHOT_DIR) {
+        await page.screenshot({ path: `${SCREENSHOT_DIR}/billing-gateway-steady-${theme}.png` });
+      }
+      const mOrders = await measureTab("支付订单", "录入线下收款");
+      const mBindingsBack = await measureTab("绑定与收款码", "新建绑定");
+      if (SCREENSHOT_DIR) {
+        await page.screenshot({ path: `${SCREENSHOT_DIR}/billing-bindings-steady-${theme}.png` });
+      }
+
+      const all = [mBindings, mPlans, mGateway, mOrders, mBindingsBack];
+      const tabTops = all.map((m) => m.tabTop);
+      const tabTopSpread = Math.max(...tabTops) - Math.min(...tabTops);
+      expect(tabTopSpread).toBeLessThanOrEqual(0.5);
+
+      const actionTops = [mBindings.actionTop, mPlans.actionTop, mOrders.actionTop, mBindingsBack.actionTop].filter(
+        (v): v is number => v !== null,
+      );
+      expect(actionTops).toHaveLength(4);
+      const actionTopSpread = Math.max(...actionTops) - Math.min(...actionTops);
+      expect(actionTopSpread).toBeLessThanOrEqual(1);
+
+      for (const m of all) {
+        expect(m.boardBorderLeft).toBe("1px");
+        expect(m.boardBorderTop).toBe("1px");
+        expect(m.wrapperClearsLeftBorder).toBe(true);
+        expect(m.thumbMatchesActive).toBe(true);
+      }
+    });
   }
 
   test("Warmup policy modal replaces native time & datetime-local inputs with Satin pickers", async ({

@@ -15,6 +15,7 @@ import {
   Button,
   Callout,
   EmptyState,
+  ScrollFade,
   SkeletonSection,
   Tabs,
   TabsContent,
@@ -122,15 +123,16 @@ function BillingWorkspace() {
     );
   }
 
-  const isListTab = tab === "bindings" || tab === "orders";
-
+  // 全部 4 个页签共用同一套定高单骨架（data-page-fill="always"）：
+  // 顶部页签栏永远固定不动（无需 sticky/-mx-6 负边距），杜绝跨页签切换时的 12~16px 上下跳动
+  // 及负边距背景块覆盖工作板左描边的问题；表单/卡片类页签在各自 TabsContent 内部平滑滚动。
   return (
     <section
-      data-page-fill={isListTab ? "always" : undefined}
-      className={isListTab ? "flex min-h-0 flex-1 flex-col gap-3" : "flex flex-col gap-4"}
+      data-page-fill="always"
+      className="flex min-h-0 flex-1 flex-col gap-3"
     >
       <Tabs value={tab} onValueChange={(next) => setTab(next as BillingTabKey)} size="sm">
-        <div className={isListTab ? "shrink-0 pb-1" : "sticky top-0 z-20 -mx-4 bg-sn-workspace px-4 pt-3 pb-1 sm:-mx-6 sm:px-6"}>
+        <div className="shrink-0 pb-1">
           <TabsList aria-label={t("shell.nav_billing")} className="max-w-full">
             <TabsTrigger value="gateway">{t("billing_admin.tab_gateway")}</TabsTrigger>
             <TabsTrigger value="plans">{t("billing_admin.tab_plans")}</TabsTrigger>
@@ -139,17 +141,25 @@ function BillingWorkspace() {
           </TabsList>
         </div>
 
-        <TabsContent value="gateway" className="mt-0">
-          <GatewaySettingsTab settings={settings} canWrite={canWrite} onSaved={setSettings} />
+        <TabsContent value="gateway" className="mt-0 flex min-h-0 flex-1 flex-col">
+          <ScrollFade className="min-h-0 flex-1 overflow-y-auto pointer-fine:overscroll-y-none">
+            <div className="pb-2">
+              <GatewaySettingsTab settings={settings} canWrite={canWrite} onSaved={setSettings} />
+            </div>
+          </ScrollFade>
         </TabsContent>
 
-        <TabsContent value="plans" className="mt-0">
-          <PlansTab
-            plans={plans}
-            profiles={profiles}
-            canWrite={canWrite}
-            onReload={loadWorkspace}
-          />
+        <TabsContent value="plans" className="mt-0 flex min-h-0 flex-1 flex-col">
+          <ScrollFade className="min-h-0 flex-1 overflow-y-auto pointer-fine:overscroll-y-none">
+            <div className="pb-2">
+              <PlansTab
+                plans={plans}
+                profiles={profiles}
+                canWrite={canWrite}
+                onReload={loadWorkspace}
+              />
+            </div>
+          </ScrollFade>
         </TabsContent>
 
         <TabsContent value="bindings" className="mt-0 flex min-h-0 flex-1 flex-col">

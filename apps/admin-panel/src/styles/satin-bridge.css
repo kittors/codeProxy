@@ -362,6 +362,12 @@
     background: #3a3a3c;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.5);
   }
+  /* 深色模式下 --sn-sunken 与工作板 --sn-workspace 同为 #17171b，给分段轨道提供不透明中灰实色：
+     既保证在工作板/卡片上轮廓清晰、与 #3a3a3c 激活滑块层次分明，又在无背衬吸顶场景下绝不透字。 */
+  [data-theme="dark"] .sn-seg.bg-sn-sunken,
+  .dark .sn-seg.bg-sn-sunken {
+    background-color: color-mix(in srgb, #ffffff 7%, var(--sn-workspace));
+  }
   .dark:not([data-theme="dark"]) .sn-switch input:checked + .sn-track .sn-knob {
     background: #1c1c1e;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
@@ -647,13 +653,15 @@
     box-shadow: none !important;
   }
 
-  /* Satin 三层工作台工作板：桌面端仅左上角 10px 柔和圆角 + 顶/左 1px 细线，右缘与底缘贴合视口。 */
+  /* Satin 三层工作台工作板：桌面端仅左上角 10px 柔和圆角 + 顶/左 1px 细线，右缘与底缘贴合视口。
+     使用真实 border-top/border-left 而非 inset box-shadow：inset 阴影绘制在背景层，会被内部
+     sticky 负边距横栏（-mx-6 + bg-sn-workspace）覆盖切断左侧 1px 边框；真实 border 位于内容区
+     外侧并与 10px 左上圆角无缝衔接，任何子元素都无法盖断描边或溢出圆角。 */
   .cp-work-board {
     background: var(--sn-workspace);
     border-top-left-radius: 10px;
-    box-shadow:
-      inset 1px 0 0 var(--sn-workspace-line),
-      inset 0 1px 0 var(--sn-workspace-line);
+    border-top: 1px solid var(--sn-workspace-line);
+    border-left: 1px solid var(--sn-workspace-line);
   }
 
   /* 顶栏 ⌘K 命令面板触发器：融入 --sn-shell 顶栏，悬停清透抬起，带精致键帽提示。 */
