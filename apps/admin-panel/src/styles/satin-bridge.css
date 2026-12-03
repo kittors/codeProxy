@@ -362,6 +362,12 @@
     background: #3a3a3c;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.5);
   }
+  /* 深色模式下 --sn-sunken 与工作板 --sn-workspace 同为 #17171b，给分段轨道提供不透明中灰实色：
+     既保证在工作板/卡片上轮廓清晰、与 #3a3a3c 激活滑块层次分明，又在无背衬吸顶场景下绝不透字。 */
+  [data-theme="dark"] .sn-seg.bg-sn-sunken,
+  .dark .sn-seg.bg-sn-sunken {
+    background-color: color-mix(in srgb, #ffffff 7%, var(--sn-workspace));
+  }
   .dark:not([data-theme="dark"]) .sn-switch input:checked + .sn-track .sn-knob {
     background: #1c1c1e;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
