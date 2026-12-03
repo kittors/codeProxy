@@ -4690,6 +4690,8 @@
       "proxy_label": "Account network",
       "proxy_hint": "This account's requests go through the selected proxy, and some providers sign in through it too. Leave empty to follow the global proxy; the server's own network is used only when no global proxy is set.",
       "proxy_none": "Follow global proxy",
+      "reauth_proxy_notice": "Re-authorizing {{file}} with its bound proxy for token exchange. Keep your browser sign-in region close to the selected proxy to avoid session alerts.",
+      "codex_proxy_reauth_tip": "Re-authorizing an existing Codex account? Use the account card's Re-authorize action or pick its bound proxy in Sign-in options below so token exchange matches its runtime egress IP.",
       "project_label": "Google Cloud project ID",
       "project_placeholder": "Leave empty to pick automatically",
       "project_hint": "Optional. Left empty, an available project is chosen for you.",

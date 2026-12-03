@@ -143,6 +143,30 @@ describe("AddAccountDialog", () => {
     );
   });
 
+  test("shows a cross-proxy reminder for Codex when proxies exist but none is selected", () => {
+    const proxyPoolEntries = [
+      { id: "sg-1", name: "SG Primary", url: "socks5://198.51.100.1:443", enabled: true },
+    ];
+    const { dialog } = renderDialog({
+      providerHint: "codex",
+      proxyPoolEntries,
+    });
+    expect(dialog.getByRole("note")).toHaveTextContent(/Re-authorizing an existing Codex account/);
+  });
+
+  test("shows a bound-proxy notice when re-authorizing an existing Codex account", () => {
+    const proxyPoolEntries = [
+      { id: "sg-1", name: "SG Primary", url: "socks5://198.51.100.1:443", enabled: true },
+    ];
+    const { dialog } = renderDialog({
+      providerHint: "codex",
+      initialProxyId: "sg-1",
+      reauthFileName: "codex-vk-pro.json",
+      proxyPoolEntries,
+    });
+    expect(dialog.getByRole("note")).toHaveTextContent(/codex-vk-pro\.json/);
+  });
+
   test("opens the provider page from the click and checks a pasted callback before submitting", async () => {
     const user = userEvent.setup();
     const { dialog, onAuthorized, onClose } = renderDialog();
