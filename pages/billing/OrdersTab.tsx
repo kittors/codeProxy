@@ -345,39 +345,57 @@ export function OrdersTab({
           <span className="inline-flex items-center gap-1.5">
             <span>{t("billing_admin.kpi_today_revenue")}</span>
             <span className="font-mono text-sm font-semibold tabular-nums text-sn-label">
-              <NumberFlow value={summary?.today_amount_cents ?? 0} format={formatYuan} />
+              {summary ? (
+                <NumberFlow value={summary.today_amount_cents} format={formatYuan} />
+              ) : (
+                <span className="text-sn-label3">—</span>
+              )}
             </span>
           </span>
           <span aria-hidden="true" className="text-sn-label-off">|</span>
           <span className="inline-flex items-center gap-1.5">
             <span>{t("billing_admin.kpi_month_revenue")}</span>
             <span className="font-mono text-sm font-semibold tabular-nums text-sn-label">
-              <NumberFlow value={summary?.month_amount_cents ?? 0} format={formatYuan} />
+              {summary ? (
+                <NumberFlow value={summary.month_amount_cents} format={formatYuan} />
+              ) : (
+                <span className="text-sn-label3">—</span>
+              )}
             </span>
           </span>
           <span aria-hidden="true" className="text-sn-label-off">|</span>
           <span className="inline-flex items-center gap-1.5">
             <span>{t("billing_admin.kpi_paid_orders")}</span>
             <span className="font-mono text-sm font-semibold tabular-nums text-sn-label">
-              <NumberFlow
-                value={summary?.paid_count ?? 0}
-                format={(v) => Math.round(v).toLocaleString()}
-              />
+              {summary ? (
+                <NumberFlow
+                  value={summary.paid_count}
+                  format={(v) => Math.round(v).toLocaleString()}
+                />
+              ) : (
+                <span className="text-sn-label3">—</span>
+              )}
             </span>
           </span>
           <span aria-hidden="true" className="text-sn-label-off">|</span>
           <span className="inline-flex items-center gap-1.5">
             <span>{t("billing_admin.kpi_pending_orders")}</span>
             <span className="inline-flex items-center gap-1 font-mono text-sm font-semibold tabular-nums text-sn-label">
-              <NumberFlow
-                value={summary?.pending_count ?? 0}
-                format={(v) => Math.round(v).toLocaleString()}
-              />
-              <span className="text-sn-label3">/</span>
-              <NumberFlow
-                value={summary?.failed_count ?? 0}
-                format={(v) => Math.round(v).toLocaleString()}
-              />
+              {summary ? (
+                <>
+                  <NumberFlow
+                    value={summary.pending_count}
+                    format={(v) => Math.round(v).toLocaleString()}
+                  />
+                  <span className="text-sn-label3">/</span>
+                  <NumberFlow
+                    value={summary.failed_count}
+                    format={(v) => Math.round(v).toLocaleString()}
+                  />
+                </>
+              ) : (
+                <span className="text-sn-label3">—</span>
+              )}
             </span>
           </span>
         </div>

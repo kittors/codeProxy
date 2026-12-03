@@ -128,7 +128,10 @@ export function TabsList({
       {...divProps}
       role="tablist"
       className={[
-        "sn-seg bg-sn-sunken scrollbar-hidden !inline-flex w-fit max-w-full shrink-0 self-start gap-0.5 overflow-x-auto overscroll-x-contain whitespace-nowrap",
+        // 轨道底色沿用 Satin 原生 `.sn-seg`（var(--sn-fill-active)），不再用 bg-sn-sunken 覆盖，
+        // 避免深色模式下 --sn-sunken 与工作板 --sn-workspace 同色导致轨道隐身；
+        // 且不加 gap-*，与 initSeg 用下一项 offsetLeft 计算当前项右边界的几何约定保持严格一致。
+        "sn-seg scrollbar-hidden !inline-flex w-fit max-w-full shrink-0 self-start overflow-x-auto overscroll-x-contain whitespace-nowrap",
         tabsListSizeClass[size],
         className,
       ]
