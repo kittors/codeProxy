@@ -5,14 +5,11 @@ import { Wallet } from "@code-proxy/ui/icons";
 import {
   apiKeyPermissionProfilesApi,
   billingAdminApi,
-  endUsersApi,
   type ApiKeyPermissionProfile,
   type BillingBinding,
   type BillingPlan,
   type BillingSettings,
   type BillingTargetKind,
-  type EndUser,
-  type EndUserAPIKey,
 } from "@code-proxy/api-client";
 import {
   Button,
@@ -62,8 +59,6 @@ function BillingWorkspace() {
   const [settings, setSettings] = useState<BillingSettings | null>(null);
   const [plans, setPlans] = useState<BillingPlan[]>([]);
   const [bindings, setBindings] = useState<BillingBinding[]>([]);
-  const [users, setUsers] = useState<EndUser[]>([]);
-  const [keysByUser, setKeysByUser] = useState<Record<string, EndUserAPIKey[]>>({});
   const [profiles, setProfiles] = useState<ApiKeyPermissionProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -72,11 +67,12 @@ function BillingWorkspace() {
     setLoading(true);
     setError("");
     try {
-      const [st, pl, bd, userRes, profileRes] = await Promise.all([
+      // 目标账号与 API Key 改为弹窗内通过 `/billing/targets` 按需分页搜索，
+      // 彻底避免进入支付页时全量拉取用户与逐用户 N+1 请求 listKeys。
+      const [st, pl, bd, profileRes] = await Promise.all([
         billingAdminApi.getSettings(),
         billingAdminApi.listPlans(),
         billingAdminApi.listBindings(),
-        endUsersApi.list().catch(() => ({ items: [] as EndUser[] })),
         apiKeyPermissionProfilesApi
           .listDetailed()
           .catch(() => ({ items: [] as ApiKeyPermissionProfile[] })),
@@ -84,21 +80,7 @@ function BillingWorkspace() {
       setSettings(st);
       setPlans(pl);
       setBindings(bd);
-      setUsers(userRes.items);
       setProfiles(profileRes.items);
-
-      // Load owned keys per user so admins can bind plans to any specific API key.
-      const keyEntries = await Promise.all(
-        userRes.items.map(async (u) => {
-          try {
-            const res = await endUsersApi.listKeys(u.id);
-            return [u.id, res.items] as const;
-          } catch {
-            return [u.id, [] as EndUserAPIKey[]] as const;
-          }
-        }),
-      );
-      setKeysByUser(Object.fromEntries(keyEntries));
     } catch (err) {
       setError(err instanceof Error ? err.message : t("billing.load_failed"));
     } finally {
@@ -174,8 +156,6 @@ function BillingWorkspace() {
           <BindingsTab
             bindings={bindings}
             plans={plans}
-            users={users}
-            keysByUser={keysByUser}
             canWrite={canWrite}
             initialTarget={initialTarget}
             onClearInitialTarget={handleClearInitialTarget}
@@ -186,8 +166,6 @@ function BillingWorkspace() {
         <TabsContent value="orders" className="mt-0 flex min-h-0 flex-1 flex-col">
           <OrdersTab
             plans={plans}
-            users={users}
-            keysByUser={keysByUser}
             canWrite={canWrite}
             onOrderMutated={loadWorkspace}
           />

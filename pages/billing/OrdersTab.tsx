@@ -8,8 +8,6 @@ import {
   type BillingOrderListResult,
   type BillingPlan,
   type BillingTargetKind,
-  type EndUser,
-  type EndUserAPIKey,
 } from "@code-proxy/api-client";
 import {
   Button,
@@ -21,6 +19,7 @@ import {
   GridSearchInput,
   Modal,
   NumberFlow,
+  SearchableSelect,
   Select,
   TextInput,
   gridRowActionsColumn,
@@ -28,6 +27,7 @@ import {
   type DataGridColumn,
 } from "@code-proxy/ui";
 import { formatYuan, orderStatusMeta } from "@features/portal-billing";
+import { BillingTargetSelect } from "./BillingTargetSelect";
 
 const MANUAL_ORDER_FORM_ID = "billing-manual-order-form";
 
@@ -40,14 +40,10 @@ function formatOrderTime(iso: string): string {
 
 export function OrdersTab({
   plans,
-  users,
-  keysByUser,
   canWrite,
   onOrderMutated,
 }: {
   plans: BillingPlan[];
-  users: EndUser[];
-  keysByUser: Record<string, EndUserAPIKey[]>;
   canWrite: boolean;
   onOrderMutated: () => Promise<void>;
 }) {
@@ -95,35 +91,10 @@ export function OrdersTab({
     void loadOrders();
   }, [loadOrders]);
 
-  const keyOptions = useMemo(() => {
-    const out: Array<{ value: string; label: string }> = [];
-    for (const u of users) {
-      for (const k of keysByUser[u.id] ?? []) {
-        if (k.disabled) continue;
-        out.push({
-          value: k.id,
-          label: `${u.display_name || u.username} / ${k.name}${k.key_masked ? ` (${k.key_masked})` : ""}`,
-        });
-      }
-    }
-    return out;
-  }, [keysByUser, users]);
-
-  const userOptions = useMemo(
-    () =>
-      users.map((u) => ({
-        value: u.id,
-        label: `${u.display_name || u.username} (${u.username})`,
-      })),
-    [users],
-  );
-
   const openManualModal = () => {
-    const firstKind: BillingTargetKind = keyOptions.length > 0 ? "api_key" : "end_user";
-    const firstTarget = firstKind === "api_key" ? (keyOptions[0]?.value ?? "") : (userOptions[0]?.value ?? "");
     const firstPlan = plans[0];
-    setManualKind(firstKind);
-    setManualTargetId(firstTarget);
+    setManualKind("api_key");
+    setManualTargetId("");
     setManualPlanId(firstPlan?.id ?? "");
     setManualYuan(firstPlan ? (firstPlan.price_cents / 100).toFixed(2) : "");
     setManualPaidAtLocal("");
@@ -515,16 +486,14 @@ export function OrdersTab({
             void submitManual();
           }}
         >
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2 [&>*]:min-w-0">
             <FormField label={t("billing_admin.target_kind_label")}>
               <Select
                 value={manualKind}
                 onChange={(v) => {
                   const next = v as BillingTargetKind;
                   setManualKind(next);
-                  setManualTargetId(
-                    next === "api_key" ? (keyOptions[0]?.value ?? "") : (userOptions[0]?.value ?? ""),
-                  );
+                  setManualTargetId("");
                 }}
                 options={[
                   { value: "api_key", label: t("billing_admin.target_kind.api_key") },
@@ -533,7 +502,8 @@ export function OrdersTab({
               />
             </FormField>
             <FormField label={t("billing_admin.manual_plan_label")} required>
-              <Select
+              <SearchableSelect
+                fullWidth
                 value={manualPlanId}
                 onChange={(pid) => {
                   setManualPlanId(pid);
@@ -547,6 +517,9 @@ export function OrdersTab({
                     );
                   }
                 }}
+                searchPlaceholder={t("billing_admin.plan_search_placeholder", {
+                  defaultValue: "搜索套餐名称…",
+                })}
                 options={plans.map((p) => ({
                   value: p.id,
                   label: `${p.name} (${p.kind === "custom_quota" ? t("billing.custom_price_label") : formatYuan(p.price_cents)})`,
@@ -556,10 +529,13 @@ export function OrdersTab({
           </div>
 
           <FormField label={t("billing_admin.target_select_label")} required>
-            <Select
+            <BillingTargetSelect
+              kind={manualKind}
               value={manualTargetId}
               onChange={setManualTargetId}
-              options={manualKind === "api_key" ? keyOptions : userOptions}
+              active={manualOpen}
+              autoSelectFirst
+              aria-label={t("billing_admin.target_select_label")}
             />
           </FormField>
 

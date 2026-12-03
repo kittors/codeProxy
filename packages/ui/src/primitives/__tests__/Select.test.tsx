@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, test, vi } from "vitest";
 import { DropdownMenu } from "../DropdownMenu";
+import { FormField } from "../Form";
 import { MultiSelect } from "../MultiSelect";
 import { SearchableSelect } from "../SearchableSelect";
 import { Select } from "../Select";
@@ -79,6 +80,27 @@ describe("Select", () => {
     expect(rich.querySelector("[data-option-multiline]")).toBeInTheDocument();
     expect(rich.querySelector(".sn-option-check")).toBeInTheDocument();
   });
+
+  test("constrains vertical FormField control width and exposes full trigger title for long labels", () => {
+    const longLabel = "袁蔚 / 曹俊涛 (sk-b1•••••••••••••••8o1)";
+    const { container } = render(
+      <FormField label="Target">
+        <Select
+          value="k1"
+          onChange={() => undefined}
+          aria-label="Target"
+          options={[{ value: "k1", label: longLabel }]}
+        />
+      </FormField>,
+    );
+
+    const formControl = container.querySelector('[data-slot="form-control"]');
+    expect(formControl).toHaveClass("min-w-0", "w-full");
+
+    const trigger = screen.getByRole("combobox", { name: "Target" });
+    expect(trigger).toHaveClass("min-w-0", "max-w-full", "w-full");
+    expect(trigger).toHaveAttribute("title", longLabel);
+  });
 });
 
 describe("SearchableSelect", () => {
@@ -138,6 +160,85 @@ describe("SearchableSelect", () => {
     fireEvent.keyDown(input, { key: "Enter" });
     expect(onChange).toHaveBeenCalledWith("b");
   });
+
+  test("virtualizes large option lists and supports multi-token local filtering", () => {
+    const onChange = vi.fn();
+    const largeOptions = Array.from({ length: 500 }, (_, i) => ({
+      value: `key-${i}`,
+      label: `用户${i} / Key-${i} (sk-${String(i).padStart(4, "0")}••••9999)`,
+      searchText: `user_${i} key_${i} suffix_${i}`,
+    }));
+
+    render(
+      <SearchableSelect
+        value="key-0"
+        onChange={onChange}
+        fullWidth
+        aria-label="Large keys"
+        searchPlaceholder="Search keys"
+        options={largeOptions}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("combobox", { name: "Large keys" }));
+
+    const renderedBeforeFilter = screen.getAllByRole("option");
+    expect(renderedBeforeFilter.length).toBeGreaterThan(0);
+    expect(renderedBeforeFilter.length).toBeLessThan(60);
+
+    const input = screen.getByPlaceholderText("Search keys");
+    fireEvent.change(input, { target: { value: "user_345 suffix_345" } });
+    const filteredOptions = screen.getAllByRole("option");
+    expect(filteredOptions).toHaveLength(1);
+    expect(filteredOptions[0]).toHaveTextContent("用户345 / Key-345");
+
+    fireEvent.click(filteredOptions[0]);
+    expect(onChange).toHaveBeenCalledWith("key-345");
+  });
+
+  test("supports remote search mode, fallback trigger label, and pagination load more", () => {
+    const onSearchChange = vi.fn();
+    const onLoadMore = vi.fn();
+
+    render(
+      <SearchableSelect
+        value="key-selected-not-in-page"
+        onChange={() => undefined}
+        fullWidth
+        aria-label="Remote keys"
+        searchPlaceholder="Remote search"
+        filterMode="remote"
+        onSearchChange={onSearchChange}
+        hasMore
+        onLoadMore={onLoadMore}
+        totalCount={260}
+        selectedOptionFallback={{
+          value: "key-selected-not-in-page",
+          label: "曹俊涛 (sk-b1••••8o1)",
+          triggerLabel: "袁蔚 / 曹俊涛 (sk-b1••••8o1)",
+        }}
+        options={[
+          { value: "key-1", label: "Key One" },
+          { value: "key-2", label: "Key Two" },
+        ]}
+      />,
+    );
+
+    const trigger = screen.getByRole("combobox", { name: "Remote keys" });
+    expect(trigger).toHaveTextContent("袁蔚 / 曹俊涛 (sk-b1••••8o1)");
+    expect(trigger).toHaveAttribute("title", "袁蔚 / 曹俊涛 (sk-b1••••8o1)");
+
+    fireEvent.click(trigger);
+    const input = screen.getByPlaceholderText("Remote search");
+    fireEvent.change(input, { target: { value: "caojuntao" } });
+    expect(onSearchChange).toHaveBeenCalledWith("caojuntao");
+    // Remote mode must not locally filter out server-returned items.
+    expect(screen.getAllByRole("option")).toHaveLength(2);
+
+    const loadMoreBtn = screen.getByRole("button", { name: /Load|加载更多/i });
+    fireEvent.click(loadMoreBtn);
+    expect(onLoadMore).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("MultiSelect", () => {
@@ -163,6 +264,28 @@ describe("MultiSelect", () => {
     fireEvent.keyDown(searchInput, { key: "ArrowDown" });
     fireEvent.keyDown(searchInput, { key: "Enter" });
     expect(onChange).toHaveBeenCalledWith(["gpt-5"]);
+  });
+
+  test("virtualizes large option lists in MultiSelect", () => {
+    const largeModels = Array.from({ length: 200 }, (_, i) => ({
+      value: `model-${i}`,
+      label: `vendor/model-${i}`,
+    }));
+    render(
+      <MultiSelect
+        value={[]}
+        onChange={() => undefined}
+        aria-label="Many models"
+        selectAllLabel="All models"
+        options={largeModels}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("combobox", { name: "Many models" }));
+    // 1 "All models" row + virtual window rows (much fewer than 201 total)
+    const rendered = screen.getAllByRole("option");
+    expect(rendered.length).toBeGreaterThan(2);
+    expect(rendered.length).toBeLessThan(60);
   });
 });
 

@@ -6,8 +6,6 @@ import {
   type BillingBinding,
   type BillingPlan,
   type BillingTargetKind,
-  type EndUser,
-  type EndUserAPIKey,
 } from "@code-proxy/api-client";
 import {
   Button,
@@ -35,6 +33,7 @@ import {
   formatYuan,
 } from "@features/portal-billing";
 import { AdjustExpiryModal } from "./AdjustExpiryModal";
+import { BillingTargetSelect, type BillingTargetHint } from "./BillingTargetSelect";
 
 const BINDING_FORM_ID = "billing-binding-form";
 
@@ -76,8 +75,6 @@ const toLocalDatetimeInput = (iso: string | null | undefined): string => {
 export function BindingsTab({
   bindings,
   plans,
-  users,
-  keysByUser,
   canWrite,
   initialTarget,
   onClearInitialTarget,
@@ -85,8 +82,6 @@ export function BindingsTab({
 }: {
   bindings: BillingBinding[];
   plans: BillingPlan[];
-  users: EndUser[];
-  keysByUser: Record<string, EndUserAPIKey[]>;
   canWrite: boolean;
   initialTarget?: { kind: BillingTargetKind; id: string } | null;
   onClearInitialTarget?: () => void;
@@ -96,36 +91,13 @@ export function BindingsTab({
   const { notify } = useToast();
   const [modalOpen, setModalOpen] = useState(false);
   const [draft, setDraft] = useState<BindingDraft>(() => emptyBindingDraft());
+  const [selectedHint, setSelectedHint] = useState<BillingTargetHint | null>(null);
+  const [isEditingExisting, setIsEditingExisting] = useState(false);
   const [saving, setSaving] = useState(false);
   const [qrTarget, setQrTarget] = useState<BillingBinding | null>(null);
   const [adjustTarget, setAdjustTarget] = useState<BillingBinding | null>(null);
   const [rotating, setRotating] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<BillingBinding | null>(null);
-
-  const allKeyOptions = useMemo(() => {
-    const out: Array<{ value: string; label: string }> = [];
-    for (const user of users) {
-      const keys = keysByUser[user.id] ?? [];
-      for (const k of keys) {
-        if (k.disabled) continue;
-        const owner = user.display_name || user.username;
-        out.push({
-          value: k.id,
-          label: `${owner} / ${k.name}${k.key_masked ? ` (${k.key_masked})` : ""}`,
-        });
-      }
-    }
-    return out;
-  }, [keysByUser, users]);
-
-  const userOptions = useMemo(
-    () =>
-      users.map((u) => ({
-        value: u.id,
-        label: `${u.display_name || u.username} (${u.username})`,
-      })),
-    [users],
-  );
 
   const planById = useMemo(() => new Map(plans.map((p) => [p.id, p])), [plans]);
 
@@ -134,6 +106,15 @@ export function BindingsTab({
     for (const [pid, cents] of Object.entries(b.price_overrides ?? {})) {
       if (cents > 0) overrides[pid] = (cents / 100).toFixed(2);
     }
+    setSelectedHint({
+      target_kind: b.target_kind,
+      target_id: b.target_id,
+      label: b.target_label,
+      subtitle: b.target_subtitle,
+      key_masked: b.key_masked,
+      active: true,
+    });
+    setIsEditingExisting(true);
     setDraft({
       targetKind: b.target_kind,
       targetId: b.target_id,
@@ -156,6 +137,8 @@ export function BindingsTab({
     if (existing) {
       openEditBinding(existing);
     } else {
+      setSelectedHint(null);
+      setIsEditingExisting(false);
       setDraft({
         ...emptyBindingDraft(initialTarget.kind, initialTarget.id),
         planIds: plans.filter((p) => p.enabled).map((p) => p.id),
@@ -166,10 +149,10 @@ export function BindingsTab({
   }, [bindings, initialTarget, onClearInitialTarget, openEditBinding, plans]);
 
   const openCreate = () => {
-    const defaultId = allKeyOptions[0]?.value ?? userOptions[0]?.value ?? "";
-    const defaultKind: BillingTargetKind = allKeyOptions.length > 0 ? "api_key" : "end_user";
+    setSelectedHint(null);
+    setIsEditingExisting(false);
     setDraft({
-      ...emptyBindingDraft(defaultKind, defaultId),
+      ...emptyBindingDraft("api_key", ""),
       planIds: plans.filter((p) => p.enabled).map((p) => p.id),
     });
     setModalOpen(true);
@@ -484,17 +467,15 @@ export function BindingsTab({
             void handleSave();
           }}
         >
-          <div className="grid gap-4 sm:grid-cols-2 [&>*]:min-w-0">
+          <div className="grid gap-4 sm:grid-cols-[156px_minmax(0,1fr)] [&>*]:min-w-0">
             <FormField label={t("billing_admin.target_kind_label")}>
               <Select
                 value={draft.targetKind}
                 onChange={(v) => {
                   const nextKind = v as BillingTargetKind;
-                  const nextId =
-                    nextKind === "api_key"
-                      ? (allKeyOptions[0]?.value ?? "")
-                      : (userOptions[0]?.value ?? "");
-                  setDraft((p) => ({ ...p, targetKind: nextKind, targetId: nextId }));
+                  setSelectedHint(null);
+                  setIsEditingExisting(false);
+                  setDraft((p) => ({ ...p, targetKind: nextKind, targetId: "" }));
                 }}
                 options={[
                   { value: "api_key", label: t("billing_admin.target_kind.api_key") },
@@ -503,10 +484,14 @@ export function BindingsTab({
               />
             </FormField>
             <FormField label={t("billing_admin.target_select_label")} required>
-              <Select
+              <BillingTargetSelect
+                kind={draft.targetKind}
                 value={draft.targetId}
                 onChange={(v) => setDraft((p) => ({ ...p, targetId: v }))}
-                options={draft.targetKind === "api_key" ? allKeyOptions : userOptions}
+                active={modalOpen}
+                selectedHint={selectedHint}
+                autoSelectFirst={!isEditingExisting && !draft.targetId}
+                aria-label={t("billing_admin.target_select_label")}
               />
             </FormField>
           </div>

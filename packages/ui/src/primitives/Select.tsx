@@ -155,10 +155,23 @@ export function Select({
     return () => document.removeEventListener("keydown", handleKey);
   }, [isOpen, options, value]);
 
-  const selectedLabel = useMemo(() => {
-    const match = options.find((o) => o.value === value);
-    return match ? (match.triggerLabel ?? match.label) : null;
-  }, [options, value]);
+  const selectedOption = useMemo(
+    () => options.find((o) => o.value === value) ?? null,
+    [options, value],
+  );
+  const selectedLabel = selectedOption
+    ? (selectedOption.triggerLabel ?? selectedOption.label)
+    : null;
+  const triggerTitle =
+    typeof selectedOption?.triggerLabel === "string"
+      ? selectedOption.triggerLabel
+      : typeof selectedOption?.label === "string"
+        ? selectedOption.label
+        : undefined;
+  const resolvedMaxWidth =
+    floating.maxWidth > 0
+      ? `${Math.min(Math.max(420, floating.anchorWidth), floating.maxWidth)}px`
+      : "min(420px, calc(100vw - 16px))";
 
   const handleSelect = useCallback(
     (v: string, viaKeyboard = false) => {
@@ -183,6 +196,7 @@ export function Select({
         aria-label={ariaLabel}
         aria-invalid={ariaInvalid}
         aria-describedby={ariaDescribedBy}
+        title={triggerTitle}
         disabled={disabled}
         data-state={selectTriggerState(isOpen)}
         onClick={() => setOpen((prev) => !prev)}
@@ -225,7 +239,7 @@ export function Select({
                 top: floating.top,
                 left: floating.left,
                 minWidth: Math.max(floating.anchorWidth, 120),
-                maxWidth: "min(420px, calc(100vw - 16px))",
+                maxWidth: resolvedMaxWidth,
                 transformOrigin: floating.origin,
               }}
             >

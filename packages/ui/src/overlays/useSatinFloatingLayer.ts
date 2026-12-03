@@ -37,6 +37,8 @@ export interface UseSatinFloatingLayerOptions {
   focusOut?: boolean;
   /** 退场保留时长（毫秒），默认对齐 Satin POPOVER_EXIT_MS (160ms)。 */
   exitMs?: number;
+  /** 锚点位于 `<dialog>` 弹窗内时，优先将下拉浮层横向夹紧在弹窗内边界，避免探出弹窗右缘。 */
+  constrainToDialog?: boolean;
   onClose?: (reason: "outside" | "escape" | "blur" | "programmatic", refocus: boolean) => void;
 }
 
@@ -51,6 +53,8 @@ export interface SatinFloatingState {
   side: SatinFloatingPlacement;
   anchorWidth: number;
   availableHeight: number;
+  /** 当前容器（弹窗或视口）允许的最大浮层宽度；未测量前为 0。 */
+  maxWidth: number;
   ready: boolean;
   reposition: () => void;
 }
@@ -97,6 +101,7 @@ export function useSatinFloatingLayer({
   dismissable = true,
   focusOut = false,
   exitMs = POPOVER_EXIT_MS,
+  constrainToDialog = true,
   onClose,
 }: UseSatinFloatingLayerOptions): SatinFloatingState {
   const [mounted, setMounted] = useState(open);
@@ -113,6 +118,7 @@ export function useSatinFloatingLayer({
     side: SatinFloatingPlacement;
     anchorWidth: number;
     availableHeight: number;
+    maxWidth: number;
     ready: boolean;
   }>({
     top: 0,
@@ -123,6 +129,7 @@ export function useSatinFloatingLayer({
     side: placement,
     anchorWidth: 0,
     availableHeight: 320,
+    maxWidth: 0,
     ready: false,
   });
 
@@ -176,42 +183,90 @@ export function useSatinFloatingLayer({
       margin,
     });
     const nextSide = resolveSide(placement, pos);
-    const nextOrigin = `${pos.ox}px ${pos.oy}px`;
     const nextAnchorWidth = Math.round(ar.width);
+    const viewportWidth = Math.max(0, Math.floor(bounds.right - bounds.left));
+    let nextLeft = pos.left;
+    let nextEnd = pos.end;
+    let nextOx = pos.ox;
+    let nextMaxWidth = viewportWidth;
+
+    // 锚点位于弹窗内时，感知弹窗左右边缘，避免位于弹窗右侧列的下拉菜单大幅探出弹窗边界。
+    if (constrainToDialog) {
+      const dialog = anchor.closest("dialog");
+      if (dialog) {
+        const dr = dialog.getBoundingClientRect();
+        if (dr.width >= 240) {
+          const dialogLeft = Math.max(bounds.left, dr.left + margin);
+          const dialogRight = Math.min(bounds.right, dr.right - margin);
+          const dialogSpan = Math.floor(dialogRight - dialogLeft);
+          if (dialogSpan >= 200) {
+            nextMaxWidth = Math.max(nextAnchorWidth, Math.min(viewportWidth, dialogSpan));
+            const panelWidth = panel.offsetWidth || 0;
+            if (
+              (placement === "bottom" || placement === "top") &&
+              panelWidth > 0 &&
+              panelWidth <= dialogSpan &&
+              (nextLeft + panelWidth > dialogRight || nextLeft < dialogLeft)
+            ) {
+              if (align !== "center" && ar.right - panelWidth >= dialogLeft && ar.right <= dialogRight + 1) {
+                nextLeft = Math.round(ar.right - panelWidth);
+                nextEnd = true;
+              } else {
+                nextLeft = Math.round(
+                  Math.max(dialogLeft, Math.min(dialogRight - panelWidth, nextLeft)),
+                );
+                nextEnd = nextLeft < ar.left;
+              }
+              nextOx = Math.round(
+                Math.max(8, Math.min(Math.max(8, panelWidth - 8), ar.left + ar.width / 2 - nextLeft)),
+              );
+            }
+          }
+        }
+      }
+    }
+
+    const nextOrigin = `${nextOx}px ${pos.oy}px`;
     const space = pos.up ? ar.top - bounds.top - gap : bounds.bottom - ar.bottom - gap;
     const nextAvailableHeight = Math.max(120, Math.floor(space));
     setLayout((prev) =>
       prev.top === pos.top &&
-      prev.left === pos.left &&
+      prev.left === nextLeft &&
       prev.origin === nextOrigin &&
       prev.up === pos.up &&
-      prev.end === pos.end &&
+      prev.end === nextEnd &&
       prev.side === nextSide &&
       prev.anchorWidth === nextAnchorWidth &&
       prev.availableHeight === nextAvailableHeight &&
+      prev.maxWidth === nextMaxWidth &&
       prev.ready
         ? prev
         : {
             top: pos.top,
-            left: pos.left,
+            left: nextLeft,
             origin: nextOrigin,
             up: pos.up,
-            end: pos.end,
+            end: nextEnd,
             side: nextSide,
             anchorWidth: nextAnchorWidth,
             availableHeight: nextAvailableHeight,
+            maxWidth: nextMaxWidth,
             ready: true,
           },
     );
-  }, [align, anchorRef, gap, margin, panelRef, placement]);
+  }, [align, anchorRef, constrainToDialog, gap, margin, panelRef, placement]);
 
   useLayoutEffect(() => {
     if (!open || !mounted) return undefined;
     reposition();
     const panel = panelRef.current;
+    const anchor = anchorRef.current;
     const observer =
-      typeof ResizeObserver === "undefined" || !panel ? null : new ResizeObserver(reposition);
+      typeof ResizeObserver === "undefined" || (!panel && !anchor)
+        ? null
+        : new ResizeObserver(reposition);
     if (panel) observer?.observe(panel);
+    if (anchor) observer?.observe(anchor);
     window.addEventListener("resize", reposition);
     window.addEventListener("scroll", reposition, true);
     window.addEventListener("satin-reposition", reposition);
@@ -267,6 +322,7 @@ export function useSatinFloatingLayer({
     side: layout.side,
     anchorWidth: layout.anchorWidth,
     availableHeight: layout.availableHeight,
+    maxWidth: layout.maxWidth,
     ready: layout.ready,
     reposition,
   };
