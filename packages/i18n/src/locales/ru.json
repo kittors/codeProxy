@@ -3931,6 +3931,8 @@
     "data_table": "Таблица данных",
     "load_more": "Загружаем ещё…",
     "all_loaded": "Загружены все записи: {{count}}",
+    "loaded_count": "Показано {{loaded}} из {{total}}",
+    "clear_search": "Очистить поиск",
     "switch_to_light": "Переключиться на светлую тему",
     "switch_to_dark": "Переключиться на тёмную тему",
     "toast_success": "Успешно",

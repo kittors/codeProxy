@@ -122,7 +122,7 @@ function FormField({
   );
 
   const control = (
-    <FormControl className={isHorizontal ? "min-w-0 w-full" : undefined}>{children}</FormControl>
+    <FormControl className="min-w-0 w-full">{children}</FormControl>
   );
 
   const infoRow =

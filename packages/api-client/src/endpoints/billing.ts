@@ -106,6 +106,33 @@ export interface BillingPlanInput {
   enabled: boolean;
 }
 
+export interface BillingTargetOption {
+  target_kind: BillingTargetKind;
+  target_id: string;
+  end_user_id?: string;
+  label: string;
+  subtitle?: string;
+  username?: string;
+  key_masked?: string;
+  active: boolean;
+}
+
+export interface BillingTargetListResult {
+  items: BillingTargetOption[];
+  total: number;
+  page: number;
+  size: number;
+  has_more: boolean;
+}
+
+export interface BillingTargetSearchParams {
+  kind: BillingTargetKind;
+  search?: string;
+  target_id?: string;
+  page?: number;
+  size?: number;
+}
+
 export interface BillingBinding {
   id: string;
   tenant_id: string;
@@ -298,6 +325,16 @@ export const billingAdminApi = {
     const res = await apiClient.get<{ items?: BillingBinding[] }>("/billing/bindings");
     return res.items ?? [];
   },
+  searchTargets: (params: BillingTargetSearchParams) =>
+    apiClient.get<BillingTargetListResult>("/billing/targets", {
+      params: {
+        kind: params.kind,
+        ...(params.search ? { search: params.search } : {}),
+        ...(params.target_id ? { target_id: params.target_id } : {}),
+        page: params.page ?? 1,
+        size: params.size ?? 50,
+      },
+    }),
   upsertBinding: (body: BillingBindingInput) =>
     apiClient.put<BillingBinding>("/billing/bindings", body),
   rotateBindingCode: (id: string) =>

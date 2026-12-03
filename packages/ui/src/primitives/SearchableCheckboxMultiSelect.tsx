@@ -532,8 +532,14 @@ export function SearchableCheckboxMultiSelect({
                   : {
                       top: floating.top,
                       left: floating.left,
-                      minWidth: desktopMinWidth,
-                      maxWidth: "min(420px, calc(100vw - 16px))",
+                      minWidth:
+                        floating.maxWidth > 0
+                          ? Math.min(desktopMinWidth, Math.min(Math.max(420, floating.anchorWidth), floating.maxWidth))
+                          : desktopMinWidth,
+                      maxWidth:
+                        floating.maxWidth > 0
+                          ? `${Math.min(Math.max(420, floating.anchorWidth), floating.maxWidth)}px`
+                          : "min(420px, calc(100vw - 16px))",
                       maxHeight: maxPanelHeight,
                       transformOrigin: floating.origin,
                     }

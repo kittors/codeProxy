@@ -125,6 +125,49 @@ const ORDERS = [
   },
 ];
 
+const MOCK_BILLING_TARGETS_KEYS = [
+  {
+    target_kind: "api_key",
+    target_id: "key-1",
+    end_user_id: "u1",
+    label: "曹俊涛",
+    subtitle: "袁蔚",
+    username: "yuanwei2",
+    key_masked: "sk-b1•••••••••••••••8o1",
+    active: true,
+  },
+  {
+    target_kind: "api_key",
+    target_id: "key-long",
+    end_user_id: "u1",
+    label: "超长名称测试密钥用于验证弹窗内触发器与下拉面板绝不横向溢出",
+    subtitle: "袁蔚超长企业账号名称展示",
+    username: "yuanwei_enterprise_long",
+    key_masked: "sk-lg•••••••••••••••uyx",
+    active: true,
+  },
+  ...Array.from({ length: 258 }, (_, idx) => ({
+    target_kind: "api_key",
+    target_id: `key-bulk-${idx + 1}`,
+    end_user_id: `u-bulk-${(idx % 40) + 1}`,
+    label: `批量测试密钥-${String(idx + 1).padStart(3, "0")}`,
+    subtitle: `客户账号-${String((idx % 40) + 1).padStart(2, "0")}`,
+    username: `client_${String((idx % 40) + 1).padStart(2, "0")}`,
+    key_masked: `sk-bk${String(idx + 1).padStart(2, "0")}•••••••••••${String(100 + idx).slice(-3)}`,
+    active: true,
+  })),
+];
+
+const MOCK_BILLING_TARGETS_USERS = Array.from({ length: 80 }, (_, idx) => ({
+  target_kind: "end_user",
+  target_id: idx === 0 ? "u1" : `u-bulk-${idx}`,
+  end_user_id: idx === 0 ? "u1" : `u-bulk-${idx}`,
+  label: idx === 0 ? "袁蔚" : `门户客户账号-${String(idx).padStart(2, "0")}`,
+  subtitle: idx === 0 ? "yuanwei2" : `portal_user_${idx}`,
+  username: idx === 0 ? "yuanwei2" : `portal_user_${idx}`,
+  active: true,
+}));
+
 async function setupBillingPage(page: Page, { dark = true } = {}) {
   await page.addInitScript(
     ([isDark]) => {
@@ -164,6 +207,39 @@ async function setupBillingPage(page: Page, { dark = true } = {}) {
   await page.route("**/v0/management/billing/bindings", (route) =>
     route.fulfill(json({ items: BINDINGS })),
   );
+  await page.route("**/v0/management/billing/targets*", (route) => {
+    const url = new URL(route.request().url());
+    const kind = url.searchParams.get("kind") === "end_user" ? "end_user" : "api_key";
+    const targetId = (url.searchParams.get("target_id") ?? "").trim();
+    const search = (url.searchParams.get("search") ?? "").trim().toLowerCase();
+    const pageNum = Math.max(1, Number.parseInt(url.searchParams.get("page") ?? "1", 10) || 1);
+    const size = Math.min(100, Math.max(1, Number.parseInt(url.searchParams.get("size") ?? "50", 10) || 50));
+    const source = kind === "end_user" ? MOCK_BILLING_TARGETS_USERS : MOCK_BILLING_TARGETS_KEYS;
+    if (targetId) {
+      const exact = source.find((item) => item.target_id === targetId);
+      return route.fulfill(
+        json({ items: exact ? [exact] : [], total: exact ? 1 : 0, page: 1, size, has_more: false }),
+      );
+    }
+    const tokens = search ? search.split(/\s+/).filter(Boolean) : [];
+    const filtered = tokens.length
+      ? source.filter((item) => {
+          const hay = `${item.label} ${item.subtitle} ${item.username} ${"key_masked" in item ? item.key_masked : ""} ${item.target_id}`.toLowerCase();
+          return tokens.every((tok) => hay.includes(tok));
+        })
+      : source;
+    const start = (pageNum - 1) * size;
+    const items = filtered.slice(start, start + size);
+    return route.fulfill(
+      json({
+        items,
+        total: filtered.length,
+        page: pageNum,
+        size,
+        has_more: start + items.length < filtered.length,
+      }),
+    );
+  });
   await page.route("**/v0/management/billing/orders*", (route) =>
     route.fulfill(
       json({
@@ -393,6 +469,106 @@ test.describe("Satin billing tables & modals audit regressions", () => {
       await page.screenshot({ path: `${SCREENSHOT_DIR}/manual-order-modal-light.png` });
     }
   });
+
+  for (const theme of ["light", "dark"] as const) {
+    test(`Binding modal keeps long target trigger & virtualized searchable dropdown within dialog (${theme})`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      let endUsersFanOutCalls = 0;
+      await setupBillingPage(page, { dark: theme === "dark" });
+      await page.route("**/v0/management/end-users**", (route) => {
+        endUsersFanOutCalls += 1;
+        return route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({ items: [] }),
+        });
+      });
+
+      await page.goto("/#/access/billing?tab=bindings");
+      await expect(page.getByText("曹俊涛 (sk-b****78o1)")).toBeVisible();
+      expect(endUsersFanOutCalls).toBe(0);
+
+      await page.getByRole("button", { name: "新建绑定" }).click();
+      const dialog = page.locator('dialog[role="dialog"][open]');
+      await waitForSettled(dialog);
+
+      // No duplicate "可选 可选" copy in binding note label.
+      await expect(dialog.getByText(/收款页展示备注（可选）/)).toHaveCount(0);
+
+      // Open target searchable dropdown, verify virtualized rendering & dialog boundary containment.
+      const targetTrigger = dialog.getByRole("combobox", { name: "选择具体账号或 API Key" });
+      await expect(targetTrigger).toContainText("曹俊涛");
+      await targetTrigger.click();
+
+      const listbox = dialog.locator('[role="listbox"]');
+      await waitForSettled(listbox);
+
+      const openCheck = await page.evaluate(() => {
+        const dlg = document.querySelector<HTMLElement>('dialog[role="dialog"][open]');
+        const trigger = dlg?.querySelector<HTMLElement>('[role="combobox"][aria-label="选择具体账号或 API Key"]');
+        const panel = dlg?.querySelector<HTMLElement>('[role="listbox"]');
+        const options = panel?.querySelectorAll('[role="option"]') ?? [];
+        const dlgRect = dlg?.getBoundingClientRect();
+        const trigRect = trigger?.getBoundingClientRect();
+        const panelRect = panel?.getBoundingClientRect();
+        return {
+          dialogHorizontalOverflow: dlg ? dlg.scrollWidth > dlg.clientWidth + 1 : true,
+          triggerInsideDialog: Boolean(
+            dlgRect && trigRect && trigRect.left >= dlgRect.left && trigRect.right <= dlgRect.right - 12,
+          ),
+          panelInsideDialog: Boolean(
+            dlgRect && panelRect && panelRect.left >= dlgRect.left - 1 && panelRect.right <= dlgRect.right + 1,
+          ),
+          renderedOptionCount: options.length,
+        };
+      });
+
+      expect(openCheck.dialogHorizontalOverflow).toBe(false);
+      expect(openCheck.triggerInsideDialog).toBe(true);
+      expect(openCheck.panelInsideDialog).toBe(true);
+      // 50 items loaded on page 1 -> virtualizer only mounts visible window + overscan.
+      expect(openCheck.renderedOptionCount).toBeGreaterThan(3);
+      expect(openCheck.renderedOptionCount).toBeLessThan(35);
+      await expect(listbox.getByText("已显示 50 / 共 260 项")).toBeVisible();
+
+      if (SCREENSHOT_DIR) {
+        await page.screenshot({ path: `${SCREENSHOT_DIR}/binding-dropdown-open-${theme}.png` });
+      }
+
+      // Remote search finds an item beyond page 1 and selects a very long label without overflowing the modal.
+      const searchInput = listbox.locator("input");
+      await searchInput.fill("超长名称测试密钥");
+      const longOpt = listbox.getByRole("option", { name: /超长名称测试密钥/ });
+      await expect(longOpt).toBeVisible();
+      await longOpt.click();
+
+      await expect(listbox).toBeHidden();
+      const postSelectCheck = await page.evaluate(() => {
+        const dlg = document.querySelector<HTMLElement>('dialog[role="dialog"][open]');
+        const trigger = dlg?.querySelector<HTMLElement>('[role="combobox"][aria-label="选择具体账号或 API Key"]');
+        const dlgRect = dlg?.getBoundingClientRect();
+        const trigRect = trigger?.getBoundingClientRect();
+        return {
+          dialogHorizontalOverflow: dlg ? dlg.scrollWidth > dlg.clientWidth + 1 : true,
+          triggerInsideDialog: Boolean(
+            dlgRect && trigRect && trigRect.left >= dlgRect.left && trigRect.right <= dlgRect.right - 12,
+          ),
+          triggerTitle: trigger?.getAttribute("title") ?? "",
+        };
+      });
+
+      expect(postSelectCheck.dialogHorizontalOverflow).toBe(false);
+      expect(postSelectCheck.triggerInsideDialog).toBe(true);
+      expect(postSelectCheck.triggerTitle).toContain("超长名称测试密钥");
+
+      if (SCREENSHOT_DIR) {
+        await page.screenshot({ path: `${SCREENSHOT_DIR}/binding-modal-long-label-${theme}.png` });
+      }
+      expect(endUsersFanOutCalls).toBe(0);
+    });
+  }
 
   test("Warmup policy modal replaces native time & datetime-local inputs with Satin pickers", async ({
     page,

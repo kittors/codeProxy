@@ -15,8 +15,8 @@ import {
   EmptyState,
   GridRowActions,
   NumberFlow,
+  SearchableSelect,
   SkeletonSection,
-  Select,
   cn,
   gridRowActionsColumn,
   surface,
@@ -250,20 +250,25 @@ export function PortalBillingTab({
       {currentTarget ? (
         <div className={`${surface({ tone: "card", radius: "2xl" })} space-y-3 p-4 sm:p-5`}>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex min-w-0 max-w-full flex-wrap items-center gap-3">
               <span className="inline-flex shrink-0 items-center text-[var(--sn-label2)]">
                 <Icon name={currentTarget.target_kind === "api_key" ? "key-round" : "user"} size={20} />
               </span>
-              <div>
+              <div className="min-w-0 max-w-full">
                 <div className="text-xs text-[var(--sn-label3)]">{t("billing.current_target_label")}</div>
                 {overview.targets.length > 1 ? (
-                  <Select
+                  <SearchableSelect
                     size="sm"
+                    className="max-w-full sm:max-w-[360px]"
                     value={currentTarget.binding_id}
                     onChange={(value) => setSelectedBindingId(value)}
+                    searchPlaceholder={t("ui.search_placeholder")}
                     options={overview.targets.map((item) => ({
                       value: item.binding_id,
                       label: item.key_masked ? `${item.label} (${item.key_masked})` : item.label,
+                      searchText: [item.label, item.key_masked, item.target_id]
+                        .filter(Boolean)
+                        .join(" "),
                     }))}
                   />
                 ) : (

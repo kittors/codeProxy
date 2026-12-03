@@ -29,6 +29,10 @@ import { useTranslation } from "react-i18next";
 import { useScrollFade } from "../hooks/useScrollFade";
 import { resolvePortalContainer } from "../overlays/portalContainer";
 import { useSatinFloatingLayer } from "../overlays/useSatinFloatingLayer";
+import {
+  SELECT_VIRTUALIZE_THRESHOLD,
+  useVirtualSelectList,
+} from "./useVirtualSelectList";
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
@@ -85,6 +89,34 @@ export interface SearchableSelectProps {
    * 「这里有个表单控件」的位置（如切换租户）。默认是带细描边的标准触发器。
    */
   variant?: "default" | "ghost";
+  /** 铺满父容器宽度（在 FormField 中推荐开启）。 */
+  fullWidth?: boolean;
+  /** 本地过滤或远程搜索模式（remote 模式下不做本地二次过滤，由调用方按 onSearchChange 返回 options）。 */
+  filterMode?: "local" | "remote";
+  /** 搜索关键词变化回调（包含展开重置与点击清空）。 */
+  onSearchChange?: (query: string) => void;
+  /** 下拉面板展开/收起回调，便于远程数据源按需懒加载。 */
+  onOpenChange?: (open: boolean) => void;
+  /** 首次加载或远程搜索中的加载态。 */
+  loading?: boolean;
+  /** 加载下一页中的状态。 */
+  loadingMore?: boolean;
+  /** 是否还有更多分页数据。 */
+  hasMore?: boolean;
+  /** 列表滚动接近底部或点击“加载更多”时触发。 */
+  onLoadMore?: () => void;
+  /** 远程匹配总数，用于底部展示“已显示 X / 共 Y 项”。 */
+  totalCount?: number;
+  /** 当当前选中值不在当前分页结果中时，用该兜底项保证触发器完整回显。 */
+  selectedOptionFallback?: SearchableSelectOption | null;
+  /** 自定义空结果提示文案。 */
+  emptyMessage?: ReactNode;
+  /** 虚拟滚动行高估算（默认 36px，双行富内容项建议传 54）。 */
+  itemEstimateHeight?: number;
+  /** 触发虚拟滚动的最小选项数（默认 40）。 */
+  virtualizeThreshold?: number;
+  /** 面板最大宽度上限（默认 460px，仍受弹窗与视口可用宽度夹紧）。 */
+  panelMaxWidth?: number;
 }
 
 /* ------------------------------------------------------------------ */
@@ -147,17 +179,55 @@ export function SearchableSelect({
   dropdownMinWidth = 0,
   align = "start",
   variant = "default",
+  fullWidth = false,
+  filterMode = "local",
+  onSearchChange,
+  onOpenChange,
+  loading = false,
+  loadingMore = false,
+  hasMore = false,
+  onLoadMore,
+  totalCount,
+  selectedOptionFallback = null,
+  emptyMessage,
+  itemEstimateHeight = 36,
+  virtualizeThreshold = SELECT_VIRTUALIZE_THRESHOLD,
+  panelMaxWidth = 460,
 }: SearchableSelectProps) {
   const { t } = useTranslation();
   const listboxId = useId();
-  const [open, setOpen] = useState(false);
+  const [open, setOpenState] = useState(false);
   const isOpen = open && !disabled;
-  const listFade = useScrollFade<HTMLDivElement>({ enabled: isOpen, size: 24 });
-  const [query, setQuery] = useState("");
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const listFade = useScrollFade<HTMLDivElement>({
+    enabled: isOpen,
+    size: 24,
+    scroller: scrollContainerRef,
+  });
+  const [query, setQueryState] = useState("");
   const [activeIndex, setActiveIndex] = useState(-1);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const onSearchChangeRef = useRef(onSearchChange);
+  onSearchChangeRef.current = onSearchChange;
+  const onOpenChangeRef = useRef(onOpenChange);
+  onOpenChangeRef.current = onOpenChange;
+
+  const setOpen = useCallback((next: boolean | ((prev: boolean) => boolean)) => {
+    setOpenState((prev) => {
+      const resolved = typeof next === "function" ? next(prev) : next;
+      if (resolved !== prev) {
+        onOpenChangeRef.current?.(resolved);
+      }
+      return resolved;
+    });
+  }, []);
+
+  const updateQuery = useCallback((nextQuery: string) => {
+    setQueryState(nextQuery);
+    onSearchChangeRef.current?.(nextQuery);
+  }, []);
 
   const floating = useSatinFloatingLayer({
     open: isOpen,
@@ -175,20 +245,25 @@ export function SearchableSelect({
 
   useEffect(() => {
     if (disabled) setOpen(false);
-  }, [disabled]);
+  }, [disabled, setOpen]);
 
-  // Focus search input on open
+  // Focus search input on open and reset stale search query.
   useEffect(() => {
     if (isOpen) {
-      setQuery("");
+      setQueryState("");
+      onSearchChangeRef.current?.("");
       requestAnimationFrame(() => inputRef.current?.focus());
     }
   }, [isOpen]);
 
-  const selectedOption = useMemo(
-    () => options.find((o) => o.value === value) ?? null,
-    [options, value],
-  );
+  const selectedOption = useMemo(() => {
+    const match = options.find((o) => o.value === value);
+    if (match) return match;
+    if (selectedOptionFallback && selectedOptionFallback.value === value) {
+      return selectedOptionFallback;
+    }
+    return null;
+  }, [options, selectedOptionFallback, value]);
 
   const selectedLabel = useMemo(() => {
     if (!selectedOption) return null;
@@ -209,14 +284,15 @@ export function SearchableSelect({
   }, [selectedOption]);
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return options;
+    if (filterMode === "remote") return options;
+    const trimmed = query.trim().toLowerCase();
+    if (!trimmed) return options;
+    const tokens = trimmed.split(/\s+/).filter(Boolean);
     return options.filter((o) => {
-      const text = (o.searchText ?? o.value).toLowerCase();
-      const labelStr = typeof o.label === "string" ? o.label.toLowerCase() : "";
-      return text.includes(q) || labelStr.includes(q);
+      const haystack = `${o.searchText ?? o.value} ${typeof o.label === "string" ? o.label : ""}`.toLowerCase();
+      return tokens.every((token) => haystack.includes(token));
     });
-  }, [options, query]);
+  }, [filterMode, options, query]);
 
   const createValue = query.trim();
   const canCreate = useMemo(() => {
@@ -239,7 +315,7 @@ export function SearchableSelect({
       setOpen(false);
       if (refocus) triggerRef.current?.focus({ preventScroll: true });
     },
-    [onChange],
+    [onChange, setOpen],
   );
 
   const handleCreate = useCallback(
@@ -251,10 +327,22 @@ export function SearchableSelect({
       setOpen(false);
       if (refocus) triggerRef.current?.focus({ preventScroll: true });
     },
-    [createValue, normalizeCreateValue, onChange, onCreate],
+    [createValue, normalizeCreateValue, onChange, onCreate, setOpen],
   );
 
   const totalNavigable = filtered.length + (canCreate ? 1 : 0);
+
+  const virtualList = useVirtualSelectList({
+    enabled: isOpen,
+    count: filtered.length,
+    scrollRef: scrollContainerRef,
+    estimateSize: itemEstimateHeight,
+    activeIndex: activeIndex < filtered.length ? activeIndex : -1,
+    threshold: virtualizeThreshold,
+    hasMore,
+    loadingMore,
+    onLoadMore,
+  });
 
   // Sync keyboard highlight when opening or filtering options.
   useEffect(() => {
@@ -274,16 +362,21 @@ export function SearchableSelect({
     setActiveIndex(selectedIdx >= 0 ? selectedIdx : 0);
   }, [filtered, isOpen, query, totalNavigable, value]);
 
-  // Keep the keyboard-highlighted option visible within scrollable lists.
+  // Keep the keyboard-highlighted option visible within non-virtualized lists.
   useEffect(() => {
-    if (!isOpen || activeIndex < 0) return;
+    if (!isOpen || activeIndex < 0 || virtualList.virtualized) return;
     const target = listRef.current?.querySelector<HTMLElement>(
       `[data-option-index="${activeIndex}"]`,
     );
     if (target && typeof target.scrollIntoView === "function") {
       target.scrollIntoView({ block: "nearest" });
     }
-  }, [activeIndex, isOpen]);
+  }, [activeIndex, isOpen, virtualList.virtualized]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    listFade.measure();
+  }, [filtered.length, isOpen, listFade, loading]);
 
   const handleSearchKeyDown = useCallback(
     (event: ReactKeyboardEvent<HTMLInputElement>) => {
@@ -326,6 +419,108 @@ export function SearchableSelect({
     [activeIndex, canCreate, filtered, handleCreate, handleSelect, totalNavigable],
   );
 
+  const triggerTitle =
+    typeof selectedOption?.triggerLabel === "string"
+      ? selectedOption.triggerLabel
+      : typeof selectedOption?.label === "string"
+        ? selectedOption.label
+        : selectedOption?.searchText;
+
+  const desiredMinWidth = Math.max(
+    floating.anchorWidth,
+    options.some((opt) => opt.trailing || opt.action) ? 280 : 240,
+    dropdownMinWidth,
+  );
+  const resolvedMaxWidthNumber =
+    floating.maxWidth > 0
+      ? Math.min(Math.max(panelMaxWidth, floating.anchorWidth), floating.maxWidth)
+      : 0;
+  const resolvedMinWidth =
+    resolvedMaxWidthNumber > 0
+      ? Math.min(desiredMinWidth, resolvedMaxWidthNumber)
+      : desiredMinWidth;
+  const resolvedMaxWidth =
+    resolvedMaxWidthNumber > 0
+      ? `${resolvedMaxWidthNumber}px`
+      : `min(${panelMaxWidth}px, calc(100vw - 16px))`;
+
+  const renderOption = (opt: SearchableSelectOption, index: number) => {
+    const selected = opt.value === value;
+    const highlighted = activeIndex === index;
+    const optionId = `${listboxId}-opt-${index}`;
+    const optionClassName = cn(
+      selectOptionBase,
+      selected ? selectOptionSelected : selectOptionIdle,
+      highlighted ? "sn-hl" : null,
+    );
+    if (opt.action) {
+      return (
+        <div
+          key={opt.value}
+          id={optionId}
+          data-option-index={index}
+          role="option"
+          aria-selected={selected}
+          onMouseEnter={() => setActiveIndex(index)}
+          className={cn(optionClassName, "pr-1")}
+        >
+          <button
+            type="button"
+            onClick={() => handleSelect(opt.value)}
+            className="sn-option-main flex min-w-0 flex-1 gap-2 text-left outline-none"
+          >
+            <OptionContent
+              icon={opt.icon}
+              label={opt.label}
+              trailing={opt.trailing}
+              selected={selected}
+            />
+          </button>
+          <button
+            type="button"
+            aria-label={opt.action.label}
+            onClick={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              opt.action?.onClick();
+            }}
+            className={cn(
+              "sn-btn sn-ghost-danger sn-xs sn-ibtn shrink-0",
+              opt.action.className,
+            )}
+          >
+            {opt.action.icon}
+          </button>
+        </div>
+      );
+    }
+    return (
+      <button
+        key={opt.value}
+        id={optionId}
+        data-option-index={index}
+        type="button"
+        role="option"
+        aria-selected={selected}
+        onMouseEnter={() => setActiveIndex(index)}
+        onClick={() => handleSelect(opt.value)}
+        className={optionClassName}
+      >
+        <OptionContent
+          icon={opt.icon}
+          label={opt.label}
+          trailing={opt.trailing}
+          selected={selected}
+        />
+      </button>
+    );
+  };
+
+  const showFooterBar =
+    hasMore ||
+    loadingMore ||
+    (typeof totalCount === "number" && totalCount > 0 && (totalCount > filtered.length || filterMode === "remote"));
+
   return (
     <>
       {name ? <input type="hidden" name={name} value={value} /> : null}
@@ -340,13 +535,7 @@ export function SearchableSelect({
         aria-label={ariaLabel}
         aria-invalid={ariaInvalid}
         aria-describedby={ariaDescribedBy}
-        title={
-          typeof selectedOption?.label === "string"
-            ? selectedOption.label
-            : typeof selectedOption?.triggerLabel === "string"
-              ? selectedOption.triggerLabel
-              : undefined
-        }
+        title={triggerTitle}
         disabled={disabled}
         data-state={selectTriggerState(isOpen)}
         onClick={() => setOpen((prev) => !prev)}
@@ -358,6 +547,7 @@ export function SearchableSelect({
         }}
         className={cn(
           variant === "ghost" ? selectTriggerGhost : getSelectTriggerBase(size),
+          fullWidth ? "w-full" : null,
           className,
         )}
       >
@@ -387,26 +577,22 @@ export function SearchableSelect({
               style={{
                 top: floating.top,
                 left: floating.left,
-                minWidth: Math.max(
-                  floating.anchorWidth,
-                  options.some((opt) => opt.trailing || opt.action) ? 280 : 240,
-                  dropdownMinWidth,
-                ),
-                maxWidth: "min(420px, calc(100vw - 16px))",
-                maxHeight: Math.min(320, Math.max(160, floating.availableHeight)),
+                minWidth: resolvedMinWidth,
+                maxWidth: resolvedMaxWidth,
+                maxHeight: Math.min(340, Math.max(180, floating.availableHeight)),
                 transformOrigin: floating.origin,
               }}
             >
               {/* Search input */}
-              <div className={selectSearchRow}>
+              <div className={cn(selectSearchRow, "shrink-0")}>
                 <Icon name="search" size={14} className="shrink-0 text-[var(--sn-label3)]" />
                 <input
                   ref={inputRef}
                   type="text"
                   value={query}
-                  onChange={(e) => setQuery(e.target.value)}
+                  onChange={(e) => updateQuery(e.target.value)}
                   onKeyDown={handleSearchKeyDown}
-                  placeholder={searchPlaceholder}
+                  placeholder={searchPlaceholder || t("ui.search_placeholder")}
                   aria-controls={listboxId}
                   aria-activedescendant={
                     activeIndex >= 0 && activeIndex < totalNavigable
@@ -417,89 +603,97 @@ export function SearchableSelect({
                   autoComplete="off"
                   spellCheck={false}
                 />
+                {loading ? (
+                  <Icon
+                    name="loader-circle"
+                    size={14}
+                    className="shrink-0 animate-spin text-[var(--sn-label3)]"
+                  />
+                ) : query ? (
+                  <button
+                    type="button"
+                    aria-label={t("ui.clear_search", { defaultValue: "清空搜索" })}
+                    onClick={() => {
+                      updateQuery("");
+                      inputRef.current?.focus();
+                    }}
+                    className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[var(--sn-label3)] transition-colors hover:bg-[var(--sn-fill-hover)] hover:text-[var(--sn-label)]"
+                  >
+                    <Icon name="x" size={12} />
+                  </button>
+                ) : null}
               </div>
 
-              {/* Options list：选项多到要滚时上下渐隐。 */}
+              {/* Options list：选项多到要滚时上下渐隐，超出阈值自动开启虚拟滚动。 */}
               <div
                 ref={listFade.ref}
                 id={listboxId}
-                className="flex-1 space-y-0.5 overflow-y-auto overscroll-contain p-1.5"
+                onScroll={virtualList.handleScroll}
+                data-virtualized={virtualList.virtualized ? "true" : undefined}
+                className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1.5"
               >
-                {filtered.length === 0 && !canCreate ? (
-                  <div className={selectEmptyState}>{t("ui.no_match")}</div>
-                ) : (
+                {loading && filtered.length === 0 ? (
+                  <div className={cn(selectEmptyState, "inline-flex w-full items-center justify-center gap-2")}>
+                    <Icon name="loader-circle" size={14} className="animate-spin" />
+                    <span>{t("ui.loading")}</span>
+                  </div>
+                ) : filtered.length === 0 && !canCreate ? (
+                  <div className={selectEmptyState}>{emptyMessage ?? t("ui.no_match")}</div>
+                ) : virtualList.virtualized ? (
                   <>
-                    {filtered.map((opt, index) => {
-                      const selected = opt.value === value;
-                      const highlighted = activeIndex === index;
-                      const optionId = `${listboxId}-opt-${index}`;
-                      const optionClassName = cn(
-                        selectOptionBase,
-                        selected ? selectOptionSelected : selectOptionIdle,
-                        highlighted ? "sn-hl" : null,
-                      );
-                      if (opt.action) {
+                    <div
+                      style={{
+                        height: `${virtualList.totalSize}px`,
+                        width: "100%",
+                        position: "relative",
+                      }}
+                    >
+                      {virtualList.virtualItems.map((virtualRow) => {
+                        const opt = filtered[virtualRow.index];
+                        if (!opt) return null;
                         return (
                           <div
                             key={opt.value}
-                            id={optionId}
-                            data-option-index={index}
-                            role="option"
-                            aria-selected={selected}
-                            onMouseEnter={() => setActiveIndex(index)}
-                            className={cn(optionClassName, "pr-1")}
+                            data-index={virtualRow.index}
+                            ref={virtualList.virtualizer.measureElement}
+                            style={{
+                              position: "absolute",
+                              top: 0,
+                              left: 0,
+                              width: "100%",
+                              transform: `translateY(${virtualRow.start}px)`,
+                            }}
                           >
-                            <button
-                              type="button"
-                              onClick={() => handleSelect(opt.value)}
-                              className="sn-option-main flex min-w-0 flex-1 gap-2 text-left outline-none"
-                            >
-                              <OptionContent
-                                icon={opt.icon}
-                                label={opt.label}
-                                trailing={opt.trailing}
-                                selected={selected}
-                              />
-                            </button>
-                            <button
-                              type="button"
-                              aria-label={opt.action.label}
-                              onClick={(event) => {
-                                event.preventDefault();
-                                event.stopPropagation();
-                                opt.action?.onClick();
-                              }}
-                              className={cn(
-                                "sn-btn sn-ghost-danger sn-xs sn-ibtn shrink-0",
-                                opt.action.className,
-                              )}
-                            >
-                              {opt.action.icon}
-                            </button>
+                            {renderOption(opt, virtualRow.index)}
                           </div>
                         );
-                      }
-                      return (
-                        <button
-                          key={opt.value}
-                          id={optionId}
-                          data-option-index={index}
-                          type="button"
-                          role="option"
-                          aria-selected={selected}
-                          onMouseEnter={() => setActiveIndex(index)}
-                          onClick={() => handleSelect(opt.value)}
-                          className={optionClassName}
-                        >
-                          <OptionContent
-                            icon={opt.icon}
-                            label={opt.label}
-                            trailing={opt.trailing}
-                            selected={selected}
-                          />
-                        </button>
-                      );
-                    })}
+                      })}
+                    </div>
+                    {canCreate ? (
+                      <button
+                        type="button"
+                        id={`${listboxId}-opt-${filtered.length}`}
+                        data-option-index={filtered.length}
+                        role="option"
+                        aria-selected={false}
+                        onMouseEnter={() => setActiveIndex(filtered.length)}
+                        onClick={() => handleCreate()}
+                        className={cn(
+                          selectOptionBase,
+                          "mt-0.5 font-medium text-[var(--sn-label)]",
+                          activeIndex === filtered.length ? "sn-hl" : null,
+                        )}
+                      >
+                        <Icon name="plus" size={14} className="shrink-0 text-[var(--sn-label2)]" />
+                        <span className="min-w-0 flex-1 truncate text-left">
+                          {createLabel ? createLabel(createValue) : createValue}
+                        </span>
+                      </button>
+                    ) : null}
+                  </>
+                ) : (
+                  <div className="space-y-0.5">
+                    {filtered.map((opt, index) => renderOption(opt, index))}
                     {canCreate ? (
                       <button
                         type="button"
@@ -521,9 +715,37 @@ export function SearchableSelect({
                         </span>
                       </button>
                     ) : null}
-                  </>
+                  </div>
                 )}
               </div>
+
+              {showFooterBar ? (
+                <div className="flex shrink-0 items-center justify-between gap-2 border-t border-[var(--sn-line)] px-3 py-1.5 text-2xs text-[var(--sn-label3)]">
+                  <span className="tabular-nums">
+                    {typeof totalCount === "number"
+                      ? t("ui.loaded_count", {
+                          loaded: filtered.length,
+                          total: totalCount,
+                          defaultValue: `已显示 ${filtered.length} / 共 ${totalCount} 项`,
+                        })
+                      : null}
+                  </span>
+                  {loadingMore ? (
+                    <span className="inline-flex items-center gap-1 text-[var(--sn-label2)]">
+                      <Icon name="loader-circle" size={12} className="animate-spin" />
+                      {t("ui.loading")}
+                    </span>
+                  ) : hasMore && onLoadMore ? (
+                    <button
+                      type="button"
+                      onClick={onLoadMore}
+                      className="font-medium text-[var(--sn-label2)] transition-colors hover:text-[var(--sn-label)]"
+                    >
+                      {t("ui.load_more")}
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
             </div>,
             resolvePortalContainer(triggerRef.current),
           )
