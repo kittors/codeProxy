@@ -16,7 +16,7 @@ import {
   Zap,
   type SatinIconComponent,
 } from "@code-proxy/ui/icons";
-import { AnimatedNumber, Card, StatusTag } from "@code-proxy/ui";
+import { Card, NumberFlow, StatusTag } from "@code-proxy/ui";
 import type { SystemStats } from "./useSystemStats";
 import { formatBytes, formatMs, formatRate, formatUptime } from "./systemFormat";
 import {
@@ -116,7 +116,7 @@ function HealthHeroCard({ score }: { score: number }) {
       </MetricHeader>
       <div className="relative flex flex-1 items-center justify-center pt-2">
         <MeterRing value={score} tone={meterTone(tone.level, tone.hue)} className="h-36 w-36" strokeWidth={11}>
-          <AnimatedNumber
+          <NumberFlow
             value={score}
             format={(value) => String(Math.round(value))}
             className="text-4xl font-semibold tracking-tight tabular-nums text-sn-label"
@@ -129,9 +129,9 @@ function HealthHeroCard({ score }: { score: number }) {
 }
 
 /** 一行「标签 … 数值」，代替以前卡片里的淡底小块。 */
-function StatLine({ label, value, marker }: { label: string; value: string; marker?: ReactNode }) {
+function StatLine({ label, value, marker }: { label: string; value: ReactNode; marker?: ReactNode }) {
   return (
-    <div className="flex items-baseline justify-between gap-3">
+    <div className="flex items-center justify-between gap-3">
       <span className="flex min-w-0 items-center gap-1.5 text-xs text-sn-label3">
         {marker}
         <span className="truncate">{label}</span>
@@ -140,6 +140,9 @@ function StatLine({ label, value, marker }: { label: string; value: string; mark
     </div>
   );
 }
+
+const formatFixedPercent = (value: number) => `${value.toFixed(1)}%`;
+const formatRoundedInt = (value: number) => String(Math.round(value));
 
 function DiskUsageRingCard({ stats }: { stats: SystemStats }) {
   const { t } = useTranslation();
@@ -155,9 +158,11 @@ function DiskUsageRingCard({ stats }: { stats: SystemStats }) {
 
       <div className="flex flex-1 items-center justify-center">
         <MeterRing value={pct} tone={tone} className="h-32 w-32" strokeWidth={12}>
-          <span className="text-2xl font-semibold tracking-tight tabular-nums text-sn-label">
-            {pct.toFixed(1)}%
-          </span>
+          <NumberFlow
+            value={pct}
+            format={formatFixedPercent}
+            className="text-2xl font-semibold tracking-tight tabular-nums text-sn-label"
+          />
           <span className="mt-0.5 text-xs font-medium text-sn-label3">{t("system_monitor.disk_used")}</span>
         </MeterRing>
       </div>
@@ -166,12 +171,12 @@ function DiskUsageRingCard({ stats }: { stats: SystemStats }) {
       <div className="space-y-1.5">
         <StatLine
           label={t("system_monitor.disk_used")}
-          value={formatBytes(stats.disk_used)}
+          value={<NumberFlow value={stats.disk_used} format={formatBytes} />}
           marker={<span className={`size-1.5 rounded-full ${tone.bar}`} aria-hidden="true" />}
         />
         <StatLine
           label={t("system_monitor.disk_free")}
-          value={formatBytes(stats.disk_free)}
+          value={<NumberFlow value={stats.disk_free} format={formatBytes} />}
           marker={<span className="size-1.5 rounded-full bg-sn-label-off" aria-hidden="true" />}
         />
         <p className="pt-0.5 text-center text-xs text-sn-label3">
@@ -197,7 +202,7 @@ function ResourceBar({
   icon: SatinIconComponent;
   hue: MonitorHue;
   label: string;
-  value: string;
+  value: ReactNode;
   pct: number;
   detail?: string;
 }) {
@@ -229,7 +234,7 @@ function MiniKpi({
   sublabel,
 }: {
   label: string;
-  value: string;
+  value: ReactNode;
   icon: SatinIconComponent;
   hue: MonitorHue;
   sublabel?: string;
@@ -253,15 +258,17 @@ function NetworkCard({ stats }: { stats: SystemStats }) {
   const { t } = useTranslation();
   const rows = [
     {
+      key: "up",
       icon: ArrowUpRight,
       iconTone: "text-emerald-600 dark:text-emerald-400",
-      rate: formatRate(stats.net_send_rate),
+      rateValue: stats.net_send_rate,
       total: t("system_monitor.up_total", { size: formatBytes(stats.net_bytes_sent) }),
     },
     {
+      key: "down",
       icon: ArrowDownRight,
       iconTone: "text-sky-600 dark:text-sky-400",
-      rate: formatRate(stats.net_recv_rate),
+      rateValue: stats.net_recv_rate,
       total: t("system_monitor.down_total", { size: formatBytes(stats.net_bytes_recv) }),
     },
   ];
@@ -270,14 +277,16 @@ function NetworkCard({ stats }: { stats: SystemStats }) {
       <MetricHeader icon={Wifi} hue="emerald" label={t("system_monitor.network_traffic")} />
       <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
         {rows.map((row) => (
-          <div key={row.total} className="flex min-w-0 items-start gap-2">
+          <div key={row.key} className="flex min-w-0 items-start gap-2">
             <row.icon
               size={14}
               className={`mt-1 shrink-0 ${row.iconTone}`}
               aria-hidden="true"
             />
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold tabular-nums text-sn-label">{row.rate}</p>
+              <p className="truncate text-sm font-semibold tabular-nums text-sn-label">
+                <NumberFlow value={row.rateValue} format={formatRate} />
+              </p>
               <p className="truncate text-xs text-sn-label3">{row.total}</p>
             </div>
           </div>
@@ -286,7 +295,7 @@ function NetworkCard({ stats }: { stats: SystemStats }) {
       <div className="mt-auto">
         <StatLine
           label={t("system_monitor.total_traffic")}
-          value={formatBytes(stats.net_bytes_sent + stats.net_bytes_recv)}
+          value={<NumberFlow value={stats.net_bytes_sent + stats.net_bytes_recv} format={formatBytes} />}
         />
       </div>
     </Card>
@@ -306,8 +315,14 @@ function AverageLatencyCard({
 }) {
   const { t } = useTranslation();
   const tiles = [
-    { label: t("system_monitor.latency"), value: formatMs(avgLatency) },
-    { label: t("system_monitor.key_count"), value: String(apiKeyCount) },
+    {
+      label: t("system_monitor.latency"),
+      value: <NumberFlow value={avgLatency} format={formatMs} />,
+    },
+    {
+      label: t("system_monitor.key_count"),
+      value: <NumberFlow value={apiKeyCount} format={formatRoundedInt} />,
+    },
   ];
 
   return (
@@ -332,7 +347,7 @@ function AverageLatencyCard({
    ═══════════════════════════════════════════════════════════ */
 
 function Skeleton({ className = "" }: { className?: string }) {
-  return <div className={`rounded bg-sn-sunken motion-safe:animate-pulse ${className}`} />;
+  return <span aria-hidden className={`sn-sk block rounded-md ${className}`} />;
 }
 
 function SkeletonLayout() {
@@ -440,7 +455,7 @@ export function SystemMonitorSection({
           <div className="grid gap-3 sm:grid-cols-2">
             <MiniKpi
               label={t("system_monitor.uptime")}
-              value={formatUptime(stats.uptime_seconds)}
+              value={<NumberFlow value={stats.uptime_seconds} format={formatUptime} />}
               icon={Clock}
               hue="emerald"
               sublabel={t("system_monitor.started", {
@@ -449,21 +464,21 @@ export function SystemMonitorSection({
             />
             <MiniKpi
               label={t("system_monitor.goroutines")}
-              value={String(stats.go_routines)}
+              value={<NumberFlow value={stats.go_routines} format={formatRoundedInt} />}
               icon={Zap}
               hue="violet"
               sublabel={t("system_monitor.heap", { size: formatBytes(stats.go_heap_bytes) })}
             />
             <MiniKpi
               label={t("system_monitor.database")}
-              value={formatBytes(stats.db_size_bytes)}
+              value={<NumberFlow value={stats.db_size_bytes} format={formatBytes} />}
               icon={Database}
               hue="sky"
               sublabel={dbSublabel}
             />
             <MiniKpi
               label={t("system_monitor.log_storage")}
-              value={formatBytes(stats.log_content_store_bytes)}
+              value={<NumberFlow value={stats.log_content_store_bytes} format={formatBytes} />}
               icon={FileText}
               hue="amber"
               sublabel={t("system_monitor.request_log_content")}
@@ -478,14 +493,14 @@ export function SystemMonitorSection({
             icon={Cpu}
             hue="sky"
             label={t("system_monitor.system_cpu")}
-            value={`${Number(stats.system_cpu_pct ?? 0).toFixed(1)}%`}
+            value={<NumberFlow value={Number(stats.system_cpu_pct ?? 0)} format={formatFixedPercent} />}
             pct={Number(stats.system_cpu_pct ?? 0)}
           />
           <ResourceBar
             icon={MemoryStick}
             hue="violet"
             label={t("system_monitor.system_memory")}
-            value={`${Number(stats.system_mem_pct ?? 0).toFixed(1)}%`}
+            value={<NumberFlow value={Number(stats.system_mem_pct ?? 0)} format={formatFixedPercent} />}
             pct={Number(stats.system_mem_pct ?? 0)}
             detail={`${formatBytes(stats.system_mem_used ?? 0)} / ${formatBytes(stats.system_mem_total ?? 0)}`}
           />
@@ -493,14 +508,14 @@ export function SystemMonitorSection({
             icon={Cpu}
             hue="sky"
             label={t("system_monitor.service_cpu")}
-            value={`${Number(stats.process_cpu_pct ?? 0).toFixed(1)}%`}
+            value={<NumberFlow value={Number(stats.process_cpu_pct ?? 0)} format={formatFixedPercent} />}
             pct={Math.min(Number(stats.process_cpu_pct ?? 0), 100)}
           />
           <ResourceBar
             icon={MemoryStick}
             hue="violet"
             label={t("system_monitor.service_memory")}
-            value={`${Number(stats.process_mem_pct ?? 0).toFixed(1)}%`}
+            value={<NumberFlow value={Number(stats.process_mem_pct ?? 0)} format={formatFixedPercent} />}
             pct={Number(stats.process_mem_pct ?? 0)}
             detail={formatBytes(stats.process_mem_bytes ?? 0)}
           />
@@ -511,7 +526,7 @@ export function SystemMonitorSection({
           <AverageLatencyCard avgLatency={averageLatency} apiKeyCount={apiKeyCount} />
           <MiniKpi
             label={t("system_monitor.log_dir")}
-            value={formatBytes(logDirSizeBytes)}
+            value={<NumberFlow value={logDirSizeBytes} format={formatBytes} />}
             icon={Layers}
             hue="amber"
             sublabel={t("system_monitor.log_files")}

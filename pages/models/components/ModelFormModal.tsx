@@ -135,7 +135,7 @@ export function ModelFormModal({
       size="lg"
       footer={
         <>
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="ghost" onClick={onClose}>
             {t("models_page.cancel")}
           </Button>
           <Button type="submit" form={FORM_ID} variant="primary" loading={saving}>
@@ -224,7 +224,7 @@ export function ModelFormModal({
                           onClick={() => onApplyReusableModel(model)}
                           className="flex w-full min-w-0 items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-sn-hover"
                         >
-                          <span className="min-w-0">
+                          <span className="min-w-0 flex-1">
                             <span className="block truncate font-medium text-sn-label">{model.id}</span>
                             <span className="block truncate text-xs text-sn-label3">
                               {model.description || model.owned_by}

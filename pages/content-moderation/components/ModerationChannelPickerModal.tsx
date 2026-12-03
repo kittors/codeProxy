@@ -371,8 +371,9 @@ export function ModerationChannelPickerModal({
       {
         id: "name",
         header: t("content_moderation.channel_name"),
-        width: 240,
-        grow: true,
+        width: 220,
+        minWidth: 160,
+        grow: 2,
         cell: (row) => (
           <div className="min-w-0">
             <p className="truncate font-semibold text-sn-label">{row.name}</p>
@@ -389,7 +390,9 @@ export function ModerationChannelPickerModal({
       {
         id: "tags",
         header: t("content_moderation.tags"),
-        width: 220,
+        width: 200,
+        minWidth: 140,
+        grow: 1,
         cell: (row) =>
           row.tags.length ? (
             <div className="flex flex-wrap gap-1">
@@ -489,7 +492,7 @@ export function ModerationChannelPickerModal({
       }
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={saving || tagScanning}>
+          <Button variant="ghost" onClick={onClose} disabled={saving || tagScanning}>
             {t("common.close")}
           </Button>
           {selectedUnbindableCount > 0 ? (
@@ -564,12 +567,13 @@ export function ModerationChannelPickerModal({
           onTagBind={() => void prepareTagBinding()}
         />
 
-        {/* 弹窗正文是固定高度：表格铺满剩下的空间，分页落在表格底部，翻到行少的页也不跳。 */}
+        {/* 弹窗正文是固定高度：标准 Satin 圆角细边表格框铺满剩余空间，分页稳稳贴底。 */}
         <div className="flex min-h-0 flex-1 flex-col">
           <DataGrid<ContentModerationChannelView>
             id="content-moderation-channels"
-            frame={false}
+            frame
             fill
+            fitColumns
             rows={rows}
             columns={columns}
             rowKey={(row) => channelKey(row)}

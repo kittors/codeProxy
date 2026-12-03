@@ -112,15 +112,14 @@ export function PayloadRuleDryRunResult({
         </Callout>
       ) : null}
 
-      <div className="rounded-xl bg-sn-subtle p-4">
+      <div className="rounded-xl border border-sn-line bg-sn-raised p-4">
         <h4 className="text-xs font-semibold text-sn-label">
           {result.changes.length > 0
             ? t("config_ui.payload.dry_run.changes", { count: result.changes.length })
             : t("config_ui.payload.dry_run.no_changes")}
         </h4>
         {result.changes.length > 0 ? (
-          // 浅底框里的小表：不套外框、按行收高；框不设 --sn-backdrop，这里补上，行底色才和框一致。
-          <div className="mt-2 [--sn-backdrop:var(--sn-fill-subtle)]">
+          <div className="mt-2">
             <DataGrid<Change>
               frame={false}
               density="compact"
@@ -133,7 +132,7 @@ export function PayloadRuleDryRunResult({
         ) : null}
       </div>
 
-      <div className="rounded-xl bg-sn-subtle p-4">
+      <div className="rounded-xl border border-sn-line bg-sn-raised p-4">
         <h4 className="text-xs font-semibold text-sn-label">{t("config_ui.payload.dry_run.rules")}</h4>
         {result.models.length > 0 ? (
           <p className="mt-1 text-xs text-sn-label3">
@@ -179,7 +178,7 @@ export function PayloadRuleDryRunResult({
         )}
       </div>
 
-      <details className="rounded-xl bg-sn-subtle p-4">
+      <details className="rounded-xl border border-sn-line bg-sn-raised p-4">
         <summary className="cursor-pointer text-xs font-semibold text-sn-label">
           {t("config_ui.payload.dry_run.body_after")}
         </summary>

@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { diagnoseUrl } from "@code-proxy/domain";
 import { TextInput } from "@code-proxy/ui";
 import { ChannelCoolingField, useChannelCoolingSupported } from "@features/channel-cooling";
 import { KeyValueInputList } from "../KeyValueInputList";
@@ -22,12 +23,18 @@ export function OpenAIProviderBasicSection({
 }: OpenAIProviderBasicSectionProps) {
   const { t } = useTranslation();
   const coolingSupported = useChannelCoolingSupported();
+  const baseUrlIssue = openaiDraft.baseUrl.trim()
+    ? diagnoseUrl(openaiDraft.baseUrl, { protocols: ["http", "https"] })
+    : null;
+  const baseUrlError = baseUrlIssue
+    ? t(`validation.${baseUrlIssue.key}`, { ...baseUrlIssue.params, defaultValue: t("validation.url") })
+    : null;
 
   return (
     <div className="space-y-6">
       <FieldGroup>
         {openaiDraft.id ? (
-          <div className="mb-4 rounded-xl bg-sn-subtle px-4 py-3">
+          <div className="mb-4 rounded-xl border border-sn-line px-4 py-3">
             <p className="text-xs font-semibold text-sn-label3">
               {t("content_moderation.channel_id")}
             </p>
@@ -56,16 +63,24 @@ export function OpenAIProviderBasicSection({
             </p>
             <TextInput
               value={openaiDraft.baseUrl}
+              invalid={Boolean(baseUrlError)}
               onChange={(e) => {
                 const value = e.currentTarget.value;
                 setOpenaiDraft((prev) => ({ ...prev, baseUrl: value }));
               }}
               placeholder={t("providers.base_url_placeholder")}
             />
-            <p className="text-xs text-sn-label3">
-              {t("providers.models_fetch_url")}
-              {openaiDraft.baseUrl.trim() ? buildModelsEndpoint(openaiDraft.baseUrl) : "--"}
-            </p>
+            {baseUrlError ? (
+              <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">
+                {baseUrlError}
+              </p>
+            ) : null}
+            {openaiDraft.baseUrl.trim() ? (
+              <p className="text-xs text-sn-label3">
+                {t("providers.models_fetch_url")}
+                {buildModelsEndpoint(openaiDraft.baseUrl)}
+              </p>
+            ) : null}
           </div>
         </div>
 

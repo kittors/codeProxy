@@ -34,7 +34,7 @@ export function RoutingIssueModal({
       size="md"
       footer={
         <>
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="ghost" onClick={onClose}>
             {t("common.close")}
           </Button>
           {hasIssues ? (
@@ -51,16 +51,15 @@ export function RoutingIssueModal({
             tone="danger"
             title={t("channel_groups_page.stale_alert_title")}
             actions={
-              <span className="rounded-full bg-sn-raised px-2.5 py-1 text-xs font-medium text-rose-700 dark:text-rose-300">
+              <span className="rounded-full bg-sn-raised px-2.5 py-1 text-xs font-medium text-sn-danger">
                 {t("channel_groups_page.deleted_channels_count", { count: staleChannels.length })}
               </span>
             }
           >
             {t("channel_groups_page.stale_alert_message", { count: staleChannels.length })}
           </Callout>
-          {/* 弹窗里不再套描边表格框：表头一条淡底，行与行之间只留数据分隔线。 */}
-          <div>
-            <div className="grid grid-cols-[minmax(0,1fr)_88px] rounded-lg bg-sn-subtle px-3 py-2 text-xs font-medium text-sn-label3">
+          <div className="overflow-hidden rounded-xl bg-sn-subtle">
+            <div className="grid grid-cols-[minmax(0,1fr)_88px] px-3 py-2 text-xs font-medium text-sn-label3">
               <span>{t("channel_groups_page.table_channels")}</span>
               <span className="text-center">{t("channel_groups_page.table_status")}</span>
             </div>
@@ -73,7 +72,7 @@ export function RoutingIssueModal({
                   <OverflowTooltip content={channel.name} className="block min-w-0">
                     <span className="block truncate font-medium text-sn-label">{channel.name}</span>
                   </OverflowTooltip>
-                  <span className="inline-flex justify-center rounded-full bg-rose-500/10 px-2 py-0.5 text-xs font-medium text-rose-700 dark:text-rose-300">
+                  <span className="inline-flex justify-center rounded-full bg-sn-danger/10 px-2 py-0.5 text-xs font-medium text-sn-danger">
                     {t("channel_groups_page.deleted_badge")}
                   </span>
                 </li>

@@ -41,6 +41,10 @@ export interface AddAccountDialogProps {
   onAuthorized?: () => Promise<AddedAccount | null | void> | void;
   /** File type the list is filtered to (e.g. "claude"); preselects the matching provider. */
   providerHint?: string;
+  /** Preselects a proxy pool entry (e.g. when re-authorizing an existing account). */
+  initialProxyId?: string;
+  /** Existing auth file name when re-authorizing an account, passed through to OAuth start. */
+  reauthFileName?: string;
   proxyPoolEntries?: ProxyPoolEntry[];
   /** Management API base. Decides whether a localhost redirect can reach the server. */
   apiBase?: string;
@@ -86,6 +90,8 @@ export function AddAccountDialog({
   onClose,
   onAuthorized,
   providerHint,
+  initialProxyId,
+  reauthFileName,
   proxyPoolEntries = [],
   apiBase,
   onImportAuthFiles,
@@ -105,6 +111,7 @@ export function AddAccountDialog({
     Partial<Record<AccountProviderId, AccountMethod>>
   >({});
   const [options, setOptions] = useState<LoginOptionValues>(EMPTY_OPTIONS);
+  const [activeReauthFile, setActiveReauthFile] = useState("");
   const [success, setSuccess] = useState<SuccessState | null>(null);
   // A late list refresh from an earlier success must not relabel a newer one.
   const successRunRef = useRef(0);
@@ -120,9 +127,10 @@ export function AddAccountDialog({
     successRunRef.current += 1;
     setProviderId(resolveAccountProvider(providerHint));
     setMethodByProvider({});
-    setOptions(EMPTY_OPTIONS);
+    setOptions({ ...EMPTY_OPTIONS, proxyId: initialProxyId?.trim() ?? "" });
+    setActiveReauthFile(reauthFileName?.trim() ?? "");
     setSuccess(null);
-  }, [open, providerHint]);
+  }, [open, providerHint, initialProxyId, reauthFileName]);
 
   const provider = findAccountProvider(providerId);
   const method = methodByProvider[providerId] ?? provider.methods[0] ?? "oauth";
@@ -166,6 +174,9 @@ export function AddAccountDialog({
   const selectProvider = (id: AccountProviderId) => {
     successRunRef.current += 1;
     setSuccess(null);
+    if (id !== providerId) {
+      setActiveReauthFile("");
+    }
     setProviderId(id);
   };
 
@@ -243,6 +254,7 @@ export function AddAccountDialog({
     return (
       <OAuthFlowPanel
         {...shared}
+        reauthFile={activeReauthFile || undefined}
         serverOnLoopback={serverOnLoopback}
         onSucceeded={() => void finish(provider)}
       />
@@ -261,10 +273,8 @@ export function AddAccountDialog({
       bodyClassName="!p-0"
       bodyTestId="add-account-dialog-body"
     >
-      {/* 左栏用一层淡底和右侧分开，不画竖线（窄屏横排时也不画横线）：选中项是一张浮起的白片，
-          落在淡底上才读得出来。 */}
       <div className="flex h-full min-h-0 flex-col sm:flex-row">
-        <nav className="shrink-0 sm:w-56 sm:overflow-y-auto sm:bg-sn-subtle">
+        <nav className="shrink-0 max-sm:border-b sm:w-56 sm:overflow-y-auto sm:border-r border-sn-line">
           <ProviderList providers={providers} value={providerId} onChange={selectProvider} />
         </nav>
         <section

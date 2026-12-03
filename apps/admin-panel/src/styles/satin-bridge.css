@@ -78,7 +78,7 @@
   --sn-workspace: #ffffff;
   --sn-workspace-line: rgba(0, 0, 0, 0.06);
   --sn-backdrop: var(--sn-workspace);
-  --sn-tbl-pin-shadow: rgba(0, 0, 0, 0.10);
+  --sn-tbl-pin-shadow: rgba(0, 0, 0, 0.08);
   --sn-accent: var(--sn-pref-accent, #1d1d1f);
   --sn-b-primary-hover: var(--sn-pref-accent-hover, color-mix(in srgb, var(--sn-accent) 86%, #fff));
   --sn-on-primary: var(--sn-pref-accent-fg, #ffffff);
@@ -93,14 +93,14 @@
 
 [data-theme="dark"],
 .dark {
-  --sn-shell: #0b0b0e;
-  --sn-side-bg: #0b0b0e;
+  --sn-shell: #121215;
+  --sn-side-bg: #121215;
   --sn-side-active: rgba(255, 255, 255, 0.09);
   --sn-side-active-line: rgba(255, 255, 255, 0.07);
-  --sn-workspace: #16161a;
+  --sn-workspace: #17171b;
   --sn-workspace-line: rgba(255, 255, 255, 0.06);
   --sn-backdrop: var(--sn-workspace);
-  --sn-tbl-pin-shadow: rgba(0, 0, 0, 0.72);
+  --sn-tbl-pin-shadow: rgba(0, 0, 0, 0.36);
   --sn-accent: var(--sn-pref-accent-dark, #f5f5f7);
   --sn-b-primary-hover: var(--sn-pref-accent-hover-dark, color-mix(in srgb, var(--sn-accent) 70%, #fff));
   --sn-on-primary: var(--sn-pref-accent-fg-dark, #000000);
@@ -116,15 +116,15 @@
 /* 兼容仅带 .dark 类的深色上下文（完整同步 satin-ui/css/tokens.css 的 [data-theme="dark"] 令牌）。 */
 .dark:not([data-theme="dark"]) {
   color-scheme: dark;
-  --sn-canvas: #000;
-  --sn-raised: #1c1c1e;
-  --sn-overlay: #2c2c2e;
-  --sn-sunken: #0e0e10;
-  --sn-shell: #0b0b0e;
-  --sn-side-bg: #0b0b0e;
+  --sn-canvas: #121215;
+  --sn-raised: #1c1c21;
+  --sn-overlay: #26262c;
+  --sn-sunken: #17171b;
+  --sn-shell: #121215;
+  --sn-side-bg: #121215;
   --sn-side-active: rgba(255, 255, 255, 0.085);
   --sn-side-active-line: rgba(255, 255, 255, 0.05);
-  --sn-workspace: #16161a;
+  --sn-workspace: #17171b;
   --sn-workspace-line: rgba(255, 255, 255, 0.06);
   --sn-fill-hover: rgba(255, 255, 255, 0.06);
   --sn-fill-active: rgba(255, 255, 255, 0.1);
@@ -140,7 +140,7 @@
   --sn-line-control: rgba(255, 255, 255, 0.14);
   --sn-line-control-hover: rgba(255, 255, 255, 0.24);
   --sn-focus: rgba(255, 255, 255, 0.5);
-  --sn-field: #1c1c1e;
+  --sn-field: #1c1c21;
   --sn-ring: rgba(255, 255, 255, 0.09);
   --sn-danger-ring: rgba(255, 105, 97, 0.18);
   --sn-card-line: rgba(255, 255, 255, 0.09);
@@ -176,7 +176,7 @@
   --sn-tip-shadow: 0 4px 14px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
   --sn-menu-shadow: 0 18px 34px rgba(0, 0, 0, 0.42), 0 2px 4px rgba(0, 0, 0, 0.2),
     inset 0 0 0 1px rgba(255, 255, 255, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  --sn-tbl-pin-shadow: rgba(0, 0, 0, 0.48);
+  --sn-tbl-pin-shadow: rgba(0, 0, 0, 0.36);
   --sn-sa-thumb: rgba(255, 255, 255, 0.28);
   --sn-sa-thumb-hover: rgba(255, 255, 255, 0.48);
   --sn-sk-shine: rgba(255, 255, 255, 0.07);
@@ -239,10 +239,23 @@
     --sn-icon: 18px;
   }
 
+  .sn-field {
+    align-content: start;
+  }
   .sn-input {
     --sn-h: 2.25rem;
     --sn-px: 11px;
     font-size: calc(0.875rem * var(--sn-font-scale, 1));
+  }
+  /* 隐藏浏览器原生 number 输入框上下箭头，保持 Satin 纯净控件观感。 */
+  input.sn-input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  input.sn-input[type="number"]::-webkit-inner-spin-button,
+  input.sn-input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
   }
   .sn-input.sn-sm {
     --sn-h: 2rem;
@@ -340,9 +353,20 @@
     grid-auto-flow: column;
     grid-auto-columns: 1fr;
   }
+  /* form.css 中 `.sn-seg button { all: unset }` 会把 box-sizing 还原成 content-box，
+     全宽分段控件叠加 w-full + padding 时会把按钮与滑块向右撑出轨道，需显式恢复 border-box。 */
+  .sn-seg button {
+    box-sizing: border-box;
+  }
   .dark:not([data-theme="dark"]) .sn-seg .sn-thumb {
     background: #3a3a3c;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.5);
+  }
+  /* 深色模式下 --sn-sunken 与工作板 --sn-workspace 同为 #17171b，给分段轨道提供不透明中灰实色：
+     既保证在工作板/卡片上轮廓清晰、与 #3a3a3c 激活滑块层次分明，又在无背衬吸顶场景下绝不透字。 */
+  [data-theme="dark"] .sn-seg.bg-sn-sunken,
+  .dark .sn-seg.bg-sn-sunken {
+    background-color: color-mix(in srgb, #ffffff 7%, var(--sn-workspace));
   }
   .dark:not([data-theme="dark"]) .sn-switch input:checked + .sn-track .sn-knob {
     background: #1c1c1e;
@@ -419,9 +443,12 @@
   }
 
   /* Satin 原生浮层菜单（.sn-menu.sn-float）与弹出面板（.sn-pop）：
-     保留 Satin 原生 160ms/220ms 双向缩放位移过渡，仅设置顶层 z-index、宽度防撑满视口及 @starting-style 首帧起播。 */
+     保留 Satin 原生 160ms/220ms 双向缩放位移过渡，仅设置顶层 z-index、取消原生 min-width: 100%
+     防撑满视口（仍由 .sn-menu 的 width: max-content 按内容撑宽，且不压过调用方显式 w-*），
+     同时放宽 overlay.css 的 260px max-width 避免长菜单文案在桌面端空间充足时提前截断，及 @starting-style 首帧起播。 */
   .sn-menu.sn-float {
-    min-width: max-content;
+    min-width: 0;
+    max-width: min(420px, calc(100vw - 16px));
     z-index: 9999;
   }
   .sn-menu.sn-float.sn-sub {
@@ -503,7 +530,8 @@
   /* 弹窗内 Top Layer 浮层宿主：挂在 <dialog> 内故非 inert，同时处于 Top Layer 弹窗之上且视口定位不受拖拽影响。 */
   [data-modal-portal-host] {
     position: fixed;
-    inset: 0;
+    top: 0;
+    left: 0;
     width: 100%;
     height: 100%;
     max-width: none;
@@ -515,6 +543,11 @@
     color: inherit;
     overflow: visible;
     pointer-events: none;
+  }
+  /* 弹窗内弹出的日期/时间等面板与弹窗同属 --sn-overlay，需要更高阴影与细边区分层级。 */
+  [data-modal-portal-host] .sn-pop {
+    box-shadow: var(--sn-e2);
+    border: 1px solid var(--sn-line);
   }
 
   /* Satin 原生抽屉适配（对齐 overlay.css `.sn-drawer` / `.sn-drawer-scrim` 并兼容仅带 .dark 的场景） */
@@ -620,13 +653,15 @@
     box-shadow: none !important;
   }
 
-  /* Satin 三层工作台工作板：桌面端仅左上角 10px 柔和圆角 + 顶/左 1px 细线，右缘与底缘贴合视口。 */
+  /* Satin 三层工作台工作板：桌面端仅左上角 10px 柔和圆角 + 顶/左 1px 细线，右缘与底缘贴合视口。
+     使用真实 border-top/border-left 而非 inset box-shadow：inset 阴影绘制在背景层，会被内部
+     sticky 负边距横栏（-mx-6 + bg-sn-workspace）覆盖切断左侧 1px 边框；真实 border 位于内容区
+     外侧并与 10px 左上圆角无缝衔接，任何子元素都无法盖断描边或溢出圆角。 */
   .cp-work-board {
     background: var(--sn-workspace);
     border-top-left-radius: 10px;
-    box-shadow:
-      inset 1px 0 0 var(--sn-workspace-line),
-      inset 0 1px 0 var(--sn-workspace-line);
+    border-top: 1px solid var(--sn-workspace-line);
+    border-left: 1px solid var(--sn-workspace-line);
   }
 
   /* 顶栏 ⌘K 命令面板触发器：融入 --sn-shell 顶栏，悬停清透抬起，带精致键帽提示。 */
@@ -818,5 +853,116 @@
     .cp-side-hl {
       transition: none !important;
     }
+  }
+}
+
+@layer components {
+  /*
+   * 统一全站下拉/弹出菜单项（.sn-menu .sn-item）的高度自适应、对齐、槽位分配与 Satin 状态反馈：
+   * 1) 解除 Satin form.css 写死的单行固定高度（height: 32px; padding: 0 8px; overflow: hidden; line-height: 1），
+   *    改为 min-height: 32px; height: auto; padding-block: 4px; line-height: 18px; overflow-x: clip; overflow-y: visible：
+   *    - 单行项（纯文本、带图标、带 ModelTag/计数胶囊等）在 macOS/Windows 下均稳守紧凑的 32px；
+   *    - 多行富内容项自动撑开高度、零重叠零垂直裁切；显式标注 data-option-multiline 时进一步切换
+   *      align-items: flex-start、8px 上下呼吸留白、首行对齐前导/对勾槽，并允许副文案/报错说明自然折行；
+   * 2) 强制 justify-content: flex-start / text-align: left，抵御浏览器对 <button> 的默认居中；
+   * 3) 覆盖 Satin 原生 `.sn-menu .sn-item > span:not(.sn-key):not(.sn-chk):not(.sn-ic)`（位于 @layer satin，
+   *    特异性 0,5,1）对所有直接子 <span> 施加 `flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis` 的假设：
+   *    React + Tailwind 菜单项（SearchableSelect、SearchableCheckboxMultiSelect、MultiSelect、GridRowActions、
+   *    冷却菜单等）常把图标槽、复选框、计数徽章、右侧副文案或对勾槽写成直接子 <span>（常只写 `shrink-0`，
+   *    不含 `flex-grow: 0`），导致非主文本槽被拉宽均分整行，留出大块空白并让主文本在空间充足时提前截断；
+   *    同时保护直接子 <svg> 不被挤压；
+   * 4) 补齐 Satin 安静选中底色（.sn-sel → --sn-fill-subtle）与悬停/键盘高亮（--sn-b-ghost-hover、
+   *    选中悬停 --sn-fill-active、危险项悬停 --sn-b-danger-soft），亮暗双主题一致且克制。
+   * 置于 @layer components（高于 @layer satin、低于 @layer utilities），无须 !important 且允许工具类按需覆盖。
+   */
+  .sn-menu .sn-item {
+    height: auto;
+    min-height: 32px;
+    padding-block: 4px;
+    line-height: calc(18px * var(--sn-font-scale, 1));
+    overflow-x: clip;
+    overflow-y: visible;
+    justify-content: flex-start;
+    text-align: left;
+    background-color: transparent;
+  }
+  .sn-menu .sn-item:has([data-option-multiline]) {
+    align-items: flex-start;
+    padding-block: 8px;
+  }
+  .sn-menu
+    .sn-item:has([data-option-multiline])
+    > span:not(.sn-key):not(.sn-chk):not(.sn-ic):not(.sn-option-slot):not(.sn-option-check) {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+  }
+  .sn-menu
+    .sn-item:has([data-option-multiline])
+    > :is(.sn-chk, .sn-option-check, .sn-option-slot) {
+    margin-top: 2px;
+  }
+  .sn-menu .sn-item > .sn-option-main {
+    align-items: center;
+  }
+  .sn-menu .sn-item:has([data-option-multiline]) > .sn-option-main {
+    align-items: flex-start;
+  }
+  .sn-menu
+    .sn-item:has([data-option-multiline])
+    > .sn-option-main
+    > :is(.sn-chk, .sn-option-check, .sn-option-slot) {
+    margin-top: 2px;
+  }
+  .sn-menu .sn-item > svg {
+    flex: 0 0 auto;
+  }
+  .sn-menu .sn-item.sn-sel {
+    background-color: var(--sn-fill-subtle);
+  }
+  /* 深色浮层菜单底色为 #2c2c2e（亮于 #1c1c1e），原生 --sn-label-off (#48484a) 叠在上面对比度过低；
+     提升至柔和三级灰确保禁用说明文案仍清晰可读，同时与可用项 --sn-label 保持明显层级差。 */
+  :is([data-theme="dark"], .dark) .sn-menu .sn-item.sn-is-off,
+  :is([data-theme="dark"], .dark) .sn-menu .sn-item.sn-is-off .sn-ic {
+    color: var(--sn-label3);
+  }
+  @media (hover: hover) {
+    .sn-menu .sn-item:hover:not(.sn-is-off):not(:disabled):not([aria-disabled="true"]) {
+      background-color: var(--sn-b-ghost-hover);
+    }
+    .sn-menu .sn-item.sn-sel:hover:not(.sn-is-off):not(:disabled):not([aria-disabled="true"]) {
+      background-color: var(--sn-fill-active);
+    }
+    .sn-menu
+      .sn-item.sn-danger-item:hover:not(.sn-is-off):not(:disabled):not([aria-disabled="true"]) {
+      background-color: var(--sn-b-danger-soft);
+    }
+  }
+  .sn-menu
+    .sn-item:is(:focus-visible, .sn-hl):not(.sn-is-off):not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--sn-b-ghost-hover);
+  }
+  .sn-menu
+    .sn-item.sn-sel:is(:focus-visible, .sn-hl):not(.sn-is-off):not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--sn-fill-active);
+  }
+  .sn-menu
+    .sn-item.sn-danger-item:is(:focus-visible, .sn-hl):not(.sn-is-off):not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--sn-b-danger-soft);
+  }
+  .sn-menu .sn-item > span:is(.shrink-0, .flex-shrink-0, .flex-none, .grow-0, .sn-ld, .sn-spinner) {
+    flex: 0 0 auto;
+    overflow: visible;
+    text-overflow: clip;
+  }
+  .sn-menu .sn-item > span.sr-only {
+    flex: 0 0 auto;
+  }
+  .sn-menu
+    .sn-item:has(> .flex-1)
+    > span:not(.flex-1):not(.sn-key):not(.sn-chk):not(.sn-ic):not(.sr-only) {
+    flex: 0 1 auto;
+    overflow: visible;
+    text-overflow: clip;
   }
 }

@@ -1,6 +1,5 @@
 import { type PropsWithChildren, type ReactNode } from "react";
-import { Loader } from "satin-ui/react";
-import { useTranslation } from "react-i18next";
+import { Progress } from "satin-ui/react";
 import { useResizeLayoutAnimation } from "../hooks/useResizeLayoutAnimation";
 import { surface } from "./Surface";
 
@@ -30,7 +29,7 @@ export function Card({
   children,
 }: PropsWithChildren<{
   title?: ReactNode;
-  description?: string;
+  description?: ReactNode;
   actions?: ReactNode;
   loading?: boolean;
   /**
@@ -45,7 +44,6 @@ export function Card({
   bodyClassName?: string;
   padding?: "default" | "compact" | "none";
 }>) {
-  const { t } = useTranslation();
   const reduceMotion = prefersReducedMotion();
   const cardRef = useResizeLayoutAnimation<HTMLElement>(!reduceMotion);
   const hasHeader = Boolean(title || description || actions);
@@ -91,11 +89,11 @@ export function Card({
         {children}
       </div>
       {loading ? (
-        <div className="absolute inset-0 z-10 flex items-center justify-center rounded-[inherit] bg-[var(--sn-raised)]/72 backdrop-blur-[2px] motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-out">
-          <div className="inline-flex items-center gap-2 rounded-[var(--sn-btn-r)] bg-[var(--sn-overlay)] px-3.5 py-2 text-xs font-medium text-[var(--sn-label2)] shadow-[var(--sn-e1)]">
-            <Loader variant="arc" size={16} label={t("common.loading_ellipsis")} />
-            {t("common.loading_ellipsis")}
-          </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 z-10 overflow-hidden rounded-t-[inherit]"
+        >
+          <Progress height={2} className="!rounded-none !bg-transparent" />
         </div>
       ) : null}
     </section>

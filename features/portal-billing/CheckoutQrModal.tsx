@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CheckCircle2, Clock, ExternalLink, RefreshCw, XCircle } from "@code-proxy/ui/icons";
 import type { BillingOrder } from "@code-proxy/api-client";
-import { Button, Modal, surface } from "@code-proxy/ui";
+import { Button, Modal } from "@code-proxy/ui";
 import { formatYuan, orderStatusMeta } from "./billingFormat";
 import { QrCodeSvg } from "./QrCodeSvg";
 
@@ -82,15 +82,43 @@ export function CheckoutQrModal({
     <Modal
       open={Boolean(order)}
       title={t("billing.checkout_modal_title")}
+      description={`${liveOrder.target_label} · ${liveOrder.plan_name}`}
       size="sm"
+      dirty={false}
       onClose={onClose}
+      footer={
+        isSuccess ? (
+          <Button variant="primary" onClick={onClose}>
+            {t("common.done")}
+          </Button>
+        ) : (
+          <>
+            {!isExpired && liveOrder.pay_url ? (
+              <a
+                href={liveOrder.pay_url}
+                target="_blank"
+                rel="noreferrer"
+                className="sn-btn sn-secondary"
+              >
+                <ExternalLink size={14} />
+                {t("billing.open_mobile_pay", { channel: channelName })}
+              </a>
+            ) : null}
+            <Button
+              variant="primary"
+              onClick={() => void checkStatus(true)}
+              disabled={checking}
+            >
+              <RefreshCw size={14} className={checking ? "animate-spin" : ""} />
+              {t("billing.ive_paid_check")}
+            </Button>
+          </>
+        )
+      }
     >
       <div className="flex flex-col items-center gap-4 py-1 text-center">
         <div className="space-y-1">
-          <div className="text-sm font-medium text-sn-label">
-            {liveOrder.target_label} · {liveOrder.plan_name}
-          </div>
-          <div className="font-mono text-3xl font-bold tracking-tight tabular-nums text-sn-label">
+          <div className="font-mono text-3xl font-semibold tracking-tight tabular-nums text-sn-label">
             {formatYuan(liveOrder.amount_cents)}
           </div>
           <div className="inline-flex items-center gap-1.5 text-xs text-sn-label3">
@@ -101,20 +129,16 @@ export function CheckoutQrModal({
         </div>
 
         {isSuccess ? (
-          <div
-            className={`${surface({ tone: "inset", radius: "2xl" })} flex w-full flex-col items-center gap-2 px-5 py-6`}
-          >
-            <CheckCircle2 size={44} className="text-emerald-500" />
+          <div className="flex w-full flex-col items-center gap-2 rounded-2xl bg-sn-subtle px-5 py-6">
+            <CheckCircle2 size={44} className="text-sn-success" />
             <div className="text-base font-semibold text-sn-label">{t("billing.pay_success_title")}</div>
             {liveOrder.fulfillment_summary ? (
               <p className="text-xs text-sn-label2">{liveOrder.fulfillment_summary}</p>
             ) : null}
           </div>
         ) : isExpired || isFailed ? (
-          <div
-            className={`${surface({ tone: "inset", radius: "2xl" })} flex w-full flex-col items-center gap-2 px-5 py-6`}
-          >
-            <XCircle size={40} className="text-rose-500" />
+          <div className="flex w-full flex-col items-center gap-2 rounded-2xl bg-sn-subtle px-5 py-6">
+            <XCircle size={40} className="text-sn-danger" />
             <div className="text-sm font-semibold text-sn-label">{statusInfo.label}</div>
             {liveOrder.fulfillment_error ? (
               <p className="text-xs text-sn-label3">{liveOrder.fulfillment_error}</p>
@@ -122,7 +146,7 @@ export function CheckoutQrModal({
           </div>
         ) : (
           <>
-            <div className="rounded-xl bg-white p-3 shadow-sm ring-1 ring-sn-label/10">
+            <div className="rounded-xl bg-white p-3">
               {liveOrder.qrcode_url && !imgFailed ? (
                 <img
                   src={liveOrder.qrcode_url}
@@ -153,35 +177,6 @@ export function CheckoutQrModal({
             </div>
           </>
         )}
-
-        <div className="flex w-full flex-wrap items-center justify-center gap-2 pt-1">
-          {!isSuccess && !isExpired && liveOrder.pay_url ? (
-            <a
-              href={liveOrder.pay_url}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-sn-label/[0.06] px-3.5 text-xs font-medium text-sn-label transition hover:bg-sn-label/[0.1] dark:bg-white/[0.08] dark:hover:bg-white/[0.14]"
-            >
-              <ExternalLink size={14} />
-              {t("billing.open_mobile_pay", { channel: channelName })}
-            </a>
-          ) : null}
-          {!isSuccess ? (
-            <Button
-              size="sm"
-              variant="secondary"
-              onClick={() => void checkStatus(true)}
-              disabled={checking}
-            >
-              <RefreshCw size={14} className={checking ? "animate-spin" : ""} />
-              {t("billing.ive_paid_check")}
-            </Button>
-          ) : (
-            <Button size="sm" variant="primary" onClick={onClose}>
-              {t("common.done")}
-            </Button>
-          )}
-        </div>
       </div>
     </Modal>
   );

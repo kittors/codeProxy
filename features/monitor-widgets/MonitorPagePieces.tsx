@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { TIME_RANGES, type TimeRange } from "@features/monitor-widgets/monitor-constants";
 import {
   HUE_GLYPH,
+  Progress,
   Tabs,
   TabsList,
   TabsTrigger,
@@ -123,7 +124,6 @@ export const MonitorCard = ({
   tone?: MonitorSurfaceTone;
   children: ReactNode;
 }) => {
-  const { t } = useTranslation();
   const reduceMotion = usePrefersReducedMotion();
   const cardRef = useResizeLayoutAnimation<HTMLElement>(!reduceMotion);
 
@@ -147,19 +147,11 @@ export const MonitorCard = ({
       <div className="relative mt-4 min-w-0">
         {children}
         {loading ? (
-          // 与 Card 的加载遮罩同一套：卡片底色的半透明层 + 浮起的胶囊，不描边。
-          <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-inner bg-sn-raised/70 backdrop-blur-[2px]">
-            <div
-              role="status"
-              aria-live="polite"
-              className="inline-flex items-center gap-2 rounded-full bg-sn-overlay px-4 py-2 text-sm font-medium text-sn-label2 shadow-sn-e1"
-            >
-              <span
-                className="h-4 w-4 rounded-full border-2 border-sn-label/15 border-t-ink motion-reduce:animate-none motion-safe:animate-spin"
-                aria-hidden="true"
-              />
-              <span className="tabular-nums">{t("common.loading")}</span>
-            </div>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 z-10 overflow-hidden rounded-full"
+          >
+            <Progress height={2} className="!rounded-none !bg-transparent" />
           </div>
         ) : null}
       </div>

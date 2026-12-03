@@ -376,14 +376,16 @@ describe("AuthFileDetailModal", () => {
     expect(series[0].itemStyle.color.colorStops[0].color).toBe("rgba(59, 130, 246, 1)");
     expect(series[1].lineStyle.color).toBe("#f59e0b");
 
-    // 统计格：一层无边淡底 + 墨色数值。基础形态（单色图标）是中性线性图标；身份色图标块（费用琥珀、
-    // Token 紫……）只挂在 icon-hue: 变体上，图标着色为多彩时才显示。
+    // 统计格：纯通透底色 + 1px 发丝边 + 墨色数值（彻底消灭大片 bg-sn-subtle 灰块）。
+    // 基础形态（单色图标）是中性线性图标；身份色图标块只挂在 icon-hue: 变体上，多彩时才显示。
     const hueClass = /(?:^|\s)(?:text|bg|from|to)-(?:amber|violet|purple|sky|blue|pink|cyan|emerald|orange)-/;
     for (const label of ["Current cycle cost", "Current cycle tokens"]) {
       const card = screen.getByText(label).closest("div");
       if (!(card instanceof HTMLElement)) throw new Error(`Missing summary card for ${label}`);
-      expect(card.className).toContain("bg-sn-subtle");
-      expect(card.className).not.toMatch(/\b(border|ring-1|shadow-sn-card)\b/);
+      expect(card.className).toContain("bg-transparent");
+      expect(card.className).toContain("border-sn-line");
+      expect(card.className).not.toContain("bg-sn-subtle");
+      expect(card.className).not.toMatch(/\b(ring-1|shadow-sn-card)\b/);
       const [plainIcon, hueTile] = Array.from(card.querySelector("p")?.children ?? []).filter(
         (node) => node.getAttribute("aria-hidden") === "true",
       );
@@ -393,7 +395,7 @@ describe("AuthFileDetailModal", () => {
       expect(hueTile?.className ?? "").not.toMatch(hueClass);
     }
     const costCard = screen.getByText("Current cycle cost").closest("div") as HTMLElement;
-    expect(within(costCard).getByText("$1.2345")).toHaveClass("text-sn-label");
+    expect(within(costCard).getByText("$1.2345").closest("p")).toHaveClass("text-sn-label");
   });
 
   test("hides zero and empty summary cards when Codex trend data is incomplete", () => {
@@ -414,7 +416,8 @@ describe("AuthFileDetailModal", () => {
     });
 
     expectSummaryCard("Current weekly cycle", "2");
-    expectSummaryCard("Current cycle tokens", "--");
+    expect(screen.queryByText("Current cycle tokens")).not.toBeInTheDocument();
+    expect(screen.queryByText("--")).not.toBeInTheDocument();
     expect(screen.queryByText("Current cycle cost")).not.toBeInTheDocument();
     expect(screen.queryByText("Predicted 5-hour window quota")).not.toBeInTheDocument();
     expect(screen.queryByText("Predicted weekly window quota")).not.toBeInTheDocument();
@@ -475,7 +478,7 @@ describe("AuthFileDetailModal", () => {
     renderDetailModal({ detailTrend: null, detailTrendLoading: true });
 
     const loading = screen.getByTestId("auth-file-trend-loading");
-    expect(loading.querySelectorAll(".animate-pulse")).toHaveLength(10);
+    expect(loading.querySelectorAll(".sn-sk").length).toBeGreaterThanOrEqual(8);
     expect(screen.queryByText("Loading...")).not.toBeInTheDocument();
     expect(screen.queryByTestId("auth-file-trend-chart")).not.toBeInTheDocument();
     expect(chartOptions).toHaveLength(0);
@@ -522,10 +525,12 @@ describe("AuthFileDetailModal", () => {
       },
     });
 
-    // $333.9 / 13% ≈ $2568 budget → PRO 20X：旗舰档，Codex 品牌色，与卡片、列表同一个徽章。
+    // $333.9 / 13% ≈ $2568 budget → PRO 20X：弹窗顶栏采用克制细描边微标（无皇冠与饱和渐变块）。
     const badge = screen.getByTestId("auth-file-plan-badge");
     expect(badge).toHaveTextContent("PRO 20X");
     expect(badge).toHaveAttribute("data-plan-tier", "ultra");
+    expect(badge).toHaveAttribute("data-plan-variant", "subtle");
+    expect(badge.querySelector('[data-icon="crown"]')).toBeNull();
     expect(badge.style.getPropertyValue("--brand-l")).not.toBe("");
     expect(badge).not.toHaveClass("bg-ink");
   });
@@ -879,27 +884,29 @@ describe("AuthFileDetailModal", () => {
     expect(within(panel).getAllByText("Learned").length).toBeGreaterThanOrEqual(2);
     expect(within(panel).getAllByText("Account preset").length).toBeGreaterThanOrEqual(1);
     expect(within(panel).getAllByText("System default").length).toBeGreaterThanOrEqual(1);
-    expect(within(fields).getByText("Section")).toBeInTheDocument();
-    expect(within(fields).getByText("Field")).toBeInTheDocument();
-    expect(within(fields).getByText("Value")).toBeInTheDocument();
-    expect(within(fields).getByText("Source")).toBeInTheDocument();
-    expect(within(fields).getAllByText("Effective Fields").length).toBeGreaterThanOrEqual(1);
-    expect(within(fields).getAllByText("Learned Fields").length).toBeGreaterThanOrEqual(1);
-    expect(within(fields).getAllByText("Observed Headers").length).toBeGreaterThanOrEqual(1);
+    // 已彻底砍掉冗余「分组」列与厚灰表头，改用轻量分组小节 + 纯净两列键值表。
+    expect(within(fields).queryByText("Section")).not.toBeInTheDocument();
+    expect(within(fields).getByTestId("identity-fields-section-effective")).toBeInTheDocument();
+    expect(within(fields).getByTestId("identity-fields-section-learned")).toBeInTheDocument();
+    expect(within(fields).getByTestId("identity-fields-section-observed")).toBeInTheDocument();
+    expect(within(fields).getByText("Effective Fields")).toBeInTheDocument();
+    expect(within(fields).getByText("Learned Fields")).toBeInTheDocument();
+    expect(within(fields).getByText("Observed Headers")).toBeInTheDocument();
     expect(within(fields).getAllByText("user-agent").length).toBeGreaterThanOrEqual(2);
-    expect(within(fields).getAllByText("codex-cli/0.125.0").length).toBeGreaterThanOrEqual(2);
+    const uaValues = fields.querySelectorAll('[data-identity-field-value="user-agent"]');
+    expect(uaValues.length).toBeGreaterThanOrEqual(2);
+    for (const node of uaValues) {
+      expect(node).toHaveTextContent("codex-cli/0.125.0");
+      expect(node.className).not.toContain("truncate");
+      expect(node.className).toContain("break-words");
+      expect(node.className).toContain("[overflow-wrap:anywhere]");
+    }
     expect(within(fields).getByText("session-mode")).toBeInTheDocument();
     expect(within(fields).getByText("server-stable")).toBeInTheDocument();
     expect(within(fields).getByText("websocket-beta")).toBeInTheDocument();
     expect(within(fields).getByText("realtime=v1")).toBeInTheDocument();
     expect(within(panel).queryByText("Custom")).not.toBeInTheDocument();
-    const mobileTable = within(fields).getByTestId("auth-file-identity-table-mobile");
-    expect(
-      within(fields).queryByTestId("auth-file-identity-table-desktop"),
-    ).not.toBeInTheDocument();
-    // 窄屏：表格按行收高、跟着详情一起纵向滚，横向在表格自己的 Satin 滚动容器里滚。
-    expect(mobileTable.querySelector('.sn-tbl-wrap[data-fill="false"]')).toBeInTheDocument();
-    expect(mobileTable.querySelector(".sn-tbl-sc")).toBeInTheDocument();
+    expect(within(fields).getByTestId("auth-file-identity-kv-scroll")).toBeInTheDocument();
   });
 
   test("lists isolated Codex identities and selects exactly one outbound profile", async () => {
@@ -1049,15 +1056,19 @@ describe("AuthFileDetailModal", () => {
 
     expect(screen.getByTestId("auth-file-identity-summary")).toBeInTheDocument();
     expect(screen.queryByText("Shared account")).not.toBeInTheDocument();
-    expect(screen.getByTestId("identity-profile-codex_cli_rs")).toHaveTextContent("In use");
+    const cliCard = screen.getByTestId("identity-profile-codex_cli_rs");
+    expect(cliCard).toHaveTextContent("In use");
+    // 同名 product/variant/key 去重，不再渲染 `codex_cli_rs / codex_cli_rs` 和重复副行。
+    expect(cliCard).not.toHaveTextContent("codex_cli_rs / codex_cli_rs");
+    expect(within(cliCard).getAllByText("codex_cli_rs")).toHaveLength(1);
     expect(screen.getByTestId("auth-file-identity-fields")).toHaveTextContent(
       "codex_cli_rs/0.144.1",
     );
 
     fireEvent.click(screen.getByTestId("identity-profile-codex_desktop"));
-    expect(screen.getByText(/Current outbound identity:/)).toHaveTextContent(
-      "codex_cli_rs / codex_cli_rs",
-    );
+    const outboundRow = screen.getByText("Current outbound identity").closest("p");
+    expect(outboundRow).not.toBeNull();
+    expect(outboundRow).toHaveTextContent("codex_cli_rs");
     expect(screen.getByTestId("auth-file-identity-fields")).toHaveTextContent(
       "Codex Desktop/0.144.0-alpha.4",
     );
@@ -1078,7 +1089,7 @@ describe("AuthFileDetailModal", () => {
     expect(useCliPreferred).toHaveBeenCalledTimes(1);
   });
 
-  test("keeps identity fingerprint table scroll owned by the table on desktop", () => {
+  test("keeps identity fingerprint KV list independently scrollable on desktop", () => {
     mockMediaQueryMatches(true);
 
     renderDetailModal({
@@ -1094,17 +1105,13 @@ describe("AuthFileDetailModal", () => {
       identityFingerprintDetail: codexIdentityFingerprintDetail,
     });
 
+    const summary = screen.getByTestId("auth-file-identity-summary");
     const fields = screen.getByTestId("auth-file-identity-fields");
-    const desktopTable = within(fields).getByTestId("auth-file-identity-table-desktop");
-    expect(desktopTable.className).toContain("min-h-0");
-    expect(within(fields).queryByTestId("auth-file-identity-table-mobile")).not.toBeInTheDocument();
-    // 宽屏：表格铺满右栏，自己的 Satin 滚动视口纵横都能滚。
-    expect(desktopTable.querySelector('.sn-tbl-wrap[data-fill="true"]')).toBeInTheDocument();
-    const tableViewport = desktopTable.querySelector(".sn-tbl-sc");
-    if (!(tableViewport instanceof HTMLElement)) {
-      throw new Error("identity fingerprint fields table must own its scroll viewport");
-    }
-    expect(tableViewport).toHaveClass("sn-tbl-sc");
+    const kvScroll = within(fields).getByTestId("auth-file-identity-kv-scroll");
+    expect(summary.className).not.toContain("bg-sn-subtle");
+    expect(summary.className).toContain("lg:border-r");
+    expect(kvScroll.className).toContain("min-h-0");
+    expect(kvScroll.className).toContain("lg:overflow-y-auto");
   });
 
   test("five-hour trend uses only the latest five hourly buckets and maps quota timestamps to local hours", () => {
@@ -1159,19 +1166,62 @@ describe("AuthFileDetailModal", () => {
     expect(series[2].data).toEqual([null, null, null, null, 6]);
   });
 
-  test("renders models as a compact list without raw field labels", () => {
-    renderDetailModal({ detailTab: "models" });
+  test("renders models grouped once per provider, deduplicates case-only aliases, and keeps refresh local", () => {
+    renderDetailModal({
+      detailTab: "models",
+      modelsList: [
+        { id: "gpt-5.1", display_name: "GPT 5.1", owned_by: "openai" },
+        { id: "gpt-5.1-mini", display_name: "GPT-5.1-Mini", owned_by: "openai" },
+        {
+          id: "claude-sonnet-4-5-20250929",
+          display_name: "Claude Sonnet 4.5",
+          owned_by: "anthropic",
+        },
+      ],
+    });
 
     const list = screen.getByTestId("auth-file-models-list");
     expect(within(list).getByText("gpt-5.1")).toBeInTheDocument();
-    expect(within(list).getByText("GPT 5.1")).toBeInTheDocument();
-    expect(within(list).getAllByText("openai")).toHaveLength(2);
-    expect(screen.getByText("2 items")).toBeInTheDocument();
+    expect(within(list).getByText("gpt-5.1-mini")).toBeInTheDocument();
+    // 仅大小写/空格差异的 display_name 自动去重；有额外语义信息的别名予以保留。
+    expect(within(list).queryByText("GPT 5.1")).not.toBeInTheDocument();
+    expect(within(list).queryByText("GPT-5.1-Mini")).not.toBeInTheDocument();
+    expect(within(list).getByText("Claude Sonnet 4.5")).toBeInTheDocument();
+    // provider 只在分组头出现一次，绝不每行贴重复胶囊。
+    expect(within(list).getAllByText("openai")).toHaveLength(1);
+    expect(within(list).getAllByText("anthropic")).toHaveLength(1);
+    expect(screen.getByTestId("auth-file-models-count")).toHaveTextContent("3");
+    expect(screen.queryByText("3 items")).not.toBeInTheDocument();
     expect(screen.queryByText(/display_name:/)).not.toBeInTheDocument();
     expect(screen.queryByText(/owned_by:/)).not.toBeInTheDocument();
+
+    // 刷新模型留在模型 Tab 局部顶栏，不再出现在弹窗底栏引起跳动。
+    const footer = screen.getByTestId("auth-file-detail-footer");
+    expect(within(footer).queryByRole("button", { name: "Refresh models" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Refresh models" })).toBeInTheDocument();
   });
 
-  test("keeps field editing controls without showing JSON in the modal", () => {
+  test("renders structured skeleton instead of bare loading text while fields are loading", () => {
+    renderDetailModal({
+      detailTab: "fields",
+      prefixProxyEditor: {
+        ...basePrefixProxyEditor,
+        loading: true,
+        json: null,
+      },
+    });
+
+    const skeleton = screen.getByTestId("auth-file-fields-loading");
+    expect(skeleton.querySelectorAll(".sn-sk").length).toBeGreaterThanOrEqual(6);
+    expect(screen.queryByText("Loading...")).not.toBeInTheDocument();
+    // 加载态底栏不突兀挂出禁用 Save 按钮。
+    const footer = screen.getByTestId("auth-file-detail-footer");
+    expect(within(footer).queryByRole("button", { name: "Save" })).not.toBeInTheDocument();
+    expect(within(footer).getByRole("button", { name: "Download" })).toBeInTheDocument();
+    expect(within(footer).getByRole("button", { name: "Close" })).toBeInTheDocument();
+  });
+
+  test("keeps field editing controls in a clean setting flow without gray card nesting or duplicate pills", () => {
     renderDetailModal({ detailTab: "fields" });
 
     const body = screen.getByTestId("auth-file-detail-body");
@@ -1180,20 +1230,27 @@ describe("AuthFileDetailModal", () => {
     expect(body.className).toContain("!overflow-hidden");
     expect(scroller.className).toContain("overflow-y-auto");
     expect(scroller).not.toContainElement(screen.getByRole("tablist"));
-    expect(grid.className).toContain("lg:grid-cols-2");
-    expect(grid.className).not.toContain("max-w-3xl");
-    expect(grid.className).not.toMatch(/\bborder\b/);
-    expect(grid.className).not.toContain("divide-y");
+    expect(grid.querySelector("div.bg-sn-subtle, section.bg-sn-subtle")).toBeNull();
+    // 开关项不出现重复的 Enabled/Disabled 状态胶囊。
+    expect(within(grid).queryByText("Enabled")).not.toBeInTheDocument();
+    expect(within(grid).queryByText("Disabled")).not.toBeInTheDocument();
     expect(within(grid).getByPlaceholderText("e.g. team-a")).toHaveValue("team-a");
     expect(within(grid).getByLabelText("proxy_id (proxy pool)")).toBeInTheDocument();
-    // 已有的代理地址拆成结构化的协议 / 主机 / 端口回填。
+    // 已有的代理地址拆成结构化的协议 / 主机 / 端口回填，标题统一为括号式可选标注。
+    expect(within(grid).getByText("Proxy address (optional)")).toBeInTheDocument();
     expect(within(grid).getByRole("radio", { name: "HTTP" })).toHaveAttribute("aria-checked", "true");
     expect(within(grid).getByLabelText("Host")).toHaveValue("127.0.0.1");
     expect(within(grid).getByLabelText("Port")).toHaveValue("7890");
+    // 帮助说明图标使用精巧圆圈问号（不再回退为 info 圆圈 i）。
+    expect(grid.querySelectorAll('[data-icon="help-circle"]').length).toBeGreaterThan(0);
+    expect(grid.querySelector('[data-icon="info"]')).toBeNull();
     expect(within(grid).getByLabelText(/Subscription start/)).toBeInTheDocument();
     expect(screen.queryByTestId("auth-file-fields-preview")).not.toBeInTheDocument();
     expect(screen.queryByText(/"prefix"/)).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
+    const saveButton = screen.getByRole("button", { name: "Save" });
+    expect(saveButton).toBeEnabled();
+    // 移除误导性的盾牌图标。
+    expect(saveButton.querySelector("svg")).toBeNull();
   });
 
   test("keeps the OAuth channel rename action available in fields", () => {

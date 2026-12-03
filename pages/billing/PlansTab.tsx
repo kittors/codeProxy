@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CalendarClock, Coins, Pencil, Plus, RotateCcw, Sparkles, Trash2, Wallet } from "@code-proxy/ui/icons";
+import { CalendarClock, Coins, Pencil, Plus, RotateCcw, Tag, Trash2, Wallet } from "@code-proxy/ui/icons";
 import {
   billingAdminApi,
   type ApiKeyPermissionProfile,
@@ -23,6 +23,8 @@ import {
   useToast,
 } from "@code-proxy/ui";
 import { describePlanBenefits, formatYuan, planKindLabel } from "@features/portal-billing";
+
+const PLAN_FORM_ID = "billing-plan-form";
 
 interface PlanFormState {
   name: string;
@@ -237,10 +239,20 @@ export function PlansTab({
                 headerControls={
                   canWrite ? (
                     <div className="flex items-center gap-1">
-                      <Button size="sm" variant="ghost" onClick={() => openEdit(plan)}>
+                      <Button
+                        size="xs"
+                        variant="ghost"
+                        aria-label={t("common.edit")}
+                        onClick={() => openEdit(plan)}
+                      >
                         <Pencil size={14} />
                       </Button>
-                      <Button size="sm" variant="ghost" onClick={() => setDeleteTarget(plan)}>
+                      <Button
+                        size="xs"
+                        variant="ghost-danger"
+                        aria-label={t("common.delete")}
+                        onClick={() => setDeleteTarget(plan)}
+                      >
                         <Trash2 size={14} />
                       </Button>
                     </div>
@@ -254,14 +266,14 @@ export function PlansTab({
               >
                 <div className="space-y-2.5">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <span className="font-mono text-2xl font-bold tabular-nums text-sn-label">
+                    <span className="font-mono text-2xl font-semibold tabular-nums text-sn-label">
                       {plan.kind === "custom_quota"
                         ? t("billing.custom_price_label")
                         : formatYuan(plan.price_cents)}
                     </span>
                     {plan.badge ? (
                       <span className="inline-flex items-center gap-1 rounded-full bg-sn-accent-soft px-2 py-0.5 text-2xs font-medium text-sn-accent-ink">
-                        <Sparkles size={11} />
+                        <Tag size={11} aria-hidden="true" />
                         {plan.badge}
                       </span>
                     ) : null}
@@ -276,7 +288,7 @@ export function PlansTab({
                       </span>
                     ))}
                     {plan.permission_profile_id ? (
-                      <span className="rounded-lg bg-violet-500/10 px-2 py-0.5 text-2xs text-violet-700 dark:text-violet-300">
+                      <span className="rounded-lg border border-sn-line bg-sn-raised px-2 py-0.5 text-2xs text-sn-label2">
                         {t("billing_admin.plan_profile_tag", {
                           name: profileName(plan.permission_profile_id),
                         })}
@@ -295,25 +307,37 @@ export function PlansTab({
         title={
           editing === "new" ? t("billing_admin.create_plan") : t("billing_admin.edit_plan")
         }
+        description={t("billing_admin.plan_modal_desc")}
         size="md"
         onClose={() => setEditing(null)}
+        onSubmitShortcut={() => {
+          if (form.name.trim()) void submitPlan();
+        }}
         footer={
-          <div className="flex justify-end gap-2">
-            <Button size="sm" variant="secondary" onClick={() => setEditing(null)}>
+          <>
+            <Button variant="ghost" onClick={() => setEditing(null)} disabled={saving}>
               {t("common.cancel")}
             </Button>
             <Button
-              size="sm"
+              type="submit"
+              form={PLAN_FORM_ID}
               variant="primary"
-              disabled={saving || !form.name.trim()}
-              onClick={() => void submitPlan()}
+              loading={saving}
+              disabled={!form.name.trim()}
             >
-              {saving ? t("common.saving") : t("common.save")}
+              {t("common.save")}
             </Button>
-          </div>
+          </>
         }
       >
-        <div className="space-y-4">
+        <form
+          id={PLAN_FORM_ID}
+          className="space-y-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (form.name.trim()) void submitPlan();
+          }}
+        >
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField label={t("billing_admin.plan_name_label")} required>
               <TextInput
@@ -485,7 +509,7 @@ export function PlansTab({
               </div>
             </FormField>
           </div>
-        </div>
+        </form>
       </Modal>
 
       <ConfirmModal

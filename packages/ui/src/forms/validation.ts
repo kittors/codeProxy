@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { diagnoseUrl } from "@code-proxy/domain";
 
 /**
  * 表单校验：一组可组合的规则 + 一个记录「哪些字段该显示错误」的 hook。
@@ -101,16 +102,9 @@ export const rules = {
     ({ protocols = ["http", "https"] }: { protocols?: string[] } = {}): Rule =>
     (value): ValidationIssue | null => {
       if (isBlank(value)) return null;
-      try {
-        const url = new URL(asText(value));
-        const scheme = url.protocol.replace(/:$/, "").toLowerCase();
-        if (!protocols.includes(scheme)) {
-          return { key: "url_protocol", params: { protocols: protocols.join(" / ") } };
-        }
-        return url.hostname ? null : { key: "url" };
-      } catch {
-        return { key: "url" };
-      }
+      const issue = diagnoseUrl(asText(value), { protocols });
+      if (!issue || issue.key === "empty") return null;
+      return issue;
     },
 
   host:

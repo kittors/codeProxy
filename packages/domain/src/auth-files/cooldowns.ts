@@ -16,6 +16,7 @@ export const AUTH_FILE_COOLDOWN_REASONS = [
   "model_unavailable",
   "not_found",
   "upstream_error",
+  "safety_block",
 ] as const;
 
 export type AuthFileCooldownReason = (typeof AUTH_FILE_COOLDOWN_REASONS)[number];

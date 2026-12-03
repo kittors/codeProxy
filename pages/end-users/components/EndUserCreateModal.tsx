@@ -164,13 +164,13 @@ export function EndUserCreateModal({
                 ...profiles.map((profile) => ({
                   value: profile.id,
                   label: (
-                    <span className="inline-flex items-center gap-1.5">
+                    <span className="flex min-w-0 items-center gap-1.5">
                       <ShieldCheck
                         size={14}
                         aria-hidden="true"
-                        className="text-sn-label3 icon-hue:text-violet-500 icon-hue:dark:text-violet-400"
+                        className="shrink-0 text-sn-label3 icon-hue:text-violet-500 icon-hue:dark:text-violet-400"
                       />
-                      {profile.name}
+                      <span className="min-w-0 truncate">{profile.name}</span>
                     </span>
                   ),
                   triggerLabel: profile.name,

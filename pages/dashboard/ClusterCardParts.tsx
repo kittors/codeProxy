@@ -157,6 +157,7 @@ export function MetricCell({
   label,
   aside,
   value,
+  valueTitle,
   level = "normal",
   bar,
   foot,
@@ -167,6 +168,8 @@ export function MetricCell({
   label: ReactNode;
   aside?: ReactNode;
   value: ReactNode;
+  /** 数值的悬停全文（传入 NumberFlow 等 ReactNode 时补足 title）。 */
+  valueTitle?: string;
   level?: UsageLevel;
   bar?: ReactNode;
   foot?: ReactNode;
@@ -177,7 +180,7 @@ export function MetricCell({
 }) {
   return (
     <div data-testid={testId} data-level={level} className="min-w-0 space-y-1.5">
-      <div className="flex items-baseline justify-between gap-2">
+      <div className="flex items-center justify-between gap-2">
         <span className="truncate text-xs font-medium text-sn-label3">{label}</span>
         {aside !== undefined && aside !== null ? (
           <span
@@ -188,8 +191,8 @@ export function MetricCell({
         ) : null}
       </div>
       <p
-        title={typeof value === "string" ? value : undefined}
-        className={`truncate text-base font-semibold leading-tight tabular-nums ${levelText(level)}`}
+        title={valueTitle ?? (typeof value === "string" ? value : undefined)}
+        className={`min-h-[1.375em] truncate text-base font-semibold leading-snug tabular-nums ${levelText(level)}`}
       >
         {value}
       </p>
@@ -227,7 +230,7 @@ export function Stat({
   return (
     <div className="min-w-0" title={title}>
       <dt className="truncate text-2xs text-sn-label3">{label}</dt>
-      <dd className={`truncate text-xs font-semibold tabular-nums ${levelText(level)}`}>{value}</dd>
+      <dd className={`min-h-[1.375em] truncate text-xs font-semibold leading-snug tabular-nums ${levelText(level)}`}>{value}</dd>
     </div>
   );
 }

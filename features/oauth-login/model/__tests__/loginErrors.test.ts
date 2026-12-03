@@ -36,6 +36,25 @@ describe("describeLoginError", () => {
     expect(describeLoginError(new TypeError("Failed to fetch"))).toEqual({ kind: "network" });
   });
 
+  test("classifies proxy and redirect_url errors and sanitizes leaked credentials", () => {
+    expect(
+      describeLoginError(apiError(502, { code: "proxy_auth_failed", error: "proxy auth failed" })),
+    ).toEqual({ kind: "proxy_auth_failed" });
+    expect(
+      describeLoginError(apiError(503, { code: "proxy_breaker_open", error: "circuit open" })),
+    ).toEqual({ kind: "proxy_breaker_open" });
+    expect(
+      describeLoginError(apiError(400, { code: "invalid_redirect_url", error: "missing scheme" })),
+    ).toEqual({ kind: "invalid_redirect_url" });
+    const sanitized = describeLoginError(
+      apiError(500, { error: "failed with https://alice:MyPass99@example.com/cb" }),
+    );
+    expect(sanitized).toEqual({
+      kind: "failed",
+      message: "failed with https://***@example.com/cb",
+    });
+  });
+
   test("keeps any other server message", () => {
     expect(describeLoginError(apiError(500, { error: "failed to start callback server" }))).toEqual(
       {

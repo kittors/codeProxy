@@ -400,7 +400,9 @@ describe("AlertsPage", () => {
       expect(mocks.listEvents).toHaveBeenCalledTimes(1);
       expect(within(row).getByText("Codex account is 92% used")).toBeInTheDocument();
       expect(within(row).getByText("connection timed out")).toBeInTheDocument();
-      expect(screen.getByText("Showing the latest 1 of 12, newest first")).toBeInTheDocument();
+      expect(
+        document.querySelector('[data-flow-text="Showing the latest 1 of 12, newest first"]'),
+      ).toBeInTheDocument();
     });
   });
 

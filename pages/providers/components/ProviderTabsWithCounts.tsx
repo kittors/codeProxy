@@ -10,7 +10,7 @@ import iconAmp from "@code-proxy/assets/icons/amp.svg";
 import iconOpenai from "@code-proxy/assets/icons/openai.svg";
 import iconOpenCodeDark from "@code-proxy/assets/icons/opencode-dark.svg";
 import iconOpenCodeLight from "@code-proxy/assets/icons/opencode-light.svg";
-import { TabsList, TabsTrigger, brandVars } from "@code-proxy/ui";
+import { NumberFlow, TabsList, TabsTrigger, brandVars } from "@code-proxy/ui";
 
 export type ProviderTabId =
   | "gemini"
@@ -109,7 +109,7 @@ export function ProviderTabsWithCounts({ tabs, value }: ProviderTabsWithCountsPr
                       value === tab.id ? COUNT_BADGE_ACTIVE : COUNT_BADGE_IDLE,
                     ].join(" ")}
                   >
-                    {tab.count}
+                    <NumberFlow effect="fade" value={tab.count} format={(v) => String(Math.round(v))} />
                   </span>
                 ) : null}
               </span>

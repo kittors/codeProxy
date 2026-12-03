@@ -5,7 +5,6 @@ import {
   ChevronUp,
   Code2,
   Eye,
-  Loader2,
   RotateCcw,
   Search,
 } from "@code-proxy/ui/icons";
@@ -25,7 +24,7 @@ import {
   useVisualConfig,
   type LiveConfig,
 } from "@features/visual-config-editor";
-import { Button, Callout, Card } from "@code-proxy/ui";
+import { Button, Callout, Card, SkeletonSection } from "@code-proxy/ui";
 import { ConfirmModal } from "@code-proxy/ui";
 import { EmptyState } from "@code-proxy/ui";
 import { TextInput } from "@code-proxy/ui";
@@ -585,13 +584,9 @@ export function ConfigPage() {
                     toolbarEnd={modeSwitch}
                   />
                 </div>
-                {loading ? (
-                  // 首次加载前表单里是默认值，盖一层淡色遮罩，别让人以为那就是服务器上的配置。
-                  <div className="absolute inset-0 z-10 grid place-items-center rounded-xl bg-sn-workspace/70 backdrop-blur-[2px]">
-                    <span className="inline-flex items-center gap-2 rounded-full bg-sn-overlay px-4 py-2 text-sm font-medium text-sn-label2 shadow-sn-e1">
-                      <Loader2 size={15} className="animate-spin" aria-hidden="true" />
-                      {t("common.loading_ellipsis")}
-                    </span>
+                {loading && !live ? (
+                  <div className="absolute inset-0 z-10 overflow-hidden rounded-xl bg-sn-workspace p-4">
+                    <SkeletonSection rows={6} label={t("common.loading")} />
                   </div>
                 ) : null}
               </div>

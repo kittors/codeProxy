@@ -94,7 +94,7 @@ export function ConfirmModal({
       bodyClassName={hasBody ? undefined : "hidden"}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={busy}>
+          <Button variant="ghost" onClick={onClose} disabled={busy}>
             {resolvedCancelText}
           </Button>
           <Button
@@ -127,7 +127,7 @@ export function ConfirmModal({
                   <span
                     aria-hidden="true"
                     className={[
-                      "mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-full",
+                      "mt-2 h-1.5 w-1.5 shrink-0 rounded-full",
                       variant === "danger" ? "bg-[var(--sn-danger)]" : "bg-sn-label-off",
                     ].join(" ")}
                   />

@@ -263,7 +263,7 @@ export function MenuManagementPage() {
                   <span className="truncate font-medium text-sn-label">{label}</span>
                   {menu.badge_content ? (
                     <span
-                      className={`shrink-0 rounded-full px-1.5 py-0.5 text-2xs font-medium ${NEUTRAL_TAG} colorful:bg-blue-500 colorful:text-white`}
+                      className={`shrink-0 rounded-full px-1.5 py-0.5 text-2xs font-medium ${NEUTRAL_TAG} colorful:bg-sky-500/12 colorful:text-sky-700 colorful:dark:bg-sky-400/18 colorful:dark:text-sky-200`}
                     >
                       {menu.badge_content}
                     </span>

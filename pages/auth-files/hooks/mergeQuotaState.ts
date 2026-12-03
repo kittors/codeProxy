@@ -69,5 +69,9 @@ export const mergeQuotaState = (
     updatedAt: incoming.updatedAt ?? previous.updatedAt,
     error:
       incoming.error ?? (incoming.status === "error" ? previous.error : undefined),
+    errorCode:
+      incoming.errorCode ?? (incoming.status === "error" ? previous.errorCode : undefined),
+    errorDetail:
+      incoming.errorDetail ?? (incoming.status === "error" ? previous.errorDetail : undefined),
   };
 };

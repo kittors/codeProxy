@@ -24,7 +24,7 @@ import {
   OVERLAY_PANEL_EXIT_MS,
   OVERLAY_TRANSFORM_ENTER_MS,
 } from "../utils/motion";
-import { DialogIcon, type DialogTone } from "./DialogIcon";
+import type { DialogTone } from "./DialogIcon";
 import { useOverlayPresence } from "./overlayMotion";
 import {
   hideTopLayerPopover,
@@ -97,6 +97,7 @@ export function Modal({
   size,
   footer,
   footerStart,
+  footerClassName,
   maxWidth,
   panelClassName,
   bodyHeightClassName,
@@ -125,6 +126,8 @@ export function Modal({
   footer?: ReactNode;
   /** 尾部左侧的辅助信息（例如「已选 3 项」「保存后立即生效」），按钮仍在右侧。 */
   footerStart?: ReactNode;
+  /** 可选自定义底栏容器样式（例如通栏 1px 顶部分割线）。 */
+  footerClassName?: string;
   maxWidth?: string;
   panelClassName?: string;
   bodyHeightClassName?: string;
@@ -575,16 +578,32 @@ export function Modal({
           ) : null
         ) : (
           // 头部使用 Satin `.sn-hd`（支持按住拖拽与双击复位），头尾不画硬分隔线。
+          // 遵循 Satin 去 AI 规范 `no-icon-box`：不再套 40×40 灰底圆角小方盒；仅 danger / warning 确认语义
+          // 使用 Satin 原生圆形语义标 `.sn-dlg-icon`，其余图标以干净裸矢量方式轻盈呈现。
           <div className="sn-hd flex shrink-0 items-start justify-between gap-3">
-            <div className="flex min-w-0 flex-1 items-start gap-3">
-              {snapshot.icon ? <DialogIcon tone={tone}>{snapshot.icon}</DialogIcon> : null}
-              <div className={["min-w-0", snapshot.icon ? "pt-px" : "pt-0.5"].join(" ")}>
-                <h2
-                  className={[
-                    "flex min-w-0 items-center gap-2 font-semibold tracking-tight text-sn-label",
-                    snapshot.icon ? "text-base" : "text-lg",
-                  ].join(" ")}
+            <div className="flex min-w-0 flex-1 items-start gap-2.5">
+              {snapshot.icon && (tone === "danger" || tone === "warning") ? (
+                <span
+                  aria-hidden="true"
+                  className={
+                    tone === "danger"
+                      ? "sn-dlg-icon mt-0.5 shrink-0"
+                      : "mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-amber-500/12 text-amber-600 dark:bg-amber-400/15 dark:text-amber-300 [&_svg:is(.lucide,.sn-ic)]:size-[18px]"
+                  }
                 >
+                  {snapshot.icon}
+                </span>
+              ) : null}
+              <div className="min-w-0 flex-1 pt-0.5">
+                <h2 className="flex min-w-0 items-center gap-2 text-base font-semibold tracking-tight text-sn-label">
+                  {snapshot.icon && tone !== "danger" && tone !== "warning" ? (
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex shrink-0 items-center justify-center text-sn-label2 [&_svg:is(.lucide,.sn-ic)]:size-[18px]"
+                    >
+                      {snapshot.icon}
+                    </span>
+                  ) : null}
                   <span id={titleId} className="min-w-0 truncate">
                     {snapshot.title}
                   </span>
@@ -595,7 +614,7 @@ export function Modal({
                   ) : null}
                 </h2>
                 {snapshot.description ? (
-                  <div id={descriptionId} className="mt-0.5 text-sm leading-relaxed text-sn-label2">
+                  <div id={descriptionId} className="mt-1 text-sm leading-relaxed text-sn-label2">
                     {snapshot.description}
                   </div>
                 ) : null}
@@ -638,7 +657,10 @@ export function Modal({
             className={[
               "flex shrink-0 flex-wrap items-center gap-x-4 gap-y-3 px-5 pt-3.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-5",
               snapshot.footerStart ? "justify-between" : "justify-end",
-            ].join(" ")}
+              footerClassName ?? "",
+            ]
+              .filter(Boolean)
+              .join(" ")}
           >
             {snapshot.footerStart ? (
               <div className="min-w-0 flex-1 text-xs text-sn-label3">{snapshot.footerStart}</div>

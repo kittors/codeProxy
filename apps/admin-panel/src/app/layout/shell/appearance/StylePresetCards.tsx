@@ -25,7 +25,7 @@ const COLORFUL_TILES = [
 function PresetSample({ preset }: { preset: StylePresetId }) {
   const colorful = preset === "colorful";
   return (
-    <div aria-hidden="true" className="space-y-3 rounded-xl bg-sn-subtle p-3">
+    <div aria-hidden="true" className="space-y-3 rounded-xl border border-sn-line bg-sn-raised p-3">
       <div className="flex gap-1.5">
         {SAMPLE_ICONS.map((iconName, index) => (
           <span

@@ -141,7 +141,8 @@ describe("PortalBillingTab", () => {
 
     expect(await screen.findByText("Production Key")).toBeInTheDocument();
     expect(screen.getByText("Monthly Pro")).toBeInTheDocument();
-    expect(screen.getByText("$15.00 / $20.00")).toBeInTheDocument();
+    expect(document.querySelector('.sn-nf[aria-label="$15.00"]')).toBeInTheDocument();
+    expect(document.querySelector('.sn-nf[aria-label="$20.00"]')).toBeInTheDocument();
 
     // Switch to custom top-up plan and enter 20 CNY => +$10.00 credit.
     fireEvent.click(screen.getByRole("button", { name: /Custom Credit/i }));

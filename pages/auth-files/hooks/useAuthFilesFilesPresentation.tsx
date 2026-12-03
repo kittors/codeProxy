@@ -5,6 +5,7 @@ import {
   Download,
   Eye,
   Gauge,
+  KeyRound,
   Loader2,
   RefreshCw,
   Tags,
@@ -12,16 +13,18 @@ import {
 } from "@code-proxy/ui/icons";
 import type { AuthFileItem } from "@code-proxy/api-client";
 import { formatLatency } from "@features/provider-latency";
+import { canReauthorizeAuthFile } from "../components/AuthFileMoreActionsMenu";
 import { AuthFileSuccessRateCell } from "../components/AuthFileSuccessRateCell";
 import { AuthFilePlanBadge } from "../components/AuthFilePlanBadge";
 import { AuthFileSubscriptionBadge } from "../components/AuthFileSubscriptionBadge";
 import { ProviderTag, Tabs, TabsList, TabsTrigger } from "@code-proxy/ui";
 import { GRID_ROW_ACTIONS_COLUMN, GRID_WIDTH, GridRowActions, HoverTooltip } from "@code-proxy/ui";
-import { Checkbox, ToggleSwitch, type DataGridColumn } from "@code-proxy/ui";
+import { Checkbox, Skeleton, ToggleSwitch, type DataGridColumn } from "@code-proxy/ui";
 import {
   type FilesViewMode,
   type UsageIndex,
   formatModified,
+  formatStructuredError,
   resolveClaudeOAuthHealthBadges,
   isRuntimeOnlyAuthFile,
   maskSensitiveIdentity,
@@ -81,6 +84,7 @@ interface UseAuthFilesFilesPresentationOptions {
   openDetail: (file: AuthFileItem) => Promise<void>;
   downloadAuthFile: (file: AuthFileItem) => Promise<void>;
   openTagsEditor: (file: AuthFileItem) => void;
+  onReauthorizeFile?: (file: AuthFileItem) => void;
   statusUpdating: Record<string, boolean>;
   setFileEnabled: (file: AuthFileItem, enabled: boolean) => Promise<void>;
   usageIndex: UsageIndex;
@@ -112,6 +116,7 @@ export function useAuthFilesFilesPresentation({
   openDetail,
   downloadAuthFile,
   openTagsEditor,
+  onReauthorizeFile,
   statusUpdating,
   setFileEnabled,
   usageIndex,
@@ -345,38 +350,31 @@ export function useAuthFilesFilesPresentation({
     [translateQuotaText],
   );
 
-  const resolveQuotaErrorBadgeLabel = useCallback(
-    (errorText: string) => {
-      const translated = translateQuotaText(errorText);
-      const statusMatch = translated.match(/^(\d{3})\b/);
-      if (statusMatch) {
-        return t("auth_files.restriction_http_label", { status: statusMatch[1] });
-      }
-      return t("common.error");
-    },
-    [t, translateQuotaText],
-  );
-
   const renderQuotaErrorBadge = useCallback(
-    (errorText: string): ReactNode => {
-      const detail = translateQuotaText(errorText || t("common.error"));
-      const label = resolveQuotaErrorBadgeLabel(detail);
+    (errorText: string, state?: QuotaState): ReactNode => {
+      const translated = translateQuotaText(errorText || "");
+      const formatted = formatStructuredError(t, {
+        code: state?.errorCode,
+        summary: translated,
+        detail: state?.errorDetail,
+      });
       return (
-        <HoverTooltip content={detail} placement="top" className="max-w-full">
+        <HoverTooltip content={formatted.tooltip} placement="top" className="max-w-full">
           <span
             data-testid="auth-file-quota-error-badge"
+            data-error-code={formatted.code}
             className={[
               "inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-2xs font-semibold tabular-nums",
               RESTRICTION_TONE_CLASSES.danger,
             ].join(" ")}
           >
             <AlertTriangle size={11} className="shrink-0" />
-            <span className="min-w-0 truncate">{label}</span>
+            <span className="min-w-0 truncate">{formatted.badge}</span>
           </span>
         </HoverTooltip>
       );
     },
-    [resolveQuotaErrorBadgeLabel, t, translateQuotaText],
+    [t, translateQuotaText],
   );
 
   const renderQuotaBar = useQuotaBarRenderer(
@@ -562,10 +560,8 @@ export function useAuthFilesFilesPresentation({
               {typeof calls === "number" ? (
                 calls
               ) : !statusUsageReady && statusUsageLoading ? (
-                <Loader2 size={12} className="animate-spin" aria-label={t("common.loading")} />
-              ) : (
-                "--"
-              )}
+                <Skeleton className="h-3.5 w-8" rounded="full" />
+              ) : null}
             </span>
           );
         },
@@ -580,7 +576,7 @@ export function useAuthFilesFilesPresentation({
           const hasUsage = stats.success + stats.failure > 0;
           return (
             <span className="text-xs font-semibold tabular-nums text-sn-label2 colorful:text-emerald-700 colorful:dark:text-emerald-200">
-              {statusUsageReady || hasUsage ? stats.success : "--"}
+              {statusUsageReady || hasUsage ? stats.success : statusUsageLoading ? <Skeleton className="h-3.5 w-8" rounded="full" /> : null}
             </span>
           );
         },
@@ -595,7 +591,7 @@ export function useAuthFilesFilesPresentation({
           const hasUsage = stats.success + stats.failure > 0;
           return (
             <span className="text-xs font-semibold tabular-nums text-rose-700 dark:text-rose-200">
-              {statusUsageReady || hasUsage ? stats.failure : "--"}
+              {statusUsageReady || hasUsage ? stats.failure : statusUsageLoading ? <Skeleton className="h-3.5 w-8" rounded="full" /> : null}
             </span>
           );
         },
@@ -630,7 +626,7 @@ export function useAuthFilesFilesPresentation({
             resolveResetText={(item) => formatQuotaResetTextChip(item?.resetAtMs)}
             resolvePercentText={(item, tone) =>
               (item?.value ? translateQuotaText(item.value) : undefined) ??
-              (tone.normalized === null ? "--" : `${Math.round(tone.normalized)}%`)
+              (tone.normalized === null ? "" : `${Math.round(tone.normalized)}%`)
             }
             errorText={t("common.error")}
           />
@@ -715,6 +711,13 @@ export function useAuthFilesFilesPresentation({
                   },
                 },
                 {
+                  key: "reauthorize",
+                  label: t("auth_files.reauthorize"),
+                  icon: <KeyRound size={16} />,
+                  visible: Boolean(onReauthorizeFile) && canReauthorizeAuthFile(file),
+                  onClick: () => onReauthorizeFile?.(file),
+                },
+                {
                   key: "reset-credit",
                   label: resetCreditTitle,
                   icon: resetCreditBusy ? (
@@ -751,6 +754,7 @@ export function useAuthFilesFilesPresentation({
     masked,
     openDetail,
     openTagsEditor,
+    onReauthorizeFile,
     quotaByFileName,
     resolveQuotaItemMetaText,
     resolveQuotaCardSlots,

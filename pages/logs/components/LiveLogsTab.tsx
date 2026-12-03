@@ -6,7 +6,7 @@ import {
   getLevelStyles,
   getStatusStyles,
 } from "../logsHelpers";
-import { Button, ScrollFade, surface } from "@code-proxy/ui";
+import { Button, NumberFlowText, ScrollFade, surface } from "@code-proxy/ui";
 import { EmptyState } from "@code-proxy/ui";
 import { TextInput } from "@code-proxy/ui";
 import { ToggleSwitch } from "@code-proxy/ui";
@@ -100,10 +100,15 @@ export function LiveLogsTab({
       className="md:flex md:min-h-0 md:flex-1 md:flex-col"
       bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
       title={t("logs_page.live_logs")}
-      description={t("logs_page.latest_label", {
-        time: latestLabel,
-        max: filteredLines.length.toLocaleString(),
-      })}
+      description={
+        <NumberFlowText
+          template={t("logs_page.latest_label", {
+            time: latestLabel,
+            max: "{{max}}",
+          })}
+          tokens={{ max: { value: filteredLines.length, format: (v) => Math.round(v).toLocaleString() } }}
+        />
+      }
       actions={
         <div className="flex flex-wrap items-center gap-2">
           <Button
@@ -194,12 +199,18 @@ export function LiveLogsTab({
       >
         <div className="flex min-h-11 items-center justify-between gap-3 px-4 pt-3 pb-1 text-xs text-sn-label2">
           <div className="min-w-0">
-            <span className="block whitespace-pre-wrap break-words tabular-nums">
-              {t("logs_page.showing_lines", {
-                visible: visibleLines.length.toLocaleString(),
-                total: filteredLines.length.toLocaleString(),
-              })}
-              {canLoadMore ? " " + t("logs_page.scroll_up_hint") : ""}
+            <span className="inline-flex flex-wrap items-center gap-1 tabular-nums">
+              <NumberFlowText
+                template={t("logs_page.showing_lines", {
+                  visible: "{{visible}}",
+                  total: "{{total}}",
+                })}
+                tokens={{
+                  visible: { value: visibleLines.length, format: (v) => Math.round(v).toLocaleString() },
+                  total: { value: filteredLines.length, format: (v) => Math.round(v).toLocaleString() },
+                }}
+              />
+              {canLoadMore ? <span>{t("logs_page.scroll_up_hint")}</span> : null}
             </span>
           </div>
           <div className="shrink-0">

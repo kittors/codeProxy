@@ -73,7 +73,8 @@ const buildOwnedApiKeyColumns = ({
     id: "name",
     header: t("api_keys_page.col_name"),
     // 名称是用户自己起的，还可能带 default 徽章；按数值列的宽度给，「Default」就被截成「Defa…」。
-    width: GRID_WIDTH.name,
+    width: compact ? 184 : GRID_WIDTH.name,
+    minWidth: compact ? 148 : 140,
     // 紧凑布局的名称格是两行（名称、掩码密钥），整格的溢出提示只会重复第一行。
     overflowTooltip: compact ? false : undefined,
     cell: (row) => (
@@ -134,10 +135,10 @@ const buildOwnedApiKeyColumns = ({
   {
     id: "quota",
     header: quotaLabel ?? t("quota.period_spending_column"),
-    // 额度格最宽，弹窗里吃掉剩下的宽度。
-    width: 360,
-    minWidth: 260,
-    grow: true,
+    // 宽屏下按权重 2 吸收剩余宽度；弹窗紧凑模式下给出克制基宽与最小宽，避免大片空白挤出横向滚动条。
+    width: compact ? 216 : 320,
+    minWidth: compact ? 156 : 220,
+    grow: 2,
     // Keys have no lifetime cap of their own — it lives on the account and is
     // enforced across all of the account's keys — so this column stays periodic.
     cell: (row) => (renderQuota ? renderQuota(row) : <PeriodSpendingCell t={t} items={row["period-spending"]} />),
@@ -159,6 +160,7 @@ const buildOwnedApiKeyColumns = ({
     header: t("quota.lifetime_spending_column"),
     align: "end",
     width: GRID_WIDTH.compact,
+    minWidth: 104,
     cell: (row) => (
       <span className="truncate whitespace-nowrap tabular-nums text-sn-label2">
         {formatQuotaUsdAmount(row["lifetime-spending-used"])}
@@ -324,6 +326,7 @@ export function OwnedApiKeysTable({
   error,
   onRetry,
   frame = false,
+  fitColumns,
   ...columnOptions
 }: {
   t: (key: string, options?: Record<string, unknown>) => string;
@@ -342,14 +345,17 @@ export function OwnedApiKeysTable({
   /** 读取失败：表格里显示出错态，有 onRetry 时给「重试」（整页的 Key 管理用）。 */
   error?: string | null;
   onRetry?: () => void;
-  /** 整页的 Key 管理和其它整页列表一样带外框；卡片、弹窗里嵌入时不带。 */
+  /** 整页与弹窗主表启用标准 Satin 12px 圆角细边外框；卡片内嵌时传 false。 */
   frame?: boolean;
+  /** 视口较窄时按余量自动压缩弹性列，避免假性横向滚动；紧凑模式默认开启。 */
+  fitColumns?: boolean;
 } & OwnedApiKeyColumnOptions) {
   return (
     <DataGrid
       id={id}
       frame={frame}
       fill={fill}
+      fitColumns={fitColumns ?? Boolean(columnOptions.compact)}
       maxHeight={maxHeight}
       label={t("api_keys_page.table_caption")}
       columns={createOwnedApiKeyColumns({ t, actions, busyKeyId, busy, canDelete, ...columnOptions })}

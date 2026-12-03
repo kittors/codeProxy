@@ -238,7 +238,7 @@ export function PayloadRulesEditor({
       }
     >
       {rules.length === 0 ? (
-        <div className="rounded-xl bg-sn-subtle px-4 py-6 text-center text-sm text-sn-label3">
+        <div className="rounded-xl border border-sn-line bg-sn-raised px-4 py-6 text-center text-sm text-sn-label3">
           {t("visual_config.no_rules")}
         </div>
       ) : (
@@ -246,7 +246,7 @@ export function PayloadRulesEditor({
           {rules.map((rule, ruleIndex) => (
             <div
               key={rule.id}
-              className="space-y-4 rounded-xl bg-sn-subtle p-4"
+              className="space-y-4 rounded-xl border border-sn-line bg-sn-raised p-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="text-sm font-semibold text-sn-label">
@@ -485,7 +485,7 @@ export function PayloadFilterRulesEditor({
       }
     >
       {rules.length === 0 ? (
-        <div className="rounded-xl bg-sn-subtle px-4 py-6 text-center text-sm text-sn-label3">
+        <div className="rounded-xl border border-sn-line bg-sn-raised px-4 py-6 text-center text-sm text-sn-label3">
           {t("visual_config.no_rules")}
         </div>
       ) : (
@@ -493,7 +493,7 @@ export function PayloadFilterRulesEditor({
           {rules.map((rule, ruleIndex) => (
             <div
               key={rule.id}
-              className="space-y-4 rounded-xl bg-sn-subtle p-4"
+              className="space-y-4 rounded-xl border border-sn-line bg-sn-raised p-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="text-sm font-semibold text-sn-label">

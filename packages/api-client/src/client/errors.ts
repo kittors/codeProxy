@@ -1,3 +1,9 @@
+import {
+  formatStructuredError,
+  type FormattedStructuredError,
+  type StructuredErrorInput,
+  type TranslateFn,
+} from "@code-proxy/domain";
 import { isRecord } from "./response";
 
 const MAX_ERROR_TEXT_LENGTH = 2000;
@@ -95,9 +101,23 @@ export const extractApiErrorMessage = (payload: unknown, fallback: string): stri
 
 export const extractApiErrorCode = (payload: unknown): string => {
   if (!isRecord(payload)) return "";
-  if (typeof payload.code === "string") return payload.code.trim();
-  if (!isRecord(payload.error) || typeof payload.error.code !== "string") return "";
-  return payload.error.code.trim();
+  if (typeof payload.error_code === "string" && payload.error_code.trim()) {
+    return payload.error_code.trim();
+  }
+  if (typeof payload.code === "string" && payload.code.trim()) return payload.code.trim();
+  if (isRecord(payload.error) && typeof payload.error.code === "string" && payload.error.code.trim()) {
+    return payload.error.code.trim();
+  }
+  // Flat error envelopes like {"error": "request_failed", "message": "..."}
+  if (
+    typeof payload.error === "string" &&
+    /^[a-z][a-z0-9_]{2,63}$/.test(payload.error.trim()) &&
+    typeof payload.message === "string" &&
+    payload.message.trim()
+  ) {
+    return payload.error.trim();
+  }
+  return "";
 };
 
 /**
@@ -110,6 +130,90 @@ export const extractApiErrorDetails = (payload: unknown): Record<string, unknown
   if (isRecord(payload.details)) return payload.details;
   if (isRecord(payload.error) && isRecord(payload.error.details)) return payload.error.details;
   return {};
+};
+
+export const extractApiErrorField = (payload: unknown): string => {
+  if (!isRecord(payload)) return "";
+  if (typeof payload.field === "string" && payload.field.trim()) return payload.field.trim();
+  const details = extractApiErrorDetails(payload);
+  return typeof details.field === "string" ? details.field.trim() : "";
+};
+
+export const extractApiErrorDetail = (payload: unknown): string => {
+  if (!isRecord(payload)) return "";
+  for (const candidate of [payload.error_detail, payload.detail]) {
+    if (typeof candidate === "string" && candidate.trim()) return candidate.trim();
+  }
+  const details = extractApiErrorDetails(payload);
+  return typeof details.detail === "string" ? details.detail.trim() : "";
+};
+
+export const extractApiErrorSuggestion = (payload: unknown): string => {
+  if (!isRecord(payload)) return "";
+  if (typeof payload.suggestion === "string" && payload.suggestion.trim()) {
+    return payload.suggestion.trim();
+  }
+  const details = extractApiErrorDetails(payload);
+  return typeof details.suggestion === "string" ? details.suggestion.trim() : "";
+};
+
+/**
+ * 从任意 API 异常或错误对象提取结构化错误上下文，供全站统一的 formatStructuredError 消费。
+ */
+export const extractStructuredApiError = (error: unknown): StructuredErrorInput => {
+  if (isApiClientError(error)) {
+    const payload = error.payload ?? error.data;
+    const details = extractApiErrorDetails(payload);
+    const code =
+      extractApiErrorCode(payload) ||
+      (error.isTimeout ? "upstream_timeout" : error.status === 0 ? "upstream_connection_failed" : "");
+    const payloadRecord = isRecord(payload) ? payload : null;
+    const summary =
+      (typeof payloadRecord?.error_summary === "string" && payloadRecord.error_summary.trim()) ||
+      extractApiErrorMessage(payload, error.message);
+    return {
+      code,
+      summary,
+      detail: extractApiErrorDetail(payload),
+      message: error.message,
+      suggestion: extractApiErrorSuggestion(payload),
+      statusCode: error.status || undefined,
+      field: extractApiErrorField(payload),
+      details,
+    };
+  }
+  if (error instanceof Error) {
+    return { message: error.message };
+  }
+  if (typeof error === "string") {
+    return { message: error };
+  }
+  if (isRecord(error)) {
+    const details = extractApiErrorDetails(error);
+    return {
+      code: extractApiErrorCode(error),
+      summary:
+        (typeof error.error_summary === "string" && error.error_summary.trim()) ||
+        extractApiErrorMessage(error, ""),
+      detail: extractApiErrorDetail(error),
+      suggestion: extractApiErrorSuggestion(error),
+      field: extractApiErrorField(error),
+      details,
+    };
+  }
+  return {};
+};
+
+export const formatApiError = (
+  error: unknown,
+  t: TranslateFn,
+  fallback?: string,
+): FormattedStructuredError => {
+  const extracted = extractStructuredApiError(error);
+  if (!extracted.code && !extracted.summary && !extracted.message && fallback) {
+    return formatStructuredError(t, { message: fallback });
+  }
+  return formatStructuredError(t, extracted);
 };
 
 export class ApiError extends Error {

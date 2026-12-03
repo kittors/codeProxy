@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { ShieldCheck, ShieldOff } from "@code-proxy/ui/icons";
-import { AnimatedNumber, Button, SegmentedControl, Skeleton, surface } from "@code-proxy/ui";
+import { AnimatedNumber, Button, NumberFlow, SegmentedControl, Skeleton, surface } from "@code-proxy/ui";
 import type { MaskSummary } from "@code-proxy/api-client";
 import { formatCompact } from "./format";
 import { MaskingDayBars } from "./MaskingDayBars";
@@ -112,17 +112,23 @@ export function MaskingSummaryCard({
               </div>
               <p className="mt-1.5 text-sm text-sn-label2">{t("privacy_masking.summary.places", { count: summary.places })}</p>
               <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-sn-label3">
-                <li className="flex items-baseline gap-1">
-                  <span className="font-semibold text-sn-label tabular-nums">{formatCompact(summary.distinct)}</span>
+                <li className="flex items-center gap-1">
+                  <span className="font-semibold text-sn-label tabular-nums">
+                    <NumberFlow value={summary.distinct} format={formatCompact} />
+                  </span>
                   <span>{t("privacy_masking.summary.distinct")}</span>
                 </li>
-                <li className="flex items-baseline gap-1">
-                  <span className="font-semibold text-sn-label tabular-nums">{formatCompact(summary.requests)}</span>
+                <li className="flex items-center gap-1">
+                  <span className="font-semibold text-sn-label tabular-nums">
+                    <NumberFlow value={summary.requests} format={formatCompact} />
+                  </span>
                   <span>{t("privacy_masking.summary.requests")}</span>
                 </li>
                 {summary.blocked > 0 ? (
-                  <li className="flex items-baseline gap-1">
-                    <span className="font-semibold text-rose-600 tabular-nums dark:text-rose-300">{formatCompact(summary.blocked)}</span>
+                  <li className="flex items-center gap-1">
+                    <span className="font-semibold text-rose-600 tabular-nums dark:text-rose-300">
+                      <NumberFlow value={summary.blocked} format={formatCompact} />
+                    </span>
                     <span>{t("privacy_masking.summary.blocked")}</span>
                   </li>
                 ) : null}
@@ -140,7 +146,7 @@ export function MaskingSummaryCard({
               channelsSelectable={scope !== "portal"}
             />
           ) : (
-            <div className="grid place-items-center rounded-xl bg-sn-subtle px-6 py-10 text-center text-sm text-sn-label3">
+            <div className="grid place-items-center rounded-xl border border-sn-line bg-sn-raised px-6 py-10 text-center text-sm text-sn-label3">
               {t("privacy_masking.summary.nothing_yet")}
             </div>
           )}

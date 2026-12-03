@@ -8,6 +8,7 @@ import {
   type BillingBinding,
   type BillingPlan,
   type BillingSettings,
+  type BillingTargetListResult,
   type EndUserAPIKey,
 } from "@code-proxy/api-client";
 import { BillingPage } from "../BillingPage";
@@ -27,6 +28,7 @@ const mocks = vi.hoisted(() => ({
     updatePlan: vi.fn(),
     deletePlan: vi.fn(),
     listBindings: vi.fn(),
+    searchTargets: vi.fn(),
     upsertBinding: vi.fn(),
     rotateBindingCode: vi.fn(),
     deleteBinding: vi.fn(),
@@ -139,6 +141,65 @@ describe("BillingPage", () => {
     });
     mocks.billingAdminApi.listPlans.mockResolvedValue([PLAN]);
     mocks.billingAdminApi.listBindings.mockResolvedValue([BINDING]);
+    mocks.billingAdminApi.searchTargets.mockImplementation(
+      async (params?: { kind?: string; search?: string; target_id?: string; page?: number; size?: number }): Promise<BillingTargetListResult> => {
+        const kind = params?.kind === "end_user" ? "end_user" : "api_key";
+        if (kind === "end_user") {
+          return {
+            items: [
+              {
+                target_kind: "end_user",
+                target_id: "u1",
+                end_user_id: "u1",
+                label: "Alice",
+                subtitle: "alice",
+                username: "alice",
+                active: true,
+              },
+            ],
+            total: 1,
+            page: 1,
+            size: 50,
+            has_more: false,
+          };
+        }
+        const allItems = [
+          {
+            target_kind: "api_key" as const,
+            target_id: "key-1",
+            end_user_id: "u1",
+            label: "Alice Key",
+            subtitle: "Alice",
+            username: "alice",
+            key_masked: "sk-xxxx***9999",
+            active: true,
+          },
+          {
+            target_kind: "api_key" as const,
+            target_id: "key-2",
+            end_user_id: "u2",
+            label: "Bob Production Key",
+            subtitle: "Bob",
+            username: "bob",
+            key_masked: "sk-b1bb***8o1",
+            active: true,
+          },
+        ];
+        const q = (params?.search ?? "").trim().toLowerCase();
+        const filtered = q
+          ? allItems.filter((it) =>
+              `${it.label} ${it.subtitle} ${it.key_masked}`.toLowerCase().includes(q),
+            )
+          : allItems;
+        return {
+          items: filtered,
+          total: filtered.length,
+          page: params?.page ?? 1,
+          size: params?.size ?? 50,
+          has_more: false,
+        };
+      },
+    );
     mocks.billingAdminApi.adjustEntitlement.mockResolvedValue({
       target_kind: "api_key",
       target_id: "key-1",
@@ -236,6 +297,47 @@ describe("BillingPage", () => {
     // Switch to Orders tab and confirm KPI figures.
     fireEvent.click(screen.getByRole("tab", { name: "Orders" }));
     expect(await screen.findByText("¥90.00")).toBeInTheDocument();
+
+    // Opening the billing workspace must NOT fan out endUsersApi.list / listKeys (N+1 prevention).
+    expect(mocks.endUsersApi.list).not.toHaveBeenCalled();
+    expect(mocks.endUsersApi.listKeys).not.toHaveBeenCalled();
+  });
+
+  test("loads billing targets lazily via paginated search endpoint inside create binding modal", async () => {
+    render(
+      <MemoryRouter initialEntries={["/access/billing?tab=bindings"]}>
+        <ThemeProvider>
+          <ToastProvider>
+            <BillingPage />
+          </ToastProvider>
+        </ThemeProvider>
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText("Alice Key")).toBeInTheDocument();
+    expect(mocks.billingAdminApi.searchTargets).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: /New binding/i }));
+    await waitFor(() => {
+      expect(mocks.billingAdminApi.searchTargets).toHaveBeenCalledWith(
+        expect.objectContaining({ kind: "api_key", page: 1, size: 50 }),
+      );
+    });
+
+    const targetCombo = screen.getByRole("combobox", { name: /Select account or API key/i });
+    fireEvent.click(targetCombo);
+    const searchInput = await screen.findByPlaceholderText(/Search by account, key name/i);
+    fireEvent.change(searchInput, { target: { value: "Bob" } });
+
+    await waitFor(() => {
+      expect(mocks.billingAdminApi.searchTargets).toHaveBeenCalledWith(
+        expect.objectContaining({ kind: "api_key", search: "Bob", page: 1, size: 50 }),
+      );
+    });
+
+    expect(await screen.findByRole("option", { name: /Bob Production Key/i })).toBeInTheDocument();
+    expect(mocks.endUsersApi.list).not.toHaveBeenCalled();
+    expect(mocks.endUsersApi.listKeys).not.toHaveBeenCalled();
   });
 
   test("shows unsupported notice on older backends without billing capability", async () => {

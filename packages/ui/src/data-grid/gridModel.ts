@@ -85,21 +85,17 @@ export interface GridLayoutColumn {
   grow?: boolean | number;
   /** 设计像素；只在 shrink 时用作下限。 */
   minWidth?: number;
-  /** 放不下时可以往 minWidth 压（DataGrid 的 fitColumns 打开、grow 列、用户没拖过宽度）。 */
+  /** 放不下时可以往 minWidth 压（DataGrid 的 fitColumns 打开且用户没拖过宽度）。 */
   shrink?: boolean;
 }
 
-/**
- * 列宽之和超出视口时，从 shrink 列里按各自可压的余量比例扣掉差额，最多扣到 minWidth；返回扣掉的总像素。
- * 余量按比例分摊而不是先压一列：几列一起略收窄，比某一列突然被压到最窄更不显眼。
- */
-function shrinkToFit(
-  columns: readonly GridLayoutColumn[],
+/** 单轮按余量比例扣减，最多扣到各自 minWidth；返回扣掉的总像素。 */
+function shrinkPass(
+  shrinkable: readonly GridLayoutColumn[],
   widths: Record<string, number>,
   scale: number,
   deficit: number,
 ): number {
-  const shrinkable = columns.filter((column) => column.shrink && !column.pin);
   const room = new Map<string, number>();
   for (const column of shrinkable) {
     const min = Math.max(1, Math.round((column.minWidth ?? column.width) * scale));
@@ -121,6 +117,29 @@ function shrinkToFit(
     const cut = Math.min(room.get(column.id) ?? 0, target - taken);
     widths[column.id] -= cut;
     taken += cut;
+  }
+  return taken;
+}
+
+/**
+ * 列宽之和超出视口时两阶段按余量收窄：先收 grow 列（弹性长列），压到底还不够再收其余声明了
+ * minWidth < width 的普通 shrink 列，彻底避免因几列留白余量未释放而挤出假性横向滚动条。
+ */
+function shrinkToFit(
+  columns: readonly GridLayoutColumn[],
+  widths: Record<string, number>,
+  scale: number,
+  deficit: number,
+): number {
+  const shrinkable = columns.filter((column) => column.shrink && !column.pin);
+  const growShrinkable = shrinkable.filter((column) => growWeight(column.grow) > 0);
+  const otherShrinkable = shrinkable.filter((column) => growWeight(column.grow) <= 0);
+  let taken = 0;
+  if (growShrinkable.length > 0 && deficit > 0) {
+    taken += shrinkPass(growShrinkable, widths, scale, deficit);
+  }
+  if (otherShrinkable.length > 0 && deficit - taken > 0) {
+    taken += shrinkPass(otherShrinkable, widths, scale, deficit - taken);
   }
   return taken;
 }

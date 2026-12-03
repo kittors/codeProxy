@@ -86,29 +86,31 @@ function RowActions({ row, handlers }: { row: LabLogRow; handlers: LabColumnHand
           <MoreHorizontal size={15} aria-hidden="true" />
         </button>
       </DropdownMenu.Trigger>
-      <DropdownMenu.Content align="end" className="min-w-44">
-        <DropdownMenu.Item onSelect={() => handlers.onOpenDetails(row)}>
-          <Eye size={14} aria-hidden="true" />
-          查看详情
-        </DropdownMenu.Item>
-        <DropdownMenu.Item onSelect={() => handlers.onAction(`已复制请求 ID #${row.id}`)}>
-          <Copy size={14} aria-hidden="true" />
-          复制请求 ID
-        </DropdownMenu.Item>
-        <DropdownMenu.Separator />
-        <DropdownMenu.Item
-          onSelect={() => handlers.onAction("演示页没有接后端，这里会打开输入内容")}
-        >
-          <FileInput size={14} aria-hidden="true" />
-          查看输入
-        </DropdownMenu.Item>
-        <DropdownMenu.Item
-          onSelect={() => handlers.onAction("演示页没有接后端，这里会打开输出内容")}
-        >
-          <FileOutput size={14} aria-hidden="true" />
-          查看输出
-        </DropdownMenu.Item>
-      </DropdownMenu.Content>
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content align="end" className="min-w-44">
+          <DropdownMenu.Item onSelect={() => handlers.onOpenDetails(row)}>
+            <Eye size={14} aria-hidden="true" />
+            查看详情
+          </DropdownMenu.Item>
+          <DropdownMenu.Item onSelect={() => handlers.onAction(`已复制请求 ID #${row.id}`)}>
+            <Copy size={14} aria-hidden="true" />
+            复制请求 ID
+          </DropdownMenu.Item>
+          <DropdownMenu.Separator />
+          <DropdownMenu.Item
+            onSelect={() => handlers.onAction("演示页没有接后端，这里会打开输入内容")}
+          >
+            <FileInput size={14} aria-hidden="true" />
+            查看输入
+          </DropdownMenu.Item>
+          <DropdownMenu.Item
+            onSelect={() => handlers.onAction("演示页没有接后端，这里会打开输出内容")}
+          >
+            <FileOutput size={14} aria-hidden="true" />
+            查看输出
+          </DropdownMenu.Item>
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
     </DropdownMenu.Root>
   );
 }

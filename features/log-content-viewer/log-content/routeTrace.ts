@@ -187,6 +187,7 @@ export const REQUEST_FAULT_CAUSES: ReadonlySet<string> = new Set([
   "request_invalid",
   "content_policy",
   "upstream_content_refusal",
+  "safety_block",
 ]);
 
 /**

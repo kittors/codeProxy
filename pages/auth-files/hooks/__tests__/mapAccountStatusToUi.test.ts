@@ -72,6 +72,22 @@ describe("mapAccountStatusToUi", () => {
     expect(state.items.map((item) => item.usedCostUsd)).toEqual([12.5, 0, undefined, undefined]);
   });
 
+  test("error health preserves structured errorCode, errorSummary, and errorDetail", () => {
+    const state = mapAccountStatusToQuotaState({
+      auth_index: "x",
+      health_status: "error",
+      error_code: "proxy_auth_failed",
+      error_summary: "出站代理 HK-01 认证失败",
+      error_message: "proxy_auth_failed",
+      error_detail: "socks5://***@203.0.113.1:1080: username/password authentication failed",
+      quotas: [],
+    });
+    expect(state.status).toBe("error");
+    expect(state.error).toBe("出站代理 HK-01 认证失败");
+    expect(state.errorCode).toBe("proxy_auth_failed");
+    expect(state.errorDetail).toContain("username/password authentication failed");
+  });
+
   test("error health without quotas becomes error state", () => {
     const state = mapAccountStatusToQuotaState({
       auth_index: "x",

@@ -5,20 +5,18 @@ import { Wallet } from "@code-proxy/ui/icons";
 import {
   apiKeyPermissionProfilesApi,
   billingAdminApi,
-  endUsersApi,
   type ApiKeyPermissionProfile,
   type BillingBinding,
   type BillingPlan,
   type BillingSettings,
   type BillingTargetKind,
-  type EndUser,
-  type EndUserAPIKey,
 } from "@code-proxy/api-client";
 import {
   Button,
   Callout,
   EmptyState,
-  PageLoader,
+  ScrollFade,
+  SkeletonSection,
   Tabs,
   TabsContent,
   TabsList,
@@ -62,8 +60,6 @@ function BillingWorkspace() {
   const [settings, setSettings] = useState<BillingSettings | null>(null);
   const [plans, setPlans] = useState<BillingPlan[]>([]);
   const [bindings, setBindings] = useState<BillingBinding[]>([]);
-  const [users, setUsers] = useState<EndUser[]>([]);
-  const [keysByUser, setKeysByUser] = useState<Record<string, EndUserAPIKey[]>>({});
   const [profiles, setProfiles] = useState<ApiKeyPermissionProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -72,11 +68,12 @@ function BillingWorkspace() {
     setLoading(true);
     setError("");
     try {
-      const [st, pl, bd, userRes, profileRes] = await Promise.all([
+      // 目标账号与 API Key 改为弹窗内通过 `/billing/targets` 按需分页搜索，
+      // 彻底避免进入支付页时全量拉取用户与逐用户 N+1 请求 listKeys。
+      const [st, pl, bd, profileRes] = await Promise.all([
         billingAdminApi.getSettings(),
         billingAdminApi.listPlans(),
         billingAdminApi.listBindings(),
-        endUsersApi.list().catch(() => ({ items: [] as EndUser[] })),
         apiKeyPermissionProfilesApi
           .listDetailed()
           .catch(() => ({ items: [] as ApiKeyPermissionProfile[] })),
@@ -84,21 +81,7 @@ function BillingWorkspace() {
       setSettings(st);
       setPlans(pl);
       setBindings(bd);
-      setUsers(userRes.items);
       setProfiles(profileRes.items);
-
-      // Load owned keys per user so admins can bind plans to any specific API key.
-      const keyEntries = await Promise.all(
-        userRes.items.map(async (u) => {
-          try {
-            const res = await endUsersApi.listKeys(u.id);
-            return [u.id, res.items] as const;
-          } catch {
-            return [u.id, [] as EndUserAPIKey[]] as const;
-          }
-        }),
-      );
-      setKeysByUser(Object.fromEntries(keyEntries));
     } catch (err) {
       setError(err instanceof Error ? err.message : t("billing.load_failed"));
     } finally {
@@ -121,11 +104,7 @@ function BillingWorkspace() {
   }, [searchParams, setSearchParams]);
 
   if (loading && !settings) {
-    return (
-      <div className="flex flex-1 items-center justify-center py-16">
-        <PageLoader variant="inline" text={t("common.loading")} />
-      </div>
-    );
+    return <SkeletonSection rows={4} label={t("common.loading")} />;
   }
 
   if (error || !settings) {
@@ -144,10 +123,16 @@ function BillingWorkspace() {
     );
   }
 
+  // 全部 4 个页签共用同一套定高单骨架（data-page-fill="always"）：
+  // 顶部页签栏永远固定不动（无需 sticky/-mx-6 负边距），杜绝跨页签切换时的 12~16px 上下跳动
+  // 及负边距背景块覆盖工作板左描边的问题；表单/卡片类页签在各自 TabsContent 内部平滑滚动。
   return (
-    <Tabs value={tab} onValueChange={(next) => setTab(next as BillingTabKey)} size="sm">
-      <section className="flex flex-col gap-4">
-        <div className="sticky top-0 z-20 -mx-4 bg-sn-workspace px-4 pt-3 pb-1 sm:-mx-6 sm:px-6">
+    <section
+      data-page-fill="always"
+      className="flex min-h-0 flex-1 flex-col gap-3"
+    >
+      <Tabs value={tab} onValueChange={(next) => setTab(next as BillingTabKey)} size="sm">
+        <div className="shrink-0 pb-1">
           <TabsList aria-label={t("shell.nav_billing")} className="max-w-full">
             <TabsTrigger value="gateway">{t("billing_admin.tab_gateway")}</TabsTrigger>
             <TabsTrigger value="plans">{t("billing_admin.tab_plans")}</TabsTrigger>
@@ -156,25 +141,31 @@ function BillingWorkspace() {
           </TabsList>
         </div>
 
-        <TabsContent value="gateway" className="mt-0">
-          <GatewaySettingsTab settings={settings} canWrite={canWrite} onSaved={setSettings} />
+        <TabsContent value="gateway" className="mt-0 flex min-h-0 flex-1 flex-col">
+          <ScrollFade className="min-h-0 flex-1 overflow-y-auto pointer-fine:overscroll-y-none">
+            <div className="pb-2">
+              <GatewaySettingsTab settings={settings} canWrite={canWrite} onSaved={setSettings} />
+            </div>
+          </ScrollFade>
         </TabsContent>
 
-        <TabsContent value="plans" className="mt-0">
-          <PlansTab
-            plans={plans}
-            profiles={profiles}
-            canWrite={canWrite}
-            onReload={loadWorkspace}
-          />
+        <TabsContent value="plans" className="mt-0 flex min-h-0 flex-1 flex-col">
+          <ScrollFade className="min-h-0 flex-1 overflow-y-auto pointer-fine:overscroll-y-none">
+            <div className="pb-2">
+              <PlansTab
+                plans={plans}
+                profiles={profiles}
+                canWrite={canWrite}
+                onReload={loadWorkspace}
+              />
+            </div>
+          </ScrollFade>
         </TabsContent>
 
-        <TabsContent value="bindings" className="mt-0">
+        <TabsContent value="bindings" className="mt-0 flex min-h-0 flex-1 flex-col">
           <BindingsTab
             bindings={bindings}
             plans={plans}
-            users={users}
-            keysByUser={keysByUser}
             canWrite={canWrite}
             initialTarget={initialTarget}
             onClearInitialTarget={handleClearInitialTarget}
@@ -182,17 +173,15 @@ function BillingWorkspace() {
           />
         </TabsContent>
 
-        <TabsContent value="orders" className="mt-0">
+        <TabsContent value="orders" className="mt-0 flex min-h-0 flex-1 flex-col">
           <OrdersTab
             plans={plans}
-            users={users}
-            keysByUser={keysByUser}
             canWrite={canWrite}
             onOrderMutated={loadWorkspace}
           />
         </TabsContent>
-      </section>
-    </Tabs>
+      </Tabs>
+    </section>
   );
 }
 
@@ -201,11 +190,7 @@ export function BillingPage() {
   const caps = useConfigCapabilities();
 
   if (caps.status === "loading") {
-    return (
-      <div className="flex flex-1 items-center justify-center py-16">
-        <PageLoader variant="inline" text={t("common.loading")} />
-      </div>
-    );
+    return <SkeletonSection rows={4} label={t("common.loading")} />;
   }
   if (caps.status === "error") {
     return (

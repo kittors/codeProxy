@@ -71,6 +71,11 @@ export function ProxyPoolSelect({
       const sharedTag = entry.shared ? (
         <span className={SHARED_TAG_CLASS}>{t("proxies.shared_tag")}</span>
       ) : null;
+      const disabledTag = !entry.enabled ? (
+        <span className="shrink-0 rounded-md bg-amber-500/10 px-1.5 py-0.5 text-2xs font-semibold text-amber-700 dark:text-amber-300">
+          {t("proxies.disabled")}
+        </span>
+      ) : null;
       const displayName = entry.name || id;
       const latencyText =
         typeof result?.latencyMs === "number"
@@ -85,57 +90,70 @@ export function ProxyPoolSelect({
             : t("proxies.check_failed")
           : t("proxies.check_pending");
       const checkSummary = latencyText ? `${statusText} · ${latencyText}` : statusText;
+      const errorMessage = result?.message && result.ok === false ? result.message : "";
       base.push({
         value: id,
         triggerLabel: showDetails ? (
-          <span className="flex min-w-0 items-center gap-2">
-            <Network size={14} className="shrink-0 text-sn-label3" />
+          <span className="flex min-w-0 items-center gap-1.5">
+            <Network size={14} className="shrink-0 text-sn-label3" aria-hidden="true" />
             <span className="min-w-0 flex-1 truncate">{displayName}</span>
             {sharedTag}
-            <span className="shrink-0 text-xs font-semibold text-sn-label3">
+            <span className="shrink-0 pr-1.5 text-xs font-medium text-sn-label3">
               {protocol} · {endpoint}
             </span>
           </span>
         ) : undefined,
-        label: (
-          <span className="flex min-w-0 flex-1 items-center gap-2">
-            <Network size={14} className="shrink-0 text-sn-label3" />
-            <span className="min-w-0 flex-1">
-              <span className="block truncate">
-                {displayName}
-                <span className="ml-1 text-xs text-sn-label3">({id})</span>
+        label: showDetails ? (
+          <span data-option-multiline="" className="flex min-w-0 items-start gap-2">
+            <Network size={14} className="mt-0.5 shrink-0 text-sn-label3" aria-hidden="true" />
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="flex min-w-0 items-center gap-2">
+                <span className="min-w-0 flex-1 truncate leading-snug">
+                  <span className="font-medium text-sn-label">{displayName}</span>
+                  <span className="ml-1 text-xs font-normal text-sn-label3">({id})</span>
+                </span>
+                <span className="flex shrink-0 items-center gap-1">
+                  {sharedTag}
+                  {disabledTag}
+                  <span
+                    data-latency-tone={tone}
+                    className={[
+                      "shrink-0 rounded-full px-2 py-0.5 text-2xs font-semibold leading-none",
+                      latencyToneClasses[tone],
+                    ].join(" ")}
+                    title={result?.message}
+                  >
+                    {checkSummary}
+                  </span>
+                </span>
               </span>
-              {showDetails ? (
-                <span className="mt-0.5 flex min-w-0 flex-wrap items-center gap-1.5 text-xs text-sn-label3">
-                  <span className="font-semibold">{protocol}</span>
-                  <span className="font-mono">{endpoint}</span>
-                  {entry.description ? <span className="truncate">{entry.description}</span> : null}
-                  {result?.message && result.ok === false ? (
-                    <span className="truncate text-rose-600 dark:text-rose-300">
-                      {result.message}
-                    </span>
-                  ) : null}
+              <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs leading-snug text-sn-label3">
+                <span className="shrink-0 font-semibold text-sn-label2">{protocol}</span>
+                <span className="shrink-0 font-mono">{endpoint}</span>
+                {entry.description ? (
+                  <span className="min-w-0 truncate">{entry.description}</span>
+                ) : null}
+              </span>
+              {errorMessage ? (
+                <span
+                  data-testid="proxy-pool-option-error"
+                  title={errorMessage}
+                  className="block whitespace-normal break-words text-xs leading-snug text-rose-600 dark:text-rose-300"
+                >
+                  {errorMessage}
                 </span>
               ) : null}
             </span>
-            {showDetails ? (
-              <span
-                data-latency-tone={tone}
-                className={[
-                  "shrink-0 rounded-full px-2 py-0.5 text-2xs font-semibold",
-                  latencyToneClasses[tone],
-                ].join(" ")}
-                title={result?.message}
-              >
-                {checkSummary}
-              </span>
-            ) : null}
+          </span>
+        ) : (
+          <span className="flex min-w-0 items-center gap-2">
+            <Network size={14} className="shrink-0 text-sn-label3" aria-hidden="true" />
+            <span className="min-w-0 flex-1 truncate">
+              {displayName}
+              <span className="ml-1 text-xs text-sn-label3">({id})</span>
+            </span>
             {sharedTag}
-            {!entry.enabled ? (
-              <span className="shrink-0 rounded-md bg-amber-500/10 px-1.5 py-0.5 text-2xs font-semibold text-amber-700 dark:text-amber-300">
-                {t("proxies.disabled")}
-              </span>
-            ) : null}
+            {disabledTag}
           </span>
         ),
       });

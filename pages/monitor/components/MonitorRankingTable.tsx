@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronDown } from "@code-proxy/ui/icons";
 import type { MonitorBreakdownRow } from "@code-proxy/api-client";
@@ -64,8 +64,47 @@ export function MonitorRankingTable({
   const screens = useBreakpoints();
   // 当前命中的断点，拼成字符串当依赖：screens 每次渲染都是新对象。
   const screenKey = BREAKPOINTS.filter((breakpoint) => screens[breakpoint]).join(",");
-  const visible = expanded ? rows : rows.slice(0, initialLimit);
+  const visible = useMemo(
+    () => (expanded ? rows : rows.slice(0, initialLimit)),
+    [expanded, initialLimit, rows],
+  );
   const hiddenCount = rows.length - visible.length;
+
+  // 稳定行主键：优先用业务 key（如模型 ID），避免排名微调或新模型插入导致 rows.indexOf(row) 变化，
+  // 从而彻底防止 SatinTable 销毁重建 <tr> 与内部 ShareBar / NumberFlow / MonitorSparkline。
+  // 仅在同一批行中出现重复 key（例如多条空 key 的「其他」汇总行）时按同 key 出现次序消歧。
+  const stableKeyMap = useMemo(() => {
+    const map = new WeakMap<MonitorBreakdownRow, string>();
+    const seen = new Map<string, number>();
+    for (const row of visible) {
+      const base = row.key !== "" ? `k:${row.key}` : `l:${row.label}`;
+      const count = seen.get(base) ?? 0;
+      seen.set(base, count + 1);
+      map.set(row, count === 0 ? base : `${base}#${count}`);
+    }
+    return map;
+  }, [visible]);
+
+  const stableRowKey = useCallback(
+    (row: MonitorBreakdownRow) =>
+      stableKeyMap.get(row) ?? (row.key !== "" ? `k:${row.key}` : `l:${row.label}`),
+    [stableKeyMap],
+  );
+
+  const handleRowClick = useMemo(
+    () =>
+      onSelect
+        ? (row: MonitorBreakdownRow) => {
+            if (row.key !== "") onSelect(row.key);
+          }
+        : undefined,
+    [onSelect],
+  );
+
+  const isRowActive = useCallback(
+    (row: MonitorBreakdownRow) => row.key !== "" && selected.includes(row.key),
+    [selected],
+  );
 
   const gridColumns = useMemo<DataGridColumn<MonitorBreakdownRow>[]>(() => {
     const active = new Set(screenKey.split(","));
@@ -121,19 +160,12 @@ export function MonitorRankingTable({
       label={columns[0]?.header ?? ""}
       columns={gridColumns}
       rows={visible}
-      // 「其他」这类汇总行可能 key、label 都相同：带上位置保证唯一。
-      rowKey={(row) => `${row.key}:${row.label}:${rows.indexOf(row)}`}
+      rowKey={stableRowKey}
       hiddenColumnIds={hidden}
       resizable={false}
       columnReorder={false}
-      onRowClick={
-        onSelect
-          ? (row) => {
-              if (row.key !== "") onSelect(row.key);
-            }
-          : undefined
-      }
-      isRowActive={(row) => row.key !== "" && selected.includes(row.key)}
+      onRowClick={handleRowClick}
+      isRowActive={isRowActive}
       footer={
         hiddenCount > 0 || expanded || total > rows.length ? (
           <div className="flex items-center justify-between gap-2 text-xs text-sn-label3">
@@ -165,14 +197,16 @@ export function MonitorRankingTable({
   );
 }
 
-/** 名称下方的占比细条：宽度即该行请求占全部的比例。 */
+/** 名称下方的占比细条：始终保持 DOM 挂载，用 GPU 合成层 scaleX 按 Satin 400ms 节奏平滑伸缩，杜绝重播入场闪烁。 */
 export function ShareBar({ share, color }: { share: number; color: string }) {
-  const width = Math.max(0, Math.min(100, share));
+  const ratio = Math.max(0, Math.min(1, share / 100));
   return (
     <span className="mt-1.5 block h-1 w-full overflow-hidden rounded-full bg-sn-sunken">
       <span
-        className="block h-full rounded-full transition-[width] duration-700 ease-sn-strong motion-safe:animate-[quota-bar-grow_900ms_cubic-bezier(0.16,1,0.3,1)]"
-        style={{ width: `${width}%`, backgroundColor: color }}
+        data-share-bar-fill="true"
+        data-share-ratio={ratio.toFixed(4)}
+        className="block h-full w-full origin-left rounded-full will-change-transform transition-transform duration-[400ms] ease-[cubic-bezier(0.2,0.85,0.25,1)] motion-reduce:transition-none"
+        style={{ transform: `scaleX(${ratio})`, backgroundColor: color }}
       />
     </span>
   );

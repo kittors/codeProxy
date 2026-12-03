@@ -142,7 +142,7 @@ export function GridRowActions({
             </Button>
           </DropdownMenu.Trigger>
           <DropdownMenu.Portal>
-            <DropdownMenu.Content align={align}>
+            <DropdownMenu.Content align={align === "start" ? "start" : "end"}>
               {overflowActions.map((action) => (
                 <DropdownMenu.Item
                   key={action.key}
@@ -150,10 +150,13 @@ export function GridRowActions({
                   tone={action.destructive ? "danger" : "default"}
                   onSelect={action.onClick}
                 >
-                  <span aria-hidden="true" className="inline-flex shrink-0 [&>svg]:h-4 [&>svg]:w-4">
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex flex-none shrink-0 items-center [&>svg]:h-4 [&>svg]:w-4"
+                  >
                     {action.icon}
                   </span>
-                  <span>{action.label}</span>
+                  <span className="min-w-0 flex-1 truncate">{action.label}</span>
                 </DropdownMenu.Item>
               ))}
             </DropdownMenu.Content>

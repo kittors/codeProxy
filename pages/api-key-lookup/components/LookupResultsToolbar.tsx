@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { RefreshCw } from "@code-proxy/ui/icons";
-import { HoverTooltip, Tabs, TabsList, TabsTrigger } from "@code-proxy/ui";
+import { HoverTooltip, NumberFlow, Tabs, TabsList, TabsTrigger } from "@code-proxy/ui";
 import { TimeRangeSelector } from "@features/monitor-widgets";
 import type { TimeRange } from "@features/monitor-widgets/monitor-constants";
 import type { PublicQuotaScope, PublicUsageLimits } from "../types";
@@ -194,8 +194,10 @@ export function LookupResultsToolbar({
                   className="inline-flex h-8 items-center gap-2 rounded-lg border border-sn-line bg-sn-raised px-2.5 text-xs text-sn-label2"
                 >
                   <span className="text-sn-label3">{item.title}</span>
-                  <span className="font-mono font-semibold tabular-nums text-sn-label">
-                    {item.format(item.used)} / {item.format(item.limit)}
+                  <span className="inline-flex items-center gap-1 font-mono font-semibold tabular-nums text-sn-label">
+                    <NumberFlow value={item.used} format={item.format} />
+                    <span>/</span>
+                    <NumberFlow value={item.limit} format={item.format} />
                   </span>
                   <span
                     aria-hidden="true"

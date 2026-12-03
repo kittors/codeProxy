@@ -59,9 +59,12 @@ import {
 import { useTranslation } from "react-i18next";
 import {
   TextInput,
-  floatingPanelSurface,
+  cn,
   resolveMenuIcon,
   resolvePortalContainer,
+  selectSearchInput,
+  selectSearchRow,
+  useSatinFloatingLayer,
   iconHueClass,
   ScrollFade,
 } from "@code-proxy/ui";
@@ -142,10 +145,11 @@ export function MenuIconPicker({
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const isOpen = open && !disabled;
   const [query, setQuery] = useState("");
   const triggerRef = useRef<HTMLDivElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
-  const [pos, setPos] = useState({ top: 0, left: 0, width: 320 });
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   const icons = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -154,45 +158,20 @@ export function MenuIconPicker({
   }, [query]);
   const SelectedIcon = resolveMenuIcon(value);
 
-  useEffect(() => {
-    if (!open) return;
-    const update = () => {
-      const el = triggerRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const width = Math.min(360, Math.max(280, rect.width));
-      const left = Math.min(rect.left, window.innerWidth - width - 12);
-      const estimated = 360;
-      const spaceBelow = window.innerHeight - rect.bottom - 8;
-      const top = spaceBelow >= estimated ? rect.bottom + 6 : Math.max(12, rect.top - estimated - 6);
-      setPos({ top, left: Math.max(12, left), width });
-    };
-    update();
-    window.addEventListener("resize", update);
-    window.addEventListener("scroll", update, true);
-    return () => {
-      window.removeEventListener("resize", update);
-      window.removeEventListener("scroll", update, true);
-    };
-  }, [open]);
+  const floating = useSatinFloatingLayer({
+    open: isOpen,
+    anchorRef: triggerRef,
+    panelRef,
+    placement: "bottom",
+    align: "start",
+    gap: 6,
+    margin: 12,
+    onClose: () => setOpen(false),
+  });
 
   useEffect(() => {
-    if (!open) return;
-    const onPointer = (event: MouseEvent) => {
-      const target = event.target as Node | null;
-      if (triggerRef.current?.contains(target) || panelRef.current?.contains(target)) return;
-      setOpen(false);
-    };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("pointerdown", onPointer);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onPointer);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
+    if (disabled) setOpen(false);
+  }, [disabled]);
 
   return (
     <>
@@ -236,31 +215,48 @@ export function MenuIconPicker({
           className="sn-btn sn-secondary sn-ibtn !h-9 !w-9 shrink-0"
           aria-label={t("identity_admin.menu_icon_picker")}
           onClick={() => {
-            if (!disabled) setOpen((current) => !current);
+            if (disabled) return;
+            setOpen((current) => {
+              const next = !current;
+              if (next) requestAnimationFrame(() => searchInputRef.current?.focus());
+              return next;
+            });
           }}
         >
           <Grid3X3 size={16} />
         </button>
       </div>
 
-      {open
+      {floating.mounted && !disabled
         ? createPortal(
             <div
               ref={panelRef}
-              data-state="open"
-              data-side="bottom"
-              className={`fixed z-[9999] overflow-hidden ${floatingPanelSurface}`}
-              style={{ top: pos.top, left: pos.left, width: pos.width }}
+              role="dialog"
+              aria-label={t("identity_admin.menu_icon_picker")}
+              aria-hidden={floating.isOpen ? undefined : true}
+              data-state={floating.isOpen ? "open" : "closed"}
+              data-side={floating.side}
+              className={cn(
+                "sn-pop !z-[9999] overflow-hidden outline-none",
+                floating.isOpen ? "sn-open" : null,
+                floating.up ? "sn-up" : null,
+              )}
+              style={{
+                top: floating.top,
+                left: floating.left,
+                width: `min(360px, max(280px, ${floating.anchorWidth}px), calc(100vw - 24px))`,
+                transformOrigin: floating.origin,
+              }}
             >
-              <div className="flex items-center gap-2 border-b border-[var(--sn-line)] px-3 py-2">
+              <div className={selectSearchRow}>
                 <Search size={14} className="shrink-0 text-[var(--sn-label3)]" aria-hidden="true" />
                 <input
-                  autoFocus
+                  ref={searchInputRef}
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder={t("identity_admin.menu_icon_search")}
                   aria-label={t("identity_admin.menu_icon_search")}
-                  className="h-7 w-full bg-transparent text-sm text-[var(--sn-label)] outline-none placeholder:text-[var(--sn-label3)]"
+                  className={selectSearchInput}
                 />
               </div>
               <ScrollFade className="grid max-h-64 grid-cols-6 gap-1 overflow-y-auto p-2">

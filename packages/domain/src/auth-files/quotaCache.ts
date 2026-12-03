@@ -1,3 +1,4 @@
+import { sanitizeClientErrorText } from "../errors/structuredErrors";
 import { normalizePlanType } from "../quota/parsers";
 import type { QuotaItem, QuotaState, QuotaStatus } from "../quota/types";
 
@@ -81,7 +82,15 @@ export const sanitizeQuotaByFileNameForCache = (
     const resetCreditExpirations = sanitizeResetCreditExpirationsForCache(
       state.resetCreditExpirations,
     );
-    const error = typeof state.error === "string" ? state.error : undefined;
+    const error = typeof state.error === "string" ? sanitizeClientErrorText(state.error) || undefined : undefined;
+    const errorCode =
+      typeof state.errorCode === "string" && state.errorCode.trim()
+        ? state.errorCode.trim()
+        : undefined;
+    const errorDetail =
+      typeof state.errorDetail === "string"
+        ? sanitizeClientErrorText(state.errorDetail) || undefined
+        : undefined;
     const fetchedAt =
       typeof state.fetchedAt === "number" && Number.isFinite(state.fetchedAt)
         ? state.fetchedAt
@@ -106,6 +115,8 @@ export const sanitizeQuotaByFileNameForCache = (
       fetchedAt,
       source,
       error: status === "error" ? error : undefined,
+      ...(status === "error" && errorCode ? { errorCode } : {}),
+      ...(status === "error" && errorDetail ? { errorDetail } : {}),
     };
   });
 

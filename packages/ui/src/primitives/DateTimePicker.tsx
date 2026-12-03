@@ -6,8 +6,9 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
+import { useTranslation } from "react-i18next";
 import { Icon } from "satin-ui/react";
-import { TextInput } from "../primitives/Input";
+import { TextInput, type TextInputSize } from "../primitives/Input";
 import { resolvePortalContainer } from "../overlays/portalContainer";
 import { useSatinFloatingLayer } from "../overlays/useSatinFloatingLayer";
 import { cn } from "../utils/selectStyles";
@@ -23,10 +24,10 @@ export interface DateTimePickerLabels {
   minute: string;
 }
 
-interface DateTimePickerProps {
+export interface DateTimePickerProps {
   value: string;
   onChange: (value: string) => void;
-  "aria-label": string;
+  "aria-label"?: string;
   /**
    * 由 FormField 注入：`<label htmlFor>` 指到输入框；出错时描边变红、读屏读到错误，
    * 提交校验也能把焦点送过来（`focusFirstInvalid` 找的就是 aria-invalid）。
@@ -34,9 +35,12 @@ interface DateTimePickerProps {
   id?: string;
   "aria-invalid"?: boolean | "true" | "false";
   "aria-describedby"?: string;
-  labels: DateTimePickerLabels;
+  labels?: Partial<DateTimePickerLabels>;
   locale?: string;
   placeholder?: string;
+  disabled?: boolean;
+  size?: TextInputSize;
+  className?: string;
 }
 
 const POPOVER_WIDTH = 320;
@@ -109,10 +113,29 @@ export function DateTimePicker({
   labels,
   locale,
   placeholder = "YYYY-MM-DD HH:mm",
+  disabled = false,
+  size = "default",
+  className,
 }: DateTimePickerProps) {
+  const { t, i18n } = useTranslation();
+  const resolvedLocale = locale ?? i18n.language;
+  const resolvedLabels: DateTimePickerLabels = {
+    picker: labels?.picker ?? t("auth_files.subscription_date_picker", { defaultValue: "日期与时间选择" }),
+    open: labels?.open ?? t("auth_files.subscription_date_picker_open", { defaultValue: "选择日期和时间" }),
+    previousMonth: labels?.previousMonth ?? t("auth_files.subscription_date_picker_previous_month", { defaultValue: "上个月" }),
+    nextMonth: labels?.nextMonth ?? t("auth_files.subscription_date_picker_next_month", { defaultValue: "下个月" }),
+    today: labels?.today ?? t("auth_files.subscription_date_picker_today", { defaultValue: "今天" }),
+    clear: labels?.clear ?? t("auth_files.subscription_date_picker_clear", { defaultValue: "清空" }),
+    hour: labels?.hour ?? t("auth_files.subscription_date_picker_hour", { defaultValue: "小时" }),
+    minute: labels?.minute ?? t("auth_files.subscription_date_picker_minute", { defaultValue: "分钟" }),
+  };
   const rootRef = useRef<HTMLDivElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (disabled && open) setOpen(false);
+  }, [disabled, open]);
 
   const parsedValue = useMemo(() => parseLocalDateTime(value), [value]);
   const [visibleMonth, setVisibleMonth] = useState(() => {
@@ -144,19 +167,19 @@ export function DateTimePicker({
 
   const monthLabel = useMemo(
     () =>
-      visibleMonth.toLocaleDateString(locale, {
+      visibleMonth.toLocaleDateString(resolvedLocale, {
         month: "long",
         year: "numeric",
       }),
-    [locale, visibleMonth],
+    [resolvedLocale, visibleMonth],
   );
 
   const weekdayLabels = useMemo(
     () =>
       Array.from({ length: 7 }, (_, index) =>
-        new Intl.DateTimeFormat(locale, { weekday: "short" }).format(new Date(2027, 0, 3 + index)),
+        new Intl.DateTimeFormat(resolvedLocale, { weekday: "short" }).format(new Date(2027, 0, 3 + index)),
       ),
-    [locale],
+    [resolvedLocale],
   );
 
   const calendarCells = useMemo(() => {
@@ -227,13 +250,19 @@ export function DateTimePicker({
   }, [onChange]);
 
   return (
-    <div ref={rootRef} className="relative">
+    <div ref={rootRef} className={cn("relative", className)}>
       <TextInput
         type="text"
         inputMode="numeric"
+        size={size}
+        disabled={disabled}
         value={toDisplayValue(value)}
-        onFocus={() => setOpen(true)}
-        onClick={() => setOpen(true)}
+        onFocus={() => {
+          if (!disabled) setOpen(true);
+        }}
+        onClick={() => {
+          if (!disabled) setOpen(true);
+        }}
         onChange={(event) => onChange(normalizeManualValue(event.currentTarget.value))}
         id={id}
         aria-label={ariaLabel}
@@ -244,8 +273,11 @@ export function DateTimePicker({
         endAdornment={
           <button
             type="button"
-            aria-label={labels.open}
-            onClick={() => setOpen((prev) => !prev)}
+            disabled={disabled}
+            aria-label={resolvedLabels.open}
+            onClick={() => {
+              if (!disabled) setOpen((prev) => !prev);
+            }}
             className="sn-eye"
           >
             <Icon name="calendar" size={15} />
@@ -259,12 +291,12 @@ export function DateTimePicker({
               ref={panelRef}
               role="dialog"
               aria-hidden={floating.isOpen ? undefined : true}
-              aria-label={labels.picker}
+              aria-label={resolvedLabels.picker}
               data-placement={floating.side}
               data-side={floating.side}
               data-state={floating.isOpen ? "open" : "closed"}
               className={cn(
-                "sn-pop !z-[9999] overflow-hidden !p-3 outline-none",
+                "sn-pop !z-[9999] overflow-hidden !p-3 focus-visible:outline-2 focus-visible:outline-[var(--sn-focus)]",
                 floating.isOpen ? "sn-open" : null,
                 floating.up ? "sn-up" : null,
               )}
@@ -278,7 +310,7 @@ export function DateTimePicker({
               <div className="flex items-center justify-between gap-2">
                 <button
                   type="button"
-                  aria-label={labels.previousMonth}
+                  aria-label={resolvedLabels.previousMonth}
                   onClick={() => moveMonth(-1)}
                   className="sn-btn sn-ghost sn-sm sn-ibtn sn-round"
                 >
@@ -287,7 +319,7 @@ export function DateTimePicker({
                 <div className="min-w-0 truncate text-sm font-semibold">{monthLabel}</div>
                 <button
                   type="button"
-                  aria-label={labels.nextMonth}
+                  aria-label={resolvedLabels.nextMonth}
                   onClick={() => moveMonth(1)}
                   className="sn-btn sn-ghost sn-sm sn-ibtn sn-round"
                 >
@@ -295,7 +327,7 @@ export function DateTimePicker({
                 </button>
               </div>
 
-              <div className="mt-3 grid grid-cols-7 gap-1 text-center text-2xs font-medium uppercase text-[var(--sn-label3)]">
+              <div className="mt-3 grid grid-cols-7 gap-1 text-center text-2xs font-medium text-[var(--sn-label3)]">
                 {weekdayLabels.map((day) => (
                   <span key={day}>{day}</span>
                 ))}
@@ -307,7 +339,7 @@ export function DateTimePicker({
                   const today = key === todayDateKey;
                   const dayLabel = inMonth
                     ? String(date.getDate())
-                    : date.toLocaleDateString(locale, {
+                    : date.toLocaleDateString(resolvedLocale, {
                         day: "numeric",
                         month: "short",
                       });
@@ -336,8 +368,8 @@ export function DateTimePicker({
 
               <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[var(--sn-line)] pt-3">
                 <label className="space-y-1">
-                  <span className="text-2xs font-medium uppercase text-[var(--sn-label3)]">
-                    {labels.hour}
+                  <span className="text-2xs font-medium text-[var(--sn-label3)]">
+                    {resolvedLabels.hour}
                   </span>
                   <input
                     type="number"
@@ -345,13 +377,13 @@ export function DateTimePicker({
                     max={23}
                     value={parsedValue ? pad2(parsedValue.getHours()) : ""}
                     onChange={(event) => updateTime("hour", event.currentTarget.value)}
-                    aria-label={labels.hour}
+                    aria-label={resolvedLabels.hour}
                     className="sn-input sn-sm w-full font-medium tabular-nums"
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-2xs font-medium uppercase text-[var(--sn-label3)]">
-                    {labels.minute}
+                  <span className="text-2xs font-medium text-[var(--sn-label3)]">
+                    {resolvedLabels.minute}
                   </span>
                   <input
                     type="number"
@@ -359,7 +391,7 @@ export function DateTimePicker({
                     max={59}
                     value={parsedValue ? pad2(parsedValue.getMinutes()) : ""}
                     onChange={(event) => updateTime("minute", event.currentTarget.value)}
-                    aria-label={labels.minute}
+                    aria-label={resolvedLabels.minute}
                     className="sn-input sn-sm w-full font-medium tabular-nums"
                   />
                 </label>
@@ -371,14 +403,14 @@ export function DateTimePicker({
                   onClick={() => onChange("")}
                   className="sn-btn sn-ghost sn-sm"
                 >
-                  {labels.clear}
+                  {resolvedLabels.clear}
                 </button>
                 <button
                   type="button"
                   onClick={setToday}
                   className="sn-btn sn-secondary sn-sm"
                 >
-                  {labels.today}
+                  {resolvedLabels.today}
                 </button>
               </div>
             </div>,

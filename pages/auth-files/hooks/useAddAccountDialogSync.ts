@@ -1,4 +1,4 @@
-import { useCallback, useRef, type MutableRefObject } from "react";
+import { useCallback, useRef, useState, type MutableRefObject } from "react";
 import type { AuthFileItem } from "@code-proxy/api-client";
 import {
   normalizeProviderKey,
@@ -8,6 +8,14 @@ import {
 import type { AddedAccount } from "@features/oauth-login";
 import { buildAuthFilesSignature, findChangedAuthFile } from "../helpers/authFilesSignatures";
 import type { AuthFilesUploadResult } from "./useAuthFilesFileActions";
+
+export interface AddAccountDialogLaunchState {
+  providerHint: string;
+  initialProxyId?: string;
+  reauthFileName?: string;
+}
+
+const EMPTY_LAUNCH_STATE: AddAccountDialogLaunchState = { providerHint: "" };
 
 const REFRESH_TIMEOUT_MS = 12_000;
 const REFRESH_INTERVAL_MS = 600;
@@ -27,14 +35,12 @@ const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(re
 export function useAddAccountDialogSync({
   filesRef,
   loadAll,
-  setDialogOpen,
   showProviderFiles,
   handleUpload,
   refreshQuotaForUploadedFiles,
 }: {
   filesRef: MutableRefObject<AuthFileItem[]>;
   loadAll: () => Promise<AuthFileItem[]>;
-  setDialogOpen: (open: boolean) => void;
   showProviderFiles: (provider: string) => void;
   handleUpload: (input: File[]) => Promise<AuthFilesUploadResult | null>;
   refreshQuotaForUploadedFiles: (
@@ -42,6 +48,8 @@ export function useAddAccountDialogSync({
     previousNames: Set<string>,
   ) => Promise<void>;
 }) {
+  const [oauthDialogOpen, setOauthDialogOpen] = useState(false);
+  const [dialogLaunch, setDialogLaunch] = useState<AddAccountDialogLaunchState>(EMPTY_LAUNCH_STATE);
   const baselineFilesRef = useRef<AuthFileItem[]>([]);
   const baselineSignatureRef = useRef("");
 
@@ -50,13 +58,34 @@ export function useAddAccountDialogSync({
     baselineSignatureRef.current = buildAuthFilesSignature(files);
   }, []);
 
-  const setDialogOpenWithBaseline = useCallback(
-    (open: boolean) => {
-      if (open) moveBaseline(filesRef.current);
-      setDialogOpen(open);
+  const openAddAccountDialog = useCallback(
+    (providerHint: string) => {
+      moveBaseline(filesRef.current);
+      setDialogLaunch({ providerHint });
+      setOauthDialogOpen(true);
     },
-    [filesRef, moveBaseline, setDialogOpen],
+    [filesRef, moveBaseline],
   );
+
+  // Pre-fill the account's previous proxy and pass reauthFileName so both the
+  // OAuth token exchange and credential save reuse the original proxy binding.
+  const openReauthDialog = useCallback(
+    (file: AuthFileItem) => {
+      moveBaseline(filesRef.current);
+      setDialogLaunch({
+        providerHint: normalizeProviderKey(resolveFileType(file)),
+        initialProxyId: typeof file.proxy_id === "string" ? file.proxy_id.trim() : "",
+        reauthFileName: file.name,
+      });
+      setOauthDialogOpen(true);
+    },
+    [filesRef, moveBaseline],
+  );
+
+  const closeOAuthDialog = useCallback(() => {
+    setOauthDialogOpen(false);
+    setDialogLaunch(EMPTY_LAUNCH_STATE);
+  }, []);
 
   const waitForFilesChanged = useCallback(async (): Promise<AuthFileItem[]> => {
     const previousSignature =
@@ -99,5 +128,17 @@ export function useAddAccountDialogSync({
     [filesRef, handleUpload, moveBaseline, refreshQuotaForUploadedFiles],
   );
 
-  return { setDialogOpenWithBaseline, refreshAfterAuthorized, importAuthFiles };
+  return {
+    openAddAccountDialog,
+    openReauthDialog,
+    dialogProps: {
+      open: oauthDialogOpen,
+      providerHint: dialogLaunch.providerHint,
+      initialProxyId: dialogLaunch.initialProxyId,
+      reauthFileName: dialogLaunch.reauthFileName,
+      onClose: closeOAuthDialog,
+      onAuthorized: refreshAfterAuthorized,
+      onImportAuthFiles: importAuthFiles,
+    },
+  };
 }

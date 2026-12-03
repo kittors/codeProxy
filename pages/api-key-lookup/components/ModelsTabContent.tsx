@@ -5,6 +5,7 @@ import { VendorIcon } from "@code-proxy/assets";
 import {
   Card,
   EmptyState,
+  NumberFlow,
   Tabs,
   TabsList,
   TabsTrigger,
@@ -50,11 +51,8 @@ function PriceChip({
   );
 }
 
-/*
- * 价格区是卡片底部的一块无描边淡底：贴着卡片的两个下角，所以圆角取 rounded-inner，
- * 与卡片圆角同一个圆心（Card compact：24 − 12 = 12）。
- */
-const PRICE_GRID = "rounded-inner bg-sn-subtle px-2.5 py-2";
+/* 价格区与卡片正文用 1px 极细线分隔，保持卡片通透纯白/深石墨底色。 */
+const PRICE_GRID = "border-t border-sn-line pt-2.5";
 
 function formatPriceCell(amount: number, notPriced: string): string {
   if (!Number.isFinite(amount) || amount <= 0) return notPriced;
@@ -252,11 +250,14 @@ export function ModelsTabContent({
               {t("model_plaza.subtitle")}
             </p>
           </div>
-          <span className="rounded-full bg-sn-label/[0.05] px-2 py-0.5 text-xs font-bold tabular-nums text-sn-label dark:bg-white/[0.07]">
-            {filteredModels.length}
+          <span className="inline-flex items-center rounded-full bg-sn-label/[0.05] px-2 py-0.5 text-xs font-bold tabular-nums text-sn-label dark:bg-white/[0.07]">
+            <NumberFlow effect="fade" value={filteredModels.length} format={(v) => String(Math.round(v))} />
           </span>
           {isFilterActive && filteredModels.length !== models.length ? (
-            <span className="text-2xs text-sn-label3">/ {models.length}</span>
+            <span className="inline-flex items-center gap-0.5 text-2xs tabular-nums text-sn-label3">
+              <span>/</span>
+              <NumberFlow effect="fade" value={models.length} format={(v) => String(Math.round(v))} />
+            </span>
           ) : null}
         </div>
       </div>
@@ -275,13 +276,17 @@ export function ModelsTabContent({
               <TabsTrigger value="all">
                 <Layers size={12} aria-hidden="true" />
                 {t("common.all", { defaultValue: "All" })}
-                <span className="tabular-nums text-sn-label3">{models.length}</span>
+                <span className="tabular-nums text-sn-label3">
+                  <NumberFlow effect="fade" value={models.length} format={(v) => String(Math.round(v))} />
+                </span>
               </TabsTrigger>
               {vendorStats.map((stat) => (
                 <TabsTrigger key={stat.key} value={stat.key}>
                   <VendorIcon modelId={stat.key} size={12} />
                   {stat.label}
-                  <span className="tabular-nums text-sn-label3">{stat.count}</span>
+                  <span className="tabular-nums text-sn-label3">
+                    <NumberFlow effect="fade" value={stat.count} format={(v) => String(Math.round(v))} />
+                  </span>
                 </TabsTrigger>
               ))}
             </TabsList>

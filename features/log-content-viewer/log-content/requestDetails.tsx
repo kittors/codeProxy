@@ -403,6 +403,7 @@ function RequestDetailSection({
   /** 分区自己排版的内容（路由时间线），代替按尝试列出的行。 */
   children?: ReactNode;
 }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(defaultOpen);
   const contentId = testId ? `${testId}-content` : undefined;
   const visibleAttempts = attempts.filter(
@@ -413,8 +414,7 @@ function RequestDetailSection({
   const showAttemptTitle = visibleAttempts.length > 1;
 
   return (
-    // 分区是弹窗里的一块无描边淡底：以前是「描边分区 → 灰底内衬 → 描边小卡」三层框。
-    <section data-testid={testId} className="overflow-hidden rounded-xl bg-sn-subtle">
+    <section data-testid={testId} className="overflow-hidden rounded-xl border border-sn-line bg-sn-raised">
       {/* 分区是 overflow-hidden 的：焦点环往里画，否则全局的外扩描边会被裁掉。 */}
       <button
         type="button"
@@ -453,7 +453,7 @@ function RequestDetailSection({
                 />
               ))
             ) : (
-              <span className="block py-1 text-sm text-sn-label3">--</span>
+              <span className="block py-1 text-xs text-sn-label3">{t("common.no_data")}</span>
             )}
           </div>
         </div>

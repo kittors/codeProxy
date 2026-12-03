@@ -21,6 +21,7 @@ import {
   DataGrid,
   DataGridPagination,
   MaskToggleButton,
+  NumberFlow,
   buttonClassName,
   useSensitiveDataMasking,
   useToast,
@@ -469,8 +470,12 @@ export function EndUsersPage() {
                   <Lock size={14} aria-hidden="true" />
                   {t("access_freeze.toolbar_button")}
                   {accessFreezes.freezes.length > 0 ? (
-                    <span className="rounded-full bg-rose-500/10 px-1.5 text-2xs font-semibold tabular-nums text-rose-700 dark:text-rose-300">
-                      {accessFreezes.freezes.length}
+                    <span className="inline-flex items-center rounded-full bg-rose-500/10 px-1.5 text-2xs font-semibold tabular-nums text-rose-700 dark:text-rose-300">
+                      <NumberFlow
+                        effect="fade"
+                        value={accessFreezes.freezes.length}
+                        format={(v) => String(Math.round(v))}
+                      />
                     </span>
                   ) : null}
                 </Button>

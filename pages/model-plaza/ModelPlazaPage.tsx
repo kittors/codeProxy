@@ -6,6 +6,7 @@ import {
   Button,
   Card,
   EmptyState,
+  NumberFlow,
   Tabs,
   TabsList,
   TabsTrigger,
@@ -145,10 +146,10 @@ function ModelPlazaCard({
     onCopied();
   };
 
-  // 价格条贴着卡片底边，用同心内圆角（rounded-inner = 卡片圆角 − 内边距）的一块淡底。
+  // 价格条与卡片正文用 1px 极细线分隔，保持卡片通透底色。
   const priceGrid =
     model.pricing.mode === "call" ? (
-      <div className="grid grid-cols-1 gap-2 rounded-inner bg-sn-subtle px-2.5 py-2">
+      <div className="grid grid-cols-1 gap-2 border-t border-sn-line pt-2.5">
         <PriceChip
           label={t("model_plaza.price_per_call")}
           value={formatPriceCell(model.pricing.pricePerCall, notPriced)}
@@ -156,7 +157,7 @@ function ModelPlazaCard({
         />
       </div>
     ) : (
-      <div className="grid grid-cols-3 gap-2 rounded-inner bg-sn-subtle px-2.5 py-2">
+      <div className="grid grid-cols-3 gap-2 border-t border-sn-line pt-2.5">
         <PriceChip
           label={t("model_plaza.input_price")}
           value={formatPriceCell(model.pricing.inputPricePerMillion, notPriced)}
@@ -432,11 +433,14 @@ export function ModelPlazaPage() {
               {t("model_plaza.subtitle")}
             </p>
           </div>
-          <span className="rounded-full bg-sn-hover px-2 py-0.5 text-xs font-bold tabular-nums text-sn-label">
-            {filteredModels.length}
+          <span className="inline-flex items-center rounded-full bg-sn-hover px-2 py-0.5 text-xs font-bold tabular-nums text-sn-label">
+            <NumberFlow effect="fade" value={filteredModels.length} format={(v) => String(Math.round(v))} />
           </span>
           {filter || selectedVendor !== "all" ? (
-            <span className="text-2xs text-sn-label3">/ {models.length}</span>
+            <span className="inline-flex items-center gap-0.5 text-2xs tabular-nums text-sn-label3">
+              <span>/</span>
+              <NumberFlow effect="fade" value={models.length} format={(v) => String(Math.round(v))} />
+            </span>
           ) : null}
         </div>
         <div className="flex items-center gap-2">
@@ -473,13 +477,17 @@ export function ModelPlazaPage() {
               <TabsTrigger value="all">
                 <Layers size={12} aria-hidden="true" />
                 {t("common.all", { defaultValue: "All" })}
-                <span className="tabular-nums text-sn-label3">{models.length}</span>
+                <span className="tabular-nums text-sn-label3">
+                  <NumberFlow effect="fade" value={models.length} format={(v) => String(Math.round(v))} />
+                </span>
               </TabsTrigger>
               {vendorStats.map((stat) => (
                 <TabsTrigger key={stat.key} value={stat.key}>
                   <VendorIcon modelId={stat.key} size={12} />
                   {stat.label}
-                  <span className="tabular-nums text-sn-label3">{stat.count}</span>
+                  <span className="tabular-nums text-sn-label3">
+                    <NumberFlow effect="fade" value={stat.count} format={(v) => String(Math.round(v))} />
+                  </span>
                 </TabsTrigger>
               ))}
             </TabsList>

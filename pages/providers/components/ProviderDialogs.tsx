@@ -122,7 +122,7 @@ export function ProviderImportPreviewModal({
       }}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={importing}>
+          <Button variant="ghost" onClick={onClose} disabled={importing}>
             {t("common.cancel")}
           </Button>
           <Button
@@ -153,7 +153,7 @@ export function ProviderImportPreviewModal({
                 key={tile.key}
                 role="group"
                 aria-label={t(TILE_ARIA[tile.key], { count: diff[tile.key] })}
-                className="rounded-xl bg-sn-subtle px-3.5 py-3"
+                className="rounded-xl border border-sn-line bg-sn-raised px-3.5 py-3"
               >
                 <p className="flex items-center gap-1.5 text-xs text-sn-label3">
                   <span aria-hidden="true" className={["h-1.5 w-1.5 rounded-full", tile.dot].join(" ")} />

@@ -1,6 +1,6 @@
 import { Edit3, Trash2 } from "@code-proxy/ui/icons";
 import { useTranslation } from "react-i18next";
-import { Button } from "@code-proxy/ui";
+import { Button, NumberFlowText } from "@code-proxy/ui";
 import { ModelVendorTile, modelVendorBrand } from "@features/model-tags";
 import type { ModelOwnerPreset } from "../types";
 
@@ -52,7 +52,11 @@ export function OwnerSidebarItem({
         style={brand.style}
         className={`${brand.className} shrink-0 rounded-full px-2 py-0.5 text-xs transition-transform duration-200 ease-out group-focus-within/owner:-translate-x-16 group-hover/owner:-translate-x-16 motion-reduce:transition-none`}
       >
-        {t("models_page.owner_model_count", { count })}
+        <NumberFlowText
+          effect="fade"
+          template={t("models_page.owner_model_count", { count, skipInterpolation: true })}
+          tokens={{ count: { value: count, format: (v) => String(Math.round(v)) } }}
+        />
       </span>
       <div className="pointer-events-none absolute right-2 top-1/2 flex -translate-y-1/2 translate-x-3 items-center gap-1 opacity-0 transition-all duration-200 ease-out group-focus-within/owner:pointer-events-auto group-focus-within/owner:translate-x-0 group-focus-within/owner:opacity-100 group-hover/owner:pointer-events-auto group-hover/owner:translate-x-0 group-hover/owner:opacity-100 motion-reduce:transition-none">
         <Button

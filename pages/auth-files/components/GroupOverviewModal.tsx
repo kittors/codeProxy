@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Activity, BarChart3, CalendarRange, FileStack, Gauge, LineChart, RefreshCw } from "@code-proxy/ui/icons";
 import { VendorIcon } from "@code-proxy/assets";
-import { Button, DialogIcon, iconHueClass, type Hue } from "@code-proxy/ui";
+import { Button, DialogIcon, NumberFlow, iconHueClass, type Hue } from "@code-proxy/ui";
 import { Modal } from "@code-proxy/ui";
 import { Tabs, TabsList, TabsTrigger } from "@code-proxy/ui";
 import { EChart } from "@code-proxy/ui";
@@ -28,7 +28,7 @@ function StatCard({
   help: ReactNode;
 }) {
   return (
-    <div className="flex flex-col rounded-xl bg-sn-subtle px-4 py-3.5">
+    <div className="flex flex-col rounded-xl border border-sn-line bg-sn-raised px-4 py-3.5">
       <div className="flex items-center gap-2">
         <span
           aria-hidden="true"
@@ -96,7 +96,7 @@ export function GroupOverviewModal({
       size="xl"
       bodyHeightClassName="max-h-[68vh]"
       footer={
-        <Button variant="secondary" onClick={onClose}>
+        <Button variant="ghost" onClick={onClose}>
           {t("auth_files.close")}
         </Button>
       }
@@ -148,14 +148,24 @@ export function GroupOverviewModal({
             icon={<FileStack />}
             hue="orange"
             label={activeGroupTitle}
-            value={activeGroupRows.length}
+            value={
+              <NumberFlow
+                value={activeGroupRows.length}
+                format={(v) => Math.round(v).toLocaleString()}
+              />
+            }
             help={t("auth_files.group_overview_file_count")}
           />
           <StatCard
             icon={<Activity />}
             hue="blue"
             label={t("auth_files.group_overview_total_calls_label")}
-            value={activeGroupOverview.totalCalls.toLocaleString()}
+            value={
+              <NumberFlow
+                value={activeGroupOverview.totalCalls}
+                format={(v) => Math.round(v).toLocaleString()}
+              />
+            }
             help={t("auth_files.group_overview_total_calls_help")}
           />
           <StatCard
@@ -170,21 +180,34 @@ export function GroupOverviewModal({
               (activeGroupOverview.weeklyFamilies?.length ?? 0) > 1 ? (
                 <div className="space-y-1">
                   {activeGroupOverview.weeklyFamilies.map((family) => (
-                    <div key={family.id} className="flex items-baseline justify-between gap-3">
+                    <div key={family.id} className="flex items-center justify-between gap-3">
                       <span className="min-w-0 truncate text-xs font-normal text-sn-label3">
                         {family.label}
                       </span>
                       <span className="shrink-0 text-lg">
-                        {formatAveragePercent(family.usedPercent)}
+                        {family.usedPercent !== null && Number.isFinite(family.usedPercent) ? (
+                          <NumberFlow
+                            value={family.usedPercent}
+                            format={(v) => formatAveragePercent(v)}
+                          />
+                        ) : (
+                          formatAveragePercent(family.usedPercent)
+                        )}
                       </span>
                     </div>
                   ))}
                 </div>
               ) : (
-                formatAveragePercent(
-                  activeGroupOverview.weeklyFamilies[0]?.usedPercent ??
-                    activeGroupOverview.averageWeekly,
-                )
+                (() => {
+                  const pct =
+                    activeGroupOverview.weeklyFamilies[0]?.usedPercent ??
+                    activeGroupOverview.averageWeekly;
+                  return pct !== null && Number.isFinite(pct) ? (
+                    <NumberFlow value={pct} format={(v) => formatAveragePercent(v)} />
+                  ) : (
+                    formatAveragePercent(pct)
+                  );
+                })()
               )
             }
             help={
@@ -199,7 +222,12 @@ export function GroupOverviewModal({
             label={t("auth_files.group_overview_sample_count", {
               count: activeGroupOverview.quotaSampleCount,
             })}
-            value={activeGroupOverview.quotaSampleCount}
+            value={
+              <NumberFlow
+                value={activeGroupOverview.quotaSampleCount}
+                format={(v) => Math.round(v).toLocaleString()}
+              />
+            }
             help={
               activeGroupOverview.quotaSampleCount > 0
                 ? t("auth_files.group_overview_quota_ready")
@@ -210,7 +238,7 @@ export function GroupOverviewModal({
 
         <div className="min-h-0 flex-1">
           {activeGroupRows.length === 0 ? (
-            <div className="grid place-items-center rounded-xl bg-sn-subtle px-4 py-12 text-center text-sm text-sn-label3">
+            <div className="grid place-items-center rounded-xl border border-sn-line bg-sn-raised px-4 py-12 text-center text-sm text-sn-label3">
               <BarChart3 size={20} className="mb-2 text-sn-label-off" aria-hidden="true" />
               {t("auth_files.group_overview_empty")}
             </div>

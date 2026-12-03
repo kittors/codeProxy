@@ -1,6 +1,6 @@
-import { useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
-import { Bot } from "@code-proxy/ui/icons";
+import { Cpu } from "@code-proxy/ui/icons";
 import { VendorIcon } from "@code-proxy/assets";
 import { HUE_GLYPH, TextInput, cn, floatingPanelSurface, resolvePortalContainer } from "@code-proxy/ui";
 import type { ModelOption } from "./ModelPatternInput";
@@ -53,6 +53,14 @@ export function ModelTargetInput({
   }, [catalog, value]);
 
   const showList = open && !disabled && suggestions.length > 0;
+
+  useEffect(() => {
+    if (!showList || active < 0) return;
+    const el = document.getElementById(`${listboxId}-${active}`);
+    if (el && typeof el.scrollIntoView === "function") {
+      el.scrollIntoView({ block: "nearest" });
+    }
+  }, [active, listboxId, showList]);
 
   const choose = (model: string) => {
     onChange(model);
@@ -110,7 +118,7 @@ export function ModelTargetInput({
             trimmed ? (
               <VendorIcon modelId={trimmed} size={14} />
             ) : (
-              <Bot size={14} aria-hidden="true" className={cn("text-sn-label3", HUE_GLYPH.violet)} />
+              <Cpu size={14} aria-hidden="true" className={cn("text-sn-label3", HUE_GLYPH.violet)} />
             )
           }
           onChange={(event) => {

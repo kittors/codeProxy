@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Code2, Download, Eye, FileInput, FileOutput, Info, Loader2 } from "@code-proxy/ui/icons";
+import { Code2, Download, Eye, FileInput, FileOutput, Info } from "@code-proxy/ui/icons";
 import { usageApi, type UsageLogEgressResponse } from "@code-proxy/api-client";
 import {
   Button,
   Callout,
   EmptyState,
   ImagePreviewOverlay,
+  SkeletonSection,
   Tabs,
   TabsList,
   TabsTrigger,
@@ -429,9 +430,8 @@ export function LogContentModal({
   }, [contentPhase, displayPhase]);
 
   const renderCenteredLoading = () => (
-    <div className="flex min-h-0 flex-1 items-center justify-center text-sn-label3">
-      <Loader2 size={22} className="animate-spin" aria-hidden />
-      <span className="ml-3 text-sm">{t("common.loading_ellipsis")}</span>
+    <div className="min-h-0 flex-1 py-2">
+      <SkeletonSection rows={5} label={t("common.loading")} />
     </div>
   );
 

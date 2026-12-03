@@ -55,6 +55,7 @@ export function OAuthFlowPanel({
   onOptionsChange,
   proxyEntries,
   proxyCheckState,
+  reauthFile,
   serverOnLoopback,
   onSucceeded,
 }: {
@@ -64,6 +65,7 @@ export function OAuthFlowPanel({
   onOptionsChange: (next: Partial<LoginOptionValues>) => void;
   proxyEntries: ProxyPoolEntry[];
   proxyCheckState: ComponentProps<typeof ProxyPoolSelect>["checkState"];
+  reauthFile?: string;
   serverOnLoopback: boolean;
   onSucceeded: (login: StartedLogin) => void;
 }) {
@@ -89,6 +91,10 @@ export function OAuthFlowPanel({
   const autoReturn = flow === "redirect" && serverOnLoopback;
   const busy = phase.name === "submitting" || phase.name === "finishing";
   const starting = phase.name === "starting";
+  const trimmedReauthFile = reauthFile?.trim() ?? "";
+  const hasEnabledProxies = proxyEntries.some((entry) => entry.enabled !== false);
+  const showCodexCrossProxyTip =
+    provider.oauth === "codex" && !trimmedReauthFile && !options.proxyId.trim() && hasEnabledProxies;
 
   const launch = async () => {
     setPopupBlocked(false);
@@ -96,6 +102,7 @@ export function OAuthFlowPanel({
     const pending = openPendingWindow();
     const started = await start({
       proxyId: options.proxyId,
+      reauthFile: reauthFile?.trim() || undefined,
       projectId: provider.projectId ? options.projectId : undefined,
       usingApi: provider.endpointMode ? options.usingApi : undefined,
       callbackMode: askCodePage ? "code" : undefined,
@@ -166,6 +173,21 @@ export function OAuthFlowPanel({
               </div>
             ) : (
               <div className="grid gap-3">
+                {trimmedReauthFile ? (
+                  <p
+                    role="note"
+                    className="rounded-xl border border-sn-line bg-sn-raised px-3 py-2 text-xs leading-relaxed text-sn-label2"
+                  >
+                    {t("add_account.options.reauth_proxy_notice", { file: trimmedReauthFile })}
+                  </p>
+                ) : showCodexCrossProxyTip ? (
+                  <p
+                    role="note"
+                    className="rounded-xl border border-amber-500/30 bg-amber-500/[0.08] px-3 py-2 text-xs leading-relaxed text-amber-800 dark:text-amber-200"
+                  >
+                    {t("add_account.options.codex_proxy_reauth_tip")}
+                  </p>
+                ) : null}
                 <div>
                   <Button variant="primary" loading={starting} onClick={() => void launch()}>
                     {starting ? null : <ExternalLink size={15} aria-hidden="true" />}
@@ -289,8 +311,7 @@ export function OAuthFlowPanel({
                     />
                   </div>
                 ) : (
-                  // 粘贴框出现之前的占位：无边淡底（虚线框只留给文件拖放区）。
-                  <div className="rounded-xl bg-sn-subtle px-4 py-3 text-xs text-sn-label3">
+                  <div className="rounded-xl border border-sn-line bg-sn-raised px-4 py-3 text-xs text-sn-label3">
                     {t("add_account.steps.paste_locked")}
                   </div>
                 )}

@@ -158,7 +158,7 @@ export function MaskingFlow({
           selected ? "bg-violet-500/10 dark:bg-violet-400/15" : "",
         ].join(" ")}
       >
-        <span className="grid size-6 shrink-0 place-items-center rounded-lg bg-sn-subtle text-sn-label3">
+        <span className="grid size-6 shrink-0 place-items-center text-sn-label3">
           {node.more ? null : vendor && hasVendorIcon(vendor) ? <VendorIcon modelId={vendor} size={14} /> : <Fallback size={14} aria-hidden="true" />}
         </span>
         <span className="min-w-0 leading-tight">

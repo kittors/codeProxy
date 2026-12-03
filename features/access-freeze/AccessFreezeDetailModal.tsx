@@ -58,7 +58,7 @@ function ActiveFreezeCard({
     },
   ];
   return (
-    <li className="rounded-xl bg-sn-subtle p-4">
+    <li className="rounded-xl border border-sn-line bg-sn-raised p-4">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <ProviderTag vendor={freeze.provider} withLogo>
           {freezeProviderName(t, freeze)}
@@ -293,7 +293,7 @@ export function AccessFreezeDetailModal({
           </Button>
         }
         footer={
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="ghost" onClick={onClose}>
             {t("common.close")}
           </Button>
         }
@@ -354,10 +354,10 @@ export function AccessFreezeDetailModal({
               <h3 id={`${headingId}-strikes`} className="mb-2 text-sm font-medium text-sn-label">
                 {t("access_freeze.strikes_title")}
               </h3>
-              {/* 弹窗里的小表：不再套外框（不要卡中卡），按行收高、最高 320px 后在表内滚动；
-                  列宽合计约 920 设计像素，放得进约 870px 的弹窗内容区，长的上游原话截断并带悬浮提示。 */}
+              {/* 弹窗内数据表：使用标准 Satin 圆角细边外框与 fitColumns，按行收高、最高 320px 后在表内滚动。 */}
               <DataGrid
-                frame={false}
+                frame
+                fitColumns
                 label={t("access_freeze.strikes_title")}
                 columns={columns}
                 rows={data.strikes}

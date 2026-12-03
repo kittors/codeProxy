@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { usePrefersReducedMotion } from "@code-proxy/ui";
-import { Bot, Code2, SquareTerminal } from "@code-proxy/ui/icons";
+import { Code2, Cpu, SquareTerminal } from "@code-proxy/ui/icons";
 import { VendorIcon } from "@code-proxy/assets";
 import "./loginNetwork.css";
 
@@ -14,7 +14,7 @@ const NODE = 44;
 
 const CLIENTS = [
   { key: "cli", Icon: SquareTerminal, dx: -235, dy: -112 },
-  { key: "agent", Icon: Bot, dx: -290, dy: 4 },
+  { key: "agent", Icon: Cpu, dx: -290, dy: 4 },
   { key: "ide", Icon: Code2, dx: -228, dy: 118 },
 ];
 

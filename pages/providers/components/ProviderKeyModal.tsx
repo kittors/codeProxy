@@ -677,7 +677,7 @@ export function ProviderKeyModal({
       }
       footer={
         <>
-          <Button variant="secondary" onClick={closeKeyEditor}>
+          <Button variant="ghost" onClick={closeKeyEditor}>
             {t("providers.cancel")}
           </Button>
           <Button variant="primary" onClick={() => void saveKeyDraft()}>

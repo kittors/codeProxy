@@ -1,6 +1,6 @@
 # codeProxy Bundle Baseline
 
-更新时间：2026-11-27 20:42 +0800（彻底卸载 `framer-motion` 并统一全部 Select/DateTimePicker/ScrollArea 到 Satin 原生浮层与微动效体系，消除 122.21 kB / 40.36 kB gzip 的 `vendor-animation` chunk）
+更新时间：2026-12-03 09:41 +0800（刷新自 #1137 以来累计的入口与页面体积基线，并纳入零依赖轻量下拉虚拟滚动、远程搜索分页与弹窗浮层边界约束；`index` 相比 #1137 累计增长 +6.19 kB gzip，其中本次改动约 +1.5 kB gzip）
 
 ## 当前构建命令
 
@@ -16,8 +16,8 @@ bun run build
 | `vendor-echarts`        | 1118.03 kB | 375.96 kB | 图表主依赖，明显过大；6.1.0 为 XSS 安全修复（GHSA-fgmj-fm8m-jvvx）后的体积 |
 | `vendor-satin`          |  126.76 kB |  43.70 kB | Satin UI 核心引擎（含 149 枚 Solar 双色调图标、浮层定位/关闭栈、Avatar、Progress、NumberFlow、ScrollArea、EmptyArt、Loader、CommandPalette 等） |
 | `vendor-satin-markdown` |   35.45 kB |  14.42 kB | 按需懒加载的零依赖 Satin Markdown 渲染器（取代原 263.84 kB gzip 的 `vendor-markdown`，净减重 -249.42 kB gzip） |
-| `index`                 |  329.29 kB | 103.80 kB | 主入口脚本（彻底卸载 `framer-motion`，消除 122.21 kB / 40.36 kB gzip 的 `vendor-animation` chunk） |
-| `index.css`             |  759.31 kB | 135.70 kB | 入口样式表（移除 `FloatingPanel.css` 与旧 `.sn-swapped` 补丁，净减重 -0.89 kB gzip） |
+| `index`                 |  348.85 kB | 109.99 kB | 主入口脚本（含零依赖动态行高下拉虚拟滚动、远程分页搜索与弹窗边界防溢出；已彻底移除 `framer-motion` 与入口 `@tanstack/react-virtual` 静态依赖） |
+| `index.css`             |  748.27 kB | 134.78 kB | 入口样式表（`.sn-field` 补齐 `grid-template-columns: minmax(0, 1fr)`，净减重 -0.92 kB gzip） |
 | `ConfigPage`            |  141.41 kB |  42.53 kB | 接入 Satin 分组流体滑块、表单控件与 Solar 图标（-0.91 kB gzip）；低于 `< 80 kB gzip` 页面预算 |
 | `AuthFilesPage`         |  254.67 kB |  73.70 kB | 接入 Satin 复选框/加载器/胶囊选择器与 Solar 图标（-1.80 kB gzip）；低于 `< 80 kB gzip` 页面预算 |
 | `ProvidersPage`         |  125.80 kB |  33.83 kB | 接入 Satin 控件、复制翻转/测速加载微动效与 Solar 图标（-0.86 kB gzip）；低于 `< 80 kB gzip` 页面预算 |

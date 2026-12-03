@@ -1,9 +1,11 @@
 import {
   useCallback,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
+  type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from "react";
 import { useTranslation } from "react-i18next";
@@ -20,12 +22,14 @@ import {
   selectOptionIdle,
   selectOptionSelected,
   selectSearchInput,
+  selectSearchRow,
   selectTriggerState,
 } from "../utils/selectStyles";
 import type { ControlSize } from "../utils/controlStyles";
 import { useScrollFade } from "../hooks/useScrollFade";
 import { resolvePortalContainer } from "../overlays/portalContainer";
 import { useSatinFloatingLayer } from "../overlays/useSatinFloatingLayer";
+import { useVirtualSelectList } from "./useVirtualSelectList";
 
 export interface MultiSelectOption {
   value: string;
@@ -71,11 +75,18 @@ export function MultiSelect({
   "aria-describedby": ariaDescribedBy,
 }: MultiSelectProps) {
   const { t } = useTranslation();
+  const listboxId = useId();
   const resolvedEmptyLabel = emptyLabel ?? t("ui.select_all_label");
   const [open, setOpen] = useState(false);
   const isOpen = open && !disabled;
-  const listFade = useScrollFade<HTMLDivElement>({ enabled: isOpen, size: 24 });
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const listFade = useScrollFade<HTMLDivElement>({
+    enabled: isOpen,
+    size: 24,
+    scroller: scrollContainerRef,
+  });
   const [search, setSearch] = useState("");
+  const [activeIndex, setActiveIndex] = useState(-1);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -138,11 +149,125 @@ export function MultiSelect({
     onChange([]);
   }, [onChange]);
 
+  // Index 0 is the "Select all" item, followed by filteredOptions at 1..N.
+  const totalNavigable = 1 + filteredOptions.length;
+
+  const virtualList = useVirtualSelectList({
+    enabled: isOpen,
+    count: filteredOptions.length,
+    scrollRef: scrollContainerRef,
+    estimateSize: 34,
+    activeIndex: activeIndex > 0 ? activeIndex - 1 : -1,
+  });
+
+  useEffect(() => {
+    if (!isOpen) {
+      setActiveIndex(-1);
+      return;
+    }
+    setActiveIndex(search.trim() && filteredOptions.length > 0 ? 1 : 0);
+  }, [filteredOptions.length, isOpen, search]);
+
+  useEffect(() => {
+    if (!isOpen || activeIndex < 0) return;
+    if (virtualList.virtualized && activeIndex > 0) return;
+    const target = dropdownRef.current?.querySelector<HTMLElement>(
+      `[data-option-index="${activeIndex}"]`,
+    );
+    if (target && typeof target.scrollIntoView === "function") {
+      target.scrollIntoView({ block: "nearest" });
+    }
+  }, [activeIndex, isOpen, virtualList.virtualized]);
+
+  const handlePanelKeyDown = useCallback(
+    (event: ReactKeyboardEvent<HTMLElement>) => {
+      if (event.nativeEvent.isComposing) return;
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        setActiveIndex((current) => (current < 0 ? 0 : (current + 1) % totalNavigable));
+        return;
+      }
+      if (event.key === "ArrowUp") {
+        event.preventDefault();
+        setActiveIndex((current) =>
+          current <= 0 ? totalNavigable - 1 : (current - 1) % totalNavigable,
+        );
+        return;
+      }
+      if (event.key === "Home") {
+        event.preventDefault();
+        setActiveIndex(0);
+        return;
+      }
+      if (event.key === "End") {
+        event.preventDefault();
+        setActiveIndex(totalNavigable - 1);
+        return;
+      }
+      if (event.key === "Enter" && activeIndex >= 0 && activeIndex < totalNavigable) {
+        event.preventDefault();
+        if (activeIndex === 0) {
+          selectAll();
+        } else {
+          const targetOpt = filteredOptions[activeIndex - 1];
+          if (targetOpt) toggle(targetOpt.value);
+        }
+      }
+    },
+    [activeIndex, filteredOptions, selectAll, toggle, totalNavigable],
+  );
+
   const labelMap = useMemo(() => {
     const map = new Map<string, string>();
     options.forEach((o) => map.set(o.value, o.label));
     return map;
   }, [options]);
+
+  const desiredMinWidth = Math.max(floating.anchorWidth, 220);
+  const resolvedMaxWidthNumber =
+    floating.maxWidth > 0
+      ? Math.min(Math.max(420, floating.anchorWidth), floating.maxWidth)
+      : 0;
+  const resolvedMinWidth =
+    resolvedMaxWidthNumber > 0
+      ? Math.min(desiredMinWidth, resolvedMaxWidthNumber)
+      : desiredMinWidth;
+  const resolvedMaxWidth =
+    resolvedMaxWidthNumber > 0
+      ? `${resolvedMaxWidthNumber}px`
+      : "min(420px, calc(100vw - 16px))";
+
+  const renderMultiOption = (opt: MultiSelectOption, idx: number) => {
+    const checked = selectedSet.has(opt.value);
+    const navIndex = idx + 1;
+    return (
+      <button
+        key={opt.value}
+        id={`${listboxId}-opt-${navIndex}`}
+        data-option-index={navIndex}
+        type="button"
+        role="option"
+        aria-selected={checked}
+        onMouseEnter={() => setActiveIndex(navIndex)}
+        onClick={() => toggle(opt.value)}
+        className={cn(
+          selectOptionBase,
+          checked ? selectOptionSelected : selectOptionIdle,
+          activeIndex === navIndex ? "sn-hl" : null,
+        )}
+      >
+        <span className={selectCheckboxBox(checked)} aria-hidden="true">
+          {checked && <Icon name="check" size={12} />}
+        </span>
+        {opt.icon && (
+          <span className="inline-flex flex-none shrink-0 items-center">{opt.icon}</span>
+        )}
+        <span className="min-w-0 flex-1 truncate text-left font-mono text-xs" title={opt.label}>
+          {opt.label}
+        </span>
+      </button>
+    );
+  };
 
   const dropdown = floating.mounted && !disabled
     ? createPortal(
@@ -151,10 +276,12 @@ export function MultiSelect({
           aria-hidden={floating.isOpen ? undefined : true}
           data-side={floating.side}
           data-state={floating.isOpen ? "open" : "closed"}
+          onKeyDown={searchable ? undefined : handlePanelKeyDown}
           style={{
             top: floating.top,
             left: floating.left,
-            width: Math.max(floating.anchorWidth, 220),
+            minWidth: resolvedMinWidth,
+            maxWidth: resolvedMaxWidth,
             maxHeight: Math.min(280, floating.availableHeight),
             transformOrigin: floating.origin,
           }}
@@ -166,62 +293,95 @@ export function MultiSelect({
           )}
         >
           {searchable && (
-            <div className="flex-shrink-0 border-b border-[var(--sn-line)] px-3.5 py-2.5">
+            <div className={cn(selectSearchRow, "shrink-0")}>
+              <Icon name="search" size={14} className="shrink-0 text-[var(--sn-label3)]" />
               <input
                 ref={searchRef}
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder=""
+                onKeyDown={handlePanelKeyDown}
+                placeholder={t("ui.search_placeholder")}
                 aria-label={t("ui.search_placeholder")}
+                aria-controls={listboxId}
+                aria-activedescendant={
+                  activeIndex >= 0 && activeIndex < totalNavigable
+                    ? `${listboxId}-opt-${activeIndex}`
+                    : undefined
+                }
                 className={selectSearchInput}
+                autoComplete="off"
+                spellCheck={false}
               />
             </div>
           )}
           <div
             ref={listFade.ref}
-            className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1.5"
+            id={listboxId}
+            role="listbox"
+            aria-multiselectable="true"
+            aria-label={ariaLabel}
+            className="min-h-0 flex-1 space-y-0.5 overflow-y-auto overscroll-contain p-1.5"
           >
             {/* Select All option */}
             <button
               type="button"
+              id={`${listboxId}-opt-0`}
+              data-option-index={0}
+              role="option"
+              aria-selected={value.length === 0}
+              onMouseEnter={() => setActiveIndex(0)}
               onClick={selectAll}
               className={cn(
                 selectOptionBase,
                 value.length === 0 ? selectOptionSelected : selectOptionIdle,
+                activeIndex === 0 ? "sn-hl" : null,
               )}
             >
-              <div className={selectCheckboxBox(value.length === 0)}>
+              <span className={selectCheckboxBox(value.length === 0)} aria-hidden="true">
                 {value.length === 0 && <Icon name="check" size={12} />}
-              </div>
-              <span className="font-medium">{selectAllLabel || t("common.all_models")}</span>
+              </span>
+              <span className="min-w-0 flex-1 truncate text-left font-medium">
+                {selectAllLabel || t("common.all_models")}
+              </span>
             </button>
 
             <div className="mx-2.5 my-1 h-px bg-[var(--sn-line)]" />
 
             {filteredOptions.length === 0 ? (
               <div className={selectEmptyState}>{t("ui.no_match")}</div>
-            ) : (
-              filteredOptions.map((opt) => {
-                const checked = selectedSet.has(opt.value);
-                return (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => toggle(opt.value)}
-                    className={cn(
-                      selectOptionBase,
-                      checked ? selectOptionSelected : selectOptionIdle,
-                    )}
-                  >
-                    <div className={selectCheckboxBox(checked)}>
-                      {checked && <Icon name="check" size={12} />}
+            ) : virtualList.virtualized ? (
+              <div
+                data-virtualized="true"
+                style={{
+                  height: `${virtualList.totalSize}px`,
+                  width: "100%",
+                  position: "relative",
+                }}
+              >
+                {virtualList.virtualItems.map((virtualRow) => {
+                  const opt = filteredOptions[virtualRow.index];
+                  if (!opt) return null;
+                  return (
+                    <div
+                      key={opt.value}
+                      data-index={virtualRow.index}
+                      ref={virtualList.virtualizer.measureElement}
+                      style={{
+                        position: "absolute",
+                        top: 0,
+                        left: 0,
+                        width: "100%",
+                        transform: `translateY(${virtualRow.start}px)`,
+                      }}
+                    >
+                      {renderMultiOption(opt, virtualRow.index)}
                     </div>
-                    {opt.icon && <span className="flex-shrink-0">{opt.icon}</span>}
-                    <span className="truncate font-mono text-xs">{opt.label}</span>
-                  </button>
-                );
-              })
+                  );
+                })}
+              </div>
+            ) : (
+              filteredOptions.map((opt, idx) => renderMultiOption(opt, idx))
             )}
           </div>
         </div>,
@@ -230,7 +390,7 @@ export function MultiSelect({
     : null;
 
   return (
-    <div className={`relative ${className}`}>
+    <div className={cn("relative min-w-0 max-w-full", className)}>
       {/* Trigger */}
       <button
         ref={triggerRef}
@@ -247,6 +407,12 @@ export function MultiSelect({
         disabled={disabled}
         data-state={selectTriggerState(isOpen)}
         onClick={() => setOpen((prev) => !prev)}
+        onKeyDown={(event) => {
+          if ((event.key === "ArrowDown" || event.key === "ArrowUp") && !isOpen) {
+            event.preventDefault();
+            setOpen(true);
+          }
+        }}
         className={cn(
           getSelectTriggerBase(size, "multiline"),
           "h-auto min-h-9 w-full justify-between py-1 text-left",

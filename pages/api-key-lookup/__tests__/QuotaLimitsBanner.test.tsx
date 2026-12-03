@@ -24,8 +24,8 @@ describe("QuotaLimitKpiCards", () => {
     );
 
     const card = screen.getByTestId("api-key-lookup-quota-spending");
-    expect(card.textContent).toContain("$88.00 left");
-    expect(card.textContent).toContain("$100.00");
+    expect(card.querySelector('[data-flow-text="$88.00 left"]')).toBeInTheDocument();
+    expect(card.querySelector('.sn-nf[aria-label="$100.00"]')).toBeInTheDocument();
     expect(card.textContent).toContain("Cap $100.00 · Used $12.00");
   });
 
@@ -53,6 +53,8 @@ describe("QuotaLimitKpiCards", () => {
       />,
     );
 
-    expect(screen.getByTestId("api-key-lookup-quota-spending").textContent).toContain("$0.00 left");
+    expect(
+      screen.getByTestId("api-key-lookup-quota-spending").querySelector('[data-flow-text="$0.00 left"]'),
+    ).toBeInTheDocument();
   });
 });

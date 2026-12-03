@@ -1,4 +1,5 @@
 import type { ComponentType, ReactNode } from "react";
+import { NumberFlow, NumberFlowText } from "@code-proxy/ui";
 import { Coins, Gauge, Hash, Wallet } from "@code-proxy/ui/icons";
 import type { PublicQuotaScope, PublicUsageLimits } from "../types";
 import { formatQuotaCount, formatQuotaUsd } from "./kpiValueSize";
@@ -118,10 +119,14 @@ export function QuotaLimitKpiCards({
         const Icon = item.icon;
         const remaining = Math.max(0, item.limit - item.used);
         const ratio = item.limit > 0 ? Math.min(1, Math.max(0, item.used / item.limit)) : 0;
-        const usedText = item.showRemaining
-          ? t("quota.remaining_value", { remaining: item.format(remaining) })
-          : item.format(item.used);
-        const limitText = item.format(item.limit);
+        const usedNode = item.showRemaining ? (
+          <NumberFlowText
+            template={t("quota.remaining_value", { remaining: "{{remaining}}" })}
+            tokens={{ remaining: { value: remaining, format: item.format } }}
+          />
+        ) : (
+          <NumberFlow value={item.used} format={item.format} />
+        );
         const hint = item.showRemaining
           ? t("quota.lifetime_remaining_hint", {
               limit: item.format(item.limit),
@@ -150,10 +155,12 @@ export function QuotaLimitKpiCards({
             </div>
             <div className="mt-2.5 text-xl font-semibold tracking-tight text-sn-label">
               {renderValue(
-                <span className="block whitespace-nowrap tabular-nums leading-tight">
-                  {usedText}
+                <span className="inline-flex items-center whitespace-nowrap tabular-nums leading-snug">
+                  {usedNode}
                   <span className="mx-1.5 text-sm font-normal text-sn-label3">/</span>
-                  <span className="text-base font-medium text-sn-label2">{limitText}</span>
+                  <span className="text-base font-medium text-sn-label2">
+                    <NumberFlow value={item.limit} format={item.format} />
+                  </span>
                 </span>,
               )}
             </div>

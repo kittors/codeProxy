@@ -8,6 +8,7 @@ import {
   Modal,
   ScrollFade,
   SearchableSelect,
+  SettingGroup,
   SettingRow,
   Skeleton,
   Textarea,
@@ -159,7 +160,7 @@ export function PasteJsonDialog({
       footerStart={t("auth_files.paste_json_shortcut")}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={uploading}>
+          <Button variant="ghost" onClick={onClose} disabled={uploading}>
             {t("auth_files.cancel")}
           </Button>
           <Button variant="primary" onClick={onSubmit} disabled={!canSubmit} loading={uploading}>
@@ -228,6 +229,11 @@ export function ModelOwnerGroupDialog({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
+  const normalizeModelKey = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const uniqueOwners = Array.from(
+    new Set((models ?? []).map((item) => item.owned_by?.trim()).filter(Boolean)),
+  );
+  const sharedOwner = uniqueOwners.length === 1 ? uniqueOwners[0] : null;
   return (
     <Modal
       open={open}
@@ -239,7 +245,7 @@ export function ModelOwnerGroupDialog({
       onClose={onClose}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="ghost" onClick={onClose}>
             {t("common.cancel")}
           </Button>
           <Button
@@ -254,8 +260,7 @@ export function ModelOwnerGroupDialog({
       }
     >
       <div className="space-y-5">
-        {/* 弹窗里不用 SettingGroup（它是带细边和投影的卡片）：一层无边淡底就够了。 */}
-        <div className="overflow-hidden rounded-xl bg-sn-subtle">
+        <SettingGroup>
           <SettingRow
             label={t("auth_files.model_owner_group_enabled")}
             description={t("auth_files.model_owner_group_enabled_desc")}
@@ -269,40 +274,43 @@ export function ModelOwnerGroupDialog({
               />
             }
           />
-        </div>
-
-        <FormField
-          label={t("auth_files.model_owner_group")}
-          description={t("auth_files.model_owner_group_applies_to", { type: filter })}
-          reserveMeta={false}
-        >
-          <SearchableSelect
-            value={owner}
-            onChange={onOwnerChange}
-            options={options}
-            placeholder={t("auth_files.auth_file_models_option")}
-            searchPlaceholder={t("auth_files.model_owner_group_search_placeholder")}
-            aria-label={t("auth_files.model_owner_group")}
-            disabled={!enabled || saving}
+          <SettingRow
+            label={t("auth_files.model_owner_group")}
+            description={t("auth_files.model_owner_group_applies_to", { type: filter })}
+            controlWidth="md"
+            control={
+              <SearchableSelect
+                value={owner}
+                onChange={onOwnerChange}
+                options={options}
+                placeholder={t("auth_files.auth_file_models_option")}
+                searchPlaceholder={t("auth_files.model_owner_group_search_placeholder")}
+                aria-label={t("auth_files.model_owner_group")}
+                className="w-full"
+                disabled={!enabled || saving}
+              />
+            }
           />
-        </FormField>
+        </SettingGroup>
 
-        {/* 标题行 + 模型行（淡底），不再套一个描边框、也不再用分隔线切出表头。 */}
         <section>
-          <header className="mb-2 flex items-center justify-between gap-3">
-            <p className="text-sm font-medium text-sn-label">{t("auth_files.detail_tab_models")}</p>
+          <header className="mb-2.5 flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2">
+              <p className="text-sm font-medium text-sn-label">{t("auth_files.detail_tab_models")}</p>
+              {sharedOwner ? (
+                <span className="truncate font-mono text-xs text-sn-label3">{sharedOwner}</span>
+              ) : null}
+            </div>
             {models ? (
-              <span className="rounded-full bg-sn-label/[0.05] px-2 py-0.5 text-xs font-medium text-sn-label2 tabular-nums dark:bg-white/[0.07]">
-                {t("auth_files.count_items", { count: models.length })}
-              </span>
+              <span className="text-xs tabular-nums text-sn-label3">{models.length}</span>
             ) : null}
           </header>
           <div>
             {loading ? (
-              <div className="space-y-2" aria-busy="true">
-                <Skeleton className="h-10 rounded-xl" />
-                <Skeleton className="h-10 rounded-xl" />
-                <Skeleton className="h-10 rounded-xl" />
+              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+                {Array.from({ length: 6 }, (_, index) => (
+                  <Skeleton key={index} className="h-11 rounded-xl" />
+                ))}
               </div>
             ) : models ? (
               models.length === 0 ? (
@@ -312,17 +320,27 @@ export function ModelOwnerGroupDialog({
                 />
               ) : (
                 <ScrollFade className="max-h-[340px] overflow-y-auto pr-1">
-                  <ul className="space-y-1.5">
+                  <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                     {models.map((model) => {
-                      const modelMeta = [
-                        model.display_name ? `display_name: ${model.display_name}` : "",
-                        model.owned_by ? `owned_by: ${model.owned_by}` : "",
-                      ].filter(Boolean);
+                      const showDisplayName = Boolean(
+                        model.display_name &&
+                          normalizeModelKey(model.display_name) !== normalizeModelKey(model.id),
+                      );
+                      const showRowOwner = Boolean(!sharedOwner && model.owned_by);
                       return (
-                        <li key={model.id} className="rounded-xl bg-sn-subtle px-3 py-2">
-                          <p className="truncate font-mono text-xs font-medium text-sn-label">{model.id}</p>
-                          {modelMeta.length > 0 ? (
-                            <p className="mt-0.5 truncate text-xs text-sn-label3">{modelMeta.join(" · ")}</p>
+                        <li
+                          key={model.id}
+                          className="min-w-0 rounded-xl border border-sn-line bg-sn-raised px-3 py-2 transition-colors hover:bg-sn-hover"
+                        >
+                          <p className="truncate font-mono text-xs font-medium text-sn-label" title={model.id}>
+                            {model.id}
+                          </p>
+                          {showDisplayName || showRowOwner ? (
+                            <p className="mt-0.5 truncate text-2xs text-sn-label3">
+                              {[showDisplayName ? model.display_name : "", showRowOwner ? model.owned_by : ""]
+                                .filter(Boolean)
+                                .join(" · ")}
+                            </p>
                           ) : null}
                         </li>
                       );

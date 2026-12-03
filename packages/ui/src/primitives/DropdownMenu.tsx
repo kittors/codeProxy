@@ -140,7 +140,7 @@ const Trigger = forwardRef<
   const handleKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
     onKeyDown?.(event as React.KeyboardEvent<HTMLButtonElement>);
     if (event.defaultPrevented) return;
-    if (event.key === "ArrowDown" && !ctx.open) {
+    if ((event.key === "ArrowDown" || event.key === "ArrowUp") && !ctx.open) {
       event.preventDefault();
       ctx.setOpen(true);
     }
@@ -214,15 +214,17 @@ function ItemIndicator({ children, className }: PropsWithChildren<{ className?: 
 }
 
 const CONTENT_SIZE_CLASS: Record<ControlSize, string> = {
-  sm: "!min-w-28",
-  default: "!min-w-40",
-  lg: "!min-w-44",
+  sm: "min-w-28",
+  default: "min-w-40",
+  lg: "min-w-44",
 };
 
+const EXPLICIT_WIDTH_CLASS = /(?:^|\s)!?(?:min-w-|w-)/;
+
 const ITEM_SIZE_CLASS: Record<ControlSize, string> = {
-  sm: "!h-7 !text-xs",
-  default: "!h-8 !text-sm",
-  lg: "!h-9 !text-sm",
+  sm: "min-h-7 py-1 text-xs",
+  default: "text-sm",
+  lg: "min-h-9 text-sm",
 };
 
 interface ContentProps extends HTMLAttributes<HTMLDivElement> {
@@ -337,9 +339,13 @@ const Content = forwardRef<HTMLDivElement, ContentProps>(function DropdownMenuCo
       }
       const cur = items.indexOf(document.activeElement as HTMLElement);
       const nextIdx =
-        event.key === "ArrowDown"
-          ? (cur + 1 + items.length) % items.length
-          : (cur - 1 + items.length) % items.length;
+        cur < 0
+          ? event.key === "ArrowDown"
+            ? 0
+            : items.length - 1
+          : event.key === "ArrowDown"
+            ? (cur + 1 + items.length) % items.length
+            : (cur - 1 + items.length) % items.length;
       items[nextIdx]?.focus();
     };
     document.addEventListener("keydown", onKeyDown);
@@ -374,7 +380,7 @@ const Content = forwardRef<HTMLDivElement, ContentProps>(function DropdownMenuCo
         floating.isOpen ? "sn-open" : null,
         floating.up ? "sn-up" : null,
         floating.end ? "sn-end" : null,
-        CONTENT_SIZE_CLASS[ctx.size],
+        EXPLICIT_WIDTH_CLASS.test(className ?? "") ? null : CONTENT_SIZE_CLASS[ctx.size],
         className,
       )}
       {...props}
@@ -434,9 +440,9 @@ const Item = forwardRef<HTMLDivElement, ItemProps>(function DropdownMenuItem(
         }
       }}
       className={cn(
-        "sn-item w-full select-none outline-none hover:bg-[var(--sn-b-ghost-hover)] focus:bg-[var(--sn-b-ghost-hover)]",
+        "sn-item w-full select-none outline-none",
         tone === "danger" ? "sn-danger-item" : null,
-        disabled ? "sn-is-off pointer-events-none opacity-45" : null,
+        disabled ? "sn-is-off pointer-events-none" : null,
         ctx ? ITEM_SIZE_CLASS[ctx.size] : ITEM_SIZE_CLASS.default,
         className,
       )}
@@ -571,7 +577,7 @@ const SubTrigger = forwardRef<
         }
       }}
       className={cn(
-        "sn-item w-full select-none outline-none hover:bg-[var(--sn-b-ghost-hover)] focus:bg-[var(--sn-b-ghost-hover)]",
+        "sn-item w-full select-none outline-none",
         sub?.open ? "sn-sub-open sn-hl" : null,
         ctx ? ITEM_SIZE_CLASS[ctx.size] : ITEM_SIZE_CLASS.default,
         className,
@@ -643,7 +649,11 @@ const SubContent = forwardRef<
         "sn-menu sn-float sn-sub sn-solid outline-none",
         floating.isOpen ? "sn-open" : null,
         isLeft ? "sn-left" : null,
-        ctx ? CONTENT_SIZE_CLASS[ctx.size] : CONTENT_SIZE_CLASS.default,
+        EXPLICIT_WIDTH_CLASS.test(className ?? "")
+          ? null
+          : ctx
+            ? CONTENT_SIZE_CLASS[ctx.size]
+            : CONTENT_SIZE_CLASS.default,
         className,
       )}
       {...props}
@@ -714,9 +724,9 @@ const RadioItem = forwardRef<
         }
       }}
       className={cn(
-        "sn-item relative w-full select-none outline-none hover:bg-[var(--sn-b-ghost-hover)] focus:bg-[var(--sn-b-ghost-hover)]",
+        "sn-item relative w-full select-none outline-none",
         checked ? "sn-sel font-medium" : null,
-        disabled ? "sn-is-off pointer-events-none opacity-45" : null,
+        disabled ? "sn-is-off pointer-events-none" : null,
         ctx ? ITEM_SIZE_CLASS[ctx.size] : ITEM_SIZE_CLASS.default,
         className,
       )}

@@ -22,7 +22,7 @@ export interface AuthFileQuotaCellProps {
    */
   pageProbing: boolean;
   resolveSlots: (provider: QuotaProvider, items: QuotaItem[]) => QuotaMetricSlot[];
-  renderErrorBadge: (errorText: string) => ReactNode;
+  renderErrorBadge: (errorText: string, state?: QuotaState) => ReactNode;
   resolveMetaText: (item: QuotaItem | null) => string | null;
   resolveResetText: (item: QuotaItem | null) => string | null;
   resolvePercentText: (item: QuotaItem | null, tone: QuotaVisualTone) => string;
@@ -30,15 +30,11 @@ export interface AuthFileQuotaCellProps {
   errorText: string;
 }
 
-const Dash = () => <span className="text-xs text-slate-400 dark:text-white/40">--</span>;
-
 /**
  * The quota column of the AI accounts table.
  *
  * Four states, kept apart on purpose: no quota concept for this provider, a
- * failed probe with nothing cached, a probe still running, and data. The middle
- * two both used to print "--", so a row that was merely still loading looked
- * exactly like one that had nothing to report.
+ * failed probe with nothing cached, a probe still running, and data.
  */
 export function AuthFileQuotaCell({
   provider,
@@ -51,7 +47,7 @@ export function AuthFileQuotaCell({
   resolvePercentText,
   errorText,
 }: AuthFileQuotaCellProps) {
-  if (!provider) return <Dash />;
+  if (!provider) return null;
 
   const rawItems = Array.isArray(state.items) ? (state.items as QuotaItem[]) : [];
   const items = provider === "antigravity" ? filterAntigravityQuotaItems(rawItems) : rawItems;
@@ -59,19 +55,19 @@ export function AuthFileQuotaCell({
   const hasError = state.status === "error" || Boolean(state.error);
 
   if (slots.length === 0) {
-    if (hasError) return renderErrorBadge(state.error ?? errorText);
+    if (hasError) return renderErrorBadge(state.error ?? errorText, state);
     // Placeholders only while a probe is in flight; "--" stays reserved for an
     // account that genuinely reports nothing.
     if (shouldShowQuotaPlaceholder(state, pageProbing)) {
       return <QuotaMetricChipsSkeleton chips={expectedQuotaSlotCount(provider)} />;
     }
-    return <Dash />;
+    return null;
   }
 
   return (
     <QuotaMetricChips
       slots={slots}
-      errorBadge={hasError ? renderErrorBadge(state.error ?? errorText) : undefined}
+      errorBadge={hasError ? renderErrorBadge(state.error ?? errorText, state) : undefined}
       resolveMetaText={resolveMetaText}
       resolveResetText={resolveResetText}
       resolvePercentText={resolvePercentText}

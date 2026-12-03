@@ -68,7 +68,8 @@ describe("parseProxyUrl / composeProxyUrl round trip", () => {
 
   test("scheme case is normalised and unsupported schemes are reported, not guessed", () => {
     expect(roundTrip("SOCKS5://203.0.113.7:1080")).toBe("socks5://203.0.113.7:1080");
-    const unknown = parseProxyUrl("socks5h://203.0.113.7:1080");
+    expect(roundTrip("SOCKS5H://203.0.113.7:1080")).toBe("socks5h://203.0.113.7:1080");
+    const unknown = parseProxyUrl("ftp://203.0.113.7:21");
     expect(unknown?.scheme).toBeNull();
     expect(parseProxyUrl("not a url at all")).toBeNull();
     expect(parseProxyUrl("   ")).toBeNull();
@@ -109,8 +110,11 @@ describe("validateProxyParts", () => {
     expect(validateProxyParts(parts({}), true)).toEqual({});
   });
 
-  test("SOCKS5 needs a port; HTTP and HTTPS fall back to 80 / 443", () => {
+  test("SOCKS5/SOCKS5H needs a port; HTTP and HTTPS fall back to 80 / 443", () => {
     expect(validateProxyParts(parts({ port: "" }), true).port?.key).toBe("proxy_port_required");
+    expect(validateProxyParts(parts({ scheme: "socks5h", port: "" }), true).port?.key).toBe(
+      "proxy_port_required",
+    );
     expect(validateProxyParts(parts({ scheme: "http", port: "" }), true)).toEqual({});
     expect(validateProxyParts(parts({ scheme: "https", port: "" }), true)).toEqual({});
   });

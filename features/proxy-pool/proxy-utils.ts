@@ -1,9 +1,14 @@
 import type { ProxyCheckResult, ProxyPoolEntry } from "@code-proxy/api-client/endpoints/proxies";
 import {
+  diagnoseUrl,
+  formatStructuredError,
   getActiveCacheTenantId,
   readTenantBucket,
   writeTenantBucket,
+  type FormattedStructuredError,
+  type TranslateFn,
 } from "@code-proxy/domain";
+import { PROXY_SCHEMES } from "./proxyUrlParts";
 
 export type ProxyCheckStateEntry = Partial<ProxyCheckResult> & { checking?: boolean };
 export type ProxyCheckState = Record<string, ProxyCheckStateEntry>;
@@ -74,11 +79,19 @@ const parseProxyCheckState = (value: unknown): ProxyCheckState | null => {
     const statusCode = readCachedNumber(item.statusCode);
     const latencyMs = readCachedNumber(item.latencyMs);
     const message = typeof item.message === "string" ? item.message : "";
+    const code = typeof item.code === "string" ? item.code.trim() : "";
+    const errorSummary = typeof item.errorSummary === "string" ? item.errorSummary.trim() : "";
+    const errorDetail = typeof item.errorDetail === "string" ? item.errorDetail.trim() : "";
+    const suggestion = typeof item.suggestion === "string" ? item.suggestion.trim() : "";
     next[id] = {
       ok: item.ok,
       ...(typeof statusCode === "number" ? { statusCode } : {}),
       ...(typeof latencyMs === "number" ? { latencyMs } : {}),
       ...(message ? { message } : {}),
+      ...(code ? { code } : {}),
+      ...(errorSummary ? { errorSummary } : {}),
+      ...(errorDetail ? { errorDetail } : {}),
+      ...(suggestion ? { suggestion } : {}),
     };
   }
   return next;
@@ -110,6 +123,10 @@ export const writeCachedProxyCheckState = (
       ...(typeof result.statusCode === "number" ? { statusCode: result.statusCode } : {}),
       ...(typeof result.latencyMs === "number" ? { latencyMs: result.latencyMs } : {}),
       ...(result.message ? { message: result.message } : {}),
+      ...(result.code ? { code: result.code } : {}),
+      ...(result.errorSummary ? { errorSummary: result.errorSummary } : {}),
+      ...(result.errorDetail ? { errorDetail: result.errorDetail } : {}),
+      ...(result.suggestion ? { suggestion: result.suggestion } : {}),
     };
   }
   writeTenantBucket({
@@ -180,6 +197,39 @@ export const uniqueProxyID = (
 export const validateProxyDraft = (draft: ProxyPoolEntry): string | null => {
   if (!draft.name.trim()) return "name";
   if (!draft.url.trim()) return "url";
-  if (!/^(https?|socks5):\/\/[^/\s]+/i.test(draft.url.trim())) return "url";
+  if (diagnoseUrl(draft.url, { protocols: PROXY_SCHEMES, allowEmpty: false })) return "url";
   return null;
+};
+
+/** 统一把代理探测失败结果格式化为短分类徽章 + 可排查原因 + 下一步建议。 */
+export const formatProxyCheckFailure = (
+  t: TranslateFn,
+  result: ProxyCheckStateEntry,
+): FormattedStructuredError =>
+  formatStructuredError(t, {
+    code: result.code,
+    summary: result.errorSummary || result.message,
+    detail: result.errorDetail,
+    suggestion: result.suggestion,
+    statusCode: result.statusCode,
+  });
+
+/**
+ * 写入 checkState 前规范化失败消息，保证 ProxyLatencyCell 与 ProxyPoolSelect 都能直接展示
+ * 精准脱敏的分类原因（零改动 ProxyPoolSelect 的多行 DOM 布局）。
+ */
+export const normalizeProxyCheckResultForDisplay = (
+  t: TranslateFn,
+  result: ProxyCheckResult,
+): ProxyCheckResult => {
+  if (result.ok) return result;
+  const formatted = formatProxyCheckFailure(t, result);
+  return {
+    ...result,
+    code: formatted.code,
+    errorSummary: formatted.title,
+    errorDetail: formatted.detail,
+    suggestion: formatted.suggestion || result.suggestion,
+    message: formatted.title,
+  };
 };

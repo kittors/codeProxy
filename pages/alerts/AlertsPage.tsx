@@ -5,7 +5,7 @@ import {
   Button,
   Callout,
   EmptyState,
-  PageLoader,
+  SkeletonSection,
   Tabs,
   TabsContent,
   TabsList,
@@ -76,11 +76,7 @@ function AlertsWorkspace() {
   }, [notify, save, t]);
 
   if (status === "loading") {
-    return (
-      <div className="flex flex-1 items-center justify-center py-16">
-        <PageLoader variant="inline" text={t("common.loading")} />
-      </div>
-    );
+    return <SkeletonSection rows={4} label={t("common.loading")} />;
   }
   if (status === "error" || !settings.draft) {
     return (
@@ -108,7 +104,10 @@ function AlertsWorkspace() {
           页签和保存按钮钉在顶部：通道多了页面会很长，改完往下滚也要够得着保存。保存失败的原因放在
           同一层，否则滚在下面点了保存，错误出现在视口外。
         */}
-        <div className="sticky top-0 z-20 -mx-4 space-y-3 bg-sn-workspace px-4 pt-3 pb-1 sm:-mx-6 sm:px-6">
+        <div
+          data-scroll-fade-pin="top"
+          className="sticky top-0 z-20 -mx-4 -mt-3 space-y-3 bg-sn-workspace px-4 pt-3 pb-1 sm:-mx-6 sm:-mt-4 sm:px-6 sm:pt-4"
+        >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <TabsList aria-label={t("nav.alerts")} className="max-w-full">
               <TabsTrigger value="notify">{t("alerts_page.tab.notify")}</TabsTrigger>
@@ -210,11 +209,7 @@ export function AlertsPage() {
   const capabilities = useConfigCapabilities();
 
   if (capabilities.status === "loading") {
-    return (
-      <div className="flex flex-1 items-center justify-center py-16">
-        <PageLoader variant="inline" text={t("common.loading")} />
-      </div>
-    );
+    return <SkeletonSection rows={4} label={t("common.loading")} />;
   }
   if (capabilities.status === "error") {
     return (

@@ -11,7 +11,6 @@ import {
   Modal,
   SegmentedControl,
   Textarea,
-  surface,
   type DataGridColumn,
 } from "@code-proxy/ui";
 import {
@@ -49,7 +48,7 @@ const readTextFile = (file: File): Promise<string> =>
 
 function Stat({ label, value, tone }: { label: string; value: number; tone?: "danger" }) {
   return (
-    <div className={`${surface({ tone: "inset", radius: "xl" })} px-3 py-2.5`}>
+    <div className="rounded-xl bg-sn-subtle px-3 py-2.5">
       <dt className="text-xs text-sn-label3">{label}</dt>
       <dd
         className={[
@@ -203,7 +202,7 @@ export function WordImportModal({
       size="lg"
       footer={
         <>
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="ghost" onClick={onClose}>
             {t("common.cancel")}
           </Button>
           <Button
@@ -353,23 +352,18 @@ export function WordImportModal({
                     count: review.invalid.length,
                   })}
                 </p>
-                {/* 弹窗里的小表：嵌在浅底框里、不再套外框，最高 13rem 后表内滚动（表头吸顶）。
-                    浅底框不设 --sn-backdrop，这里补上，表格的行底色、悬停色才和框一致。 */}
-                <div
-                  className={`overflow-hidden [--sn-backdrop:var(--sn-fill-subtle)] ${surface({ tone: "inset", radius: "xl" })}`}
-                >
-                  <DataGrid<ImportProblem>
-                    frame={false}
-                    density="compact"
-                    label={t("content_moderation.words.import_invalid_title", {
-                      count: review.invalid.length,
-                    })}
-                    columns={problemColumns}
-                    rows={review.invalid.slice(0, PROBLEM_PREVIEW_LIMIT)}
-                    rowKey={(item) => `${item.line}:${item.text}`}
-                    maxHeight="13rem"
-                  />
-                </div>
+                <DataGrid<ImportProblem>
+                  frame
+                  fitColumns
+                  density="compact"
+                  label={t("content_moderation.words.import_invalid_title", {
+                    count: review.invalid.length,
+                  })}
+                  columns={problemColumns}
+                  rows={review.invalid.slice(0, PROBLEM_PREVIEW_LIMIT)}
+                  rowKey={(item) => `${item.line}:${item.text}`}
+                  maxHeight="13rem"
+                />
                 {review.invalid.length > PROBLEM_PREVIEW_LIMIT ? (
                   <p className="text-xs text-sn-label3">
                     {t("content_moderation.words.import_more_problems", {

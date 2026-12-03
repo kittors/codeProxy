@@ -1,8 +1,15 @@
 export type { SatinIconComponent, SatinIconProps } from "./icons";
 export { AnimatedNumber } from "./feedback/AnimatedNumber";
+export { NumberFlow, NumberFlowText } from "./feedback/NumberFlow";
+export type {
+  NumberFlowEffect,
+  NumberFlowProps,
+  NumberFlowTextProps,
+  NumberFlowToken,
+} from "./feedback/NumberFlow";
 export { EmptyState } from "./feedback/EmptyState";
 export { PageLoader } from "./feedback/PageLoader";
-export { Skeleton, SkeletonLines } from "./feedback/Skeleton";
+export { Skeleton, SkeletonLines, SkeletonSection } from "./feedback/Skeleton";
 export type { PageLoaderVariant } from "./feedback/PageLoader";
 export { Reveal } from "./feedback/Reveal";
 export { StatusTag } from "./feedback/StatusTag";
@@ -23,7 +30,6 @@ export {
   Lightbox as SatinLightbox,
   Loader,
   Menu as SatinMenu,
-  NumberFlow,
   Otp as SatinOtp,
   Pager as SatinPager,
   Popconfirm,
@@ -90,7 +96,7 @@ export type { Hue } from "./theme/hues";
 export { useScrollFade } from "./hooks/useScrollFade";
 export { ScrollFade } from "./primitives/ScrollFade";
 export { PlanBadge, ProviderTag, brandVars } from "./brand/BrandBadges";
-export type { PlanBadgeTier } from "./brand/BrandBadges";
+export type { PlanBadgeTier, PlanBadgeVariant } from "./brand/BrandBadges";
 export {
   GitHubIcon,
   GitHubRepoLink,
@@ -145,6 +151,9 @@ export {
 } from "./primitives/EntityCard";
 export type { EntityCardProps } from "./primitives/EntityCard";
 export { DateTimePicker } from "./primitives/DateTimePicker";
+export type { DateTimePickerLabels, DateTimePickerProps } from "./primitives/DateTimePicker";
+export { TimePicker } from "./primitives/TimePicker";
+export type { TimePickerProps } from "./primitives/TimePicker";
 export { DropdownMenu } from "./primitives/DropdownMenu";
 export type { DropdownMenuRootProps } from "./primitives/DropdownMenu";
 export {
@@ -257,6 +266,15 @@ export {
   cn,
   floatingPanelSurface,
   getSelectTriggerBase,
+  searchableSelectPanel,
+  selectCheckboxBox,
+  selectEmptyState,
+  selectOptionBase,
+  selectOptionIdle,
+  selectOptionSelected,
+  selectSearchInput,
+  selectSearchRow,
+  selectTextAction,
   selectTriggerState,
 } from "./utils/selectStyles";
 export {

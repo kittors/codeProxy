@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Save, ShieldAlert, Wand2, X } from "@code-proxy/ui/icons";
+import { CheckCircle2, Save, ShieldAlert, X } from "@code-proxy/ui/icons";
 import {
   ipAccessApi,
   type AutoBanMode,
@@ -185,7 +185,7 @@ export function ProtectionPolicyTab({ status, onPolicySaved }: ProtectionPolicyT
           // Without this an operator is guessing which hops to declare, and a
           // chain declared one hop short resolves to loopback and silently
           // exempts everyone.
-          <div className="mt-3 rounded-inner bg-sn-subtle px-3 py-2">
+          <div className="mt-3 rounded-inner border border-sn-line bg-sn-raised px-3 py-2">
             <p className="text-xs font-medium text-sn-label2">{t("ip_access.chain_title")}</p>
             <p className="mt-1 font-mono text-xs text-sn-label2">
               {[...status.forwarded_chain, status.peer].filter(Boolean).join("  ←  ")}
@@ -232,7 +232,7 @@ export function ProtectionPolicyTab({ status, onPolicySaved }: ProtectionPolicyT
                 variant="primary"
                 onClick={() => addProxy(status.suggested_trusted_proxies?.[0] ?? "")}
               >
-                <Wand2 size={14} />
+                <CheckCircle2 size={14} />
                 {t("ip_access.proxy_add_detected", {
                   cidr: status.suggested_trusted_proxies[0],
                 })}

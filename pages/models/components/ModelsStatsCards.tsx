@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Activity, Check, Cpu } from "@code-proxy/ui/icons";
-import { Card, DialogIcon } from "@code-proxy/ui";
+import { Card, DialogIcon, NumberFlow, NumberFlowText } from "@code-proxy/ui";
 
 interface ModelsStatsCardsProps {
   stats: {
@@ -26,7 +26,7 @@ export function ModelsStatsCards({ stats, totalCost }: ModelsStatsCardsProps) {
           {t("models_page.available_models")}
         </div>
         <div className="mt-2 text-2xl font-bold tabular-nums text-sn-label">
-          {stats.modelCount}
+          <NumberFlow value={stats.modelCount} format={(v) => Math.round(v).toLocaleString()} />
         </div>
       </Card>
       <Card padding="compact" bodyClassName="mt-0">
@@ -38,10 +38,17 @@ export function ModelsStatsCards({ stats, totalCost }: ModelsStatsCardsProps) {
           {t("models_page.enabled_models")}
         </div>
         <div className="mt-2 text-2xl font-bold tabular-nums text-sn-label">
-          {stats.enabledCount}
+          <NumberFlow value={stats.enabledCount} format={(v) => Math.round(v).toLocaleString()} />
         </div>
         <div className="mt-0.5 text-xs text-sn-label3">
-          {t("models_page.priced_count", { count: stats.pricedCount })}
+          <NumberFlowText
+            effect="fade"
+            template={t("models_page.priced_count", {
+              count: stats.pricedCount,
+              skipInterpolation: true,
+            })}
+            tokens={{ count: { value: stats.pricedCount, format: (v) => Math.round(v).toLocaleString() } }}
+          />
         </div>
       </Card>
       <Card padding="compact" bodyClassName="mt-0">
@@ -54,7 +61,7 @@ export function ModelsStatsCards({ stats, totalCost }: ModelsStatsCardsProps) {
           {t("models_page.quota_cost")}
         </div>
         <div className="mt-2 text-2xl font-bold tabular-nums text-sn-label">
-          ${totalCost.toFixed(4)}
+          <NumberFlow value={totalCost} format={(v) => `$${v.toFixed(4)}`} />
         </div>
         <div className="mt-0.5 text-xs text-sn-label3">
           {t("models_page.total_cost")}

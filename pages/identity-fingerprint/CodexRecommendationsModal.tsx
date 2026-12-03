@@ -16,7 +16,6 @@ import {
   Modal,
   Skeleton,
   SkeletonLines,
-  surface,
   type DataGridColumn,
 } from "@code-proxy/ui";
 import { codexFromRecommendation } from "./codexRecommendation";
@@ -263,7 +262,7 @@ export function CodexRecommendationsModal({
         }
         footer={
           <>
-            <Button variant="secondary" onClick={onClose}>
+            <Button variant="ghost" onClick={onClose}>
               {t("common.cancel")}
             </Button>
             <Button
@@ -288,7 +287,8 @@ export function CodexRecommendationsModal({
               点一行在右边看详情；当前那一行是选中行的底色与左侧色条。 */}
           <div className="min-w-0 [--rec-max:220px] sm:[--rec-max:300px] lg:[--rec-max:430px]">
             <DataGrid<CodexFingerprintRecommendation>
-              frame={false}
+              frame
+              fitColumns
               rows={items}
               columns={columns}
               rowKey={(item) => item.id}
@@ -340,7 +340,7 @@ export function CodexRecommendationsModal({
 }
 
 // 详情区是一层无边淡底；里面的差异、样本、请求头只是一行行文字，不再各垫一块白底（弹窗里叠三层）。
-const DETAIL_BOX = [surface({ tone: "inset", radius: "2xl" }), "min-w-0 p-4"].join(" ");
+const DETAIL_BOX = "min-w-0 rounded-2xl bg-sn-subtle p-4";
 
 function RecommendationDetail({
   item,

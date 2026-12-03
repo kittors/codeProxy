@@ -105,7 +105,7 @@ export function ImageGenerationPage() {
                       </TabsContent>
                     ))}
                   </Tabs>
-                  <div className="rounded-inner bg-sn-subtle px-4 py-3 text-xs leading-6 text-sn-label2">
+                  <div className="rounded-inner border border-sn-line bg-sn-raised px-4 py-3 text-xs leading-6 text-sn-label2">
                     {t("image_generation.active_endpoint_hint", {
                       method: activeDoc.method,
                       path: activeDoc.path,
@@ -141,8 +141,7 @@ function EndpointCallDoc({ doc }: { doc: EndpointDoc }) {
 
   return (
     <div className="space-y-4">
-      {/* 卡片里的分组只用无边淡底，圆角取卡片的同心内圆角（rounded-inner）。 */}
-      <div className="rounded-inner bg-sn-subtle p-4">
+      <div className="rounded-inner border border-sn-line bg-sn-raised p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-sm font-semibold text-sn-label">
@@ -152,8 +151,7 @@ function EndpointCallDoc({ doc }: { doc: EndpointDoc }) {
               {t(doc.descriptionKey)}
             </p>
           </div>
-          {/* 淡底上的白色胶囊，不描边；请求方法是中性标签，蓝色只留给操作与选中。 */}
-          <div className="flex max-w-full items-center gap-2 rounded-full bg-sn-raised px-3 py-1.5 font-mono text-xs">
+          <div className="flex max-w-full items-center gap-2 rounded-full border border-sn-line bg-sn-raised px-3 py-1.5 font-mono text-xs">
             <span className="rounded-full bg-sn-label/[0.06] px-2 py-0.5 font-semibold text-sn-label dark:bg-white/[0.1]">
               {doc.method}
             </span>

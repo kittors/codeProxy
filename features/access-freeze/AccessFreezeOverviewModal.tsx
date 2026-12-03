@@ -187,7 +187,7 @@ export function AccessFreezeOverviewModal({
           </Button>
         }
         footer={
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="ghost" onClick={onClose}>
             {t("common.close")}
           </Button>
         }
@@ -207,10 +207,10 @@ export function AccessFreezeOverviewModal({
                 {freezes.length}
               </span>
             </h3>
-            {/* 弹窗里的小表：不套外框，按行收高、最高 360px 后表内滚动；读取失败也落在同一个框里，
-                表头不消失，「重试」就在原处。 */}
+            {/* 弹窗内数据表：使用标准 Satin 圆角细边外框与 fitColumns，按行收高、最高 360px 后表内滚动。 */}
             <DataGrid
-              frame={false}
+              frame
+              fitColumns
               label={t("access_freeze.overview_active_title")}
               columns={columns}
               rows={freezes}

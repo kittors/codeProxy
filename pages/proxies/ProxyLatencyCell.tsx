@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
-import { HoverTooltip } from "@code-proxy/ui";
+import { HoverTooltip, Skeleton } from "@code-proxy/ui";
 import {
+  formatProxyCheckFailure,
   proxyLatencyTone,
   type ProxyCheckStateEntry,
   type ProxyLatencyTone,
@@ -26,24 +27,29 @@ const latencyToneClasses: Record<ProxyLatencyTone, string> = {
 export function ProxyLatencyCell({ result }: { result?: ProxyCheckStateEntry }) {
   const { t } = useTranslation();
   if (!result || typeof result.ok !== "boolean") {
-    return (
+    return result?.checking ? (
+      <Skeleton
+        className="inline-block h-4 w-12 align-middle"
+        rounded="full"
+        aria-label={t("common.loading")}
+      />
+    ) : (
       <span className="text-xs text-sn-label3">
-        {result?.checking ? t("common.loading_ellipsis") : "--"}
+        {t("proxies.latency_untested", { defaultValue: "未测" })}
       </span>
     );
   }
 
   const tone = proxyLatencyTone(result);
+  const failure = result.ok ? null : formatProxyCheckFailure(t, result);
   const badgeLabel = result.ok
     ? typeof result.latencyMs === "number"
       ? `${result.latencyMs} ms`
       : t("proxies.latency_unknown")
-    : typeof result.statusCode === "number" && result.statusCode > 0
-      ? `HTTP ${result.statusCode}`
-      : t("proxies.check_failed");
+    : (failure?.badge ?? t("proxies.check_failed"));
 
   const lines = [
-    `${t("proxies.tooltip_status")}: ${result.ok ? t("proxies.check_ok") : t("proxies.check_failed")}`,
+    `${t("proxies.tooltip_status")}: ${result.ok ? t("proxies.check_ok") : badgeLabel}`,
     `${t("proxies.tooltip_target")}: ${t("proxies.tooltip_target_server")}`,
   ];
   if (typeof result.latencyMs === "number") {
@@ -52,7 +58,15 @@ export function ProxyLatencyCell({ result }: { result?: ProxyCheckStateEntry }) 
   if (typeof result.statusCode === "number" && result.statusCode > 0) {
     lines.push(`${t("proxies.tooltip_http_status")}: ${result.statusCode}`);
   }
-  if (result.message) {
+  if (failure) {
+    lines.push(`${t("proxies.tooltip_error")}: ${failure.title}`);
+    if (failure.suggestion) {
+      lines.push(`${t("proxies.tooltip_suggestion")}: ${failure.suggestion}`);
+    }
+    if (failure.detail) {
+      lines.push(`${t("proxies.tooltip_detail")}: ${failure.detail}`);
+    }
+  } else if (result.message) {
     lines.push(`${t("proxies.tooltip_error")}: ${result.message}`);
   }
   const tooltipContent = lines.join("\n");
@@ -61,6 +75,7 @@ export function ProxyLatencyCell({ result }: { result?: ProxyCheckStateEntry }) 
     <HoverTooltip content={tooltipContent} disabled={!tooltipContent} className="max-w-full">
       <span
         data-latency-tone={tone}
+        data-error-code={failure?.code}
         className={[
           "inline-flex max-w-full rounded-full px-2 py-0.5 text-xs font-semibold",
           latencyToneClasses[tone],

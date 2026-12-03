@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CalendarClock, KeyRound, Plus, QrCode, RefreshCw, RotateCw, Trash2 } from "@code-proxy/ui/icons";
+import { CalendarClock, Plus, QrCode, RefreshCw, RotateCw, Trash2 } from "@code-proxy/ui/icons";
 import {
   endUsersApi,
   quotaMatrixEquals,
@@ -17,7 +17,6 @@ import {
   Modal,
   SecretRevealModal,
   copyTextToClipboard,
-  surface,
   useToast,
   type DataGridColumn,
 } from "@code-proxy/ui";
@@ -97,8 +96,9 @@ export function EndUserKeysModal({
       cols.push({
         id: "rules",
         header: t("access_policy.col_model_policy"),
-        width: 160,
-        minWidth: 144,
+        width: 132,
+        minWidth: 96,
+        grow: 1,
         overflowTooltip: false,
         cell: (row) => <PolicyBadges rules={row["model-rules"]} usage={row["quota-usage"]} />,
       });
@@ -107,15 +107,15 @@ export function EndUserKeysModal({
       cols.push({
         id: "billing",
         header: t("billing_admin.key_billing_col"),
-        width: 136,
-        minWidth: 120,
+        width: 128,
+        minWidth: 108,
         overflowTooltip: false,
         cell: (row) => {
           const expMs = row.expires_at ? new Date(row.expires_at).getTime() : Number.NaN;
           const hasExpiry = !Number.isNaN(expMs);
           const expired = hasExpiry && expMs <= Date.now();
           return (
-            <div className="flex flex-col items-start gap-1">
+            <div className="flex flex-col items-start gap-0.5">
               {hasExpiry ? (
                 <span
                   className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-2xs font-medium tabular-nums ${
@@ -132,8 +132,9 @@ export function EndUserKeysModal({
                 </span>
               ) : null}
               <Button
-                size="sm"
+                size="xs"
                 variant="ghost"
+                className="-ml-1.5"
                 onClick={() => {
                   onClose();
                   onConfigureKeyBilling(row);
@@ -290,8 +291,7 @@ export function EndUserKeysModal({
         open={Boolean(user)}
         onClose={onClose}
         title={user ? t("end_users.manage_keys_title_for", { name: endUserLabel(user) }) : t("end_users.manage_keys")}
-        description={t("access_policy.keys_modal_desc")}
-        icon={<KeyRound />}
+        description={t("access_policy.keys_ceiling_hint")}
         size="2xl"
         bodyHeightClassName="h-[min(42rem,calc(100dvh-12rem))]"
         bodyOverflowClassName="overflow-hidden"
@@ -299,22 +299,25 @@ export function EndUserKeysModal({
         // 这里只是列表，改动都在里层弹窗里各自保存；点遮罩直接关闭。
         dirty={false}
       >
-        <div className="flex h-full min-h-0 flex-col gap-3 px-6 pb-6 pt-1">
-          {accountLimits ? (
-            <div className={`${surface({ tone: "inset", radius: "2xl" })} flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3`}>
-              <span className="shrink-0 text-xs font-semibold text-sn-label2">{t("access_policy.account_ceiling")}</span>
-              <QuotaUsageCell
-                limits={accountLimits}
-                usage={user?.["quota-usage"]?.total}
-                inFlight={user?.["quota-usage"]?.["in-flight"]}
-                max={4}
-                className="min-w-0 flex-1 sm:grid-cols-4"
-              />
-            </div>
-          ) : null}
-          <div className="flex shrink-0 items-center justify-between gap-2">
-            <p className="min-w-0 text-xs text-sn-label3">{t("access_policy.keys_ceiling_hint")}</p>
-            <div className="flex shrink-0 gap-2">
+        <div className="flex h-full min-h-0 flex-col gap-3 px-5 pb-5 pt-2">
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            {accountLimits ? (
+              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1.5">
+                <span className="shrink-0 text-xs font-medium text-sn-label3">
+                  {t("access_policy.account_ceiling")}
+                </span>
+                <QuotaUsageCell
+                  limits={accountLimits}
+                  usage={user?.["quota-usage"]?.total}
+                  inFlight={user?.["quota-usage"]?.["in-flight"]}
+                  max={4}
+                  className="min-w-0 flex-1 sm:grid-cols-4"
+                />
+              </div>
+            ) : (
+              <div className="flex-1" />
+            )}
+            <div className="flex shrink-0 items-center gap-2">
               <Button variant="secondary" size="sm" onClick={() => void load()} disabled={loading}>
                 <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
                 {t("api_keys_page.refresh")}
@@ -335,11 +338,13 @@ export function EndUserKeysModal({
             </div>
           </div>
           <div className="flex min-h-0 flex-1 flex-col">
-            {/* 弹窗正文是固定高度：表格铺满剩下的槽位，加载、空、行少行多都是同一个框。 */}
+            {/* 标准 Satin 圆角细边表格框 + fitColumns：首末列保留 16px 呼吸留白，弹窗宽度内完整呈现零横滚。 */}
             <OwnedApiKeysTable
               t={t}
               id="end-user-owned-keys"
               fill
+              frame
+              fitColumns
               keys={keys}
               busyKeyId={busyKeyId}
               busy={saving}

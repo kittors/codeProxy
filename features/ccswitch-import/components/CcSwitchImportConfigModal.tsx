@@ -154,9 +154,11 @@ export function CcSwitchImportConfigModal({
         ),
         searchText: `${option.label} ${path} ${option.description ?? ""}`,
         label: (
-          <span className="flex min-w-0 flex-col gap-0.5">
-            <span className="truncate text-sm font-semibold text-sn-label">{option.label}</span>
-            <span className="truncate font-mono text-xs text-sn-label3">
+          <span data-option-multiline="" className="flex min-w-0 flex-col gap-0.5">
+            <span className="truncate text-sm font-semibold leading-snug text-sn-label">
+              {option.label}
+            </span>
+            <span className="truncate font-mono text-xs leading-snug text-sn-label3">
               {path}
               {option.description ? ` · ${option.description}` : ""}
             </span>
@@ -217,7 +219,7 @@ export function CcSwitchImportConfigModal({
       onSubmitShortcut={submit}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="ghost" onClick={onClose}>
             {t("common.cancel")}
           </Button>
           <Button type="submit" form={FORM_ID} variant="primary">
@@ -352,7 +354,7 @@ export function CcSwitchImportConfigModal({
               // Without a group there is no route yet, so an endpoint here would be wrong.
               <p
                 data-testid="ccswitch-import-preview-pending"
-                className="rounded-xl bg-sn-subtle px-4 py-6 text-center text-sm text-sn-label3"
+                className="rounded-xl border border-sn-line bg-sn-raised px-4 py-6 text-center text-sm text-sn-label3"
               >
                 {t("ccswitch.preview_pending_group")}
               </p>

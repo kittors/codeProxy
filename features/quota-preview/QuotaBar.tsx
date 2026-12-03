@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Icon } from "satin-ui/react";
-import { HoverTooltip, Skeleton } from "@code-proxy/ui";
+import { HoverTooltip, NumberFlow, Skeleton } from "@code-proxy/ui";
 import { clampPercent } from "./quota-helpers";
 
 export type QuotaVisualTone = {
@@ -191,8 +191,10 @@ export function QuotaBar({
     toneBand === "auto" ? percent : TONE_SAMPLE[toneBand],
   );
   const normalized = resolveQuotaVisualTone(percent).normalized;
+  const cleanedPercentText =
+    percentText === "--" || percentText === "—" ? undefined : percentText;
   const shownPercent =
-    percentText ?? (normalized === null ? "--" : `${Math.round(normalized)}%`);
+    cleanedPercentText ?? (normalized === null ? null : `${Math.round(normalized)}%`);
 
   return (
     <div
@@ -262,15 +264,24 @@ export function QuotaBar({
             {spendText}
           </span>
         ) : null}
-        <span
-          className={[
-            "shrink-0 font-semibold tabular-nums",
-            compact ? "text-xs" : "text-sm",
-            tone.percentClass,
-          ].join(" ")}
-        >
-          {shownPercent}
-        </span>
+        {shownPercent !== null ? (
+          <span
+            className={[
+              "shrink-0 font-semibold tabular-nums",
+              compact ? "text-xs" : "text-sm",
+              tone.percentClass,
+            ].join(" ")}
+          >
+            {normalized !== null && (cleanedPercentText === undefined || /\d/.test(cleanedPercentText)) ? (
+              <NumberFlow
+                value={normalized}
+                format={(v) => cleanedPercentText ?? `${Math.round(v)}%`}
+              />
+            ) : (
+              shownPercent
+            )}
+          </span>
+        ) : null}
       </div>
       <div
         aria-hidden="true"

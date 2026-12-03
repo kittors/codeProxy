@@ -2,10 +2,9 @@ import { Suspense, lazy, useMemo, useRef, useState, type ReactNode } from "react
 import { useTranslation } from "react-i18next";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import {
-  Bot,
-  Brain,
   ChevronDown,
   ClipboardList,
+  Cpu,
   MessageSquare,
   ScrollText,
   Settings,
@@ -14,7 +13,7 @@ import {
   Wrench,
   Zap,
 } from "@code-proxy/ui/icons";
-import { Modal, surface, useScrollFade } from "@code-proxy/ui";
+import { Modal, useScrollFade } from "@code-proxy/ui";
 
 const LARGE_TEXT_CHAR_THRESHOLD = 50_000;
 const LARGE_TEXT_LINE_THRESHOLD = 400;
@@ -78,7 +77,7 @@ const ROLE_STYLES: Record<string, { labelKey: string; icon: ReactNode; tint?: Ro
   user: { labelKey: "log_content.role_user", icon: <User size={15} />, tint: ROLE_TINTS.sky },
   assistant: {
     labelKey: "log_content.role_assistant",
-    icon: <Bot size={15} />,
+    icon: <Cpu size={15} />,
     tint: ROLE_TINTS.emerald,
   },
   tool: { labelKey: "log_content.role_tool", icon: <Wrench size={15} />, tint: ROLE_TINTS.amber },
@@ -92,7 +91,7 @@ const ROLE_STYLES: Record<string, { labelKey: string; icon: ReactNode; tint?: Ro
     icon: <Upload size={15} />,
     tint: ROLE_TINTS.teal,
   },
-  thinking: { labelKey: "log_content.role_thinking", icon: <Brain size={15} /> },
+  thinking: { labelKey: "log_content.role_thinking", icon: <ScrollText size={15} /> },
   tool_use: {
     labelKey: "log_content.role_tool_use",
     icon: <Wrench size={15} />,
@@ -302,7 +301,7 @@ export function MessageBlock({
   // 一条消息是弹窗里的一块淡底（不描边），标题行与正文之间靠留白分开，不画分隔线。
   // 多彩风格下有角色色的标题行是一条色带，正文补回上边距，不贴着色带。
   return (
-    <div className="overflow-hidden rounded-xl bg-sn-subtle [contain:layout_paint]">
+    <div className="overflow-hidden rounded-xl border border-sn-line bg-sn-raised [contain:layout_paint]">
       <button
         type="button"
         onClick={() => setExpanded((prev) => !prev)}
@@ -336,7 +335,7 @@ export function PlainPre({ text }: { text: string }) {
   }
 
   return (
-    <pre className={[surface({ tone: "inset", radius: "xl" }), "whitespace-pre-wrap break-words p-4 text-xs leading-relaxed font-mono text-sn-label"].join(" ")}>
+    <pre className="whitespace-pre-wrap break-words rounded-xl bg-sn-subtle p-4 font-mono text-xs leading-relaxed text-sn-label">
       {text}
     </pre>
   );
@@ -374,7 +373,7 @@ function VirtualPlainPre({ rows }: { rows: string[] }) {
   return (
     <div
       ref={parentRef}
-      className={[surface({ tone: "inset", radius: "xl" }), "h-[min(58vh,620px)] overflow-y-auto overscroll-contain text-xs leading-relaxed font-mono [contain:layout_paint] text-sn-label"].join(" ")}
+      className="h-[min(58vh,620px)] overflow-y-auto overscroll-contain rounded-xl bg-sn-subtle font-mono text-xs leading-relaxed text-sn-label [contain:layout_paint]"
     >
       <div className="relative w-full" style={{ height: virtualizer.getTotalSize() }}>
         {virtualRows.map((virtualRow) => (

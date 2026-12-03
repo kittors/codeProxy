@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { KeyRound, ShieldCheck, UserPlus, UserRound, Wand2 } from "@code-proxy/ui/icons";
+import { KeyRound, RefreshCw, ShieldCheck, UserPlus, UserRound } from "@code-proxy/ui/icons";
 import {
   Button,
   ChoiceCards,
@@ -181,7 +181,7 @@ export function CreateUserModal({
                 value: "auto",
                 label: t("identity_admin.password_mode_auto"),
                 description: t("identity_admin.password_mode_auto_desc"),
-                icon: <Wand2 />,
+                icon: <RefreshCw />,
               },
               {
                 value: "manual",

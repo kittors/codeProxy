@@ -74,6 +74,11 @@ vi.mock("@code-proxy/ui", async () => {
     AnimatedNumber: ({ value, format }: { value: number; format?: (value: number) => string }) => (
       <span>{format ? format(value) : value}</span>
     ),
+    NumberFlow: ({ value, format }: { value: number; format?: (value: number) => string }) => (
+      <span>{format ? format(value) : value}</span>
+    ),
+    NumberFlowText: ({ template }: { template: string }) => <span>{template}</span>,
+    Skeleton: ({ className, ...props }: any) => <span className={`sn-sk ${className ?? ""}`} {...props} />,
     Button: ({ children, type = "button", ...props }: any) => (
       <button type={type} {...props}>
         {children}
@@ -281,9 +286,10 @@ describe("DashboardPage", () => {
     });
     render(<DashboardPage />);
     expect(await screen.findByText("Cache hit rate")).toBeInTheDocument();
-    expect(await screen.findByLabelText("No request reported its cache use")).toHaveTextContent(
-      "—",
-    );
+    const unknownCache = await screen.findByLabelText("No request reported its cache use");
+    expect(unknownCache).toBeInTheDocument();
+    expect(unknownCache.textContent).toBe("");
+    expect(screen.queryByText("—")).not.toBeInTheDocument();
     expect(screen.queryByText("0.00%")).not.toBeInTheDocument();
   });
 

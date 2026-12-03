@@ -86,9 +86,7 @@ export function ResourceProfileBanner({
     // 和下面的设置组同一层、同一种卡片（伪元素细边 + 投影），不描边。简约风格下「推荐」靠标题、
     // 按钮和「已应用」状态说清；多彩风格叠一层绿→青渐变淡底，和下面白底的设置分区区分开。
     // 叶子图标：图标着色多彩时是绿色图标块（叶子 = 省资源），单色时是无底的中性小图标。
-    <section
-      className={`${surface({ radius: "2xl" })} colorful:bg-gradient-to-r colorful:from-emerald-500/[0.07] colorful:via-teal-500/[0.04] colorful:to-transparent colorful:dark:from-emerald-400/[0.08] colorful:dark:via-teal-400/[0.04]`}
-    >
+    <section className={surface({ radius: "2xl" })}>
       <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5">
         <div className="flex min-w-0 flex-1 items-start gap-3 icon-hue:gap-3.5">
           <DialogIcon tone="emerald" className="hidden icon-hue:grid">

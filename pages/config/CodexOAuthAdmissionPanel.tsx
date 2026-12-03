@@ -104,8 +104,10 @@ export function CodexOAuthAdmissionPanel() {
                 <label
                   key={preset.id}
                   className={[
-                    "grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-xl px-3.5 py-3 transition-colors",
-                    checked ? "bg-sn-accent-soft" : "bg-sn-subtle hover:bg-sn-hover",
+                    "grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-xl border px-3.5 py-3 transition-colors",
+                    checked
+                      ? "border-sn-line-control bg-sn-hover"
+                      : "border-sn-line bg-sn-raised hover:bg-sn-hover",
                   ].join(" ")}
                 >
                   <Checkbox
@@ -129,7 +131,7 @@ export function CodexOAuthAdmissionPanel() {
             })}
           </div>
         ) : (
-          <p className="rounded-xl bg-sn-subtle px-4 py-6 text-center text-sm text-sn-label3">
+          <p className="rounded-xl border border-sn-line bg-sn-raised px-4 py-6 text-center text-sm text-sn-label3">
             {t("config_page.codex_oauth_admission_empty")}
           </p>
         )}

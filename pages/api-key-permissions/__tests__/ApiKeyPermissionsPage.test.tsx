@@ -179,7 +179,7 @@ describe("ApiKeyPermissionsPage", () => {
     for (const amount of ["$100", "$300", "$800", "$4K", "15K"]) {
       expect(screen.getByText(amount)).toBeInTheDocument();
     }
-    expect(screen.getByText("2 个账号")).toBeInTheDocument();
+    expect(document.querySelector('[data-flow-text="2 个账号"]')).toBeInTheDocument();
     expect(screen.getByText("1 条规则")).toBeInTheDocument();
     expect(screen.getByText("渠道分组 1")).toBeInTheDocument();
     expect(screen.getByText("标准系统提示词")).toBeInTheDocument();

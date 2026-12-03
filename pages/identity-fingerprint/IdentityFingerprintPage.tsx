@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Sparkles, Trash2 } from "@code-proxy/ui/icons";
+import { SlidersHorizontal, Trash2 } from "@code-proxy/ui/icons";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import { configFileApi } from "@code-proxy/api-client/endpoints/config-file";
 import {
@@ -1037,7 +1037,7 @@ export function IdentityFingerprintPage() {
                       onClick={() => setCodexRecommendationsOpen(true)}
                       disabled={loading || saving}
                     >
-                      <Sparkles size={15} />
+                      <SlidersHorizontal size={15} />
                       {t("identity_fingerprint.recommend_open")}
                     </Button>
                     <Button
@@ -1936,7 +1936,7 @@ function RuntimeStatePanel({
           {effective.map((record, index) => (
             <div
               key={`${record.account_key || "default"}-${index}`}
-              className="rounded-xl bg-sn-subtle p-3"
+              className="rounded-xl border border-sn-line bg-sn-raised p-3"
             >
               <RecordHeader
                 accountKey={record.account_key}
@@ -1963,7 +1963,7 @@ function RuntimeStatePanel({
           ))}
         </div>
       ) : (
-        <p className="rounded-xl bg-sn-subtle px-3 py-2 text-xs leading-5 text-sn-label3">
+        <p className="rounded-xl border border-sn-line bg-sn-raised px-3 py-2 text-xs leading-5 text-sn-label3">
           {t("identity_fingerprint.no_effective_records")}
         </p>
       )}
@@ -1976,7 +1976,7 @@ function RuntimeStatePanel({
           {learned.map((record) => (
             <div
               key={record.account_key}
-              className="space-y-2 rounded-xl bg-sn-subtle p-3"
+              className="space-y-2 rounded-xl border border-sn-line bg-sn-raised p-3"
             >
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <RecordHeader

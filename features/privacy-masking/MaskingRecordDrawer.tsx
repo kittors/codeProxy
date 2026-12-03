@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, ChevronDown, ChevronUp, ShieldAlert, ShieldCheck } from "@code-proxy/ui/icons";
 import { VendorIcon } from "@code-proxy/assets";
-import { Button, Drawer, SegmentedControl } from "@code-proxy/ui";
+import { Button, Drawer, SegmentedControl, SkeletonLines } from "@code-proxy/ui";
 import type { MaskRecord, MaskRecordDetail, MaskValueHit } from "@code-proxy/api-client";
 import { ACTION_CHIP, FINDER_KEYS, clientMeta, kindStyle, valueShape } from "./maskKinds";
 import { KindDot, useKindLabel } from "./KindChip";
@@ -182,7 +182,9 @@ export function MaskingRecordDrawer({
             />
           </div>
           {loading ? (
-            <p className="rounded-xl bg-sn-subtle px-4 py-6 text-center text-xs text-sn-label3">{t("common.loading")}</p>
+            <div className="rounded-xl bg-sn-subtle p-4" aria-busy="true">
+              <SkeletonLines rows={3} />
+            </div>
           ) : detail?.snippets && detail.snippets.length > 0 ? (
             <ul className="space-y-2">
               {detail.snippets.map((snippet, index) => (
@@ -216,7 +218,9 @@ export function MaskingRecordDrawer({
                     aria-pressed={active}
                     className={[
                       "w-full rounded-xl px-3.5 py-3 text-left transition-colors",
-                      active ? "bg-violet-500/10 dark:bg-violet-400/15" : "bg-sn-subtle hover:bg-sn-label/[0.05] dark:hover:bg-white/[0.07]",
+                      active
+                        ? "bg-sn-active shadow-[inset_0_0_0_1px_var(--sn-line-control)]"
+                        : "bg-sn-subtle hover:bg-sn-hover",
                     ].join(" ")}
                   >
                     <span className="flex items-center gap-1.5 text-xs">

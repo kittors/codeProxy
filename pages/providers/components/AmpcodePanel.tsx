@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { diagnoseUrl } from "@code-proxy/domain";
 import { Plus, Save, Trash2 } from "@code-proxy/ui/icons";
 import { Button } from "@code-proxy/ui";
 import { Card } from "@code-proxy/ui";
@@ -36,6 +37,15 @@ export function AmpcodePanel({
   setAmpMappings,
 }: AmpcodePanelProps) {
   const { t } = useTranslation();
+  const upstreamUrlIssue = ampUpstreamUrl.trim()
+    ? diagnoseUrl(ampUpstreamUrl, { protocols: ["http", "https"] })
+    : null;
+  const upstreamUrlError = upstreamUrlIssue
+    ? t(`validation.${upstreamUrlIssue.key}`, {
+        ...upstreamUrlIssue.params,
+        defaultValue: t("validation.url"),
+      })
+    : null;
 
   return (
     <Card
@@ -59,9 +69,15 @@ export function AmpcodePanel({
         <div className="space-y-3">
           <TextInput
             value={ampUpstreamUrl}
+            invalid={Boolean(upstreamUrlError)}
             onChange={(e) => setAmpUpstreamUrl(e.currentTarget.value)}
             placeholder={t("providers.upstream_url_hint")}
           />
+          {upstreamUrlError ? (
+            <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">
+              {upstreamUrlError}
+            </p>
+          ) : null}
           <TextInput
             value={ampUpstreamApiKey}
             onChange={(e) => setAmpUpstreamApiKey(e.currentTarget.value)}

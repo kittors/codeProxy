@@ -434,7 +434,13 @@ test("uses the localized searchable tenant select with checkmark selection", asy
       JSON.stringify({ language: "zh-CN", state: { language: "zh-CN" } }),
     );
   });
-  await mockIdentity(page, [principal.home_tenant, standardTenant]);
+  const longChineseTenant = {
+    ...standardTenant,
+    id: "t-wujing",
+    slug: "wujing-prod",
+    name: "无境科技测试环境生产集群",
+  };
+  await mockIdentity(page, [principal.home_tenant, standardTenant, longChineseTenant]);
   await page.goto("/#/tenants");
 
   const trigger = page.getByRole("combobox", { name: "切换租户" });
@@ -449,16 +455,69 @@ test("uses the localized searchable tenant select with checkmark selection", asy
   await expect(listbox.getByPlaceholder("搜索租户")).toBeVisible();
   const selected = listbox.getByRole("option", { name: "系统管理" });
   await expect(selected).toHaveAttribute("aria-selected", "true");
-  // Selected option uses a checkmark only — no solid selected background fill.
+  // Selected option carries Satin's subtle neutral fill (--sn-fill-subtle) plus right-aligned check.
   await expect
     .poll(() =>
       selected.evaluate((element) => {
         const bg = getComputedStyle(element).backgroundColor;
-        return bg === "rgba(0, 0, 0, 0)" || bg === "transparent";
+        const match = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+        if (!match) return { hasSubtleBg: false, bg };
+        const alpha = match[4] === undefined ? 1 : Number(match[4]);
+        // Subtle tint: visible alpha (not fully transparent) and restrained (not a solid opaque block).
+        return { hasSubtleBg: alpha > 0.01 && alpha <= 0.2, bg };
       }),
     )
-    .toBe(true);
+    .toMatchObject({ hasSubtleBg: true });
   await expect(listbox.getByRole("option", { name: "Acme Team" })).toBeVisible();
+
+  // Regression guard: .sn-menu .sn-item's generic `> span` flex-grow rule must never
+  // inflate icon/check wrappers into equal-width columns that prematurely truncate labels.
+  const layout = await selected.evaluate((option) => {
+    const spans = Array.from(option.children).filter(
+      (child): child is HTMLElement => child.tagName === "SPAN",
+    );
+    const optionRect = option.getBoundingClientRect();
+    const iconRect = spans[0]?.getBoundingClientRect();
+    const labelEl = spans[1];
+    const labelRect = labelEl?.getBoundingClientRect();
+    const checkRect = spans[spans.length - 1]?.getBoundingClientRect();
+    return {
+      optionWidth: optionRect.width,
+      iconWidth: iconRect?.width ?? 0,
+      labelWidth: labelRect?.width ?? 0,
+      labelTruncated: labelEl ? labelEl.scrollWidth > labelEl.clientWidth : false,
+      iconToLabelGap: iconRect && labelRect ? labelRect.left - iconRect.right : 0,
+      checkWidth: checkRect?.width ?? 0,
+      checkRightGap: checkRect ? optionRect.right - checkRect.right : 999,
+    };
+  });
+  expect(layout.iconWidth).toBeLessThanOrEqual(24);
+  expect(layout.checkWidth).toBeLessThanOrEqual(24);
+  expect(layout.iconToLabelGap).toBeLessThanOrEqual(16);
+  expect(layout.checkRightGap).toBeLessThanOrEqual(16);
+  expect(layout.labelWidth).toBeGreaterThanOrEqual(150);
+  expect(layout.labelTruncated).toBe(false);
+
+  const longOption = listbox.getByRole("option", { name: longChineseTenant.name });
+  await expect(longOption).toBeVisible();
+  const longLayout = await longOption.evaluate((option) => {
+    const spans = Array.from(option.children).filter(
+      (child): child is HTMLElement => child.tagName === "SPAN",
+    );
+    const labelEl = spans[1];
+    const panelRect = option.closest('[role="listbox"]')?.getBoundingClientRect();
+    return {
+      iconWidth: spans[0]?.getBoundingClientRect().width ?? 0,
+      checkWidth: spans[spans.length - 1]?.getBoundingClientRect().width ?? 0,
+      labelTruncated: labelEl ? labelEl.scrollWidth > labelEl.clientWidth : false,
+      panelRight: panelRect?.right ?? 0,
+      viewportWidth: window.innerWidth,
+    };
+  });
+  expect(longLayout.iconWidth).toBeLessThanOrEqual(24);
+  expect(longLayout.checkWidth).toBeLessThanOrEqual(24);
+  expect(longLayout.labelTruncated).toBe(false);
+  expect(longLayout.panelRight).toBeLessThanOrEqual(longLayout.viewportWidth);
 });
 
 test("switching tenant remounts the current page and reloads tenant-scoped data @critical", async ({

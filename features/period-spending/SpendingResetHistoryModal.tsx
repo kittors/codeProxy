@@ -150,9 +150,10 @@ export function SpendingResetHistoryModal({
       size="xl"
     >
       {summary ? <div className="mb-4">{summary}</div> : null}
-      {/* 弹窗里的小表：不套外框，按行收高、最高 360px 后表内滚动。 */}
+      {/* 弹窗内数据表：使用标准 Satin 圆角细边外框与 fitColumns，按行收高、最高 360px 后表内滚动。 */}
       <DataGrid
-        frame={false}
+        frame
+        fitColumns
         label={title}
         columns={columns}
         rows={sortedEvents}

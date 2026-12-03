@@ -208,6 +208,27 @@ describe("computeGridLayout", () => {
     test("视口还没量出来（0）时不压，避免首帧先压窄再弹回", () => {
       expect(computeGridLayout(fit, 1, 0).widths.model).toBe(200);
     });
+
+    test("grow 列压到 minWidth 后仍放不下时，继续按余量收窄其余可压普通列，避免挤出假性横向滚动", () => {
+      const twoPhase = [
+        { id: "name", width: 184, minWidth: 148, shrink: true },
+        { id: "quota", width: 216, minWidth: 156, grow: 2, shrink: true },
+        { id: "rules", width: 132, minWidth: 96, grow: 1, shrink: true },
+        { id: "billing", width: 128, minWidth: 108, shrink: true },
+        { id: "lifetime", width: 112, minWidth: 104, shrink: true },
+        { id: "actions", width: 160, pin: "end" as const },
+      ];
+      // 合计 932；视口 820（差 112）：第一轮 grow 列合计余量 60 + 36 = 96 全部吃满，
+      // 剩余 16px 差额由第二轮非 grow 可压列（name 36 / billing 20 / lifetime 8）按余量分摊，不触发横滚。
+      const layout = computeGridLayout(twoPhase, 1, 820);
+      expect(layout.totalWidth).toBe(820);
+      expect(layout.widths.quota).toBe(156);
+      expect(layout.widths.rules).toBe(96);
+      expect(layout.widths.actions).toBe(160);
+      expect(layout.widths.name).toBeGreaterThanOrEqual(148);
+      expect(layout.widths.billing).toBeGreaterThanOrEqual(108);
+      expect(layout.widths.lifetime).toBeGreaterThanOrEqual(104);
+    });
   });
 });
 

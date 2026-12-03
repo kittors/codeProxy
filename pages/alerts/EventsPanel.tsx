@@ -7,7 +7,7 @@ import type {
   AlertEventDelivery,
   AlertSeverity,
 } from "@code-proxy/api-client";
-import { Button, DataGrid, surface, type DataGridColumn } from "@code-proxy/ui";
+import { Button, DataGrid, NumberFlowText, surface, type DataGridColumn } from "@code-proxy/ui";
 import { formatEventTime } from "./eventFormat";
 
 // 语义色只用淡底 + 同色字（和 IP 防护的尝试记录同一套），深色下换浅一档的字色。
@@ -172,9 +172,20 @@ export function EventsPanel({
             {t("alerts_page.events.title")}
           </h3>
           <p className="mt-0.5 text-xs text-sn-label3">
-            {items && items.length > 0
-              ? t("alerts_page.events.summary", { shown: items.length, total })
-              : t("alerts_page.events.desc")}
+            {items && items.length > 0 ? (
+              <NumberFlowText
+                template={t("alerts_page.events.summary", {
+                  shown: "{{shown}}",
+                  total: "{{total}}",
+                })}
+                tokens={{
+                  shown: { value: items.length, format: (v) => Math.round(v).toLocaleString() },
+                  total: { value: total, format: (v) => Math.round(v).toLocaleString() },
+                }}
+              />
+            ) : (
+              t("alerts_page.events.desc")
+            )}
           </p>
         </div>
         <Button

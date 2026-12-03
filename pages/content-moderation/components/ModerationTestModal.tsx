@@ -13,7 +13,6 @@ import {
   FormField,
   Modal,
   Textarea,
-  surface,
   type DataGridColumn,
 } from "@code-proxy/ui";
 
@@ -145,7 +144,7 @@ export function ModerationTestModal({ profile, onClose }: ModerationTestModalPro
       onSubmitShortcut={() => void run()}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={running}>
+          <Button variant="ghost" onClick={onClose} disabled={running}>
             {t("common.close")}
           </Button>
           <Button
@@ -260,21 +259,16 @@ export function ModerationTestModal({ profile, onClose }: ModerationTestModalPro
             ) : null}
 
             {scoreRows.length ? (
-              // 浅底框里的小表：不再套外框，最高 13rem 后表内滚动（表头吸顶）；
-              // 浅底框不设 --sn-backdrop，这里补上，行底色才和框一致。
-              <div
-                className={`overflow-hidden [--sn-backdrop:var(--sn-fill-subtle)] ${surface({ tone: "inset", radius: "xl" })}`}
-              >
-                <DataGrid<ScoreRow>
-                  frame={false}
-                  density="compact"
-                  label={t("content_moderation.score")}
-                  columns={scoreColumns}
-                  rows={scoreRows}
-                  rowKey={(row) => row.category}
-                  maxHeight="13rem"
-                />
-              </div>
+              <DataGrid<ScoreRow>
+                frame
+                fitColumns
+                density="compact"
+                label={t("content_moderation.score")}
+                columns={scoreColumns}
+                rows={scoreRows}
+                rowKey={(row) => row.category}
+                maxHeight="13rem"
+              />
             ) : null}
           </section>
         ) : null}

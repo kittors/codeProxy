@@ -149,9 +149,10 @@ describe("InFlightCard", () => {
 
   test("says how many of how many it lists when the backend caps the list", () => {
     renderCard(inFlight([streaming], 640));
-    expect(screen.getByRole("heading", { name: /^Requests in flight/ })).toHaveTextContent(
-      "The oldest 1 of 640 on this node",
-    );
+    const heading = screen.getByRole("heading", { name: /^Requests in flight/ });
+    expect(
+      heading.querySelector('[data-flow-text="The oldest 1 of 640 on this node"]'),
+    ).toBeInTheDocument();
   });
 
   test("an empty list and a failed load each say so", () => {
@@ -173,6 +174,10 @@ describe("InFlightCard", () => {
     const rows = screen.getAllByRole("row").slice(1);
     expect(rows[0]).toHaveTextContent("moderating");
     expect(rows[1]).toHaveTextContent("排队");
-    expect(screen.getByRole("heading", { name: /^在途请求/ })).toHaveTextContent("本节点 2 个");
+    expect(
+      screen
+        .getByRole("heading", { name: /^在途请求/ })
+        .querySelector('[data-flow-text="本节点 2 个"]'),
+    ).toBeInTheDocument();
   });
 });

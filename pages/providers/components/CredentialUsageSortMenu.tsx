@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { ArrowDownWideNarrow, ArrowUpNarrowWide, ListOrdered } from "@code-proxy/ui/icons";
+import { ArrowDownWideNarrow, ArrowUpNarrowWide, Check, ListOrdered } from "@code-proxy/ui/icons";
 import { Button, DropdownMenu } from "@code-proxy/ui";
 import {
   CREDENTIAL_USAGE_SORT_MODES,
@@ -53,22 +53,31 @@ export function CredentialUsageSortMenu({
         </Button>
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
-        <DropdownMenu.Content align="start" sideOffset={6}>
-          {CREDENTIAL_USAGE_SORT_MODES.map((candidate) => {
-            const Icon = MODE_ICONS[candidate];
-            return (
-              <DropdownMenu.Item
-                key={candidate}
-                onSelect={() => onChange(candidate)}
-                data-testid={`credential-usage-sort-${candidate}`}
-              >
-                <Icon size={14} />
-                <span className={candidate === mode ? "font-semibold" : undefined}>
-                  {t(MODE_LABEL_KEYS[candidate])}
-                </span>
-              </DropdownMenu.Item>
-            );
-          })}
+        <DropdownMenu.Content align="start" sideOffset={6} className="space-y-0.5">
+          <DropdownMenu.RadioGroup
+            value={mode}
+            onValueChange={(next) => onChange(next as CredentialUsageSortMode)}
+          >
+            {CREDENTIAL_USAGE_SORT_MODES.map((candidate) => {
+              const Icon = MODE_ICONS[candidate];
+              const selected = candidate === mode;
+              return (
+                <DropdownMenu.RadioItem
+                  key={candidate}
+                  value={candidate}
+                  data-testid={`credential-usage-sort-${candidate}`}
+                >
+                  <Icon size={14} className="shrink-0" aria-hidden="true" />
+                  <span className="min-w-0 flex-1 truncate">{t(MODE_LABEL_KEYS[candidate])}</span>
+                  {selected ? (
+                    <span className="sn-chk inline-flex items-center">
+                      <Check size={14} aria-hidden="true" />
+                    </span>
+                  ) : null}
+                </DropdownMenu.RadioItem>
+              );
+            })}
+          </DropdownMenu.RadioGroup>
         </DropdownMenu.Content>
       </DropdownMenu.Portal>
     </DropdownMenu.Root>

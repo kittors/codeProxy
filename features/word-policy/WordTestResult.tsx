@@ -191,21 +191,16 @@ export function WordTestResult({ input, result }: WordTestResultProps) {
 
       {result.matches.length > 0 ? (
         <div className="space-y-1.5">
-          {/* 浅底框里的小表：不再套外框，最高 13rem 后表内滚动（表头吸顶）。
-              浅底框不设 --sn-backdrop，这里补上，表格的行底色、悬停色才和框一致。 */}
-          <div
-            className={`overflow-hidden [--sn-backdrop:var(--sn-fill-subtle)] ${surface({ tone: "inset", radius: "xl" })}`}
-          >
-            <DataGrid<Match>
-              frame={false}
-              density="compact"
-              label={t("content_moderation.words.test_hits_in_text")}
-              columns={matchColumns}
-              rows={result.matches}
-              rowKey={(match) => `${match.layer}:${match.rule_id}:${match.start}:${match.end}`}
-              maxHeight="13rem"
-            />
-          </div>
+          <DataGrid<Match>
+            frame
+            fitColumns
+            density="compact"
+            label={t("content_moderation.words.test_hits_in_text")}
+            columns={matchColumns}
+            rows={result.matches}
+            rowKey={(match) => `${match.layer}:${match.rule_id}:${match.start}:${match.end}`}
+            maxHeight="13rem"
+          />
           {result.match_count > result.matches.length ? (
             <p className="text-xs text-sn-label3">
               {t("content_moderation.words.test_more_hits", {

@@ -108,6 +108,7 @@ describe("explainFailure", () => {
     expect(failedWith({ status: 400, cause: "upstream_content_refusal" })).toBe(
       "upstream_content_refusal",
     );
+    expect(failedWith({ status: 400, cause: "safety_block" })).toBe("upstream_safety_block");
     expect(failedWith({ cause: "first_token_timeout" })).toBe("upstream_timeout");
     expect(failedWith({ cause: "network_error" })).toBe("network");
     // A cause it does not know falls back to the status.
@@ -124,6 +125,12 @@ describe("explainFailure", () => {
     // the gateway acts on; a bare 400 would have been read as an invalid request.
     expect(category({ code: "cyber_policy", status: 400, upstreamStatus: 400 })).toBe(
       "upstream_content_refusal",
+    );
+    expect(
+      category({ code: "misalignment_policy_violation", status: 400, upstreamStatus: 400 }),
+    ).toBe("upstream_safety_block");
+    expect(category({ code: "session_safety_blocked", status: 400, upstreamStatus: 0 })).toBe(
+      "session_safety_blocked",
     );
     expect(category({ code: "invalid_request_error", status: 400, upstreamStatus: 400 })).toBe(
       "upstream_request",
@@ -210,6 +217,19 @@ describe("explainFailure", () => {
       ],
     });
     expect(category({ trace: passedOver })).toBe("virtual_model");
+  });
+
+  test("classifies egress proxy fault codes explicitly", () => {
+    expect(category({ code: "proxy_auth_failed" })).toBe("proxy_auth_failed");
+    expect(category({ code: "proxy_breaker_open" })).toBe("proxy_breaker_open");
+    expect(category({ code: "egress_unavailable" })).toBe("proxy_breaker_open");
+    expect(category({ code: "proxy_timeout" })).toBe("proxy_timeout");
+    expect(category({ code: "proxy_connection_refused" })).toBe("proxy_unreachable");
+    expect(category({ code: "proxy_invalid_url" })).toBe("proxy_invalid_url");
+    expect(failureExplanationKeys({ category: "proxy_auth_failed" }, false)).toEqual({
+      label: "error_detail.category.proxy_auth_failed",
+      hint: "error_detail.hint.proxy_auth_failed",
+    });
   });
 
   test("falls back to the status, and to nothing when there is none", () => {

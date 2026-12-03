@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { NumberFlow, NumberFlowText } from "@code-proxy/ui";
 import { Database } from "@code-proxy/ui/icons";
 import { MeterBar, meterTone, type UsageLevel } from "@features/monitor-widgets/monitorVisuals";
 import { formatBytes } from "./systemFormat";
@@ -96,9 +97,20 @@ export function ClusterDatabaseCard({
         <MetricCell
           testId="db-connections"
           label={t("cluster_nodes.connections")}
-          aside={connections ? `${Math.round(connections.pct)}%` : undefined}
+          aside={
+            connections ? <NumberFlow value={Math.round(connections.pct)} format={(v) => `${Math.round(v)}%`} /> : undefined
+          }
           level={connections?.level}
-          value={connections ? `${connections.client} / ${connections.max}` : EMPTY}
+          value={
+            connections ? (
+              <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                <NumberFlow value={connections.client} format={(v) => String(Math.round(v))} />
+                <span>/</span>
+                <NumberFlow value={connections.max} format={(v) => String(Math.round(v))} />
+              </span>
+            ) : null
+          }
+          valueTitle={connections ? `${connections.client} / ${connections.max}` : undefined}
           bar={
             connections ? (
               <MeterBar pct={connections.pct} tone={meterTone(connections.level, "sky")} className="h-bar-sm" />
@@ -117,9 +129,19 @@ export function ClusterDatabaseCard({
         <MetricCell
           testId="db-host-disk"
           label={hostDisk ? t("cluster_nodes.host_disk_cell", { mount: hostDisk.mount }) : t("cluster_nodes.host_disk")}
-          aside={hostDisk ? `${Math.round(hostDisk.pct)}%` : undefined}
+          aside={hostDisk ? <NumberFlow value={Math.round(hostDisk.pct)} format={(v) => `${Math.round(v)}%`} /> : undefined}
           level={hostDisk?.level}
           value={
+            hostDisk ? (
+              <NumberFlowText
+                template={t("cluster_nodes.disk_available", { size: "{{size}}" })}
+                tokens={{ size: { value: hostDisk.availableBytes, format: formatBytes } }}
+              />
+            ) : (
+              t("cluster_nodes.host_disk_none")
+            )
+          }
+          valueTitle={
             hostDisk
               ? t("cluster_nodes.disk_available", { size: formatBytes(hostDisk.availableBytes) })
               : t("cluster_nodes.host_disk_none")
@@ -140,7 +162,8 @@ export function ClusterDatabaseCard({
           testId="db-wal"
           label={t("cluster_nodes.wal")}
           level={worstLevel(view.walLevel, slotsLevel)}
-          value={walBytes === undefined ? EMPTY : formatBytes(walBytes)}
+          value={walBytes === undefined ? null : <NumberFlow value={walBytes} format={formatBytes} />}
+          valueTitle={walBytes === undefined ? undefined : formatBytes(walBytes)}
           bar={
             mainSlot?.keepRatio == null ? undefined : (
               <MeterBar pct={mainSlot.keepRatio * 100} tone={meterTone(mainSlot.level, "indigo")} className="h-bar-sm" />
@@ -165,7 +188,8 @@ export function ClusterDatabaseCard({
           testId="db-throughput"
           label={t("cluster_nodes.cache_hit")}
           level={view.cacheLevel}
-          value={view.cacheHitRatio === null ? EMPTY : formatHitRatio(view.cacheHitRatio)}
+          value={view.cacheHitRatio === null ? null : <NumberFlow value={view.cacheHitRatio} format={formatHitRatio} />}
+          valueTitle={view.cacheHitRatio === null ? undefined : formatHitRatio(view.cacheHitRatio)}
           bar={
             view.cacheHitRatio === null ? undefined : (
               <MeterBar pct={view.cacheHitRatio * 100} tone={meterTone(view.cacheLevel, "emerald")} className="h-bar-sm" />
@@ -184,20 +208,24 @@ export function ClusterDatabaseCard({
       </MetricGrid>
 
       <StatStrip>
-        <Stat label={t("cluster_nodes.stat_db_size")} value={formatBytes(db.size_bytes)} />
+        <Stat label={t("cluster_nodes.stat_db_size")} value={<NumberFlow value={db.size_bytes} format={formatBytes} />} />
         <Stat
           label={t("cluster_nodes.stat_tps")}
-          value={view.commitsPerSecond === null ? EMPTY : view.commitsPerSecond.toFixed(1)}
+          value={
+            view.commitsPerSecond === null ? null : (
+              <NumberFlow value={view.commitsPerSecond} format={(v) => v.toFixed(1)} />
+            )
+          }
         />
         <Stat
           label={t("cluster_nodes.stat_xid")}
-          value={formatXid(db.xid_age)}
+          value={<NumberFlow value={db.xid_age} format={formatXid} />}
           level={view.xidLevel}
           title={t("cluster_nodes.xid_title", { age: db.xid_age.toLocaleString() })}
         />
         <Stat
           label={t("cluster_nodes.stat_host_load")}
-          value={hostLoad ? hostLoad.load1.toFixed(2) : EMPTY}
+          value={hostLoad ? <NumberFlow value={hostLoad.load1} format={(v) => v.toFixed(2)} /> : null}
           title={
             hostLoad
               ? t("cluster_nodes.load_title", {

@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { NumberFlowText } from "@code-proxy/ui";
 
 type ProviderSummaryStripProps = {
   count: number;
@@ -22,16 +23,28 @@ export function ProviderSummaryStrip({
   return (
     <div className="flex items-center gap-3 px-4 py-2 text-xs">
       <span className="font-medium text-sn-label3">
-        {t("providers.total_configs", { count })}
+        <NumberFlowText
+          template={t("providers.total_configs", { count, skipInterpolation: true })}
+          tokens={{ count: { value: count, format: (v) => Math.round(v).toLocaleString() } }}
+        />
       </span>
       <span className="inline-flex items-center gap-1 text-sn-label2 colorful:text-emerald-600 colorful:dark:text-emerald-400">
         <span className="size-1.5 rounded-full bg-emerald-500" />
-        {t("providers.enabled_count", { count: enabledCount })}
+        <NumberFlowText
+          template={t("providers.enabled_count", { count: enabledCount, skipInterpolation: true })}
+          tokens={{ count: { value: enabledCount, format: (v) => Math.round(v).toLocaleString() } }}
+        />
       </span>
       {disabledCount > 0 ? (
         <span className="inline-flex items-center gap-1 text-sn-label2 colorful:text-rose-600 colorful:dark:text-rose-400">
           <span className="size-1.5 rounded-full bg-amber-500 colorful:bg-rose-500" />
-          {t("providers.disabled_count", { count: disabledCount })}
+          <NumberFlowText
+            template={t("providers.disabled_count", {
+              count: disabledCount,
+              skipInterpolation: true,
+            })}
+            tokens={{ count: { value: disabledCount, format: (v) => Math.round(v).toLocaleString() } }}
+          />
         </span>
       ) : null}
     </div>

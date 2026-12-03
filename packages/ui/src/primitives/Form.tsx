@@ -88,7 +88,7 @@ function FormField({
   optional = false,
   orientation = "vertical",
   htmlFor,
-  reserveMeta = true,
+  reserveMeta = false,
   valueLength,
   maxLength,
   labelWidth,
@@ -122,7 +122,7 @@ function FormField({
   );
 
   const control = (
-    <FormControl className={isHorizontal ? "min-w-0 w-full" : undefined}>{children}</FormControl>
+    <FormControl className="min-w-0 w-full">{children}</FormControl>
   );
 
   const infoRow =
@@ -179,7 +179,7 @@ function FormField({
         data-orientation={orientation}
         data-invalid={invalid || undefined}
         className={cn(
-          "sn-field",
+          "sn-field content-start",
           invalid ? "sn-bad" : null,
           isHorizontal ? "flex items-start gap-x-3" : null,
           className,

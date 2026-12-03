@@ -1,7 +1,8 @@
 /* Satin：表单。尺寸照 04 号 §8（sm 28、md 32、lg 36、xl 40），交互照 09 号 §2、§7。 */
 /* ———— 字段：标签、控件、帮助文字、错误 ———— */
 @layer satin {
-.sn-field { display: grid; gap: 6px; min-width: 0; }
+/* 显式列轨道 minmax(0, 1fr)：防止隐式 auto 轨道被内部长文本触发器/控件撑破外层网格列宽与弹窗边界 */
+.sn-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-width: 0; }
 .sn-field > .sn-lbl { display: flex; align-items: baseline; gap: 6px; font: 500 calc(13px * var(--sn-font-scale, 1))/calc(18px * var(--sn-font-scale, 1)) var(--sn-sans); color: var(--sn-label); }
 .sn-field > .sn-lbl .sn-opt { font-weight: 400; color: var(--sn-label3); font-size: calc(12px * var(--sn-font-scale, 1)); }
 .sn-field > .sn-lbl .sn-aside { margin-left: auto; font-weight: 400; }

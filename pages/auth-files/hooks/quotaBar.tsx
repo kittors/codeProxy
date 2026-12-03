@@ -60,14 +60,14 @@ export const renderQuotaBarNode = (
   const labelSuffix = separatorAt > 0 ? translatedLabel.slice(separatorAt + 1) : null;
   const percentText =
     (item?.value ? translateQuotaText(item.value) : undefined) ??
-    (normalized === null ? "--" : `${Math.round(normalized)}%`);
-  // Keep a fixed-height meta row so bars stay evenly spaced; hide "--" when empty.
+    (normalized === null ? undefined : `${Math.round(normalized)}%`);
+  // Keep a fixed-height meta row so bars stay evenly spaced; hide empty percent text.
   const detailText = formatQuotaItemDetailText(item);
   // The bar prints the short countdown; the full one stays in the tooltip and
   // on the countdown's own hover title, so no precision is lost by shortening.
   const shortDetailText = formatQuotaItemDetailTextShort?.(item) ?? detailText;
   const spend = describeQuotaItemSpend?.(item) ?? null;
-  const tooltipParts = [translatedLabel, percentText];
+  const tooltipParts = [translatedLabel, ...(percentText ? [percentText] : [])];
   if (detailText) tooltipParts.push(detailText);
   if (spend) tooltipParts.push(spend.title);
   const bar = (

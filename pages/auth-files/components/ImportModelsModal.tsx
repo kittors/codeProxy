@@ -63,7 +63,7 @@ export function ImportModelsModal({
   return (
     <Modal
       open={open}
-      title={t("auth_files.import_title", { name: importChannel || "--" })}
+      title={t("auth_files.import_title", { name: importChannel || "" })}
       description={t("auth_files.fetch_models_desc")}
       icon={<ListPlus />}
       size="md"
@@ -80,7 +80,7 @@ export function ImportModelsModal({
       }
       footer={
         <>
-          <Button variant="secondary" onClick={() => setImportOpen(false)}>
+          <Button variant="ghost" onClick={() => setImportOpen(false)}>
             {t("auth_files.cancel")}
           </Button>
           <Button
@@ -116,9 +116,8 @@ export function ImportModelsModal({
             data-dismiss-safe=""
           />
 
-          {/* 一层无边淡底装下「全选」行和列表，不再描边、也不再用分隔线切出表头。 */}
           <div className="overflow-hidden rounded-xl bg-sn-subtle">
-            <div className="flex items-center justify-between gap-3 px-3 pt-2.5 pb-1">
+            <div className="flex items-center justify-between gap-3 px-3 py-2.5">
               <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-sn-label2">
                 <Checkbox
                   checked={allVisibleSelected}
@@ -131,13 +130,13 @@ export function ImportModelsModal({
                 {t("auth_files.import_select_visible")}
               </label>
               {importSelected.size > 0 ? (
-                <button
-                  type="button"
+                <Button
+                  size="xs"
+                  variant="ghost"
                   onClick={() => setImportSelected(new Set())}
-                  className="rounded-full px-2 py-0.5 text-xs text-sn-label3 transition-colors hover:bg-sn-hover hover:text-sn-label"
                 >
                   {t("auth_files.import_clear_selection")}
-                </button>
+                </Button>
               ) : null}
             </div>
             {importFilteredModels.length === 0 ? (

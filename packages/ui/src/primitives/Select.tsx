@@ -111,6 +111,18 @@ export function Select({
     if (disabled) setOpen(false);
   }, [disabled]);
 
+  // Scroll the selected option into view when opening long lists.
+  useEffect(() => {
+    if (!isOpen) return;
+    const frame = window.requestAnimationFrame(() => {
+      const selectedEl = listRef.current?.querySelector<HTMLElement>('[aria-selected="true"]');
+      if (selectedEl && typeof selectedEl.scrollIntoView === "function") {
+        selectedEl.scrollIntoView({ block: "nearest" });
+      }
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [isOpen]);
+
   /* Keyboard navigation */
   useEffect(() => {
     if (!isOpen) return;
@@ -143,15 +155,29 @@ export function Select({
     return () => document.removeEventListener("keydown", handleKey);
   }, [isOpen, options, value]);
 
-  const selectedLabel = useMemo(() => {
-    const match = options.find((o) => o.value === value);
-    return match ? (match.triggerLabel ?? match.label) : null;
-  }, [options, value]);
+  const selectedOption = useMemo(
+    () => options.find((o) => o.value === value) ?? null,
+    [options, value],
+  );
+  const selectedLabel = selectedOption
+    ? (selectedOption.triggerLabel ?? selectedOption.label)
+    : null;
+  const triggerTitle =
+    typeof selectedOption?.triggerLabel === "string"
+      ? selectedOption.triggerLabel
+      : typeof selectedOption?.label === "string"
+        ? selectedOption.label
+        : undefined;
+  const resolvedMaxWidth =
+    floating.maxWidth > 0
+      ? `${Math.min(Math.max(420, floating.anchorWidth), floating.maxWidth)}px`
+      : "min(420px, calc(100vw - 16px))";
 
   const handleSelect = useCallback(
-    (v: string) => {
+    (v: string, viaKeyboard = false) => {
       onChange(v);
       setOpen(false);
+      if (viaKeyboard) triggerRef.current?.focus({ preventScroll: true });
     },
     [onChange],
   );
@@ -170,6 +196,7 @@ export function Select({
         aria-label={ariaLabel}
         aria-invalid={ariaInvalid}
         aria-describedby={ariaDescribedBy}
+        title={triggerTitle}
         disabled={disabled}
         data-state={selectTriggerState(isOpen)}
         onClick={() => setOpen((prev) => !prev)}
@@ -212,15 +239,15 @@ export function Select({
                 top: floating.top,
                 left: floating.left,
                 minWidth: Math.max(floating.anchorWidth, 120),
-                maxWidth: "min(500px, 90vw)",
+                maxWidth: resolvedMaxWidth,
                 transformOrigin: floating.origin,
               }}
             >
               {/* 面板本身保留圆角与投影，滚动交给里面这一层：选项多到要滚时上下渐隐，不会被面板边缘一刀切断。 */}
               <div
                 ref={listFade.ref}
-                style={{ maxHeight: Math.min(280, floating.availableHeight) }}
-                className="overflow-y-auto overscroll-contain p-1.5"
+                style={{ maxHeight: Math.min(320, floating.availableHeight) }}
+                className="space-y-0.5 overflow-y-auto overscroll-contain p-1.5"
               >
                 {options.map((opt) => {
                   const selected = opt.value === value;
@@ -230,13 +257,21 @@ export function Select({
                       type="button"
                       role="option"
                       aria-selected={selected}
-                      onClick={() => handleSelect(opt.value)}
+                      onClick={(event) => handleSelect(opt.value, event.detail === 0)}
                       className={cn(
                         selectOptionBase,
                         selected ? selectOptionSelected : selectOptionIdle,
                       )}
                     >
-                      <span className="min-w-0 flex-1">{opt.label}</span>
+                      <span
+                        className={cn(
+                          "min-w-0 flex-1 text-left",
+                          typeof opt.label === "string" ? "truncate" : null,
+                        )}
+                        title={typeof opt.label === "string" ? opt.label : undefined}
+                      >
+                        {opt.label}
+                      </span>
                       {selected ? (
                         <Icon name="check" size={15} className={selectOptionCheck} />
                       ) : null}

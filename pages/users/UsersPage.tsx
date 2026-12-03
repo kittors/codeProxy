@@ -219,7 +219,9 @@ export function UsersPage() {
                     );
                   }}
                 />
-                <span className="text-sm text-sn-label2">{label}</span>
+                {user.status === "locked" ? (
+                  <span className="text-xs font-medium text-sn-warning">{label}</span>
+                ) : null}
               </div>
             </PermissionGate>
           );

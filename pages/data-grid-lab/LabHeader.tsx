@@ -1,5 +1,7 @@
 import {
   HoverTooltip,
+  NumberFlow,
+  Skeleton,
   formatCompactNumber,
   formatDurationMs,
   formatInteger,
@@ -111,43 +113,70 @@ export function LabSummaryStrip({
   summary: LabSummary | null;
   pending: boolean;
 }) {
-  const dash = "—";
-  const value = (render: (data: LabSummary) => ReactNode) =>
-    pending || !summary ? dash : render(summary);
-  const successRate = (data: LabSummary) =>
-    data.total > 0 ? formatPercent((data.success + data.retried) / data.total) : dash;
-  const cacheRate = (data: LabSummary) =>
-    data.inputTokens > 0 ? formatPercent(data.cacheReadTokens / data.inputTokens) : dash;
+  const loading = pending || !summary;
+  const sk = (w = "w-10") => <Skeleton className={`h-3.5 ${w}`} rounded="full" />;
+  const hasSuccess = !loading && summary.total > 0;
+  const hasCache = !loading && summary.inputTokens > 0;
   return (
     <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs" aria-live="polite">
       <Stat
         label="请求"
         width="min-w-[6ch]"
-        value={value((data) => formatInteger(data.total))}
+        value={loading ? sk("w-11") : <NumberFlow value={summary.total} format={(v) => formatInteger(Math.round(v))} />}
         hint="当前时间范围与筛选条件下的请求数"
       />
-      <Stat label="成功率" value={value(successRate)} hint="成功 + 重试后成功，占全部请求的比例" />
+      {loading || hasSuccess ? (
+        <Stat
+          label="成功率"
+          value={
+            loading ? (
+              sk("w-10")
+            ) : (
+              <NumberFlow
+                value={(summary.success + summary.retried) / summary.total}
+                format={(v) => formatPercent(v)}
+              />
+            )
+          }
+          hint="成功 + 重试后成功，占全部请求的比例"
+        />
+      ) : null}
       <Stat
         label="输入"
-        value={value((data) => formatCompactNumber(data.inputTokens))}
+        value={loading ? sk("w-10") : <NumberFlow value={summary.inputTokens} format={(v) => formatCompactNumber(v)} />}
         hint="输入 token 合计（含缓存读取与写入）"
       />
       <Stat
         label="输出"
-        value={value((data) => formatCompactNumber(data.outputTokens))}
+        value={loading ? sk("w-10") : <NumberFlow value={summary.outputTokens} format={(v) => formatCompactNumber(v)} />}
         hint="输出 token 合计（含推理）"
       />
-      <Stat label="缓存命中" value={value(cacheRate)} hint="缓存读取 ÷ 输入合计" />
+      {loading || hasCache ? (
+        <Stat
+          label="缓存命中"
+          value={
+            loading ? (
+              sk("w-10")
+            ) : (
+              <NumberFlow
+                value={summary.cacheReadTokens / summary.inputTokens}
+                format={(v) => formatPercent(v)}
+              />
+            )
+          }
+          hint="缓存读取 ÷ 输入合计"
+        />
+      ) : null}
       <Stat
         label="费用"
         width="min-w-[7ch]"
-        value={value((data) => formatUsd(data.cost))}
+        value={loading ? sk("w-12") : <NumberFlow value={summary.cost} format={(v) => formatUsd(v)} />}
         hint="按模型目录价格估算的费用合计"
       />
       <Stat
         label="首字中位数"
         width="min-w-[6ch]"
-        value={value((data) => formatDurationMs(data.medianFirstTokenMs))}
+        value={loading ? sk("w-11") : <NumberFlow value={summary.medianFirstTokenMs} format={(v) => formatDurationMs(v)} />}
         hint="一半请求在这个时间内收到第一个 token"
       />
     </div>

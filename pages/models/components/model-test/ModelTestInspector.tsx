@@ -125,7 +125,7 @@ function RawProvenance({ provenance }: { provenance: ModelTestC2PA }) {
           : t("models_page.test_meta_show_raw_manifest")}
       </button>
       {open ? (
-        <pre className="mt-1 max-h-40 overflow-auto rounded-md bg-sn-subtle px-2 py-1.5 text-2xs text-sn-label2">
+        <pre className="mt-1 max-h-40 overflow-auto rounded-md border border-sn-line bg-sn-raised px-2.5 py-2 text-2xs text-sn-label2">
           {provenance.fields?.map((field) => `${field.key}: ${field.value}`).join("\n")}
         </pre>
       ) : null}
@@ -167,7 +167,7 @@ function Disclosure({
 
 function JSONBlock({ value }: { value: unknown }) {
   return (
-    <pre className="max-h-56 overflow-auto rounded-md bg-sn-subtle px-2 py-1.5 text-2xs leading-relaxed text-sn-label2">
+    <pre className="max-h-56 overflow-auto rounded-md border border-sn-line bg-sn-raised px-2.5 py-2 text-2xs leading-relaxed text-sn-label2">
       {JSON.stringify(value, null, 2)}
     </pre>
   );

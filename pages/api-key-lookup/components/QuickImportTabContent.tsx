@@ -19,7 +19,7 @@ import {
   readTenantBucketMapEntry,
   updateTenantBucketMapEntry,
 } from "@code-proxy/domain";
-import { Button, surface } from "@code-proxy/ui";
+import { Button, Skeleton, surface } from "@code-proxy/ui";
 import { Card } from "@code-proxy/ui";
 import { EmptyState } from "@code-proxy/ui";
 import { copyTextToClipboard } from "@code-proxy/ui";
@@ -199,9 +199,9 @@ function QuickImportLoadingSkeleton() {
         {SKELETON_GROUPS.map((group) => (
           <section key={group} className="space-y-3">
             <div className="flex items-center gap-2">
-              <span className="h-4 w-4 rounded-md bg-sn-sunken motion-safe:animate-pulse" />
-              <span className="h-4 w-24 rounded-md bg-sn-sunken motion-safe:animate-pulse" />
-              <span className="h-5 w-8 rounded-full bg-sn-sunken motion-safe:animate-pulse" />
+              <Skeleton className="h-4 w-4" rounded="sm" />
+              <Skeleton className="h-4 w-24" rounded="sm" />
+              <Skeleton className="h-5 w-8" rounded="full" />
             </div>
             <div className="grid gap-3 md:grid-cols-2">
               {[0, 1].map((index) => (
@@ -209,13 +209,13 @@ function QuickImportLoadingSkeleton() {
                   key={index}
                   className={`${surface({ radius: "2xl" })} flex min-h-[116px] items-start gap-4 p-4`}
                 >
-                  <span className="h-5 w-5 shrink-0 rounded-md bg-sn-sunken motion-safe:animate-pulse" />
+                  <Skeleton className="h-5 w-5 shrink-0" rounded="sm" />
                   <span className="min-w-0 flex-1 space-y-3 pt-0.5">
-                    <span className="block h-4 w-1/2 rounded-md bg-sn-sunken motion-safe:animate-pulse" />
-                    <span className="block h-3 w-2/3 rounded-md bg-sn-sunken motion-safe:animate-pulse" />
+                    <Skeleton className="block h-4 w-1/2" rounded="sm" />
+                    <Skeleton className="block h-3 w-2/3" rounded="sm" />
                     <span className="flex gap-2 pt-1">
-                      <span className="h-5 w-24 rounded-md bg-sn-sunken motion-safe:animate-pulse" />
-                      <span className="h-5 w-16 rounded-md bg-sn-sunken motion-safe:animate-pulse" />
+                      <Skeleton className="h-5 w-24" rounded="sm" />
+                      <Skeleton className="h-5 w-16" rounded="sm" />
                     </span>
                   </span>
                 </div>
@@ -382,7 +382,7 @@ export function QuickImportTabContent({
             href={CC_SWITCH_RELEASES_URL}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-sn-raised px-3 text-xs font-semibold text-sn-label border border-sn-line-control transition-[background-color,box-shadow] hover:bg-sn-hover-solid hover:border-sn-line-control-hover focus-visible:border-sn-focus focus-visible:shadow-[0_0_0_3px_var(--sn-ring)]"
+            className="sn-btn sn-secondary shrink-0"
           >
             {t("apikey_lookup.quick_import_download_latest")}
             <ExternalLink size={13} />

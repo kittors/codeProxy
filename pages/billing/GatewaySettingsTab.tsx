@@ -14,7 +14,6 @@ import {
   FormField,
   TextInput,
   ToggleSwitch,
-  surface,
   useToast,
 } from "@code-proxy/ui";
 
@@ -178,9 +177,7 @@ export function GatewaySettingsTab({
             </FormField>
           </div>
 
-          <div
-            className={`${surface({ tone: "inset", radius: "xl" })} flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-xs`}
-          >
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-sn-subtle px-3.5 py-2.5 text-xs">
             <div className="min-w-0 flex-1">
               <div className="text-2xs text-sn-label3">{t("billing_admin.notify_url_label")}</div>
               <div className="truncate font-mono text-sn-label2">{notifyUrl}</div>
@@ -194,8 +191,8 @@ export function GatewaySettingsTab({
                 <span
                   className={
                     result.ok
-                      ? "inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400"
-                      : "inline-flex items-center gap-1.5 text-rose-600 dark:text-rose-400"
+                      ? "inline-flex items-center gap-1.5 text-sn-success"
+                      : "inline-flex items-center gap-1.5 text-sn-danger"
                   }
                 >
                   {result.ok ? <CheckCircle2 size={14} /> : <XCircle size={14} />}
