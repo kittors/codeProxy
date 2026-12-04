@@ -9,10 +9,10 @@
 // 中途又来新值：从当前看到的位置接着滚，不跳。减少动态效果时直接换。只动 transform、opacity、filter 和这一位的宽度。
 
 const NS = "http://www.w3.org/2000/svg", COPIES = 5, REST = 20, STAGGER = 30;
-// 竖条是 0～9 重复 5 遍，平时停在第 3 遍。
-// 用相对 50 行总高的百分比位移替代 `em`：在非整数缩放（如 --ui-scale: 0.9）下，浏览器会对每行
-// 1.4em 行高取整，若仍用 `-pos * 1.4em` 平移，20~29 倍累积取整误差会导致数字 7/8/9 与 0/1/2
-// 产生 1~3px 垂直错位；百分比直接参照 `.sn-nf-col` 真实总高，亚像素误差恒为 0。
+// 竖条是 0～9 重复 5 遍，滚动期间在第 3 遍附近做百分比位移，动画结束后收拢为单字符无偏移静止态。
+// 静止态不保留 50 行 white-space: pre 文本和 translateY：在非整数缩放（如 --ui-scale: 0.9）下，
+// Chromium 对多行纯文本逐行像素取整会导致 7/8/9 与 0/1/2 出现 1–2px 垂直漂移；单字符静止态与相邻
+// 符号共享完全一致的 1.4em 行盒，垂直误差严格为 0px。
 const STRIP_LINES = COPIES * 10;
 const posTransform = (pos) => `translateY(${(-pos / STRIP_LINES) * 100}%)`;
 const EASE = "cubic-bezier(.2, .85, .25, 1)";
@@ -36,14 +36,28 @@ export function numberFlow(el, { value = 0, format = (v) => Number(v).toLocaleSt
   const sr = document.createElement("span"); sr.className = "sn-nf-sr"; el.append(sr);
   let cur = value, slots = [], destroyed = false;
   const rolls = () => style === "roll" || style === "blur";
+  const parkCol = (s, digit) => {
+    s.v = digit;
+    s.pos = REST + digit;
+    if (!s.col) return;
+    delete s.col.dataset.rolling;
+    s.col.textContent = String(digit);
+    s.col.style.transform = "";
+  };
+  const armCol = (s) => {
+    if (!s.col || s.col.dataset.rolling === "true") return;
+    s.col.dataset.rolling = "true";
+    s.col.textContent = STRIP;
+    s.col.style.transform = posTransform(s.pos);
+  };
   // ———— 一位 ————
   function makeSlot(ch) {
     const d = /\d/.test(ch), s = { kind: d ? "d" : "c", ch, v: d ? +ch : null, el: document.createElement("span") };
     s.el.className = d ? "sn-nf-d" : "sn-nf-c"; s.el.setAttribute("aria-hidden", "true");
     if (!d) { s.el.textContent = ch; return s; }
     if (rolls()) {
-      s.col = document.createElement("span"); s.col.className = "sn-nf-col"; s.col.textContent = STRIP; s.el.append(s.col);
-      s.pos = REST + s.v; s.col.style.transform = posTransform(s.pos);
+      s.col = document.createElement("span"); s.col.className = "sn-nf-col"; s.el.append(s.col);
+      parkCol(s, s.v);
       if (style === "blur") {
         const f = document.createElementNS(NS, "filter"), id = "nfb" + ++fid; f.id = id; f.setAttribute("x", "-10%"); f.setAttribute("y", "-20%"); f.setAttribute("width", "120%"); f.setAttribute("height", "140%");
         f.innerHTML = '<feGaussianBlur stdDeviation="0 0"><animate attributeName="stdDeviation" begin="indefinite" fill="freeze" calcMode="spline" keySplines=".2 .8 .3 1; .4 0 .6 1; .4 0 .6 1"/></feGaussianBlur>';
@@ -75,7 +89,7 @@ export function numberFlow(el, { value = 0, format = (v) => Number(v).toLocaleSt
   }
   function roll(s, to, dir, delay) {
     let start = s.pos;
-    if (s.anim) { start = curPos(s); stopAnim(s.anim); s.anim = null; }
+    if (s.anim) { start = curPos(s); stopAnim(s.anim); s.anim = null; } else { armCol(s); }
     let target = Math.floor(start) + ((to - (Math.floor(start) % 10)) % 10 + 10) % 10; // 往上：start 以上第一个 to
     if (dir < 0) { target = Math.ceil(start) - ((((Math.ceil(start) % 10) - to) % 10) + 10) % 10; } // 往下：start 以下第一个 to
     if (dir > 0 && target <= start - .001) target += 10;
@@ -85,7 +99,7 @@ export function numberFlow(el, { value = 0, format = (v) => Number(v).toLocaleSt
     s.v = to; s.pos = target;
     const a = s.col.animate([{ transform: posTransform(start) }, { transform: posTransform(target) }], { duration: dur, delay, easing: EASE, fill: "both" });
     s.anim = a;
-    a.onfinish = () => { if (destroyed || s.anim !== a) return; s.anim = null; a.cancel(); s.pos = REST + to; s.col.style.transform = posTransform(s.pos); }; // 回到第 3 遍的同一个数字，看不出来
+    a.onfinish = () => { if (destroyed || s.anim !== a) return; s.anim = null; a.cancel(); parkCol(s, to); }; // 滚完收拢回单字符静止态，消除多行亚像素基线误差
     if (s.blurAnim && steps > .2) { // 竖直方向的运动模糊：走得快时糊，停下变清晰
       const peak = Math.min(2.6, .7 + steps * .22).toFixed(2);
       s.blurAnim.setAttribute("dur", dur + "ms"); s.blurAnim.setAttribute("keyTimes", "0; .22; .7; 1"); s.blurAnim.setAttribute("values", `0 0; 0 ${peak}; 0 ${(peak * .2).toFixed(2)}; 0 0`);
@@ -115,7 +129,7 @@ export function numberFlow(el, { value = 0, format = (v) => Number(v).toLocaleSt
     if (reduced()) return;
     const w = widthOf(s);
     s.enterAnim = s.el.animate([{ width: "0px", opacity: 0 }, { width: w, opacity: 1 }], { duration: 320, delay, easing: EASE, fill: "backwards" });
-    if (s.kind === "d" && s.col) { const v = s.v; s.pos = REST + fromDigit; s.col.style.transform = posTransform(s.pos); roll(s, v, v >= fromDigit ? 1 : -1, delay); }
+    if (s.kind === "d" && s.col) { const v = s.v; s.pos = REST + fromDigit; roll(s, v, v >= fromDigit ? 1 : -1, delay); }
   }
   function exit(s, immediate = false) {
     if (immediate || reduced()) { dropSlot(s); return; }
@@ -136,7 +150,7 @@ export function numberFlow(el, { value = 0, format = (v) => Number(v).toLocaleSt
       if (old && old.kind === (isD ? "d" : "c") && (isD || old.ch === ch)) {
         if (isD && old.v !== +ch) {
           const delay = quiet ? 0 : rank++ * STAGGER;
-          if (quiet) { if (old.col) { stopAnim(old.anim); old.anim = null; old.pos = REST + +ch; old.col.style.transform = posTransform(old.pos); } else old.g.textContent = ch; old.v = +ch; }
+          if (quiet) { if (old.col) { stopAnim(old.anim); old.anim = null; parkCol(old, +ch); } else { old.g.textContent = ch; old.v = +ch; } }
           else if (old.col) roll(old, +ch, dir || 1, delay); else swap(old, +ch, dir || 1, delay);
         }
         next.unshift(old); rightRef = old.el;

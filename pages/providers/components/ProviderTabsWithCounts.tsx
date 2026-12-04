@@ -58,9 +58,9 @@ export function ProviderTabsWithCounts({ tabs, value }: ProviderTabsWithCountsPr
           const brand = brandVars(tab.id);
           const hasCount = tab.count !== null && tab.count > 0;
           return (
-            <TabsTrigger key={tab.id} value={tab.id}>
+            <TabsTrigger key={tab.id} value={tab.id} className="!gap-1.5 !px-2">
               {icon}
-              <span className={hasCount ? "relative inline-flex items-center pr-4" : "relative inline-flex items-center"}>
+              <span className={hasCount ? "relative inline-flex items-center pr-3.5" : "relative inline-flex items-center"}>
                 {tab.label}
                 {hasCount ? (
                   <span

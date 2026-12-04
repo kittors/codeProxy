@@ -7,7 +7,8 @@
 /* 保留格式化值中的空格（如 "1.7 GB"、"10d 0h 0m"），避免 inline-flex + nowrap 将纯空格槽位折叠成 0px */
 .sn-nf-c { white-space: pre; }
 .sn-nf-d { width: 1ch; text-align: center; }
-.sn-nf-col { position: absolute; left: 0; top: 0; width: 100%; white-space: pre; line-height: 1.4em; text-align: center; will-change: transform; }
+.sn-nf-col { position: absolute; left: 0; top: 0; width: 100%; white-space: pre; line-height: 1.4em; text-align: center; }
+.sn-nf-col[data-rolling="true"] { will-change: transform; }
 .sn-nf-g { position: absolute; inset: 0; text-align: center; }
 /* 滚动、模糊滚动：上下边缘渐隐，滚进滚出的数字是"浮现"和"消失"，不是被一刀切断 */
 .sn-nf[data-nf-style="roll"] .sn-nf-d, .sn-nf[data-nf-style="blur"] .sn-nf-d { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 20%, #000 80%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 20%, #000 80%, transparent 100%); }

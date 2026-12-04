@@ -93,6 +93,10 @@ describe("NumberFlow (Satin faithful implementation)", () => {
       // 5 digits + 1 comma separator
       expect(root?.querySelectorAll(".sn-nf-d").length).toBe(5);
       expect(root?.querySelectorAll(".sn-nf-c").length).toBe(1);
+      // 静止态收拢为单字符且无 transform，避免缩放下 50 行文本逐行取整产生基线错位
+      const cols = Array.from(root?.querySelectorAll<HTMLElement>(".sn-nf-col") ?? []);
+      expect(cols.map((c) => c.textContent)).toEqual(["5", "0", "0", "5", "9"]);
+      expect(cols.every((c) => c.style.transform === "" && !c.dataset.rolling)).toBe(true);
       expect(spy.records.length).toBe(0);
     } finally {
       spy.restore();
@@ -265,6 +269,9 @@ describe("NumberFlow (Satin faithful implementation)", () => {
       const root = container.querySelector(".sn-nf")!;
       expect(root.getAttribute("aria-label")).toBe("84");
       expect(root.querySelectorAll(".sn-nf-d").length).toBe(2);
+      const settledCols = Array.from(root.querySelectorAll<HTMLElement>(".sn-nf-col"));
+      expect(settledCols.map((c) => c.textContent)).toEqual(["8", "4"]);
+      expect(settledCols.every((c) => c.style.transform === "" && !c.dataset.rolling)).toBe(true);
     } finally {
       spy.restore();
     }
