@@ -6,6 +6,7 @@ import {
   type VideoGenerationModel,
   type VideoGenerationTestResponse,
 } from "@code-proxy/api-client";
+import { safeExternalHref } from "@code-proxy/domain";
 import {
   Button,
   Callout,
@@ -320,24 +321,28 @@ export function VideoGenerationTestModal({
           </Callout>
         ) : null}
 
-        {test.result?.video?.url ? (
-          <div className="space-y-2">
-            {/* eslint-disable-next-line jsx-a11y/media-has-caption -- generated clip has no track */}
-            <video
-              src={test.result.video.url}
-              controls
-              className="w-full rounded-xl bg-sn-subtle"
-            />
-            <a
-              href={test.result.video.url}
-              target="_blank"
-              rel="noreferrer"
-              className="sn-link text-xs"
-            >
-              {t("video_generation.result_open_original")}
-            </a>
-          </div>
-        ) : null}
+        {(() => {
+          const safeVideoUrl = safeExternalHref(test.result?.video?.url);
+          if (!safeVideoUrl) return null;
+          return (
+            <div className="space-y-2">
+              {/* eslint-disable-next-line jsx-a11y/media-has-caption -- generated clip has no track */}
+              <video
+                src={safeVideoUrl}
+                controls
+                className="w-full rounded-xl bg-sn-subtle"
+              />
+              <a
+                href={safeVideoUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="sn-link text-xs"
+              >
+                {t("video_generation.result_open_original")}
+              </a>
+            </div>
+          );
+        })()}
       </form>
     </Modal>
   );

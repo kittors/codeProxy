@@ -1,4 +1,4 @@
-import { chartAxisStyle, chartPalette, chartTooltipStyle } from "@code-proxy/ui";
+import { chartAxisStyle, chartPalette, chartTooltipStyle, escapeChartHtml } from "@code-proxy/ui";
 
 /**
  * 监控中心图表的公共部分：提示框与坐标轴沿用全局 chartTheme（深色实心气泡、只留最浅的横向网格），
@@ -24,17 +24,9 @@ export function monitorPalette(isDark: boolean) {
   return chartPalette(isDark);
 }
 
-const HTML_ESCAPES: Record<string, string> = {
-  "&": "&amp;",
-  "<": "&lt;",
-  ">": "&gt;",
-  '"': "&quot;",
-  "'": "&#39;",
-};
-
 /** 提示框是 HTML 字符串；模型名、渠道名、用户名都来自数据，必须转义。 */
 export function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (char) => HTML_ESCAPES[char] ?? char);
+  return escapeChartHtml(value);
 }
 
 export interface TooltipRow {

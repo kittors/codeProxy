@@ -165,3 +165,32 @@ export function diagnoseUrl(
 
   return null;
 }
+
+const SAFE_DATA_IMAGE_RE = /^data:image\/(?:png|jpeg|jpg|webp|gif|avif|bmp);base64,[A-Za-z0-9+/=\s]+$/i;
+
+/**
+ * 清洗并校验用于 `<a href>` / 媒体 src 的外部 URL，阻断 `javascript:` / `vbscript:` / `data:text/html` / `data:image/svg+xml` 注入。
+ * 先按 WHATWG URL 规范剥离首尾控制字符与中间 CR/LF/TAB，确保判断值与浏览器解析值一致。
+ */
+export function safeExternalHref(
+  raw: string | null | undefined,
+  options: { allowDataImage?: boolean } = {},
+): string | null {
+  if (typeof raw !== "string") return null;
+  const normalized = raw
+    .replace(/^[\u0000-\u0020]+|[\u0000-\u0020]+$/g, "")
+    .replace(/[\t\n\r]/g, "");
+  if (!normalized) return null;
+  if (options.allowDataImage && SAFE_DATA_IMAGE_RE.test(normalized)) {
+    return normalized;
+  }
+  try {
+    const parsed = new URL(normalized);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      return parsed.href;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}

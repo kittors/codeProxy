@@ -1,17 +1,12 @@
-import { chartAxisStyle, chartGradient, chartPalette, chartTooltipStyle } from "@code-proxy/ui";
+import {
+  chartAxisStyle,
+  chartGradient,
+  chartPalette,
+  chartTooltipStyle,
+  escapeChartHtml,
+} from "@code-proxy/ui";
 import { quotaSeriesColor } from "../helpers/quotaSeriesColors";
 import type { GroupTrendPoint } from "./groupOverviewWeekly";
-
-const HTML_ESCAPES: Record<string, string> = {
-  "&": "&amp;",
-  "<": "&lt;",
-  ">": "&gt;",
-  '"': "&quot;",
-  "'": "&#39;",
-};
-
-/** 提示框是 HTML 字符串，周限名称来自后端的额度标签，必须转义。 */
-const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => HTML_ESCAPES[char] ?? char);
 
 const formatPercent = (value: unknown) => {
   if (typeof value !== "number" || !Number.isFinite(value)) return "-";
@@ -67,13 +62,13 @@ export function buildGroupOverviewChartOption({
       formatter: (
         params: Array<{ seriesIndex?: number; seriesName?: string; value?: unknown; axisValueLabel?: string }>,
       ) => {
-        const title = escapeHtml(params[0]?.axisValueLabel ?? "");
+        const title = escapeChartHtml(params[0]?.axisValueLabel ?? "");
         const rows = params.map((item) => {
           const index = item.seriesIndex ?? 0;
           const display = index === 0 ? String(item.value ?? 0) : formatPercent(item.value);
           const color = seriesColors[index] ?? callsColor;
           const dot = `<span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:${color};margin-right:6px"></span>`;
-          return `${dot}${escapeHtml(item.seriesName ?? "")}&nbsp;&nbsp;<b>${display}</b>`;
+          return `${dot}${escapeChartHtml(item.seriesName ?? "")}&nbsp;&nbsp;<b>${display}</b>`;
         });
         return [title, ...rows].join("<br/>");
       },

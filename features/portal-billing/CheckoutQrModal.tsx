@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CheckCircle2, Clock, ExternalLink, RefreshCw, XCircle } from "@code-proxy/ui/icons";
 import type { BillingOrder } from "@code-proxy/api-client";
+import { safeExternalHref } from "@code-proxy/domain";
 import { Button, Modal } from "@code-proxy/ui";
 import { formatYuan, orderStatusMeta } from "./billingFormat";
 import { QrCodeSvg } from "./QrCodeSvg";
@@ -77,6 +78,7 @@ export function CheckoutQrModal({
   const channelName =
     liveOrder.pay_channel === "alipay" ? t("billing.channel_alipay") : t("billing.channel_wechat");
   const statusInfo = orderStatusMeta(liveOrder.status, t);
+  const safePayUrl = safeExternalHref(liveOrder.pay_url);
 
   return (
     <Modal
@@ -93,9 +95,9 @@ export function CheckoutQrModal({
           </Button>
         ) : (
           <>
-            {!isExpired && liveOrder.pay_url ? (
+            {!isExpired && safePayUrl ? (
               <a
-                href={liveOrder.pay_url}
+                href={safePayUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="sn-btn sn-secondary"

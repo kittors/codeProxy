@@ -57,6 +57,7 @@ export {
   chartPalette,
   chartTooltipStyle,
   chartUsesIdentityColors,
+  escapeChartHtml,
   withAlpha,
 } from "./charts/chartTheme";
 export type { ChartPalette } from "./charts/chartTheme";
