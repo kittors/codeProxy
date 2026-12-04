@@ -21,7 +21,6 @@
 @import "satin-ui/css/number.css";
 @import "satin-ui/css/shell.css";
 @import "satin-ui/css/header.css";
-@import "satin-ui/css/charts.css";
 
 @layer base {
   /* Satin 排版细节：中英文与数字自动留空，文件名与代码不插空。 */
