@@ -171,6 +171,8 @@ export const normalizeAccountStatusView = (
     health_status:
       normalizeString(value.health_status ?? value.healthStatus) ?? undefined,
     plan_type: normalizeString(value.plan_type ?? value.planType),
+    bot_flagged: toOptionalBoolean(value.bot_flagged ?? value.botFlagged),
+    bot_flag_source: toFiniteNumber(value.bot_flag_source ?? value.botFlagSource),
     restriction_summary: normalizeRestrictionSummary(
       value.restriction_summary ?? value.restrictionSummary,
     ),
