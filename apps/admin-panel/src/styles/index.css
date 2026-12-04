@@ -407,8 +407,10 @@ html.theme-transition-lock *::after {
 
 @media (prefers-reduced-motion: reduce) {
   .rp,
-  .rp::before {
-    animation: none;
+  .rp::before,
+  .image-generation-dots-layer,
+  .image-generation-flow-layer {
+    animation: none !important;
     transition: none;
   }
 
@@ -467,21 +469,18 @@ html.theme-transition-lock *::after {
   }
 }
 
-/* 生图任务进行中的占位动画 */
+/* 生图任务进行中的占位动画（仅动 GPU 合成层 transform 与 opacity，避免触发重绘） */
 @keyframes imageGenerationDotsDrift {
   0% {
     transform: translate3d(0, 0, 0);
-    background-position: 0 0;
     opacity: 0.92;
   }
   50% {
     transform: translate3d(5px, -4px, 0);
-    background-position: 8px 6px;
     opacity: 0.72;
   }
   100% {
     transform: translate3d(0, 0, 0);
-    background-position: 0 0;
     opacity: 0.92;
   }
 }
@@ -509,7 +508,7 @@ html.theme-transition-lock *::after {
   background-repeat: repeat;
   background-size: 16px 16px;
   transform-origin: center;
-  will-change: transform, opacity, background-position;
+  will-change: transform, opacity;
   animation: imageGenerationDotsDrift 6.8s ease-in-out infinite;
 }
 
@@ -560,7 +559,10 @@ html.theme-transition-lock *::after {
 
 @keyframes pm-bar-grow {
   from {
-    height: 0;
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
   }
 }
 
@@ -572,7 +574,10 @@ html.theme-transition-lock *::after {
 
 @keyframes quota-bar-grow {
   from {
-    width: 0;
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
   }
 }
 

@@ -124,8 +124,8 @@ export function OptionsFilterEditor({
                 {share > 0 ? (
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-1 left-0 rounded-md bg-sn-label/[0.045] transition-[width] duration-300 ease-sn-out dark:bg-white/[0.05]"
-                    style={{ width: `${Math.max(4, share * 100)}%` }}
+                    className="pointer-events-none absolute inset-y-1 inset-x-0 origin-left rounded-md bg-sn-label/[0.045] transition-transform duration-200 ease-[var(--sn-ease-out-strong)] motion-reduce:transition-none dark:bg-white/[0.05]"
+                    style={{ transform: `scaleX(${Math.max(0.04, share)})` }}
                   />
                 ) : null}
                 <Checkbox

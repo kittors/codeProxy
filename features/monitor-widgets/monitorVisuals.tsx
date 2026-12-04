@@ -217,7 +217,7 @@ export function MeterBar({ pct, tone, className = "h-bar" }: { pct: number; tone
         <div
           data-testid="monitor-meter-fill"
           className={[
-            "absolute inset-y-0 left-0 rounded-full",
+            "absolute inset-y-0 left-0 origin-left rounded-full",
             tone.bar,
             "transition-[width] duration-700 ease-sn-strong motion-reduce:transition-none",
             "motion-safe:animate-[quota-bar-grow_900ms_cubic-bezier(0.16,1,0.3,1)]",

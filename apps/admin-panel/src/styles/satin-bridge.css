@@ -34,11 +34,17 @@
     text-autospace: no-autospace;
   }
 
-  /* Satin 换主题交叉淡化（View Transitions）：整页合成线程淡入淡出，无单元素色差滞后。 */
+  /* Satin 换主题交叉淡化（View Transitions）：收敛至二档 220ms 整页合成线程淡入淡出。 */
   ::view-transition-old(root),
   ::view-transition-new(root) {
-    animation-duration: 0.3s;
-    animation-timing-function: var(--sn-ease-in-out);
+    animation-duration: 220ms;
+    animation-timing-function: var(--sn-ease-out-strong);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation: none !important;
+    }
   }
 }
 
@@ -606,30 +612,30 @@
     z-index: 10050;
   }
 
-  /* 桌面端侧边栏固定像素宽幅与平滑收起展开过渡（展开 224px ↔ 收起 56px，三段统一 10px 内边距 + 36px 图标槽，中轴锁定 28px 零漂移）。 */
+  /* 桌面端侧边栏固定像素宽幅与平滑收起展开过渡（收敛至三档 240ms；展开 224px ↔ 收起 56px）。 */
   .cp-sidebar {
     width: 224px;
-    transition: width 280ms var(--sn-ease-open);
+    transition: width 240ms var(--sn-ease-open);
   }
   .cp-sidebar[data-collapsed="true"] {
     width: 56px;
   }
 
-  /* 侧栏分组子项折叠容器：收起时文字 100ms 干脆淡出防窄栏腰斩，展开时先撑开再柔和淡入。 */
+  /* 侧栏分组子项折叠容器：收起时文字 120ms 干脆淡出防窄栏腰斩，展开时 220ms 顺滑推合。 */
   .cp-side-group-body {
     display: grid;
     grid-template-rows: 0fr;
     opacity: 0;
     transition:
-      grid-template-rows 240ms var(--sn-ease-open),
-      opacity 100ms var(--sn-ease-out);
+      grid-template-rows 220ms var(--sn-ease-open),
+      opacity 120ms var(--sn-ease-out);
   }
   .cp-side-group-body[data-list-visible="true"] {
     grid-template-rows: 1fr;
     opacity: 1;
     transition:
-      grid-template-rows 260ms var(--sn-ease-open),
-      opacity 180ms var(--sn-ease-out) 60ms;
+      grid-template-rows 220ms var(--sn-ease-open),
+      opacity 180ms var(--sn-ease-out) 40ms;
   }
 
   /* 侧栏流体滑动高亮条（对齐 Satin .sn-side-nav .sn-hl-bar）：
@@ -843,8 +849,15 @@
       transform: translateY(0);
     }
   }
+  /* 抽屉面板统一收敛至三档 240ms 入 / 200ms 出，对齐 packages/ui/src/utils/motion.ts。 */
+  .cp-drawer-panel {
+    transition-duration: 200ms;
+  }
+  .cp-drawer-panel.sn-open {
+    transition-duration: 240ms;
+  }
   .sn-word-in {
-    animation: sn-word-in 0.34s var(--sn-ease-out-strong) both;
+    animation: sn-word-in 240ms var(--sn-ease-out-strong) both;
   }
 
   @media (prefers-reduced-motion: reduce) {

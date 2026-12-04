@@ -93,7 +93,7 @@ export function FloatingSaveBar({
     } else if (!justSaved) {
       setVisible(false);
       clearTimeout(exitTimerRef.current);
-      exitTimerRef.current = setTimeout(() => setRendered(false), 400);
+      exitTimerRef.current = setTimeout(() => setRendered(false), 240);
     }
 
     return () => clearTimeout(exitTimerRef.current);
@@ -124,20 +124,16 @@ export function FloatingSaveBar({
         className={[
           // 实色浮层，和下拉、提示条同一种表面：半透明毛玻璃压在配置表单上会透出底下的字。
           "pointer-events-auto flex items-center gap-3 rounded-xl border border-[var(--sn-line)] bg-[var(--sn-overlay)] px-4 py-2.5 shadow-sn-e1",
-          "transition-all duration-[360ms]",
-          visible ? "translate-y-0 opacity-100 scale-100" : "translate-y-8 opacity-0 scale-[0.96]",
+          "transition-[transform,opacity] motion-reduce:transition-none",
+          visible
+            ? "translate-y-0 opacity-100 scale-100 duration-[220ms] ease-[var(--sn-ease-out-strong)]"
+            : "translate-y-4 opacity-0 scale-[0.98] duration-[180ms] ease-[var(--sn-ease-in)]",
         ].join(" ")}
-        style={{
-          // 与全局 --ease-spring / ease-in 同一组曲线（packages/ui/src/utils/motion.ts）。
-          transitionTimingFunction: visible
-            ? "cubic-bezier(0.3, 1.25, 0.5, 1)"
-            : "cubic-bezier(0.4, 0, 1, 1)",
-        }}
       >
         <div
           className={[
             "inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-semibold",
-            "transition-all duration-300",
+            "transition-colors duration-200 ease-[var(--sn-ease-out)] motion-reduce:transition-none",
             displayTone.tone,
           ].join(" ")}
         >

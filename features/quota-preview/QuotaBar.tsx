@@ -295,7 +295,7 @@ export function QuotaBar({
           <div
             data-testid="quota-bar-fill"
             className={[
-              "absolute inset-y-0 left-0 rounded-full",
+              "absolute inset-y-0 left-0 origin-left rounded-full",
               tone.barFillClass,
               "transition-[width] duration-700 ease-sn-strong",
               "motion-safe:animate-[quota-bar-grow_900ms_cubic-bezier(0.16,1,0.3,1)]",

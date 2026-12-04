@@ -59,7 +59,7 @@ export function MaskingValueRanking({
                 <span className="hidden truncate text-xs text-sn-label3 md:block">{t(FINDER_KEYS[value.by])}</span>
                 <span className="relative h-1.5 overflow-hidden rounded-full bg-sn-label/[0.05] dark:bg-white/[0.07]">
                   <span
-                    className={`absolute inset-y-0 left-0 rounded-full ${style.dot} opacity-80 motion-safe:animate-[quota-bar-grow_800ms_cubic-bezier(0.16,1,0.3,1)]`}
+                    className={`absolute inset-y-0 left-0 origin-left rounded-full ${style.dot} opacity-80 motion-safe:animate-[quota-bar-grow_240ms_var(--sn-ease-out-strong)]`}
                     style={{ width: `${Math.max(3, (100 * value.places) / max)}%` }}
                   />
                 </span>
