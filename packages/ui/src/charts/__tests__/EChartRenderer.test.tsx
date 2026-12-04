@@ -89,4 +89,30 @@ describe("EChartRenderer", () => {
       width: 640,
     });
   });
+
+  test("clears scheduled onChartReady resize timers on unmount", async () => {
+    vi.useFakeTimers();
+    setElementSize(640, 320);
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
+      callback(0);
+      return 1;
+    });
+    vi.spyOn(window, "cancelAnimationFrame").mockImplementation(() => undefined);
+
+    const { unmount } = render(
+      <ThemeProvider>
+        <EChartRenderer option={{ series: [] }} className="h-80" />
+      </ThemeProvider>,
+    );
+
+    await act(async () => undefined);
+    resizeSpy.mockClear();
+
+    unmount();
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    expect(resizeSpy).not.toHaveBeenCalled();
+  });
 });

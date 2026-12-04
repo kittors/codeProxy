@@ -63,6 +63,7 @@ export function EChartRenderer({
   const lastSizeRef = useRef<{ width: number; height: number } | null>(null);
   const pendingGuardedResizeRef = useRef<{ width: number; height: number } | null>(null);
   const guardedResizeTimerRef = useRef<number | null>(null);
+  const readyTimersRef = useRef<number[]>([]);
   const initialAnimationGuardUntilRef = useRef(0);
   const didResizeOnceRef = useRef(false);
   const [hasMeasuredSize, setHasMeasuredSize] = useState(false);
@@ -212,6 +213,10 @@ export function EChartRenderer({
         window.clearTimeout(guardedResizeTimerRef.current);
         guardedResizeTimerRef.current = null;
       }
+      for (const timer of readyTimersRef.current) {
+        window.clearTimeout(timer);
+      }
+      readyTimersRef.current = [];
     };
   }, []);
 
@@ -298,16 +303,22 @@ export function EChartRenderer({
             if (!container) return;
             const width = container.clientWidth;
             const height = container.clientHeight;
+            for (const timer of readyTimersRef.current) {
+              window.clearTimeout(timer);
+            }
+            readyTimersRef.current = [];
             if (width > 0 && height > 0) {
-              window.setTimeout(() => {
-                requestResize(container.clientWidth, container.clientHeight);
-              }, 60);
-              window.setTimeout(() => {
-                requestResize(container.clientWidth, container.clientHeight);
-              }, 240);
-              window.setTimeout(() => {
-                requestResize(container.clientWidth, container.clientHeight);
-              }, 500);
+              readyTimersRef.current.push(
+                window.setTimeout(() => {
+                  requestResize(container.clientWidth, container.clientHeight);
+                }, 60),
+                window.setTimeout(() => {
+                  requestResize(container.clientWidth, container.clientHeight);
+                }, 240),
+                window.setTimeout(() => {
+                  requestResize(container.clientWidth, container.clientHeight);
+                }, 500),
+              );
             } else {
               const size = lastSizeRef.current;
               if (!size) return;

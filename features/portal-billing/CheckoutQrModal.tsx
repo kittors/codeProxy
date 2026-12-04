@@ -24,8 +24,26 @@ export function CheckoutQrModal({
   const [imgFailed, setImgFailed] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const paidNotifiedRef = useRef<string | null>(null);
+  const mountedRef = useRef(true);
+  const activeOrderNoRef = useRef<string | null>(order?.order_no ?? null);
+  const pollInFlightRef = useRef(false);
+  const onPaidRef = useRef(onPaid);
 
   useEffect(() => {
+    onPaidRef.current = onPaid;
+  }, [onPaid]);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      activeOrderNoRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    activeOrderNoRef.current = order?.order_no ?? null;
+    pollInFlightRef.current = false;
     setLiveOrder(order);
     setImgFailed(false);
     setNowMs(Date.now());
@@ -34,26 +52,37 @@ export function CheckoutQrModal({
 
   const checkStatus = useCallback(
     async (sync: boolean) => {
-      if (!liveOrder) return;
+      const orderNo = activeOrderNoRef.current;
+      if (!orderNo || pollInFlightRef.current) return;
+      pollInFlightRef.current = true;
       setChecking(true);
       try {
-        const next = await pollOrder(liveOrder.order_no, sync);
+        const next = await pollOrder(orderNo, sync);
+        if (!mountedRef.current || activeOrderNoRef.current !== orderNo) return;
         setLiveOrder(next);
         if (next.status === "fulfilled" && paidNotifiedRef.current !== next.order_no) {
           paidNotifiedRef.current = next.order_no;
-          onPaid?.(next);
+          onPaidRef.current?.(next);
         }
       } catch {
         // Transient network hiccup; next poll will retry.
       } finally {
-        setChecking(false);
+        if (activeOrderNoRef.current === orderNo) {
+          pollInFlightRef.current = false;
+        }
+        if (mountedRef.current && activeOrderNoRef.current === orderNo) {
+          setChecking(false);
+        }
       }
     },
-    [liveOrder, onPaid, pollOrder],
+    [pollOrder],
   );
 
+  const activeOrderNo = liveOrder?.order_no ?? null;
+  const isPending = liveOrder?.status === "pending";
+
   useEffect(() => {
-    if (!liveOrder || liveOrder.status !== "pending") return;
+    if (!activeOrderNo || !isPending) return;
     const pollTimer = window.setInterval(() => {
       void checkStatus(true);
     }, 3500);
@@ -64,7 +93,7 @@ export function CheckoutQrModal({
       window.clearInterval(pollTimer);
       window.clearInterval(clockTimer);
     };
-  }, [checkStatus, liveOrder]);
+  }, [activeOrderNo, checkStatus, isPending]);
 
   if (!liveOrder) return null;
 
