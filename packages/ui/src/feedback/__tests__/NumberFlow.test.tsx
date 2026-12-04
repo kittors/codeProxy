@@ -93,10 +93,11 @@ describe("NumberFlow (Satin faithful implementation)", () => {
       // 5 digits + 1 comma separator
       expect(root?.querySelectorAll(".sn-nf-d").length).toBe(5);
       expect(root?.querySelectorAll(".sn-nf-c").length).toBe(1);
-      // 静止态收拢为单字符且无 transform，避免缩放下 50 行文本逐行取整产生基线错位
+      // 静止态通过 data-digit 伪元素渲染且清空 DOM 文本，既避免缩放下 50 行取整漂移，
+      // 又防止单数字与 .sn-nf-sr 产生重复文本节点
       const cols = Array.from(root?.querySelectorAll<HTMLElement>(".sn-nf-col") ?? []);
-      expect(cols.map((c) => c.textContent)).toEqual(["5", "0", "0", "5", "9"]);
-      expect(cols.every((c) => c.style.transform === "" && !c.dataset.rolling)).toBe(true);
+      expect(cols.map((c) => c.dataset.digit)).toEqual(["5", "0", "0", "5", "9"]);
+      expect(cols.every((c) => c.textContent === "" && c.style.transform === "" && !c.dataset.rolling)).toBe(true);
       expect(spy.records.length).toBe(0);
     } finally {
       spy.restore();
@@ -270,8 +271,8 @@ describe("NumberFlow (Satin faithful implementation)", () => {
       expect(root.getAttribute("aria-label")).toBe("84");
       expect(root.querySelectorAll(".sn-nf-d").length).toBe(2);
       const settledCols = Array.from(root.querySelectorAll<HTMLElement>(".sn-nf-col"));
-      expect(settledCols.map((c) => c.textContent)).toEqual(["8", "4"]);
-      expect(settledCols.every((c) => c.style.transform === "" && !c.dataset.rolling)).toBe(true);
+      expect(settledCols.map((c) => c.dataset.digit)).toEqual(["8", "4"]);
+      expect(settledCols.every((c) => c.textContent === "" && c.style.transform === "" && !c.dataset.rolling)).toBe(true);
     } finally {
       spy.restore();
     }
@@ -380,5 +381,11 @@ describe("NumberFlow (Satin faithful implementation)", () => {
       "100",
       "50,059",
     ]);
+  });
+
+  test("single-digit rest state exposes exactly one text node (.sn-nf-sr) for screen readers and queries", () => {
+    const { getByText } = render(<NumberFlow value={2} format={(v) => String(v)} />);
+    const match = getByText("2");
+    expect(match.className).toBe("sn-nf-sr");
   });
 });

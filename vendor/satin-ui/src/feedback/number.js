@@ -41,11 +41,15 @@ export function numberFlow(el, { value = 0, format = (v) => Number(v).toLocaleSt
     s.pos = REST + digit;
     if (!s.col) return;
     delete s.col.dataset.rolling;
-    s.col.textContent = String(digit);
+    // 静止态通过 ::before { content: attr(data-digit) } 渲染视觉数字，清空 DOM textContent，
+    // 既保持单行零偏移（Δ=0px），又避免单数字场景与 .sn-nf-sr 产生重复文本节点。
+    s.col.dataset.digit = String(digit);
+    s.col.textContent = "";
     s.col.style.transform = "";
   };
   const armCol = (s) => {
     if (!s.col || s.col.dataset.rolling === "true") return;
+    delete s.col.dataset.digit;
     s.col.dataset.rolling = "true";
     s.col.textContent = STRIP;
     s.col.style.transform = posTransform(s.pos);

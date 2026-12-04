@@ -80,9 +80,6 @@ const isPlainRecord = (value: unknown): value is Record<string, unknown> =>
 const sanitizeDecodedIdToken = (value: unknown): unknown =>
   isPlainRecord(value) ? value : undefined;
 
-const readOptionalBoolean = (value: unknown): boolean | undefined =>
-  typeof value === "boolean" ? value : undefined;
-
 const IDENTITY_FINGERPRINT_SOURCES: AuthFileIdentityFingerprintSource[] = [
   "learned",
   "preset",
