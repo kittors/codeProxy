@@ -99,7 +99,7 @@ export interface ModelPathAvailability {
   idSet: Set<string>;
 }
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
+export const isRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 
 const asNumber = (value: unknown): number => {

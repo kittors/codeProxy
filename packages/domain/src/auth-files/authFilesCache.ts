@@ -4,9 +4,6 @@ import type {
   AuthFileIdentityFingerprintSummary,
   AuthFileIdentityFingerprintSource,
   AuthFileRestriction,
-  ClaudeOAuthHealth,
-  ClaudeOAuthHealthWindow,
-  ClaudeOAuthRuntimeProfile,
   EntityStatsResponse,
 } from "./types";
 import { normalizePlanType } from "../quota/parsers";
@@ -18,6 +15,13 @@ import {
   readTenantBucket,
   writeTenantBucket,
 } from "../tenant-cache";
+import {
+  AUTH_FILE_STATUS_FILTERS,
+  readOptionalNumber,
+  readOptionalString,
+  sanitizeClaudeOAuthHealthForCache,
+  type AuthFileStatusFilter,
+} from "./authFilesRestrictions";
 import { normalizeProviderKey, normalizeTagList } from "./authFilesTagsAndPlan";
 
 /** Tenant-scoped auth-files UI filters (file group / status / search / page). */
@@ -25,27 +29,11 @@ export const AUTH_FILES_UI_STATE_KEY = "authFilesPage.uiState.v3";
 /** Tenant-scoped auth-files list/quota cache (v3). Legacy v2 is read only for migration. */
 export const AUTH_FILES_DATA_CACHE_KEY = "authFilesPage.dataCache.v3";
 export const AUTH_FILES_DATA_CACHE_KEY_V2 = "authFilesPage.dataCache.v2";
-/** Cached status/usage is only a warm-paint hint; refetch after one minute. */
-/** Warm paint for membership badges / quota / cycle across route remounts. */
+/** Warm paint for membership badges / quota / cycle across route remounts (30 min TTL). */
 export const AUTH_FILES_DATA_CACHE_TTL_MS = 30 * 60_000;
 export const AUTH_FILES_MODEL_OWNER_GROUP_MAP_KEY = "authFilesPage.modelOwnerGroupMap.v1";
 
 export type AuthFilesModelOwnerGroupMap = Record<string, string>;
-
-/**
- * 下拉选项顺序即本数组顺序；类型由数组派生，避免选项与联合类型两处各自漂移。
- * "enabled" / "disabled" 是调度开关的互补两面，其余桶是错误信号，可与两者并存。
- */
-export const AUTH_FILE_STATUS_FILTERS = [
-  "all",
-  "http-429",
-  "http-auth",
-  "http-5xx",
-  "other-error",
-  "enabled",
-  "disabled",
-] as const;
-export type AuthFileStatusFilter = (typeof AUTH_FILE_STATUS_FILTERS)[number];
 
 export type AuthFilesUiState = {
   tab?: "files" | "excluded" | "alias";
@@ -86,117 +74,14 @@ export type AuthFilesDataCache = {
 
 type AuthFilesDataCacheBucket = Omit<AuthFilesDataCache, "tenantId">;
 
-const sanitizeDecodedIdToken = (value: unknown): unknown => {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
-  return value;
-};
-
 const isPlainRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-const readOptionalString = (value: unknown): string | undefined => {
-  if (typeof value !== "string") return undefined;
-  const trimmed = value.trim();
-  return trimmed ? trimmed : undefined;
-};
+const sanitizeDecodedIdToken = (value: unknown): unknown =>
+  isPlainRecord(value) ? value : undefined;
 
 const readOptionalBoolean = (value: unknown): boolean | undefined =>
   typeof value === "boolean" ? value : undefined;
-
-const readOptionalNumber = (value: unknown): number | undefined => {
-  const numberValue = typeof value === "number" ? value : Number(value);
-  return Number.isFinite(numberValue) ? numberValue : undefined;
-};
-
-const readOptionalHttpStatus = (value: unknown): number | undefined => {
-  const status = readOptionalNumber(value);
-  if (status === undefined) return undefined;
-  const rounded = Math.round(status);
-  return rounded >= 100 && rounded <= 599 ? rounded : undefined;
-};
-
-const sanitizeClaudeOAuthHealthWindowForCache = (
-  value: unknown,
-): ClaudeOAuthHealthWindow | undefined => {
-  if (!isPlainRecord(value)) return undefined;
-  const output: ClaudeOAuthHealthWindow = {};
-  const status = readOptionalString(value.status);
-  const resetAt = readOptionalString(value.reset_at);
-  const utilization = readOptionalNumber(value.utilization);
-  const exceeded = readOptionalBoolean(value.exceeded);
-  const surpassedThreshold = readOptionalBoolean(value.surpassed_threshold);
-  const updatedAt = readOptionalString(value.updated_at);
-
-  if (status) output.status = status;
-  if (resetAt) output.reset_at = resetAt;
-  if (utilization !== undefined) output.utilization = utilization;
-  if (exceeded !== undefined) output.exceeded = exceeded;
-  if (surpassedThreshold !== undefined) output.surpassed_threshold = surpassedThreshold;
-  if (updatedAt) output.updated_at = updatedAt;
-
-  return Object.keys(output).length > 0 ? output : undefined;
-};
-
-const sanitizeClaudeOAuthRuntimeProfileForCache = (
-  value: unknown,
-): ClaudeOAuthRuntimeProfile | undefined => {
-  if (!isPlainRecord(value)) return undefined;
-  const output: ClaudeOAuthRuntimeProfile = {};
-  const name = readOptionalString(value.name);
-  const identityFingerprint = readOptionalString(value.identity_fingerprint);
-  const transport = readOptionalString(value.transport);
-  const egress = readOptionalString(value.egress);
-
-  if (name) output.name = name;
-  if (identityFingerprint) output.identity_fingerprint = identityFingerprint;
-  if (transport) output.transport = transport;
-  if (egress) output.egress = egress;
-
-  return Object.keys(output).length > 0 ? output : undefined;
-};
-
-export const sanitizeClaudeOAuthHealthForCache = (
-  value: unknown,
-): ClaudeOAuthHealth | undefined => {
-  if (!isPlainRecord(value)) return undefined;
-  const output: ClaudeOAuthHealth = {};
-  const enabled = readOptionalBoolean(value.enabled);
-  const status = readOptionalString(value.status);
-  const updatedAt = readOptionalString(value.updated_at);
-  const refreshAvailable = readOptionalBoolean(value.refresh_available);
-  const lastRuntimeStatus = readOptionalHttpStatus(value.last_runtime_status);
-  const lastRuntimeAt = readOptionalString(value.last_runtime_at);
-  const lastRefreshAt = readOptionalString(value.last_refresh_at);
-  const last401At = readOptionalString(value.last_401_at);
-  const last401Message = readOptionalString(value.last_401_message);
-  const temporaryUntil = readOptionalString(value.temporary_unschedulable_until);
-  const temporaryReason = readOptionalString(value.temporary_unschedulable_reason);
-  const windows = isPlainRecord(value.windows) ? value.windows : undefined;
-  const fiveHour = sanitizeClaudeOAuthHealthWindowForCache(windows?.five_hour);
-  const sevenDay = sanitizeClaudeOAuthHealthWindowForCache(windows?.seven_day);
-  const runtimeProfile = sanitizeClaudeOAuthRuntimeProfileForCache(value.runtime_profile);
-
-  if (enabled !== undefined) output.enabled = enabled;
-  if (status) output.status = status;
-  if (updatedAt) output.updated_at = updatedAt;
-  if (refreshAvailable !== undefined) output.refresh_available = refreshAvailable;
-  if (lastRuntimeStatus !== undefined) output.last_runtime_status = lastRuntimeStatus;
-  if (lastRuntimeAt) output.last_runtime_at = lastRuntimeAt;
-  if (lastRefreshAt) output.last_refresh_at = lastRefreshAt;
-  if (last401At) output.last_401_at = last401At;
-  if (last401Message) output.last_401_message = last401Message;
-  if (temporaryUntil) output.temporary_unschedulable_until = temporaryUntil;
-  if (temporaryReason) output.temporary_unschedulable_reason = temporaryReason;
-  if (fiveHour || sevenDay) {
-    output.windows = {
-      ...(fiveHour ? { five_hour: fiveHour } : {}),
-      ...(sevenDay ? { seven_day: sevenDay } : {}),
-    };
-  }
-  if (runtimeProfile) output.runtime_profile = runtimeProfile;
-
-  return Object.keys(output).length > 0 ? output : undefined;
-};
 
 const IDENTITY_FINGERPRINT_SOURCES: AuthFileIdentityFingerprintSource[] = [
   "learned",

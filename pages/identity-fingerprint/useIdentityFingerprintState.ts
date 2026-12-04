@@ -39,7 +39,6 @@ import {
   mergeXAI,
   parseConfigYaml,
   parseCustomHeaders,
-  parseHeadersJson,
   upsertGeminiHeaders,
   type ProviderRuntimeMap,
   type ProviderStatusMap,
@@ -385,7 +384,7 @@ export function useIdentityFingerprintState() {
     setSaving(true);
     setError("");
     try {
-      const headers = parseHeadersJson(geminiHeadersText);
+      const headers = parseCustomHeaders(geminiHeadersText);
       await saveConfigYaml((root) => upsertGeminiHeaders(root, headers).root);
       notify({ type: "success", message: t("identity_fingerprint.saved") });
       await loadPage();

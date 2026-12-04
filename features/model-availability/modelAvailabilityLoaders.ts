@@ -12,6 +12,7 @@ import {
 } from "@code-proxy/domain";
 import { addAvailabilityModel } from "./modelAvailabilityMerge";
 import {
+  isRecord,
   normalizeModelConfigMetadataRows,
   type ConfiguredModelAvailability,
   type ModelAvailabilityItem,
@@ -45,9 +46,6 @@ const MODEL_ACCESS_PROVIDER_KEYS = new Set([
   "ollama-cloud",
   "commandcode",
 ]);
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  value !== null && typeof value === "object" && !Array.isArray(value);
 
 const emptyAvailability = (
   usesMappedOwners = false,
@@ -98,9 +96,6 @@ export const loadAuthGroupOwnerMappingMap =
       return {};
     }
   };
-
-const normalizeModelConfigRows = (payload: unknown): ModelAvailabilityItem[] =>
-  normalizeModelConfigMetadataRows(payload);
 
 const buildLibraryModelIndex = (
   models: ModelAvailabilityItem[],
@@ -391,7 +386,7 @@ export const augmentPathAvailabilityWithMappedOwners = async (
     loadAuthFiles(),
     apiClient.get("/model-configs?scope=library").catch(() => null),
   ]);
-  const libraryModels = normalizeModelConfigRows(libraryPayload);
+  const libraryModels = normalizeModelConfigMetadataRows(libraryPayload);
   const authFileAvailability = await loadAuthFileModelItems(
     authFiles,
     libraryModels,
@@ -452,7 +447,7 @@ export const loadConfiguredModelAvailabilityFallback = async (
     apiClient.get("/model-configs?scope=library").catch(() => null),
     loadProviderModelItems(),
   ]);
-  const libraryModels = normalizeModelConfigRows(libraryPayload);
+  const libraryModels = normalizeModelConfigMetadataRows(libraryPayload);
   const authFileAvailability = await loadAuthFileModelItems(
     authFiles,
     libraryModels,

@@ -1,7 +1,7 @@
 import type {
   ModelAvailabilityItem,
   ModelAvailabilitySource,
-} from "./modelAvailability";
+} from "./modelMetadataNormalizers";
 
 const sourceKey = (source: ModelAvailabilitySource): string =>
   [

@@ -73,9 +73,7 @@ export const buildAuthFileSourceCandidates = (file: AuthFileItem): string[] => {
 };
 
 export const resolveAuthFileStats = (file: AuthFileItem, index: UsageIndex): KeyStatBucket => {
-  const authIndexKey = normalizeAuthIndexValue(
-    file.auth_index ?? file.authIndex ?? file.authIndex ?? file.auth_index,
-  );
+  const authIndexKey = normalizeAuthIndexValue(file.auth_index ?? file.authIndex);
   if (authIndexKey && index.statsByAuthIndex[authIndexKey]) {
     return index.statsByAuthIndex[authIndexKey];
   }

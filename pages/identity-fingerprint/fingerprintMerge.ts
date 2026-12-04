@@ -338,10 +338,6 @@ export function parseCustomHeaders(raw: string): Record<string, string> {
   );
 }
 
-export function parseHeadersJson(raw: string): Record<string, string> {
-  return parseCustomHeaders(raw);
-}
-
 export function parseConfigYaml(raw: string): Record<string, unknown> {
   const parsed = parseYaml(raw) as unknown;
   return asRecord(parsed) ?? {};
@@ -430,18 +426,7 @@ export function orderedStringEntries(provider: RuntimeProvider, fields: Record<s
 }
 
 export function providerLabel(provider: RuntimeProvider) {
-  switch (provider) {
-    case "claude":
-      return "Claude";
-    case "codex":
-      return "Codex";
-    case "gemini":
-      return "Gemini";
-    case "xai":
-      return "xAI";
-    case "kimi":
-      return "Kimi";
-  }
+  return PROVIDERS.find((item) => item.id === provider)?.label ?? provider;
 }
 
 export function formatTimestamp(value: string | undefined) {

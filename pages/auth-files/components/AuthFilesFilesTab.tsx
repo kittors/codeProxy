@@ -35,6 +35,7 @@ import {
   normalizeAuthIndexValue,
   normalizeProviderKey,
   normalizeTagValue,
+  resolveAuthFileStats,
   type AuthFileCycleBudgetStats,
 } from "@code-proxy/domain";
 import type { QuotaState } from "@features/quota-preview/quota-helpers";
@@ -89,10 +90,6 @@ interface AuthFilesFilesTabProps extends AuthFileCardCallbacks, AuthFilesToolbar
   clearingStatusFileName: string | null;
   statusUpdating: Record<string, boolean>;
   usageIndex: UsageIndex;
-  resolveAuthFileStats: (
-    file: AuthFileItem,
-    index: UsageIndex,
-  ) => { success: number; failure: number };
   safePage: number;
   totalPages: number;
   setPage: (value: number | ((prev: number) => number)) => void;
@@ -416,7 +413,49 @@ export function AuthFilesFilesTab(props: AuthFilesFilesTabProps) {
       />
 
       <AuthFilesToolbar
-        {...props}
+        filterChips={props.filterChips}
+        filter={filter}
+        setFilter={setFilter}
+        filterCounts={props.filterCounts}
+        tagFilter={tagFilter}
+        setTagFilter={setTagFilter}
+        customTagOptions={props.customTagOptions}
+        statusFilter={statusFilter}
+        setStatusFilter={setStatusFilter}
+        statusFilterCounts={props.statusFilterCounts}
+        selectedModelOwner={selectedModelOwner}
+        search={search}
+        setSearch={setSearch}
+        loading={loading}
+        filesLength={filesLength}
+        renderFilesViewModeTabs={props.renderFilesViewModeTabs}
+        quotaAutoRefreshMs={props.quotaAutoRefreshMs}
+        setQuotaAutoRefreshMsRaw={props.setQuotaAutoRefreshMsRaw}
+        openGroupOverview={props.openGroupOverview}
+        groupOverviewLoading={props.groupOverviewLoading}
+        refreshFilesAndQuota={props.refreshFilesAndQuota}
+        usageLoading={props.usageLoading}
+        refreshingAll={refreshingAll}
+        statusUsageLoading={statusUsageLoading}
+        uploading={uploading}
+        openConfigModal={props.openConfigModal}
+        selectedCount={props.selectedCount}
+        selectCurrentPage={props.selectCurrentPage}
+        allPageSelected={props.allPageSelected}
+        selectFilteredFiles={props.selectFilteredFiles}
+        allFilteredSelected={props.allFilteredSelected}
+        selectedFileNames={props.selectedFileNames}
+        setSelectedFileNames={props.setSelectedFileNames}
+        deletingAll={props.deletingAll}
+        batchStatusUpdating={props.batchStatusUpdating}
+        handleSetSelectionDisabled={props.handleSetSelectionDisabled}
+        handleDownloadSelection={props.handleDownloadSelection}
+        onBatchWarmup={props.onBatchWarmup}
+        batchWarmupBusy={props.batchWarmupBusy}
+        onOpenWarmupPolicy={props.onOpenWarmupPolicy}
+        onShareFiles={props.onShareFiles}
+        filesViewMode={filesViewMode}
+        cardColumns={cardColumns}
         normalizedTagFilter={normalizedTagFilter}
         canSetModelOwnerGroup={canSetModelOwnerGroup}
         selectedModelOwnerGroup={selectedModelOwnerGroup}
@@ -507,7 +546,7 @@ export function AuthFilesFilesTab(props: AuthFilesFilesTabProps) {
             >
               {pageItems.map((file) => {
                 const authIndex = normalizeAuthIndexValue(file.auth_index ?? file.authIndex);
-                const stats = props.resolveAuthFileStats(file, props.usageIndex);
+                const stats = resolveAuthFileStats(file, props.usageIndex);
                 return (
                   <AuthFileCard
                     key={`${file.name}:${cardColumns}`}

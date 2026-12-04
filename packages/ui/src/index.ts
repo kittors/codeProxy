@@ -238,6 +238,7 @@ export { LanguageSelector } from "./theme/LanguageSelector";
 
 export { useCapsLock } from "./hooks/useCapsLock";
 export { useInterval } from "./hooks/useInterval";
+export { useLiveNow } from "./hooks/useLiveNow";
 export { useLocalStorage } from "./hooks/useLocalStorage";
 export { usePrefersReducedMotion } from "./hooks/usePrefersReducedMotion";
 export { useResizeLayoutAnimation } from "./hooks/useResizeLayoutAnimation";

@@ -4,7 +4,6 @@
   "files": {
     "pages/api-key-lookup/ApiKeyLookupPage.tsx": 1221,
     "pages/api-keys/ApiKeysPage.tsx": 1024,
-    "pages/auth-files/AuthFilesPage.tsx": 988,
     "pages/auth-files/hooks/useAuthFilesDetailEditors.ts": 1288,
     "pages/auth-files/hooks/useAuthFilesStatusState.ts": 1265,
     "pages/models/ModelsPage.tsx": 1166,

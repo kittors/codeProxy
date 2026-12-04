@@ -23,6 +23,7 @@ import {
   AUTH_FILES_CARD_COLUMN_OPTIONS,
   AUTH_FILE_STATUS_FILTERS,
   normalizeProviderKey,
+  normalizeQuotaAutoRefreshMs,
 } from "@code-proxy/domain";
 import { AuthFilesSelectionActionsMenu } from "./AuthFilesSelectionActionsMenu";
 import { AuthFilesSelectionToolbar } from "./AuthFilesSelectionToolbar";
@@ -62,7 +63,6 @@ export interface AuthFilesToolbarSharedProps {
   renderFilesViewModeTabs: ReactNode;
   quotaAutoRefreshMs: QuotaAutoRefreshMs;
   setQuotaAutoRefreshMsRaw: (value: number) => void;
-  normalizeQuotaAutoRefreshMs: (value: unknown) => QuotaAutoRefreshMs;
   openGroupOverview: () => void;
   groupOverviewLoading: boolean;
   refreshFilesAndQuota: () => Promise<void>;
@@ -129,7 +129,6 @@ export function AuthFilesToolbar({
   renderFilesViewModeTabs,
   quotaAutoRefreshMs,
   setQuotaAutoRefreshMsRaw,
-  normalizeQuotaAutoRefreshMs,
   openGroupOverview,
   groupOverviewLoading,
   refreshFilesAndQuota,
