@@ -1,1037 +1,40 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { SlidersHorizontal, Trash2 } from "@code-proxy/ui/icons";
-import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
-import { configFileApi } from "@code-proxy/api-client/endpoints/config-file";
 import {
-  identityFingerprintApi,
-  type AntigravityIdentityFingerprint,
-  type ClaudeIdentityFingerprint,
-  type CodexFingerprintRecommendation,
-  type CodexIdentityFingerprint,
-  type GeminiIdentityFingerprint,
-  type IdentityFingerprintEffectiveRecord,
-  type IdentityFingerprintLearnedRecord,
-  type IdentityFingerprintProvider,
-  type IdentityFingerprintProviderStatus,
-  type IdentityFingerprintConfig,
-  type KimiIdentityFingerprint,
-  type XAIIdentityFingerprint,
-} from "@code-proxy/api-client/endpoints/identity-fingerprint";
-import { Button, Callout, Textarea, surface } from "@code-proxy/ui";
-import { Card } from "@code-proxy/ui";
-import { TextInput } from "@code-proxy/ui";
-import { Select } from "@code-proxy/ui";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@code-proxy/ui";
-import { ToggleSwitch } from "@code-proxy/ui";
-import { useToast } from "@code-proxy/ui";
+  Button,
+  Callout,
+  Card,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+  TextInput,
+  Textarea,
+  ToggleSwitch,
+  surface,
+} from "@code-proxy/ui";
 import { CodexRecommendationsModal } from "./CodexRecommendationsModal";
-import { codexFromRecommendation } from "./codexRecommendation";
-import {
-  Field,
-  KeyValueList,
-  PreviewRow,
-  ProviderActions,
-  ProviderNotice,
-  RecordHeader,
-  SimplePanel,
-  SourceBadge,
-  SourcePill,
-} from "./components/FingerprintPanels";
-import { TLSFingerprintSection } from "./components/TLSFingerprintSection";
+import { ClaudeIdentityFingerprintTab } from "./components/ClaudeIdentityFingerprintTab";
+import { CodexIdentityFingerprintTab } from "./components/CodexIdentityFingerprintTab";
+import { Field, PreviewRow, ProviderNotice, SimplePanel } from "./components/FingerprintPanels";
+import { GeminiIdentityFingerprintTab } from "./components/GeminiIdentityFingerprintTab";
 import { XAIIdentityFingerprintTab } from "./components/XAIIdentityFingerprintTab";
-
-type ProviderTab = "codex" | "claude" | "gemini" | "xai" | "kimi" | "antigravity";
-type RuntimeProvider = IdentityFingerprintProvider;
-
-type ProviderRuntimeMap<T> = Record<RuntimeProvider, T[]>;
-type ProviderStatusMap = Record<RuntimeProvider, IdentityFingerprintProviderStatus>;
-
-const PROVIDERS: Array<{ id: ProviderTab; label: string }> = [
-  { id: "codex", label: "Codex" },
-  { id: "claude", label: "Claude" },
-  { id: "gemini", label: "Gemini" },
-  { id: "xai", label: "xAI" },
-  { id: "kimi", label: "Kimi" },
-  { id: "antigravity", label: "Antigravity" },
-];
-
-const EMPTY_RUNTIME_RECORDS: ProviderRuntimeMap<IdentityFingerprintLearnedRecord> = {
-  claude: [],
-  codex: [],
-  gemini: [],
-  xai: [],
-  kimi: [],
-  antigravity: [],
-};
-
-const EMPTY_EFFECTIVE_RECORDS: ProviderRuntimeMap<IdentityFingerprintEffectiveRecord> = {
-  claude: [],
-  codex: [],
-  gemini: [],
-  xai: [],
-  kimi: [],
-  antigravity: [],
-};
-
-const EMPTY_PROVIDER_STATUS: ProviderStatusMap = {
-  claude: { enabled: false, learned_count: 0 },
-  codex: { enabled: false, learned_count: 0 },
-  gemini: { enabled: false, learned_count: 0 },
-  xai: { enabled: false, learned_count: 0 },
-  kimi: { enabled: false, learned_count: 0 },
-  antigravity: { enabled: false, learned_count: 0 },
-};
-
-const SESSION_MODE_OPTIONS = [
-  { value: "per-request", labelKey: "identity_fingerprint.session_per_request" },
-  { value: "server-stable", labelKey: "identity_fingerprint.session_server_stable" },
-  { value: "fixed", labelKey: "identity_fingerprint.session_fixed" },
-] as const;
-
-const EMPTY_CODEX: Required<CodexIdentityFingerprint> = {
-  enabled: false,
-  "user-agent": "",
-  version: "",
-  originator: "",
-  "websocket-beta": "",
-  "x-codex-beta-features": "",
-  "session-mode": "per-request",
-  "session-id": "",
-  "custom-headers": {},
-  "tls-fingerprint": { enabled: false, profile: "chrome" },
-};
-
-const EMPTY_CLAUDE: Required<ClaudeIdentityFingerprint> = {
-  enabled: false,
-  "cli-version": "",
-  entrypoint: "",
-  "user-agent": "",
-  "anthropic-beta": "",
-  "stainless-package-version": "",
-  "stainless-runtime-version": "",
-  "stainless-timeout": "",
-  "session-mode": "per-request",
-  "session-id": "",
-  "device-id": "",
-  "custom-headers": {},
-};
-
-const EMPTY_GEMINI: Required<GeminiIdentityFingerprint> = {
-  enabled: false,
-  "user-agent": "",
-  "x-goog-api-client": "",
-  "client-metadata": "",
-  "custom-headers": {},
-};
-
-const EMPTY_XAI: Required<XAIIdentityFingerprint> = {
-  enabled: false,
-  "user-agent": "",
-  "x-grok-client-identifier": "",
-  "x-grok-client-version": "",
-  "x-grok-conv-id": "",
-  "custom-headers": {},
-  "tls-fingerprint": { enabled: true, profile: "rustls" },
-};
-
-const EMPTY_KIMI: Required<KimiIdentityFingerprint> = {
-  enabled: false,
-  "user-agent": "",
-  "x-msh-platform": "",
-  "x-msh-version": "",
-  "x-msh-device-name": "",
-  "x-msh-device-model": "",
-  "custom-headers": {},
-};
-
-const EMPTY_ANTIGRAVITY: Required<AntigravityIdentityFingerprint> = {
-  enabled: false,
-  "user-agent": "",
-  version: "",
-  "custom-headers": {},
-};
-
-// Device name and model intentionally advertise a different placeholder: they have
-// no builtin default, so leaving them empty keeps the runtime's host-derived value
-// rather than falling back to a shipped one.
-const KIMI_FIELDS: Array<{
-  key: "user-agent" | "x-msh-platform" | "x-msh-version" | "x-msh-device-name" | "x-msh-device-model";
-  labelKey: string;
-  hintKey?: string;
-  placeholderKey: string;
-}> = [
-  {
-    key: "user-agent",
-    labelKey: "identity_fingerprint.user_agent",
-    hintKey: "identity_fingerprint.kimi_user_agent_hint",
-    placeholderKey: "identity_fingerprint.auto_learn_placeholder",
-  },
-  {
-    key: "x-msh-platform",
-    labelKey: "identity_fingerprint.kimi_platform",
-    placeholderKey: "identity_fingerprint.auto_learn_placeholder",
-  },
-  {
-    key: "x-msh-version",
-    labelKey: "identity_fingerprint.kimi_version",
-    placeholderKey: "identity_fingerprint.auto_learn_placeholder",
-  },
-  {
-    key: "x-msh-device-name",
-    labelKey: "identity_fingerprint.kimi_device_name",
-    hintKey: "identity_fingerprint.kimi_device_hint",
-    placeholderKey: "identity_fingerprint.kimi_device_placeholder",
-  },
-  {
-    key: "x-msh-device-model",
-    labelKey: "identity_fingerprint.kimi_device_model",
-    placeholderKey: "identity_fingerprint.kimi_device_placeholder",
-  },
-];
-
-const PROVIDER_FIELD_ORDER: Record<RuntimeProvider, string[]> = {
-  claude: [
-    "user-agent",
-    "cli-version",
-    "entrypoint",
-    "anthropic-beta",
-    "stainless-package-version",
-    "stainless-runtime-version",
-    "stainless-timeout",
-  ],
-  codex: ["user-agent", "version", "originator", "websocket-beta", "x-codex-beta-features"],
-  gemini: ["user-agent", "x-goog-api-client", "client-metadata"],
-  xai: ["user-agent", "x-grok-client-identifier", "x-grok-client-version"],
-  kimi: [
-    "user-agent",
-    "x-msh-platform",
-    "x-msh-version",
-    "x-msh-device-name",
-    "x-msh-device-model",
-    "x-msh-device-id",
-  ],
-  antigravity: ["user-agent", "version"],
-};
-
-const FIELD_LABEL_KEYS: Record<string, string> = {
-  "user-agent": "identity_fingerprint.user_agent",
-  version: "identity_fingerprint.version",
-  originator: "identity_fingerprint.originator",
-  "websocket-beta": "identity_fingerprint.websocket_beta",
-  "x-codex-beta-features": "identity_fingerprint.codex_beta_features",
-  "cli-version": "identity_fingerprint.claude_cli_version",
-  entrypoint: "identity_fingerprint.claude_entrypoint",
-  "anthropic-beta": "identity_fingerprint.claude_anthropic_beta",
-  "stainless-package-version": "identity_fingerprint.claude_stainless_package_version",
-  "stainless-runtime-version": "identity_fingerprint.claude_stainless_runtime_version",
-  "stainless-timeout": "identity_fingerprint.claude_stainless_timeout",
-  "x-goog-api-client": "identity_fingerprint.gemini_api_client",
-  "client-metadata": "identity_fingerprint.gemini_client_metadata",
-  "x-grok-client-identifier": "identity_fingerprint.xai_client_identifier",
-  "x-grok-client-version": "identity_fingerprint.xai_client_version",
-  "x-grok-conv-id": "identity_fingerprint.xai_grok_conversation_id",
-  "x-msh-platform": "identity_fingerprint.kimi_platform",
-  "x-msh-version": "identity_fingerprint.kimi_version",
-  "x-msh-device-name": "identity_fingerprint.kimi_device_name",
-  "x-msh-device-model": "identity_fingerprint.kimi_device_model",
-  "x-msh-device-id": "identity_fingerprint.kimi_device_id",
-};
-
-const DEFAULT_GEMINI_HEADERS: Record<string, string> = {
-  "User-Agent": "google-api-nodejs-client/9.15.1",
-  "X-Goog-Api-Client": "gl-node/22.17.0",
-};
-
-function mergeCodex(
-  base: CodexIdentityFingerprint | undefined,
-): Required<CodexIdentityFingerprint> {
-  return {
-    ...EMPTY_CODEX,
-    ...base,
-    "custom-headers": base?.["custom-headers"] ?? {},
-    "tls-fingerprint": {
-      enabled: Boolean(base?.["tls-fingerprint"]?.enabled),
-      profile: base?.["tls-fingerprint"]?.profile?.trim() || "chrome",
-    },
-  };
-}
-
-function mergeClaude(
-  base: ClaudeIdentityFingerprint | undefined,
-): Required<ClaudeIdentityFingerprint> {
-  return {
-    ...EMPTY_CLAUDE,
-    ...base,
-    "custom-headers": base?.["custom-headers"] ?? {},
-  };
-}
-
-function mergeGemini(
-  base: GeminiIdentityFingerprint | undefined,
-): Required<GeminiIdentityFingerprint> {
-  return {
-    ...EMPTY_GEMINI,
-    ...base,
-    "custom-headers": base?.["custom-headers"] ?? {},
-  };
-}
-
-function mergeXAI(base: XAIIdentityFingerprint | undefined): Required<XAIIdentityFingerprint> {
-  return {
-    ...EMPTY_XAI,
-    ...base,
-    "custom-headers": base?.["custom-headers"] ?? {},
-    "tls-fingerprint": {
-      enabled: base?.["tls-fingerprint"]?.enabled ?? true,
-      profile: base?.["tls-fingerprint"]?.profile?.trim() || "rustls",
-    },
-  };
-}
-
-function mergeKimi(base: KimiIdentityFingerprint | undefined): Required<KimiIdentityFingerprint> {
-  return {
-    ...EMPTY_KIMI,
-    ...base,
-    "custom-headers": base?.["custom-headers"] ?? {},
-  };
-}
-
-function mergeAntigravity(
-  base: AntigravityIdentityFingerprint | undefined,
-): Required<AntigravityIdentityFingerprint> {
-  return {
-    ...EMPTY_ANTIGRAVITY,
-    ...base,
-    "custom-headers": base?.["custom-headers"] ?? {},
-  };
-}
-
-function mergeRuntimeRecords<T>(
-  input: Partial<Record<RuntimeProvider, T[]>> | undefined,
-  empty: ProviderRuntimeMap<T>,
-): ProviderRuntimeMap<T> {
-  return {
-    claude: input?.claude ?? empty.claude,
-    codex: input?.codex ?? empty.codex,
-    gemini: input?.gemini ?? empty.gemini,
-    xai: input?.xai ?? empty.xai,
-    kimi: input?.kimi ?? empty.kimi,
-    antigravity: input?.antigravity ?? empty.antigravity,
-  };
-}
-
-function mergeProviderStatus(
-  input: Partial<Record<RuntimeProvider, IdentityFingerprintProviderStatus>> | undefined,
-): ProviderStatusMap {
-  return {
-    claude: input?.claude ?? EMPTY_PROVIDER_STATUS.claude,
-    codex: input?.codex ?? EMPTY_PROVIDER_STATUS.codex,
-    gemini: input?.gemini ?? EMPTY_PROVIDER_STATUS.gemini,
-    xai: input?.xai ?? EMPTY_PROVIDER_STATUS.xai,
-    kimi: input?.kimi ?? EMPTY_PROVIDER_STATUS.kimi,
-    antigravity: input?.antigravity ?? EMPTY_PROVIDER_STATUS.antigravity,
-  };
-}
-
-function asRecord(value: unknown): Record<string, unknown> | null {
-  if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
-  return value as Record<string, unknown>;
-}
-
-function hasOwn(obj: Record<string, unknown>, key: string): boolean {
-  return Object.prototype.hasOwnProperty.call(obj, key);
-}
-
-function toHeaderMap(raw: unknown): Record<string, string> {
-  const record = asRecord(raw);
-  if (!record) return {};
-  return Object.fromEntries(
-    Object.entries(record)
-      .map(([key, value]) => [key.trim(), String(value ?? "").trim()])
-      .filter(([key, value]) => key !== "" && value !== ""),
-  );
-}
-
-function parseCustomHeaders(raw: string): Record<string, string> {
-  const trimmed = raw.trim();
-  if (!trimmed) return {};
-  const parsed = JSON.parse(trimmed) as unknown;
-  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-    throw new Error("custom headers must be a JSON object");
-  }
-  return Object.fromEntries(
-    Object.entries(parsed as Record<string, unknown>).map(([key, value]) => [key, String(value)]),
-  );
-}
-
-function parseHeadersJson(raw: string): Record<string, string> {
-  return parseCustomHeaders(raw);
-}
-
-function parseConfigYaml(raw: string): Record<string, unknown> {
-  const parsed = parseYaml(raw) as unknown;
-  return asRecord(parsed) ?? {};
-}
-
-function firstGeminiHeaders(raw: unknown): { headers: Record<string, string>; count: number } {
-  const entries = Array.isArray(raw) ? raw : [];
-  for (const entry of entries) {
-    const record = asRecord(entry);
-    const headers = toHeaderMap(record?.headers);
-    if (Object.keys(headers).length > 0) {
-      return { headers, count: entries.length };
-    }
-  }
-  return { headers: DEFAULT_GEMINI_HEADERS, count: entries.length };
-}
-
-function setHeadersObject(obj: Record<string, unknown>, value: Record<string, string>): void {
-  const next = Object.fromEntries(
-    Object.entries(value)
-      .map(([key, val]) => [key.trim(), String(val ?? "").trim()])
-      .filter(([key, val]) => key !== "" && val !== ""),
-  );
-  if (Object.keys(next).length > 0) {
-    obj.headers = next;
-    return;
-  }
-  if (hasOwn(obj, "headers")) delete obj.headers;
-}
-
-function upsertGeminiHeaders(
-  root: Record<string, unknown>,
-  headers: Record<string, string>,
-): { root: Record<string, unknown>; count: number } {
-  const rawEntries = Array.isArray(root["gemini-api-key"]) ? root["gemini-api-key"] : [];
-  if (rawEntries.length === 0) {
-    throw new Error("No Gemini API key entries found in config.yaml");
-  }
-
-  root["gemini-api-key"] = rawEntries.map((entry) => {
-    const record = asRecord(entry);
-    const next = record ? { ...record } : { "api-key": String(entry ?? "") };
-    setHeadersObject(next, headers);
-    return next;
-  });
-
-  return { root, count: rawEntries.length };
-}
-
-function orderedFieldEntries(
-  provider: RuntimeProvider,
-  fields: Record<string, { value: string; source: string }>,
-) {
-  const seen = new Set<string>();
-  const ordered: Array<[string, { value: string; source: string }]> = [];
-  for (const key of PROVIDER_FIELD_ORDER[provider]) {
-    const value = fields[key];
-    if (value) {
-      ordered.push([key, value]);
-      seen.add(key);
-    }
-  }
-  for (const entry of Object.entries(fields).sort(([a], [b]) => a.localeCompare(b))) {
-    if (!seen.has(entry[0])) ordered.push(entry);
-  }
-  return ordered;
-}
-
-function orderedStringEntries(provider: RuntimeProvider, fields: Record<string, string>) {
-  const seen = new Set<string>();
-  const ordered: Array<[string, string]> = [];
-  for (const key of PROVIDER_FIELD_ORDER[provider]) {
-    const value = fields[key];
-    if (value) {
-      ordered.push([key, value]);
-      seen.add(key);
-    }
-  }
-  for (const entry of Object.entries(fields).sort(([a], [b]) => a.localeCompare(b))) {
-    if (!seen.has(entry[0]) && entry[1]) ordered.push(entry);
-  }
-  return ordered;
-}
-
-function providerLabel(provider: RuntimeProvider) {
-  switch (provider) {
-    case "claude":
-      return "Claude";
-    case "codex":
-      return "Codex";
-    case "gemini":
-      return "Gemini";
-    case "xai":
-      return "xAI";
-    case "kimi":
-      return "Kimi";
-  }
-}
-
-function formatTimestamp(value: string | undefined) {
-  if (!value) return "-";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleString();
-}
+import { KIMI_FIELDS, PROVIDERS, type ProviderTab } from "./fingerprintMerge";
+import { RuntimeStatePanel } from "./RuntimeStatePanel";
+import { useIdentityFingerprintState } from "./useIdentityFingerprintState";
 
 export function IdentityFingerprintPage() {
   const { t } = useTranslation();
-  const { notify } = useToast();
-  const [tab, setTab] = useState<ProviderTab>("codex");
-  const [codex, setCodex] = useState<Required<CodexIdentityFingerprint>>(EMPTY_CODEX);
-  const [defaults, setDefaults] = useState<Required<CodexIdentityFingerprint>>(EMPTY_CODEX);
-  const [claude, setClaude] = useState<Required<ClaudeIdentityFingerprint>>(EMPTY_CLAUDE);
-  const [claudeDefaults, setClaudeDefaults] =
-    useState<Required<ClaudeIdentityFingerprint>>(EMPTY_CLAUDE);
-  const [geminiFingerprint, setGeminiFingerprint] =
-    useState<Required<GeminiIdentityFingerprint>>(EMPTY_GEMINI);
-  const [geminiDefaults, setGeminiDefaults] =
-    useState<Required<GeminiIdentityFingerprint>>(EMPTY_GEMINI);
-  const [xaiFingerprint, setXAIFingerprint] = useState<Required<XAIIdentityFingerprint>>(EMPTY_XAI);
-  const [xaiDefaults, setXAIDefaults] = useState<Required<XAIIdentityFingerprint>>(EMPTY_XAI);
-  const [configYaml, setConfigYaml] = useState("");
-  const [kimiFingerprint, setKimiFingerprint] = useState<Required<KimiIdentityFingerprint>>(EMPTY_KIMI);
-  const [kimiDefaults, setKimiDefaults] = useState<Required<KimiIdentityFingerprint>>(EMPTY_KIMI);
-  const [kimiCustomHeadersText, setKimiCustomHeadersText] = useState("{}");
-  const [antigravityFingerprint, setAntigravityFingerprint] =
-    useState<Required<AntigravityIdentityFingerprint>>(EMPTY_ANTIGRAVITY);
-  const [antigravityDefaults, setAntigravityDefaults] =
-    useState<Required<AntigravityIdentityFingerprint>>(EMPTY_ANTIGRAVITY);
-  const [antigravityCustomHeadersText, setAntigravityCustomHeadersText] = useState("{}");
-  const [geminiHeadersText, setGeminiHeadersText] = useState(
-    JSON.stringify(DEFAULT_GEMINI_HEADERS, null, 2),
-  );
-  const [geminiKeyCount, setGeminiKeyCount] = useState(0);
-  const [customHeadersText, setCustomHeadersText] = useState("{}");
-  const [claudeCustomHeadersText, setClaudeCustomHeadersText] = useState("{}");
-  const [geminiCustomHeadersText, setGeminiCustomHeadersText] = useState("{}");
-  const [xaiCustomHeadersText, setXAICustomHeadersText] = useState("{}");
-  const [learnedRecords, setLearnedRecords] =
-    useState<ProviderRuntimeMap<IdentityFingerprintLearnedRecord>>(EMPTY_RUNTIME_RECORDS);
-  const [effectiveRecords, setEffectiveRecords] =
-    useState<ProviderRuntimeMap<IdentityFingerprintEffectiveRecord>>(EMPTY_EFFECTIVE_RECORDS);
-  const [providerStatus, setProviderStatus] = useState<ProviderStatusMap>(EMPTY_PROVIDER_STATUS);
-  const [availableTLSProfiles, setAvailableTLSProfiles] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-  const [codexRecommendationsOpen, setCodexRecommendationsOpen] = useState(false);
-
-  const loadPage = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const [payload, yamlText] = await Promise.all([
-        identityFingerprintApi.get(),
-        configFileApi.fetchConfigYaml(),
-      ]);
-      const nextCodex = mergeCodex(payload["identity-fingerprint"]?.codex);
-      const nextDefaults = mergeCodex(payload.defaults?.codex);
-      const nextClaude = mergeClaude(payload["identity-fingerprint"]?.claude);
-      const nextClaudeDefaults = mergeClaude(payload.defaults?.claude);
-      const nextGeminiFingerprint = mergeGemini(payload["identity-fingerprint"]?.gemini);
-      const nextGeminiDefaults = mergeGemini(payload.defaults?.gemini);
-      const nextXAI = mergeXAI(payload["identity-fingerprint"]?.xai);
-      const nextXAIDefaults = mergeXAI(payload.defaults?.xai);
-      const nextKimi = mergeKimi(payload["identity-fingerprint"]?.kimi);
-      const nextKimiDefaults = mergeKimi(payload.defaults?.kimi);
-      const nextAntigravity = mergeAntigravity(payload["identity-fingerprint"]?.antigravity);
-      const nextAntigravityDefaults = mergeAntigravity(payload.defaults?.antigravity);
-      const parsedConfig = parseConfigYaml(yamlText);
-      const gemini = firstGeminiHeaders(parsedConfig["gemini-api-key"]);
-      setCodex(nextCodex);
-      setDefaults(nextDefaults);
-      setClaude(nextClaude);
-      setClaudeDefaults(nextClaudeDefaults);
-      setGeminiFingerprint(nextGeminiFingerprint);
-      setGeminiDefaults(nextGeminiDefaults);
-      setXAIFingerprint(nextXAI);
-      setXAIDefaults(nextXAIDefaults);
-      setKimiFingerprint(nextKimi);
-      setKimiDefaults(nextKimiDefaults);
-      setAntigravityFingerprint(nextAntigravity);
-      setAntigravityDefaults(nextAntigravityDefaults);
-      setConfigYaml(yamlText);
-      setGeminiHeadersText(JSON.stringify(gemini.headers, null, 2));
-      setGeminiKeyCount(gemini.count);
-      setCustomHeadersText(JSON.stringify(nextCodex["custom-headers"], null, 2));
-      setClaudeCustomHeadersText(JSON.stringify(nextClaude["custom-headers"], null, 2));
-      setGeminiCustomHeadersText(JSON.stringify(nextGeminiFingerprint["custom-headers"], null, 2));
-      setXAICustomHeadersText(JSON.stringify(nextXAI["custom-headers"], null, 2));
-      setKimiCustomHeadersText(JSON.stringify(nextKimi["custom-headers"], null, 2));
-      setAntigravityCustomHeadersText(JSON.stringify(nextAntigravity["custom-headers"], null, 2));
-      setLearnedRecords(mergeRuntimeRecords(payload.learned, EMPTY_RUNTIME_RECORDS));
-      setEffectiveRecords(mergeRuntimeRecords(payload.effective, EMPTY_EFFECTIVE_RECORDS));
-      setProviderStatus(mergeProviderStatus(payload.status));
-      setAvailableTLSProfiles(Array.isArray(payload.available_tls_profiles) ? payload.available_tls_profiles : []);
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : t("identity_fingerprint.load_failed");
-      setError(message);
-      notify({ type: "error", message });
-    } finally {
-      setLoading(false);
-    }
-  }, [notify, t]);
-
-  useEffect(() => {
-    void loadPage();
-  }, [loadPage]);
-
-  const updateCodex = useCallback((patch: Partial<CodexIdentityFingerprint>) => {
-    setCodex((current) => ({ ...current, ...patch }));
-  }, []);
-
-  const updateClaude = useCallback((patch: Partial<ClaudeIdentityFingerprint>) => {
-    setClaude((current) => ({ ...current, ...patch }));
-  }, []);
-
-  const updateGeminiFingerprint = useCallback((patch: Partial<GeminiIdentityFingerprint>) => {
-    setGeminiFingerprint((current) => ({ ...current, ...patch }));
-  }, []);
-
-  const updateXAIFingerprint = useCallback((patch: Partial<XAIIdentityFingerprint>) => {
-    setXAIFingerprint((current) => ({ ...current, ...patch }));
-  }, []);
-
-  const parsedCodexCustomHeaders = useMemo(() => {
-    try {
-      return parseCustomHeaders(customHeadersText);
-    } catch {
-      return codex["custom-headers"];
-    }
-  }, [codex, customHeadersText]);
-
-  const restoreDefaults = useCallback(() => {
-    setCodex(defaults);
-    setCustomHeadersText(JSON.stringify(defaults["custom-headers"], null, 2));
-  }, [defaults]);
-
-  const restoreClaudeDefaults = useCallback(() => {
-    setClaude(claudeDefaults);
-    setClaudeCustomHeadersText(JSON.stringify(claudeDefaults["custom-headers"], null, 2));
-  }, [claudeDefaults]);
-
-  const restoreGeminiFingerprintDefaults = useCallback(() => {
-    setGeminiFingerprint(geminiDefaults);
-    setGeminiCustomHeadersText(JSON.stringify(geminiDefaults["custom-headers"], null, 2));
-  }, [geminiDefaults]);
-
-  const updateKimiFingerprint = useCallback((patch: Partial<KimiIdentityFingerprint>) => {
-    setKimiFingerprint((current) => ({ ...current, ...patch }));
-  }, []);
-
-  const updateAntigravityFingerprint = useCallback(
-    (patch: Partial<AntigravityIdentityFingerprint>) => {
-      setAntigravityFingerprint((current) => ({ ...current, ...patch }));
-    },
-    [],
-  );
-
-  const restoreXAIDefaults = useCallback(() => {
-    setXAIFingerprint(xaiDefaults);
-    setXAICustomHeadersText(JSON.stringify(xaiDefaults["custom-headers"], null, 2));
-  }, [xaiDefaults]);
-
-  const restoreGeminiDefaults = useCallback(() => {
-    setGeminiHeadersText(JSON.stringify(DEFAULT_GEMINI_HEADERS, null, 2));
-  }, []);
-
-  const restoreKimiDefaults = useCallback(() => {
-    setKimiFingerprint(kimiDefaults);
-    setKimiCustomHeadersText(JSON.stringify(kimiDefaults["custom-headers"], null, 2));
-  }, [kimiDefaults]);
-
-  const restoreAntigravityDefaults = useCallback(() => {
-    setAntigravityFingerprint(antigravityDefaults);
-    setAntigravityCustomHeadersText(JSON.stringify(antigravityDefaults["custom-headers"], null, 2));
-  }, [antigravityDefaults]);
-
-  const applyCodexRecommendation = useCallback(
-    async (recommendation: CodexFingerprintRecommendation) => {
-      const nextCodex = codexFromRecommendation(codex, recommendation);
-      const nextCustomHeaders = nextCodex["custom-headers"];
-      setSaving(true);
-      setError("");
-      try {
-        await identityFingerprintApi.update({
-          codex: nextCodex,
-          claude,
-          gemini: geminiFingerprint,
-          xai: xaiFingerprint,
-        });
-      } catch (err: unknown) {
-        const message = err instanceof Error ? err.message : t("identity_fingerprint.save_failed");
-        setError(message);
-        notify({ type: "error", message });
-        throw err instanceof Error ? err : new Error(message);
-      } finally {
-        setSaving(false);
-      }
-      setCustomHeadersText(JSON.stringify(nextCustomHeaders, null, 2));
-      setCodex(nextCodex);
-      setCodexRecommendationsOpen(false);
-      notify({ type: "success", message: t("identity_fingerprint.recommend_applied") });
-      await loadPage();
-    },
-    [claude, codex, geminiFingerprint, loadPage, notify, t, xaiFingerprint],
-  );
-
-  const saveConfigYaml = useCallback(
-    async (mutate: (root: Record<string, unknown>) => Record<string, unknown>) => {
-      const root = parseConfigYaml(configYaml);
-      const nextRoot = mutate(root);
-      const nextYaml = stringifyYaml(nextRoot);
-      await configFileApi.saveConfigYaml(nextYaml);
-      setConfigYaml(nextYaml);
-    },
-    [configYaml],
-  );
-
-  const save = useCallback(async () => {
-    setSaving(true);
-    setError("");
-    try {
-      const customHeaders = parseCustomHeaders(customHeadersText);
-      const antigravityCustomHeaders = parseCustomHeaders(antigravityCustomHeadersText);
-      const payload: IdentityFingerprintConfig = {
-        codex: {
-          ...codex,
-          "custom-headers": customHeaders,
-        },
-        claude,
-        gemini: geminiFingerprint,
-        xai: xaiFingerprint,
-        kimi: kimiFingerprint,
-        antigravity: {
-          ...antigravityFingerprint,
-          "custom-headers": antigravityCustomHeaders,
-        },
-      };
-      await identityFingerprintApi.update(payload);
-      notify({ type: "success", message: t("identity_fingerprint.saved") });
-      await loadPage();
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : t("identity_fingerprint.save_failed");
-      setError(message);
-      notify({ type: "error", message });
-    } finally {
-      setSaving(false);
-    }
-  }, [claude, codex, customHeadersText, geminiFingerprint, kimiFingerprint, loadPage, notify, t, xaiFingerprint]);
-
-  const saveClaude = useCallback(async () => {
-    setSaving(true);
-    setError("");
-    try {
-      const customHeaders = parseCustomHeaders(claudeCustomHeadersText);
-      const antigravityCustomHeaders = parseCustomHeaders(antigravityCustomHeadersText);
-      const payload: IdentityFingerprintConfig = {
-        codex,
-        claude: {
-          ...claude,
-          "custom-headers": customHeaders,
-        },
-        gemini: geminiFingerprint,
-        xai: xaiFingerprint,
-        kimi: kimiFingerprint,
-        antigravity: {
-          ...antigravityFingerprint,
-          "custom-headers": antigravityCustomHeaders,
-        },
-      };
-      await identityFingerprintApi.update(payload);
-      notify({ type: "success", message: t("identity_fingerprint.saved") });
-      await loadPage();
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : t("identity_fingerprint.save_failed");
-      setError(message);
-      notify({ type: "error", message });
-    } finally {
-      setSaving(false);
-    }
-  }, [
-    claude,
-    claudeCustomHeadersText,
-    codex,
-    geminiFingerprint,
-    kimiFingerprint,
-    loadPage,
-    notify,
-    t,
-    xaiFingerprint,
-  ]);
-
-  const saveGeminiFingerprint = useCallback(async () => {
-    setSaving(true);
-    setError("");
-    try {
-      const customHeaders = parseCustomHeaders(geminiCustomHeadersText);
-      const antigravityCustomHeaders = parseCustomHeaders(antigravityCustomHeadersText);
-      const payload: IdentityFingerprintConfig = {
-        codex,
-        claude,
-        gemini: {
-          ...geminiFingerprint,
-          "custom-headers": customHeaders,
-        },
-        xai: xaiFingerprint,
-        kimi: kimiFingerprint,
-        antigravity: {
-          ...antigravityFingerprint,
-          "custom-headers": antigravityCustomHeaders,
-        },
-      };
-      await identityFingerprintApi.update(payload);
-      notify({ type: "success", message: t("identity_fingerprint.saved") });
-      await loadPage();
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : t("identity_fingerprint.save_failed");
-      setError(message);
-      notify({ type: "error", message });
-    } finally {
-      setSaving(false);
-    }
-  }, [
-    claude,
-    codex,
-    geminiCustomHeadersText,
-    geminiFingerprint,
-    kimiFingerprint,
-    loadPage,
-    notify,
-    t,
-    xaiFingerprint,
-  ]);
-
-  const saveXAI = useCallback(async () => {
-    setSaving(true);
-    setError("");
-    try {
-      const customHeaders = parseCustomHeaders(xaiCustomHeadersText);
-      const antigravityCustomHeaders = parseCustomHeaders(antigravityCustomHeadersText);
-      const payload: IdentityFingerprintConfig = {
-        codex,
-        claude,
-        gemini: geminiFingerprint,
-        xai: {
-          ...xaiFingerprint,
-          "custom-headers": customHeaders,
-        },
-        kimi: kimiFingerprint,
-        antigravity: {
-          ...antigravityFingerprint,
-          "custom-headers": antigravityCustomHeaders,
-        },
-      };
-      await identityFingerprintApi.update(payload);
-      notify({ type: "success", message: t("identity_fingerprint.saved") });
-      await loadPage();
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : t("identity_fingerprint.save_failed");
-      setError(message);
-      notify({ type: "error", message });
-    } finally {
-      setSaving(false);
-    }
-  }, [claude, codex, geminiFingerprint, kimiFingerprint, loadPage, notify, t, xaiCustomHeadersText, xaiFingerprint]);
-
-  const saveGemini = useCallback(async () => {
-    setSaving(true);
-    setError("");
-    try {
-      const headers = parseHeadersJson(geminiHeadersText);
-      await saveConfigYaml((root) => upsertGeminiHeaders(root, headers).root);
-      notify({ type: "success", message: t("identity_fingerprint.saved") });
-      await loadPage();
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : t("identity_fingerprint.save_failed");
-      setError(message);
-      notify({ type: "error", message });
-    } finally {
-      setSaving(false);
-    }
-  }, [geminiHeadersText, loadPage, notify, saveConfigYaml, t]);
-
-  const saveKimi = useCallback(async () => {
-    setSaving(true);
-    setError("");
-    try {
-      const customHeaders = parseCustomHeaders(kimiCustomHeadersText);
-      const antigravityCustomHeaders = parseCustomHeaders(antigravityCustomHeadersText);
-      const payload: IdentityFingerprintConfig = {
-        codex,
-        claude,
-        gemini: geminiFingerprint,
-        xai: xaiFingerprint,
-        kimi: {
-          ...kimiFingerprint,
-          "custom-headers": customHeaders,
-        },
-        antigravity: {
-          ...antigravityFingerprint,
-          "custom-headers": antigravityCustomHeaders,
-        },
-      };
-      await identityFingerprintApi.update(payload);
-      notify({ type: "success", message: t("identity_fingerprint.saved") });
-      await loadPage();
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : t("identity_fingerprint.save_failed");
-      setError(message);
-      notify({ type: "error", message });
-    } finally {
-      setSaving(false);
-    }
-  }, [claude, codex, geminiFingerprint, kimiCustomHeadersText, kimiFingerprint, loadPage, notify, t, xaiFingerprint]);
-
-  const saveAntigravity = useCallback(async () => {
-    setSaving(true);
-    setError("");
-    try {
-      const antigravityCustomHeaders = parseCustomHeaders(antigravityCustomHeadersText);
-      const payload: IdentityFingerprintConfig = {
-        codex,
-        claude,
-        gemini: geminiFingerprint,
-        xai: xaiFingerprint,
-        kimi: kimiFingerprint,
-        antigravity: {
-          ...antigravityFingerprint,
-          "custom-headers": antigravityCustomHeaders,
-        },
-      };
-      await identityFingerprintApi.update(payload);
-      notify({ type: "success", message: t("identity_fingerprint.saved") });
-      await loadPage();
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : t("identity_fingerprint.save_failed");
-      setError(message);
-      notify({ type: "error", message });
-    } finally {
-      setSaving(false);
-    }
-  }, [
-    antigravityCustomHeadersText,
-    antigravityFingerprint,
-    claude,
-    codex,
-    geminiFingerprint,
-    kimiFingerprint,
-    loadPage,
-    notify,
-    t,
-    xaiFingerprint,
-  ]);
-
-  const clearLearnedRecord = useCallback(
-    async (provider: RuntimeProvider, accountKey: string) => {
-      setSaving(true);
-      setError("");
-      try {
-        await identityFingerprintApi.deleteLearned(provider, accountKey);
-        notify({ type: "success", message: t("identity_fingerprint.learned_deleted") });
-        await loadPage();
-      } catch (err: unknown) {
-        const message =
-          err instanceof Error ? err.message : t("identity_fingerprint.learned_delete_failed");
-        setError(message);
-        notify({ type: "error", message });
-      } finally {
-        setSaving(false);
-      }
-    },
-    [loadPage, notify, t],
-  );
-
-  const previewItems = useMemo(
-    () => [
-      [t("identity_fingerprint.preview_client"), codex["user-agent"]],
-      [t("identity_fingerprint.preview_version"), codex.version],
-      [
-        t("identity_fingerprint.preview_session"),
-        codex["session-mode"] === "per-request"
-          ? t("identity_fingerprint.session_per_request")
-          : codex["session-mode"] === "fixed"
-            ? codex["session-id"] || t("identity_fingerprint.preview_server_generated")
-            : t("identity_fingerprint.session_server_stable"),
-      ],
-      [t("identity_fingerprint.preview_transport"), codex["websocket-beta"]],
-      [t("identity_fingerprint.codex_beta_features"), codex["x-codex-beta-features"]],
-    ],
-    [codex, t],
-  );
-
-  const claudePreviewItems = useMemo(
-    () => [
-      [t("identity_fingerprint.preview_client"), claude["user-agent"]],
-      [t("identity_fingerprint.preview_version"), claude["cli-version"]],
-      [t("identity_fingerprint.claude_entrypoint"), claude.entrypoint],
-      [
-        t("identity_fingerprint.preview_session"),
-        claude["session-mode"] === "per-request"
-          ? t("identity_fingerprint.session_per_request")
-          : claude["session-mode"] === "fixed"
-            ? claude["session-id"] || t("identity_fingerprint.preview_server_generated")
-            : t("identity_fingerprint.session_server_stable"),
-      ],
-      [
-        t("identity_fingerprint.claude_stainless_package_version"),
-        claude["stainless-package-version"],
-      ],
-    ],
-    [claude, t],
-  );
-
-  const kimiPreviewItems = useMemo(
-    () => [
-      [t("identity_fingerprint.preview_client"), kimiFingerprint["user-agent"]],
-      [t("identity_fingerprint.kimi_platform"), kimiFingerprint["x-msh-platform"]],
-      [t("identity_fingerprint.preview_version"), kimiFingerprint["x-msh-version"]],
-    ],
-    [kimiFingerprint, t],
-  );
-
-  const geminiPreviewItems = useMemo(
-    () => [
-      [t("identity_fingerprint.preview_client"), geminiFingerprint["user-agent"]],
-      [t("identity_fingerprint.gemini_api_client"), geminiFingerprint["x-goog-api-client"]],
-      [t("identity_fingerprint.gemini_client_metadata"), geminiFingerprint["client-metadata"]],
-    ],
-    [geminiFingerprint, t],
-  );
-
-  const xaiPreviewItems = useMemo<Array<[string, string]>>(
-    () => [
-      [t("identity_fingerprint.preview_client"), xaiFingerprint["user-agent"]],
-      [t("identity_fingerprint.xai_client_identifier"), xaiFingerprint["x-grok-client-identifier"]],
-      [t("identity_fingerprint.xai_client_version"), xaiFingerprint["x-grok-client-version"]],
-      [
-        t("identity_fingerprint.tls_preview_label"),
-        xaiFingerprint["tls-fingerprint"].enabled
-          ? `${xaiFingerprint["tls-fingerprint"].profile || "rustls"} (HTTP/2 + Account Isolation)`
-          : t("identity_fingerprint.status_disabled"),
-      ],
-    ],
-    [t, xaiFingerprint],
-  );
-
-  const antigravityPreviewItems = useMemo(
-    () => [
-      [t("identity_fingerprint.preview_client"), antigravityFingerprint["user-agent"]],
-      [t("identity_fingerprint.preview_version"), antigravityFingerprint.version],
-    ],
-    [antigravityFingerprint, t],
-  );
+  const state = useIdentityFingerprintState();
 
   return (
     <div className="space-y-4 overflow-x-hidden">
-      <Card flat
+      <Card
+        flat
         title={t("identity_fingerprint.title")}
         description={t("identity_fingerprint.description")}
-        loading={loading}
+        loading={state.loading}
       >
-        <Tabs value={tab} onValueChange={(next) => setTab(next as ProviderTab)}>
+        <Tabs value={state.tab} onValueChange={(next) => state.setTab(next as ProviderTab)}>
           <TabsList>
             {PROVIDERS.map((provider) => (
               <TabsTrigger key={provider.id} value={provider.id}>
@@ -1041,580 +44,104 @@ export function IdentityFingerprintPage() {
           </TabsList>
 
           <TabsContent value="codex" className="mt-5">
-            <div className="space-y-4">
-              <section className={`${surface()} p-4`}>
-                <div className="flex flex-col gap-4 2xl:flex-row 2xl:items-start 2xl:justify-between">
-                  <ToggleSwitch
-                    checked={Boolean(codex.enabled)}
-                    onCheckedChange={(enabled) => updateCodex({ enabled })}
-                    label={t("identity_fingerprint.codex_enabled")}
-                    description={t("identity_fingerprint.codex_enabled_desc")}
-                    disabled={saving}
-                  />
-                  <div className="flex w-full flex-wrap gap-2 2xl:w-auto 2xl:justify-end">
-                    <Button
-                      variant="secondary"
-                      onClick={() => setCodexRecommendationsOpen(true)}
-                      disabled={loading || saving}
-                    >
-                      <SlidersHorizontal size={15} />
-                      {t("identity_fingerprint.recommend_open")}
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      onClick={restoreDefaults}
-                      disabled={loading || saving}
-                    >
-                      {t("identity_fingerprint.restore_defaults")}
-                    </Button>
-                    <Button onClick={() => void save()} disabled={loading || saving}>
-                      {saving ? t("identity_fingerprint.saving") : t("identity_fingerprint.save")}
-                    </Button>
-                  </div>
-                </div>
-              </section>
-
-              <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
-                <div className="space-y-4">
-                  <SimplePanel
-                    title={t("identity_fingerprint.basic_title")}
-                    description={t("identity_fingerprint.basic_desc")}
-                  >
-                    <div className="grid gap-3 md:grid-cols-2">
-                      <Field
-                        label={t("identity_fingerprint.user_agent")}
-                        hint={t("identity_fingerprint.user_agent_hint")}
-                      >
-                        <TextInput
-                          value={codex["user-agent"]}
-                          onChange={(event) => updateCodex({ "user-agent": event.target.value })}
-                          disabled={saving}
-                          placeholder={t("identity_fingerprint.auto_learn_placeholder")}
-                        />
-                      </Field>
-                      <Field
-                        label={t("identity_fingerprint.version")}
-                        hint={t("identity_fingerprint.version_hint")}
-                      >
-                        <TextInput
-                          value={codex.version}
-                          onChange={(event) => updateCodex({ version: event.target.value })}
-                          disabled={saving}
-                          placeholder={t("identity_fingerprint.auto_learn_placeholder")}
-                        />
-                      </Field>
-                    </div>
-                  </SimplePanel>
-
-                  <SimplePanel
-                    title={t("identity_fingerprint.session_title")}
-                    description={t("identity_fingerprint.session_desc")}
-                  >
-                    <div className="grid gap-3 md:grid-cols-2">
-                      <Field label={t("identity_fingerprint.session_mode")}>
-                        <Select
-                          value={codex["session-mode"]}
-                          onChange={(value) =>
-                            updateCodex({
-                              "session-mode": value as CodexIdentityFingerprint["session-mode"],
-                            })
-                          }
-                          options={SESSION_MODE_OPTIONS.map((option) => ({
-                            value: option.value,
-                            label: t(option.labelKey),
-                          }))}
-                          aria-label={t("identity_fingerprint.session_mode")}
-                          className={[
-                            "w-full justify-between",
-                            saving ? "pointer-events-none opacity-60" : null,
-                          ]
-                            .filter(Boolean)
-                            .join(" ")}
-                        />
-                      </Field>
-                      <Field
-                        label={t("identity_fingerprint.session_id")}
-                        hint={t("identity_fingerprint.session_id_hint")}
-                      >
-                        <TextInput
-                          value={codex["session-id"]}
-                          onChange={(event) => updateCodex({ "session-id": event.target.value })}
-                          disabled={saving || codex["session-mode"] !== "fixed"}
-                          placeholder={t("identity_fingerprint.session_id_placeholder")}
-                        />
-                      </Field>
-                    </div>
-                  </SimplePanel>
-
-                  <SimplePanel
-                    title={t("identity_fingerprint.advanced_title")}
-                    description={t("identity_fingerprint.advanced_desc")}
-                  >
-                    <div className="grid gap-3 md:grid-cols-2">
-                      <Field label={t("identity_fingerprint.originator")}>
-                        <TextInput
-                          value={codex.originator}
-                          onChange={(event) => updateCodex({ originator: event.target.value })}
-                          disabled={saving}
-                          placeholder={t("identity_fingerprint.auto_learn_placeholder")}
-                        />
-                      </Field>
-                      <Field label={t("identity_fingerprint.websocket_beta")}>
-                        <TextInput
-                          value={codex["websocket-beta"]}
-                          onChange={(event) =>
-                            updateCodex({ "websocket-beta": event.target.value })
-                          }
-                          disabled={saving}
-                          placeholder={t("identity_fingerprint.auto_learn_placeholder")}
-                        />
-                      </Field>
-                      <Field label={t("identity_fingerprint.codex_beta_features")}>
-                        <TextInput
-                          value={codex["x-codex-beta-features"]}
-                          onChange={(event) =>
-                            updateCodex({ "x-codex-beta-features": event.target.value })
-                          }
-                          disabled={saving}
-                          placeholder={t("identity_fingerprint.auto_learn_placeholder")}
-                        />
-                      </Field>
-                    </div>
-                    <Field label={t("identity_fingerprint.custom_headers")}>
-                      <Textarea
-                        value={customHeadersText}
-                        onChange={(event) => setCustomHeadersText(event.target.value)}
-                        disabled={saving}
-                        spellCheck={false}
-                        className="font-mono"
-                      />
-                      <p className="mt-2 text-xs text-sn-label3">
-                        {t("identity_fingerprint.custom_headers_hint")}
-                      </p>
-                    </Field>
-                  </SimplePanel>
-
-                  <TLSFingerprintSection
-                    value={codex["tls-fingerprint"]}
-                    availableProfiles={availableTLSProfiles}
-                    recommendedProfile="chrome"
-                    title={t("identity_fingerprint.codex_tls_title")}
-                    description={t("identity_fingerprint.codex_tls_desc")}
-                    enabledLabel={t("identity_fingerprint.codex_tls_enabled")}
-                    enabledDescription={t("identity_fingerprint.codex_tls_enabled_desc")}
-                    profileHint={t("identity_fingerprint.codex_tls_profile_hint")}
-                    disabled={saving}
-                    onChange={(nextTLS) => updateCodex({ "tls-fingerprint": nextTLS })}
-                  />
-                </div>
-
-                <div className="space-y-4">
-                  <SimplePanel
-                    title={t("identity_fingerprint.preview_title")}
-                    description={t("identity_fingerprint.preview_desc")}
-                  >
-                    <div className="space-y-2">
-                      {previewItems.map(([label, value]) => (
-                        <PreviewRow key={label} label={label} value={value} />
-                      ))}
-                    </div>
-                    <ProviderNotice>
-                      {t("identity_fingerprint.notice_desc")}
-                    </ProviderNotice>
-                  </SimplePanel>
-                  <RuntimeStatePanel
-                    provider="codex"
-                    status={providerStatus.codex}
-                    learned={learnedRecords.codex}
-                    effective={effectiveRecords.codex}
-                    disabled={saving}
-                    onClear={clearLearnedRecord}
-                  />
-                </div>
-              </div>
-            </div>
+            <CodexIdentityFingerprintTab
+              value={state.codex}
+              customHeadersText={state.customHeadersText}
+              availableTLSProfiles={state.availableTLSProfiles}
+              previewItems={state.previewItems}
+              loading={state.loading}
+              saving={state.saving}
+              onChange={state.updateCodex}
+              onCustomHeadersChange={state.setCustomHeadersText}
+              onOpenRecommendations={() => state.setCodexRecommendationsOpen(true)}
+              onRestoreDefaults={state.restoreDefaults}
+              onSave={() => void state.save()}
+              runtimePanel={
+                <RuntimeStatePanel
+                  provider="codex"
+                  status={state.providerStatus.codex}
+                  learned={state.learnedRecords.codex}
+                  effective={state.effectiveRecords.codex}
+                  disabled={state.saving}
+                  onClear={state.clearLearnedRecord}
+                />
+              }
+            />
           </TabsContent>
 
           <TabsContent value="claude" className="mt-5">
-            <div className="space-y-4">
-              <section className={`${surface()} p-4`}>
-                <div className="flex flex-col gap-4 2xl:flex-row 2xl:items-start 2xl:justify-between">
-                  <ToggleSwitch
-                    checked={Boolean(claude.enabled)}
-                    onCheckedChange={(enabled) => updateClaude({ enabled })}
-                    label={t("identity_fingerprint.claude_enabled")}
-                    description={t("identity_fingerprint.claude_enabled_desc")}
-                    disabled={saving}
-                  />
-                  <div className="flex w-full flex-wrap gap-2 2xl:w-auto 2xl:justify-end">
-                    <Button
-                      variant="secondary"
-                      onClick={restoreClaudeDefaults}
-                      disabled={loading || saving}
-                    >
-                      {t("identity_fingerprint.restore_defaults")}
-                    </Button>
-                    <Button onClick={() => void saveClaude()} disabled={loading || saving}>
-                      {saving
-                        ? t("identity_fingerprint.saving")
-                        : t("identity_fingerprint.save_claude")}
-                    </Button>
-                  </div>
-                </div>
-              </section>
-
-              <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
-                <div className="space-y-4">
-                  <SimplePanel
-                    title={t("identity_fingerprint.claude_title")}
-                    description={t("identity_fingerprint.claude_desc")}
-                  >
-                    <div className="grid gap-3 md:grid-cols-2">
-                      <Field
-                        label={t("identity_fingerprint.claude_cli_version")}
-                        hint={t("identity_fingerprint.claude_cli_version_hint")}
-                      >
-                        <TextInput
-                          value={claude["cli-version"]}
-                          onChange={(event) => updateClaude({ "cli-version": event.target.value })}
-                          disabled={saving}
-                          placeholder={t("identity_fingerprint.auto_learn_placeholder")}
-                        />
-                      </Field>
-                      <Field label={t("identity_fingerprint.claude_entrypoint")}>
-                        <TextInput
-                          value={claude.entrypoint}
-                          onChange={(event) => updateClaude({ entrypoint: event.target.value })}
-                          disabled={saving}
-                          placeholder={t("identity_fingerprint.auto_learn_placeholder")}
-                        />
-                      </Field>
-                      <Field
-                        label={t("identity_fingerprint.user_agent")}
-                        hint={t("identity_fingerprint.claude_user_agent_hint")}
-                      >
-                        <TextInput
-                          value={claude["user-agent"]}
-                          onChange={(event) => updateClaude({ "user-agent": event.target.value })}
-                          disabled={saving}
-                          placeholder={t("identity_fingerprint.auto_learn_placeholder")}
-                        />
-                      </Field>
-                      <Field label={t("identity_fingerprint.claude_anthropic_beta")}>
-                        <TextInput
-                          value={claude["anthropic-beta"]}
-                          onChange={(event) =>
-                            updateClaude({ "anthropic-beta": event.target.value })
-                          }
-                          disabled={saving}
-                          placeholder={t("identity_fingerprint.auto_learn_placeholder")}
-                        />
-                      </Field>
-                    </div>
-                  </SimplePanel>
-
-                  <SimplePanel
-                    title={t("identity_fingerprint.claude_stainless_title")}
-                    description={t("identity_fingerprint.claude_stainless_desc")}
-                  >
-                    <div className="grid gap-3 md:grid-cols-3">
-                      <Field label={t("identity_fingerprint.claude_stainless_package_version")}>
-                        <TextInput
-                          value={claude["stainless-package-version"]}
-                          onChange={(event) =>
-                            updateClaude({ "stainless-package-version": event.target.value })
-                          }
-                          disabled={saving}
-                          placeholder={t("identity_fingerprint.auto_learn_placeholder")}
-                        />
-                      </Field>
-                      <Field label={t("identity_fingerprint.claude_stainless_runtime_version")}>
-                        <TextInput
-                          value={claude["stainless-runtime-version"]}
-                          onChange={(event) =>
-                            updateClaude({ "stainless-runtime-version": event.target.value })
-                          }
-                          disabled={saving}
-                          placeholder={t("identity_fingerprint.auto_learn_placeholder")}
-                        />
-                      </Field>
-                      <Field
-                        label={t("identity_fingerprint.claude_stainless_timeout")}
-                        hint={t("identity_fingerprint.claude_timeout_hint")}
-                      >
-                        <TextInput
-                          value={claude["stainless-timeout"]}
-                          onChange={(event) =>
-                            updateClaude({ "stainless-timeout": event.target.value })
-                          }
-                          disabled={saving}
-                          placeholder={t("identity_fingerprint.auto_learn_placeholder")}
-                        />
-                      </Field>
-                    </div>
-                  </SimplePanel>
-
-                  <SimplePanel
-                    title={t("identity_fingerprint.session_title")}
-                    description={t("identity_fingerprint.claude_session_desc")}
-                  >
-                    <div className="grid gap-3 md:grid-cols-2">
-                      <Field label={t("identity_fingerprint.session_mode")}>
-                        <Select
-                          value={claude["session-mode"]}
-                          onChange={(value) =>
-                            updateClaude({
-                              "session-mode": value as ClaudeIdentityFingerprint["session-mode"],
-                            })
-                          }
-                          options={SESSION_MODE_OPTIONS.map((option) => ({
-                            value: option.value,
-                            label: t(option.labelKey),
-                          }))}
-                          aria-label={t("identity_fingerprint.session_mode")}
-                          className={[
-                            "w-full justify-between",
-                            saving ? "pointer-events-none opacity-60" : null,
-                          ]
-                            .filter(Boolean)
-                            .join(" ")}
-                        />
-                      </Field>
-                      <Field
-                        label={t("identity_fingerprint.session_id")}
-                        hint={t("identity_fingerprint.session_id_hint")}
-                      >
-                        <TextInput
-                          value={claude["session-id"]}
-                          onChange={(event) => updateClaude({ "session-id": event.target.value })}
-                          disabled={saving || claude["session-mode"] !== "fixed"}
-                          placeholder={t("identity_fingerprint.session_id_placeholder")}
-                        />
-                      </Field>
-                    </div>
-                    <Field
-                      label={t("identity_fingerprint.claude_device_id")}
-                      hint={t("identity_fingerprint.claude_device_id_hint")}
-                    >
-                      <TextInput
-                        value={claude["device-id"]}
-                        onChange={(event) => updateClaude({ "device-id": event.target.value })}
-                        disabled={saving}
-                      />
-                    </Field>
-                    <Field label={t("identity_fingerprint.custom_headers")}>
-                      <Textarea
-                        value={claudeCustomHeadersText}
-                        onChange={(event) => setClaudeCustomHeadersText(event.target.value)}
-                        disabled={saving}
-                        spellCheck={false}
-                        className="font-mono"
-                      />
-                      <p className="mt-2 text-xs text-sn-label3">
-                        {t("identity_fingerprint.claude_custom_headers_hint")}
-                      </p>
-                    </Field>
-                  </SimplePanel>
-                </div>
-
-                <div className="space-y-4">
-                  <SimplePanel
-                    title={t("identity_fingerprint.preview_title")}
-                    description={t("identity_fingerprint.claude_preview_desc")}
-                  >
-                    <div className="space-y-2">
-                      {claudePreviewItems.map(([label, value]) => (
-                        <PreviewRow key={label} label={label} value={value} />
-                      ))}
-                    </div>
-                    <ProviderNotice>{t("identity_fingerprint.claude_notice")}</ProviderNotice>
-                  </SimplePanel>
-                  <RuntimeStatePanel
-                    provider="claude"
-                    status={providerStatus.claude}
-                    learned={learnedRecords.claude}
-                    effective={effectiveRecords.claude}
-                    disabled={saving}
-                    onClear={clearLearnedRecord}
-                  />
-                </div>
-              </div>
-            </div>
+            <ClaudeIdentityFingerprintTab
+              value={state.claude}
+              customHeadersText={state.claudeCustomHeadersText}
+              previewItems={state.claudePreviewItems}
+              loading={state.loading}
+              saving={state.saving}
+              onChange={state.updateClaude}
+              onCustomHeadersChange={state.setClaudeCustomHeadersText}
+              onRestoreDefaults={state.restoreClaudeDefaults}
+              onSave={() => void state.saveClaude()}
+              runtimePanel={
+                <RuntimeStatePanel
+                  provider="claude"
+                  status={state.providerStatus.claude}
+                  learned={state.learnedRecords.claude}
+                  effective={state.effectiveRecords.claude}
+                  disabled={state.saving}
+                  onClear={state.clearLearnedRecord}
+                />
+              }
+            />
           </TabsContent>
 
           <TabsContent value="gemini" className="mt-5">
-            <div className="space-y-4">
-              <section className={`${surface()} p-4`}>
-                <div className="flex flex-col gap-4 2xl:flex-row 2xl:items-start 2xl:justify-between">
-                  <ToggleSwitch
-                    checked={Boolean(geminiFingerprint.enabled)}
-                    onCheckedChange={(enabled) => updateGeminiFingerprint({ enabled })}
-                    label={t("identity_fingerprint.gemini_enabled")}
-                    description={t("identity_fingerprint.gemini_enabled_desc")}
-                    disabled={saving}
-                  />
-                  <div className="flex w-full flex-wrap gap-2 2xl:w-auto 2xl:justify-end">
-                    <Button
-                      variant="secondary"
-                      onClick={restoreGeminiFingerprintDefaults}
-                      disabled={loading || saving}
-                    >
-                      {t("identity_fingerprint.restore_defaults")}
-                    </Button>
-                    <Button
-                      onClick={() => void saveGeminiFingerprint()}
-                      disabled={loading || saving}
-                    >
-                      {saving
-                        ? t("identity_fingerprint.saving")
-                        : t("identity_fingerprint.save_gemini_fingerprint")}
-                    </Button>
-                  </div>
-                </div>
-              </section>
-
-              <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
-                <div className="space-y-4">
-                  <SimplePanel
-                    title={t("identity_fingerprint.gemini_fingerprint_title")}
-                    description={t("identity_fingerprint.gemini_fingerprint_desc")}
-                  >
-                    <div className="grid gap-3 md:grid-cols-2">
-                      <Field
-                        label={t("identity_fingerprint.user_agent")}
-                        hint={t("identity_fingerprint.gemini_user_agent_hint")}
-                      >
-                        <TextInput
-                          value={geminiFingerprint["user-agent"]}
-                          onChange={(event) =>
-                            updateGeminiFingerprint({ "user-agent": event.target.value })
-                          }
-                          disabled={saving}
-                          placeholder={t("identity_fingerprint.auto_learn_placeholder")}
-                        />
-                      </Field>
-                      <Field label={t("identity_fingerprint.gemini_api_client")}>
-                        <TextInput
-                          value={geminiFingerprint["x-goog-api-client"]}
-                          onChange={(event) =>
-                            updateGeminiFingerprint({
-                              "x-goog-api-client": event.target.value,
-                            })
-                          }
-                          disabled={saving}
-                          placeholder={t("identity_fingerprint.auto_learn_placeholder")}
-                        />
-                      </Field>
-                    </div>
-                    <Field label={t("identity_fingerprint.gemini_client_metadata")}>
-                      <TextInput
-                        value={geminiFingerprint["client-metadata"]}
-                        onChange={(event) =>
-                          updateGeminiFingerprint({ "client-metadata": event.target.value })
-                        }
-                        disabled={saving}
-                        placeholder={t("identity_fingerprint.auto_learn_placeholder")}
-                      />
-                    </Field>
-                    <Field label={t("identity_fingerprint.custom_headers")}>
-                      <Textarea
-                        value={geminiCustomHeadersText}
-                        onChange={(event) => setGeminiCustomHeadersText(event.target.value)}
-                        disabled={saving}
-                        spellCheck={false}
-                        className="font-mono"
-                      />
-                      <p className="mt-2 text-xs text-sn-label3">
-                        {t("identity_fingerprint.gemini_custom_headers_hint")}
-                      </p>
-                    </Field>
-                  </SimplePanel>
-
-                  <SimplePanel
-                    title={t("identity_fingerprint.gemini_title")}
-                    description={t("identity_fingerprint.gemini_desc")}
-                  >
-                    <Field label={t("identity_fingerprint.headers_json")}>
-                      <Textarea
-                        value={geminiHeadersText}
-                        onChange={(event) => setGeminiHeadersText(event.target.value)}
-                        disabled={saving}
-                        spellCheck={false}
-                        className="min-h-36 font-mono"
-                      />
-                      <p className="mt-2 text-xs text-sn-label3">
-                        {t("identity_fingerprint.gemini_headers_hint")}
-                      </p>
-                    </Field>
-                    <ProviderActions
-                      restoreLabel={t("identity_fingerprint.restore_defaults")}
-                      saveLabel={
-                        saving
-                          ? t("identity_fingerprint.saving")
-                          : t("identity_fingerprint.save_gemini")
-                      }
-                      onRestore={restoreGeminiDefaults}
-                      onSave={() => void saveGemini()}
-                      disabled={loading || saving || geminiKeyCount === 0}
-                    />
-                  </SimplePanel>
-                </div>
-
-                <div className="space-y-4">
-                  <SimplePanel
-                    title={t("identity_fingerprint.preview_title")}
-                    description={t("identity_fingerprint.gemini_preview_desc")}
-                  >
-                    <div className="space-y-2">
-                      {geminiPreviewItems.map(([label, value]) => (
-                        <PreviewRow key={label} label={label} value={value} />
-                      ))}
-                      <PreviewRow
-                        label={t("identity_fingerprint.gemini_key_count")}
-                        value={t("identity_fingerprint.gemini_key_count_value", {
-                          count: geminiKeyCount,
-                        })}
-                      />
-                    </div>
-                    <ProviderNotice>
-                      {geminiKeyCount > 0
-                        ? t("identity_fingerprint.gemini_notice")
-                        : t("identity_fingerprint.gemini_empty_notice")}
-                    </ProviderNotice>
-                  </SimplePanel>
-                  <RuntimeStatePanel
-                    provider="gemini"
-                    status={providerStatus.gemini}
-                    learned={learnedRecords.gemini}
-                    effective={effectiveRecords.gemini}
-                    disabled={saving}
-                    onClear={clearLearnedRecord}
-                  />
-                </div>
-              </div>
-            </div>
+            <GeminiIdentityFingerprintTab
+              value={state.geminiFingerprint}
+              customHeadersText={state.geminiCustomHeadersText}
+              geminiHeadersText={state.geminiHeadersText}
+              geminiKeyCount={state.geminiKeyCount}
+              previewItems={state.geminiPreviewItems}
+              loading={state.loading}
+              saving={state.saving}
+              onChange={state.updateGeminiFingerprint}
+              onCustomHeadersChange={state.setGeminiCustomHeadersText}
+              onGeminiHeadersChange={state.setGeminiHeadersText}
+              onRestoreFingerprintDefaults={state.restoreGeminiFingerprintDefaults}
+              onSaveFingerprint={() => void state.saveGeminiFingerprint()}
+              onRestoreGeminiDefaults={state.restoreGeminiDefaults}
+              onSaveGeminiHeaders={() => void state.saveGemini()}
+              runtimePanel={
+                <RuntimeStatePanel
+                  provider="gemini"
+                  status={state.providerStatus.gemini}
+                  learned={state.learnedRecords.gemini}
+                  effective={state.effectiveRecords.gemini}
+                  disabled={state.saving}
+                  onClear={state.clearLearnedRecord}
+                />
+              }
+            />
           </TabsContent>
 
           <TabsContent value="xai" className="mt-5">
             <XAIIdentityFingerprintTab
-              value={xaiFingerprint}
-              customHeadersText={xaiCustomHeadersText}
-              availableTLSProfiles={availableTLSProfiles}
-              previewItems={xaiPreviewItems}
-              loading={loading}
-              saving={saving}
-              onChange={updateXAIFingerprint}
-              onCustomHeadersChange={setXAICustomHeadersText}
-              onRestoreDefaults={restoreXAIDefaults}
-              onSave={() => void saveXAI()}
+              value={state.xaiFingerprint}
+              customHeadersText={state.xaiCustomHeadersText}
+              availableTLSProfiles={state.availableTLSProfiles}
+              previewItems={state.xaiPreviewItems}
+              loading={state.loading}
+              saving={state.saving}
+              onChange={state.updateXAIFingerprint}
+              onCustomHeadersChange={state.setXAICustomHeadersText}
+              onRestoreDefaults={state.restoreXAIDefaults}
+              onSave={() => void state.saveXAI()}
               runtimePanel={
                 <RuntimeStatePanel
                   provider="xai"
-                  status={providerStatus.xai}
-                  learned={learnedRecords.xai}
-                  effective={effectiveRecords.xai}
-                  disabled={saving}
-                  onClear={clearLearnedRecord}
+                  status={state.providerStatus.xai}
+                  learned={state.learnedRecords.xai}
+                  effective={state.effectiveRecords.xai}
+                  disabled={state.saving}
+                  onClear={state.clearLearnedRecord}
                 />
               }
             />
@@ -1625,22 +152,25 @@ export function IdentityFingerprintPage() {
               <section className={`${surface()} p-4`}>
                 <div className="flex flex-col gap-4 2xl:flex-row 2xl:items-start 2xl:justify-between">
                   <ToggleSwitch
-                    checked={Boolean(kimiFingerprint.enabled)}
-                    onCheckedChange={(enabled) => updateKimiFingerprint({ enabled })}
+                    checked={Boolean(state.kimiFingerprint.enabled)}
+                    onCheckedChange={(enabled) => state.updateKimiFingerprint({ enabled })}
                     label={t("identity_fingerprint.kimi_enabled")}
                     description={t("identity_fingerprint.kimi_enabled_desc")}
-                    disabled={saving}
+                    disabled={state.saving}
                   />
                   <div className="flex w-full flex-wrap gap-2 2xl:w-auto 2xl:justify-end">
                     <Button
                       variant="secondary"
-                      onClick={restoreKimiDefaults}
-                      disabled={loading || saving}
+                      onClick={state.restoreKimiDefaults}
+                      disabled={state.loading || state.saving}
                     >
                       {t("identity_fingerprint.restore_defaults")}
                     </Button>
-                    <Button onClick={() => void saveKimi()} disabled={loading || saving}>
-                      {saving
+                    <Button
+                      onClick={() => void state.saveKimi()}
+                      disabled={state.loading || state.saving}
+                    >
+                      {state.saving
                         ? t("identity_fingerprint.saving")
                         : t("identity_fingerprint.save_kimi")}
                     </Button>
@@ -1662,11 +192,11 @@ export function IdentityFingerprintPage() {
                           hint={field.hintKey ? t(field.hintKey) : undefined}
                         >
                           <TextInput
-                            value={kimiFingerprint[field.key]}
+                            value={state.kimiFingerprint[field.key]}
                             onChange={(event) =>
-                              updateKimiFingerprint({ [field.key]: event.target.value })
+                              state.updateKimiFingerprint({ [field.key]: event.target.value })
                             }
-                            disabled={saving}
+                            disabled={state.saving}
                             placeholder={t(field.placeholderKey)}
                           />
                         </Field>
@@ -1674,9 +204,9 @@ export function IdentityFingerprintPage() {
                     </div>
                     <Field label={t("identity_fingerprint.custom_headers")}>
                       <Textarea
-                        value={kimiCustomHeadersText}
-                        onChange={(event) => setKimiCustomHeadersText(event.target.value)}
-                        disabled={saving}
+                        value={state.kimiCustomHeadersText}
+                        onChange={(event) => state.setKimiCustomHeadersText(event.target.value)}
+                        disabled={state.saving}
                         spellCheck={false}
                         className="font-mono"
                       />
@@ -1693,7 +223,7 @@ export function IdentityFingerprintPage() {
                     description={t("identity_fingerprint.kimi_preview_desc")}
                   >
                     <div className="space-y-2">
-                      {kimiPreviewItems.map(([label, value]) => (
+                      {state.kimiPreviewItems.map(([label, value]) => (
                         <PreviewRow key={label} label={label} value={value} />
                       ))}
                     </div>
@@ -1701,40 +231,41 @@ export function IdentityFingerprintPage() {
                   </SimplePanel>
                   <RuntimeStatePanel
                     provider="kimi"
-                    status={providerStatus.kimi}
-                    learned={learnedRecords.kimi}
-                    effective={effectiveRecords.kimi}
-                    disabled={saving}
-                    onClear={clearLearnedRecord}
+                    status={state.providerStatus.kimi}
+                    learned={state.learnedRecords.kimi}
+                    effective={state.effectiveRecords.kimi}
+                    disabled={state.saving}
+                    onClear={state.clearLearnedRecord}
                   />
                 </div>
               </div>
             </div>
           </TabsContent>
+
           <TabsContent value="antigravity" className="mt-5">
             <div className="space-y-4">
               <section className={`${surface()} p-4`}>
                 <div className="flex flex-col gap-4 2xl:flex-row 2xl:items-start 2xl:justify-between">
                   <ToggleSwitch
-                    checked={Boolean(antigravityFingerprint.enabled)}
-                    onCheckedChange={(enabled) => updateAntigravityFingerprint({ enabled })}
+                    checked={Boolean(state.antigravityFingerprint.enabled)}
+                    onCheckedChange={(enabled) => state.updateAntigravityFingerprint({ enabled })}
                     label={t("identity_fingerprint.antigravity_enabled")}
                     description={t("identity_fingerprint.antigravity_enabled_desc")}
-                    disabled={saving}
+                    disabled={state.saving}
                   />
                   <div className="flex w-full flex-wrap gap-2 2xl:w-auto 2xl:justify-end">
                     <Button
                       variant="secondary"
-                      onClick={restoreAntigravityDefaults}
-                      disabled={loading || saving}
+                      onClick={state.restoreAntigravityDefaults}
+                      disabled={state.loading || state.saving}
                     >
                       {t("identity_fingerprint.restore_defaults")}
                     </Button>
                     <Button
-                      onClick={() => void saveAntigravity()}
-                      disabled={loading || saving}
+                      onClick={() => void state.saveAntigravity()}
+                      disabled={state.loading || state.saving}
                     >
-                      {saving
+                      {state.saving
                         ? t("identity_fingerprint.saving")
                         : t("identity_fingerprint.save_antigravity")}
                     </Button>
@@ -1754,11 +285,13 @@ export function IdentityFingerprintPage() {
                         hint={t("identity_fingerprint.antigravity_user_agent_hint")}
                       >
                         <TextInput
-                          value={antigravityFingerprint["user-agent"]}
+                          value={state.antigravityFingerprint["user-agent"]}
                           onChange={(event) =>
-                            updateAntigravityFingerprint({ "user-agent": event.target.value })
+                            state.updateAntigravityFingerprint({
+                              "user-agent": event.target.value,
+                            })
                           }
-                          disabled={saving}
+                          disabled={state.saving}
                           placeholder={t("identity_fingerprint.auto_learn_placeholder")}
                         />
                       </Field>
@@ -1767,20 +300,22 @@ export function IdentityFingerprintPage() {
                         hint={t("identity_fingerprint.antigravity_version_hint")}
                       >
                         <TextInput
-                          value={antigravityFingerprint.version}
+                          value={state.antigravityFingerprint.version}
                           onChange={(event) =>
-                            updateAntigravityFingerprint({ version: event.target.value })
+                            state.updateAntigravityFingerprint({ version: event.target.value })
                           }
-                          disabled={saving}
+                          disabled={state.saving}
                           placeholder={t("identity_fingerprint.auto_learn_placeholder")}
                         />
                       </Field>
                     </div>
                     <Field label={t("identity_fingerprint.custom_headers")}>
                       <Textarea
-                        value={antigravityCustomHeadersText}
-                        onChange={(event) => setAntigravityCustomHeadersText(event.target.value)}
-                        disabled={saving}
+                        value={state.antigravityCustomHeadersText}
+                        onChange={(event) =>
+                          state.setAntigravityCustomHeadersText(event.target.value)
+                        }
+                        disabled={state.saving}
                         spellCheck={false}
                         className="font-mono"
                       />
@@ -1797,7 +332,7 @@ export function IdentityFingerprintPage() {
                     description={t("identity_fingerprint.antigravity_preview_desc")}
                   >
                     <div className="space-y-2">
-                      {antigravityPreviewItems.map(([label, value]) => (
+                      {state.antigravityPreviewItems.map(([label, value]) => (
                         <PreviewRow key={label} label={label} value={value} />
                       ))}
                     </div>
@@ -1805,11 +340,11 @@ export function IdentityFingerprintPage() {
                   </SimplePanel>
                   <RuntimeStatePanel
                     provider="antigravity"
-                    status={providerStatus.antigravity}
-                    learned={learnedRecords.antigravity}
-                    effective={effectiveRecords.antigravity}
-                    disabled={saving}
-                    onClear={clearLearnedRecord}
+                    status={state.providerStatus.antigravity}
+                    learned={state.learnedRecords.antigravity}
+                    effective={state.effectiveRecords.antigravity}
+                    disabled={state.saving}
+                    onClear={state.clearLearnedRecord}
                   />
                 </div>
               </div>
@@ -1817,144 +352,23 @@ export function IdentityFingerprintPage() {
           </TabsContent>
         </Tabs>
 
-        {error ? (
-          <Callout tone="danger" role="alert" className="mt-4 colorful:text-rose-700 colorful:dark:text-rose-200">
-            {error}
+        {state.error ? (
+          <Callout
+            tone="danger"
+            role="alert"
+            className="mt-4 colorful:text-rose-700 colorful:dark:text-rose-200"
+          >
+            {state.error}
           </Callout>
         ) : null}
       </Card>
       <CodexRecommendationsModal
-        open={codexRecommendationsOpen}
-        current={codex}
-        currentCustomHeaders={parsedCodexCustomHeaders}
-        onApply={applyCodexRecommendation}
-        onClose={() => setCodexRecommendationsOpen(false)}
+        open={state.codexRecommendationsOpen}
+        current={state.codex}
+        currentCustomHeaders={state.parsedCodexCustomHeaders}
+        onApply={state.applyCodexRecommendation}
+        onClose={() => state.setCodexRecommendationsOpen(false)}
       />
     </div>
   );
 }
-
-function RuntimeStatePanel({
-  provider,
-  status,
-  learned,
-  effective,
-  disabled,
-  onClear,
-}: {
-  provider: RuntimeProvider;
-  status: IdentityFingerprintProviderStatus;
-  learned: IdentityFingerprintLearnedRecord[];
-  effective: IdentityFingerprintEffectiveRecord[];
-  disabled?: boolean;
-  onClear: (provider: RuntimeProvider, accountKey: string) => void;
-}) {
-  const { t } = useTranslation();
-  const label = providerLabel(provider);
-  return (
-    <SimplePanel
-      title={t("identity_fingerprint.learned_title", { provider: label })}
-      description={t("identity_fingerprint.learned_desc")}
-    >
-      <div className="flex flex-wrap items-center gap-2 text-xs">
-        <SourcePill tone={status.enabled ? "learned" : "default"}>
-          {status.enabled
-            ? t("identity_fingerprint.status_enabled")
-            : t("identity_fingerprint.status_disabled")}
-        </SourcePill>
-        <span className="text-sn-label3">
-          {t("identity_fingerprint.learned_count", {
-            count: status.learned_count ?? learned.length,
-          })}
-        </span>
-      </div>
-
-      {effective.length > 0 ? (
-        <div className="space-y-3">
-          <h4 className="text-xs font-medium text-sn-label3">
-            {t("identity_fingerprint.effective_title")}
-          </h4>
-          {effective.map((record, index) => (
-            <div
-              key={`${record.account_key || "default"}-${index}`}
-              className="rounded-xl border border-sn-line bg-sn-raised p-3"
-            >
-              <RecordHeader
-                accountKey={record.account_key}
-                authSubjectId={record.auth_subject_id}
-                product={record.client_product}
-                version={record.version}
-              />
-              <div className="mt-3 space-y-2">
-                {orderedFieldEntries(provider, record.fields).map(([field, fieldValue]) => (
-                  <div key={field} className="py-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-sn-label2">
-                        {t(FIELD_LABEL_KEYS[field] ?? field)}
-                      </span>
-                      <SourceBadge source={fieldValue.source} />
-                    </div>
-                    <div className="mt-1 break-all text-xs text-sn-label">
-                      {fieldValue.value || "-"}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <p className="rounded-xl border border-sn-line bg-sn-raised px-3 py-2 text-xs leading-5 text-sn-label3">
-          {t("identity_fingerprint.no_effective_records")}
-        </p>
-      )}
-
-      {learned.length > 0 ? (
-        <div className="space-y-3">
-          <h4 className="text-xs font-medium text-sn-label3">
-            {t("identity_fingerprint.learned_records_title")}
-          </h4>
-          {learned.map((record) => (
-            <div
-              key={record.account_key}
-              className="space-y-2 rounded-xl border border-sn-line bg-sn-raised p-3"
-            >
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <RecordHeader
-                  accountKey={record.account_key}
-                  authSubjectId={record.auth_subject_id}
-                  product={record.client_product}
-                  variant={record.client_variant}
-                  version={record.version}
-                />
-                <Button
-                  variant="secondary"
-                  onClick={() => onClear(provider, record.account_key)}
-                  disabled={disabled}
-                >
-                  <Trash2 size={14} />
-                  {t("identity_fingerprint.clear_learned")}
-                </Button>
-              </div>
-              <PreviewRow
-                label={t("identity_fingerprint.last_seen")}
-                value={formatTimestamp(record.last_seen_at)}
-              />
-              <KeyValueList
-                title={t("identity_fingerprint.learned_fields")}
-                entries={orderedStringEntries(provider, record.fields)}
-              />
-              <KeyValueList
-                title={t("identity_fingerprint.observed_headers")}
-                entries={Object.entries(record.observed_headers ?? {}).sort(([a], [b]) =>
-                  a.localeCompare(b),
-                )}
-              />
-            </div>
-          ))}
-        </div>
-      ) : null}
-    </SimplePanel>
-  );
-}
-
