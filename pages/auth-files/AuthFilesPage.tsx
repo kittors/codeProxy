@@ -7,18 +7,10 @@ import type { AuthFileItem } from "@code-proxy/api-client";
 import { proxiesApi, type ProxyPoolEntry } from "@code-proxy/api-client/endpoints/proxies";
 import { LazyAddAccountDialog } from "@features/oauth-login";
 import { AuthFileDetailModal } from "./components/AuthFileDetailModal";
-import { AuthFileTagsModal } from "./components/AuthFileTagsModal";
-import { AuthFilesExcludedTab } from "./components/AuthFilesExcludedTab";
-import { AuthFilesAliasTab } from "./components/AuthFilesAliasTab";
 import { AuthFilesFilesTab } from "./components/AuthFilesFilesTab";
-import { ImportModelsModal } from "./components/ImportModelsModal";
-import { GroupOverviewModal } from "./components/GroupOverviewModal";
 import { useAuthFilesDataState } from "./hooks/useAuthFilesDataState";
 import { useAuthFilesDetailEditors } from "./hooks/useAuthFilesDetailEditors";
-import {
-  useAuthFilesFileActions,
-  type AuthFilesUploadResult,
-} from "./hooks/useAuthFilesFileActions";
+import { useAuthFilesFileActions, type AuthFilesUploadResult } from "./hooks/useAuthFilesFileActions";
 import { useAuthFilesFilesPresentation } from "./hooks/useAuthFilesFilesPresentation";
 import { useAuthFilesListState } from "./hooks/useAuthFilesListState";
 import { useAuthFilesModelOwnerGroups } from "./hooks/useAuthFilesModelOwnerGroups";
@@ -47,16 +39,18 @@ import {
   type AuthFilesCardColumns,
   type FilesViewMode,
 } from "@code-proxy/domain";
-import { AuthFilesConfigModal } from "./components/AuthFilesConfigModal";
+const LazyAuthFilesConfigModal = lazy(() => import("./components/AuthFilesConfigModal").then((m) => ({ default: m.AuthFilesConfigModal })));
+const LazyAuthFilesExcludedTab = lazy(() => import("./components/AuthFilesExcludedTab").then((m) => ({ default: m.AuthFilesExcludedTab })));
+const LazyAuthFilesAliasTab = lazy(() => import("./components/AuthFilesAliasTab").then((m) => ({ default: m.AuthFilesAliasTab })));
+const LazyImportModelsModal = lazy(() => import("./components/ImportModelsModal").then((m) => ({ default: m.ImportModelsModal })));
+const LazyAuthFileTagsModal = lazy(() => import("./components/AuthFileTagsModal").then((m) => ({ default: m.AuthFileTagsModal })));
+const LazyGroupOverviewModal = lazy(() => import("./components/GroupOverviewModal").then((m) => ({ default: m.GroupOverviewModal })));
+const LazySharedAuthFilesPanel = lazy(() => import("./components/SharedAuthFilesPanel").then((m) => ({ default: m.SharedAuthFilesPanel })));
 const LazyWarmupPolicyModal = lazy(() => import("./components/WarmupPolicyModal").then((m) => ({ default: m.WarmupPolicyModal })));
-import {
-  AuthFilesConfirmModal,
-  type AuthFilesConfirmAction,
-} from "./components/AuthFilesConfirmModal";
+import { AuthFilesConfirmModal, type AuthFilesConfirmAction } from "./components/AuthFilesConfirmModal";
 import { useAuthFilesWarmup } from "./hooks/useAuthFilesWarmup";
 import { useAuthFilesCredentialActions } from "./hooks/useAuthFilesCredentialActions";
 import { useAuthFilesSharing } from "./hooks/useAuthFilesSharing";
-import { SharedAuthFilesPanel } from "./components/SharedAuthFilesPanel";
 import { useAddAccountDialogSync } from "./hooks/useAddAccountDialogSync";
 
 export type AuthFilesConfigModalTab = "excluded" | "alias";
@@ -708,12 +702,7 @@ export function AuthFilesPage() {
     <div data-page-fill="always" className="flex flex-1 flex-col">
       {sharing.scopeSwitch}
       {sharing.scope === "shared" ? (
-        <SharedAuthFilesPanel
-          files={sharedFiles}
-          masked={masked}
-          renderRestrictionBadges={renderRestrictionBadges}
-          renderSubscriptionBadge={renderSubscriptionBadge}
-        />
+        <Suspense fallback={null}><LazySharedAuthFilesPanel files={sharedFiles} masked={masked} renderRestrictionBadges={renderRestrictionBadges} renderSubscriptionBadge={renderSubscriptionBadge} /></Suspense>
       ) : (
         <AuthFilesFilesTab
           fileInputRef={fileInputRef}
@@ -819,58 +808,58 @@ export function AuthFilesPage() {
       )}
       {sharing.dialog}
 
-      <AuthFilesConfigModal
-        configModalTab={configModalTab}
-        setConfigModalTab={setConfigModalTab}
-        closeConfigModal={closeConfigModal}
-        saveConfigModal={saveConfigModal}
-        configSaving={configSaving}
-        excludedLoading={excludedLoading}
-        aliasLoading={aliasLoading}
-        isPending={isPending}
-        oauthExcludedEnabled={oauthExcludedEnabled}
-        t={t}
-        excludedContent={
-          <AuthFilesExcludedTab
+      {configModalTab !== null ? (
+        <Suspense fallback={null}>
+          <LazyAuthFilesConfigModal
+            configModalTab={configModalTab}
+            setConfigModalTab={setConfigModalTab}
+            closeConfigModal={closeConfigModal}
+            saveConfigModal={saveConfigModal}
+            configSaving={configSaving}
             excludedLoading={excludedLoading}
-            isPending={isPending}
-            refreshExcluded={refreshExcluded}
-            excludedUnsupported={excludedUnsupported}
-            excludedNewProvider={excludedNewProvider}
-            setExcludedNewProvider={setExcludedNewProvider}
-            addExcludedProvider={addExcludedProvider}
-            excluded={excluded}
-            excludedDraft={excludedDraft}
-            setExcludedDraft={setExcludedDraft}
-            deleteExcludedProvider={deleteExcludedProvider}
-            showHeading={false}
-          />
-        }
-        aliasContent={
-          <AuthFilesAliasTab
             aliasLoading={aliasLoading}
             isPending={isPending}
-            refreshAlias={refreshAlias}
-            aliasUnsupported={aliasUnsupported}
-            aliasNewChannel={aliasNewChannel}
-            setAliasNewChannel={setAliasNewChannel}
-            addAliasChannel={addAliasChannel}
-            aliasEditing={aliasEditing}
-            setAliasEditing={setAliasEditing}
-            openImport={openImport}
-            deleteAliasChannel={deleteAliasChannel}
-            showHeading={false}
+            oauthExcludedEnabled={oauthExcludedEnabled}
+            t={t}
+            excludedContent={
+              <LazyAuthFilesExcludedTab
+                excludedLoading={excludedLoading}
+                isPending={isPending}
+                refreshExcluded={refreshExcluded}
+                excludedUnsupported={excludedUnsupported}
+                excludedNewProvider={excludedNewProvider}
+                setExcludedNewProvider={setExcludedNewProvider}
+                addExcludedProvider={addExcludedProvider}
+                excluded={excluded}
+                excludedDraft={excludedDraft}
+                setExcludedDraft={setExcludedDraft}
+                deleteExcludedProvider={deleteExcludedProvider}
+                showHeading={false}
+              />
+            }
+            aliasContent={
+              <LazyAuthFilesAliasTab
+                aliasLoading={aliasLoading}
+                isPending={isPending}
+                refreshAlias={refreshAlias}
+                aliasUnsupported={aliasUnsupported}
+                aliasNewChannel={aliasNewChannel}
+                setAliasNewChannel={setAliasNewChannel}
+                addAliasChannel={addAliasChannel}
+                aliasEditing={aliasEditing}
+                setAliasEditing={setAliasEditing}
+                openImport={openImport}
+                deleteAliasChannel={deleteAliasChannel}
+                showHeading={false}
+              />
+            }
           />
-        }
-      />
+        </Suspense>
+      ) : null}
 
       <AuthFileDetailModal
         open={detailOpen}
-        detailFile={
-          identityFingerprintEnabled || !detailFile
-            ? detailFile
-            : { ...detailFile, identity_fingerprint_summary: undefined }
-        }
+        detailFile={identityFingerprintEnabled || !detailFile ? detailFile : { ...detailFile, identity_fingerprint_summary: undefined }}
         detailLoading={detailLoading}
         detailText={detailText}
         detailTab={detailTab}
@@ -899,9 +888,7 @@ export function AuthFilesPage() {
         mappedModelOwnerGroup={detailModelOwnerGroup}
         mappedModelOwnerValue={detailModelOwnerValue}
         excluded={excluded}
-        quotaState={
-          detailFile ? (quotaByFileName[detailFile.name] ?? null) : null
-        }
+        quotaState={detailFile ? (quotaByFileName[detailFile.name] ?? null) : null}
         prefixProxyEditor={prefixProxyEditor}
         setPrefixProxyEditor={setPrefixProxyEditor}
         prefixProxyDirty={prefixProxyDirty}
@@ -924,53 +911,51 @@ export function AuthFilesPage() {
         saveXAIEndpoint={saveXAIEndpoint}
       />
 
-      <ImportModelsModal
-        open={importOpen}
-        importChannel={importChannel}
-        importLoading={importLoading}
-        importModels={importModels}
-        importFilteredModels={importFilteredModels}
-        importSearch={importSearch}
-        setImportSearch={setImportSearch}
-        importSelected={importSelected}
-        setImportSelected={setImportSelected}
-        setImportOpen={setImportOpen}
-        applyImport={applyImport}
-      />
+      {importOpen ? (
+        <Suspense fallback={null}>
+          <LazyImportModelsModal
+            open={importOpen}
+            importChannel={importChannel}
+            importLoading={importLoading}
+            importModels={importModels}
+            importFilteredModels={importFilteredModels}
+            importSearch={importSearch}
+            setImportSearch={setImportSearch}
+            importSelected={importSelected}
+            setImportSelected={setImportSelected}
+            setImportOpen={setImportOpen}
+            applyImport={applyImport}
+          />
+        </Suspense>
+      ) : null}
 
-      <AuthFileTagsModal
-        open={tagsEditorFile !== null}
-        file={tagsEditorFile}
-        saving={Boolean(tagsEditorFile && tagSavingByName[tagsEditorFile.name])}
-        onClose={() => setTagsEditorFileName(null)}
-        onSave={saveAuthFileTags}
-      />
+      {tagsEditorFile !== null ? (
+        <Suspense fallback={null}><LazyAuthFileTagsModal open file={tagsEditorFile} saving={Boolean(tagSavingByName[tagsEditorFile.name])} onClose={() => setTagsEditorFileName(null)} onSave={saveAuthFileTags} /></Suspense>
+      ) : null}
 
-      <Suspense fallback={null}>
-        <LazyAddAccountDialog
-          {...oauthDialogProps}
-          proxyPoolEntries={proxyPoolEntries}
-          apiBase={auth?.state.apiBase}
-        />
-      </Suspense>
+      <Suspense fallback={null}><LazyAddAccountDialog {...oauthDialogProps} proxyPoolEntries={proxyPoolEntries} apiBase={auth?.state.apiBase} /></Suspense>
 
-      <GroupOverviewModal
-        open={groupOverviewOpen}
-        onClose={() => setGroupOverviewOpen(false)}
-        groupOverviewTab={groupOverviewTab}
-        setGroupOverviewTab={setGroupOverviewTab}
-        groupOverviewTabs={groupOverviewTabs}
-        resolveProviderLabel={resolveProviderLabel}
-        groupOverviewLoading={groupOverviewLoading}
-        groupTrendLoading={groupTrendLoading}
-        refreshGroupOverview={refreshGroupOverview}
-        refreshGroupTrend={refreshGroupTrend}
-        activeGroupTitle={activeGroupTitle}
-        activeGroupRows={activeGroupRows}
-        activeGroupOverview={activeGroupOverview}
-        formatAveragePercent={formatAveragePercent}
-        groupOverviewChartOption={groupOverviewChartOption}
-      />
+      {groupOverviewOpen ? (
+        <Suspense fallback={null}>
+          <LazyGroupOverviewModal
+            open={groupOverviewOpen}
+            onClose={() => setGroupOverviewOpen(false)}
+            groupOverviewTab={groupOverviewTab}
+            setGroupOverviewTab={setGroupOverviewTab}
+            groupOverviewTabs={groupOverviewTabs}
+            resolveProviderLabel={resolveProviderLabel}
+            groupOverviewLoading={groupOverviewLoading}
+            groupTrendLoading={groupTrendLoading}
+            refreshGroupOverview={refreshGroupOverview}
+            refreshGroupTrend={refreshGroupTrend}
+            activeGroupTitle={activeGroupTitle}
+            activeGroupRows={activeGroupRows}
+            activeGroupOverview={activeGroupOverview}
+            formatAveragePercent={formatAveragePercent}
+            groupOverviewChartOption={groupOverviewChartOption}
+          />
+        </Suspense>
+      ) : null}
 
       <AuthFilesConfirmModal
         confirm={confirm}

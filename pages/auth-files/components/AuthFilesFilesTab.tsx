@@ -1,4 +1,6 @@
 import {
+  Suspense,
+  lazy,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -37,11 +39,20 @@ import {
 } from "@code-proxy/domain";
 import type { QuotaState } from "@features/quota-preview/quota-helpers";
 import { AuthFileCard, type AuthFileCardCallbacks } from "./AuthFileCard";
-import { ModelOwnerGroupDialog, PasteJsonDialog, UploadProgressDialog } from "./AuthFilesFileDialogs";
 import { authFilesEmptyState } from "./authFilesEmptyState";
 import { AuthFilesLoadingSkeleton } from "./AuthFilesLoadingSkeleton";
 import { AuthFilesToolbar, type AuthFilesToolbarSharedProps } from "./AuthFilesToolbar";
 import { buildPastedAuthFiles } from "../helpers/pastedAuthFiles";
+
+const LazyUploadProgressDialog = lazy(() =>
+  import("./AuthFilesFileDialogs").then((m) => ({ default: m.UploadProgressDialog })),
+);
+const LazyPasteJsonDialog = lazy(() =>
+  import("./AuthFilesFileDialogs").then((m) => ({ default: m.PasteJsonDialog })),
+);
+const LazyModelOwnerGroupDialog = lazy(() =>
+  import("./AuthFilesFileDialogs").then((m) => ({ default: m.ModelOwnerGroupDialog })),
+);
 
 const CARD_COLUMN_ANIMATION_MS = 240;
 const CARD_COLUMN_ANIMATION_EASING = "cubic-bezier(0.22, 1, 0.36, 1)";
@@ -550,55 +561,67 @@ export function AuthFilesFilesTab(props: AuthFilesFilesTabProps) {
         </p>
       )}
 
-      <UploadProgressDialog
-        open={uploadProgressModalOpen}
-        title={uploadStatusTitle}
-        description={uploadStatusDescription}
-        progress={uploadProgress}
-        percent={uploadPercent}
-        onDismiss={() => setUploadProgressDismissed(true)}
-      />
+      {uploadProgressModalOpen ? (
+        <Suspense fallback={null}>
+          <LazyUploadProgressDialog
+            open
+            title={uploadStatusTitle}
+            description={uploadStatusDescription}
+            progress={uploadProgress}
+            percent={uploadPercent}
+            onDismiss={() => setUploadProgressDismissed(true)}
+          />
+        </Suspense>
+      ) : null}
 
-      <PasteJsonDialog
-        open={jsonImportOpen}
-        text={jsonImportText}
-        onTextChange={(value) => {
-          setJsonImportText(value);
-          if (jsonImportError) setJsonImportError("");
-        }}
-        error={jsonImportError}
-        uploading={uploading}
-        uploadLabel={uploadCompactLabel}
-        uploadTitle={uploadStatusTitle}
-        uploadDescription={uploadStatusDescription}
-        onSubmit={() => void submitJsonImport()}
-        onClose={closeJsonImport}
-      />
+      {jsonImportOpen ? (
+        <Suspense fallback={null}>
+          <LazyPasteJsonDialog
+            open
+            text={jsonImportText}
+            onTextChange={(value) => {
+              setJsonImportText(value);
+              if (jsonImportError) setJsonImportError("");
+            }}
+            error={jsonImportError}
+            uploading={uploading}
+            uploadLabel={uploadCompactLabel}
+            uploadTitle={uploadStatusTitle}
+            uploadDescription={uploadStatusDescription}
+            onSubmit={() => void submitJsonImport()}
+            onClose={closeJsonImport}
+          />
+        </Suspense>
+      ) : null}
 
-      <ModelOwnerGroupDialog
-        open={modelOwnerDialogOpen}
-        filter={normalizedFilter}
-        enabled={draftModelOwnerEnabled}
-        onEnabledChange={setDraftModelOwnerEnabled}
-        owner={draftModelOwner}
-        onOwnerChange={setDraftModelOwner}
-        options={modelOwnerOptions}
-        models={draftModelOwnerGroup ? draftModelOwnerGroup.models : null}
-        loading={props.modelOwnerGroupsLoading}
-        saving={modelOwnerDialogSaving}
-        onClose={() => setModelOwnerDialogOpen(false)}
-        onSave={async () => {
-          setModelOwnerDialogSaving(true);
-          try {
-            await setSelectedModelOwner(draftModelOwnerEnabled ? draftModelOwner : "");
-            setModelOwnerDialogOpen(false);
-          } catch {
-            // Save failures are surfaced via toast by the parent hook.
-          } finally {
-            setModelOwnerDialogSaving(false);
-          }
-        }}
-      />
+      {modelOwnerDialogOpen ? (
+        <Suspense fallback={null}>
+          <LazyModelOwnerGroupDialog
+            open
+            filter={normalizedFilter}
+            enabled={draftModelOwnerEnabled}
+            onEnabledChange={setDraftModelOwnerEnabled}
+            owner={draftModelOwner}
+            onOwnerChange={setDraftModelOwner}
+            options={modelOwnerOptions}
+            models={draftModelOwnerGroup ? draftModelOwnerGroup.models : null}
+            loading={props.modelOwnerGroupsLoading}
+            saving={modelOwnerDialogSaving}
+            onClose={() => setModelOwnerDialogOpen(false)}
+            onSave={async () => {
+              setModelOwnerDialogSaving(true);
+              try {
+                await setSelectedModelOwner(draftModelOwnerEnabled ? draftModelOwner : "");
+                setModelOwnerDialogOpen(false);
+              } catch {
+                // Save failures are surfaced via toast by the parent hook.
+              } finally {
+                setModelOwnerDialogSaving(false);
+              }
+            }}
+          />
+        </Suspense>
+      ) : null}
     </Card>
   );
 }
