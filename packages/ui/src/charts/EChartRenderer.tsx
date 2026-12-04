@@ -1,8 +1,35 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import * as echarts from "echarts/core";
+import { BarChart, LineChart, PieChart, SankeyChart } from "echarts/charts";
+import {
+  AxisPointerComponent,
+  GridComponent,
+  LegendComponent,
+  LegendScrollComponent,
+  TooltipComponent,
+} from "echarts/components";
+import { LabelLayout, LegacyGridContainLabel } from "echarts/features";
+import { CanvasRenderer } from "echarts/renderers";
 import type { ECBasicOption } from "echarts/types/dist/shared";
-import ReactECharts from "echarts-for-react";
 import { useTheme } from "../theme/ThemeProvider";
 import { chartPalette } from "./chartTheme";
+
+// 按需注册面板实际用到的图表、组件与特性，避免把全量 ECharts（3D/地图/K线/日历等）打进 bundle。
+// 注意：LegacyGridContainLabel 不可省略，ECharts 6 按需引入时 `grid.containLabel: true` 依赖它。
+echarts.use([
+  LineChart,
+  BarChart,
+  PieChart,
+  SankeyChart,
+  GridComponent,
+  TooltipComponent,
+  LegendComponent,
+  LegendScrollComponent,
+  AxisPointerComponent,
+  LabelLayout,
+  LegacyGridContainLabel,
+  CanvasRenderer,
+]);
 
 /**
  * 图表是 canvas 画出来的，读不到 CSS 的字体栈，echarts 默认退回系统 sans-serif——
@@ -55,10 +82,11 @@ export function EChartRenderer({
   const {
     state: { mode },
   } = useTheme();
+  const isDark = mode === "dark";
 
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const chartRef = useRef<any>(null);
-  const instanceRef = useRef<any>(null);
+  const chartHostRef = useRef<HTMLDivElement | null>(null);
+  const instanceRef = useRef<echarts.ECharts | null>(null);
   const rafIdRef = useRef<number | null>(null);
   const lastSizeRef = useRef<{ width: number; height: number } | null>(null);
   const pendingGuardedResizeRef = useRef<{ width: number; height: number } | null>(null);
@@ -88,17 +116,29 @@ export function EChartRenderer({
 
   const styledOption = useMemo(() => {
     const fontFamily = readSansFontFamily();
+    const palette = chartPalette(isDark);
     const own = option as { textStyle?: Record<string, unknown>; backgroundColor?: unknown };
     return {
       ...option,
-      // echarts 内置的 dark 主题自带一块深蓝底（#100C2A），没写背景的图表在深色模式下会变成
-      // 卡片上的一块黑框。图表都画在卡片上，默认透明；调用方写了背景才用调用方的。
+      // 图表都画在卡片上，默认透明；调用方写了背景才用调用方的。
+      // 同时不引入 `echarts/theme/dark`（它会反向 require 全量 echarts），由 chartPalette 提供默认前景色。
       backgroundColor: own.backgroundColor ?? "transparent",
-      // 调用方自己写的 textStyle 优先，这里只补默认字体。
-      ...(fontFamily ? { textStyle: { fontFamily, ...own.textStyle } } : {}),
+      // 调用方自己写的 textStyle 优先，这里只补默认字体与前景色。
+      textStyle: {
+        color: palette.ink2,
+        ...(fontFamily ? { fontFamily } : {}),
+        ...own.textStyle,
+      },
     } as ECBasicOption;
     // fontRevision 只用来在字体就绪后触发重算，不参与 option 内容。
-  }, [option, fontRevision]);
+  }, [option, fontRevision, isDark]);
+
+  const clearReadyTimers = () => {
+    for (const timer of readyTimersRef.current) {
+      window.clearTimeout(timer);
+    }
+    readyTimersRef.current = [];
+  };
 
   const now = () => Date.now();
 
@@ -134,7 +174,7 @@ export function EChartRenderer({
     rafIdRef.current = window.requestAnimationFrame(() => {
       rafIdRef.current = null;
 
-      const instance = instanceRef.current ?? chartRef.current?.getEchartsInstance?.();
+      const instance = instanceRef.current;
       if (!instance) return;
 
       try {
@@ -213,10 +253,7 @@ export function EChartRenderer({
         window.clearTimeout(guardedResizeTimerRef.current);
         guardedResizeTimerRef.current = null;
       }
-      for (const timer of readyTimersRef.current) {
-        window.clearTimeout(timer);
-      }
-      readyTimersRef.current = [];
+      clearReadyTimers();
     };
   }, []);
 
@@ -244,25 +281,100 @@ export function EChartRenderer({
     };
   }, []);
 
+  // 初始化与释放 ECharts 实例；切换深浅主题时重建以对齐原先 ReactECharts 的主题重建语义。
   useEffect(() => {
-    instanceRef.current = null;
-    didResizeOnceRef.current = false;
-    lastSizeRef.current = null;
-  }, [mode]);
+    if (!hasMeasuredSize) return;
+    const host = chartHostRef.current;
+    if (!host) return;
 
+    const instance = echarts.init(host);
+    instanceRef.current = instance;
+    didResizeOnceRef.current = false;
+
+    const container = containerRef.current;
+    clearReadyTimers();
+    if (container) {
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+      if (width > 0 && height > 0) {
+        readyTimersRef.current.push(
+          window.setTimeout(() => {
+            requestResize(container.clientWidth, container.clientHeight);
+          }, 60),
+          window.setTimeout(() => {
+            requestResize(container.clientWidth, container.clientHeight);
+          }, 240),
+          window.setTimeout(() => {
+            requestResize(container.clientWidth, container.clientHeight);
+          }, 500),
+        );
+      } else {
+        const size = lastSizeRef.current;
+        if (size) requestResize(size.width, size.height);
+      }
+    }
+
+    return () => {
+      clearReadyTimers();
+      instanceRef.current = null;
+      didResizeOnceRef.current = false;
+      try {
+        instance.dispose();
+      } catch {
+        // ignore dispose errors on torn-down nodes
+      }
+    };
+  }, [hasMeasuredSize, mode]);
+
+  // 同步图表配置（首次挂载与每次更新共用同一路径）。
   useEffect(() => {
-    const instance = instanceRef.current ?? chartRef.current?.getEchartsInstance?.();
+    const instance = instanceRef.current;
+    if (!instance) return;
+    try {
+      instance.setOption(styledOption, { notMerge, replaceMerge });
+    } catch {
+      // ignore setOption errors if instance was disposed mid-frame
+    }
+  }, [hasMeasuredSize, mode, styledOption, notMerge, replaceMerge]);
+
+  // 同步加载遮罩状态。
+  useEffect(() => {
+    const instance = instanceRef.current;
     if (!instance) return;
     try {
       if (loading) {
-        instance.showLoading?.(loadingOptionFor(mode === "dark", loadingText));
+        instance.showLoading(loadingOptionFor(isDark, loadingText));
       } else {
-        instance.hideLoading?.();
+        instance.hideLoading();
       }
     } catch {
       // ignore
     }
-  }, [loading, loadingText, mode]);
+  }, [hasMeasuredSize, loading, loadingText, isDark]);
+
+  // 绑定与清理图表交互事件。
+  useEffect(() => {
+    const instance = instanceRef.current;
+    if (!instance || !onEvents) return;
+    const entries = Object.entries(onEvents).filter(
+      (entry): entry is [string, (params: unknown, chart: unknown) => void] =>
+        typeof entry[1] === "function",
+    );
+    const wrapped = entries.map(([eventName, handler]) => {
+      const listener = (params: unknown) => handler(params, instance);
+      instance.on(eventName, listener);
+      return [eventName, listener] as const;
+    });
+    return () => {
+      for (const [eventName, listener] of wrapped) {
+        try {
+          instance.off(eventName, listener);
+        } catch {
+          // ignore
+        }
+      }
+    };
+  }, [hasMeasuredSize, mode, onEvents]);
 
   return (
     <div
@@ -276,55 +388,10 @@ export function EChartRenderer({
         .join(" ")}
     >
       {hasMeasuredSize ? (
-        <ReactECharts
-          ref={chartRef}
-          option={styledOption}
-          theme={mode === "dark" ? "dark" : undefined}
+        <div
+          ref={chartHostRef}
           style={{ height: "100%", width: "100%" }}
-          showLoading={loading}
-          loadingOption={loadingOptionFor(mode === "dark", loadingText)}
-          notMerge={notMerge}
-          replaceMerge={replaceMerge}
-          autoResize={false}
           className="h-full w-full"
-          onEvents={onEvents}
-          onChartReady={(instance: any) => {
-            instanceRef.current = instance;
-
-            try {
-              if (!loading) {
-                instance?.hideLoading?.();
-              }
-            } catch {
-              // ignore
-            }
-
-            const container = containerRef.current;
-            if (!container) return;
-            const width = container.clientWidth;
-            const height = container.clientHeight;
-            for (const timer of readyTimersRef.current) {
-              window.clearTimeout(timer);
-            }
-            readyTimersRef.current = [];
-            if (width > 0 && height > 0) {
-              readyTimersRef.current.push(
-                window.setTimeout(() => {
-                  requestResize(container.clientWidth, container.clientHeight);
-                }, 60),
-                window.setTimeout(() => {
-                  requestResize(container.clientWidth, container.clientHeight);
-                }, 240),
-                window.setTimeout(() => {
-                  requestResize(container.clientWidth, container.clientHeight);
-                }, 500),
-              );
-            } else {
-              const size = lastSizeRef.current;
-              if (!size) return;
-              requestResize(size.width, size.height);
-            }
-          }}
         />
       ) : null}
     </div>
