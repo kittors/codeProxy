@@ -84,8 +84,8 @@ const KEY_MASK_FILLER = "***";
  * here, and masking a mask returns it unchanged. Counts code points, not UTF-16
  * units, as the server counts runes. Nothing is left of a key of 4 or fewer.
  */
-export const maskRequestLogApiKey = (value: string): string => {
-  const trimmed = value.trim();
+export const maskRequestLogApiKey = (value: string | null | undefined): string => {
+  const trimmed = typeof value === "string" ? value.trim() : "";
   if (!trimmed) return "--";
   const chars = Array.from(trimmed);
   if (chars.length <= 4) return KEY_MASK_FILLER;
@@ -123,7 +123,7 @@ export const toRequestLogsRow = (item: UsageLogItem): RequestLogsRow => {
     id: String(item.id),
     timestamp: item.timestamp,
     timestampMs: parseUsageTimestampMs(item.timestamp),
-    apiKey: item.api_key,
+    apiKey: item.api_key || "",
     apiKeyId: item.api_key_id || "",
     apiKeyName: item.api_key_name || "",
     apiKeyOwnName: item.api_key_own_name || "",
@@ -133,7 +133,7 @@ export const toRequestLogsRow = (item: UsageLogItem): RequestLogsRow => {
     channelProvider: String(item.provider ?? "").trim() || undefined,
     channelAuthType: channelAuthType || undefined,
     maskedApiKey: item.api_key_masked || maskRequestLogApiKey(item.api_key),
-    model: item.model,
+    model: item.model || "",
     thinkingLevel,
     displayModel: thinkingLevel ? `${item.model}(${thinkingLevel})` : item.model,
     upstreamModel: item.upstream_model || "",

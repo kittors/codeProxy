@@ -86,4 +86,10 @@ describe("toRequestLogsRow loop protection kind", () => {
     expect(toRequestLogsRow(apiItem({ failed: true })).guardKind).toBe("");
     expect(toRequestLogsRow(apiItem({ guard_kind: "" })).guardKind).toBe("");
   });
+
+  test("handles missing api_key without throwing during row normalization", () => {
+    const row = toRequestLogsRow(apiItem({ api_key: undefined as unknown as string, api_key_masked: undefined }));
+    expect(row.apiKey).toBe("");
+    expect(row.maskedApiKey).toBe("--");
+  });
 });

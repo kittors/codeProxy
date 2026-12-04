@@ -7,7 +7,8 @@ import iconCline from "@code-proxy/assets/icons/cline.svg";
 import iconVertex from "@code-proxy/assets/icons/vertex.svg";
 import iconOllama from "@code-proxy/assets/icons/ollama.svg";
 import iconAmp from "@code-proxy/assets/icons/amp.svg";
-import iconOpenai from "@code-proxy/assets/icons/openai.svg";
+import iconOpenaiDark from "@code-proxy/assets/icons/openai-dark.svg";
+import iconOpenaiLight from "@code-proxy/assets/icons/openai-light.svg";
 import iconOpenCodeDark from "@code-proxy/assets/icons/opencode-dark.svg";
 import iconOpenCodeLight from "@code-proxy/assets/icons/opencode-light.svg";
 import { NumberFlow, TabsList, TabsTrigger, brandVars } from "@code-proxy/ui";
@@ -51,8 +52,8 @@ const TAB_META: Record<ProviderTabId, { icon: ReactNode }> = {
       </>
     ),
   },
-  cline: { icon: <img src={iconCline} alt="" className="size-4" /> },
-  "ollama-cloud": { icon: <img src={iconOllama} alt="" className="size-4" /> },
+  cline: { icon: <img src={iconCline} alt="" className="size-4 dark:invert" /> },
+  "ollama-cloud": { icon: <img src={iconOllama} alt="" className="size-4 dark:invert" /> },
   // Command Code ships no brand mark in this repo; a terminal glyph matches its
   // CLI identity, the same way Bedrock falls back to a cloud glyph.
   commandcode: { icon: <SquareTerminal size={16} /> },
@@ -61,8 +62,8 @@ const TAB_META: Record<ProviderTabId, { icon: ReactNode }> = {
   openai: {
     icon: (
       <>
-        <img src={iconOpenai} alt="" className="size-4 dark:hidden" />
-        <img src={iconOpenai} alt="" className="hidden size-4 dark:block" />
+        <img src={iconOpenaiLight} alt="" className="size-4 dark:hidden" />
+        <img src={iconOpenaiDark} alt="" className="hidden size-4 dark:block" />
       </>
     ),
   },
@@ -90,17 +91,18 @@ type ProviderTabsWithCountsProps = {
 
 export function ProviderTabsWithCounts({ tabs, value }: ProviderTabsWithCountsProps) {
   return (
-    <div className="flex shrink-0">
+    <div className="flex min-w-0 max-w-full shrink-0">
       <TabsList>
         {tabs.map((tab) => {
           const icon = tab.icon ?? TAB_META[tab.id]?.icon ?? null;
           const brand = brandVars(tab.id);
+          const hasCount = tab.count !== null && tab.count > 0;
           return (
             <TabsTrigger key={tab.id} value={tab.id}>
               {icon}
-              <span className="relative inline-flex items-center pr-4">
+              <span className={hasCount ? "relative inline-flex items-center pr-4" : "relative inline-flex items-center"}>
                 {tab.label}
-                {tab.count !== null && tab.count > 0 ? (
+                {hasCount ? (
                   <span
                     style={brand.style}
                     className={[
@@ -109,7 +111,7 @@ export function ProviderTabsWithCounts({ tabs, value }: ProviderTabsWithCountsPr
                       value === tab.id ? COUNT_BADGE_ACTIVE : COUNT_BADGE_IDLE,
                     ].join(" ")}
                   >
-                    <NumberFlow effect="fade" value={tab.count} format={(v) => String(Math.round(v))} />
+                    <NumberFlow effect="fade" value={tab.count!} format={(v) => String(Math.round(v))} />
                   </span>
                 ) : null}
               </span>

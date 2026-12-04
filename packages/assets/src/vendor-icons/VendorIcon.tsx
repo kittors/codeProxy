@@ -82,10 +82,30 @@ export function hasVendorIcon(modelId: string): boolean {
  */
 const INVERT_IN_DARK = new Set(["cline", "grok", "xai", "mimo", "ollama"]);
 
-export function VendorIcon({ modelId, size = 14 }: { modelId: string; size?: number }) {
+export function VendorIcon({
+  modelId,
+  size = 14,
+  surface = "auto",
+}: {
+  modelId: string;
+  size?: number;
+  /** 当图标放置在恒定深色容器（如代码台）内时传 "dark"，避免浅色模式下单色图标落黑隐形。 */
+  surface?: "auto" | "dark";
+}) {
   const prefix = getVendorPrefix(modelId);
   const icons = prefix ? VENDOR_ICONS[prefix] : null;
   if (!icons) return null;
+  if (surface === "dark") {
+    return (
+      <img
+        src={icons.dark}
+        alt=""
+        width={size}
+        height={size}
+        className={INVERT_IN_DARK.has(prefix) ? "invert" : undefined}
+      />
+    );
+  }
   return (
     <>
       <img src={icons.light} alt="" width={size} height={size} className="dark:hidden" />
