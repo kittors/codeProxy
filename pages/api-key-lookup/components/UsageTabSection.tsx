@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from "react";
+import { memo, useMemo, type ReactNode } from "react";
 import { Activity, CalendarClock, Coins, MessagesSquare, ShieldCheck, Sigma } from "@code-proxy/ui/icons";
 import { AnimatedNumber, Button, ScrollFade, Skeleton, cn } from "@code-proxy/ui";
 import { Reveal } from "@code-proxy/ui";
@@ -102,7 +102,7 @@ function HeatmapTooltip({
   );
 }
 
-function CalendarHeatmap({
+const CalendarHeatmap = memo(function CalendarHeatmap({
   t,
   heatmapSeries,
 }: {
@@ -165,7 +165,7 @@ function CalendarHeatmap({
       </div>
     </div>
   );
-}
+});
 
 function HeatmapSkeleton() {
   return (
