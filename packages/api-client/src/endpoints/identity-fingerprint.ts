@@ -1,5 +1,10 @@
 import { apiClient, type RequestOptions } from "../client/client";
 
+export interface TLSFingerprintConfig {
+  enabled?: boolean;
+  profile?: string;
+}
+
 export interface CodexIdentityFingerprint {
   enabled?: boolean;
   "user-agent"?: string;
@@ -10,6 +15,7 @@ export interface CodexIdentityFingerprint {
   "session-mode"?: "server-stable" | "fixed" | "per-request";
   "session-id"?: string;
   "custom-headers"?: Record<string, string>;
+  "tls-fingerprint"?: TLSFingerprintConfig;
 }
 
 export interface ClaudeIdentityFingerprint {
@@ -42,6 +48,7 @@ export interface XAIIdentityFingerprint {
   "x-grok-client-version"?: string;
   "x-grok-conv-id"?: string;
   "custom-headers"?: Record<string, string>;
+  "tls-fingerprint"?: TLSFingerprintConfig;
 }
 
 /**
@@ -130,6 +137,7 @@ export interface IdentityFingerprintProviderStatus {
 export interface IdentityFingerprintResponse {
   "identity-fingerprint": IdentityFingerprintConfig;
   defaults: IdentityFingerprintConfig;
+  available_tls_profiles?: string[];
   learned?: Partial<Record<IdentityFingerprintProvider, IdentityFingerprintLearnedRecord[]>>;
   effective?: Partial<Record<IdentityFingerprintProvider, IdentityFingerprintEffectiveRecord[]>>;
   status?: Partial<Record<IdentityFingerprintProvider, IdentityFingerprintProviderStatus>>;

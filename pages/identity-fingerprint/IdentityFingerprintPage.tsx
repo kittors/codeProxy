@@ -38,6 +38,8 @@ import {
   SourceBadge,
   SourcePill,
 } from "./components/FingerprintPanels";
+import { TLSFingerprintSection } from "./components/TLSFingerprintSection";
+import { XAIIdentityFingerprintTab } from "./components/XAIIdentityFingerprintTab";
 
 type ProviderTab = "codex" | "claude" | "gemini" | "xai" | "kimi" | "antigravity";
 type RuntimeProvider = IdentityFingerprintProvider;
@@ -97,6 +99,7 @@ const EMPTY_CODEX: Required<CodexIdentityFingerprint> = {
   "session-mode": "per-request",
   "session-id": "",
   "custom-headers": {},
+  "tls-fingerprint": { enabled: false, profile: "chrome" },
 };
 
 const EMPTY_CLAUDE: Required<ClaudeIdentityFingerprint> = {
@@ -129,6 +132,7 @@ const EMPTY_XAI: Required<XAIIdentityFingerprint> = {
   "x-grok-client-version": "",
   "x-grok-conv-id": "",
   "custom-headers": {},
+  "tls-fingerprint": { enabled: true, profile: "rustls" },
 };
 
 const EMPTY_KIMI: Required<KimiIdentityFingerprint> = {
@@ -246,6 +250,10 @@ function mergeCodex(
     ...EMPTY_CODEX,
     ...base,
     "custom-headers": base?.["custom-headers"] ?? {},
+    "tls-fingerprint": {
+      enabled: Boolean(base?.["tls-fingerprint"]?.enabled),
+      profile: base?.["tls-fingerprint"]?.profile?.trim() || "chrome",
+    },
   };
 }
 
@@ -274,6 +282,10 @@ function mergeXAI(base: XAIIdentityFingerprint | undefined): Required<XAIIdentit
     ...EMPTY_XAI,
     ...base,
     "custom-headers": base?.["custom-headers"] ?? {},
+    "tls-fingerprint": {
+      enabled: base?.["tls-fingerprint"]?.enabled ?? true,
+      profile: base?.["tls-fingerprint"]?.profile?.trim() || "rustls",
+    },
   };
 }
 
@@ -500,6 +512,7 @@ export function IdentityFingerprintPage() {
   const [effectiveRecords, setEffectiveRecords] =
     useState<ProviderRuntimeMap<IdentityFingerprintEffectiveRecord>>(EMPTY_EFFECTIVE_RECORDS);
   const [providerStatus, setProviderStatus] = useState<ProviderStatusMap>(EMPTY_PROVIDER_STATUS);
+  const [availableTLSProfiles, setAvailableTLSProfiles] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -551,6 +564,7 @@ export function IdentityFingerprintPage() {
       setLearnedRecords(mergeRuntimeRecords(payload.learned, EMPTY_RUNTIME_RECORDS));
       setEffectiveRecords(mergeRuntimeRecords(payload.effective, EMPTY_EFFECTIVE_RECORDS));
       setProviderStatus(mergeProviderStatus(payload.status));
+      setAvailableTLSProfiles(Array.isArray(payload.available_tls_profiles) ? payload.available_tls_profiles : []);
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : t("identity_fingerprint.load_failed");
       setError(message);
@@ -987,11 +1001,17 @@ export function IdentityFingerprintPage() {
     [geminiFingerprint, t],
   );
 
-  const xaiPreviewItems = useMemo(
+  const xaiPreviewItems = useMemo<Array<[string, string]>>(
     () => [
       [t("identity_fingerprint.preview_client"), xaiFingerprint["user-agent"]],
       [t("identity_fingerprint.xai_client_identifier"), xaiFingerprint["x-grok-client-identifier"]],
       [t("identity_fingerprint.xai_client_version"), xaiFingerprint["x-grok-client-version"]],
+      [
+        t("identity_fingerprint.tls_preview_label"),
+        xaiFingerprint["tls-fingerprint"].enabled
+          ? `${xaiFingerprint["tls-fingerprint"].profile || "rustls"} (HTTP/2 + Account Isolation)`
+          : t("identity_fingerprint.status_disabled"),
+      ],
     ],
     [t, xaiFingerprint],
   );
@@ -1173,6 +1193,19 @@ export function IdentityFingerprintPage() {
                       </p>
                     </Field>
                   </SimplePanel>
+
+                  <TLSFingerprintSection
+                    value={codex["tls-fingerprint"]}
+                    availableProfiles={availableTLSProfiles}
+                    recommendedProfile="chrome"
+                    title={t("identity_fingerprint.codex_tls_title")}
+                    description={t("identity_fingerprint.codex_tls_desc")}
+                    enabledLabel={t("identity_fingerprint.codex_tls_enabled")}
+                    enabledDescription={t("identity_fingerprint.codex_tls_enabled_desc")}
+                    profileHint={t("identity_fingerprint.codex_tls_profile_hint")}
+                    disabled={saving}
+                    onChange={(nextTLS) => updateCodex({ "tls-fingerprint": nextTLS })}
+                  />
                 </div>
 
                 <div className="space-y-4">
@@ -1563,120 +1596,28 @@ export function IdentityFingerprintPage() {
           </TabsContent>
 
           <TabsContent value="xai" className="mt-5">
-            <div className="space-y-4">
-              <section className={`${surface()} p-4`}>
-                <div className="flex flex-col gap-4 2xl:flex-row 2xl:items-start 2xl:justify-between">
-                  <ToggleSwitch
-                    checked={Boolean(xaiFingerprint.enabled)}
-                    onCheckedChange={(enabled) => updateXAIFingerprint({ enabled })}
-                    label={t("identity_fingerprint.xai_enabled")}
-                    description={t("identity_fingerprint.xai_enabled_desc")}
-                    disabled={saving}
-                  />
-                  <div className="flex w-full flex-wrap gap-2 2xl:w-auto 2xl:justify-end">
-                    <Button
-                      variant="secondary"
-                      onClick={restoreXAIDefaults}
-                      disabled={loading || saving}
-                    >
-                      {t("identity_fingerprint.restore_defaults")}
-                    </Button>
-                    <Button onClick={() => void saveXAI()} disabled={loading || saving}>
-                      {saving
-                        ? t("identity_fingerprint.saving")
-                        : t("identity_fingerprint.save_xai")}
-                    </Button>
-                  </div>
-                </div>
-              </section>
-
-              <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
-                <div className="space-y-4">
-                  <SimplePanel
-                    title={t("identity_fingerprint.xai_title")}
-                    description={t("identity_fingerprint.xai_desc")}
-                  >
-                    <div className="grid gap-3 md:grid-cols-2">
-                      <Field
-                        label={t("identity_fingerprint.user_agent")}
-                        hint={t("identity_fingerprint.xai_user_agent_hint")}
-                      >
-                        <TextInput
-                          value={xaiFingerprint["user-agent"]}
-                          onChange={(event) =>
-                            updateXAIFingerprint({ "user-agent": event.target.value })
-                          }
-                          disabled={saving}
-                          placeholder={t("identity_fingerprint.auto_learn_placeholder")}
-                        />
-                      </Field>
-                      <Field
-                        label={t("identity_fingerprint.xai_client_identifier")}
-                        hint={t("identity_fingerprint.xai_client_identifier_hint")}
-                      >
-                        <TextInput
-                          value={xaiFingerprint["x-grok-client-identifier"]}
-                          onChange={(event) =>
-                            updateXAIFingerprint({
-                              "x-grok-client-identifier": event.target.value,
-                            })
-                          }
-                          disabled={saving}
-                          placeholder={t("identity_fingerprint.auto_learn_placeholder")}
-                        />
-                      </Field>
-                      <Field
-                        label={t("identity_fingerprint.xai_client_version")}
-                        hint={t("identity_fingerprint.xai_client_version_hint")}
-                      >
-                        <TextInput
-                          value={xaiFingerprint["x-grok-client-version"]}
-                          onChange={(event) =>
-                            updateXAIFingerprint({ "x-grok-client-version": event.target.value })
-                          }
-                          disabled={saving}
-                          placeholder={t("identity_fingerprint.auto_learn_placeholder")}
-                        />
-                      </Field>
-                    </div>
-                    <Field label={t("identity_fingerprint.custom_headers")}>
-                      <Textarea
-                        value={xaiCustomHeadersText}
-                        onChange={(event) => setXAICustomHeadersText(event.target.value)}
-                        disabled={saving}
-                        spellCheck={false}
-                        className="font-mono"
-                      />
-                      <p className="mt-2 text-xs text-sn-label3">
-                        {t("identity_fingerprint.xai_custom_headers_hint")}
-                      </p>
-                    </Field>
-                  </SimplePanel>
-                </div>
-
-                <div className="space-y-4">
-                  <SimplePanel
-                    title={t("identity_fingerprint.preview_title")}
-                    description={t("identity_fingerprint.xai_preview_desc")}
-                  >
-                    <div className="space-y-2">
-                      {xaiPreviewItems.map(([label, value]) => (
-                        <PreviewRow key={label} label={label} value={value} />
-                      ))}
-                    </div>
-                    <ProviderNotice>{t("identity_fingerprint.xai_notice")}</ProviderNotice>
-                  </SimplePanel>
-                  <RuntimeStatePanel
-                    provider="xai"
-                    status={providerStatus.xai}
-                    learned={learnedRecords.xai}
-                    effective={effectiveRecords.xai}
-                    disabled={saving}
-                    onClear={clearLearnedRecord}
-                  />
-                </div>
-              </div>
-            </div>
+            <XAIIdentityFingerprintTab
+              value={xaiFingerprint}
+              customHeadersText={xaiCustomHeadersText}
+              availableTLSProfiles={availableTLSProfiles}
+              previewItems={xaiPreviewItems}
+              loading={loading}
+              saving={saving}
+              onChange={updateXAIFingerprint}
+              onCustomHeadersChange={setXAICustomHeadersText}
+              onRestoreDefaults={restoreXAIDefaults}
+              onSave={() => void saveXAI()}
+              runtimePanel={
+                <RuntimeStatePanel
+                  provider="xai"
+                  status={providerStatus.xai}
+                  learned={learnedRecords.xai}
+                  effective={effectiveRecords.xai}
+                  disabled={saving}
+                  onClear={clearLearnedRecord}
+                />
+              }
+            />
           </TabsContent>
 
           <TabsContent value="kimi" className="mt-5">

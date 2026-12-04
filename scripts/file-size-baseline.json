@@ -8,10 +8,10 @@
     "pages/api-key-lookup/ApiKeyLookupPage.tsx": 1221,
     "pages/api-keys/ApiKeysPage.tsx": 1024,
     "pages/auth-files/AuthFilesPage.tsx": 1003,
-    "pages/auth-files/components/AuthFilesFilesTab.tsx": 1590,
+    "pages/auth-files/components/AuthFilesFilesTab.tsx": 1588,
     "pages/auth-files/hooks/useAuthFilesDetailEditors.ts": 1288,
     "pages/auth-files/hooks/useAuthFilesStatusState.ts": 1265,
-    "pages/identity-fingerprint/IdentityFingerprintPage.tsx": 2020,
+    "pages/identity-fingerprint/IdentityFingerprintPage.tsx": 1961,
     "pages/models/ModelsPage.tsx": 1166,
     "pages/providers/components/ProvidersPageContent.tsx": 1503
   }

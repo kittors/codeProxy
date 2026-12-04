@@ -287,4 +287,24 @@ describe("aiAccountsStatusApi (authoritative contract)", () => {
     expect(job.results[0]?.state).toBe("success");
     expect(job.results[0]?.result?.quotas[0]?.percent).toBe(10);
   });
+
+  test("normalizes xAI JWT bot_flagged and bot_flag_source fields", async () => {
+    const { aiAccountsStatusApi } = await import("../ai-accounts-status");
+    getMock.mockResolvedValue({
+      capabilities: { "xai-bot-flag": true },
+      items: [
+        {
+          auth_index: "xai-1",
+          provider: "xai",
+          bot_flagged: true,
+          bot_flag_source: 2,
+          quotas: [],
+        },
+      ],
+    });
+    const snapshot = await aiAccountsStatusApi.getStatus();
+    expect(snapshot.capabilities?.["xai-bot-flag"]).toBe(true);
+    expect(snapshot.items[0]?.bot_flagged).toBe(true);
+    expect(snapshot.items[0]?.bot_flag_source).toBe(2);
+  });
 });

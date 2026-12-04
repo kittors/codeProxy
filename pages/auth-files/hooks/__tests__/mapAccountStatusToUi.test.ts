@@ -5,6 +5,7 @@ import {
   mapAccountStatusToQuotaState,
   readAccountStatusFreshness,
 } from "../mapAccountStatusToUi";
+import { mergeQuotaState } from "../mergeQuotaState";
 import type { AiAccountLatestStatusDto } from "@code-proxy/api-client";
 
 describe("mapAccountStatusToUi", () => {
@@ -212,5 +213,28 @@ describe("mapAccountStatusToUi", () => {
       usageTimeMs: null,
       cycleRequestTotal: null,
     });
+  });
+
+  test("maps xAI bot_flagged and clears stale flags on fresh clean status", () => {
+    const flagged = mapAccountStatusToQuotaState({
+      auth_index: "xai-1",
+      provider: "xai",
+      health_status: "ok",
+      bot_flagged: true,
+      bot_flag_source: 2,
+      quotas: [],
+    });
+    expect(flagged.botFlagged).toBe(true);
+    expect(flagged.botFlagSource).toBe(2);
+
+    const cleared = mapAccountStatusToQuotaState({
+      auth_index: "xai-1",
+      provider: "xai",
+      health_status: "ok",
+      quotas: [],
+    });
+    const merged = mergeQuotaState(flagged, cleared);
+    expect(merged.botFlagged).toBeUndefined();
+    expect(merged.botFlagSource).toBeUndefined();
   });
 });

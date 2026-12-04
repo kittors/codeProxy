@@ -47,6 +47,7 @@ import type { QuotaItem, QuotaState } from "@features/quota-preview/quota-helper
 import type { QuotaProvider } from "@features/quota-preview/quota-fetch";
 import type { QuotaCardSlot } from "../hooks/quotaCardSlots";
 import { shouldShowQuotaPlaceholder } from "../hooks/quotaProbeState";
+import { AuthFileBotFlagBadge } from "./AuthFileBotFlagBadge";
 import { AuthFileCardQuota } from "./AuthFileCardQuota";
 import { AuthFileMoreActionsMenu } from "./AuthFileMoreActionsMenu";
 import { AuthFilePlanBadge } from "./AuthFilePlanBadge";
@@ -1278,6 +1279,7 @@ export function AuthFilesFilesTab({
                           {showPlanBadge && planType ? (
                             <AuthFilePlanBadge provider={typeKey} planType={planType} className="h-5" />
                           ) : null}
+                          <AuthFileBotFlagBadge flagged={state.botFlagged} source={state.botFlagSource} dense={denseCards} />
                           {showTypeBadge ? (
                             denseCards ? (
                               // 密排卡片只放 logo，底色仍是品牌淡底，和宽卡片上的供应商标签同色。
@@ -1314,11 +1316,7 @@ export function AuthFilesFilesTab({
                                   className={`text-sn-label3 ${iconHueClass(RefreshCw)} ${quotaRefreshing ? "animate-spin" : ""}`}
                                 />
                                 <span className="tabular-nums">
-                                  {denseCards
-                                    ? resetCreditCount
-                                    : t("auth_files.reset_credits_badge", {
-                                        count: resetCreditCount,
-                                      })}
+                                  {denseCards ? resetCreditCount : t("auth_files.reset_credits_badge", { count: resetCreditCount })}
                                 </span>
                               </button>
                             </HoverTooltip>
