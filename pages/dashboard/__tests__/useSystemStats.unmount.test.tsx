@@ -42,17 +42,17 @@ describe("useSystemStats unmount cleanup", () => {
   test("does not start HTTP fallback interval if unmounted while WS close probe is in flight", async () => {
     vi.useFakeTimers();
 
-    let activeSocket: { onclose?: (ev: CloseEvent) => void; close: ReturnType<typeof vi.fn> } | null =
-      null;
-    class FakeWebSocket {
+    const activeSocket: {
       onopen?: () => void;
       onmessage?: (ev: MessageEvent) => void;
       onerror?: () => void;
       onclose?: (ev: CloseEvent) => void;
-      close = vi.fn();
-      constructor() {
-        activeSocket = this;
-      }
+      close: ReturnType<typeof vi.fn>;
+    } = {
+      close: vi.fn(),
+    };
+    function FakeWebSocket() {
+      return activeSocket;
     }
     globalThis.WebSocket = FakeWebSocket as unknown as typeof WebSocket;
 
