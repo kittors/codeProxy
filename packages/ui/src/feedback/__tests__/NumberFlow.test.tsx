@@ -66,10 +66,10 @@ function installAnimateSpy() {
   };
 }
 
-function parseTranslateYEm(frame: Keyframe | undefined): number {
+function parseTranslateYPercent(frame: Keyframe | undefined): number {
   const raw = typeof frame?.transform === "string" ? frame.transform : "";
-  const match = raw.match(/translateY\((-?\d+(?:\.\d+)?)em\)/);
-  if (!match) throw new Error(`Expected translateY(...em), got "${raw}"`);
+  const match = raw.match(/translateY\((-?\d+(?:\.\d+)?)%\)/);
+  if (!match) throw new Error(`Expected translateY(...%), got "${raw}"`);
   return Number(match[1]);
 }
 
@@ -117,11 +117,11 @@ describe("NumberFlow (Satin faithful implementation)", () => {
       expect(colAnims[0].options.delay).toBe(0);
       expect(colAnims[1].options.delay).toBe(30);
       // 增大时向上滚（translateY 从较不负滚动到更负）
-      expect(parseTranslateYEm(colAnims[0].keyframes[1])).toBeLessThan(
-        parseTranslateYEm(colAnims[0].keyframes[0]),
+      expect(parseTranslateYPercent(colAnims[0].keyframes[1])).toBeLessThan(
+        parseTranslateYPercent(colAnims[0].keyframes[0]),
       );
-      expect(parseTranslateYEm(colAnims[1].keyframes[1])).toBeLessThan(
-        parseTranslateYEm(colAnims[1].keyframes[0]),
+      expect(parseTranslateYPercent(colAnims[1].keyframes[1])).toBeLessThan(
+        parseTranslateYPercent(colAnims[1].keyframes[0]),
       );
 
       // 数值减小：53.4K -> 51.2K（向下滚，translateY 从更负滚动到较不负）
@@ -131,8 +131,8 @@ describe("NumberFlow (Satin faithful implementation)", () => {
       expect(downAnims.length).toBe(2);
       expect(downAnims[0].options.delay).toBe(0);
       expect(downAnims[1].options.delay).toBe(30);
-      expect(parseTranslateYEm(downAnims[0].keyframes[1])).toBeGreaterThan(
-        parseTranslateYEm(downAnims[0].keyframes[0]),
+      expect(parseTranslateYPercent(downAnims[0].keyframes[1])).toBeGreaterThan(
+        parseTranslateYPercent(downAnims[0].keyframes[0]),
       );
 
       // 验证字典序反向的真实数值增长：51.2K (51200) -> 120.5K (120500) 向上滚
@@ -141,8 +141,8 @@ describe("NumberFlow (Satin faithful implementation)", () => {
       const crossWidthCols = spy.records.filter((r) => r.target.classList.contains("sn-nf-col"));
       expect(crossWidthCols.length).toBeGreaterThanOrEqual(3);
       for (const anim of crossWidthCols) {
-        expect(parseTranslateYEm(anim.keyframes[1])).toBeLessThan(
-          parseTranslateYEm(anim.keyframes[0]),
+        expect(parseTranslateYPercent(anim.keyframes[1])).toBeLessThan(
+          parseTranslateYPercent(anim.keyframes[0]),
         );
       }
       expect(container.querySelector(".sn-nf")?.getAttribute("aria-label")).toBe("120.5K");

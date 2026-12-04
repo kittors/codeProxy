@@ -31,6 +31,18 @@ const HTML_DROP = new Set("script style iframe object embed template noscript te
 const HTML_ATTRS = new Set("align alt autoplay cite class colspan controls datetime decoding default dir height href kind label lang loading loop muted name open playsinline poster preload reversed rowspan span src srclang srcset start style title type width".split(" "));
 const TAG_RE = /<!--[\s\S]*?(?:-->|$)|<(\/?)([a-zA-Z][\w-]*)((?:\s+[^\s"'>\/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*)\s*(\/?)>/g;
 const unent = (v) => v.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+function sanitizeInlineStyle(raw) {
+  // 先清除反斜杠，再迭代剥离闭合与未闭合 CSS 注释至不动点，防止 `/\* */` 在去反斜杠后重新拼出注释绕过属性过滤。
+  let val = raw.replace(/\\/g, "");
+  let prev;
+  do {
+    prev = val;
+    val = val.replace(/\/\*[\s\S]*?(?:\*\/|$)/g, "");
+  } while (val !== prev);
+  return val
+    .replace(/(?:^|;)\s*(?:position|z-index|behavior|-moz-binding)\s*:[^;]*/gi, "")
+    .replace(/(?:url|expression|image-set)\s*\(/gi, "(");
+}
 function htmlAttrs(tag, raw) {
   const out = []; let ext = false;
   raw.replace(/([^\s"'>\/=]+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s"'=<>`]+))?/g, (_, n, v) => {
@@ -40,7 +52,7 @@ function htmlAttrs(tag, raw) {
     if (n === "href") { val = safeUrl(val); ext = /^https?:/i.test(val); }
     else if (n === "src" || n === "poster") val = safeUrl(val, true);
     else if (n === "srcset") val = val.split(",").map((p) => { const [u, d] = p.trim().split(/\s+/); return safeUrl(u, true) + (d ? " " + d : ""); }).join(", ");
-    else if (n === "style") val = val.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\\/g, "").replace(/(?:^|;)\s*(?:position|z-index|behavior|-moz-binding)\s*:[^;]*/gi, "").replace(/(?:url|expression|image-set)\s*\(/gi, "(");
+    else if (n === "style") val = sanitizeInlineStyle(val);
     out.push(`${n}="${esc(val)}"`); return "";
   });
   if (tag === "a" && ext) out.push('target="_blank"', 'rel="noopener noreferrer"');
@@ -469,8 +481,10 @@ export const createMarkdown = /* @__PURE__ */ defineComponent({
     return {
       update(next, prev) {
         const set = {}; for (const k of ["codeMax", "imgH", "tableMax"]) if (next[k] !== prev[k]) set[k] = next[k];
+        const liveChanged = next.allowLiveHtml !== prev.allowLiveHtml;
+        if (liveChanged) set.allowLiveHtml = next.allowLiveHtml;
         if (Object.keys(set).length) md.set(set);
-        if (next.source !== prev.source) { cur = next.source; md.update(cur); }
+        if (next.source !== prev.source || liveChanged) { cur = next.source; md.update(cur); }
       },
       destroy: md.destroy,
       get source() { return cur; },

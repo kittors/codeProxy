@@ -44,6 +44,7 @@ export function CheckoutQrModal({
   useEffect(() => {
     activeOrderNoRef.current = order?.order_no ?? null;
     pollInFlightRef.current = false;
+    setChecking(false);
     setLiveOrder(order);
     setImgFailed(false);
     setNowMs(Date.now());
@@ -108,6 +109,7 @@ export function CheckoutQrModal({
     liveOrder.pay_channel === "alipay" ? t("billing.channel_alipay") : t("billing.channel_wechat");
   const statusInfo = orderStatusMeta(liveOrder.status, t);
   const safePayUrl = safeExternalHref(liveOrder.pay_url);
+  const safeQrCodeUrl = safeExternalHref(liveOrder.qrcode_url, { allowDataImage: true });
 
   return (
     <Modal
@@ -178,9 +180,9 @@ export function CheckoutQrModal({
         ) : (
           <>
             <div className="rounded-xl bg-white p-3">
-              {liveOrder.qrcode_url && !imgFailed ? (
+              {safeQrCodeUrl && !imgFailed ? (
                 <img
-                  src={liveOrder.qrcode_url}
+                  src={safeQrCodeUrl}
                   alt={t("billing.scan_qr_alt")}
                   className="h-52 w-52 object-contain"
                   onError={() => setImgFailed(true)}

@@ -290,11 +290,6 @@
     font-family: var(--font-mono);
   }
 
-  /* 等宽数字同时启用等高数字（lining-nums），消除部分中英混排字体下 4/5/7/9 升降部基线错落。 */
-  .tabular-nums {
-    font-variant-numeric: lining-nums tabular-nums;
-  }
-
   ::selection {
     background-color: color-mix(in srgb, var(--sn-accent) 18%, transparent);
   }
@@ -302,6 +297,13 @@
   :focus-visible {
     outline: 2px solid color-mix(in srgb, var(--sn-focus) 72%, transparent);
     outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  /* 置于 utilities 层避免被 Tailwind v4 同名类覆盖：等宽数字同时启用等高数字（lining-nums）。 */
+  .tabular-nums {
+    font-variant-numeric: lining-nums tabular-nums;
   }
 }
 

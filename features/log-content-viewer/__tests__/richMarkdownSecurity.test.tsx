@@ -30,4 +30,17 @@ describe("RichMarkdown security boundaries", () => {
     expect(style).not.toMatch(/z-index\s*:/i);
     expect(style).toContain("color:green");
   });
+
+  test("blocks backslash-reconstructed CSS comments (/\\* */) before position/z-index", () => {
+    const source =
+      '<div style="color:red; /\\* */ position:fixed; /\\* */ z-index:99999; inset:0">safe</div>';
+
+    const { container } = render(<RichMarkdown proseClasses="prose" text={source} />);
+    const div = container.querySelector(".sn-md > div");
+    const style = div?.getAttribute("style") ?? "";
+
+    expect(style).not.toMatch(/position\s*:/i);
+    expect(style).not.toMatch(/z-index\s*:/i);
+    expect(style).toContain("color:red");
+  });
 });

@@ -5,7 +5,7 @@ import { ImagePreviewOverlay } from "@code-proxy/ui";
 import type { ModelTestImage, ModelTestResult } from "@code-proxy/api-client";
 import { ImageResultCanvas, type CanvasState } from "@features/image-result-canvas";
 import { ModelTestInspector } from "./ModelTestInspector";
-import { ModelTestOutput, ProvenanceWarning, imageSource } from "./ModelTestOutput";
+import { ModelTestOutput, ProvenanceWarning, imageSource, sanitizeImageFormat } from "./ModelTestOutput";
 import { formatBytes } from "./modelTestModes";
 
 /**
@@ -161,7 +161,7 @@ function ImageCaption({ image, durationBadge }: { image: ModelTestImage; duratio
           {source ? (
             <a
               href={source}
-              download={`model-test.${image.format || "png"}`}
+              download={`model-test.${sanitizeImageFormat(image.format)}`}
               className="sn-btn sn-ghost sn-xs sn-ibtn sn-round"
               aria-label={t("models_page.test_download_image")}
             >

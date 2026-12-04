@@ -119,6 +119,7 @@ export const toRequestLogsRow = (item: UsageLogItem): RequestLogsRow => {
   const isSystemCall = isSystemRequestLogKey(item.api_key, item.api_key_name);
   const channelAuthType = normalizeChannelAuthType(item.auth_type);
   const thinkingLevel = String(item.thinking_level ?? "").trim();
+  const model = item.model || "";
   return {
     id: String(item.id),
     timestamp: item.timestamp,
@@ -133,9 +134,9 @@ export const toRequestLogsRow = (item: UsageLogItem): RequestLogsRow => {
     channelProvider: String(item.provider ?? "").trim() || undefined,
     channelAuthType: channelAuthType || undefined,
     maskedApiKey: item.api_key_masked || maskRequestLogApiKey(item.api_key),
-    model: item.model || "",
+    model,
     thinkingLevel,
-    displayModel: thinkingLevel ? `${item.model}(${thinkingLevel})` : item.model,
+    displayModel: thinkingLevel && model ? `${model}(${thinkingLevel})` : model,
     upstreamModel: item.upstream_model || "",
     upstreamResponseModel: item.upstream_response_model || "",
     upstreamModelMismatch: item.upstream_model_mismatch === true,

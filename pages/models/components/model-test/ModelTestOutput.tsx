@@ -71,7 +71,7 @@ function ImageOutput({ payload }: { payload: ModelTestPayload }) {
         images={images.map((image, index) => ({
           src: imageSource(image),
           alt: "",
-          downloadName: `model-test-${index + 1}.${image.format || "png"}`,
+          downloadName: `model-test-${index + 1}.${sanitizeImageFormat(image.format)}`,
         }))}
         activeIndex={Math.max(previewIndex, 0)}
         onActiveIndexChange={setPreviewIndex}
@@ -213,7 +213,7 @@ export function ProvenanceWarning({ result }: { result: ModelTestResult }) {
 
 const SAFE_IMAGE_FORMATS = new Set(["png", "jpeg", "jpg", "webp", "gif", "avif", "bmp"]);
 
-function sanitizeImageFormat(format?: string): string {
+export function sanitizeImageFormat(format?: string): string {
   const normalized = (format || "png").trim().toLowerCase();
   return SAFE_IMAGE_FORMATS.has(normalized) ? normalized : "png";
 }

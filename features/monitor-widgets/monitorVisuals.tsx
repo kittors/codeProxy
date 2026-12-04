@@ -206,8 +206,8 @@ export function MetricIcon({ icon: Icon, hue }: { icon: SatinIconComponent; hue?
 }
 
 /**
- * 进度条：首次出现从 0 长到实际宽度（quota-bar-grow 关键帧），之后数值变化滑到新宽度。
- * 用 width 而不是 scaleX：缩放会把圆头一起压扁。粗细默认 h-bar（外观里可调）。
+ * 进度条：首次出现通过 GPU 合成层 scaleX 从 0 生长到完整宽度（静止态仍保留真实 width，圆头零压扁），
+ * 之后数值变化平滑过渡到新宽度。粗细默认 h-bar（外观里可调）。
  */
 export function MeterBar({ pct, tone, className = "h-bar" }: { pct: number; tone: MeterTone; className?: string }) {
   const width = Math.min(Math.max(pct, 0), 100);
@@ -219,8 +219,8 @@ export function MeterBar({ pct, tone, className = "h-bar" }: { pct: number; tone
           className={[
             "absolute inset-y-0 left-0 origin-left rounded-full",
             tone.bar,
-            "transition-[width] duration-700 ease-sn-strong motion-reduce:transition-none",
-            "motion-safe:animate-[quota-bar-grow_900ms_cubic-bezier(0.16,1,0.3,1)]",
+            "transition-[width] duration-300 ease-sn-strong motion-reduce:transition-none",
+            "motion-safe:animate-[quota-bar-grow_260ms_var(--sn-ease-out-strong)]",
           ].join(" ")}
           style={{ width: `${width}%` }}
         />

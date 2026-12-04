@@ -79,5 +79,7 @@ describe("CheckoutQrModal safety and polling guards", () => {
     });
 
     expect(onPaid).not.toHaveBeenCalled();
+    // Switching orders while a previous poll was in flight must reset the check button to enabled.
+    expect(screen.getByRole("button", { name: "billing.ive_paid_check" })).not.toBeDisabled();
   });
 });

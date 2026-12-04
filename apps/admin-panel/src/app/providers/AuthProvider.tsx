@@ -396,6 +396,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
           // would bounce the message back to the tab that sent it.
           setAuthFailureCode(message.code);
           setIsAuthenticated(false);
+          setIsRestoring(false);
           setPrincipal(null);
           clearPersistedAuthSnapshot();
           return;
@@ -451,6 +452,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       // this point means the session really is gone.
       setAuthFailureCode(code);
       setIsAuthenticated(false);
+      setIsRestoring(false);
       setPrincipal(null);
       syncActiveDataCacheTenant(DEFAULT_CACHE_TENANT_ID, { apiBase });
       clearPersistedAuthSnapshot();
@@ -529,6 +531,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       });
       setAuthFailureCode("");
       setIsAuthenticated(true);
+      setIsRestoring(false);
       // Explicit empty override so a leftover legacy key cannot re-apply.
       persistSession({
         apiBase: normalizedBase,
@@ -566,6 +569,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     publishSignedOut("user_logout");
     clearPersistedAuthSnapshot();
     setIsAuthenticated(false);
+    setIsRestoring(false);
     setAccessToken("");
     setRefreshToken("");
     setPrincipal(null);

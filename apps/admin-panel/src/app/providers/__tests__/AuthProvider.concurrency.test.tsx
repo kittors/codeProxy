@@ -111,7 +111,76 @@ describe("AuthProvider concurrency guards", () => {
     });
 
     expect(result.current.state.isAuthenticated).toBe(false);
+    expect(result.current.state.isRestoring).toBe(false);
     expect(result.current.state.principal).toBeNull();
+  });
+
+  test("unauthorized event during bootstrap /me does not deadlock isRestoring at true", async () => {
+    localStorage.setItem(
+      "code-proxy-admin-auth",
+      JSON.stringify({
+        apiBase: "http://127.0.0.1:8317",
+        managementKey: "cps_expired_token",
+        rememberPassword: true,
+        expiresAt: Date.now() + 3_600_000,
+      }),
+    );
+
+    mocks.me.mockImplementationOnce(async () => {
+      // Simulate apiClient.suspendIfFatal synchronously firing unauthorized before rejecting.
+      window.dispatchEvent(
+        new CustomEvent("unauthorized", {
+          detail: { code: "session_expired", authGeneration: 1 },
+        }),
+      );
+      throw new Error("401 unauthorized");
+    });
+
+    const { result } = renderHook(() => useAuth(), { wrapper });
+
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(result.current.state.isAuthenticated).toBe(false);
+    expect(result.current.state.isRestoring).toBe(false);
+    expect(result.current.state.principal).toBeNull();
+  });
+
+  test("login completing during an older bootstrap clears isRestoring", async () => {
+    localStorage.setItem(
+      "code-proxy-admin-auth",
+      JSON.stringify({
+        apiBase: "http://127.0.0.1:8317",
+        managementKey: "cps_old_token",
+        rememberPassword: true,
+        expiresAt: Date.now() + 3_600_000,
+      }),
+    );
+
+    const bootstrapMe = deferred<{ principal: ManagementPrincipal }>();
+    mocks.me.mockReturnValueOnce(bootstrapMe.promise);
+    mocks.login.mockResolvedValueOnce({
+      access_token: "cps_fresh_token",
+      refresh_token: "cpr_fresh_refresh",
+      principal: makePrincipal("t-home", "u-fresh"),
+    });
+
+    const { result } = renderHook(() => useAuth(), { wrapper });
+
+    await act(async () => {
+      await result.current.actions.login({
+        apiBase: "http://127.0.0.1:8317",
+        username: "admin",
+        password: "secret",
+        rememberPassword: true,
+      });
+    });
+
+    expect(result.current.state.isAuthenticated).toBe(true);
+    expect(result.current.state.isRestoring).toBe(false);
+    expect(result.current.state.principal?.user.id).toBe("u-fresh");
   });
 
   test("stale switchTenant response or error cannot overwrite newer switch or logout", async () => {
