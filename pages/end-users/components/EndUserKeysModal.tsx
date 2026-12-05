@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CalendarClock, Plus, QrCode, RefreshCw, RotateCw, Trash2 } from "@code-proxy/ui/icons";
 import {
+  detectApiBaseFromLocation,
   endUsersApi,
   quotaMatrixEquals,
   quotaMatrixToPatch,
@@ -11,6 +12,11 @@ import {
   type EndUserAPIKeyMutationBody,
   type QuotaResetPeriod,
 } from "@code-proxy/api-client";
+import { useOptionalAuth } from "@app/providers/AuthProvider";
+import {
+  AgentConfigLinkError,
+  buildAgentConfigImportUrl,
+} from "@code-proxy/domain/agentconfig/agentConfigImportLink";
 import {
   Button,
   ConfirmModal,
@@ -67,6 +73,7 @@ export function EndUserKeysModal({
 }) {
   const { t } = useTranslation();
   const { notify } = useToast();
+  const auth = useOptionalAuth();
   const owned = useOwnedKeys(user?.id ?? null);
   const { keys, capabilities, loading, busyKeyId, setBusyKeyId, load, resolveSecret } = owned;
   const [editor, setEditor] = useState<EditorState>(null);
@@ -372,6 +379,35 @@ export function EndUserKeysModal({
               actions={{
                 onViewUsage: (key) => void viewUsage(key),
                 onCopy: (key) => void owned.copy(key),
+                onCopyAgentConfig: (key) => {
+                  const models = (key["model-rules"] ?? []).flatMap((rule) => [
+                    ...rule.models,
+                    ...(rule["fallback-model"] ? [rule["fallback-model"]] : []),
+                  ]);
+                  void (async () => {
+                    try {
+                      const url = buildAgentConfigImportUrl({
+                        baseUrl: auth?.state.apiBase || detectApiBaseFromLocation(),
+                        label: key.name,
+                        models,
+                      });
+                      if (await copyTextToClipboard(url)) {
+                        notify({ type: "success", message: t("api_keys_page.copy_agentconfig_success") });
+                        return;
+                      }
+                      notify({ type: "error", message: t("api_keys_page.copy_agentconfig_failed") });
+                    } catch (err) {
+                      notify({
+                        type: "error",
+                        message: t(
+                          err instanceof AgentConfigLinkError && err.code === "too-large"
+                            ? "api_keys_page.copy_agentconfig_too_large"
+                            : "api_keys_page.copy_agentconfig_failed",
+                        ),
+                      });
+                    }
+                  })();
+                },
                 ...(canWrite
                   ? {
                       onToggleDisabled: (key: EndUserAPIKey) => void owned.toggleDisabled(key),
@@ -488,6 +524,7 @@ export function EndUserKeysModal({
         secretLabel={t("api_keys_page.form_key_label")}
         warning={t("end_users.copy_secret_hint")}
       />
+
     </>
   );
 }

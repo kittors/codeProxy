@@ -41,6 +41,10 @@ import { ApiKeyResetHistoryModal } from "./components/ApiKeyResetHistoryModal";
 import { useApiKeyPermissionOptions } from "@features/api-key-restrictions";
 import { useApiKeyUsageView } from "./hooks/useApiKeyUsageView";
 import { CcSwitchImportCardList } from "./components/CcSwitchImportCardList";
+import {
+  AgentConfigLinkError,
+  buildAgentConfigImportUrl,
+} from "@code-proxy/domain/agentconfig/agentConfigImportLink";
 import { openCcSwitchImportUrl } from "@code-proxy/domain/ccswitch/ccswitchImport";
 import { buildCcSwitchImportUrlForConfig } from "@code-proxy/domain/ccswitch/ccswitchImportLinks";
 import type { CcSwitchImportConfigListItem } from "@code-proxy/domain/ccswitch/ccswitchImportConfigList";
@@ -696,6 +700,33 @@ export function ApiKeysPage({
     [buildImportUrlWithConfig, notify, showCopiedCcSwitchImportState, t],
   );
 
+  const handleCopyAgentConfig = useCallback(
+    async (entry: { name?: string; models?: readonly string[] }) => {
+      try {
+        const url = buildAgentConfigImportUrl({
+          baseUrl: auth?.state.apiBase || detectApiBaseFromLocation(),
+          label: entry.name,
+          models: entry.models,
+        });
+        if (await copyTextToClipboard(url)) {
+          notify({ type: "success", message: t("api_keys_page.copy_agentconfig_success") });
+          return;
+        }
+        notify({ type: "error", message: t("api_keys_page.copy_agentconfig_failed") });
+      } catch (err) {
+        notify({
+          type: "error",
+          message: t(
+            err instanceof AgentConfigLinkError && err.code === "too-large"
+              ? "api_keys_page.copy_agentconfig_too_large"
+              : "api_keys_page.copy_agentconfig_failed",
+          ),
+        });
+      }
+    },
+    [auth, notify, t],
+  );
+
   /* ─── column definitions ─── */
 
   const apiKeyColumns = useMemo(
@@ -705,6 +736,8 @@ export function ApiKeysPage({
         onToggleDisable: (index) => void handleToggleDisable(index),
         onViewUsage: handleViewUsage,
         onCopy: (key) => void handleCopy(key),
+        onCopyAgentConfig: (entry) =>
+          void handleCopyAgentConfig({ name: entry.name, models: entry["allowed-models"] }),
         onImportToCcSwitch: handleOpenCcSwitchImport,
         onRotate: setRotateIndex,
         onEdit: handleOpenEdit,
@@ -719,6 +752,7 @@ export function ApiKeysPage({
       handleToggleDisable,
       handleViewUsage,
       handleCopy,
+      handleCopyAgentConfig,
       handleOpenCcSwitchImport,
       setRotateIndex,
       handleOpenEdit,
@@ -767,6 +801,13 @@ export function ApiKeysPage({
           },
           onCopy: (key) => {
             if (key.key) void handleCopy(key.key);
+          },
+          onCopyAgentConfig: (key) => {
+            const entry = entries.find((item) => (key.id && item.id === key.id) || item.key === key.key);
+            void handleCopyAgentConfig({
+              name: entry?.name || key.name,
+              models: entry?.["allowed-models"],
+            });
           },
           onRotate: (key) => {
             const index = entries.findIndex((entry) => entry.id === key.id);
@@ -1009,6 +1050,19 @@ export function ApiKeysPage({
       />
 
       <ApiKeyPeriodQuotaResetModal
+        entry={resetSpendingEntry}
+        endUserId={endUserIdFilter}
+        busyKey={resettingPeriodSpendingKey}
+        onBusyKeyChange={setResettingPeriodSpendingKey}
+        onClose={() => setResetSpendingEntry(null)}
+        onReset={loadEntries}
+      />
+
+      <ApiKeyUsageDialogs view={usageView} maskedKey={usageViewKey ? maskApiKey(usageViewKey) : ""} />
+    </div>
+  );
+}
+ResetModal
         entry={resetSpendingEntry}
         endUserId={endUserIdFilter}
         busyKey={resettingPeriodSpendingKey}

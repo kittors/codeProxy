@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BarChart3, Copy, History, KeyRound, Pencil, Power, RotateCcw, Trash2 } from "@code-proxy/ui/icons";
+import { BarChart3, Copy, History, KeyRound, Link2, Pencil, Power, RotateCcw, Trash2 } from "@code-proxy/ui/icons";
 import {
   hasPeriodSpendingLimits,
   normalizePeriodSpendingLimits,
@@ -19,6 +19,7 @@ export interface OwnedApiKeyActions {
   onViewUsage?: (key: EndUserAPIKey) => void;
   onToggleDisabled?: (key: EndUserAPIKey) => void;
   onCopy?: (key: EndUserAPIKey) => void;
+  onCopyAgentConfig?: (key: EndUserAPIKey) => void;
   onRotate?: (key: EndUserAPIKey) => void;
   onEdit?: (key: EndUserAPIKey) => void;
   onResetPeriodSpending?: (key: EndUserAPIKey) => void;
@@ -243,6 +244,15 @@ const buildOwnedApiKeyColumns = ({
               visible: Boolean(actions.onCopy),
               disabled: busy || (!row.key && !copyOnDemand),
               onClick: () => actions.onCopy?.(row),
+            },
+            {
+              key: "agentconfig",
+              label: t("api_keys_page.copy_agentconfig"),
+              icon: <Link2 size={15} />,
+              visible: Boolean(actions.onCopyAgentConfig),
+              disabled: busy,
+              className: "icon-hue:hover:text-sky-600 icon-hue:dark:hover:text-sky-400",
+              onClick: () => actions.onCopyAgentConfig?.(row),
             },
             {
               key: "rotate",

@@ -4,6 +4,7 @@ import {
   BarChart3,
   Copy,
   Infinity as InfinityIcon,
+  Link2,
   Pencil,
   Power,
   RotateCcw,
@@ -37,6 +38,7 @@ type CreateApiKeyColumnsOptions = {
   onToggleDisable: (index: number) => void;
   onViewUsage: (entry: ApiKeyEntry) => void;
   onCopy: (key: string) => void;
+  onCopyAgentConfig?: (entry: ApiKeyEntry) => void;
   onImportToCcSwitch: (entry: ApiKeyEntry) => void;
   onRotate: (index: number) => void;
   onEdit: (index: number) => void;
@@ -114,6 +116,7 @@ export const createApiKeyColumns = ({
   onToggleDisable,
   onViewUsage,
   onCopy,
+  onCopyAgentConfig,
   onImportToCcSwitch,
   onRotate,
   onEdit,
@@ -429,6 +432,7 @@ export const createApiKeyColumns = ({
           : t("api_keys_page.click_disable");
         const viewUsageLabel = t("api_keys_page.view_usage");
         const copyKeyLabel = t("api_keys_page.copy_key");
+        const copyAgentConfigLabel = t("api_keys_page.copy_agentconfig");
         const importLabel = t("ccswitch.import_to_ccswitch");
         const rotateKeyLabel = t("end_users.rotate_key", { defaultValue: "轮换密钥" });
         const editLabel = t("common.edit");
@@ -468,6 +472,14 @@ export const createApiKeyColumns = ({
                 label: copyKeyLabel,
                 icon: <Copy size={15} />,
                 onClick: () => onCopy(row.key),
+              },
+              {
+                key: "agentconfig",
+                label: copyAgentConfigLabel,
+                icon: <Link2 size={15} />,
+                visible: Boolean(onCopyAgentConfig),
+                className: "icon-hue:hover:text-sky-600 icon-hue:dark:hover:text-sky-400",
+                onClick: () => onCopyAgentConfig?.(row),
               },
               {
                 key: "import",
