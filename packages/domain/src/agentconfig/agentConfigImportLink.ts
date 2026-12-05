@@ -82,12 +82,13 @@ export function agentConfigGatewayEndpoint(baseUrl: string): string {
     .replace(/\/manage$/i, "")
     .replace(/\/v1$/i, "")
     .replace(/\/+$/, "");
-  let url: URL;
-  try {
-    url = new URL(stripped);
-  } catch {
-    fail("missing-base-url", "Gateway address is missing");
-  }
+  const url = (() => {
+    try {
+      return new URL(stripped);
+    } catch {
+      return fail("missing-base-url", "Gateway address is missing");
+    }
+  })();
   if (url.protocol !== "http:" && url.protocol !== "https:") {
     fail("missing-base-url", "Gateway address is missing");
   }
