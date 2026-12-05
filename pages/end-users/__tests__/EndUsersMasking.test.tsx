@@ -24,6 +24,7 @@ vi.mock("@app/providers/PermissionGate", () => ({
 
 vi.mock("@app/providers/AuthProvider", () => ({
   useAuth: () => ({ can: () => true }),
+  useOptionalAuth: () => null,
 }));
 
 vi.mock("@code-proxy/api-client", async (importOriginal) => {

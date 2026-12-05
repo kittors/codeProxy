@@ -47,6 +47,7 @@ vi.mock("@app/providers/PermissionGate", () => ({
 
 vi.mock("@app/providers/AuthProvider", () => ({
   useAuth: () => ({ can: (permission: string) => !denied.has(permission) }),
+  useOptionalAuth: () => null,
 }));
 
 // 渠道、分组与模型选项只在打开弹窗时才拉；这里给空选项，不发真实请求。
