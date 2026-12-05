@@ -50,9 +50,11 @@ const findCurrentChunks = (baselineKeys) => {
     const path = join(distAssetsDir, name);
     if (!statSync(path).isFile()) continue;
     const isCss = name.endsWith(CSS_SUFFIX);
+    // 按 key 长度降序匹配，避免短前缀（如 vendor-satin）吞并更具体的子包（如 vendor-satin-markdown）。
     const comparableKeys = baselineKeys
       .filter((key) => key.endsWith(CSS_SUFFIX) === isCss)
-      .map((key) => (isCss ? key.slice(0, -CSS_SUFFIX.length) : key));
+      .map((key) => (isCss ? key.slice(0, -CSS_SUFFIX.length) : key))
+      .sort((a, b) => b.length - a.length);
     const stemBase =
       comparableKeys.find(
         (key) => name === key || name.startsWith(`${key}-`) || name.startsWith(`${key}.`),
