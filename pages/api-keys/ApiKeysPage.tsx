@@ -1062,16 +1062,3 @@ export function ApiKeysPage({
     </div>
   );
 }
-ResetModal
-        entry={resetSpendingEntry}
-        endUserId={endUserIdFilter}
-        busyKey={resettingPeriodSpendingKey}
-        onBusyKeyChange={setResettingPeriodSpendingKey}
-        onClose={() => setResetSpendingEntry(null)}
-        onReset={loadEntries}
-      />
-
-      <ApiKeyUsageDialogs view={usageView} maskedKey={usageViewKey ? maskApiKey(usageViewKey) : ""} />
-    </div>
-  );
-}
