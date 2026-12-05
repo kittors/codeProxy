@@ -41,13 +41,10 @@ import { ApiKeyResetHistoryModal } from "./components/ApiKeyResetHistoryModal";
 import { useApiKeyPermissionOptions } from "@features/api-key-restrictions";
 import { useApiKeyUsageView } from "./hooks/useApiKeyUsageView";
 import { CcSwitchImportCardList } from "./components/CcSwitchImportCardList";
-import {
-  AgentConfigLinkError,
-  buildAgentConfigImportUrl,
-} from "@code-proxy/domain/agentconfig/agentConfigImportLink";
+import { copyAgentConfigLink } from "./copyAgentConfigLink";
 import { openCcSwitchImportUrl } from "@code-proxy/domain/ccswitch/ccswitchImport";
-import { buildCcSwitchImportUrlForConfig } from "@code-proxy/domain/ccswitch/ccswitchImportLinks";
 import type { CcSwitchImportConfigListItem } from "@code-proxy/domain/ccswitch/ccswitchImportConfigList";
+import { buildCcSwitchKeyImportUrl } from "./ccSwitchKeyImportUrl";
 import { ccSwitchConfigMatchesApiKeyPermissions } from "@code-proxy/domain/ccswitch/ccswitchImportCompatibility";
 import type { ApiKeyFormValues } from "./types";
 import {
@@ -613,12 +610,13 @@ export function ApiKeysPage({
 
   /* ─── copy ─── */
 
-  const handleCopy = async (key: string) => {
-    if (await copyTextToClipboard(key)) {
-      notify({ type: "success", message: t("api_keys_page.copied_toast") });
-      return;
-    }
-    notify({ type: "error", message: t("api_keys_page.copy_failed") });
+  const handleCopy = (key: string) => {
+    void copyTextToClipboard(key).then((ok) =>
+      notify({
+        type: ok ? "success" : "error",
+        message: t(ok ? "api_keys_page.copied_toast" : "api_keys_page.copy_failed"),
+      }),
+    );
   };
 
   const compatibleConfigs = useMemo(() => {
@@ -634,40 +632,18 @@ export function ApiKeysPage({
   }, []);
 
   const buildImportUrlWithConfig = useCallback(
-    (config: CcSwitchImportConfigListItem) => {
-      if (!ccSwitchImportEntry) return "";
-
-      const entryGroups = (ccSwitchImportEntry["allowed-channel-groups"] ?? [])
-        .map((g) =>
-          String(g ?? "")
-            .trim()
-            .toLowerCase(),
-        )
-        .filter(Boolean);
-      const matchingGroup =
-        config.allowedChannelGroups.find((g) => entryGroups.includes(g)) ??
-        config.allowedChannelGroups[0] ??
-        "";
-      const groupItem = channelGroupItems.find(
-        (g) =>
-          String(g.name ?? "")
-            .trim()
-            .toLowerCase() === matchingGroup,
-      );
-      const groupRoutePath = Array.isArray(groupItem?.["path-routes"])
-        ? groupItem["path-routes"][0]
-        : "";
-
-      return buildCcSwitchImportUrlForConfig({
-        apiKey: ccSwitchImportEntry.key,
-        baseUrl: auth?.state.apiBase || detectApiBaseFromLocation(),
-        config,
-        // Presets saved before presets had their own route fall back to the group's path.
-        routePath: config.routePath || groupRoutePath || "",
-        providerName: ccSwitchImportEntry.name,
-        usageLanguage: i18n.language,
-      });
-    },
+    (config: CcSwitchImportConfigListItem) =>
+      ccSwitchImportEntry
+        ? buildCcSwitchKeyImportUrl({
+            apiKey: ccSwitchImportEntry.key,
+            providerName: ccSwitchImportEntry.name,
+            allowedChannelGroups: ccSwitchImportEntry["allowed-channel-groups"],
+            config,
+            channelGroups: channelGroupItems,
+            baseUrl: auth?.state.apiBase || detectApiBaseFromLocation(),
+            usageLanguage: i18n.language,
+          })
+        : "",
     [ccSwitchImportEntry, channelGroupItems, auth, i18n.language],
   );
 
@@ -700,32 +676,7 @@ export function ApiKeysPage({
     [buildImportUrlWithConfig, notify, showCopiedCcSwitchImportState, t],
   );
 
-  const handleCopyAgentConfig = useCallback(
-    async (entry: { name?: string; models?: readonly string[] }) => {
-      try {
-        const url = buildAgentConfigImportUrl({
-          baseUrl: auth?.state.apiBase || detectApiBaseFromLocation(),
-          label: entry.name,
-          models: entry.models,
-        });
-        if (await copyTextToClipboard(url)) {
-          notify({ type: "success", message: t("api_keys_page.copy_agentconfig_success") });
-          return;
-        }
-        notify({ type: "error", message: t("api_keys_page.copy_agentconfig_failed") });
-      } catch (err) {
-        notify({
-          type: "error",
-          message: t(
-            err instanceof AgentConfigLinkError && err.code === "too-large"
-              ? "api_keys_page.copy_agentconfig_too_large"
-              : "api_keys_page.copy_agentconfig_failed",
-          ),
-        });
-      }
-    },
-    [auth, notify, t],
-  );
+  const apiBase = auth?.state.apiBase || detectApiBaseFromLocation();
 
   /* ─── column definitions ─── */
 
@@ -737,7 +688,13 @@ export function ApiKeysPage({
         onViewUsage: handleViewUsage,
         onCopy: (key) => void handleCopy(key),
         onCopyAgentConfig: (entry) =>
-          void handleCopyAgentConfig({ name: entry.name, models: entry["allowed-models"] }),
+          void copyAgentConfigLink({
+            baseUrl: apiBase,
+            label: entry.name,
+            models: entry["allowed-models"],
+            notify,
+            t,
+          }),
         onImportToCcSwitch: handleOpenCcSwitchImport,
         onRotate: setRotateIndex,
         onEdit: handleOpenEdit,
@@ -752,7 +709,7 @@ export function ApiKeysPage({
       handleToggleDisable,
       handleViewUsage,
       handleCopy,
-      handleCopyAgentConfig,
+      apiBase,
       handleOpenCcSwitchImport,
       setRotateIndex,
       handleOpenEdit,
@@ -802,13 +759,14 @@ export function ApiKeysPage({
           onCopy: (key) => {
             if (key.key) void handleCopy(key.key);
           },
-          onCopyAgentConfig: (key) => {
-            const entry = entries.find((item) => (key.id && item.id === key.id) || item.key === key.key);
-            void handleCopyAgentConfig({
-              name: entry?.name || key.name,
-              models: entry?.["allowed-models"],
-            });
-          },
+          onCopyAgentConfig: (key) =>
+            void copyAgentConfigLink({
+              baseUrl: apiBase,
+              label: entries.find((item) => (key.id && item.id === key.id) || item.key === key.key)?.name || key.name,
+              models: entries.find((item) => (key.id && item.id === key.id) || item.key === key.key)?.["allowed-models"],
+              notify,
+              t,
+            }),
           onRotate: (key) => {
             const index = entries.findIndex((entry) => entry.id === key.id);
             if (index >= 0) setRotateIndex(index);

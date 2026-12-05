@@ -13,10 +13,7 @@ import {
   type QuotaResetPeriod,
 } from "@code-proxy/api-client";
 import { useOptionalAuth } from "@app/providers/AuthProvider";
-import {
-  AgentConfigLinkError,
-  buildAgentConfigImportUrl,
-} from "@code-proxy/domain/agentconfig/agentConfigImportLink";
+import { copyAgentConfigLink } from "../../api-keys/copyAgentConfigLink";
 import {
   Button,
   ConfirmModal,
@@ -379,35 +376,17 @@ export function EndUserKeysModal({
               actions={{
                 onViewUsage: (key) => void viewUsage(key),
                 onCopy: (key) => void owned.copy(key),
-                onCopyAgentConfig: (key) => {
-                  const models = (key["model-rules"] ?? []).flatMap((rule) => [
-                    ...rule.models,
-                    ...(rule["fallback-model"] ? [rule["fallback-model"]] : []),
-                  ]);
-                  void (async () => {
-                    try {
-                      const url = buildAgentConfigImportUrl({
-                        baseUrl: auth?.state.apiBase || detectApiBaseFromLocation(),
-                        label: key.name,
-                        models,
-                      });
-                      if (await copyTextToClipboard(url)) {
-                        notify({ type: "success", message: t("api_keys_page.copy_agentconfig_success") });
-                        return;
-                      }
-                      notify({ type: "error", message: t("api_keys_page.copy_agentconfig_failed") });
-                    } catch (err) {
-                      notify({
-                        type: "error",
-                        message: t(
-                          err instanceof AgentConfigLinkError && err.code === "too-large"
-                            ? "api_keys_page.copy_agentconfig_too_large"
-                            : "api_keys_page.copy_agentconfig_failed",
-                        ),
-                      });
-                    }
-                  })();
-                },
+                onCopyAgentConfig: (key) =>
+                  void copyAgentConfigLink({
+                    baseUrl: auth?.state.apiBase || detectApiBaseFromLocation(),
+                    label: key.name,
+                    models: (key["model-rules"] ?? []).flatMap((rule) => [
+                      ...rule.models,
+                      ...(rule["fallback-model"] ? [rule["fallback-model"]] : []),
+                    ]),
+                    notify,
+                    t,
+                  }),
                 ...(canWrite
                   ? {
                       onToggleDisabled: (key: EndUserAPIKey) => void owned.toggleDisabled(key),
