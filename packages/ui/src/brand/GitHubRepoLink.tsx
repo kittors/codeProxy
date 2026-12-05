@@ -64,8 +64,8 @@ const ICON_SIZE: Record<NonNullable<GitHubRepoLinkProps["size"]>, number> = {
  * 统一的 GitHub 开源项目直达入口：
  * - `topbar`：控制台与门户顶栏专用，遵循 Satin 简约原则（无边框、无胶囊底、无冗余文字），
  *   以纯图标 ghost 按钮与语言、主题、外观入口保持同等轻盈权重，文字说明交给 tooltip 与 aria-label；
- * - `pill`：登录页右上角与系统信息页操作按钮专用，与 Satin 按钮同高齐平；
- * - `badge`：登录页 Hero 区开源项目地址胶囊徽标，直显 `kittors/CliRelay`；
+ * - `pill`：系统信息页操作按钮专用，与 Satin 按钮同高齐平；
+ * - `badge`：直显仓库地址的胶囊徽标。登录页不使用它；
  * - `icon`：紧凑纯图标入口。
  */
 export function GitHubRepoLink({

@@ -9,14 +9,13 @@ import {
   Button,
   Callout,
   Checkbox,
-  GitHubRepoLink,
   PageBackground,
   TextInput,
   ThemeToggleButton,
   useCapsLock,
   useToast,
 } from "@code-proxy/ui";
-import { BRAND_NAME_PREFIX, BRAND_NAME_SUFFIX, LogoMark } from "@code-proxy/assets";
+import { LogoMark } from "@code-proxy/assets";
 import {
   isFailureForUsername,
   LoginLockMessage,
@@ -150,27 +149,17 @@ export function LoginPage() {
   return (
     <PageBackground variant="login">
       <div className="absolute top-6 right-6 z-20 flex items-center gap-2">
-        <GitHubRepoLink variant="pill" size="lg" />
         <ThemeToggleButton variant="secondary" size="lg" />
       </div>
       {/* 卡片四周的中继网络：卡片就是网关，线路从两侧接进来。宽屏才出现。 */}
       <LoginNetwork cardRef={cardRef} />
       <div className="relative flex min-h-[100dvh] flex-col items-center justify-center px-6 py-16">
         <div className="sn-fade-up mb-9 flex flex-col items-center text-center">
-          <div className="flex items-center gap-2.5">
-            <LogoMark size={32} />
-            <span className="text-xl font-normal tracking-tight text-sn-label">
-              {BRAND_NAME_PREFIX}
-              <span className="font-semibold">{BRAND_NAME_SUFFIX}</span>
-            </span>
-          </div>
+          <LogoMark size={32} />
           <h1 className="mt-7 text-3xl font-semibold tracking-tight text-sn-label sm:text-4xl">
             {t("login.hero_prefix")} <RotatingModelName />
           </h1>
           <p className="mt-3 max-w-md text-sm leading-6 text-sn-label3">{t("login.hero_description")}</p>
-          <div className="mt-4">
-            <GitHubRepoLink variant="badge" />
-          </div>
         </div>
         <div
           ref={cardRef}
