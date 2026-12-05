@@ -53,11 +53,11 @@ export function MobileSidebar({
         inert={!open}
         className={[
           "fixed inset-y-0 left-0 z-40 flex w-72 max-w-[85vw] flex-col bg-sn-shell py-2 shadow-[var(--sn-e2)]",
-          "will-change-transform motion-reduce:transition-none motion-safe:transition-transform",
-          // 对齐 Satin .sn-drawer：打开 320ms --sn-ease-open，关闭 220ms --sn-ease-in
+          "will-change-transform motion-reduce:transition-none motion-safe:transition-[transform,visibility]",
+          // 抽屉节奏收敛至三档 220–260ms：打开 240ms --sn-ease-open，关闭 200ms --sn-ease-in；关闭态 invisible 避免暴露给可见性检测
           open
-            ? "translate-x-0 motion-safe:duration-[320ms] motion-safe:ease-[var(--sn-ease-open)]"
-            : "pointer-events-none -translate-x-full motion-safe:duration-[220ms] motion-safe:ease-[var(--sn-ease-in)]",
+            ? "visible translate-x-0 motion-safe:duration-[240ms] motion-safe:ease-[var(--sn-ease-open)]"
+            : "invisible pointer-events-none -translate-x-full motion-safe:duration-200 motion-safe:ease-[var(--sn-ease-in)]",
         ].join(" ")}
       >
         <div className="flex h-11 shrink-0 items-center gap-2 px-3">

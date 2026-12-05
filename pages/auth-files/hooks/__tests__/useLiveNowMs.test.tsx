@@ -56,4 +56,21 @@ describe("useLiveNowMs", () => {
     unmount();
     expect(vi.getTimerCount()).toBe(0);
   });
+
+  test("shares one timer across concurrent consumers with the same interval", () => {
+    const consumers = Array.from({ length: 50 }, () => renderHook(() => useLiveNowMs(1000)));
+    expect(vi.getTimerCount()).toBe(1);
+
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    for (const consumer of consumers) {
+      expect(consumer.result.current).toBe(START + 1000);
+    }
+
+    for (const consumer of consumers) {
+      consumer.unmount();
+    }
+    expect(vi.getTimerCount()).toBe(0);
+  });
 });

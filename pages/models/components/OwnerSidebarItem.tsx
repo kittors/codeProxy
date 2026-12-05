@@ -58,11 +58,11 @@ export function OwnerSidebarItem({
           tokens={{ count: { value: count, format: (v) => String(Math.round(v)) } }}
         />
       </span>
-      <div className="pointer-events-none absolute right-2 top-1/2 flex -translate-y-1/2 translate-x-3 items-center gap-1 opacity-0 transition-all duration-200 ease-out group-focus-within/owner:pointer-events-auto group-focus-within/owner:translate-x-0 group-focus-within/owner:opacity-100 group-hover/owner:pointer-events-auto group-hover/owner:translate-x-0 group-hover/owner:opacity-100 motion-reduce:transition-none">
+      <div className="pointer-events-none absolute right-2 top-1/2 flex -translate-y-1/2 translate-x-3 items-center gap-1 opacity-0 transition-[transform,opacity] duration-200 ease-[var(--sn-ease-out-strong)] group-focus-within/owner:pointer-events-auto group-focus-within/owner:translate-x-0 group-focus-within/owner:opacity-100 group-hover/owner:pointer-events-auto group-hover/owner:translate-x-0 group-hover/owner:opacity-100 motion-reduce:transition-none">
         <Button
           size="xs"
           variant="ghost"
-          className="transition-all duration-200 ease-out"
+          className="transition-[background-color,color,transform] duration-150 ease-[var(--sn-ease-out)] motion-reduce:transition-none"
           onClick={onEdit}
           aria-label={t("models_page.edit_owner_aria", { owner: owner.label })}
           title={t("models_page.edit_owner_aria", { owner: owner.label })}
@@ -72,7 +72,7 @@ export function OwnerSidebarItem({
         <Button
           size="xs"
           variant="ghost"
-          className="transition-all duration-200 ease-out"
+          className="transition-[background-color,color,transform] duration-150 ease-[var(--sn-ease-out)] motion-reduce:transition-none"
           onClick={onDelete}
           aria-label={t("models_page.delete_owner_aria", { owner: owner.label })}
           title={t("models_page.delete_owner_aria", { owner: owner.label })}

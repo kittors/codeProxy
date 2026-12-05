@@ -255,10 +255,11 @@ export function useSystemStats(
             try {
               await apiClient.get<SystemStats>("/system-stats");
               // HTTP works — keep HTTP fallback, do not reconnect WS forever on transient WS issues.
-              if (!haltedRef.current) {
+              if (mountedRef.current && !haltedRef.current) {
                 startHttpFallback();
               }
             } catch (err) {
+              if (!mountedRef.current) return;
               if (isFatalSystemStatsError(err)) {
                 haltPolling("System monitor unauthorized or forbidden");
                 return;
@@ -276,7 +277,7 @@ export function useSystemStats(
         // Fall back to HTTP, then retry WebSocket in 5s
         startHttpFallback();
         reconnectTimer.current = setTimeout(() => {
-          if (haltedRef.current) return;
+          if (!mountedRef.current || haltedRef.current) return;
           stopHttpFallback();
           connect();
         }, 5000);

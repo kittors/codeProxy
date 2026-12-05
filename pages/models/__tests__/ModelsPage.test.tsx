@@ -750,8 +750,8 @@ describe("ModelsPage", () => {
       "group-focus-within/owner:opacity-100",
       "group-focus-within/owner:translate-x-0",
     );
-    expect(editButton).toHaveClass("transition-all");
-    expect(deleteButton).toHaveClass("transition-all");
+    expect(editButton).toHaveClass("transition-[background-color,color,transform]");
+    expect(deleteButton).toHaveClass("transition-[background-color,color,transform]");
   });
 
   test("deletes a model only after confirmation", async () => {

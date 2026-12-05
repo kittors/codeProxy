@@ -10,7 +10,13 @@ import {
   getCompactNumberParts,
   type CompactNumberOptions,
 } from "@code-proxy/domain";
-import { HoverTooltip, NumberFlow, chartGradient, chartTooltipStyle } from "@code-proxy/ui";
+import {
+  HoverTooltip,
+  NumberFlow,
+  chartGradient,
+  chartTooltipStyle,
+  escapeChartHtml,
+} from "@code-proxy/ui";
 
 export const DASHBOARD_COMPACT_OPTIONS = {
   threshold: 10_000,
@@ -93,10 +99,10 @@ export const formatRate = (rate: number) => `${rate.toFixed(2)}%`;
 
 export const formatThroughputTooltip = (params: any) => {
   const items = Array.isArray(params) ? params : [params];
-  const title = items[0]?.axisValueLabel ?? "";
+  const title = escapeChartHtml(items[0]?.axisValueLabel ?? "");
   const lines = items.map(
     (item) =>
-      `${item?.marker ?? ""}${item?.seriesName ?? ""} ${formatThroughputValue(Number(item?.data ?? 0))}`,
+      `${item?.marker ?? ""}${escapeChartHtml(item?.seriesName ?? "")} ${escapeChartHtml(formatThroughputValue(Number(item?.data ?? 0)))}`,
   );
   return [title, ...lines].join("<br/>");
 };
@@ -123,7 +129,7 @@ export function createSparklineOption(
       extraCssText: `${tooltipStyle.extraCssText} z-index: 10000;`,
       formatter: (params: any) => {
         const first = Array.isArray(params) ? params[0] : params;
-        return `${first?.axisValueLabel ?? ""}<br/>${formatDashboardTooltipNumber(Number(first?.data ?? 0))}`;
+        return `${escapeChartHtml(first?.axisValueLabel ?? "")}<br/>${escapeChartHtml(formatDashboardTooltipNumber(Number(first?.data ?? 0)))}`;
       },
     },
     xAxis: {

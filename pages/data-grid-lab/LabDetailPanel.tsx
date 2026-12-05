@@ -81,7 +81,7 @@ function SegmentBar({
           <span
             key={segment.label}
             style={{ width: `${(segment.value / total) * 100}%` }}
-            className={`h-full transition-[width] duration-500 ease-[var(--sn-ease-out-strong)] ${segment.className}`}
+            className={`h-full transition-[width] duration-200 ease-[var(--sn-ease-out-strong)] motion-reduce:transition-none ${segment.className}`}
           />
         ))}
       </div>

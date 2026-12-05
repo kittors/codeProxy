@@ -31,6 +31,18 @@ const HTML_DROP = new Set("script style iframe object embed template noscript te
 const HTML_ATTRS = new Set("align alt autoplay cite class colspan controls datetime decoding default dir height href kind label lang loading loop muted name open playsinline poster preload reversed rowspan span src srclang srcset start style title type width".split(" "));
 const TAG_RE = /<!--[\s\S]*?(?:-->|$)|<(\/?)([a-zA-Z][\w-]*)((?:\s+[^\s"'>\/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*)\s*(\/?)>/g;
 const unent = (v) => v.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+function sanitizeInlineStyle(raw) {
+  // 先清除反斜杠，再迭代剥离闭合与未闭合 CSS 注释至不动点，防止 `/\* */` 在去反斜杠后重新拼出注释绕过属性过滤。
+  let val = raw.replace(/\\/g, "");
+  let prev;
+  do {
+    prev = val;
+    val = val.replace(/\/\*[\s\S]*?(?:\*\/|$)/g, "");
+  } while (val !== prev);
+  return val
+    .replace(/(?:^|;)\s*(?:position|z-index|behavior|-moz-binding)\s*:[^;]*/gi, "")
+    .replace(/(?:url|expression|image-set)\s*\(/gi, "(");
+}
 function htmlAttrs(tag, raw) {
   const out = []; let ext = false;
   raw.replace(/([^\s"'>\/=]+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s"'=<>`]+))?/g, (_, n, v) => {
@@ -40,7 +52,7 @@ function htmlAttrs(tag, raw) {
     if (n === "href") { val = safeUrl(val); ext = /^https?:/i.test(val); }
     else if (n === "src" || n === "poster") val = safeUrl(val, true);
     else if (n === "srcset") val = val.split(",").map((p) => { const [u, d] = p.trim().split(/\s+/); return safeUrl(u, true) + (d ? " " + d : ""); }).join(", ");
-    else if (n === "style") val = val.replace(/(?:^|;)\s*(?:position|behavior|-moz-binding)\s*:[^;]*/gi, "").replace(/(?:url|expression|image-set)\s*\(/gi, "(");
+    else if (n === "style") val = sanitizeInlineStyle(val);
     out.push(`${n}="${esc(val)}"`); return "";
   });
   if (tag === "a" && ext) out.push('target="_blank"', 'rel="noopener noreferrer"');
@@ -276,7 +288,7 @@ function liveBlock(code, ctx, closed) {
 }
 function codeBlock(code, info, ctx, closed) {
   const [lang0 = "", ...rest] = info.split(/\s+/), attrs = {}; for (const r of rest) { const k = r.indexOf("="); if (k > 0) attrs[r.slice(0, k)] = r.slice(k + 1); else if (r) attrs[r] = true; }
-  if (/^html$/i.test(lang0) && (attrs.preview || attrs.live)) return liveBlock(code, ctx, closed);
+  if (ctx.allowLiveHtml !== false && /^html$/i.test(lang0) && (attrs.preview || attrs.live)) return liveBlock(code, ctx, closed);
   const lang = lang0.toLowerCase(), label = LANG[lang] || lang0 || tt("markdown.7"), lines = highlightLines(code, lang), maxh = attrs.maxh ?? attrs.h;
   const k = ctx.codes.push(code) - 1, digits = String(lines.length).length;
   const title = attrs.title ? `<span class="sn-md-code-file">${esc(attrs.title)}</span><span class="sn-md-code-lang">${esc(label)}</span>` : `<span class="sn-md-code-file">${esc(label)}</span>`;
@@ -370,11 +382,11 @@ function tex2(src, display, variant) { const p = { s: src, i: 0, display }; let 
  * 返回 { set(opt), update(md) }：set 改高度设置（不重渲），update 换内容
  */
 export function renderMarkdown(el, md, opt = {}) {
-  const o = { codeMax: 240, imgH: 220, tableMax: 0, reduced: () => matchMedia("(prefers-reduced-motion: reduce)").matches, ...opt };
+  const o = { codeMax: 240, imgH: 220, tableMax: 0, allowLiveHtml: true, reduced: () => matchMedia("(prefers-reduced-motion: reduce)").matches, ...opt };
   let ctx = null, liveRelease = null;
   el.classList.add("sn-md");
   const vars = () => { el.style.setProperty("--sn-md-code-max", o.codeMax ? o.codeMax + "px" : "none"); el.style.setProperty("--sn-md-img-h", o.imgH === "auto" ? "auto" : o.imgH + "px"); el.style.setProperty("--sn-md-table-max", o.tableMax ? o.tableMax + "px" : "none"); el.classList.toggle("sn-img-auto", o.imgH === "auto"); };
-  function render(src) { for (const a of el.querySelectorAll(".sn-audio-row")) a._audio?.destroy(); for (const p of el.querySelectorAll(".sn-player")) p._player?.destroy(); ctx = { codes: [], ids: new Map() }; el.innerHTML = blocks(String(src || "").replace(/\r\n?/g, "\n").split("\n"), ctx); vars(); enhance(); }
+  function render(src) { for (const a of el.querySelectorAll(".sn-audio-row")) a._audio?.destroy(); for (const p of el.querySelectorAll(".sn-player")) p._player?.destroy(); ctx = { codes: [], ids: new Map(), allowLiveHtml: o.allowLiveHtml !== false }; el.innerHTML = blocks(String(src || "").replace(/\r\n?/g, "\n").split("\n"), ctx); vars(); enhance(); }
   // 代码块：内容比上限高（多出一行以上）才折叠；图片：加载中有占位、失败给提示
   function enhance() {
     for (const b of el.querySelectorAll(".sn-md-code")) clip(b);
@@ -453,7 +465,7 @@ export function renderMarkdown(el, md, opt = {}) {
 let liveRO = null;
 const wireLive = () => useShared("satin:md-live", () => {
   liveRO = typeof ResizeObserver === "function" ? new ResizeObserver((es) => { for (const e of es) e.target.contentWindow?.postMessage({ mdAsk: 1 }, "*"); }) : null;
-  addEventListener("message", (e) => { const d = e.data; if (!d || !d.mdLive) return; for (const f of document.querySelectorAll(`.sn-md-live[data-live="${d.mdLive}"] iframe`)) if (f.contentWindow === e.source) f.style.height = Math.max(48, Math.ceil(d.h)) + "px"; });
+  addEventListener("message", (e) => { const d = e.data; if (!d || typeof d.mdLive !== "string" || !/^mdlive\d+$/.test(d.mdLive)) return; const h = Number(d.h); if (!Number.isFinite(h)) return; for (const f of document.querySelectorAll(`.sn-md-live[data-live="${d.mdLive}"] iframe`)) if (f.contentWindow === e.source) f.style.height = Math.min(2400, Math.max(48, Math.ceil(h))) + "px"; });
   new MutationObserver(() => { const v = themeVars(); for (const f of document.querySelectorAll(".sn-md-live iframe")) f.contentWindow?.postMessage({ mdTheme: v }, "*"); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "style"] });
 });
 
@@ -469,8 +481,10 @@ export const createMarkdown = /* @__PURE__ */ defineComponent({
     return {
       update(next, prev) {
         const set = {}; for (const k of ["codeMax", "imgH", "tableMax"]) if (next[k] !== prev[k]) set[k] = next[k];
+        const liveChanged = next.allowLiveHtml !== prev.allowLiveHtml;
+        if (liveChanged) set.allowLiveHtml = next.allowLiveHtml;
         if (Object.keys(set).length) md.set(set);
-        if (next.source !== prev.source) { cur = next.source; md.update(cur); }
+        if (next.source !== prev.source || liveChanged) { cur = next.source; md.update(cur); }
       },
       destroy: md.destroy,
       get source() { return cur; },

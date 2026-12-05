@@ -165,3 +165,44 @@ export function diagnoseUrl(
 
   return null;
 }
+
+const SAFE_DATA_IMAGE_RE = /^data:image\/(?:png|jpeg|jpg|webp|gif|avif|bmp);base64,[A-Za-z0-9+/=\s]+$/i;
+
+function stripWhatwgUrlControls(raw: string): string {
+  let start = 0;
+  let end = raw.length;
+  while (start < end && raw.charCodeAt(start) <= 0x20) start += 1;
+  while (end > start && raw.charCodeAt(end - 1) <= 0x20) end -= 1;
+  let out = "";
+  for (let i = start; i < end; i += 1) {
+    const code = raw.charCodeAt(i);
+    if (code === 0x09 || code === 0x0a || code === 0x0d) continue;
+    out += raw[i];
+  }
+  return out;
+}
+
+/**
+ * 清洗并校验用于 `<a href>` / 媒体 src 的外部 URL，阻断 `javascript:` / `vbscript:` / `data:text/html` / `data:image/svg+xml` 注入。
+ * 先按 WHATWG URL 规范剥离首尾控制字符与中间 CR/LF/TAB，确保判断值与浏览器解析值一致。
+ */
+export function safeExternalHref(
+  raw: string | null | undefined,
+  options: { allowDataImage?: boolean } = {},
+): string | null {
+  if (typeof raw !== "string") return null;
+  const normalized = stripWhatwgUrlControls(raw);
+  if (!normalized) return null;
+  if (options.allowDataImage && SAFE_DATA_IMAGE_RE.test(normalized)) {
+    return normalized;
+  }
+  try {
+    const parsed = new URL(normalized);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      return parsed.href;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}

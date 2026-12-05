@@ -740,17 +740,17 @@ describe("AppShell mobile sidebar", () => {
     expect(aside).toHaveClass(
       "-translate-x-full",
       "will-change-transform",
-      "motion-safe:duration-[220ms]",
+      "motion-safe:duration-200",
       "motion-safe:ease-[var(--sn-ease-in)]",
     );
 
     fireEvent.click(screen.getByRole("button", { name: /Expand Sidebar|展开侧边栏/i }));
 
-    // 打开走 Satin 320ms 指数减速，关闭走 Satin 220ms ease-in（与抽屉同一套节奏）。
+    // 打开走收敛后的 240ms --sn-ease-open，关闭走 200ms --sn-ease-in（与全站抽屉三档节奏一致）。
     expect(aside).toHaveAttribute("data-mobile-open", "true");
     expect(aside).toHaveClass(
       "translate-x-0",
-      "motion-safe:duration-[320ms]",
+      "motion-safe:duration-[240ms]",
       "motion-safe:ease-[var(--sn-ease-open)]",
     );
     expect(backdrop).toHaveClass(

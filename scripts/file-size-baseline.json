@@ -2,16 +2,10 @@
   "comment": "Files already over the line limit. They may only shrink — see scripts/check-file-size.mjs.",
   "maxLines": 800,
   "files": {
-    "features/model-availability/modelAvailability.ts": 1271,
-    "features/routing-config-editor/RoutingConfigEditor.tsx": 1592,
-    "packages/domain/src/auth-files/authFiles.ts": 1985,
     "pages/api-key-lookup/ApiKeyLookupPage.tsx": 1221,
     "pages/api-keys/ApiKeysPage.tsx": 1024,
-    "pages/auth-files/AuthFilesPage.tsx": 1003,
-    "pages/auth-files/components/AuthFilesFilesTab.tsx": 1588,
     "pages/auth-files/hooks/useAuthFilesDetailEditors.ts": 1288,
     "pages/auth-files/hooks/useAuthFilesStatusState.ts": 1265,
-    "pages/identity-fingerprint/IdentityFingerprintPage.tsx": 1961,
     "pages/models/ModelsPage.tsx": 1166,
     "pages/providers/components/ProvidersPageContent.tsx": 1503
   }

@@ -1,4 +1,6 @@
 import {
+  Suspense,
+  lazy,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -6,139 +8,76 @@ import {
   useRef,
   useState,
   type RefObject,
-  type ReactNode,
 } from "react";
-import { Trans, useTranslation } from "react-i18next";
-import { Columns3, Eye, Gauge, Power, RefreshCw, Search, Settings2, SlidersHorizontal } from "@code-proxy/ui/icons";
-import { Loader } from "satin-ui/react";
+import { useTranslation } from "react-i18next";
 import type { AuthFileItem } from "@code-proxy/api-client";
-import { VendorIcon } from "@code-proxy/assets";
-import { Button, Card, DataGrid, DataGridPagination, EmptyState, EntityCard, HoverTooltip, ProviderTag, ScrollArea, SearchableSelect, Select, TextInput, ToggleSwitch, buttonClassName, entityCardGridClass, iconHueClass, type DataGridColumn, type SearchableSelectOption } from "@code-proxy/ui";
+import {
+  Card,
+  DataGrid,
+  DataGridPagination,
+  EmptyState,
+  ScrollArea,
+  entityCardGridClass,
+  type DataGridColumn,
+  type SearchableSelectOption,
+} from "@code-proxy/ui";
 import type { AuthFilesUploadProgress } from "@pages/auth-files/hooks/useAuthFilesFileActions";
 import type {
   AuthFileModelOwnerGroup,
-  AuthFileStatusFilter,
   AuthFilesCardColumns,
-  FilesViewMode,
-  QuotaAutoRefreshMs,
   UsageIndex,
 } from "@code-proxy/domain";
 import {
   alignAuthFilesPageSizeToColumns,
-  AUTH_FILES_CARD_COLUMN_OPTIONS,
   AUTH_FILES_PAGE_SIZE_OPTIONS,
-  AUTH_FILE_STATUS_FILTERS,
-  formatCompactNumber,
   isRuntimeOnlyAuthFile,
-  maskSensitiveIdentity,
   normalizeAuthFilesCardColumns,
   normalizeAuthIndexValue,
   normalizeProviderKey,
   normalizeTagValue,
-  resolveAuthFileDisplayName,
-  resolveAuthFilePlanType,
-  resolveAuthFileSupplementalTags,
-  resolveFileType,
-  shouldShowAuthFileDisplayTag,
-  shouldShowAuthFilePlanBadge,
+  resolveAuthFileStats,
   type AuthFileCycleBudgetStats,
 } from "@code-proxy/domain";
-import type { QuotaItem, QuotaState } from "@features/quota-preview/quota-helpers";
-import type { QuotaProvider } from "@features/quota-preview/quota-fetch";
-import type { QuotaCardSlot } from "../hooks/quotaCardSlots";
-import { shouldShowQuotaPlaceholder } from "../hooks/quotaProbeState";
-import { AuthFileBotFlagBadge } from "./AuthFileBotFlagBadge";
-import { AuthFileCardQuota } from "./AuthFileCardQuota";
-import { AuthFileMoreActionsMenu } from "./AuthFileMoreActionsMenu";
-import { AuthFilePlanBadge } from "./AuthFilePlanBadge";
-import { AuthFileWarmupButton } from "./AuthFileWarmupButton";
-import { ModelOwnerGroupDialog, PasteJsonDialog, UploadProgressDialog } from "./AuthFilesFileDialogs";
+import type { QuotaState } from "@features/quota-preview/quota-helpers";
+import { AuthFileCard, type AuthFileCardCallbacks } from "./AuthFileCard";
 import { authFilesEmptyState } from "./authFilesEmptyState";
 import { AuthFilesLoadingSkeleton } from "./AuthFilesLoadingSkeleton";
-import { AuthFilesSelectionActionsMenu } from "./AuthFilesSelectionActionsMenu";
-import { AuthFilesSelectionToolbar } from "./AuthFilesSelectionToolbar";
-import { AuthFilesToolbarActions } from "./AuthFilesToolbarActions";
-import { formatResetCreditExpiry } from "../helpers/authFilesTabUtils";
+import { AuthFilesToolbar, type AuthFilesToolbarSharedProps } from "./AuthFilesToolbar";
 import { buildPastedAuthFiles } from "../helpers/pastedAuthFiles";
 
-const FILTER_LABEL_CLASS =
-  "truncate text-xs font-medium text-slate-600 dark:text-white/65";
-const FILTER_FIELD_CLASS = "min-w-0 space-y-2";
-// Column count has to track the number of fields actually rendered. A fixed
-// five-column track left an empty trailing cell whenever the tag filter was
-// absent, so the filter row stopped short while the action row below still ran
-// to the right edge — the two never lined up. Search keeps the last track in
-// both shapes so the row always ends flush.
-const FILTER_GRID_BASE =
-  "grid min-w-0 grid-cols-1 items-end gap-x-5 gap-y-3 sm:grid-cols-2";
-const FILTER_GRID_WITH_TAGS =
-  "xl:grid-cols-[repeat(4,minmax(0,1fr))_minmax(18rem,1.5fr)]";
-const FILTER_GRID_WITHOUT_TAGS =
-  "xl:grid-cols-[repeat(3,minmax(0,1fr))_minmax(18rem,1.5fr)]";
+const LazyUploadProgressDialog = lazy(() =>
+  import("./AuthFilesFileDialogs").then((m) => ({ default: m.UploadProgressDialog })),
+);
+const LazyPasteJsonDialog = lazy(() =>
+  import("./AuthFilesFileDialogs").then((m) => ({ default: m.PasteJsonDialog })),
+);
+const LazyModelOwnerGroupDialog = lazy(() =>
+  import("./AuthFilesFileDialogs").then((m) => ({ default: m.ModelOwnerGroupDialog })),
+);
+
 const CARD_COLUMN_ANIMATION_MS = 240;
 const CARD_COLUMN_ANIMATION_EASING = "cubic-bezier(0.22, 1, 0.36, 1)";
 
-interface AuthFilesFilesTabProps {
+interface AuthFilesFilesTabProps extends AuthFileCardCallbacks, AuthFilesToolbarSharedProps {
   fileInputRef: RefObject<HTMLInputElement | null>;
   handleUpload: (input: FileList | File[] | null) => Promise<void>;
-  filterChips: string[];
-  filter: string;
-  setFilter: (value: string) => void;
-  filterCounts: { total: number; counts: Record<string, number> };
-  tagFilter: string;
-  setTagFilter: (value: string) => void;
-  customTagOptions: string[];
-  statusFilter: AuthFileStatusFilter;
-  setStatusFilter: (value: AuthFileStatusFilter) => void;
-  statusFilterCounts: Partial<Record<AuthFileStatusFilter, number>>;
   modelOwnerGroupsLoading: boolean;
   modelOwnerGroups: AuthFileModelOwnerGroup[];
-  selectedModelOwner: string;
   setSelectedModelOwner: (value: string) => Promise<void> | void;
-  search: string;
-  setSearch: (value: string) => void;
-  loading: boolean;
   files: AuthFileItem[];
-  filesLength: number;
-  renderFilesViewModeTabs: ReactNode;
-  quotaAutoRefreshMs: QuotaAutoRefreshMs;
-  setQuotaAutoRefreshMsRaw: (value: number) => void;
-  normalizeQuotaAutoRefreshMs: (value: unknown) => QuotaAutoRefreshMs;
-  openGroupOverview: () => void;
-  groupOverviewLoading: boolean;
   filteredFiles: AuthFileItem[];
-  refreshFilesAndQuota: () => Promise<void>;
-  usageLoading: boolean;
-  refreshingAll: boolean;
-  uploading: boolean;
   uploadProgress: AuthFilesUploadProgress;
   /** Opens the add-account dialog with the current provider filter preselected. */
   onOpenAddAccountDialog: (providerHint: string) => void;
-  openConfigModal: () => void;
   selectableFilteredFiles: AuthFileItem[];
-  selectedCount: number;
-  selectCurrentPage: (checked: boolean) => void;
-  allPageSelected: boolean;
   selectablePageNames: string[];
-  selectFilteredFiles: (checked: boolean) => void;
-  allFilteredSelected: boolean;
-  setSelectedFileNames: (value: string[]) => void;
   setConfirm: (
     value: null | { type: "deleteSelection"; names: string[] },
   ) => void;
-  selectedFileNames: string[];
-  deletingAll: boolean;
-  batchStatusUpdating: boolean;
-  handleSetSelectionDisabled: (names: string[], disabled: boolean) => Promise<void>;
-  onBatchWarmup?: (names: string[]) => void;
-  batchWarmupBusy?: boolean;
-  onOpenWarmupPolicy?: () => void;
   pageItems: AuthFileItem[];
   fileColumns: DataGridColumn<AuthFileItem>[];
-  filesViewMode: FilesViewMode;
   masked?: boolean;
   onToggleMask?: () => void;
-  cardColumns: AuthFilesCardColumns;
   setCardColumns: (value: AuthFilesCardColumns) => void;
   pageSize: number;
   setPageSize: (value: number) => void;
@@ -147,149 +86,55 @@ interface AuthFilesFilesTabProps {
   cycleCallsByAuthIndex: Record<string, number>;
   cycleTotalTokensByAuthIndex: Record<string, number | null>;
   cycleBudgetByAuthIndex: Record<string, AuthFileCycleBudgetStats>;
-  statusUsageLoading: boolean;
-  resolveQuotaProvider: (file: AuthFileItem) => QuotaProvider | null;
-  resolveQuotaCardSlots: (provider: QuotaProvider, items: QuotaItem[]) => QuotaCardSlot[];
-  refreshQuota: (file: AuthFileItem, provider: QuotaProvider) => Promise<void>;
-  requestResetCredit: (file: AuthFileItem) => void;
   resettingCreditFileName: string | null;
-  clearAuthFileStatus: (file: AuthFileItem) => Promise<void>;
   clearingStatusFileName: string | null;
-  setFileEnabled: (file: AuthFileItem, enabled: boolean) => Promise<void>;
   statusUpdating: Record<string, boolean>;
   usageIndex: UsageIndex;
-  resolveAuthFileStats: (
-    file: AuthFileItem,
-    index: UsageIndex,
-  ) => { success: number; failure: number };
-  toggleFileSelection: (name: string, checked: boolean) => void;
-  resolveStickyDisplayPlanType: (
-    file: AuthFileItem,
-    quotaState?: QuotaState | null,
-    cycleStats?: AuthFileCycleBudgetStats | null,
-  ) => string | null;
-  renderRestrictionBadges: (file: AuthFileItem) => ReactNode | null;
-  renderClaudeOAuthHealthBadges: (file: AuthFileItem) => ReactNode | null;
-  renderSubscriptionBadge: (file: AuthFileItem) => ReactNode | null;
-  renderQuotaBar: (
-    label: string,
-    item: QuotaItem | null,
-    compact?: boolean,
-    hint?: string,
-  ) => ReactNode;
-  renderQuotaErrorBadge: (errorText: string, state?: QuotaState) => ReactNode;
-  /** 平台共享：共享状态、账号副本、与共享账号重复等徽标；后端不支持共享时返回 null。 */
-  renderSharingBadges?: (file: AuthFileItem) => ReactNode | null;
-  /** 平台共享：能管理共享时才有，账号菜单与批量工具栏里出现「共享给租户…」。 */
-  onShareFiles?: (names: string[]) => void;
-  openTagsEditor: (file: AuthFileItem) => void;
-  onReauthorizeFile?: (file: AuthFileItem) => void;
-  openDetail: (file: AuthFileItem) => Promise<void>;
-  downloadAuthFile: (file: AuthFileItem) => Promise<void>;
-  handleDownloadSelection: (names: string[]) => Promise<void>;
   safePage: number;
   totalPages: number;
   setPage: (value: number | ((prev: number) => number)) => void;
   usageData: unknown;
 }
 
-export function AuthFilesFilesTab({
-  fileInputRef,
-  handleUpload,
-  filterChips,
-  filter,
-  setFilter,
-  filterCounts,
-  tagFilter,
-  setTagFilter,
-  customTagOptions,
-  statusFilter,
-  setStatusFilter,
-  statusFilterCounts,
-  modelOwnerGroupsLoading,
-  modelOwnerGroups,
-  selectedModelOwner,
-  setSelectedModelOwner,
-  search,
-  setSearch,
-  loading,
-  files,
-  filesLength,
-  renderFilesViewModeTabs,
-  quotaAutoRefreshMs,
-  setQuotaAutoRefreshMsRaw,
-  normalizeQuotaAutoRefreshMs,
-  openGroupOverview,
-  groupOverviewLoading,
-  filteredFiles,
-  refreshFilesAndQuota,
-  usageLoading,
-  refreshingAll,
-  uploading,
-  uploadProgress,
-  onOpenAddAccountDialog,
-  openConfigModal,
-  selectableFilteredFiles,
-  selectedCount,
-  selectCurrentPage,
-  allPageSelected,
-  selectablePageNames,
-  selectFilteredFiles,
-  allFilteredSelected,
-  setSelectedFileNames,
-  setConfirm,
-  selectedFileNames,
-  deletingAll,
-  batchStatusUpdating,
-  handleSetSelectionDisabled,
-  onBatchWarmup,
-  batchWarmupBusy,
-  onOpenWarmupPolicy,
-  pageItems,
-  fileColumns,
-  filesViewMode,
-  masked = false,
-  onToggleMask = () => {},
-  cardColumns,
-  setCardColumns,
-  pageSize,
-  setPageSize,
-  selectedFileNameSet,
-  quotaByFileName,
-  cycleCallsByAuthIndex,
-  cycleTotalTokensByAuthIndex,
-  cycleBudgetByAuthIndex,
-  statusUsageLoading,
-  resolveQuotaProvider,
-  resolveQuotaCardSlots,
-  refreshQuota,
-  requestResetCredit,
-  resettingCreditFileName,
-  clearAuthFileStatus,
-  clearingStatusFileName,
-  setFileEnabled,
-  statusUpdating,
-  usageIndex,
-  resolveAuthFileStats,
-  toggleFileSelection,
-  resolveStickyDisplayPlanType,
-  renderRestrictionBadges,
-  renderClaudeOAuthHealthBadges,
-  renderSubscriptionBadge,
-  renderQuotaBar,
-  renderQuotaErrorBadge,
-  renderSharingBadges,
-  onShareFiles,
-  openTagsEditor,
-  onReauthorizeFile,
-  openDetail,
-  downloadAuthFile,
-  handleDownloadSelection,
-  safePage,
-  setPage,
-  usageData,
-}: AuthFilesFilesTabProps) {
-  const { t, i18n } = useTranslation();
+const NOOP = () => {};
+
+export function AuthFilesFilesTab(props: AuthFilesFilesTabProps) {
+  const {
+    fileInputRef,
+    handleUpload,
+    filter,
+    setFilter,
+    tagFilter,
+    setTagFilter,
+    statusFilter,
+    setStatusFilter,
+    modelOwnerGroups,
+    selectedModelOwner,
+    setSelectedModelOwner,
+    search,
+    setSearch,
+    loading,
+    files,
+    filesLength,
+    filteredFiles,
+    refreshingAll,
+    uploading,
+    uploadProgress,
+    pageItems,
+    filesViewMode,
+    masked = false,
+    onToggleMask = NOOP,
+    cardColumns,
+    setCardColumns,
+    pageSize,
+    setPageSize,
+    selectedFileNameSet,
+    statusUsageLoading,
+    safePage,
+    setPage,
+  } = props;
+
+  const { t } = useTranslation();
   const [modelOwnerDialogOpen, setModelOwnerDialogOpen] = useState(false);
   const [draftModelOwner, setDraftModelOwner] = useState(selectedModelOwner);
   const cardGridHostRef = useRef<HTMLDivElement>(null);
@@ -382,24 +227,6 @@ export function AuthFilesFilesTab({
   }, [cancelCardColumnAnimations, cardColumns]);
 
   const denseCards = cardColumns >= 4;
-  const cardColumnOptions = useMemo(
-    () =>
-      AUTH_FILES_CARD_COLUMN_OPTIONS.map((count) => {
-        const label = t("auth_files.card_columns_option", { count });
-        return {
-          value: String(count),
-          label,
-          // Icon lives inside the select trigger; no separate leading glyph.
-          triggerLabel: (
-            <span className="inline-flex min-w-0 items-center gap-1.5">
-              <Columns3 size={14} className="shrink-0 opacity-70" aria-hidden />
-              <span className="truncate">{label}</span>
-            </span>
-          ),
-        };
-      }),
-    [t],
-  );
   const pageSizeOptions = useMemo(
     () =>
       Array.from(
@@ -420,7 +247,6 @@ export function AuthFilesFilesTab({
   const [jsonImportOpen, setJsonImportOpen] = useState(false);
   const [jsonImportText, setJsonImportText] = useState("");
   const [jsonImportError, setJsonImportError] = useState("");
-  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [uploadProgressDismissed, setUploadProgressDismissed] = useState(false);
   const [modelOwnerDialogSaving, setModelOwnerDialogSaving] = useState(false);
   const normalizedFilter = normalizeProviderKey(filter);
@@ -432,28 +258,14 @@ export function AuthFilesFilesTab({
       ? "codex"
       : "";
   const currentDraftModelOwner = selectedModelOwner || defaultDraftModelOwner;
-  const activeFilterCount = [
-    normalizedFilter !== "all",
-    normalizedTagFilter !== "",
-    statusFilter !== "all",
-    search.trim() !== "",
-    canSetModelOwnerGroup && selectedModelOwner.trim() !== "",
-  ].filter(Boolean).length;
-  // Drives the filter grid track count as well as the field itself, so the two
-  // can never disagree about how many columns the row has.
-  const showTagFilter = customTagOptions.length > 0 || normalizedTagFilter !== "";
   const draftModelOwnerGroup =
     !draftModelOwnerEnabled || draftModelOwner === ""
       ? null
-      : (modelOwnerGroups.find((group) => group.value === draftModelOwner) ??
-        null);
+      : (modelOwnerGroups.find((group) => group.value === draftModelOwner) ?? null);
   const selectedModelOwnerGroup =
     selectedModelOwner === ""
       ? null
-      : (modelOwnerGroups.find((group) => group.value === selectedModelOwner) ??
-        null);
-  const showSelectionActions =
-    selectableFilteredFiles.length > 0 || selectedCount > 0;
+      : (modelOwnerGroups.find((group) => group.value === selectedModelOwner) ?? null);
   const modelOwnerOptions = useMemo<SearchableSelectOption[]>(
     () => [
       {
@@ -468,84 +280,6 @@ export function AuthFilesFilesTab({
       })),
     ],
     [modelOwnerGroups, t],
-  );
-  const customTagSelectOptions = useMemo<SearchableSelectOption[]>(() => {
-    const options =
-      normalizedTagFilter && !customTagOptions.includes(normalizedTagFilter)
-        ? [normalizedTagFilter, ...customTagOptions]
-        : customTagOptions;
-    return [
-      {
-        value: "",
-        label: t("auth_files.all_tags"),
-        searchText: t("auth_files.all_tags"),
-      },
-      ...options.map((tag) => ({
-        value: tag,
-        label: tag,
-        searchText: tag,
-      })),
-    ];
-  }, [customTagOptions, normalizedTagFilter, t]);
-  const providerFilterOptions = useMemo<SearchableSelectOption[]>(
-    () =>
-      filterChips.map((key) => {
-        const normalizedKey = normalizeProviderKey(key);
-        const count =
-          key === "all"
-            ? filterCounts.total
-            : (filterCounts.counts[normalizedKey] ?? 0);
-        const label = key === "all" ? t("auth_files.all") : key;
-        // 计数用供应商的品牌淡底，和卡片上的供应商标签对得上；「全部」没有品牌，回落中性。
-        const countPill = (
-          <ProviderTag vendor={key === "all" ? null : normalizedKey} className="h-4 min-w-4 justify-center tabular-nums">
-            {count}
-          </ProviderTag>
-        );
-        return {
-          value: key,
-          label,
-          icon:
-            key === "all" ? undefined : (
-              <VendorIcon modelId={normalizedKey || key} size={14} />
-            ),
-          trailing: countPill,
-          triggerLabel: (
-            <span className="inline-flex min-w-0 items-center gap-2">
-              {key === "all" ? null : (
-                <VendorIcon modelId={normalizedKey || key} size={14} />
-              )}
-              <span className="min-w-0 truncate">{label}</span>
-              {countPill}
-            </span>
-          ),
-          searchText: `${key} ${label}`,
-        };
-      }),
-    [filterChips, filterCounts, t],
-  );
-  const statusFilterOptions = useMemo(
-    () =>
-      AUTH_FILE_STATUS_FILTERS.filter((value) => {
-        if (value === "all" || value === statusFilter) return true;
-        return (statusFilterCounts[value] ?? 0) > 0;
-      }).map((value) => {
-        const count = statusFilterCounts[value] ?? 0;
-        const label = t(`auth_files.status_filter_${value}`);
-        return {
-          value,
-          label: (
-            <span className="flex min-w-0 items-center gap-2">
-              <span className="min-w-0 truncate">{label}</span>
-              <span className="ml-auto inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-sn-label/[0.05] px-1 text-2xs font-semibold tabular-nums text-sn-label2 dark:bg-white/[0.07]">
-                {count}
-              </span>
-            </span>
-          ),
-          triggerLabel: `${label} (${count})`,
-        };
-      }),
-    [statusFilter, statusFilterCounts, t],
   );
   const uploadPercent =
     uploadProgress.total > 0
@@ -599,9 +333,7 @@ export function AuthFilesFilesTab({
   }, [jsonImportOpen, uploading]);
 
   useEffect(() => {
-    if (uploading) {
-      setUploadProgressDismissed(false);
-    }
+    if (uploading) setUploadProgressDismissed(false);
   }, [uploading]);
 
   const closeJsonImport = useCallback(() => {
@@ -626,89 +358,6 @@ export function AuthFilesFilesTab({
     }
     await handleUpload(uploadFiles);
   }, [files, handleUpload, jsonImportText, t]);
-
-  const selectionActionsMenu = (
-    <AuthFilesSelectionActionsMenu
-      show={showSelectionActions}
-      t={t}
-      selectablePageNamesLength={selectablePageNames.length}
-      allPageSelected={allPageSelected}
-      selectCurrentPage={selectCurrentPage}
-      selectableFilteredFilesLength={selectableFilteredFiles.length}
-      allFilteredSelected={allFilteredSelected}
-      selectFilteredFiles={selectFilteredFiles}
-    />
-  );
-
-  const configActionsMenu = (
-    <HoverTooltip content={t("auth_files_page.config_menu")}>
-      <button
-        type="button"
-        className={buttonClassName({
-          variant: "secondary",
-          size: "sm",
-          iconOnly: true,
-        })}
-        onClick={openConfigModal}
-        aria-label={t("auth_files_page.config_menu")}
-        title={t("auth_files_page.config_menu")}
-        data-tooltip-placement="top"
-      >
-        <Settings2 size={15} />
-      </button>
-    </HoverTooltip>
-  );
-
-  const selectionToolbar = (
-    <AuthFilesSelectionToolbar
-      selectedFileNames={selectedFileNames}
-      setSelectedFileNames={setSelectedFileNames}
-      selectionActionsMenu={selectionActionsMenu}
-      deletingAll={deletingAll}
-      batchStatusUpdating={batchStatusUpdating}
-      onSetSelectionDisabled={(names, disabled) =>
-        void handleSetSelectionDisabled(names, disabled)
-      }
-      onDeleteSelection={(names) => setConfirm({ type: "deleteSelection", names })}
-      onDownloadSelection={(names) => void handleDownloadSelection(names)}
-      onBatchWarmup={onBatchWarmup}
-      batchWarmupBusy={batchWarmupBusy}
-      onShareSelection={onShareFiles}
-    />
-  );
-  const modelOwnerToolbarButton = canSetModelOwnerGroup ? (
-    <HoverTooltip content={t("auth_files.model_owner_group")} placement="top">
-      <Button
-        variant="secondary"
-        size="sm"
-        className={[
-          "!h-8 px-3 text-xs",
-          selectedModelOwner
-            ? "bg-sn-accent-soft text-sn-accent-ink hover:bg-sn-accent-soft colorful:bg-emerald-50 colorful:text-emerald-700 colorful:hover:bg-emerald-100 colorful:dark:bg-emerald-400/10 colorful:dark:text-emerald-100 colorful:dark:hover:bg-emerald-400/15"
-            : "",
-        ].join(" ")}
-        onClick={() => {
-          setDraftModelOwner(currentDraftModelOwner);
-          setDraftModelOwnerEnabled(selectedModelOwner.trim() !== "");
-          setModelOwnerDialogOpen(true);
-        }}
-        aria-label={t("auth_files.model_owner_group")}
-        title={t("auth_files.model_owner_group")}
-      >
-        <Settings2 size={14} className="shrink-0" />
-        <span className="min-w-0 truncate">
-          {selectedModelOwnerGroup?.label ??
-            (selectedModelOwner || t("auth_files.auth_file_models_option"))}
-        </span>
-        {selectedModelOwner ? (
-          <span
-            aria-hidden="true"
-            className="h-1.5 w-1.5 shrink-0 rounded-full bg-sn-accent colorful:bg-emerald-500"
-          />
-        ) : null}
-      </Button>
-    </HoverTooltip>
-  ) : null;
 
   const paginationBar = (
     <DataGridPagination
@@ -745,9 +394,15 @@ export function AuthFilesFilesTab({
     },
   });
 
+  const probingActive = refreshingAll || statusUsageLoading;
+
   return (
     // 页面级分区而不是卡片：内容区就是面板，里面只有账号卡片这一层（不再裁剪，卡片投影要伸出去）。
-    <Card flat className="md:flex md:min-h-0 md:flex-1 md:flex-col" bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col">
+    <Card
+      flat
+      className="md:flex md:min-h-0 md:flex-1 md:flex-col"
+      bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
+    >
       <input
         ref={fileInputRef}
         type="file"
@@ -757,211 +412,71 @@ export function AuthFilesFilesTab({
         onChange={(e) => void handleUpload(e.currentTarget.files)}
       />
 
-      <div className="shrink-0">
-        <div className="flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-2 md:hidden">
-            <Button
-              variant="secondary"
-              size="sm"
-              className="w-full justify-between px-3"
-              aria-controls="auth-files-mobile-filter-panel"
-              aria-expanded={mobileFiltersOpen}
-              data-testid="auth-files-mobile-filter-toggle"
-              onClick={() => setMobileFiltersOpen((open) => !open)}
-            >
-              <span className="inline-flex min-w-0 items-center gap-2">
-                <SlidersHorizontal size={15} />
-                <span className="truncate">{t("auth_files.filters")}</span>
-              </span>
-              {activeFilterCount > 0 ? (
-                <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-slate-900 px-1.5 text-2xs font-semibold tabular-nums text-white dark:bg-white dark:text-neutral-950">
-                  {activeFilterCount}
-                </span>
-              ) : null}
-            </Button>
-          </div>
-
-          <div
-            id="auth-files-mobile-filter-panel"
-            data-testid="auth-files-mobile-filter-panel"
-            className={[
-              mobileFiltersOpen ? "grid" : "hidden",
-              "gap-4 md:grid",
-            ].join(" ")}
-          >
-            <div className="flex flex-col gap-4">
-              <div
-                className={[
-                  FILTER_GRID_BASE,
-                  showTagFilter ? FILTER_GRID_WITH_TAGS : FILTER_GRID_WITHOUT_TAGS,
-                ].join(" ")}
-              >
-                <div className="w-full">
-                  <div className={FILTER_FIELD_CLASS}>
-                    <p className={FILTER_LABEL_CLASS}>
-                      {t("auth_files_page.provider_filter")}
-                    </p>
-                    <SearchableSelect
-                      value={filter}
-                      onChange={setFilter}
-                      options={providerFilterOptions}
-                      searchPlaceholder={t(
-                        "auth_files_page.provider_filter_search",
-                      )}
-                      aria-label={t("auth_files_page.provider_filter")}
-                      className="w-full"
-                      size="default"
-                    />
-                  </div>
-                </div>
-
-                {showTagFilter ? (
-                  <div className="w-full">
-                    <div className={FILTER_FIELD_CLASS}>
-                      <p className={FILTER_LABEL_CLASS}>
-                        {t("auth_files.tag_filter")}
-                      </p>
-                      <SearchableSelect
-                        value={tagFilter}
-                        onChange={setTagFilter}
-                        options={customTagSelectOptions}
-                        placeholder={t("auth_files.all_tags")}
-                        searchPlaceholder={t(
-                          "auth_files.tag_filter_search_placeholder",
-                        )}
-                        aria-label={t("auth_files.tag_filter")}
-                        className="w-full"
-                        size="default"
-                      />
-                    </div>
-                  </div>
-                ) : null}
-
-                <div className="w-full">
-                  <div className={FILTER_FIELD_CLASS}>
-                    <p className={FILTER_LABEL_CLASS}>
-                      {t("auth_files.status_filter")}
-                    </p>
-                    <Select
-                      value={statusFilter}
-                      onChange={(value) =>
-                        setStatusFilter(value as AuthFileStatusFilter)
-                      }
-                      options={statusFilterOptions}
-                      placeholder={t("auth_files.status_filter")}
-                      aria-label={t("auth_files.status_filter")}
-                      disabled={
-                        statusFilterOptions.length <= 1 &&
-                        statusFilter === "all"
-                      }
-                      className="w-full"
-                      size="default"
-                    />
-                  </div>
-                </div>
-
-                <div className="w-full">
-                  <div className={FILTER_FIELD_CLASS}>
-                    <p className={FILTER_LABEL_CLASS}>
-                      {t("auth_files.quota_auto_refresh")}
-                    </p>
-                    <div
-                      className={
-                        loading && filesLength === 0
-                          ? "pointer-events-none opacity-60"
-                          : ""
-                      }
-                    >
-                      <Select
-                        value={String(quotaAutoRefreshMs)}
-                        onChange={(value) =>
-                          setQuotaAutoRefreshMsRaw(
-                            normalizeQuotaAutoRefreshMs(value),
-                          )
-                        }
-                        options={[
-                          {
-                            value: "0",
-                            label: t("auth_files.quota_refresh_off"),
-                          },
-                          { value: "60000", label: "60s" },
-                          { value: "300000", label: "300s" },
-                        ]}
-                        aria-label={t("auth_files.quota_auto_refresh")}
-                        className="w-full"
-                        size="default"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="w-full">
-                  <div className={FILTER_FIELD_CLASS}>
-                    <p className={FILTER_LABEL_CLASS}>
-                      {t("auth_files.search")}
-                    </p>
-                    <TextInput
-                      value={search}
-                      onChange={(e) => setSearch(e.currentTarget.value)}
-                      placeholder={t("auth_files_page.filename_hint")}
-                      aria-label={t("auth_files.search")}
-                      endAdornment={
-                        <Search size={16} className="text-slate-400" />
-                      }
-                      size="default"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Action row. The batch bar lives here rather than in a row of its
-                  own: selecting files used to append a third row and push the
-                  grid down, so the toolbar changed height as you worked. */}
-              <div className="flex min-h-9 flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
-                <div className="flex min-w-0 flex-wrap items-center gap-2">
-                  <div
-                    className={
-                      loading && filesLength === 0
-                        ? "pointer-events-none opacity-60"
-                        : ""
-                    }
-                  >
-                    {renderFilesViewModeTabs}
-                  </div>
-                  {modelOwnerToolbarButton}
-                  {selectionToolbar}
-                </div>
-
-                <AuthFilesToolbarActions
-                  t={t}
-                  masked={masked}
-                  onToggleMask={onToggleMask}
-                  onGroupOverview={openGroupOverview}
-                  groupOverviewLoading={groupOverviewLoading}
-                  onRefresh={() => void refreshFilesAndQuota()}
-                  refreshDisabled={loading || usageLoading || refreshingAll}
-                  refreshSpinning={
-                    loading || usageLoading || refreshingAll || statusUsageLoading
-                  }
-                  onUpload={() => fileInputRef.current?.click()}
-                  onPasteJson={() => {
-                    setJsonImportError("");
-                    setJsonImportOpen(true);
-                  }}
-                  onAddOAuth={() => onOpenAddAccountDialog(normalizeProviderKey(filter))}
-                  uploading={uploading}
-                  onOpenWarmupPolicy={onOpenWarmupPolicy}
-                  configActionsMenu={configActionsMenu}
-                  showCardColumns={filesViewMode === "cards"}
-                  cardColumns={cardColumns}
-                  cardColumnOptions={cardColumnOptions}
-                  onCardColumnsChange={handleCardColumnsChange}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <AuthFilesToolbar
+        filterChips={props.filterChips}
+        filter={filter}
+        setFilter={setFilter}
+        filterCounts={props.filterCounts}
+        tagFilter={tagFilter}
+        setTagFilter={setTagFilter}
+        customTagOptions={props.customTagOptions}
+        statusFilter={statusFilter}
+        setStatusFilter={setStatusFilter}
+        statusFilterCounts={props.statusFilterCounts}
+        selectedModelOwner={selectedModelOwner}
+        search={search}
+        setSearch={setSearch}
+        loading={loading}
+        filesLength={filesLength}
+        renderFilesViewModeTabs={props.renderFilesViewModeTabs}
+        quotaAutoRefreshMs={props.quotaAutoRefreshMs}
+        setQuotaAutoRefreshMsRaw={props.setQuotaAutoRefreshMsRaw}
+        openGroupOverview={props.openGroupOverview}
+        groupOverviewLoading={props.groupOverviewLoading}
+        refreshFilesAndQuota={props.refreshFilesAndQuota}
+        usageLoading={props.usageLoading}
+        refreshingAll={refreshingAll}
+        statusUsageLoading={statusUsageLoading}
+        uploading={uploading}
+        openConfigModal={props.openConfigModal}
+        selectedCount={props.selectedCount}
+        selectCurrentPage={props.selectCurrentPage}
+        allPageSelected={props.allPageSelected}
+        selectFilteredFiles={props.selectFilteredFiles}
+        allFilteredSelected={props.allFilteredSelected}
+        selectedFileNames={props.selectedFileNames}
+        setSelectedFileNames={props.setSelectedFileNames}
+        deletingAll={props.deletingAll}
+        batchStatusUpdating={props.batchStatusUpdating}
+        handleSetSelectionDisabled={props.handleSetSelectionDisabled}
+        handleDownloadSelection={props.handleDownloadSelection}
+        onBatchWarmup={props.onBatchWarmup}
+        batchWarmupBusy={props.batchWarmupBusy}
+        onOpenWarmupPolicy={props.onOpenWarmupPolicy}
+        onShareFiles={props.onShareFiles}
+        filesViewMode={filesViewMode}
+        cardColumns={cardColumns}
+        normalizedTagFilter={normalizedTagFilter}
+        canSetModelOwnerGroup={canSetModelOwnerGroup}
+        selectedModelOwnerGroup={selectedModelOwnerGroup}
+        onOpenModelOwnerDialog={() => {
+          setDraftModelOwner(currentDraftModelOwner);
+          setDraftModelOwnerEnabled(selectedModelOwner.trim() !== "");
+          setModelOwnerDialogOpen(true);
+        }}
+        onTriggerUpload={() => fileInputRef.current?.click()}
+        onOpenPasteJson={() => {
+          setJsonImportError("");
+          setJsonImportOpen(true);
+        }}
+        onAddOAuth={() => props.onOpenAddAccountDialog(normalizeProviderKey(filter))}
+        selectableFilteredCount={props.selectableFilteredFiles.length}
+        selectablePageCount={props.selectablePageNames.length}
+        onDeleteSelection={(names) => props.setConfirm({ type: "deleteSelection", names })}
+        masked={masked}
+        onToggleMask={onToggleMask}
+        onCardColumnsChange={handleCardColumnsChange}
+      />
 
       {filesViewMode === "table" ? (
         // 表格视图：加载、空、行少行多都在表格自己的框里，分页固定在框底，数据回来时不跳。
@@ -970,7 +485,7 @@ export function AuthFilesFilesTab({
             id="auth-files"
             label={t("auth_files.table_caption")}
             fill
-            columns={fileColumns}
+            columns={props.fileColumns}
             rows={pageItems}
             rowKey={(row) => row.name}
             loading={loading}
@@ -1018,570 +533,134 @@ export function AuthFilesFilesTab({
             // 卡片视图的滚动区自己留出投影的空间，这里用等量负边距把卡片拉回和筛选行对齐。
             className="-mx-4 sm:-mx-5 md:min-h-0 md:flex-1 md:overflow-hidden"
           >
-              <ScrollArea
-                data-testid="auth-files-cards"
-                className="items-stretch md:h-full"
-                viewportClassName="max-md:h-auto max-md:touch-pan-y max-md:overflow-visible max-md:overscroll-auto"
-                contentClassName={[
-                  entityCardGridClass({
-                    columns: cardColumns,
-                    dense: denseCards,
-                  }),
-                  "px-4 py-4 sm:px-5 sm:py-5 md:pr-8",
-                ].join(" ")}
-                data-card-columns={cardColumns}
-                scrollbarTrackInset={0}
-              >
-                {pageItems.map((file) => {
-                  const runtimeOnly = isRuntimeOnlyAuthFile(file);
-                  const fileDisabled = Boolean(file.disabled);
-                  const fileSelected = selectedFileNameSet.has(file.name);
-                  const typeKey = resolveFileType(file);
-                  const rawTitle =
-                    resolveAuthFileDisplayName(file) || String(file.name || "");
-                  const displayTitle = masked
-                    ? maskSensitiveIdentity(rawTitle)
-                    : rawTitle;
-                  const provider = resolveQuotaProvider(file);
-                  const state = quotaByFileName[file.name] ?? {
-                    status: "idle",
-                    items: [],
-                  };
-                  const authIndexForPlan = normalizeAuthIndexValue(
-                    file.auth_index ?? file.authIndex,
-                  );
-                  const basePlanType = resolveAuthFilePlanType(file, state);
-                  const planType = resolveStickyDisplayPlanType(
-                    file,
-                    state,
-                    authIndexForPlan
-                      ? cycleBudgetByAuthIndex[authIndexForPlan]
-                      : null,
-                  );
-                  const displayTags = resolveAuthFileSupplementalTags(
-                    file,
-                    state,
-                  );
-                  const showTypeBadge = shouldShowAuthFileDisplayTag(
-                    file,
-                    typeKey,
-                  );
-                  const showPlanBadge = shouldShowAuthFilePlanBadge(
-                    file,
-                    basePlanType,
-                  );
-                  const subscriptionBadge = renderSubscriptionBadge(file);
-                  const sharingBadges = renderSharingBadges?.(file) ?? null;
-                  const restrictionBadges = renderRestrictionBadges(file);
-                  const claudeOAuthHealthBadges =
-                    renderClaudeOAuthHealthBadges(file);
-                  const quotaErrorBadge =
-                    provider && (state.status === "error" || state.error)
-                      ? renderQuotaErrorBadge(state.error ?? t("common.error"), state)
-                      : null;
-                  const cardErrorBadges: Array<{ key: string; node: ReactNode }> =
-                    [];
-                  if (restrictionBadges) {
-                    cardErrorBadges.push({
-                      key: "restriction",
-                      node: restrictionBadges,
-                    });
-                  }
-                  if (claudeOAuthHealthBadges) {
-                    cardErrorBadges.push({
-                      key: "claude-oauth",
-                      node: claudeOAuthHealthBadges,
-                    });
-                  }
-                  if (quotaErrorBadge) {
-                    cardErrorBadges.push({
-                      key: "quota-error",
-                      node: quotaErrorBadge,
-                    });
-                  }
-                  const stats = resolveAuthFileStats(file, usageIndex);
-                  const usageTotalCalls = stats.success + stats.failure;
-                  const authIndex = normalizeAuthIndexValue(
-                    file.auth_index ?? file.authIndex,
-                  );
-                  const cycleCalls = authIndex
-                    ? cycleCallsByAuthIndex[authIndex]
-                    : undefined;
-                  const cycleTotalTokens = authIndex
-                    ? cycleTotalTokensByAuthIndex[authIndex]
-                    : null;
-                  const successRate =
-                    usageTotalCalls > 0
-                      ? (stats.success / usageTotalCalls) * 100
-                      : null;
-                  const successRateClass =
-                    successRate === null
-                      ? "text-sn-label3"
-                      : successRate >= 90
-                        ? "text-sn-label colorful:text-emerald-700 colorful:dark:text-emerald-200"
-                        : successRate >= 50
-                          ? "text-amber-700 dark:text-amber-200"
-                          : "text-rose-700 dark:text-rose-200";
-
-                  const items = Array.isArray(state.items)
-                    ? (state.items as QuotaItem[])
-                    : [];
-                  const slots = provider
-                    ? resolveQuotaCardSlots(provider, items)
-                    : [];
-
-                  const quotaRefreshing = provider
-                    ? quotaByFileName[file.name]?.status === "loading"
-                    : false;
-                  // The page's own probe is silent by design, so the card has to
-                  // decide for itself whether an empty quota area is a result or
-                  // a wait.
-                  const quotaProbing = provider
-                    ? shouldShowQuotaPlaceholder(
-                        state,
-                        refreshingAll || statusUsageLoading,
-                      )
-                    : false;
-                  const resetCreditCount =
-                    provider === "codex" &&
-                    typeof state.resetCreditCount === "number"
-                      ? state.resetCreditCount
-                      : 0;
-                  const resetCreditExpirations =
-                    provider === "codex" &&
-                    Array.isArray(state.resetCreditExpirations)
-                      ? state.resetCreditExpirations
-                      : [];
-                  const resetCreditBadgeTitle =
-                    resetCreditCount <= 0
-                      ? t("auth_files.reset_credit_no_credits")
-                      : resetCreditExpirations.length > 0
-                        ? t("auth_files.reset_credit_expirations", {
-                            times: resetCreditExpirations
-                              .map(formatResetCreditExpiry)
-                              .join("\n"),
-                          })
-                        : t("auth_files.reset_credits_query");
-                  const resetCreditBusy = resettingCreditFileName === file.name;
-                  const clearStatusBusy = clearingStatusFileName === file.name;
-                  const clearStatusDisabled = !authIndex || clearStatusBusy;
-                  const resetCreditDisabled =
-                    provider !== "codex" ||
-                    quotaRefreshing ||
-                    resetCreditBusy ||
-                    resetCreditCount <= 0;
-                  const resetCreditTitle =
-                    resetCreditCount > 0
-                      ? t("auth_files.reset_credit_consume")
-                      : t("auth_files.reset_credit_no_credits");
-                  const actionSize = denseCards ? "xs" : "sm";
-                  const actionIconSize = denseCards ? 14 : 16;
-                  // Chips render only with known data, so no unknown fallbacks here.
-                  const cycleCallsLabel = t("auth_files.cycle_calls_count", {
-                    value: (cycleCalls ?? 0).toLocaleString(i18n.language),
-                  });
-                  const cycleTokensKnown =
-                    typeof cycleTotalTokens === "number" && Number.isFinite(cycleTotalTokens);
-                  const cycleTokensCompact = cycleTokensKnown
-                    ? formatCompactNumber(cycleTotalTokens, { locale: i18n.language })
-                    : "";
-                  const cycleTokensLabel = (
-                    <Trans
-                      i18nKey="auth_files.cycle_tokens_count"
-                      values={{ value: cycleTokensCompact }}
-                    />
-                  );
-                  const cycleTokensTooltip = (
-                    <Trans
-                      i18nKey="auth_files.cycle_tokens_count"
-                      values={{
-                        value: Math.round(cycleTotalTokens ?? 0).toLocaleString(i18n.language),
-                      }}
-                    />
-                  );
-                  const successRateLabel = `${(successRate ?? 0).toFixed(1)}%`;
-                  const visibleTags = denseCards
-                    ? displayTags.slice(0, 1)
-                    : displayTags;
-                  const hiddenTagCount = denseCards
-                    ? Math.max(0, displayTags.length - 1)
-                    : 0;
-
-                  return (
-                    <EntityCard
-                      key={`${file.name}:${cardColumns}`}
-                      title={displayTitle}
-                      dense={denseCards}
-                      selected={fileSelected}
-                      muted={runtimeOnly}
-                      dimmed={fileDisabled}
-                      onToggleSelected={
-                        runtimeOnly
-                          ? undefined
-                          : (next) => toggleFileSelection(file.name, next)
-                      }
-                      selectionLabel={t("auth_files.select_file", {
-                        name: displayTitle || file.name,
-                      })}
-                      headerControls={
-                        <>
-                            {runtimeOnly ? (
-                              <span className="text-xs leading-none text-slate-400 dark:text-white/40">
-                                --
-                              </span>
-                            ) : denseCards ? (
-                              <HoverTooltip content={t("auth_files.enable_disable")}>
-                                <button
-                                  type="button"
-                                  className={[
-                                    "sn-btn !h-6 !w-6 !p-0 !rounded-md !shadow-none",
-                                    fileDisabled
-                                      ? "!bg-sn-label/[0.05] !text-sn-label3 hover:!bg-sn-label/[0.08] dark:!bg-white/[0.07]"
-                                      : "!bg-sn-accent-soft !text-sn-accent-ink colorful:!bg-emerald-50 colorful:!text-emerald-600 colorful:hover:!bg-emerald-100 colorful:dark:!bg-emerald-500/15 colorful:dark:!text-emerald-300",
-                                    statusUpdating[file.name]
-                                      ? "cursor-wait opacity-70"
-                                      : "",
-                                  ]
-                                    .filter(Boolean)
-                                    .join(" ")}
-                                  aria-label={t("auth_files.enable_disable")}
-                                  aria-pressed={!fileDisabled}
-                                  disabled={Boolean(statusUpdating[file.name])}
-                                  onClick={() =>
-                                    void setFileEnabled(file, fileDisabled)
-                                  }
-                                >
-                                  <Power size={13} />
-                                </button>
-                              </HoverTooltip>
-                            ) : (
-                              <div
-                                className={[
-                                  "flex h-6 items-center justify-center transition-opacity",
-                                  "opacity-100 pointer-events-auto md:opacity-0 md:pointer-events-none md:group-hover/card:opacity-100 md:group-focus-within/card:opacity-100 md:group-hover/card:pointer-events-auto md:group-focus-within/card:pointer-events-auto",
-                                ].join(" ")}
-                              >
-                                <ToggleSwitch
-                                  ariaLabel={t("auth_files.enable_disable")}
-                                  checked={!fileDisabled}
-                                  onCheckedChange={(enabled) =>
-                                    void setFileEnabled(file, enabled)
-                                  }
-                                  disabled={Boolean(statusUpdating[file.name])}
-                                />
-                              </div>
-                            )}
-                        </>
-                      }
-                      header={
-                        <>
-                        <div className="min-w-0 flex flex-wrap items-center gap-1">
-                          {showPlanBadge && planType ? (
-                            <AuthFilePlanBadge provider={typeKey} planType={planType} className="h-5" />
-                          ) : null}
-                          <AuthFileBotFlagBadge flagged={state.botFlagged} source={state.botFlagSource} dense={denseCards} />
-                          {showTypeBadge ? (
-                            denseCards ? (
-                              // 密排卡片只放 logo，底色仍是品牌淡底，和宽卡片上的供应商标签同色。
-                              <HoverTooltip content={typeKey} className="shrink-0">
-                                <ProviderTag vendor={typeKey} className="h-5">
-                                  <VendorIcon modelId={typeKey} size={12} />
-                                </ProviderTag>
-                              </HoverTooltip>
-                            ) : (
-                              <ProviderTag vendor={typeKey} withLogo className="h-5">
-                                {typeKey}
-                              </ProviderTag>
-                            )
-                          ) : null}
-                          {provider === "codex" ? (
-                            <HoverTooltip
-                              content={resetCreditBadgeTitle}
-                              className="shrink-0"
-                            >
-                              <button
-                                type="button"
-                                className={[
-                                  "sn-btn !h-auto shrink-0 gap-1 !rounded-md !bg-sn-label/[0.05] !text-2xs font-semibold !text-sn-label2 !shadow-none hover:!bg-sn-accent-soft hover:!text-sn-accent-ink disabled:cursor-wait disabled:opacity-70 dark:!bg-white/[0.07] colorful:hover:!bg-blue-50 colorful:hover:!text-blue-700 colorful:dark:hover:!bg-blue-500/15 colorful:dark:hover:!text-blue-200",
-                                  denseCards ? "!h-5 !px-1.5" : "!px-2 !py-0.5",
-                                ].join(" ")}
-                                disabled={quotaRefreshing}
-                                onClick={() =>
-                                  void refreshQuota(file, provider)
-                                }
-                                aria-label={t("auth_files.reset_credits_query")}
-                              >
-                                <RefreshCw
-                                  size={10}
-                                  className={`text-sn-label3 ${iconHueClass(RefreshCw)} ${quotaRefreshing ? "animate-spin" : ""}`}
-                                />
-                                <span className="tabular-nums">
-                                  {denseCards ? resetCreditCount : t("auth_files.reset_credits_badge", { count: resetCreditCount })}
-                                </span>
-                              </button>
-                            </HoverTooltip>
-                          ) : null}
-                          {typeof cycleCalls === "number" ? (
-                            <HoverTooltip
-                              content={cycleCallsLabel}
-                              className="shrink-0"
-                            >
-                              <span
-                                className={[
-                                  "inline-flex shrink-0 items-center rounded-md bg-sn-label/[0.05] text-2xs font-semibold tabular-nums text-sn-label2 dark:bg-white/[0.07]",
-                                  denseCards ? "h-5 px-1.5" : "px-2 py-0.5",
-                                ].join(" ")}
-                              >
-                                {denseCards ? cycleCalls : cycleCallsLabel}
-                              </span>
-                            </HoverTooltip>
-                          ) : null}
-                          {cycleTokensKnown ? (
-                            <HoverTooltip content={cycleTokensTooltip} className="shrink-0">
-                              <span
-                                className={[
-                                  "inline-flex shrink-0 items-center rounded-md bg-sn-label/[0.05] text-2xs font-semibold tabular-nums text-sn-label2 dark:bg-white/[0.07]",
-                                  denseCards ? "h-5 px-1.5" : "px-2 py-0.5",
-                                ].join(" ")}
-                              >
-                                {denseCards ? cycleTokensCompact : cycleTokensLabel}
-                              </span>
-                            </HoverTooltip>
-                          ) : null}
-                          {successRate !== null ? (
-                            <HoverTooltip
-                              content={`${t("common.success_rate")} ${successRateLabel}`}
-                              className="shrink-0"
-                            >
-                              <span
-                                className={[
-                                  "inline-flex shrink-0 items-center rounded-md bg-sn-label/[0.05] text-2xs font-semibold text-sn-label2 dark:bg-white/[0.07]",
-                                  denseCards ? "h-5 gap-0 px-1.5" : "gap-1 px-2 py-0.5",
-                                ].join(" ")}
-                              >
-                                {denseCards ? null : (
-                                  <span>{t("common.success_rate")}</span>
-                                )}
-                                <span
-                                  className={`tabular-nums ${successRateClass}`}
-                                >
-                                  {successRateLabel}
-                                </span>
-                              </span>
-                            </HoverTooltip>
-                          ) : null}
-                          {runtimeOnly ? (
-                            <span className="inline-flex shrink-0 items-center rounded-md bg-slate-900 px-2 py-0.5 text-2xs font-semibold text-white dark:bg-white dark:text-neutral-950">
-                              {t("auth_files.virtual_auth_file")}
-                            </span>
-                          ) : null}
-                        </div>
-
-                        {/* Row 3: standing rather than usage — subscription, faults
-                            and tags together, so a card with an error does not gain
-                            an extra row the others lack. */}
-                        {subscriptionBadge ||
-                        sharingBadges ||
-                        cardErrorBadges.length > 0 ||
-                        displayTags.length > 0 ? (
-                          <div
-                            className="min-w-0 flex flex-wrap items-center gap-1"
-                            data-testid="auth-file-card-status-badges"
-                          >
-                            {subscriptionBadge}
-                            {sharingBadges}
-                            {cardErrorBadges.map((item) => (
-                              <div key={item.key} className="min-w-0">
-                                {item.node}
-                              </div>
-                            ))}
-                            {visibleTags.map((tag) => (
-                              <span
-                                key={tag}
-                                className="inline-flex max-w-full items-center truncate rounded-full bg-sn-label/[0.05] px-2 py-0.5 text-2xs font-semibold text-sn-label2 dark:bg-white/[0.07] colorful:bg-sky-50 colorful:text-sky-700 colorful:dark:bg-sky-500/15 colorful:dark:text-sky-200"
-                              >
-                                {tag}
-                              </span>
-                            ))}
-                            {hiddenTagCount > 0 ? (
-                              <HoverTooltip
-                                content={displayTags.join("\n")}
-                                className="shrink-0"
-                              >
-                                <span className="inline-flex items-center rounded-full bg-sn-label/[0.05] px-2 py-0.5 text-2xs font-semibold text-sn-label2 dark:bg-white/[0.07] colorful:bg-sky-50 colorful:text-sky-700 colorful:dark:bg-sky-500/15 colorful:dark:text-sky-200">
-                                  +{hiddenTagCount}
-                                </span>
-                              </HoverTooltip>
-                            ) : null}
-                          </div>
-                        ) : null}
-                        </>
-                      }
-                      bodyTestId="auth-file-card-quota"
-                      bodyClassName={
-                        // Placeholders take the same spacing as the rows they
-                        // stand in for; only the empty state needs the column
-                        // layout it centres itself in.
-                        slots.length === 0 && !quotaProbing
-                          ? "flex flex-col"
-                          : denseCards
-                            ? "space-y-2"
-                            : "space-y-3"
-                      }
-                      footer={
-                        <>
-                        <div className="inline-flex items-center gap-0.5">
-                          {provider ? (
-                            <HoverTooltip content={t("common.refresh")}>
-                              <Button
-                                variant="ghost"
-                                size={actionSize}
-                                onClick={() =>
-                                  void refreshQuota(file, provider)
-                                }
-                                title={t("common.refresh")}
-                                aria-label={t("common.refresh")}
-                              >
-                                <RefreshCw
-                                  size={actionIconSize}
-                                  className={
-                                    quotaRefreshing ? "animate-spin" : ""
-                                  }
-                                />
-                              </Button>
-                            </HoverTooltip>
-                          ) : null}
-
-                          {provider === "codex" ? (
-                            <HoverTooltip content={resetCreditTitle}>
-                              <Button
-                                variant="ghost"
-                                size={actionSize}
-                                disabled={resetCreditDisabled}
-                                onClick={() => requestResetCredit(file)}
-                                title={resetCreditTitle}
-                                aria-label={t(
-                                  "auth_files.reset_credit_consume",
-                                )}
-                              >
-                                {resetCreditBusy ? (
-                                  <Loader variant="arc" size={actionIconSize} label={t("common.loading")} />
-                                ) : (
-                                  <Gauge size={actionIconSize} />
-                                )}
-                              </Button>
-                            </HoverTooltip>
-                          ) : null}
-
-                          {provider === "antigravity" || provider === "codex" ? (
-                            <AuthFileWarmupButton
-                              file={file}
-                              actionSize={actionSize}
-                              actionIconSize={actionIconSize}
-                            />
-                          ) : null}
-
-                          <HoverTooltip content={t("auth_files.detail")}>
-                            <Button
-                              variant="ghost"
-                              size={actionSize}
-                              onClick={() => void openDetail(file)}
-                              title={t("auth_files.detail")}
-                              aria-label={t("auth_files.detail")}
-                            >
-                              <Eye size={actionIconSize} />
-                            </Button>
-                          </HoverTooltip>
-
-                          <AuthFileMoreActionsMenu
-                            file={file}
-                            runtimeOnly={runtimeOnly}
-                            actionSize={actionSize}
-                            actionIconSize={actionIconSize}
-                            clearStatusDisabled={clearStatusDisabled}
-                            clearStatusBusy={clearStatusBusy}
-                            openTagsEditor={openTagsEditor}
-                            onReauthorizeFile={onReauthorizeFile}
-                            onShareFiles={onShareFiles}
-                            clearAuthFileStatus={clearAuthFileStatus}
-                            downloadAuthFile={downloadAuthFile}
-                          />
-                        </div>
-                        </>
-                      }
-                    >
-                      <AuthFileCardQuota
-                        slots={slots}
-                        provider={provider}
-                        probing={quotaProbing}
-                        dense={denseCards}
-                        renderQuotaBar={renderQuotaBar}
-                        emptyLabel={t("auth_files.quota_unavailable")}
-                      />
-                    </EntityCard>
-                  );
-                })}
-              </ScrollArea>
+            <ScrollArea
+              data-testid="auth-files-cards"
+              className="items-stretch md:h-full"
+              viewportClassName="max-md:h-auto max-md:touch-pan-y max-md:overflow-visible max-md:overscroll-auto"
+              contentClassName={[
+                entityCardGridClass({ columns: cardColumns, dense: denseCards }),
+                "px-4 py-4 sm:px-5 sm:py-5 md:pr-8",
+              ].join(" ")}
+              data-card-columns={cardColumns}
+              scrollbarTrackInset={0}
+            >
+              {pageItems.map((file) => {
+                const authIndex = normalizeAuthIndexValue(file.auth_index ?? file.authIndex);
+                const stats = resolveAuthFileStats(file, props.usageIndex);
+                return (
+                  <AuthFileCard
+                    key={`${file.name}:${cardColumns}`}
+                    file={file}
+                    denseCards={denseCards}
+                    masked={masked}
+                    fileSelected={selectedFileNameSet.has(file.name)}
+                    quotaState={props.quotaByFileName[file.name]}
+                    cycleCalls={authIndex ? props.cycleCallsByAuthIndex[authIndex] : undefined}
+                    cycleTotalTokens={
+                      authIndex ? (props.cycleTotalTokensByAuthIndex[authIndex] ?? null) : null
+                    }
+                    cycleBudget={authIndex ? (props.cycleBudgetByAuthIndex[authIndex] ?? null) : null}
+                    statsSuccess={stats.success}
+                    statsFailure={stats.failure}
+                    statusUpdating={Boolean(props.statusUpdating[file.name])}
+                    resetCreditBusy={props.resettingCreditFileName === file.name}
+                    clearStatusBusy={props.clearingStatusFileName === file.name}
+                    probingActive={probingActive}
+                    resolveQuotaProvider={props.resolveQuotaProvider}
+                    resolveQuotaCardSlots={props.resolveQuotaCardSlots}
+                    refreshQuota={props.refreshQuota}
+                    requestResetCredit={props.requestResetCredit}
+                    clearAuthFileStatus={props.clearAuthFileStatus}
+                    setFileEnabled={props.setFileEnabled}
+                    toggleFileSelection={props.toggleFileSelection}
+                    resolveStickyDisplayPlanType={props.resolveStickyDisplayPlanType}
+                    renderRestrictionBadges={props.renderRestrictionBadges}
+                    renderClaudeOAuthHealthBadges={props.renderClaudeOAuthHealthBadges}
+                    renderSubscriptionBadge={props.renderSubscriptionBadge}
+                    renderQuotaBar={props.renderQuotaBar}
+                    renderQuotaErrorBadge={props.renderQuotaErrorBadge}
+                    renderSharingBadges={props.renderSharingBadges}
+                    openTagsEditor={props.openTagsEditor}
+                    onReauthorizeFile={props.onReauthorizeFile}
+                    onShareFiles={props.onShareFiles}
+                    openDetail={props.openDetail}
+                    downloadAuthFile={props.downloadAuthFile}
+                  />
+                );
+              })}
+            </ScrollArea>
           </div>
           {paginationBar}
         </>
       )}
 
-      {usageData ? null : (
+      {props.usageData ? null : (
         <p className="text-xs text-slate-500 dark:text-white/55">
           {t("auth_files.usage_stats_warning")}
         </p>
       )}
 
-      <UploadProgressDialog
-        open={uploadProgressModalOpen}
-        title={uploadStatusTitle}
-        description={uploadStatusDescription}
-        progress={uploadProgress}
-        percent={uploadPercent}
-        onDismiss={() => setUploadProgressDismissed(true)}
-      />
+      {uploadProgressModalOpen ? (
+        <Suspense fallback={null}>
+          <LazyUploadProgressDialog
+            open
+            title={uploadStatusTitle}
+            description={uploadStatusDescription}
+            progress={uploadProgress}
+            percent={uploadPercent}
+            onDismiss={() => setUploadProgressDismissed(true)}
+          />
+        </Suspense>
+      ) : null}
 
-      <PasteJsonDialog
-        open={jsonImportOpen}
-        text={jsonImportText}
-        onTextChange={(value) => {
-          setJsonImportText(value);
-          if (jsonImportError) setJsonImportError("");
-        }}
-        error={jsonImportError}
-        uploading={uploading}
-        uploadLabel={uploadCompactLabel}
-        uploadTitle={uploadStatusTitle}
-        uploadDescription={uploadStatusDescription}
-        onSubmit={() => void submitJsonImport()}
-        onClose={closeJsonImport}
-      />
+      {jsonImportOpen ? (
+        <Suspense fallback={null}>
+          <LazyPasteJsonDialog
+            open
+            text={jsonImportText}
+            onTextChange={(value) => {
+              setJsonImportText(value);
+              if (jsonImportError) setJsonImportError("");
+            }}
+            error={jsonImportError}
+            uploading={uploading}
+            uploadLabel={uploadCompactLabel}
+            uploadTitle={uploadStatusTitle}
+            uploadDescription={uploadStatusDescription}
+            onSubmit={() => void submitJsonImport()}
+            onClose={closeJsonImport}
+          />
+        </Suspense>
+      ) : null}
 
-      <ModelOwnerGroupDialog
-        open={modelOwnerDialogOpen}
-        filter={normalizedFilter}
-        enabled={draftModelOwnerEnabled}
-        onEnabledChange={setDraftModelOwnerEnabled}
-        owner={draftModelOwner}
-        onOwnerChange={setDraftModelOwner}
-        options={modelOwnerOptions}
-        models={draftModelOwnerGroup ? draftModelOwnerGroup.models : null}
-        loading={modelOwnerGroupsLoading}
-        saving={modelOwnerDialogSaving}
-        onClose={() => setModelOwnerDialogOpen(false)}
-        onSave={async () => {
-          setModelOwnerDialogSaving(true);
-          try {
-            await setSelectedModelOwner(draftModelOwnerEnabled ? draftModelOwner : "");
-            setModelOwnerDialogOpen(false);
-          } catch {
-            // Save failures are surfaced via toast by the parent hook.
-          } finally {
-            setModelOwnerDialogSaving(false);
-          }
-        }}
-      />
+      {modelOwnerDialogOpen ? (
+        <Suspense fallback={null}>
+          <LazyModelOwnerGroupDialog
+            open
+            filter={normalizedFilter}
+            enabled={draftModelOwnerEnabled}
+            onEnabledChange={setDraftModelOwnerEnabled}
+            owner={draftModelOwner}
+            onOwnerChange={setDraftModelOwner}
+            options={modelOwnerOptions}
+            models={draftModelOwnerGroup ? draftModelOwnerGroup.models : null}
+            loading={props.modelOwnerGroupsLoading}
+            saving={modelOwnerDialogSaving}
+            onClose={() => setModelOwnerDialogOpen(false)}
+            onSave={async () => {
+              setModelOwnerDialogSaving(true);
+              try {
+                await setSelectedModelOwner(draftModelOwnerEnabled ? draftModelOwner : "");
+                setModelOwnerDialogOpen(false);
+              } catch {
+                // Save failures are surfaced via toast by the parent hook.
+              } finally {
+                setModelOwnerDialogSaving(false);
+              }
+            }}
+          />
+        </Suspense>
+      ) : null}
     </Card>
   );
 }

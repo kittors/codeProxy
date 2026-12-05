@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CheckCircle2, Clock, ExternalLink, RefreshCw, XCircle } from "@code-proxy/ui/icons";
 import type { BillingOrder } from "@code-proxy/api-client";
+import { safeExternalHref } from "@code-proxy/domain";
 import { Button, Modal } from "@code-proxy/ui";
 import { formatYuan, orderStatusMeta } from "./billingFormat";
 import { QrCodeSvg } from "./QrCodeSvg";
@@ -23,8 +24,27 @@ export function CheckoutQrModal({
   const [imgFailed, setImgFailed] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const paidNotifiedRef = useRef<string | null>(null);
+  const mountedRef = useRef(true);
+  const activeOrderNoRef = useRef<string | null>(order?.order_no ?? null);
+  const pollInFlightRef = useRef(false);
+  const onPaidRef = useRef(onPaid);
 
   useEffect(() => {
+    onPaidRef.current = onPaid;
+  }, [onPaid]);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      activeOrderNoRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    activeOrderNoRef.current = order?.order_no ?? null;
+    pollInFlightRef.current = false;
+    setChecking(false);
     setLiveOrder(order);
     setImgFailed(false);
     setNowMs(Date.now());
@@ -33,26 +53,37 @@ export function CheckoutQrModal({
 
   const checkStatus = useCallback(
     async (sync: boolean) => {
-      if (!liveOrder) return;
+      const orderNo = activeOrderNoRef.current;
+      if (!orderNo || pollInFlightRef.current) return;
+      pollInFlightRef.current = true;
       setChecking(true);
       try {
-        const next = await pollOrder(liveOrder.order_no, sync);
+        const next = await pollOrder(orderNo, sync);
+        if (!mountedRef.current || activeOrderNoRef.current !== orderNo) return;
         setLiveOrder(next);
         if (next.status === "fulfilled" && paidNotifiedRef.current !== next.order_no) {
           paidNotifiedRef.current = next.order_no;
-          onPaid?.(next);
+          onPaidRef.current?.(next);
         }
       } catch {
         // Transient network hiccup; next poll will retry.
       } finally {
-        setChecking(false);
+        if (activeOrderNoRef.current === orderNo) {
+          pollInFlightRef.current = false;
+        }
+        if (mountedRef.current && activeOrderNoRef.current === orderNo) {
+          setChecking(false);
+        }
       }
     },
-    [liveOrder, onPaid, pollOrder],
+    [pollOrder],
   );
 
+  const activeOrderNo = liveOrder?.order_no ?? null;
+  const isPending = liveOrder?.status === "pending";
+
   useEffect(() => {
-    if (!liveOrder || liveOrder.status !== "pending") return;
+    if (!activeOrderNo || !isPending) return;
     const pollTimer = window.setInterval(() => {
       void checkStatus(true);
     }, 3500);
@@ -63,7 +94,7 @@ export function CheckoutQrModal({
       window.clearInterval(pollTimer);
       window.clearInterval(clockTimer);
     };
-  }, [checkStatus, liveOrder]);
+  }, [activeOrderNo, checkStatus, isPending]);
 
   if (!liveOrder) return null;
 
@@ -77,6 +108,8 @@ export function CheckoutQrModal({
   const channelName =
     liveOrder.pay_channel === "alipay" ? t("billing.channel_alipay") : t("billing.channel_wechat");
   const statusInfo = orderStatusMeta(liveOrder.status, t);
+  const safePayUrl = safeExternalHref(liveOrder.pay_url);
+  const safeQrCodeUrl = safeExternalHref(liveOrder.qrcode_url, { allowDataImage: true });
 
   return (
     <Modal
@@ -93,9 +126,9 @@ export function CheckoutQrModal({
           </Button>
         ) : (
           <>
-            {!isExpired && liveOrder.pay_url ? (
+            {!isExpired && safePayUrl ? (
               <a
-                href={liveOrder.pay_url}
+                href={safePayUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="sn-btn sn-secondary"
@@ -147,9 +180,9 @@ export function CheckoutQrModal({
         ) : (
           <>
             <div className="rounded-xl bg-white p-3">
-              {liveOrder.qrcode_url && !imgFailed ? (
+              {safeQrCodeUrl && !imgFailed ? (
                 <img
-                  src={liveOrder.qrcode_url}
+                  src={safeQrCodeUrl}
                   alt={t("billing.scan_qr_alt")}
                   className="h-52 w-52 object-contain"
                   onError={() => setImgFailed(true)}

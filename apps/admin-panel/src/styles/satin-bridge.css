@@ -14,14 +14,12 @@
 @import "satin-ui/css/picker.css";
 @import "satin-ui/css/overlay.css";
 @import "satin-ui/css/feedback.css";
-@import "satin-ui/css/media.css";
 @import "satin-ui/css/data.css";
 @import "satin-ui/css/list.css";
 @import "satin-ui/css/scroll.css";
 @import "satin-ui/css/number.css";
 @import "satin-ui/css/shell.css";
 @import "satin-ui/css/header.css";
-@import "satin-ui/css/charts.css";
 
 @layer base {
   /* Satin 排版细节：中英文与数字自动留空，文件名与代码不插空。 */
@@ -36,11 +34,17 @@
     text-autospace: no-autospace;
   }
 
-  /* Satin 换主题交叉淡化（View Transitions）：整页合成线程淡入淡出，无单元素色差滞后。 */
+  /* Satin 换主题交叉淡化（View Transitions）：收敛至二档 220ms 整页合成线程淡入淡出。 */
   ::view-transition-old(root),
   ::view-transition-new(root) {
-    animation-duration: 0.3s;
-    animation-timing-function: var(--sn-ease-in-out);
+    animation-duration: 220ms;
+    animation-timing-function: var(--sn-ease-out-strong);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation: none !important;
+    }
   }
 }
 
@@ -362,11 +366,22 @@
     background: #3a3a3c;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.5);
   }
-  /* 深色模式下 --sn-sunken 与工作板 --sn-workspace 同为 #17171b，给分段轨道提供不透明中灰实色：
+  /* 深色模式下 --sn-sunken 与工作板 --sn-workspace 同为 #17171b，给所有分段轨道提供清晰中灰实色与细微描边：
      既保证在工作板/卡片上轮廓清晰、与 #3a3a3c 激活滑块层次分明，又在无背衬吸顶场景下绝不透字。 */
-  [data-theme="dark"] .sn-seg.bg-sn-sunken,
-  .dark .sn-seg.bg-sn-sunken {
-    background-color: color-mix(in srgb, #ffffff 7%, var(--sn-workspace));
+  [data-theme="dark"] .sn-seg,
+  .dark .sn-seg {
+    background-color: color-mix(in srgb, #ffffff 8%, var(--sn-workspace));
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  }
+  /* 深色模式下开关关闭态轨道若沿用 10% 浅透底色会融进深灰面板，提高轨道与描边对比度并柔和未开启球钮。 */
+  [data-theme="dark"] .sn-switch input:not(:checked) + .sn-track,
+  .dark .sn-switch input:not(:checked) + .sn-track {
+    background-color: rgba(255, 255, 255, 0.16);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  }
+  [data-theme="dark"] .sn-switch input:not(:checked) + .sn-track .sn-knob,
+  .dark .sn-switch input:not(:checked) + .sn-track .sn-knob {
+    background: #e5e5ea;
   }
   .dark:not([data-theme="dark"]) .sn-switch input:checked + .sn-track .sn-knob {
     background: #1c1c1e;
@@ -550,14 +565,14 @@
     border: 1px solid var(--sn-line);
   }
 
-  /* Satin 原生抽屉适配（对齐 overlay.css `.sn-drawer` / `.sn-drawer-scrim` 并兼容仅带 .dark 的场景） */
+  /* Satin 原生抽屉适配（对齐 overlay.css `.sn-drawer` / `.sn-drawer-scrim` 并收敛至三档 240ms 入 / 200ms 出） */
   .sn-drawer-scrim.cp-drawer-scrim {
     z-index: 200;
     border: 0;
     padding: 0;
     width: 100%;
     height: 100%;
-    transition: opacity 220ms var(--sn-ease-in);
+    transition: opacity 200ms var(--sn-ease-in);
   }
   .sn-drawer-scrim.cp-drawer-scrim.sn-open {
     transition: opacity 200ms var(--sn-ease-out);
@@ -571,6 +586,14 @@
     overflow: hidden;
     outline: none;
     color: var(--sn-label);
+    transition:
+      translate 200ms var(--sn-ease-in),
+      visibility 0s linear 200ms;
+  }
+  .sn-drawer.cp-drawer-panel.sn-open {
+    transition:
+      translate 240ms var(--sn-ease-open),
+      visibility 0s;
   }
   @media (max-width: 639px) {
     .sn-drawer.cp-drawer-panel {
@@ -597,30 +620,30 @@
     z-index: 10050;
   }
 
-  /* 桌面端侧边栏固定像素宽幅与平滑收起展开过渡（展开 224px ↔ 收起 56px，三段统一 10px 内边距 + 36px 图标槽，中轴锁定 28px 零漂移）。 */
+  /* 桌面端侧边栏固定像素宽幅与平滑收起展开过渡（收敛至三档 240ms；展开 224px ↔ 收起 56px）。 */
   .cp-sidebar {
     width: 224px;
-    transition: width 280ms var(--sn-ease-open);
+    transition: width 240ms var(--sn-ease-open);
   }
   .cp-sidebar[data-collapsed="true"] {
     width: 56px;
   }
 
-  /* 侧栏分组子项折叠容器：收起时文字 100ms 干脆淡出防窄栏腰斩，展开时先撑开再柔和淡入。 */
+  /* 侧栏分组子项折叠容器：收起时文字 120ms 干脆淡出防窄栏腰斩，展开时 220ms 顺滑推合。 */
   .cp-side-group-body {
     display: grid;
     grid-template-rows: 0fr;
     opacity: 0;
     transition:
-      grid-template-rows 240ms var(--sn-ease-open),
-      opacity 100ms var(--sn-ease-out);
+      grid-template-rows 220ms var(--sn-ease-open),
+      opacity 120ms var(--sn-ease-out);
   }
   .cp-side-group-body[data-list-visible="true"] {
     grid-template-rows: 1fr;
     opacity: 1;
     transition:
-      grid-template-rows 260ms var(--sn-ease-open),
-      opacity 180ms var(--sn-ease-out) 60ms;
+      grid-template-rows 220ms var(--sn-ease-open),
+      opacity 180ms var(--sn-ease-out) 40ms;
   }
 
   /* 侧栏流体滑动高亮条（对齐 Satin .sn-side-nav .sn-hl-bar）：
@@ -835,7 +858,7 @@
     }
   }
   .sn-word-in {
-    animation: sn-word-in 0.34s var(--sn-ease-out-strong) both;
+    animation: sn-word-in 240ms var(--sn-ease-out-strong) both;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -850,7 +873,9 @@
     .sn-collapsible,
     .cp-sidebar,
     .cp-side-group-body,
-    .cp-side-hl {
+    .cp-side-hl,
+    .cp-drawer-panel,
+    .cp-drawer-scrim {
       transition: none !important;
     }
   }

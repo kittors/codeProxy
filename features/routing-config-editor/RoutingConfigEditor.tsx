@@ -1,106 +1,35 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { Loader2, Pencil, Plus, Route, Trash2, TriangleAlert, X } from "@code-proxy/ui/icons";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { Pencil, Plus, Trash2, TriangleAlert } from "@code-proxy/ui/icons";
 import { useTranslation } from "react-i18next";
 import type { ChannelGroupChannelDetail } from "@code-proxy/api-client/endpoints/channel-groups";
-import { NO_ROUTING_CONFIG_SUPPORT, type RoutingConfigSupport } from "@code-proxy/api-client/endpoints/routing-config";
+import {
+  NO_ROUTING_CONFIG_SUPPORT,
+  type RoutingConfigSupport,
+} from "@code-proxy/api-client/endpoints/routing-config";
 import type {
   RoutingChannelGroupEntry,
-  RoutingChannelGroupMatchMode,
-  RoutingChannelGroupMemberEntry,
-  RoutingPathRouteEntry,
-  RoutingScheduling,
   VisualConfigValues,
 } from "@features/visual-config-editor";
+import { schedulingFromStrategy } from "@features/visual-config-editor";
 import {
-  defaultScheduling,
-  makeClientId,
-  schedulingFromStrategy,
-  strategyFromScheduling,
-} from "@features/visual-config-editor";
-import { Button, Callout, Checkbox, ConfirmModal, GRID_WIDTH, Modal, ScrollArea, Select } from "@code-proxy/ui";
-import { SearchableCheckboxMultiSelect, TextInput, useToast } from "@code-proxy/ui";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@code-proxy/ui";
-import { HoverTooltip, OverflowTooltip, TooltipChip } from "@code-proxy/ui";
-import { DataGrid, GridRowActions, gridRowActionsColumn, type DataGridColumn } from "@code-proxy/ui";
-import { Field, InfoTooltip, renderChannelTags } from "./fields";
-import type { RoutingModelLoadResult, RoutingModelOption } from "./types";
-import {
-  channelMatchesTags,
-  cloneMembers,
-  isDisabledChannel,
-  normalizeChannelName,
-  normalizeRoutePathInput,
-  normalizeRoutingModelOption,
-  normalizeTagName,
-  readChannelDisplayTags,
-  routePathInputIsRoot,
-  routePathUsesReservedPrefix,
-  schedulingLabel,
-  summarizeList,
-  summarizePriorityMode,
-  syncDraftChannels,
-  syncDraftTags,
-} from "./routingHelpers";
-import { DistributionField } from "./DistributionField";
-import { ModelSelectionPanel } from "./ModelSelectionPanel";
-import { StickyLimitFields, StreamGuardFields } from "./GroupLimitFields";
-import {
-  emptyStreamGuardsDraft,
-  streamGuardsError,
-  streamGuardsFromEntry,
-  streamGuardsToEntry,
-  type StreamGuardsDraft,
-} from "./streamGuards";
+  Button,
+  ConfirmModal,
+  DataGrid,
+  GRID_WIDTH,
+  GridRowActions,
+  HoverTooltip,
+  OverflowTooltip,
+  TooltipChip,
+  gridRowActionsColumn,
+  type DataGridColumn,
+} from "@code-proxy/ui";
+import type { RoutingModelLoadResult } from "./types";
+import { schedulingLabel, summarizeList, summarizePriorityMode } from "./routingHelpers";
 import { RoutingIssueModal } from "./RoutingIssueModal";
-import {
-  createModelSelectionDraft,
-  modelSelectionFromEntry,
-  modelSelectionSaveError,
-  serializeModelSelection,
-  type ModelSelectionDraft,
-} from "./modelSelectionDraft";
-
-/** 有失效渠道的行淡淡染红（走 DataGrid 的行底色变量，冻结格一起变）。 */
-const STALE_ROW_TINT = "[--grid-bg:color-mix(in_srgb,var(--sn-backdrop)_95%,var(--color-rose-500))]";
-
-const SYSTEM_DEFAULT_GROUP_NAME = "default";
-const SYSTEM_DEFAULT_GROUP_ID = "system-default-root";
-
-type GroupDraft = {
-  name: string;
-  description: string;
-  scheduling: RoutingScheduling;
-  excludeFromDefault: boolean;
-  matchMode: RoutingChannelGroupMatchMode;
-  channels: RoutingChannelGroupMemberEntry[];
-  tags: string[];
-  models: ModelSelectionDraft;
-  streamGuards: StreamGuardsDraft;
-  routes: RoutingPathRouteEntry[];
-};
+import { GroupEditorModal } from "./GroupEditorModal";
+import { STALE_ROW_TINT, useGroupDraftEditor } from "./useGroupDraftEditor";
 
 export type { RoutingModelOption } from "./types";
-
-const createEmptyGroupDraft = (support = NO_ROUTING_CONFIG_SUPPORT): GroupDraft => ({
-  name: "",
-  description: "",
-  scheduling: defaultScheduling(),
-  excludeFromDefault: false,
-  matchMode: "channels",
-  channels: [],
-  tags: [],
-  models: createModelSelectionDraft(support),
-  streamGuards: emptyStreamGuardsDraft(),
-  routes: [{ ...EMPTY_ROUTE_DRAFT() }],
-});
-
-const EMPTY_ROUTE_DRAFT = (): RoutingPathRouteEntry => ({
-  id: makeClientId(),
-  path: "",
-  group: "",
-  stripPrefix: true,
-  fallback: "none",
-});
 
 export function RoutingConfigEditor({
   title,
@@ -133,602 +62,30 @@ export function RoutingConfigEditor({
   onChange: (values: Partial<VisualConfigValues>) => void | boolean | Promise<void | boolean>;
 }) {
   const { t } = useTranslation();
-  const { notify } = useToast();
-  const [groupEditorOpen, setGroupEditorOpen] = useState(false);
-  const [groupEditorId, setGroupEditorId] = useState<string | null>(null);
   const [deleteGroupTarget, setDeleteGroupTarget] = useState<RoutingChannelGroupEntry | null>(null);
   const [issueGroup, setIssueGroup] = useState<RoutingChannelGroupEntry | null>(null);
-  const [groupDraft, setGroupDraft] = useState<GroupDraft>(() => createEmptyGroupDraft());
-  const [groupEditorTab, setGroupEditorTab] = useState<"basic" | "models">("basic");
-  const [groupSaving, setGroupSaving] = useState(false);
-  const [modelOptions, setModelOptions] = useState<RoutingModelOption[]>([]);
-  const [modelsLoading, setModelsLoading] = useState(false);
-  const [modelsError, setModelsError] = useState("");
 
-  const update = useCallback((patch: Partial<VisualConfigValues>) => onChange(patch), [onChange]);
-
-  const routesByGroup = useMemo(() => {
-    const map = new Map<string, RoutingPathRouteEntry[]>();
-    values.routingPathRoutes.forEach((route) => {
-      const key = route.group.trim().toLowerCase();
-      if (!key) return;
-      map.set(key, [...(map.get(key) ?? []), route]);
-    });
-    return map;
-  }, [values.routingPathRoutes]);
-
-  const displayGroups = useMemo<RoutingChannelGroupEntry[]>(() => {
-    const defaultIndex = values.routingChannelGroups.findIndex(
-      (group) => group.name.trim().toLowerCase() === SYSTEM_DEFAULT_GROUP_NAME,
-    );
-    if (defaultIndex >= 0) {
-      const defaultGroup = values.routingChannelGroups[defaultIndex];
-      return [
-        { ...defaultGroup, system: true },
-        ...values.routingChannelGroups.filter((_, index) => index !== defaultIndex),
-      ];
-    }
-    return [
-      {
-        id: SYSTEM_DEFAULT_GROUP_ID,
-        name: SYSTEM_DEFAULT_GROUP_NAME,
-        description: "",
-        strategy: "round-robin",
-        scheduling: defaultScheduling(),
-        excludeFromDefault: false,
-        matchMode: "channels",
-        channels: [],
-        tags: [],
-        allowedModels: [],
-        system: true,
-      },
-      ...values.routingChannelGroups,
-    ];
-  }, [values.routingChannelGroups]);
-
-  const channelOptions = useMemo(() => {
-    return availableChannels
-      .map((channel) => channel.trim())
-      .filter(Boolean)
-      .filter((channel, index, list) => list.indexOf(channel) === index)
-      .map((channel) => ({
-        value: channel,
-        label: (
-          <span className="flex min-w-0 items-center justify-between gap-2">
-            <span className="truncate">{channel}</span>
-            {renderChannelTags(
-              readChannelDisplayTags(availableChannelDetails[normalizeChannelName(channel)]),
-            )}
-          </span>
-        ),
-        searchText: channel,
-      }));
-  }, [availableChannelDetails, availableChannels]);
-
-  const tagOptions = useMemo(() => {
-    const seen = new Set<string>();
-    const tags: string[] = [];
-    Object.values(availableChannelDetails).forEach((detail) => {
-      readChannelDisplayTags(detail).forEach((tag) => {
-        const normalized = normalizeTagName(tag);
-        if (!normalized || seen.has(normalized)) return;
-        seen.add(normalized);
-        tags.push(normalized);
-      });
-    });
-    return tags
-      .sort((a, b) => a.localeCompare(b))
-      .map((tag) => ({
-        value: tag,
-        label: tag,
-        searchText: tag,
-      }));
-  }, [availableChannelDetails]);
-
-  const availableChannelSet = useMemo(() => {
-    return new Set(
-      availableChannels.map((channel) => normalizeChannelName(channel)).filter(Boolean),
-    );
-  }, [availableChannels]);
-
-  const getChannelDetail = useCallback(
-    (channelName: string, groupName?: string) => {
-      const channelKey = normalizeChannelName(channelName);
-      if (!channelKey) return undefined;
-      const groupKey = normalizeChannelName(groupName ?? "");
-      return (
-        (groupKey ? availableChannelDetailsByGroup[groupKey]?.[channelKey] : undefined) ??
-        availableChannelDetails[channelKey]
-      );
-    },
-    [availableChannelDetails, availableChannelDetailsByGroup],
-  );
-
-  const resolveGroupChannels = useCallback(
-    (group: Pick<RoutingChannelGroupEntry, "name" | "channels" | "matchMode" | "tags">) => {
-      const weightByChannel = new Map(
-        group.channels.map((channel) => [normalizeChannelName(channel.name), channel]),
-      );
-      const withConfiguredWeight = (channel: string, fallbackId: string) => {
-        const configured = weightByChannel.get(normalizeChannelName(channel));
-        return {
-          id: configured?.id ?? fallbackId,
-          name: channel,
-          priority: configured?.priority ?? "",
-        };
-      };
-
-      // The root group's membership is derived by the backend (every channel
-      // without a prefix that is not isolated), so its rows come from the
-      // resolved group listing rather than from a stored match list. Without
-      // this the root group would render an empty member table and there would
-      // be nowhere to set per-channel weights for it.
-      if (group.name.trim().toLowerCase() === SYSTEM_DEFAULT_GROUP_NAME) {
-        const members = availableChannelDetailsByGroup[SYSTEM_DEFAULT_GROUP_NAME] ?? {};
-        return Object.values(members)
-          .map((detail) => String(detail.name ?? "").trim())
-          .filter(Boolean)
-          .sort((a, b) => a.localeCompare(b))
-          .map((channel) => withConfiguredWeight(channel, `default-member-${normalizeChannelName(channel)}`));
-      }
-
-      if (group.matchMode !== "tags") return group.channels;
-      return availableChannels
-        .filter((channel) => channelMatchesTags(channel, group.tags ?? [], availableChannelDetails))
-        .map((channel) => withConfiguredWeight(channel, `tag-match-${normalizeChannelName(channel)}`));
-    },
-    [availableChannelDetails, availableChannelDetailsByGroup, availableChannels],
-  );
-
-  const getStaleChannels = useCallback(
-    (channels: RoutingChannelGroupMemberEntry[]) =>
-      channels.filter((channel) => {
-        const normalized = normalizeChannelName(channel.name);
-        return normalized && !availableChannelSet.has(normalized);
-      }),
-    [availableChannelSet],
-  );
-
-  const staleChannelsByGroup = useMemo(() => {
-    const map = new Map<string, RoutingChannelGroupMemberEntry[]>();
-    values.routingChannelGroups.forEach((group) => {
-      map.set(group.id, group.matchMode === "tags" ? [] : getStaleChannels(group.channels));
-    });
-    return map;
-  }, [getStaleChannels, values.routingChannelGroups]);
+  const editor = useGroupDraftEditor({
+    values,
+    modelGateSupport,
+    availableChannels,
+    availableChannelDetails,
+    availableChannelDetailsByGroup,
+    onRefreshAvailableChannels,
+    loadModelsForChannels,
+    onChange,
+  });
 
   const issueStaleChannels = useMemo(
-    () => (issueGroup ? (staleChannelsByGroup.get(issueGroup.id) ?? []) : []),
-    [issueGroup, staleChannelsByGroup],
-  );
-
-  const selectedChannelValues = useMemo(
-    () => groupDraft.channels.map((channel) => channel.name.trim()).filter(Boolean),
-    [groupDraft.channels],
-  );
-  const selectedTagValues = useMemo(() => syncDraftTags(groupDraft.tags), [groupDraft.tags]);
-  const resolvedDraftChannels = useMemo(
-    () => resolveGroupChannels(groupDraft),
-    [groupDraft, resolveGroupChannels],
-  );
-  const resolvedDraftChannelValues = useMemo(
-    () => resolvedDraftChannels.map((channel) => channel.name.trim()).filter(Boolean),
-    [resolvedDraftChannels],
-  );
-  const resolvedDraftChannelKey = useMemo(
-    () => resolvedDraftChannelValues.join("\n"),
-    [resolvedDraftChannelValues],
-  );
-
-  const editingSystemDefaultGroup =
-    groupEditorId === SYSTEM_DEFAULT_GROUP_ID ||
-    (groupEditorId !== null && groupDraft.name.trim().toLowerCase() === SYSTEM_DEFAULT_GROUP_NAME);
-
-  const primaryRoute = groupDraft.routes[0] ?? EMPTY_ROUTE_DRAFT();
-  const normalizedPrimaryRoutePath = useMemo(
-    () => normalizeRoutePathInput(primaryRoute.path),
-    [primaryRoute.path],
-  );
-
-  const draftStaleChannels = useMemo(() => {
-    if (groupDraft.matchMode === "tags") return [];
-    return getStaleChannels(groupDraft.channels);
-  }, [getStaleChannels, groupDraft.channels, groupDraft.matchMode]);
-
-  const draftStaleChannelIds = useMemo(
-    () => new Set(draftStaleChannels.map((channel) => channel.id)),
-    [draftStaleChannels],
-  );
-
-  const notifyStaleChannels = useCallback(
-    (groupName: string, staleChannels: RoutingChannelGroupMemberEntry[]) => {
-      if (staleChannels.length === 0) return;
-      const details = staleChannels
-        .map((channel) => `• ${channel.name.trim()}`)
-        .filter(Boolean)
-        .join("\n");
-      notify({
-        type: "warning",
-        title: t("channel_groups_page.stale_toast_title"),
-        message: `${t("channel_groups_page.stale_toast_message", {
-          count: staleChannels.length,
-          group: groupName || t("channel_groups_page.unnamed_group"),
-        })}\n${details}`,
-        duration: 2800,
-      });
-    },
-    [notify, t],
-  );
-
-  const groupDraftError = useMemo(() => {
-    const modelGateError = modelSelectionSaveError(groupDraft.models);
-    if (modelGateError) return t(modelGateError);
-    const guardError = streamGuardsError(groupDraft.streamGuards, modelGateSupport);
-    if (guardError) return t(guardError);
-    if (editingSystemDefaultGroup) return "";
-    if (!groupDraft.name.trim()) return t("channel_groups_page.group_name_required");
-    if (!primaryRoute.path.trim()) return t("channel_groups_page.route_path_required");
-    if (routePathInputIsRoot(primaryRoute.path)) {
-      return t("channel_groups_page.route_path_root_reserved");
-    }
-    if (!normalizedPrimaryRoutePath) return t("channel_groups_page.route_path_invalid");
-    if (routePathUsesReservedPrefix(normalizedPrimaryRoutePath)) {
-      return t("channel_groups_page.route_path_reserved");
-    }
-    const previousGroup = groupEditorId
-      ? values.routingChannelGroups.find((group) => group.id === groupEditorId)
-      : null;
-    const previousGroupName = previousGroup?.name.trim().toLowerCase() ?? "";
-    const duplicateRoute = values.routingPathRoutes.some((route) => {
-      if (
-        normalizeRoutePathInput(route.path).toLowerCase() !==
-        normalizedPrimaryRoutePath.toLowerCase()
-      ) {
-        return false;
-      }
-      return route.group.trim().toLowerCase() !== previousGroupName;
-    });
-    if (duplicateRoute) return t("channel_groups_page.route_path_duplicate");
-    if (groupDraft.matchMode === "tags") {
-      if (selectedTagValues.length === 0) return t("channel_groups_page.group_tags_required");
-    } else if (groupDraft.channels.length === 0) {
-      return t("channel_groups_page.group_channels_required");
-    }
-    if (draftStaleChannels.length > 0) {
-      return t("channel_groups_page.stale_channels_required_cleanup", {
-        count: draftStaleChannels.length,
-      });
-    }
-    return "";
-  }, [
-    draftStaleChannels.length,
-    editingSystemDefaultGroup,
-    groupDraft.channels.length,
-    groupDraft.matchMode,
-    groupDraft.models,
-    groupDraft.name,
-    groupDraft.streamGuards,
-    groupEditorId,
-    modelGateSupport,
-    normalizedPrimaryRoutePath,
-    primaryRoute.path,
-    selectedTagValues.length,
-    t,
-    values.routingChannelGroups,
-    values.routingPathRoutes,
-  ]);
-
-  const openCreateGroup = useCallback(() => {
-    void Promise.resolve(onRefreshAvailableChannels?.()).catch(() => undefined);
-    setGroupEditorId(null);
-    setGroupDraft(createEmptyGroupDraft(modelGateSupport));
-    setGroupEditorTab("basic");
-    setModelOptions([]);
-    setModelsError("");
-    setGroupEditorOpen(true);
-  }, [modelGateSupport, onRefreshAvailableChannels]);
-
-  const openEditGroup = useCallback(
-    (group: RoutingChannelGroupEntry, options?: { notifyStale?: boolean }) => {
-      void Promise.resolve(onRefreshAvailableChannels?.()).catch(() => undefined);
-      const isSystemDefault =
-        group.system || group.name.trim().toLowerCase() === SYSTEM_DEFAULT_GROUP_NAME;
-      const groupName = group.name.trim().toLowerCase();
-      const existingRoutes = values.routingPathRoutes
-        .filter((route) => route.group.trim().toLowerCase() === groupName)
-        .map((route) => ({ ...route, id: route.id || makeClientId() }))
-        .slice(0, 1);
-      setGroupEditorId(
-        isSystemDefault && group.id === SYSTEM_DEFAULT_GROUP_ID
-          ? SYSTEM_DEFAULT_GROUP_ID
-          : group.id,
-      );
-      setGroupDraft({
-        name: group.name,
-        description: group.description,
-        scheduling: group.scheduling ?? schedulingFromStrategy(group.strategy),
-        excludeFromDefault: isSystemDefault ? false : group.excludeFromDefault === true,
-        matchMode: isSystemDefault ? "channels" : (group.matchMode ?? "channels"),
-        channels: cloneMembers(group.channels),
-        tags: isSystemDefault ? [] : syncDraftTags(group.tags ?? []),
-        models: modelSelectionFromEntry(group, modelGateSupport),
-        streamGuards: streamGuardsFromEntry(group),
-        routes: isSystemDefault
-          ? []
-          : existingRoutes.length > 0
-            ? existingRoutes
-            : [{ ...EMPTY_ROUTE_DRAFT(), group: group.name.trim() }],
-      });
-      setGroupEditorTab("basic");
-      setModelOptions([]);
-      setModelsError("");
-      if (!isSystemDefault && options?.notifyStale !== false) {
-        notifyStaleChannels(group.name.trim(), staleChannelsByGroup.get(group.id) ?? []);
-      }
-      setGroupEditorOpen(true);
-    },
-    [
-      modelGateSupport,
-      notifyStaleChannels,
-      onRefreshAvailableChannels,
-      staleChannelsByGroup,
-      values.routingPathRoutes,
-    ],
-  );
-
-  const resetGroupEditor = useCallback(() => {
-    setGroupEditorOpen(false);
-    setGroupEditorId(null);
-    setGroupDraft(createEmptyGroupDraft());
-    setGroupEditorTab("basic");
-    setGroupSaving(false);
-    setModelOptions([]);
-    setModelsError("");
-  }, []);
-
-  const closeGroupEditor = useCallback(() => {
-    // Keep the modal open while the save request is in flight so the user can
-    // see the button loading state and is not left unsure whether it wrote.
-    if (groupSaving) return;
-    resetGroupEditor();
-  }, [groupSaving, resetGroupEditor]);
-
-  const updateDraftChannels = useCallback((selectedValues: string[]) => {
-    setGroupDraft((current) => ({
-      ...current,
-      channels: syncDraftChannels(current.channels, selectedValues),
-    }));
-  }, []);
-
-  const updateDraftTags = useCallback((selectedValues: string[]) => {
-    setGroupDraft((current) => ({
-      ...current,
-      tags: syncDraftTags(selectedValues),
-    }));
-  }, []);
-
-  const updateDraftChannelPriority = useCallback(
-    (target: RoutingChannelGroupMemberEntry, priority: string) => {
-      setGroupDraft((current) => ({
-        ...current,
-        // Members are derived (not stored) for tag-matched groups and for the
-        // root group, whose membership the backend resolves. Their rows carry
-        // synthetic ids, so the weight has to be upserted by channel name.
-        channels:
-          current.matchMode === "tags" ||
-          current.name.trim().toLowerCase() === SYSTEM_DEFAULT_GROUP_NAME
-            ? (() => {
-                const targetName = target.name.trim();
-                const normalizedTarget = normalizeChannelName(targetName);
-                if (!normalizedTarget) return current.channels;
-                const existingIndex = current.channels.findIndex(
-                  (channel) => normalizeChannelName(channel.name) === normalizedTarget,
-                );
-                if (existingIndex >= 0) {
-                  return current.channels.map((channel, index) =>
-                    index === existingIndex ? { ...channel, name: targetName, priority } : channel,
-                  );
-                }
-                return [
-                  ...current.channels,
-                  {
-                    id: target.id || makeClientId(),
-                    name: targetName,
-                    priority,
-                  },
-                ];
-              })()
-            : current.channels.map((channel) =>
-                channel.id === target.id ? { ...channel, priority } : channel,
-              ),
-      }));
-    },
-    [],
-  );
-
-  const removeDraftChannel = useCallback((channelId: string) => {
-    setGroupDraft((current) => ({
-      ...current,
-      channels: current.channels.filter((channel) => channel.id !== channelId),
-    }));
-  }, []);
-
-  const updateDraftModels = useCallback(
-    (update: (models: ModelSelectionDraft) => ModelSelectionDraft) => {
-      setGroupDraft((current) => {
-        const models = update(current.models);
-        return models === current.models ? current : { ...current, models };
-      });
-    },
-    [],
-  );
-
-  const updatePrimaryRoute = useCallback((patch: Partial<RoutingPathRouteEntry>) => {
-    setGroupDraft((current) => {
-      const currentRoute = current.routes[0] ?? {
-        ...EMPTY_ROUTE_DRAFT(),
-        group: current.name.trim(),
-      };
-      return {
-        ...current,
-        routes: [{ ...currentRoute, ...patch }],
-      };
-    });
-  }, []);
-
-  const saveGroupDraft = useCallback(async () => {
-    if (groupDraftError || groupSaving) return;
-
-    const savedFields = {
-      ...serializeModelSelection(groupDraft.models),
-      ...streamGuardsToEntry(groupDraft.streamGuards),
-    };
-    let patch: Partial<VisualConfigValues>;
-    if (editingSystemDefaultGroup) {
-      const existingDefault = values.routingChannelGroups.find(
-        (group) => group.name.trim().toLowerCase() === SYSTEM_DEFAULT_GROUP_NAME,
-      );
-      const defaultGroup: RoutingChannelGroupEntry = {
-        id: existingDefault?.id ?? makeClientId(),
-        name: SYSTEM_DEFAULT_GROUP_NAME,
-        description: existingDefault?.description ?? "",
-        strategy: strategyFromScheduling(groupDraft.scheduling),
-        scheduling: groupDraft.scheduling,
-        excludeFromDefault: false,
-        matchMode: "channels",
-        // Membership of the root group is implicit (every channel without a
-        // prefix), so the draft's channel rows exist only to carry weights.
-        // Serialization keeps them out of `match.channels` to avoid freezing
-        // today's channel list into an explicit match.
-        channels: cloneMembers(groupDraft.channels),
-        tags: [],
-        ...savedFields,
-      };
-      const defaultRoutes = values.routingPathRoutes.filter(
-        (route) => route.group.trim().toLowerCase() === SYSTEM_DEFAULT_GROUP_NAME,
-      );
-      patch = {
-        routingChannelGroups: existingDefault
-          ? values.routingChannelGroups.map((group) =>
-              group.id === existingDefault.id ? defaultGroup : group,
-            )
-          : [defaultGroup, ...values.routingChannelGroups],
-        routingPathRoutes: [
-          ...values.routingPathRoutes.filter(
-            (route) => route.group.trim().toLowerCase() !== SYSTEM_DEFAULT_GROUP_NAME,
-          ),
-          ...defaultRoutes,
-        ],
-      };
-    } else {
-      const groupName = groupDraft.name.trim();
-      const normalizedDraft: RoutingChannelGroupEntry = {
-        id: groupEditorId ?? makeClientId(),
-        name: groupName,
-        description: groupDraft.description.trim(),
-        strategy: strategyFromScheduling(groupDraft.scheduling),
-        scheduling: groupDraft.scheduling,
-        excludeFromDefault:
-          groupDraft.excludeFromDefault && groupName.toLowerCase() !== SYSTEM_DEFAULT_GROUP_NAME,
-        matchMode: groupDraft.matchMode,
-        tags: groupDraft.matchMode === "tags" ? syncDraftTags(groupDraft.tags) : [],
-        ...savedFields,
-        channels: (groupDraft.matchMode === "tags" ? resolvedDraftChannels : groupDraft.channels)
-          .map((channel) => ({
-            id: channel.id || makeClientId(),
-            name: channel.name.trim(),
-            priority: channel.priority.trim(),
-          }))
-          .filter(
-            (channel) => channel.name && (groupDraft.matchMode !== "tags" || channel.priority),
-          ),
-      };
-      const normalizedRoute = {
-        ...primaryRoute,
-        id: primaryRoute.id || makeClientId(),
-        path: normalizedPrimaryRoutePath,
-        group: groupName,
-      };
-      const normalizedRoutes = normalizedRoute.path
-        ? [
-            {
-              ...normalizedRoute,
-              group: groupName,
-            },
-          ]
-        : [];
-
-      if (groupEditorId) {
-        const previousGroup = values.routingChannelGroups.find(
-          (group) => group.id === groupEditorId,
-        );
-        const previousGroupName = previousGroup?.name.trim().toLowerCase() ?? "";
-        const otherRoutes = values.routingPathRoutes.filter(
-          (route) => route.group.trim().toLowerCase() !== previousGroupName,
-        );
-        patch = {
-          routingChannelGroups: values.routingChannelGroups.map((group) =>
-            group.id === groupEditorId ? normalizedDraft : group,
-          ),
-          routingPathRoutes: [...otherRoutes, ...normalizedRoutes],
-        };
-      } else {
-        patch = {
-          routingChannelGroups: [...values.routingChannelGroups, normalizedDraft],
-          routingPathRoutes: [...values.routingPathRoutes, ...normalizedRoutes],
-        };
-      }
-    }
-
-    setGroupSaving(true);
-    try {
-      // Await parent persistence when provided so the save button can show
-      // loading until the API finishes. Sync onChange (void) still resolves;
-      // async parents may return false to keep the modal open after a failed write.
-      const result = await Promise.resolve(update(patch));
-      if (result === false) {
-        setGroupSaving(false);
-        return;
-      }
-      resetGroupEditor();
-    } catch {
-      // Unexpected throw from onChange: keep modal open and clear loading.
-      setGroupSaving(false);
-    }
-  }, [
-    editingSystemDefaultGroup,
-    groupDraft,
-    groupDraftError,
-    groupEditorId,
-    groupSaving,
-    normalizedPrimaryRoutePath,
-    primaryRoute,
-    resetGroupEditor,
-    resolvedDraftChannels,
-    update,
-    values.routingChannelGroups,
-    values.routingPathRoutes,
-  ]);
-
-  const removeRoutingGroup = useCallback(
-    (groupId: string) => {
-      const removed = values.routingChannelGroups.find((group) => group.id === groupId);
-      const removedName = removed?.name.trim().toLowerCase() ?? "";
-      update({
-        routingChannelGroups: values.routingChannelGroups.filter((group) => group.id !== groupId),
-        routingPathRoutes: values.routingPathRoutes.filter(
-          (route) => route.group.trim().toLowerCase() !== removedName,
-        ),
-      });
-    },
-    [update, values.routingChannelGroups, values.routingPathRoutes],
+    () => (issueGroup ? (editor.staleChannelsByGroup.get(issueGroup.id) ?? []) : []),
+    [editor.staleChannelsByGroup, issueGroup],
   );
 
   const confirmRemoveRoutingGroup = useCallback(() => {
     if (!deleteGroupTarget) return;
-    removeRoutingGroup(deleteGroupTarget.id);
+    editor.removeRoutingGroup(deleteGroupTarget.id);
     setDeleteGroupTarget(null);
-  }, [deleteGroupTarget, removeRoutingGroup]);
+  }, [deleteGroupTarget, editor]);
 
   const groupColumns = useMemo<DataGridColumn<RoutingChannelGroupEntry>[]>(
     () => [
@@ -777,7 +134,7 @@ export function RoutingConfigEditor({
               </span>
             );
           }
-          const channels = resolveGroupChannels(group);
+          const channels = editor.resolveGroupChannels(group);
           return (
             <span className="inline-flex h-5 min-w-[24px] items-center justify-center rounded-md px-1.5 text-xs font-semibold tabular-nums bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07] colorful:bg-sky-50 colorful:text-sky-700 colorful:dark:bg-sky-900/30 colorful:dark:text-sky-300">
               {channels.length}
@@ -790,7 +147,7 @@ export function RoutingConfigEditor({
         header: t("channel_groups_page.table_status"),
         width: GRID_WIDTH.badge,
         cell: (group) => {
-          const staleChannels = staleChannelsByGroup.get(group.id) ?? [];
+          const staleChannels = editor.staleChannelsByGroup.get(group.id) ?? [];
           if (staleChannels.length === 0) {
             return (
               <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
@@ -848,14 +205,10 @@ export function RoutingConfigEditor({
               </span>
             );
           }
-          const channels = resolveGroupChannels(group);
+          const channels = editor.resolveGroupChannels(group);
           const names = channels.map((channel) => channel.name.trim()).filter(Boolean);
           if (names.length === 0) {
-            return (
-              <span className="text-sn-label3">
-                {t("channel_groups_page.none")}
-              </span>
-            );
+            return <span className="text-sn-label3">{t("channel_groups_page.none")}</span>;
           }
           return (
             <HoverTooltip
@@ -892,7 +245,7 @@ export function RoutingConfigEditor({
           // groups, which is exactly where a mis-set weight did the most damage.
           const scheduling = group.scheduling ?? schedulingFromStrategy(group.strategy);
           const weights = summarizePriorityMode(
-            resolveGroupChannels(group),
+            editor.resolveGroupChannels(group),
             "",
             t("channel_groups_page.priority_short"),
           );
@@ -914,14 +267,10 @@ export function RoutingConfigEditor({
           if (group.system) {
             return <span className="font-mono text-sn-label">/</span>;
           }
-          const routes = routesByGroup.get(group.name.trim().toLowerCase()) ?? [];
+          const routes = editor.routesByGroup.get(group.name.trim().toLowerCase()) ?? [];
           const routePaths = routes.map((route) => route.path.trim()).filter(Boolean);
           if (routePaths.length === 0) {
-            return (
-              <span className="text-sn-label3">
-                {t("channel_groups_page.none")}
-              </span>
-            );
+            return <span className="text-sn-label3">{t("channel_groups_page.none")}</span>;
           }
           return (
             <HoverTooltip
@@ -955,7 +304,7 @@ export function RoutingConfigEditor({
                 label: t("channel_groups_page.edit_group"),
                 icon: <Pencil />,
                 disabled,
-                onClick: () => openEditGroup(group),
+                onClick: () => editor.openEditGroup(group),
               },
               {
                 key: "delete",
@@ -971,180 +320,15 @@ export function RoutingConfigEditor({
         ),
       },
     ],
-    [disabled, openEditGroup, resolveGroupChannels, routesByGroup, staleChannelsByGroup, t],
-  );
-
-  const groupMemberColumns = useMemo<DataGridColumn<RoutingChannelGroupMemberEntry>[]>(
-    () => [
-      {
-        id: "channel",
-        header: t("channel_groups_page.table_channels"),
-        width: 240,
-        grow: true,
-        cell: (channel) => {
-          const detail = getChannelDetail(channel.name, groupDraft.name);
-          const displayTags = readChannelDisplayTags(detail);
-          const isStale = draftStaleChannelIds.has(channel.id);
-          const isDisabled = isDisabledChannel(detail);
-          return (
-            <OverflowTooltip content={channel.name} className="block min-w-0">
-              <span className="block min-w-0 whitespace-nowrap">
-                <span
-                  className={`flex min-w-0 items-center gap-2 truncate text-sm ${
-                    isStale
-                      ? "text-rose-700 dark:text-rose-200"
-                      : isDisabled
-                        ? "text-sn-label3"
-                        : "text-sn-label"
-                  }`}
-                >
-                  <span className="truncate">{channel.name}</span>
-                  {isStale ? (
-                    <span className="inline-flex shrink-0 items-center rounded-full bg-rose-500/10 px-2 py-0.5 text-2xs font-semibold text-rose-700 dark:text-rose-300">
-                      {t("channel_groups_page.deleted_badge")}
-                    </span>
-                  ) : null}
-                  {!isStale && isDisabled ? (
-                    <span className="inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-2xs font-semibold bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]">
-                      {t("channel_groups_page.disabled_badge")}
-                    </span>
-                  ) : null}
-                </span>
-                {displayTags.length > 0 ? (
-                  <span className="mt-1 flex flex-wrap gap-1">
-                    {displayTags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="inline-flex items-center rounded-full px-2 py-0.5 text-2xs font-semibold bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07] colorful:bg-sky-50 colorful:text-sky-700 colorful:dark:bg-sky-500/15 colorful:dark:text-sky-200"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </span>
-                ) : null}
-              </span>
-            </OverflowTooltip>
-          );
-        },
-      },
-      {
-        id: "priority",
-        header: t("channel_groups_page.channel_weight_label"),
-        width: GRID_WIDTH.badgeGroup,
-        overflowTooltip: false,
-        cell: (channel) => (
-          <TextInput
-            value={channel.priority}
-            onChange={(event) => {
-              const value = event.currentTarget.value;
-              if (!/^\d*$/.test(value)) return;
-              updateDraftChannelPriority(channel, value);
-            }}
-            placeholder="1"
-            inputMode="numeric"
-            pattern="[0-9]*"
-            disabled={disabled}
-          />
-        ),
-      },
-      ...(groupDraft.matchMode === "tags"
-        ? []
-        : [
-            {
-              id: "actions",
-              header: t("common.action"),
-              ...gridRowActionsColumn(1),
-              cell: (channel) => (
-                <GridRowActions
-                  actions={[
-                    {
-                      key: "remove",
-                      label: t("channel_groups_page.remove_channel"),
-                      icon: <X />,
-                      disabled,
-                      onClick: () => removeDraftChannel(channel.id),
-                    },
-                  ]}
-                />
-              ),
-            } satisfies DataGridColumn<RoutingChannelGroupMemberEntry>,
-          ]),
-    ],
     [
       disabled,
-      draftStaleChannelIds,
-      getChannelDetail,
-      groupDraft.name,
-      groupDraft.matchMode,
-      removeDraftChannel,
+      editor.openEditGroup,
+      editor.resolveGroupChannels,
+      editor.routesByGroup,
+      editor.staleChannelsByGroup,
       t,
-      updateDraftChannelPriority,
     ],
   );
-
-  useEffect(() => {
-    if (!groupEditorOpen || groupEditorTab !== "models") return;
-    if (
-      (!editingSystemDefaultGroup && resolvedDraftChannelValues.length === 0) ||
-      !loadModelsForChannels
-    ) {
-      setModelOptions([]);
-      setModelsError("");
-      return;
-    }
-
-    let cancelled = false;
-    setModelsLoading(true);
-    setModelsError("");
-    const savedGroupName =
-      !editingSystemDefaultGroup && groupEditorId
-        ? values.routingChannelGroups.find((group) => group.id === groupEditorId)?.name.trim()
-        : "";
-    // Existing groups need their saved backend scope for model availability; new
-    // drafts do not exist server-side yet, so they stay channel-scoped only.
-    const modelGroupName = editingSystemDefaultGroup
-      ? SYSTEM_DEFAULT_GROUP_NAME
-      : savedGroupName || undefined;
-    const modelLoader = modelGroupName
-      ? loadModelsForChannels(resolvedDraftChannelValues, modelGroupName)
-      : loadModelsForChannels(resolvedDraftChannelValues);
-    modelLoader
-      .then((models) => {
-        if (cancelled) return;
-        const optionMap = new Map<string, RoutingModelOption>();
-        for (const model of models) {
-          const option = normalizeRoutingModelOption(model);
-          if (!option) continue;
-          const key = option.id.toLowerCase();
-          if (!optionMap.has(key)) optionMap.set(key, option);
-        }
-        // Loading the list only changes what can be shown; the stored lists stay
-        // as they are until the operator edits them (see modelSelectionDraft.ts).
-        setModelOptions(Array.from(optionMap.values()).sort((a, b) => a.id.localeCompare(b.id)));
-      })
-      .catch((err: unknown) => {
-        if (cancelled) return;
-        const message =
-          err instanceof Error ? err.message : t("channel_groups_page.models_load_failed");
-        setModelsError(message);
-      })
-      .finally(() => {
-        if (!cancelled) setModelsLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [
-    groupEditorOpen,
-    groupEditorTab,
-    editingSystemDefaultGroup,
-    loadModelsForChannels,
-    groupEditorId,
-    resolvedDraftChannelKey,
-    t,
-    values.routingChannelGroups,
-  ]);
 
   return (
     <>
@@ -1157,7 +341,7 @@ export function RoutingConfigEditor({
           )}
           <div className="flex flex-wrap items-center gap-2">
             {headerActions}
-            <Button variant="primary" size="sm" onClick={openCreateGroup} disabled={disabled}>
+            <Button variant="primary" size="sm" onClick={editor.openCreateGroup} disabled={disabled}>
               <Plus size={14} />
               {t("channel_groups_page.add_group")}
             </Button>
@@ -1168,7 +352,7 @@ export function RoutingConfigEditor({
         <DataGrid<RoutingChannelGroupEntry>
           fill
           id="routing-channel-groups"
-          rows={displayGroups}
+          rows={editor.displayGroups}
           columns={groupColumns}
           rowKey={(group) => group.id}
           label={t("channel_groups_page.table_group")}
@@ -1176,7 +360,7 @@ export function RoutingConfigEditor({
           rowClassName={(group) =>
             group.system
               ? "[--grid-bg:var(--sn-fill-subtle)]"
-              : (staleChannelsByGroup.get(group.id)?.length ?? 0) > 0
+              : (editor.staleChannelsByGroup.get(group.id)?.length ?? 0) > 0
                 ? STALE_ROW_TINT
                 : undefined
           }
@@ -1192,385 +376,45 @@ export function RoutingConfigEditor({
         onCleanup={() => {
           const group = issueGroup;
           setIssueGroup(null);
-          if (group) openEditGroup(group, { notifyStale: false });
+          if (group) editor.openEditGroup(group, { notifyStale: false });
         }}
       />
 
-      <Modal
-        open={groupEditorOpen}
-        title={
-          editingSystemDefaultGroup
-            ? t("channel_groups_page.edit_system_default_route")
-            : groupEditorId
-              ? t("channel_groups_page.edit_group")
-              : t("channel_groups_page.add_group")
-        }
-        description={t("channel_groups_page.group_modal_desc")}
-        icon={<Route />}
-        onClose={closeGroupEditor}
-        maxWidth="max-w-4xl"
-        bodyTestId="group-editor-modal-body"
-        bodyHeightClassName="h-[560px] max-h-[calc(100vh-8rem)]"
-        bodyOverflowClassName="overflow-hidden"
-        bodyClassName="flex flex-col"
-        footerStart={
-          groupDraftError ? (
-            <span role="alert" className="text-sm font-medium text-rose-600 dark:text-rose-400">
-              {groupDraftError}
-            </span>
-          ) : null
-        }
-        footer={
-          <>
-            <Button
-              variant="ghost"
-              onClick={closeGroupEditor}
-              disabled={disabled || groupSaving}
-            >
-              {t("common.cancel")}
-            </Button>
-            <Button
-              variant="primary"
-              onClick={() => void saveGroupDraft()}
-              disabled={disabled || Boolean(groupDraftError) || groupSaving}
-              aria-busy={groupSaving || undefined}
-              data-testid="group-editor-save-button"
-            >
-              {groupSaving ? (
-                <>
-                  <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-                  {t("common.saving")}
-                </>
-              ) : groupEditorId ? (
-                t("common.save")
-              ) : (
-                t("common.add")
-              )}
-            </Button>
-          </>
-        }
-      >
-        <div className="flex min-h-0 flex-1 flex-col gap-5">
-          {draftStaleChannels.length > 0 ? (
-            <Callout tone="danger" role="alert" title={t("channel_groups_page.stale_alert_title")}>
-              {t("channel_groups_page.stale_alert_message", { count: draftStaleChannels.length })}
-              <span className="mt-2 flex flex-wrap gap-1.5">
-                {draftStaleChannels.map((channel) => (
-                  <span
-                    key={channel.id}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-sn-raised px-2.5 py-1 text-xs font-medium text-sn-label"
-                  >
-                    {channel.name}
-                    <span className="rounded-full bg-rose-500/10 px-1.5 py-px text-2xs font-medium text-rose-700 dark:text-rose-300">
-                      {t("channel_groups_page.deleted_badge")}
-                    </span>
-                  </span>
-                ))}
-              </span>
-            </Callout>
-          ) : null}
-
-          <Tabs
-            value={groupEditorTab}
-            onValueChange={(value) => setGroupEditorTab(value as "basic" | "models")}
-          >
-            <div data-testid="group-editor-tabs-shell" className="flex min-h-0 flex-1 flex-col">
-              <div className="shrink-0">
-                <TabsList>
-                  <TabsTrigger value="basic">
-                    {t("channel_groups_page.basic_config_tab")}
-                  </TabsTrigger>
-                  <TabsTrigger value="models">{t("channel_groups_page.models_tab")}</TabsTrigger>
-                </TabsList>
-              </div>
-
-              <div data-testid="group-editor-tab-viewport" className="mt-4 min-h-0 flex-1">
-                <TabsContent value="basic" className="h-full min-h-0">
-                  <ScrollArea
-                    data-testid="group-editor-basic-scroll-area"
-                    className="h-full min-h-0 -mr-5"
-                    contentClassName="space-y-5 pr-5"
-                    scrollbarVisibility="always"
-                  >
-                    {/* 先命名、再配置：名称、描述、访问路径放在最前面（与弹窗说明的顺序一致）；
-                        系统默认路径没有这几项。 */}
-                    {!editingSystemDefaultGroup ? (
-                      <>
-                        <div className="grid gap-4 md:grid-cols-2">
-                          <Field label={t("channel_groups_page.group_name_label")}>
-                            <TextInput
-                              value={groupDraft.name}
-                              onChange={(event) => {
-                                const value = event.currentTarget.value;
-                                setGroupDraft((current) => ({ ...current, name: value }));
-                              }}
-                              placeholder="pro"
-                              disabled={disabled}
-                            />
-                          </Field>
-                          <Field label={t("channel_groups_page.description_label")}>
-                            <TextInput
-                              value={groupDraft.description}
-                              onChange={(event) => {
-                                const value = event.currentTarget.value;
-                                setGroupDraft((current) => ({ ...current, description: value }));
-                              }}
-                              placeholder={t("channel_groups_page.description_placeholder")}
-                              disabled={disabled}
-                            />
-                          </Field>
-                        </div>
-
-                        <div className="grid gap-4 md:grid-cols-1">
-                          <Field
-                            label={t("channel_groups_page.route_path_label")}
-                            hint={t("channel_groups_page.route_path_hint")}
-                          >
-                            <TextInput
-                              value={primaryRoute.path}
-                              onChange={(event) =>
-                                updatePrimaryRoute({ path: event.currentTarget.value })
-                              }
-                              placeholder="/pro"
-                              disabled={disabled}
-                            />
-                          </Field>
-                        </div>
-                      </>
-                    ) : null}
-
-                    <DistributionField
-                      value={groupDraft.scheduling.distribution}
-                      resetAwareSupported={modelGateSupport.channelGroupResetAwareDistribution}
-                      disabled={disabled}
-                      onChange={(distribution) =>
-                        setGroupDraft((current) => ({
-                          ...current,
-                          scheduling: { ...current.scheduling, distribution },
-                        }))
-                      }
-                    />
-
-                    <label className="flex items-start gap-3 rounded-xl bg-sn-subtle px-3 py-3 text-sm">
-                      <Checkbox
-                        checked={groupDraft.scheduling.sticky.enabled}
-                        onCheckedChange={(checked) =>
-                          setGroupDraft((current) => ({
-                            ...current,
-                            scheduling: {
-                              ...current.scheduling,
-                              sticky: { ...current.scheduling.sticky, enabled: checked },
-                            },
-                          }))
-                        }
-                        disabled={disabled}
-                        aria-label={t("channel_groups_page.sticky_enabled_label")}
-                        className="mt-0.5"
-                      />
-                      <span className="min-w-0">
-                        <span className="flex items-center gap-1.5 font-semibold text-sn-label">
-                          <span>{t("channel_groups_page.sticky_enabled_label")}</span>
-                          <InfoTooltip content={t("channel_groups_page.sticky_enabled_tooltip")} />
-                        </span>
-                        <span className="mt-1 block text-xs leading-5 text-sn-label3">
-                          {t("channel_groups_page.sticky_enabled_hint")}
-                        </span>
-                      </span>
-                    </label>
-
-                    {groupDraft.scheduling.sticky.enabled ? (
-                      <StickyLimitFields
-                        sticky={groupDraft.scheduling.sticky}
-                        disabled={disabled}
-                        onChange={(patch) =>
-                          setGroupDraft((current) => ({
-                            ...current,
-                            scheduling: {
-                              ...current.scheduling,
-                              sticky: { ...current.scheduling.sticky, ...patch },
-                            },
-                          }))
-                        }
-                      />
-                    ) : null}
-
-                    <StreamGuardFields
-                      draft={groupDraft.streamGuards}
-                      support={modelGateSupport}
-                      disabled={disabled}
-                      onChange={(patch) =>
-                        setGroupDraft((current) => ({
-                          ...current,
-                          streamGuards: { ...current.streamGuards, ...patch },
-                        }))
-                      }
-                    />
-
-                    {!editingSystemDefaultGroup ? (
-                      <>
-                        <label className="flex items-start gap-3 rounded-xl bg-sn-subtle px-3 py-3 text-sm">
-                          <Checkbox
-                            checked={groupDraft.excludeFromDefault}
-                            onCheckedChange={(checked) =>
-                              setGroupDraft((current) => ({
-                                ...current,
-                                excludeFromDefault: checked,
-                              }))
-                            }
-                            disabled={disabled}
-                            aria-label={t("channel_groups_page.exclude_from_default_label")}
-                            className="mt-0.5"
-                          />
-                          <span className="min-w-0">
-                            <span className="flex items-center gap-1.5 font-semibold text-sn-label">
-                              <span>{t("channel_groups_page.exclude_from_default_label")}</span>
-                              <InfoTooltip
-                                content={t("channel_groups_page.exclude_from_default_tooltip")}
-                              />
-                            </span>
-                            <span className="mt-1 block text-xs leading-5 text-sn-label3">
-                              {t("channel_groups_page.exclude_from_default_hint")}
-                            </span>
-                          </span>
-                        </label>
-
-                        <Field
-                          label={t("channel_groups_page.match_strategy_label")}
-                          hint={t("channel_groups_page.match_strategy_hint")}
-                        >
-                          <Select
-                            aria-label={t("channel_groups_page.match_strategy_label")}
-                            value={groupDraft.matchMode}
-                            disabled={disabled}
-                            className="w-full"
-                            options={[
-                              {
-                                value: "channels",
-                                label: t("channel_groups_page.match_strategy_channels"),
-                              },
-                              {
-                                value: "tags",
-                                label: t("channel_groups_page.match_strategy_tags"),
-                              },
-                            ]}
-                            onChange={(value) => {
-                              const matchMode = value === "tags" ? "tags" : "channels";
-                              // Select reports re-picking the current value too. Only the
-                              // member set changes; resetting the model gate here used to
-                              // open the group to every model.
-                              setGroupDraft((current) =>
-                                current.matchMode === matchMode
-                                  ? current
-                                  : { ...current, matchMode },
-                              );
-                            }}
-                          />
-                        </Field>
-
-                        <div className="space-y-3">
-                          {groupDraft.matchMode === "tags" ? (
-                            <Field
-                              label={t("channel_groups_page.select_tag_label")}
-                              hint={t("channel_groups_page.select_tag_hint")}
-                            >
-                              <SearchableCheckboxMultiSelect
-                                value={selectedTagValues}
-                                onChange={updateDraftTags}
-                                options={tagOptions}
-                                placeholder={t("channel_groups_page.select_tag_placeholder")}
-                                searchPlaceholder={t("channel_groups_page.search_tag_placeholder")}
-                                selectFilteredLabel={t("channel_groups_page.select_filtered_tags")}
-                                deselectFilteredLabel={t(
-                                  "channel_groups_page.deselect_filtered_tags",
-                                )}
-                                selectedCountLabel={(count) =>
-                                  t("channel_groups_page.selected_tags_count", { count })
-                                }
-                                noResultsLabel={t("channel_groups_page.no_search_results")}
-                                aria-label={t("channel_groups_page.select_tag_label")}
-                                disabled={disabled}
-                              />
-                            </Field>
-                          ) : (
-                            <Field
-                              label={t("channel_groups_page.select_channel_label")}
-                              hint={t("channel_groups_page.select_channel_hint")}
-                            >
-                              <SearchableCheckboxMultiSelect
-                                value={selectedChannelValues}
-                                onChange={updateDraftChannels}
-                                options={channelOptions}
-                                placeholder={t("channel_groups_page.select_channel_placeholder")}
-                                searchPlaceholder={t(
-                                  "channel_groups_page.search_channel_placeholder",
-                                )}
-                                selectFilteredLabel={t(
-                                  "channel_groups_page.select_filtered_channels",
-                                )}
-                                deselectFilteredLabel={t(
-                                  "channel_groups_page.deselect_filtered_channels",
-                                )}
-                                selectedCountLabel={(count) =>
-                                  t("channel_groups_page.selected_channels_count", { count })
-                                }
-                                noResultsLabel={t("channel_groups_page.no_search_results")}
-                                aria-label={t("channel_groups_page.select_channel_label")}
-                                disabled={disabled}
-                              />
-                            </Field>
-                          )}
-                        </div>
-
-                      </>
-                    ) : null}
-
-                    {/* Shown for every group, including the root path: this is
-                        the only place per-channel weights can be set, and the
-                        root group used to hide it entirely. */}
-                    <DataGrid<RoutingChannelGroupMemberEntry>
-                      id="routing-channel-group-members"
-                      frame={false}
-                      rows={resolvedDraftChannels}
-                      columns={groupMemberColumns}
-                      rowKey={(channel) => channel.id}
-                      label={
-                        editingSystemDefaultGroup
-                          ? t("channel_groups_page.default_members_label")
-                          : groupDraft.matchMode === "tags"
-                            ? t("channel_groups_page.matched_channel_label")
-                            : t("channel_groups_page.select_channel_label")
-                      }
-                      empty={{
-                        title:
-                          groupDraft.matchMode === "tags"
-                            ? t("channel_groups_page.empty_matched_channels")
-                            : t("channel_groups_page.empty_group_channels"),
-                      }}
-                      rowClassName={(channel) =>
-                        draftStaleChannelIds.has(channel.id) ? STALE_ROW_TINT : undefined
-                      }
-                    />
-                  </ScrollArea>
-                </TabsContent>
-
-                <TabsContent value="models" className="flex h-full min-h-0 flex-col gap-3">
-                  <ModelSelectionPanel
-                    selection={groupDraft.models}
-                    modelOptions={modelOptions}
-                    modelsLoading={modelsLoading}
-                    modelsError={modelsError}
-                    needsChannels={
-                      !editingSystemDefaultGroup && resolvedDraftChannelValues.length === 0
-                    }
-                    disabled={disabled}
-                    onChange={updateDraftModels}
-                  />
-                </TabsContent>
-              </div>
-            </div>
-          </Tabs>
-        </div>
-      </Modal>
+      <GroupEditorModal
+        open={editor.groupEditorOpen}
+        groupEditorId={editor.groupEditorId}
+        editingSystemDefaultGroup={editor.editingSystemDefaultGroup}
+        groupDraft={editor.groupDraft}
+        setGroupDraft={editor.setGroupDraft}
+        groupEditorTab={editor.groupEditorTab}
+        setGroupEditorTab={editor.setGroupEditorTab}
+        groupSaving={editor.groupSaving}
+        groupDraftError={editor.groupDraftError}
+        disabled={disabled}
+        modelGateSupport={modelGateSupport}
+        availableChannels={availableChannels}
+        availableChannelDetails={availableChannelDetails}
+        tagOptions={editor.tagOptions}
+        selectedChannelValues={editor.selectedChannelValues}
+        selectedTagValues={editor.selectedTagValues}
+        resolvedDraftChannels={editor.resolvedDraftChannels}
+        resolvedDraftChannelValues={editor.resolvedDraftChannelValues}
+        primaryRoute={editor.primaryRoute}
+        draftStaleChannels={editor.draftStaleChannels}
+        draftStaleChannelIds={editor.draftStaleChannelIds}
+        modelOptions={editor.modelOptions}
+        modelsLoading={editor.modelsLoading}
+        modelsError={editor.modelsError}
+        getChannelDetail={editor.getChannelDetail}
+        onClose={editor.closeGroupEditor}
+        onSave={editor.saveGroupDraft}
+        onUpdatePrimaryRoute={editor.updatePrimaryRoute}
+        onUpdateDraftChannels={editor.updateDraftChannels}
+        onUpdateDraftTags={editor.updateDraftTags}
+        onUpdateDraftChannelPriority={editor.updateDraftChannelPriority}
+        onRemoveDraftChannel={editor.removeDraftChannel}
+        onUpdateDraftModels={editor.updateDraftModels}
+      />
 
       <ConfirmModal
         open={deleteGroupTarget !== null}
@@ -1580,7 +424,7 @@ export function RoutingConfigEditor({
           count:
             deleteGroupTarget === null
               ? 0
-              : (routesByGroup.get(deleteGroupTarget.name.trim().toLowerCase()) ?? []).length,
+              : (editor.routesByGroup.get(deleteGroupTarget.name.trim().toLowerCase()) ?? []).length,
         })}
         confirmText={t("channel_groups_page.delete_group_confirm")}
         onClose={() => setDeleteGroupTarget(null)}

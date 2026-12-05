@@ -189,8 +189,11 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const [serverBuildDate, setServerBuildDate] = useState<string | null>(null);
   const [principal, setPrincipal] = useState<ManagementPrincipal | null>(null);
   const [authFailureCode, setAuthFailureCode] = useState("");
-  // Monotonic op id so a slower bootstrap cannot overwrite a newer login.
+  // Monotonic op id so a slower bootstrap/login/logout cannot overwrite a newer auth transition.
   const bootstrapOpRef = useRef(0);
+  // Monotonic op id for platform-admin tenant switches, paired with bootstrapOpRef so
+  // concurrent switches or an intervening login/logout never write stale tenant state.
+  const tenantSwitchOpRef = useRef(0);
   // Highest rotation sequence applied here, so a broadcast that predates this
   // tab's own refresh cannot walk the session backwards to an older token.
   const rotationSeqRef = useRef(0);
@@ -386,10 +389,14 @@ export function AuthProvider({ children }: PropsWithChildren) {
       subscribeAuthBroadcast((message) => {
         if (isLocalPreviewMode()) return;
         if (message.type === "signed-out") {
+          // Invalidate any in-flight bootstrap/login/switchTenant before clearing state.
+          bootstrapOpRef.current += 1;
+          tenantSwitchOpRef.current += 1;
           // Mirror handleUnauthorized's cleanup, minus the re-broadcast that
           // would bounce the message back to the tab that sent it.
           setAuthFailureCode(message.code);
           setIsAuthenticated(false);
+          setIsRestoring(false);
           setPrincipal(null);
           clearPersistedAuthSnapshot();
           return;
@@ -435,12 +442,17 @@ export function AuthProvider({ children }: PropsWithChildren) {
         return;
       }
       const code = detail?.code?.trim() ?? "";
+      // Invalidate any in-flight bootstrap/login/switchTenant so a slow /me
+      // response cannot resurrect an invalidated session.
+      bootstrapOpRef.current += 1;
+      tenantSwitchOpRef.current += 1;
       // Deliberately no configureCredentials call: the client raised this because
       // it already shut its own gate, and re-configuring would reopen it with an
       // empty key. Transient refresh failures no longer land here, so reaching
       // this point means the session really is gone.
       setAuthFailureCode(code);
       setIsAuthenticated(false);
+      setIsRestoring(false);
       setPrincipal(null);
       syncActiveDataCacheTenant(DEFAULT_CACHE_TENANT_ID, { apiBase });
       clearPersistedAuthSnapshot();
@@ -482,7 +494,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       window.removeEventListener("server-version-update", handleVersion as EventListener);
       window.removeEventListener("auth-token-refreshed", handleTokenRefreshed as EventListener);
     };
-  }, [accessToken, apiBase, bootstrap, principal, refreshToken]);
+  }, [apiBase]);
 
   const login = useCallback(
     async (input: {
@@ -491,6 +503,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
       password: string;
       rememberPassword: boolean;
     }) => {
+      const op = ++bootstrapOpRef.current;
+      tenantSwitchOpRef.current += 1;
       const normalizedBase = normalizeApiBase(input.apiBase);
       // Login always starts on the home tenant; do not carry a previous override.
       configureCredentials(normalizedBase, "", null);
@@ -500,6 +514,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
         password: input.password,
         remember_me: input.rememberPassword,
       });
+      if (bootstrapOpRef.current !== op) {
+        return response.principal;
+      }
       configureCredentials(normalizedBase, response.access_token, response.refresh_token ?? "");
       configureTenant("");
       setApiBase(normalizedBase);
@@ -514,6 +531,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       });
       setAuthFailureCode("");
       setIsAuthenticated(true);
+      setIsRestoring(false);
       // Explicit empty override so a leftover legacy key cannot re-apply.
       persistSession({
         apiBase: normalizedBase,
@@ -541,6 +559,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
   // of logging back in. So: revoke, shut the gate, tell other tabs, drop the
   // snapshot, and only then touch state.
   const logout = useCallback(() => {
+    bootstrapOpRef.current += 1;
+    tenantSwitchOpRef.current += 1;
     // The client builds headers synchronously before its first await, so this
     // still carries the live token.
     void identityApi.logout().catch(() => undefined);
@@ -549,6 +569,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     publishSignedOut("user_logout");
     clearPersistedAuthSnapshot();
     setIsAuthenticated(false);
+    setIsRestoring(false);
     setAccessToken("");
     setRefreshToken("");
     setPrincipal(null);
@@ -564,6 +585,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const switchTenant = useCallback(
     async (tenantId: string) => {
       if (!principal?.platform_admin) return;
+      const sessionOp = bootstrapOpRef.current;
+      const switchOp = ++tenantSwitchOpRef.current;
+      const isSwitchCurrent = () =>
+        bootstrapOpRef.current === sessionOp && tenantSwitchOpRef.current === switchOp;
       const nextTenant = normalizeTenantOverride(tenantId);
       const previousTenant =
         principal.effective_tenant.id === principal.home_tenant.id
@@ -580,6 +605,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       });
       try {
         const response = await identityApi.me();
+        if (!isSwitchCurrent()) return;
         const effective = response.principal.effective_tenant;
         const confirmedOverride =
           effective.id === response.principal.home_tenant.id ? "" : effective.id;
@@ -594,6 +620,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
           accountId: response.principal.user.id,
         });
       } catch {
+        if (!isSwitchCurrent()) return;
         configureTenant(previousTenant);
         persistEffectiveTenantOverride(previousTenant);
         syncActiveDataCacheTenant(previousTenant || principal.home_tenant.id, {

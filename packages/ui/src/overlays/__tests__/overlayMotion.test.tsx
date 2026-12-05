@@ -1,6 +1,11 @@
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { DRAWER_EXIT_MS, OVERLAY_EXIT_MS } from "../../utils/motion";
+import {
+  DRAWER_EXIT_MS,
+  OVERLAY_ENTER_MS,
+  OVERLAY_EXIT_MS,
+  OVERLAY_TRANSFORM_ENTER_MS,
+} from "../../utils/motion";
 import { Drawer } from "../Drawer";
 import { Modal } from "../Modal";
 
@@ -42,14 +47,20 @@ describe("overlay presence", () => {
     flushTwoFrames();
     expect(dialog).toHaveAttribute("data-state", "open");
     expect(dialog).toHaveClass("sn-shown");
-    // 验证 Satin 权威 WAAPI 缩放（300ms cubic-bezier(0.22, 1, 0.36, 1)）与淡入（140ms cubic-bezier(0, 0, 0.58, 1)）。
+    // 验证克制三档 WAAPI 缩放（OVERLAY_TRANSFORM_ENTER_MS = 240ms）与淡入（OVERLAY_ENTER_MS = 140ms）。
     expect(animateSpy).toHaveBeenCalledWith(
       [{ transform: "scale(0.96)" }, { transform: "none" }],
-      expect.objectContaining({ duration: 300, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }),
+      expect.objectContaining({
+        duration: OVERLAY_TRANSFORM_ENTER_MS,
+        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+      }),
     );
     expect(animateSpy).toHaveBeenCalledWith(
       [{ opacity: 0 }, { opacity: 1 }],
-      expect.objectContaining({ duration: 140, easing: "cubic-bezier(0, 0, 0.58, 1)" }),
+      expect.objectContaining({
+        duration: OVERLAY_ENTER_MS,
+        easing: "cubic-bezier(0, 0, 0.58, 1)",
+      }),
     );
     animateSpy.mockRestore();
   });

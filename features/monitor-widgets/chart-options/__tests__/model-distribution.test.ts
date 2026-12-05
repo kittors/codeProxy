@@ -70,4 +70,16 @@ describe("modelDistributionColors", () => {
     );
     expect(colors).toEqual(CHART_CATEGORICAL.slice(0, 2));
   });
+
+  test("escapes HTML payloads in model distribution tooltip formatter", () => {
+    const option = createModelDistributionOption({
+      isDark: false,
+      data: [{ name: '<img src=x onerror="alert(1)">', value: 12 }],
+    });
+    const formatter = (option.tooltip as { formatter: (p: { name: string; value: number; percent: number }) => string })
+      .formatter;
+    const html = formatter({ name: '<img src=x onerror="alert(1)">', value: 12, percent: 100 });
+    expect(html).not.toContain("<img");
+    expect(html).toContain("&lt;img src=x onerror=&quot;alert(1)&quot;&gt;");
+  });
 });

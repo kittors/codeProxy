@@ -267,13 +267,13 @@ export function VisualConfigEditor({
             idPrefix={idPrefix}
             onChange={selectGroup}
           />
-          <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-3 sm:flex-none">
+          <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:ml-auto sm:w-auto sm:flex-nowrap sm:gap-3">
             <TextInput
               value={query}
               onChange={(event) => setQuery(event.currentTarget.value)}
               placeholder={t("config_ui.search_placeholder")}
               aria-label={t("config_ui.search_label")}
-              className="sm:w-64"
+              className="w-full min-w-0 sm:w-72"
               startAdornment={<Search size={15} className="text-sn-label3" aria-hidden="true" />}
               endAdornment={
                 query ? (
