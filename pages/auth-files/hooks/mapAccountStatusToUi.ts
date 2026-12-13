@@ -162,6 +162,13 @@ export const mapAccountStatusToQuotaState = (
     status: isError ? "error" : "success",
     items,
     planType: account.plan_type ?? undefined,
+    botFlagged: account.bot_flagged === true ? true : undefined,
+    botFlagSource:
+      account.bot_flagged === true &&
+      typeof account.bot_flag_source === "number" &&
+      account.bot_flag_source > 0
+        ? account.bot_flag_source
+        : undefined,
     resetCreditCount:
       typeof account.reset_credit_count === "number"
         ? account.reset_credit_count

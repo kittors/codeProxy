@@ -5,7 +5,7 @@ import { ImagePreviewOverlay } from "@code-proxy/ui";
 import type { ModelTestImage, ModelTestResult } from "@code-proxy/api-client";
 import { ImageResultCanvas, type CanvasState } from "@features/image-result-canvas";
 import { ModelTestInspector } from "./ModelTestInspector";
-import { ModelTestOutput, ProvenanceWarning, imageSource } from "./ModelTestOutput";
+import { ModelTestOutput, ProvenanceWarning, imageSource, sanitizeImageFormat } from "./ModelTestOutput";
 import { formatBytes } from "./modelTestModes";
 
 /**
@@ -145,6 +145,7 @@ export function ModelTestMediaPane({
  */
 function ImageCaption({ image, durationBadge }: { image: ModelTestImage; durationBadge: ReactNode }) {
   const { t } = useTranslation();
+  const source = imageSource(image);
   const dimensions = image.width && image.height ? `${image.width}×${image.height}` : "";
   const meta = [dimensions, image.format?.toUpperCase(), formatBytes(image.bytes)]
     .filter(Boolean)
@@ -157,14 +158,16 @@ function ImageCaption({ image, durationBadge }: { image: ModelTestImage; duratio
         <span className="truncate text-xs tabular-nums text-sn-label3">{meta}</span>
         <span className="flex shrink-0 items-center gap-2">
           {durationBadge}
-          <a
-            href={imageSource(image)}
-            download={`model-test.${image.format || "png"}`}
-            className="sn-btn sn-ghost sn-xs sn-ibtn sn-round"
-            aria-label={t("models_page.test_download_image")}
-          >
-            <Download size={13} aria-hidden />
-          </a>
+          {source ? (
+            <a
+              href={source}
+              download={`model-test.${sanitizeImageFormat(image.format)}`}
+              className="sn-btn sn-ghost sn-xs sn-ibtn sn-round"
+              aria-label={t("models_page.test_download_image")}
+            >
+              <Download size={13} aria-hidden />
+            </a>
+          ) : null}
         </span>
       </div>
       {image.c2pa?.present && generator ? (

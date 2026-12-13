@@ -1,3 +1,5 @@
+import { escapeChartHtml } from "@code-proxy/ui";
+
 export interface TrendChartTooltipItem {
   marker?: string;
   seriesName?: string;
@@ -12,7 +14,7 @@ export interface TrendChartTooltipItem {
  * 只取渐变的一端，深浅会和柱子对不上；自己画能保证色块就是图上那条线 / 那根柱的颜色。
  */
 const colorDot = (color: string) =>
-  `<span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:${color};margin-right:6px;flex:none"></span>`;
+  `<span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:${escapeChartHtml(color)};margin-right:6px;flex:none"></span>`;
 
 export const formatTrendChartTooltip = (
   params: unknown,
@@ -20,7 +22,7 @@ export const formatTrendChartTooltip = (
   seriesColors?: readonly string[],
 ): string => {
   const items: TrendChartTooltipItem[] = Array.isArray(params) ? params : [params as TrendChartTooltipItem];
-  const title = items[0]?.axisValueLabel ?? "";
+  const title = escapeChartHtml(items[0]?.axisValueLabel ?? "");
   const activeItems = items.filter((item) => {
     const val = item?.value;
     return val !== null && val !== undefined && val !== "" && val !== "--";
@@ -30,7 +32,7 @@ export const formatTrendChartTooltip = (
     const color =
       typeof item?.seriesIndex === "number" ? seriesColors?.[item.seriesIndex] : undefined;
     const marker = color ? colorDot(color) : (item?.marker ?? "");
-    const name = item?.seriesName ?? "";
+    const name = escapeChartHtml(item?.seriesName ?? "");
     const val = item?.value;
     let displayVal = String(val ?? "");
     if (item?.seriesType === "bar") {
@@ -40,7 +42,7 @@ export const formatTrendChartTooltip = (
     } else if (typeof val === "number" && Number.isFinite(val)) {
       displayVal = `${val.toFixed(1)}%`;
     }
-    return `<div style="display:flex;align-items:center;justify-content:space-between;gap:16px;"><span style="display:flex;align-items:center;">${marker}${name}</span><b>${displayVal}</b></div>`;
+    return `<div style="display:flex;align-items:center;justify-content:space-between;gap:16px;"><span style="display:flex;align-items:center;">${marker}${name}</span><b>${escapeChartHtml(displayVal)}</b></div>`;
   });
   return `<div><div style="font-weight:600;margin-bottom:4px;">${title}</div>${lines.join("")}</div>`;
 };

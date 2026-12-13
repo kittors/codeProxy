@@ -1,4 +1,4 @@
-import { chartPalette, chartTooltipStyle, withAlpha } from "@code-proxy/ui";
+import { chartPalette, chartTooltipStyle, escapeChartHtml, withAlpha } from "@code-proxy/ui";
 import { CHART_COLORS } from "../monitor-constants";
 import { formatCompact } from "../monitor-format";
 import type { ModelDistributionDatum } from "./types";
@@ -69,7 +69,7 @@ export const createModelDistributionOption = (input: {
       extraCssText: `${chartTooltipStyle(input.isDark).extraCssText} z-index: 10000;`,
       formatter: (params: { name: string; value: number; percent: number }) => {
         const valueLabel = formatCompact(params.value ?? 0);
-        return `${params.name}<br/>${valueLabel}（${(params.percent ?? 0).toFixed(1)}%）`;
+        return `${escapeChartHtml(params.name)}<br/>${escapeChartHtml(valueLabel)}（${(params.percent ?? 0).toFixed(1)}%）`;
       },
     },
     series: [

@@ -62,6 +62,10 @@ export const mergeQuotaState = (
     ...incoming,
     items: mergedItems,
     planType: incoming.planType ?? previous.planType,
+    // Always adopt the live server bot-flag reading so a freshly rotated token
+    // clears a previous warning instead of carrying it forward.
+    botFlagged: incoming.botFlagged,
+    botFlagSource: incoming.botFlagSource,
     resetCreditCount: incoming.resetCreditCount ?? previous.resetCreditCount,
     resetCreditExpirations:
       incoming.resetCreditExpirations ??

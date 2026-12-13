@@ -83,7 +83,7 @@ export function AppearanceSettings() {
   });
 
   return (
-    <div className="space-y-7 pb-2">
+    <div className="space-y-7 pb-5">
       <AppearancePreview />
 
       <Section title={t("appearance.style_title")}>

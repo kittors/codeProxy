@@ -86,7 +86,8 @@ export function MetricTiles({
       : t("monitor_center.tiles.delta_none");
 
   const rate = current.success_rate;
-  const rateLevel = successLevel(rate);
+  // 零请求空闲态下成功率为 0 并非服务故障，保持中性色避免与上方「空闲」状态语义冲突。
+  const rateLevel = current.requests > 0 ? successLevel(rate) : "ok";
   const hasLatencySamples = latency.total.samples > 0;
   const hasFirstTokenSamples = latency.first_token.samples > 0;
   const streamingShare = current.requests > 0 ? (current.streaming / current.requests) * 100 : 0;
@@ -316,7 +317,9 @@ function MetricTile({
         className={`mt-3 text-2xl leading-snug font-semibold tracking-tight tabular-nums ${tile.valueClassName ?? "text-sn-label"}`}
       >
         {tile.unavailable ? (
-          <span className="inline-block min-h-[1em]" aria-hidden="true" />
+          <span className="inline-block min-h-[1em] text-sn-label-off" aria-hidden="true">
+            —
+          </span>
         ) : (
           <AnimatedNumber value={tile.value} format={tile.format} />
         )}

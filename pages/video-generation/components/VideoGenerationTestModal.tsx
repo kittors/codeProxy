@@ -6,6 +6,7 @@ import {
   type VideoGenerationModel,
   type VideoGenerationTestResponse,
 } from "@code-proxy/api-client";
+import { safeExternalHref } from "@code-proxy/domain";
 import {
   Button,
   Callout,
@@ -63,6 +64,8 @@ export function VideoGenerationTestModal({
   const { t } = useTranslation();
   const formRef = useRef<HTMLFormElement | null>(null);
   const pollTimer = useRef<number | null>(null);
+  const mountedRef = useRef(true);
+  const pollGenRef = useRef(0);
   const [test, setTest] = useState<TestState>(emptyTestState);
   const [model, setModel] = useState("");
   const [prompt, setPrompt] = useState("");
@@ -71,12 +74,17 @@ export function VideoGenerationTestModal({
   const [aspectRatio, setAspectRatio] = useState(VIDEO_ASPECT_RATIOS[0]);
   const [resolution, setResolution] = useState(VIDEO_RESOLUTIONS[1]);
 
-  useEffect(
-    () => () => {
-      if (pollTimer.current !== null) window.clearTimeout(pollTimer.current);
-    },
-    [],
-  );
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      pollGenRef.current += 1;
+      if (pollTimer.current !== null) {
+        window.clearTimeout(pollTimer.current);
+        pollTimer.current = null;
+      }
+    };
+  }, []);
 
   // 目录到达前没有可选模型；到达后默认第一个，用户选过的不覆盖。
   const activeModel = model || models[0]?.id || "";
@@ -107,10 +115,11 @@ export function VideoGenerationTestModal({
   }, [open, reset]);
 
   const pollTask = useCallback(
-    (taskId: string) => {
+    (taskId: string, gen: number) => {
       void videoGenerationApi
         .getTestTask(taskId)
         .then((task) => {
+          if (!mountedRef.current || pollGenRef.current !== gen) return;
           if (task.status === "succeeded") {
             setTest({ running: false, phase: "", result: task.result ?? null, error: null });
             return;
@@ -122,9 +131,10 @@ export function VideoGenerationTestModal({
             return;
           }
           setTest((current) => ({ ...current, phase: task.phase ?? task.status }));
-          pollTimer.current = window.setTimeout(() => pollTask(taskId), TASK_POLL_INTERVAL_MS);
+          pollTimer.current = window.setTimeout(() => pollTask(taskId, gen), TASK_POLL_INTERVAL_MS);
         })
         .catch((error: unknown) => {
+          if (!mountedRef.current || pollGenRef.current !== gen) return;
           setTest({
             running: false,
             phase: "",
@@ -142,6 +152,11 @@ export function VideoGenerationTestModal({
       validation.focusFirstInvalid(formRef.current);
       return;
     }
+    if (pollTimer.current !== null) {
+      window.clearTimeout(pollTimer.current);
+      pollTimer.current = null;
+    }
+    const gen = ++pollGenRef.current;
     setTest({ running: true, phase: "queued", result: null, error: null });
     void videoGenerationApi
       .startTestTask({
@@ -152,8 +167,12 @@ export function VideoGenerationTestModal({
         resolution,
         ...(imageMode && imageUrl.trim() ? { image: imageUrl.trim() } : {}),
       })
-      .then((task) => pollTask(task.task_id))
+      .then((task) => {
+        if (!mountedRef.current || pollGenRef.current !== gen) return;
+        pollTask(task.task_id, gen);
+      })
       .catch((error: unknown) => {
+        if (!mountedRef.current || pollGenRef.current !== gen) return;
         setTest({
           running: false,
           phase: "",
@@ -320,24 +339,28 @@ export function VideoGenerationTestModal({
           </Callout>
         ) : null}
 
-        {test.result?.video?.url ? (
-          <div className="space-y-2">
-            {/* eslint-disable-next-line jsx-a11y/media-has-caption -- generated clip has no track */}
-            <video
-              src={test.result.video.url}
-              controls
-              className="w-full rounded-xl bg-sn-subtle"
-            />
-            <a
-              href={test.result.video.url}
-              target="_blank"
-              rel="noreferrer"
-              className="sn-link text-xs"
-            >
-              {t("video_generation.result_open_original")}
-            </a>
-          </div>
-        ) : null}
+        {(() => {
+          const safeVideoUrl = safeExternalHref(test.result?.video?.url);
+          if (!safeVideoUrl) return null;
+          return (
+            <div className="space-y-2">
+              {/* eslint-disable-next-line jsx-a11y/media-has-caption -- generated clip has no track */}
+              <video
+                src={safeVideoUrl}
+                controls
+                className="w-full rounded-xl bg-sn-subtle"
+              />
+              <a
+                href={safeVideoUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="sn-link text-xs"
+              >
+                {t("video_generation.result_open_original")}
+              </a>
+            </div>
+          );
+        })()}
       </form>
     </Modal>
   );

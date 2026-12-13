@@ -217,9 +217,9 @@ export function ActivityHeatmapCard({ overview, legacy, loading, isDark }: CardP
                   title={`${String(hour).padStart(2, "0")}:00 · ${formatMonitorCompact(value)}`}
                 >
                   <span
-                    className="w-full rounded-sm bg-sn-sunken transition-[height] duration-500 ease-sn-strong"
+                    className="h-full w-full origin-bottom rounded-sm bg-sn-sunken transition-transform duration-200 ease-[var(--sn-ease-out-strong)] motion-reduce:transition-none"
                     style={{
-                      height: `${Math.max(value > 0 ? 6 : 4, (value / maxHour) * 100)}%`,
+                      transform: `scaleY(${Math.max(value > 0 ? 0.06 : 0.04, value / maxHour)})`,
                       backgroundColor: value > 0 ? withAlpha(base, 0.55) : undefined,
                     }}
                   />

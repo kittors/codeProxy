@@ -8,7 +8,8 @@ import { Markdown } from "satin-ui/react/markdown";
 export function RichMarkdown({ proseClasses, text }: { proseClasses: string; text: string }) {
   return (
     <div className={proseClasses}>
-      <Markdown source={text} />
+      {/* 日志与上游响应属于不可信内容，必须禁用 html preview/live 沙箱脚本块。 */}
+      <Markdown source={text} allowLiveHtml={false} />
     </div>
   );
 }

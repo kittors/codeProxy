@@ -47,7 +47,7 @@ export function MaskingDayBars({ days }: { days: MaskDay[] }) {
             >
               <span
                 className={[
-                  "w-full rounded-xs transition-[height,opacity] duration-500 ease-sn-strong motion-safe:animate-[pm-bar-grow_700ms_cubic-bezier(0.16,1,0.3,1)]",
+                  "w-full origin-bottom rounded-xs transition-opacity duration-200 ease-[var(--sn-ease-out)] motion-reduce:transition-none motion-safe:animate-[pm-bar-grow_240ms_var(--sn-ease-out-strong)]",
                   day.places === 0
                     ? "h-[3px] bg-sn-label/[0.07] dark:bg-white/[0.08]"
                     : index === last

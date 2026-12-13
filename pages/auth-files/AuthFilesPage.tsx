@@ -1,30 +1,9 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import { useOptionalAuth } from "@app/providers/AuthProvider";
 import { useLocalStorage, useSensitiveDataMasking } from "@code-proxy/ui";
 import type { AuthFileItem } from "@code-proxy/api-client";
 import { proxiesApi, type ProxyPoolEntry } from "@code-proxy/api-client/endpoints/proxies";
-import { LazyAddAccountDialog } from "@features/oauth-login";
-import { AuthFileDetailModal } from "./components/AuthFileDetailModal";
-import { AuthFileTagsModal } from "./components/AuthFileTagsModal";
-import { AuthFilesExcludedTab } from "./components/AuthFilesExcludedTab";
-import { AuthFilesAliasTab } from "./components/AuthFilesAliasTab";
-import { AuthFilesFilesTab } from "./components/AuthFilesFilesTab";
-import { ImportModelsModal } from "./components/ImportModelsModal";
-import { GroupOverviewModal } from "./components/GroupOverviewModal";
-import { useAuthFilesDataState } from "./hooks/useAuthFilesDataState";
-import { useAuthFilesDetailEditors } from "./hooks/useAuthFilesDetailEditors";
-import {
-  useAuthFilesFileActions,
-  type AuthFilesUploadResult,
-} from "./hooks/useAuthFilesFileActions";
-import { useAuthFilesFilesPresentation } from "./hooks/useAuthFilesFilesPresentation";
-import { useAuthFilesListState } from "./hooks/useAuthFilesListState";
-import { useAuthFilesModelOwnerGroups } from "./hooks/useAuthFilesModelOwnerGroups";
-import { useAuthFilesQuotaState } from "./hooks/useAuthFilesQuotaState";
-import { useAuthFilesGroupOverview } from "./hooks/useAuthFilesGroupOverview";
-import { useAuthFilesOAuthConfig } from "./hooks/useAuthFilesOAuthConfig";
 import { resolveQuotaProvider } from "@features/quota-preview/quota-fetch";
 import {
   alignAuthFilesPageSizeToColumns,
@@ -37,7 +16,6 @@ import {
   getActiveCacheTenantId,
   normalizeAuthFilesCardColumns,
   normalizeProviderKey,
-  normalizeQuotaAutoRefreshMs,
   readAuthFilesUiState,
   resolveAuthFileStats,
   resolveFileType,
@@ -47,22 +25,30 @@ import {
   type AuthFilesCardColumns,
   type FilesViewMode,
 } from "@code-proxy/domain";
-import { AuthFilesConfigModal } from "./components/AuthFilesConfigModal";
-const LazyWarmupPolicyModal = lazy(() => import("./components/WarmupPolicyModal").then((m) => ({ default: m.WarmupPolicyModal })));
-import {
-  AuthFilesConfirmModal,
-  type AuthFilesConfirmAction,
-} from "./components/AuthFilesConfirmModal";
-import { useAuthFilesWarmup } from "./hooks/useAuthFilesWarmup";
-import { useAuthFilesCredentialActions } from "./hooks/useAuthFilesCredentialActions";
-import { useAuthFilesSharing } from "./hooks/useAuthFilesSharing";
-import { SharedAuthFilesPanel } from "./components/SharedAuthFilesPanel";
+import { AuthFilesFilesTab } from "./components/AuthFilesFilesTab";
+import { AuthFilesModals } from "./components/AuthFilesModals";
+import type { AuthFilesConfirmAction } from "./components/AuthFilesConfirmModal";
 import { useAddAccountDialogSync } from "./hooks/useAddAccountDialogSync";
+import { useAuthFilesCredentialActions } from "./hooks/useAuthFilesCredentialActions";
+import { useAuthFilesDataState } from "./hooks/useAuthFilesDataState";
+import { useAuthFilesDetailEditors } from "./hooks/useAuthFilesDetailEditors";
+import { useAuthFilesFileActions, type AuthFilesUploadResult } from "./hooks/useAuthFilesFileActions";
+import { useAuthFilesFilesPresentation } from "./hooks/useAuthFilesFilesPresentation";
+import { useAuthFilesGroupOverview } from "./hooks/useAuthFilesGroupOverview";
+import { useAuthFilesListState } from "./hooks/useAuthFilesListState";
+import { useAuthFilesModelOwnerGroups } from "./hooks/useAuthFilesModelOwnerGroups";
+import { useAuthFilesOAuthConfig } from "./hooks/useAuthFilesOAuthConfig";
+import { useAuthFilesQuotaState } from "./hooks/useAuthFilesQuotaState";
+import { useAuthFilesSharing } from "./hooks/useAuthFilesSharing";
+import { useAuthFilesWarmup } from "./hooks/useAuthFilesWarmup";
+
+const LazySharedAuthFilesPanel = lazy(() =>
+  import("./components/SharedAuthFilesPanel").then((m) => ({ default: m.SharedAuthFilesPanel })),
+);
 
 export type AuthFilesConfigModalTab = "excluded" | "alias";
 
 export function AuthFilesPage() {
-  const { t } = useTranslation();
   const auth = useOptionalAuth();
   // Account identity fingerprint is auth-file scoped (same as /identity-fingerprint/account
   // RBAC: auth_files.read/write). Must not use platform system.config.read, or ordinary
@@ -76,46 +62,12 @@ export function AuthFilesPage() {
 
   const [configModalTab, setConfigModalTab] = useState<AuthFilesConfigModalTab | null>(null);
   const [configSaving, setConfigSaving] = useState(false);
-  const {
-    isPending,
-    excludedLoading,
-    excluded,
-    excludedDraft,
-    setExcludedDraft,
-    excludedNewProvider,
-    setExcludedNewProvider,
-    excludedUnsupported,
-    aliasLoading,
-    aliasEditing,
-    setAliasEditing,
-    aliasNewChannel,
-    setAliasNewChannel,
-    aliasUnsupported,
-    importOpen,
-    setImportOpen,
-    importChannel,
-    importLoading,
-    importModels,
-    importSearch,
-    setImportSearch,
-    importSelected,
-    setImportSelected,
-    importFilteredModels,
-    refreshExcluded,
-    refreshAlias,
-    deleteExcludedProvider,
-    addExcludedProvider,
-    addAliasChannel,
-    deleteAliasChannel,
-    saveExcludedAll,
-    saveAliasAll,
-    openImport,
-    applyImport,
-  } = useAuthFilesOAuthConfig(
+  const oauthConfig = useAuthFilesOAuthConfig(
     !oauthExcludedEnabled && configModalTab === "excluded"
       ? "alias"
       : (configModalTab ?? "files"),
   );
+  const { saveExcludedAll, saveAliasAll } = oauthConfig;
 
   const {
     files,
@@ -200,54 +152,12 @@ export function AuthFilesPage() {
     };
   }, []);
 
-  const {
-    detailOpen,
-    setDetailOpen,
-    detailFile,
-    setDetailFile,
-    detailLoading,
-    detailText,
-    detailTab,
-    setDetailTab,
-    detailTrendWindow,
-    setDetailTrendWindow,
-    detailTrend,
-    detailTrendLoading,
-    detailTrendError,
-    identityFingerprintDetail,
-    identityFingerprintLoading,
-    identityFingerprintSaving,
-    identityFingerprintError,
-    selectIdentityFingerprintProfile,
-    useIdentityFingerprintCLIPreferred,
-    deleteIdentityFingerprintProfile,
-    refreshDetailTrend,
-    modelsLoading,
-    modelsFileType,
-    modelsList,
-    modelsError,
-    prefixProxyEditor,
-    setPrefixProxyEditor,
-    channelEditor,
-    setChannelEditor,
-    codexOAuthAdmissionEditor,
-    setCodexOAuthAdmissionEditor,
-    codexImageGenerationBridgeEditor,
-    setCodexImageGenerationBridgeEditor,
-    xaiEndpointEditor,
-    setXAIEndpointEditor,
-    loadModelsForDetail,
-    openDetail,
-    prefixProxyDirty,
-    codexOAuthAdmissionDirty,
-    codexImageGenerationBridgeDirty,
-    xaiEndpointDirty,
-    savePrefixProxy,
-    saveChannelEditor,
-    saveCodexOAuthAdmission,
-    saveCodexImageGenerationBridge,
-    saveXAIEndpoint,
-  } = useAuthFilesDetailEditors(loadAll, setFiles, identityFingerprintEnabled);
+  const detail = useAuthFilesDetailEditors(
+    loadAll,
+    setFiles,
+    identityFingerprintEnabled,
+  );
+  const { detailFile, setDetailFile, setDetailOpen, openDetail, refreshDetailTrend } = detail;
 
   const {
     modelOwnerGroupsLoading,
@@ -598,23 +508,7 @@ export function AuthFilesPage() {
 
   // Cycle usage for cards comes from status snapshot; no per-card trend fan-out on open.
 
-  const {
-    groupOverviewOpen,
-    setGroupOverviewOpen,
-    groupOverviewTab,
-    setGroupOverviewTab,
-    groupOverviewLoading,
-    groupTrendLoading,
-    formatAveragePercent,
-    groupOverviewTabs,
-    activeGroupOverview,
-    activeGroupRows,
-    activeGroupTitle,
-    groupOverviewChartOption,
-    refreshGroupOverview,
-    refreshGroupTrend,
-    openGroupOverview,
-  } = useAuthFilesGroupOverview({
+  const groupOverview = useAuthFilesGroupOverview({
     filter,
     filteredFiles,
     providerOptions,
@@ -627,6 +521,17 @@ export function AuthFilesPage() {
     resolveAuthFileStats,
     resolveProviderLabel,
   });
+
+  const openTagsEditor = useCallback((file: AuthFileItem) => {
+    setTagsEditorFileName(file.name);
+  }, []);
+  const closeTagsEditor = useCallback(() => {
+    setTagsEditorFileName(null);
+  }, []);
+  const closeWarmupPolicyModal = useCallback(() => {
+    setWarmupPolicyModalOpen(false);
+  }, [setWarmupPolicyModalOpen]);
+  const allFileNames = useMemo(() => files.map((file) => file.name), [files]);
 
   const filterChips = useMemo(
     () => ["all", ...providerOptions],
@@ -688,7 +593,7 @@ export function AuthFilesPage() {
     resettingCreditFileName,
     openDetail: openDetailWithQuotaRefresh,
     downloadAuthFile,
-    openTagsEditor: (file) => setTagsEditorFileName(file.name),
+    openTagsEditor,
     onReauthorizeFile: openReauthDialog,
     statusUpdating,
     setFileEnabled,
@@ -708,12 +613,7 @@ export function AuthFilesPage() {
     <div data-page-fill="always" className="flex flex-1 flex-col">
       {sharing.scopeSwitch}
       {sharing.scope === "shared" ? (
-        <SharedAuthFilesPanel
-          files={sharedFiles}
-          masked={masked}
-          renderRestrictionBadges={renderRestrictionBadges}
-          renderSubscriptionBadge={renderSubscriptionBadge}
-        />
+        <Suspense fallback={null}><LazySharedAuthFilesPanel files={sharedFiles} masked={masked} renderRestrictionBadges={renderRestrictionBadges} renderSubscriptionBadge={renderSubscriptionBadge} /></Suspense>
       ) : (
         <AuthFilesFilesTab
           fileInputRef={fileInputRef}
@@ -742,9 +642,8 @@ export function AuthFilesPage() {
           renderFilesViewModeTabs={renderFilesViewModeTabs}
           quotaAutoRefreshMs={quotaAutoRefreshMs}
           setQuotaAutoRefreshMsRaw={setQuotaAutoRefreshMsRaw}
-          normalizeQuotaAutoRefreshMs={normalizeQuotaAutoRefreshMs}
-          openGroupOverview={openGroupOverview}
-          groupOverviewLoading={groupOverviewLoading}
+          openGroupOverview={groupOverview.openGroupOverview}
+          groupOverviewLoading={groupOverview.groupOverviewLoading}
           filteredFiles={filteredFiles}
           refreshFilesAndQuota={refreshFilesAndQuota}
           usageLoading={usageLoading}
@@ -793,7 +692,6 @@ export function AuthFilesPage() {
           setFileEnabled={setFileEnabled}
           statusUpdating={statusUpdating}
           usageIndex={usageIndex}
-          resolveAuthFileStats={resolveAuthFileStats}
           toggleFileSelection={toggleFileSelection}
           resolveStickyDisplayPlanType={resolveStickyDisplayPlanType}
           renderRestrictionBadges={renderRestrictionBadges}
@@ -803,7 +701,7 @@ export function AuthFilesPage() {
           renderQuotaErrorBadge={renderQuotaErrorBadge}
           renderSharingBadges={sharing.renderSharingBadges}
           onShareFiles={sharing.onShareFiles}
-          openTagsEditor={(file) => setTagsEditorFileName(file.name)}
+          openTagsEditor={openTagsEditor}
           onReauthorizeFile={openReauthDialog}
           openDetail={openDetailWithQuotaRefresh}
           downloadAuthFile={downloadAuthFile}
@@ -819,184 +717,40 @@ export function AuthFilesPage() {
       )}
       {sharing.dialog}
 
-      <AuthFilesConfigModal
+      <AuthFilesModals
         configModalTab={configModalTab}
         setConfigModalTab={setConfigModalTab}
         closeConfigModal={closeConfigModal}
         saveConfigModal={saveConfigModal}
         configSaving={configSaving}
-        excludedLoading={excludedLoading}
-        aliasLoading={aliasLoading}
-        isPending={isPending}
         oauthExcludedEnabled={oauthExcludedEnabled}
-        t={t}
-        excludedContent={
-          <AuthFilesExcludedTab
-            excludedLoading={excludedLoading}
-            isPending={isPending}
-            refreshExcluded={refreshExcluded}
-            excludedUnsupported={excludedUnsupported}
-            excludedNewProvider={excludedNewProvider}
-            setExcludedNewProvider={setExcludedNewProvider}
-            addExcludedProvider={addExcludedProvider}
-            excluded={excluded}
-            excludedDraft={excludedDraft}
-            setExcludedDraft={setExcludedDraft}
-            deleteExcludedProvider={deleteExcludedProvider}
-            showHeading={false}
-          />
-        }
-        aliasContent={
-          <AuthFilesAliasTab
-            aliasLoading={aliasLoading}
-            isPending={isPending}
-            refreshAlias={refreshAlias}
-            aliasUnsupported={aliasUnsupported}
-            aliasNewChannel={aliasNewChannel}
-            setAliasNewChannel={setAliasNewChannel}
-            addAliasChannel={addAliasChannel}
-            aliasEditing={aliasEditing}
-            setAliasEditing={setAliasEditing}
-            openImport={openImport}
-            deleteAliasChannel={deleteAliasChannel}
-            showHeading={false}
-          />
-        }
-      />
-
-      <AuthFileDetailModal
-        open={detailOpen}
-        detailFile={
-          identityFingerprintEnabled || !detailFile
-            ? detailFile
-            : { ...detailFile, identity_fingerprint_summary: undefined }
-        }
-        detailLoading={detailLoading}
-        detailText={detailText}
-        detailTab={detailTab}
-        setDetailOpen={setDetailOpen}
-        setDetailTab={setDetailTab}
-        detailTrendWindow={detailTrendWindow}
-        setDetailTrendWindow={setDetailTrendWindow}
-        detailTrend={detailTrend}
-        detailTrendLoading={detailTrendLoading}
-        detailTrendError={detailTrendError}
-        identityFingerprintDetail={identityFingerprintDetail}
-        identityFingerprintLoading={identityFingerprintLoading}
-        identityFingerprintSaving={identityFingerprintSaving}
-        identityFingerprintError={identityFingerprintError}
-        selectIdentityFingerprintProfile={selectIdentityFingerprintProfile}
-        useIdentityFingerprintCLIPreferred={useIdentityFingerprintCLIPreferred}
-        deleteIdentityFingerprintProfile={deleteIdentityFingerprintProfile}
-        refreshDetailTrend={refreshDetailTrend}
-        loadModelsForDetail={loadModelsForDetail}
+        oauthConfig={oauthConfig}
+        detail={detail}
+        identityFingerprintEnabled={identityFingerprintEnabled}
         loadModelOwnerGroups={loadModelOwnerGroups}
-        modelsLoading={modelsLoading}
-        modelsError={modelsError}
-        modelsList={modelsList}
-        modelsFileType={modelsFileType}
         modelOwnerGroupsLoading={modelOwnerGroupsLoading}
-        mappedModelOwnerGroup={detailModelOwnerGroup}
-        mappedModelOwnerValue={detailModelOwnerValue}
-        excluded={excluded}
-        quotaState={
-          detailFile ? (quotaByFileName[detailFile.name] ?? null) : null
-        }
-        prefixProxyEditor={prefixProxyEditor}
-        setPrefixProxyEditor={setPrefixProxyEditor}
-        prefixProxyDirty={prefixProxyDirty}
-        savePrefixProxy={savePrefixProxy}
+        detailModelOwnerGroup={detailModelOwnerGroup}
+        detailModelOwnerValue={detailModelOwnerValue}
+        quotaByFileName={quotaByFileName}
         proxyPoolEntries={proxyPoolEntries}
-        channelEditor={channelEditor}
-        setChannelEditor={setChannelEditor}
-        saveChannelEditor={saveChannelEditor}
-        codexOAuthAdmissionEditor={codexOAuthAdmissionEditor}
-        setCodexOAuthAdmissionEditor={setCodexOAuthAdmissionEditor}
-        codexOAuthAdmissionDirty={codexOAuthAdmissionDirty}
-        saveCodexOAuthAdmission={saveCodexOAuthAdmission}
-        codexImageGenerationBridgeEditor={codexImageGenerationBridgeEditor}
-        setCodexImageGenerationBridgeEditor={setCodexImageGenerationBridgeEditor}
-        codexImageGenerationBridgeDirty={codexImageGenerationBridgeDirty}
-        saveCodexImageGenerationBridge={saveCodexImageGenerationBridge}
-        xaiEndpointEditor={xaiEndpointEditor}
-        setXAIEndpointEditor={setXAIEndpointEditor}
-        xaiEndpointDirty={xaiEndpointDirty}
-        saveXAIEndpoint={saveXAIEndpoint}
-      />
-
-      <ImportModelsModal
-        open={importOpen}
-        importChannel={importChannel}
-        importLoading={importLoading}
-        importModels={importModels}
-        importFilteredModels={importFilteredModels}
-        importSearch={importSearch}
-        setImportSearch={setImportSearch}
-        importSelected={importSelected}
-        setImportSelected={setImportSelected}
-        setImportOpen={setImportOpen}
-        applyImport={applyImport}
-      />
-
-      <AuthFileTagsModal
-        open={tagsEditorFile !== null}
-        file={tagsEditorFile}
-        saving={Boolean(tagsEditorFile && tagSavingByName[tagsEditorFile.name])}
-        onClose={() => setTagsEditorFileName(null)}
-        onSave={saveAuthFileTags}
-      />
-
-      <Suspense fallback={null}>
-        <LazyAddAccountDialog
-          {...oauthDialogProps}
-          proxyPoolEntries={proxyPoolEntries}
-          apiBase={auth?.state.apiBase}
-        />
-      </Suspense>
-
-      <GroupOverviewModal
-        open={groupOverviewOpen}
-        onClose={() => setGroupOverviewOpen(false)}
-        groupOverviewTab={groupOverviewTab}
-        setGroupOverviewTab={setGroupOverviewTab}
-        groupOverviewTabs={groupOverviewTabs}
-        resolveProviderLabel={resolveProviderLabel}
-        groupOverviewLoading={groupOverviewLoading}
-        groupTrendLoading={groupTrendLoading}
-        refreshGroupOverview={refreshGroupOverview}
-        refreshGroupTrend={refreshGroupTrend}
-        activeGroupTitle={activeGroupTitle}
-        activeGroupRows={activeGroupRows}
-        activeGroupOverview={activeGroupOverview}
-        formatAveragePercent={formatAveragePercent}
-        groupOverviewChartOption={groupOverviewChartOption}
-      />
-
-      <AuthFilesConfirmModal
+        tagsEditorFile={tagsEditorFile}
+        tagSavingByName={tagSavingByName}
+        closeTagsEditor={closeTagsEditor}
+        saveAuthFileTags={saveAuthFileTags}
+        oauthDialogProps={oauthDialogProps}
+        apiBase={auth?.state.apiBase}
+        groupOverview={groupOverview}
         confirm={confirm}
-        resetCreditCount={
-          confirm?.type === "resetCredit"
-            ? (quotaByFileName[confirm.file.name]?.resetCreditCount ?? 0)
-            : 0
-        }
-        sharedCount={confirm?.type === "deleteSelection" ? sharing.countShared(confirm.names) : 0}
-        busy={confirm?.type === "resetCredit" ? Boolean(resettingCreditFileName) : deletingAll}
-        onClose={() => {
-          if (resettingCreditFileName) return;
-          setConfirm(null);
-        }}
-        onConfirm={(action) => {
-          const done = () => setConfirm(null);
-          if (action.type === "resetCredit") void handleResetCredit(action.file).finally(done);
-          else void handleDeleteSelection(action.names).finally(done);
-        }}
+        setConfirm={setConfirm}
+        countShared={sharing.countShared}
+        resettingCreditFileName={resettingCreditFileName}
+        deletingAll={deletingAll}
+        handleResetCredit={handleResetCredit}
+        handleDeleteSelection={handleDeleteSelection}
+        warmupPolicyModalOpen={warmupPolicyModalOpen}
+        closeWarmupPolicyModal={closeWarmupPolicyModal}
+        allFileNames={allFileNames}
       />
-
-      {warmupPolicyModalOpen ? (
-        <Suspense fallback={null}>
-          <LazyWarmupPolicyModal open onClose={() => setWarmupPolicyModalOpen(false)} allFileNames={files.map((f) => f.name)} />
-        </Suspense>
-      ) : null}
     </div>
   );
 }

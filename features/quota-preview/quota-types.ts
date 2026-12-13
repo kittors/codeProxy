@@ -19,6 +19,8 @@ export type QuotaState = {
   status: QuotaStatus;
   items: QuotaItem[];
   planType?: string;
+  botFlagged?: boolean;
+  botFlagSource?: number;
   resetCreditCount?: number;
   resetCreditExpirations?: string[];
   error?: string;

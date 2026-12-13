@@ -1,6 +1,6 @@
 # codeProxy Bundle Baseline
 
-更新时间：2026-12-03 09:41 +0800（刷新自 #1137 以来累计的入口与页面体积基线，并纳入零依赖轻量下拉虚拟滚动、远程搜索分页与弹窗浮层边界约束；`index` 相比 #1137 累计增长 +6.19 kB gzip，其中本次改动约 +1.5 kB gzip）
+更新时间：2026-12-05 08:13 +0800（锁定按需树摇 `echarts/core`、移除 `echarts-for-react` / `zustand` / `charts.css` 与弹窗懒加载后的全量产物基线，并修复 `scripts/bundle-diff.mjs` 短前缀吞并 `vendor-satin-markdown` 的匹配缺陷；`vendor-echarts` 净降 `-176.00 kB gzip`、`index` 净降 `-8.01 kB gzip`、`index.css` 净降 `-2.27 kB gzip`）
 
 ## 当前构建命令
 
@@ -11,20 +11,20 @@ bun run build
 
 ## 当前关键产物
 
-| Chunk                   |       Size |      Gzip | 备注                                                                        |
-| ----------------------- | ---------: | --------: | --------------------------------------------------------------------------- |
-| `vendor-echarts`        | 1118.03 kB | 375.96 kB | 图表主依赖，明显过大；6.1.0 为 XSS 安全修复（GHSA-fgmj-fm8m-jvvx）后的体积 |
-| `vendor-satin`          |  126.76 kB |  43.70 kB | Satin UI 核心引擎（含 149 枚 Solar 双色调图标、浮层定位/关闭栈、Avatar、Progress、NumberFlow、ScrollArea、EmptyArt、Loader、CommandPalette 等） |
-| `vendor-satin-markdown` |   35.45 kB |  14.42 kB | 按需懒加载的零依赖 Satin Markdown 渲染器（取代原 263.84 kB gzip 的 `vendor-markdown`，净减重 -249.42 kB gzip） |
-| `index`                 |  348.85 kB | 109.99 kB | 主入口脚本（含零依赖动态行高下拉虚拟滚动、远程分页搜索与弹窗边界防溢出；已彻底移除 `framer-motion` 与入口 `@tanstack/react-virtual` 静态依赖） |
-| `index.css`             |  748.27 kB | 134.78 kB | 入口样式表（`.sn-field` 补齐 `grid-template-columns: minmax(0, 1fr)`，净减重 -0.92 kB gzip） |
-| `ConfigPage`            |  141.41 kB |  42.53 kB | 接入 Satin 分组流体滑块、表单控件与 Solar 图标（-0.91 kB gzip）；低于 `< 80 kB gzip` 页面预算 |
-| `AuthFilesPage`         |  254.67 kB |  73.70 kB | 接入 Satin 复选框/加载器/胶囊选择器与 Solar 图标（-1.80 kB gzip）；低于 `< 80 kB gzip` 页面预算 |
-| `ProvidersPage`         |  125.80 kB |  33.83 kB | 接入 Satin 控件、复制翻转/测速加载微动效与 Solar 图标（-0.86 kB gzip）；低于 `< 80 kB gzip` 页面预算 |
-| `MonitorPage`           |   83.09 kB |  25.31 kB | 监控中心接入 Satin 实时状态胶囊、芯片与 Solar 图标（-1.42 kB gzip）；低于 `< 80 kB gzip` 页面预算 |
-| `LogsPage`              |   19.39 kB |   6.31 kB | 已拆为 live logs / error logs / helpers                                     |
-| `EChartRenderer`        |    4.03 kB |   1.59 kB | 图表实际渲染器按需要加载                                                    |
-| `rendering-markdown`    |    0.26 kB |   0.20 kB | 按交互加载的 Markdown 入口，重依赖已切换至轻量 `vendor-satin-markdown`      |
+| Chunk                   |      Size |      Gzip | 备注                                                                        |
+| ----------------------- | --------: | --------: | --------------------------------------------------------------------------- |
+| `vendor-echarts`        | 585.36 kB | 199.96 kB | 迁移至按需引入 `echarts/core` 并移除 `echarts-for-react`（较 375.96 kB gzip 净降 -176.00 kB / -46.8%） |
+| `vendor-satin`          | 127.36 kB |  43.99 kB | Satin UI 核心引擎（含 `NumberFlow` 单字符静止态基线修复与微动效三档收敛） |
+| `vendor-satin-markdown` |  35.88 kB |  14.56 kB | 按需懒加载的零依赖 Satin Markdown 渲染器（已修复 `bundle-diff.mjs` 前缀吞并并强化 CSS 注释/iframe 沙箱） |
+| `index`                 | 320.34 kB | 101.98 kB | 主入口脚本（清理死代码与未使用 `zustand`，较 109.99 kB gzip 净降 -8.01 kB / -7.3%） |
+| `index.css`             | 738.04 kB | 132.51 kB | 入口样式表（移除未使用的 `charts.css` 与重复 `media.css` 引入，较 134.78 kB gzip 净降 -2.27 kB） |
+| `ConfigPage`            | 142.29 kB |  42.62 kB | 系统配置页（已拆出 `useGroupDraftEditor` 与 `GroupEditorModal`）；低于 `< 80 kB gzip` 页面预算 |
+| `AuthFilesPage`         | 266.86 kB |  78.08 kB | AI 账号页（已降至 756 行移出超长文件基线，低频弹窗按需懒加载）；距 `< 80 kB gzip` 页面预算余 1.92 kB |
+| `ProvidersPage`         | 126.60 kB |  34.06 kB | AI 供应商页（统一共享 `<VendorIcon>` 与 1440px 11 标签紧凑排版）；低于 `< 80 kB gzip` 页面预算 |
+| `MonitorPage`           |  87.48 kB |  26.57 kB | 监控中心（接入共享 `useLiveNow` 倒计时桶）；低于 `< 80 kB gzip` 页面预算 |
+| `LogsPage`              |  19.72 kB |   6.39 kB | 已拆为 live logs / error logs / helpers                                     |
+| `EChartRenderer`        |   4.41 kB |   1.76 kB | 图表实际渲染器按需加载（直连 `echarts/core` 注册当前使用图表/组件子集）       |
+| `rendering-markdown`    |   0.31 kB |   0.23 kB | 按交互加载的 Markdown 入口，重依赖走轻量 `vendor-satin-markdown`              |
 
 ## 目标预算
 
@@ -36,15 +36,14 @@ bun run build
 
 | 页面/模块         |                  当前体积 | 预算状态       | 最近治理结果                                                                                                    |
 | ----------------- | ------------------------: | -------------- | --------------------------------------------------------------------------------------------------------------- |
-| `AuthFilesPage`   | 259.10 kB / 75.23 kB gzip | 通过           | 2026-11-21 订阅时间改由上游实时读取（卡片徽标、详情只读区），约 +1 kB；距 `< 80 kB gzip` 页面预算余约 4.8 kB |
-| `ConfigPage`      | 119.60 kB / 33.35 kB gzip | 通过           | 已拆出 runtime panel / visual payload editors，并复用 feature 侧 visual config hook |
-| `ProvidersPage`   | 121.98 kB / 30.85 kB gzip | 通过且低于预算 | OpenAI tab、usage summary、provider editor hooks 已完成拆分 |
-| `MonitorPage`     |  74.70 kB / 23.20 kB gzip | 通过且低于预算 | 2026-10-07 监控中心重做：模块拆在 `pages/monitor/{components,charts,model,hooks}`；三十多条迷你趋势用纯 SVG，不为每条起 echarts 实例 |
+| `AuthFilesPage`   | 266.86 kB / 78.08 kB gzip | 通过（余量偏紧） | 2026-12-05 已拆出 `AuthFilesModals` / `AuthFilesToolbar` / `AuthFileCard` 并移出 >800 行基线；距 `< 80 kB gzip` 仅余 1.92 kB，后续新增代码需优先拆懒加载 |
+| `ConfigPage`      | 142.29 kB / 42.62 kB gzip | 通过且低于预算 | 已拆出 `useGroupDraftEditor` / `GroupEditorModal` / runtime panel / visual payload editors |
+| `ProvidersPage`   | 126.60 kB / 34.06 kB gzip | 通过且低于预算 | 已统一共享 `<VendorIcon>`，1440px 下 11 个供应商标签完整展示无裁切 |
+| `MonitorPage`     |  87.48 kB / 26.57 kB gzip | 通过且低于预算 | 共享 `useLiveNow` 倒计时桶，三十多条迷你趋势保持纯 SVG |
 
 ## 下一步
 
-- `AuthFilesPage` 继续拆到 600 行以内，并补 quota / session cache / OAuth 状态转换测试
+- `AuthFilesPage` 距 80 kB gzip 仅余 1.92 kB，后续优先将 `AuthFileDetailModal` 或重量编辑器进一步懒加载拆分
 - `ConfigPage` 与 CodeMirror 场景继续按交互拆分，避免低频编辑器进入常用路径
-- `CodeMirror` 场景继续按交互拆分，避免低频编辑器进入常用路径
-- `vendor-echarts` 仍然偏大，后续需要继续按图表场景和库边界细分 chunk
+- 剩余 6 个 >800 行基线文件（`ProvidersPageContent`、`useAuthFilesDetailEditors`、`useAuthFilesStatusState`、`ApiKeyLookupPage`、`ModelsPage`、`ApiKeysPage`）按需继续拆解
 - `index` 在保留 chunk 恢复逻辑的前提下，继续把低频 shell 能力外移

@@ -206,12 +206,13 @@ export function SidebarGroup({
         className="cp-side-group-body"
       >
         {/*
-          折叠动画要靠 overflow-hidden 把收起的行裁掉，但裁剪框若和行一样宽，选中项白卡片的描边
-          与投影会被切掉一边（右侧看着像缺了竖线）。左右各外扩 1 格再用内边距收回，阴影就有地方画。
+          折叠动画要靠 overflow-hidden 把收起的行裁掉，但裁剪框若贴紧行缘，选中项白卡片的 1px 描边
+          与 4px 焦点环会被切掉（横向缺竖线、首尾项上下缺顶底边）。左右外扩 4px、内层上下留 py-1（4px），
+          收起时 grid-template-rows: 0fr 仍归零无残留，展开后四边描边与焦点环完整无裁切。
         */}
         <div className="-mx-1 min-h-0 overflow-hidden px-1">
           {/* 对齐 Satin 工作台侧栏：子项文字左缘精确对齐父级图标右侧（36px - 10px 内边距 = 26px 缩进）。 */}
-          <div className="my-0.5 space-y-0.5 pl-[26px]">
+          <div className="space-y-0.5 py-1 pl-[26px]">
             {section.items.map((item) => (
               <SidebarItemLink
                 key={item.to}

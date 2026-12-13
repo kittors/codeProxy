@@ -118,4 +118,24 @@ describe("formatTrendChartTooltip", () => {
     const html = formatTrendChartTooltip(params, mockFormatCurrency);
     expect(html).toBe("09-04 17:00");
   });
+
+  test("escapes HTML injection payloads in seriesName and axisValueLabel", () => {
+    const html = formatTrendChartTooltip(
+      [
+        {
+          axisValueLabel: '<img src=x onerror="alert(1)">',
+          seriesName: '<script>alert("xss")</script>',
+          seriesIndex: 0,
+          seriesType: "bar",
+          value: 42,
+        },
+      ],
+      mockFormatCurrency,
+      ["#3b82f6"],
+    );
+    expect(html).not.toContain("<script>");
+    expect(html).not.toContain("<img");
+    expect(html).toContain("&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;");
+    expect(html).toContain("&lt;img src=x onerror=&quot;alert(1)&quot;&gt;");
+  });
 });

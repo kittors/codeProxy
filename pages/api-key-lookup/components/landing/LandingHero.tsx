@@ -269,9 +269,9 @@ export function LandingHero({
 
             <pre
               key={active.id}
-              className="sn-fade-up overflow-x-auto px-5 py-5 font-mono text-xs leading-6 sm:leading-7"
+              className="sn-fade-up overflow-x-auto px-4 py-4 font-mono text-2xs leading-6 sm:px-5 sm:py-5 sm:text-xs sm:leading-7"
             >
-              <code>
+              <code className="inline-block min-w-full pr-4">
                 {highlighted.map((tokens, lineIndex) => (
                   <span key={lineIndex} className="block">
                     {tokens.length === 0 ? "\u200b" : null}
@@ -296,7 +296,7 @@ export function LandingHero({
                     title={vendor.label}
                     className="inline-flex opacity-80 transition-opacity duration-150 hover:opacity-100"
                   >
-                    <VendorIcon modelId={vendor.id} size={15} />
+                    <VendorIcon modelId={vendor.id} size={15} surface="dark" />
                   </span>
                 ))}
               </div>

@@ -269,3 +269,16 @@ export const chartAxisStyle = (isDark: boolean) => {
     nameTextStyle: { color: palette.ink3 },
   } as const;
 };
+
+const CHART_HTML_ESCAPES: Record<string, string> = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;",
+};
+
+/** ECharts HTML tooltip 共用转义：租户名、模型名、额度标签和坐标轴标签均来自外部数据，必须先转义再拼接。 */
+export function escapeChartHtml(value: unknown): string {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => CHART_HTML_ESCAPES[char] ?? char);
+}

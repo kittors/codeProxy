@@ -629,6 +629,9 @@ export interface AiAccountLatestStatusDto {
   refresh_state?: string;
   health_status?: string;
   plan_type?: string | null;
+  /** xAI JWT bot_flag_source / bfs risk marker (1 or 2 when flagged). */
+  bot_flagged?: boolean;
+  bot_flag_source?: number | null;
   /** Authoritative: string summary from backend. */
   restriction_summary?: string | null;
   error_summary?: string | null;

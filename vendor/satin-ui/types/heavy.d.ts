@@ -2,7 +2,7 @@
 import type { SatinFactory, LightboxItem, LightboxOptions, LightboxHandle, ComposerParts, ComposerPartEvents, ComposerAttachment } from "./components";
 export type { LightboxItem, LightboxOptions, LightboxHandle } from "./components";
 
-export interface MarkdownOptions { source?: string; codeMax?: number; imgH?: number | "auto"; tableMax?: number; reduced?(): boolean }
+export interface MarkdownOptions { source?: string; codeMax?: number; imgH?: number | "auto"; tableMax?: number; allowLiveHtml?: boolean; reduced?(): boolean }
 export function renderMarkdown(el: HTMLElement, md: string, opt?: Omit<MarkdownOptions, "source">): { el: HTMLElement; set(next: Omit<MarkdownOptions, "source">): void; update(md: string): void; destroy(): void; readonly options: Omit<MarkdownOptions, "source"> };
 /** Markdown 文档：update({ source }) 换内容，改 codeMax / imgH / tableMax 只改高度设置；destroy 停掉文档里的播放器、撤掉监听 */
 export const createMarkdown: SatinFactory<MarkdownOptions, { readonly source: string }>;

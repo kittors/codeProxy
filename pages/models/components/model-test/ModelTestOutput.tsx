@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Download, ShieldAlert, ShieldCheck } from "@code-proxy/ui/icons";
 import { ImagePreviewOverlay } from "@code-proxy/ui";
+import { safeExternalHref } from "@code-proxy/domain";
 import type { ModelTestImage, ModelTestPayload, ModelTestResult } from "@code-proxy/api-client";
 import { formatBytes } from "./modelTestModes";
 
@@ -70,7 +71,7 @@ function ImageOutput({ payload }: { payload: ModelTestPayload }) {
         images={images.map((image, index) => ({
           src: imageSource(image),
           alt: "",
-          downloadName: `model-test-${index + 1}.${image.format || "png"}`,
+          downloadName: `model-test-${index + 1}.${sanitizeImageFormat(image.format)}`,
         }))}
         activeIndex={Math.max(previewIndex, 0)}
         onActiveIndexChange={setPreviewIndex}
@@ -104,14 +105,16 @@ function ImageCard({ image, onPreview }: { image: ModelTestImage; onPreview: () 
           <span className="truncate text-2xs tabular-nums text-sn-label3">
             {meta}
           </span>
-          <a
-            href={source}
-            download={`model-test.${image.format || "png"}`}
-            className="sn-btn sn-ghost sn-xs sn-ibtn sn-round shrink-0"
-            aria-label={t("models_page.test_download_image")}
-          >
-            <Download size={12} aria-hidden />
-          </a>
+          {source ? (
+            <a
+              href={source}
+              download={`model-test.${sanitizeImageFormat(image.format)}`}
+              className="sn-btn sn-ghost sn-xs sn-ibtn sn-round shrink-0"
+              aria-label={t("models_page.test_download_image")}
+            >
+              <Download size={12} aria-hidden />
+            </a>
+          ) : null}
         </div>
         {image.c2pa?.present ? <ProvenanceLine image={image} /> : null}
         {image.revised_prompt ? (
@@ -147,7 +150,7 @@ function ProvenanceLine({ image }: { image: ModelTestImage }) {
 
 function VideoOutput({ payload }: { payload: ModelTestPayload }) {
   const { t } = useTranslation();
-  const url = payload.video?.url;
+  const url = safeExternalHref(payload.video?.url);
   if (!url) {
     return (
       <p className="rounded-lg bg-amber-500/[0.09] px-3 py-2 text-xs text-amber-800 dark:text-amber-200">
@@ -208,8 +211,15 @@ export function ProvenanceWarning({ result }: { result: ModelTestResult }) {
   );
 }
 
+const SAFE_IMAGE_FORMATS = new Set(["png", "jpeg", "jpg", "webp", "gif", "avif", "bmp"]);
+
+export function sanitizeImageFormat(format?: string): string {
+  const normalized = (format || "png").trim().toLowerCase();
+  return SAFE_IMAGE_FORMATS.has(normalized) ? normalized : "png";
+}
+
 export function imageSource(image: ModelTestImage): string {
-  if (image.url) return image.url;
+  if (image.url) return safeExternalHref(image.url, { allowDataImage: true }) ?? "";
   if (!image.b64_json) return "";
-  return `data:image/${image.format || "png"};base64,${image.b64_json}`;
+  return `data:image/${sanitizeImageFormat(image.format)};base64,${image.b64_json}`;
 }

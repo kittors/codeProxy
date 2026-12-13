@@ -129,7 +129,7 @@ export default defineConfig({
             return "vendor-react";
           }
           if (match("i18next", "react-i18next")) return "vendor-i18n";
-          if (match("echarts", "echarts-for-react", "zrender")) return "vendor-echarts";
+          if (match("echarts", "zrender")) return "vendor-echarts";
           return undefined;
         },
       },

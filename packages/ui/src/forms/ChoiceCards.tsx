@@ -98,7 +98,7 @@ export function ChoiceCards<T extends string>({
             }
             onClick={() => onChange(option.value)}
             className={cn(
-              "group relative flex min-w-0 items-start gap-3 rounded-xl border bg-[var(--sn-raised)] px-3.5 py-3 text-left transition-[background-color,border-color,box-shadow,transform] duration-150 ease-[var(--sn-ease-out)] active:scale-[0.99]",
+              "group relative flex min-w-0 items-start gap-3 rounded-xl border bg-[var(--sn-raised)] px-3.5 py-3 text-left transition-[background-color,border-color,box-shadow,transform] duration-150 ease-[var(--sn-ease-out)] active:scale-[0.99] motion-reduce:transition-none",
               selected
                 ? "border-[var(--sn-accent)] shadow-[0_0_0_1px_var(--sn-accent)]"
                 : "border-[var(--sn-line)] hover:border-[var(--sn-line-control-hover)] hover:bg-[var(--sn-fill-hover)]",
@@ -109,7 +109,7 @@ export function ChoiceCards<T extends string>({
               <span
                 aria-hidden="true"
                 className={cn(
-                  "relative grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors [&_svg]:size-4",
+                  "relative grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors duration-150 ease-[var(--sn-ease-out)] motion-reduce:transition-none [&_svg]:size-4",
                   choiceIconClass(option.icon, selected),
                 )}
               >
@@ -129,7 +129,7 @@ export function ChoiceCards<T extends string>({
             <span
               aria-hidden="true"
               className={cn(
-                "relative mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full transition-all duration-200 ease-[var(--sn-ease-overshoot)]",
+                "relative mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full transition-[transform,background-color,box-shadow,color] duration-150 ease-[var(--sn-ease-out-strong)] motion-reduce:transition-none",
                 selected
                   ? "scale-100 bg-[var(--sn-accent)] text-[var(--sn-on-primary)]"
                   : "bg-[var(--sn-field)] shadow-[inset_0_0_0_1px_var(--sn-line-control)]",

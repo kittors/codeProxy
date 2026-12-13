@@ -34,7 +34,7 @@ describe("Satin CSS cascade layer production guard", () => {
     );
     expect(bridge).toContain('@import "satin-ui/css/shell.css";');
     expect(bridge).toContain('@import "satin-ui/css/picker.css";');
-    expect(bridge).toContain('@import "satin-ui/css/charts.css";');
+    expect(bridge).not.toContain('@import "satin-ui/css/charts.css";');
     expect(bridge).toContain("--sn-btn-r: var(--sn-r-full);");
   });
 

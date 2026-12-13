@@ -216,7 +216,7 @@ export function UpdateProgressPanel({
       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-sn-sunken">
         <div
           data-testid="update-progress-fill"
-          className={`h-full rounded-full transition-[width] duration-500 ease-out ${barClass}`}
+          className={`h-full rounded-full transition-[width] duration-200 ease-[var(--sn-ease-out-strong)] motion-reduce:transition-none ${barClass}`}
           // A null percent renders an empty bar rather than a full one; see
           // progressPercent for why that distinction matters.
           style={{ width: `${percent ?? 0}%` }}

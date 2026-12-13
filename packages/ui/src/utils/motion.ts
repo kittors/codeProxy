@@ -21,27 +21,27 @@ export const EASE_SPRING = [0.34, 1.56, 0.64, 1] as const;
 /** 退场加速收起：对齐 `--sn-ease-in`。 */
 export const EASE_IN = [0.42, 0, 1, 1] as const;
 
-/** 下拉、菜单、浮层：透明度、位移 / 缩放、退场的时长（对齐 Satin `.sn-pop` / `.sn-menu`）。 */
+/** 下拉、菜单、浮层（二档 180–220ms）：透明度、位移 / 缩放、退场的克制时长。 */
 export const POPOVER_FADE_MS = 140;
-export const POPOVER_ENTER_MS = 220;
+export const POPOVER_ENTER_MS = 200;
 export const POPOVER_EXIT_MS = 160;
 
-/** 弹窗：遮罩 200ms 淡入、面板透明度 140ms 淡入、缩放 300ms 落位；退场统一 180ms 同节奏收起。 */
+/** 弹窗（三档 220–260ms）：遮罩 200ms 淡入、面板透明度 140ms 淡入、缩放 240ms 落位；退场 180ms 利落收起。 */
 export const OVERLAY_ENTER_MS = 140;
 export const OVERLAY_BACKDROP_ENTER_MS = 200;
-export const OVERLAY_TRANSFORM_ENTER_MS = 300;
+export const OVERLAY_TRANSFORM_ENTER_MS = 240;
 export const OVERLAY_PANEL_EXIT_MS = 180;
 /** 弹窗退场后卸载 DOM 的时刻（与 `dialog.sn-dlg::backdrop` 180ms 退场同步）。 */
 export const OVERLAY_EXIT_MS = 180;
 
-/** 抽屉：对齐 Satin `.sn-drawer` 320ms `var(--sn-ease-open)` 滑入、220ms `var(--sn-ease-in)` 滑出。 */
-export const DRAWER_ENTER_MS = 320;
-export const DRAWER_EXIT_MS = 220;
+/** 抽屉（三档 220–260ms）：240ms `var(--sn-ease-open)` 滑入、200ms `var(--sn-ease-in)` 滑出，干脆不拖沓。 */
+export const DRAWER_ENTER_MS = 240;
+export const DRAWER_EXIT_MS = 200;
 
-/** 弹窗/抽屉被拦下关闭时的轻顶反馈时长（对齐 Satin `overlay.js` nudge 260ms）。 */
-export const OVERLAY_NUDGE_MS = 260;
+/** 弹窗/抽屉被拦下关闭时的轻顶反馈时长（240ms 克制提示）。 */
+export const OVERLAY_NUDGE_MS = 240;
 
-/** 小控件（toast、提示条、行内展开）的时长。 */
+/** 小控件（toast、提示条、行内展开，二档 180–220ms）的时长。 */
 export const CONTROL_ENTER_MS = 200;
 
 export const cssEase = (curve: readonly [number, number, number, number]): string =>

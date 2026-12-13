@@ -3,33 +3,31 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { ThemeProvider } from "../../theme/ThemeProvider";
 import { EChartRenderer } from "../EChartRenderer";
 
-const resizeSpy = vi.hoisted(() => vi.fn());
+const { resizeSpy, setOptionSpy, disposeSpy, showLoadingSpy, hideLoadingSpy, onSpy, offSpy } =
+  vi.hoisted(() => ({
+    resizeSpy: vi.fn(),
+    setOptionSpy: vi.fn(),
+    disposeSpy: vi.fn(),
+    showLoadingSpy: vi.fn(),
+    hideLoadingSpy: vi.fn(),
+    onSpy: vi.fn(),
+    offSpy: vi.fn(),
+  }));
 
-vi.mock("echarts-for-react", async () => {
-  const React = await import("react");
-
-  const MockReactECharts = React.forwardRef<any, any>(function MockReactECharts(props, ref) {
-    const instanceRef = React.useRef({
-      getHeight: () => 0,
-      getWidth: () => 0,
-      hideLoading: vi.fn(),
-      resize: resizeSpy,
-      showLoading: vi.fn(),
-    });
-
-    React.useImperativeHandle(ref, () => ({
-      getEchartsInstance: () => instanceRef.current,
-    }));
-
-    React.useEffect(() => {
-      props.onChartReady?.(instanceRef.current);
-    }, [props.onChartReady]);
-
-    return <div className={props.className} data-testid="mock-echart" style={props.style} />;
-  });
-
-  return { default: MockReactECharts };
-});
+vi.mock("echarts/core", () => ({
+  use: vi.fn(),
+  init: vi.fn(() => ({
+    getHeight: () => 0,
+    getWidth: () => 0,
+    hideLoading: hideLoadingSpy,
+    off: offSpy,
+    on: onSpy,
+    resize: resizeSpy,
+    setOption: setOptionSpy,
+    showLoading: showLoadingSpy,
+    dispose: disposeSpy,
+  })),
+}));
 
 const setElementSize = (width: number, height: number) => {
   Object.defineProperty(HTMLElement.prototype, "clientWidth", {
@@ -47,6 +45,12 @@ describe("EChartRenderer", () => {
     vi.useRealTimers();
     vi.restoreAllMocks();
     resizeSpy.mockReset();
+    setOptionSpy.mockReset();
+    disposeSpy.mockReset();
+    showLoadingSpy.mockReset();
+    hideLoadingSpy.mockReset();
+    onSpy.mockReset();
+    offSpy.mockReset();
     Reflect.deleteProperty(HTMLElement.prototype, "clientWidth");
     Reflect.deleteProperty(HTMLElement.prototype, "clientHeight");
   });
@@ -88,5 +92,54 @@ describe("EChartRenderer", () => {
       height: 320,
       width: 640,
     });
+  });
+
+  test("clears scheduled resize timers and disposes instance on unmount", async () => {
+    vi.useFakeTimers();
+    setElementSize(640, 320);
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
+      callback(0);
+      return 1;
+    });
+    vi.spyOn(window, "cancelAnimationFrame").mockImplementation(() => undefined);
+
+    const { unmount } = render(
+      <ThemeProvider>
+        <EChartRenderer option={{ series: [] }} className="h-80" />
+      </ThemeProvider>,
+    );
+
+    await act(async () => undefined);
+    expect(setOptionSpy).toHaveBeenCalledTimes(1);
+    resizeSpy.mockClear();
+
+    unmount();
+    expect(disposeSpy).toHaveBeenCalledTimes(1);
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    expect(resizeSpy).not.toHaveBeenCalled();
+  });
+
+  test("wires and cleans up onEvents handlers", async () => {
+    setElementSize(640, 320);
+    const onClick = vi.fn();
+
+    const { unmount } = render(
+      <ThemeProvider>
+        <EChartRenderer option={{ series: [] }} onEvents={{ click: onClick }} />
+      </ThemeProvider>,
+    );
+
+    await act(async () => undefined);
+    expect(onSpy).toHaveBeenCalledTimes(1);
+    const [eventName, listener] = onSpy.mock.calls[0];
+    expect(eventName).toBe("click");
+    listener({ name: "pt" });
+    expect(onClick).toHaveBeenCalledWith({ name: "pt" }, expect.any(Object));
+
+    unmount();
+    expect(offSpy).toHaveBeenCalledWith("click", listener);
   });
 });
