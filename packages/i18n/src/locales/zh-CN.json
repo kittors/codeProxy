@@ -1263,6 +1263,7 @@
     "sharing_saved_batch": "已更新 {{count}} 个账号的共享设置",
     "batch_delete_consequence_shared": "其中 {{count}} 个账号共享给了其它租户，删除后那些租户也无法再使用。",
     "status_error_banner_title": "最近一次状态探测失败",
+    "runtime_error_banner_title": "最近一次运行状态异常",
     "status_error_detail_label": "排查细节"
   },
   "antigravity_quota": {

@@ -1263,6 +1263,7 @@
     "batch_delete_consequence_shared_one": "{{count}} of them is shared with other tenants, who lose it too.",
     "batch_delete_consequence_shared_other": "{{count}} of them are shared with other tenants, who lose them too.",
     "status_error_banner_title": "Latest status probe failed",
+    "runtime_error_banner_title": "Latest runtime status error",
     "status_error_detail_label": "Diagnostic detail"
   },
   "antigravity_quota": {
