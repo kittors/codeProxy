@@ -15,8 +15,10 @@ interface AuthFileStatusAlertProps {
  */
 export function AuthFileStatusAlert({ quotaState, file }: AuthFileStatusAlertProps) {
   const { t } = useTranslation();
+  const rawQuotaError =
+    typeof quotaState?.error === "string" ? quotaState.error.trim() : "";
   const hasQuotaError = Boolean(
-    quotaState && (quotaState.status === "error" || quotaState.error),
+    quotaState && (quotaState.status === "error" || rawQuotaError.length > 0),
   );
   const hasBotFlag = Boolean(quotaState?.botFlagged);
   const rawStatusMessage =
@@ -53,7 +55,7 @@ export function AuthFileStatusAlert({ quotaState, file }: AuthFileStatusAlertPro
 
   const formatted = formatStructuredError(t, {
     code: hasQuotaError ? quotaState?.errorCode : undefined,
-    summary: hasQuotaError ? quotaState?.error : rawStatusMessage,
+    summary: hasQuotaError ? rawQuotaError || undefined : rawStatusMessage,
     detail: hasQuotaError ? quotaState?.errorDetail : undefined,
   });
 
