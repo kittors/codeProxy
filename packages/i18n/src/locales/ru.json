@@ -1364,6 +1364,7 @@
     "sharing_saved_batch": "Доступ обновлён для аккаунтов: {{count}}",
     "batch_delete_consequence_shared": "Среди них есть аккаунты с общим доступом ({{count}}) — другие арендаторы тоже их потеряют.",
     "status_error_banner_title": "Последняя проверка статуса не удалась",
+    "runtime_error_banner_title": "Последняя ошибка состояния выполнения",
     "status_error_detail_label": "Подробности диагностики"
   },
   "antigravity_quota": {

@@ -15,8 +15,10 @@ interface AuthFileStatusAlertProps {
  */
 export function AuthFileStatusAlert({ quotaState, file }: AuthFileStatusAlertProps) {
   const { t } = useTranslation();
+  const rawQuotaError =
+    typeof quotaState?.error === "string" ? quotaState.error.trim() : "";
   const hasQuotaError = Boolean(
-    quotaState && (quotaState.status === "error" || quotaState.error),
+    quotaState && (quotaState.status === "error" || rawQuotaError.length > 0),
   );
   const hasBotFlag = Boolean(quotaState?.botFlagged);
   const rawStatusMessage =
@@ -53,17 +55,27 @@ export function AuthFileStatusAlert({ quotaState, file }: AuthFileStatusAlertPro
 
   const formatted = formatStructuredError(t, {
     code: hasQuotaError ? quotaState?.errorCode : undefined,
-    summary: hasQuotaError ? quotaState?.error : rawStatusMessage,
+    summary: hasQuotaError ? rawQuotaError || undefined : rawStatusMessage,
     detail: hasQuotaError ? quotaState?.errorDetail : undefined,
   });
+
+  const errorSource = hasQuotaError ? "probe" : "runtime";
+  const bannerTitle = hasQuotaError
+    ? t("auth_files.status_error_banner_title")
+    : t("auth_files.runtime_error_banner_title");
 
   return (
     <>
       {botFlagBanner}
-      <div className="mb-3 shrink-0" data-testid="auth-file-detail-status-alert" data-error-code={formatted.code}>
+      <div
+        className="mb-3 shrink-0"
+        data-testid="auth-file-detail-status-alert"
+        data-error-code={formatted.code}
+        data-error-source={errorSource}
+      >
         <Callout
           tone="danger"
-          title={`${t("auth_files.status_error_banner_title")} · ${formatted.badge}`}
+          title={`${bannerTitle} · ${formatted.badge}`}
         >
           <p className="text-xs font-medium text-sn-label">{formatted.title}</p>
           {formatted.suggestion ? (
