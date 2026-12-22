@@ -35,7 +35,7 @@ import { hasResettableQuota } from "../endUserForm";
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 
 // 表格直接放在页面上（外壳内容区 canvas），冻结列的底色跟着它走；用 surface 的话深色下是一条亮一档的竖条。
-const CHIP = "inline-flex max-w-full items-center gap-1 rounded-full px-2 py-1 text-xs font-medium";
+const CHIP = "inline-flex h-5 max-w-full items-center gap-1 rounded-full px-2 text-xs font-medium leading-4";
 const NEUTRAL = "bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]";
 
 const RELATIVE_UNITS: Array<[Intl.RelativeTimeFormatUnit, number]> = [
@@ -156,11 +156,17 @@ function RateCell({ row, t }: { row: EndUser; t: Translate }) {
       ? t("access_policy.rate_short.tpm", { value: formatQuotaAmount("tokens", row["tpm-limit"], { compact: true }) })
       : null,
   ].filter(Boolean);
-  if (parts.length === 0) return <span className="text-xs text-sn-label-off">{t("access_policy.unlimited_short")}</span>;
+  if (parts.length === 0) {
+    return (
+      <span className="inline-flex h-5 items-center text-xs leading-4 text-sn-label-off">
+        {t("access_policy.unlimited_short")}
+      </span>
+    );
+  }
   return (
     <div className="flex flex-wrap gap-1">
       {parts.map((part) => (
-        <span key={part} className={cn("rounded-full px-1.5 py-0.5 text-2xs font-medium tabular-nums", NEUTRAL)}>
+        <span key={part} className={cn("inline-flex h-5 items-center rounded-full px-1.5 text-2xs font-medium leading-4 tabular-nums", NEUTRAL)}>
           {part}
         </span>
       ))}
@@ -273,7 +279,12 @@ export function getEndUserColumns({
       width: 104,
       minWidth: 92,
       grow: 0.5,
-      cell: (row) => <SourceCell row={row} profileById={profileById} t={t} />,
+      cell: (row) => (
+        <GridTwoLineCell
+          className="h-9"
+          primary={<SourceCell row={row} profileById={profileById} t={t} />}
+        />
+      ),
     },
     {
       id: "quota",
@@ -284,11 +295,14 @@ export function getEndUserColumns({
       grow: 1.8,
       overflowTooltip: false,
       cell: (row) => (
-        <QuotaUsageCell
-          limits={row["quota-limits"]}
-          usage={row["quota-usage"]?.total}
-          inFlight={row["quota-usage"]?.["in-flight"]}
-        />
+        <div className="flex min-h-9 min-w-0 items-start">
+          <QuotaUsageCell
+            limits={row["quota-limits"]}
+            usage={row["quota-usage"]?.total}
+            inFlight={row["quota-usage"]?.["in-flight"]}
+            className="w-full"
+          />
+        </div>
       ),
     },
     {
@@ -299,7 +313,9 @@ export function getEndUserColumns({
       grow: 0.5,
       overflowTooltip: false,
       cell: (row) => (
-        <PolicyBadges rules={row["model-rules"]} routes={row["model-routes"]} usage={row["quota-usage"]} />
+        <div className="flex min-h-9 min-w-0 items-start">
+          <PolicyBadges rules={row["model-rules"]} routes={row["model-routes"]} usage={row["quota-usage"]} />
+        </div>
       ),
     },
     {
@@ -331,7 +347,11 @@ export function getEndUserColumns({
       width: 96,
       minWidth: 84,
       grow: 0.4,
-      cell: (row) => <RateCell row={row} t={t} />,
+      cell: (row) => (
+        <div className="flex min-h-9 min-w-0 items-start">
+          <RateCell row={row} t={t} />
+        </div>
+      ),
     },
     {
       id: "actions",

@@ -51,7 +51,7 @@ const barPercent = (ratio: number): number => Math.min(100, Math.max(ratio > 0 ?
 /** 「不限制」：简约风格是中性胶囊，多彩风格叠回绿色。 */
 export function UnlimitedChip({ label }: { label: string }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-sn-label/[0.05] px-2 py-1 text-xs font-medium text-sn-label2 dark:bg-white/[0.07] colorful:bg-emerald-50 colorful:text-emerald-700 colorful:dark:bg-emerald-500/10 colorful:dark:text-emerald-300">
+    <span className="inline-flex h-5 items-center gap-1 rounded-full bg-sn-label/[0.05] px-2 text-xs font-medium leading-4 text-sn-label2 dark:bg-white/[0.07] colorful:bg-emerald-50 colorful:text-emerald-700 colorful:dark:bg-emerald-500/10 colorful:dark:text-emerald-300">
       <InfinityIcon size={14} aria-hidden="true" className="text-sn-label3 colorful:text-current" />
       {label}
     </span>
@@ -65,7 +65,7 @@ function CellLine({ cell, withBar }: { cell: CellUsage; withBar: boolean }) {
   const label = `${t(`access_policy.window_short.${cell.window}`)}`;
   return (
     <div className="min-w-0">
-      <div className="flex min-w-0 items-center gap-1 text-xs">
+      <div className="flex h-5 min-w-0 items-center gap-1 text-xs leading-4">
         <MetricGlyph metric={cell.metric} size={12} />
         <span className="shrink-0 font-semibold text-sn-label2">{label}</span>
         <span className={cn("min-w-0 truncate tabular-nums", hasUsage ? USAGE_TEXT[tone] : "text-sn-label2")}>
@@ -75,7 +75,7 @@ function CellLine({ cell, withBar }: { cell: CellUsage; withBar: boolean }) {
         </span>
       </div>
       {withBar && hasUsage ? (
-        <div className={cn("relative mt-1 h-1 overflow-hidden rounded-full", USAGE_BAR_TRACK[tone])}>
+        <div className={cn("relative h-1 overflow-hidden rounded-full", USAGE_BAR_TRACK[tone])}>
           {/* 在途预留画在已用后面、颜色更浅：条的总长就是准入检查看到的量。 */}
           {cell.held > 0 ? (
             <div
@@ -136,7 +136,7 @@ export function QuotaUsageCell({
       : t("access_policy.cell_usage_detail", values);
   };
   return (
-    <div className={cn("grid min-w-0 grid-cols-2 items-center gap-x-2 gap-y-1.5", className)}>
+    <div className={cn("grid min-w-0 grid-cols-2 items-start gap-x-2 gap-y-1", className)}>
       {visible.map((cell) => (
         <div key={`${cell.metric}.${cell.window}`} className="min-w-0" title={describe(cell)}>
           <CellLine cell={cell} withBar={withBar} />

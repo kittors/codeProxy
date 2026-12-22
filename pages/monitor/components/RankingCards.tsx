@@ -90,12 +90,18 @@ function useCommonColumns(totalRequests: number, legacy: boolean, compact = fals
       width: compact ? 64 : width,
       render: (row) =>
         legacy ? null : (
-          <span
-            className={`font-medium tabular-nums ${successTextClass(row.success_rate, row.requests)}`}
-            title={t("monitor_center.ranking.failed_count", { count: row.failed })}
-          >
-            <NumberFlow value={row.success_rate} format={formatSuccessPercent} />
-          </span>
+          <GridTwoLineCell
+            align="end"
+            className="h-9"
+            primary={
+              <span
+                className={`font-medium tabular-nums ${successTextClass(row.success_rate, row.requests)}`}
+                title={t("monitor_center.ranking.failed_count", { count: row.failed })}
+              >
+                <NumberFlow value={row.success_rate} format={formatSuccessPercent} />
+              </span>
+            }
+          />
         ),
     };
     const latency: RankingColumn = {
@@ -105,9 +111,15 @@ function useCommonColumns(totalRequests: number, legacy: boolean, compact = fals
       width: compact ? 72 : width,
       render: (row) =>
         row.latency_avg_ms > 0 ? (
-          <span className="tabular-nums text-sn-label2">
-            <NumberFlow value={row.latency_avg_ms} format={formatMonitorDuration} />
-          </span>
+          <GridTwoLineCell
+            align="end"
+            className="h-9"
+            primary={
+              <span className="tabular-nums text-sn-label2">
+                <NumberFlow value={row.latency_avg_ms} format={formatMonitorDuration} />
+              </span>
+            }
+          />
         ) : null,
     };
     const tokens: RankingColumn = {
@@ -116,9 +128,15 @@ function useCommonColumns(totalRequests: number, legacy: boolean, compact = fals
       align: "right",
       width,
       render: (row) => (
-        <span className="tabular-nums text-sn-label2">
-          <NumberFlow value={row.total_tokens} format={formatMonitorCompact} />
-        </span>
+        <GridTwoLineCell
+          align="end"
+          className="h-9"
+          primary={
+            <span className="tabular-nums text-sn-label2">
+              <NumberFlow value={row.total_tokens} format={formatMonitorCompact} />
+            </span>
+          }
+        />
       ),
     };
     const cost: RankingColumn = {
@@ -128,9 +146,15 @@ function useCommonColumns(totalRequests: number, legacy: boolean, compact = fals
       width,
       render: (row) =>
         legacy ? null : (
-          <span className="tabular-nums text-sn-label2">
-            <NumberFlow value={row.cost} format={formatMonitorCost} />
-          </span>
+          <GridTwoLineCell
+            align="end"
+            className="h-9"
+            primary={
+              <span className="tabular-nums text-sn-label2">
+                <NumberFlow value={row.cost} format={formatMonitorCost} />
+              </span>
+            }
+          />
         ),
     };
     return { requests, success, latency, tokens, cost };
@@ -182,15 +206,19 @@ export const ModelLeaderboardCard = memo(function ModelLeaderboardCard({
 
   const renderPrimary = useCallback(
     (row: MonitorBreakdownRow) => (
-      <span className="block min-w-0">
-        <span className="flex min-w-0 items-center gap-2">
-          <span className="grid size-5 shrink-0 place-items-center" aria-hidden="true">
-            <VendorIcon modelId={row.label} size={16} />
+      <GridTwoLineCell
+        primary={
+          <span className="flex w-full min-w-0 items-center gap-2">
+            <span className="grid size-5 shrink-0 place-items-center" aria-hidden="true">
+              <VendorIcon modelId={row.label} size={16} />
+            </span>
+            <span className="truncate font-medium text-sn-label">{row.label}</span>
           </span>
-          <span className="truncate font-medium text-sn-label">{row.label}</span>
-        </span>
-        <ShareBar share={shareOf(row, totalRequests)} color={requestsColor} />
-      </span>
+        }
+        primaryClassName="w-full"
+        secondary={<ShareBar share={shareOf(row, totalRequests)} color={requestsColor} />}
+        secondaryClassName="w-full"
+      />
     ),
     [requestsColor, totalRequests],
   );
@@ -285,27 +313,33 @@ export const ChannelHealthCard = memo(function ChannelHealthCard({
       const level = successLevel(row.success_rate);
       const idle = row.requests < MONITOR_CHANNEL_MIN_REQUESTS;
       return (
-        <span className="flex min-w-0 items-center gap-2">
-          {/* 空闲点与 LevelDot 一样：多彩风格加一圈淡光晕，简约风格只有实心点。 */}
-          {idle ? (
-            <span
-              className="size-2 shrink-0 rounded-full bg-sn-label-off colorful:ring-4 colorful:ring-sn-label-off/15"
-              role="img"
-              aria-label={t("monitor_center.channels.status_idle")}
-              title={t("monitor_center.channels.status_idle")}
-            />
-          ) : (
-            <LevelDot level={level} label={t(`monitor_center.channels.status_${level}`)} />
-          )}
-          <ChannelIdentityLabel
-            name={row.label || t("monitor_center.unknown_channel")}
-            provider={row.provider}
-            authType={row.auth_type}
-            apiLabel={t("request_logs.auth_type_api")}
-            oauthLabel={t("request_logs.auth_type_oauth")}
-            nameClassName="text-sm font-medium text-sn-label"
-          />
-        </span>
+        <GridTwoLineCell
+          className="h-9"
+          primary={
+            <span className="flex w-full min-w-0 items-center gap-2">
+              {/* 空闲点与 LevelDot 一样：多彩风格加一圈淡光晕，简约风格只有实心点。 */}
+              {idle ? (
+                <span
+                  className="size-2 shrink-0 rounded-full bg-sn-label-off colorful:ring-4 colorful:ring-sn-label-off/15"
+                  role="img"
+                  aria-label={t("monitor_center.channels.status_idle")}
+                  title={t("monitor_center.channels.status_idle")}
+                />
+              ) : (
+                <LevelDot level={level} label={t(`monitor_center.channels.status_${level}`)} />
+              )}
+              <ChannelIdentityLabel
+                name={row.label || t("monitor_center.unknown_channel")}
+                provider={row.provider}
+                authType={row.auth_type}
+                apiLabel={t("request_logs.auth_type_api")}
+                oauthLabel={t("request_logs.auth_type_oauth")}
+                nameClassName="text-sm font-medium text-sn-label"
+              />
+            </span>
+          }
+          primaryClassName="w-full"
+        />
       );
     },
     [t],
@@ -403,24 +437,28 @@ export const ConsumerLeaderboardCard = memo(function ConsumerLeaderboardCard({
     (row: MonitorBreakdownRow) => {
       const Icon = row.kind === "end_user" ? UserRound : KeyRound;
       return (
-        <span className="block min-w-0">
-          <span className="flex min-w-0 items-center gap-2">
-            <Icon
-              size={14}
-              className={`shrink-0 text-sn-label3 ${iconHueClass(Icon)}`}
-              aria-hidden="true"
-            />
-            <span className="truncate font-medium text-sn-label">
-              {row.label || t("monitor_center.unnamed_consumer")}
-            </span>
-            {row.key_hint ? (
-              <span className="shrink-0 text-2xs text-sn-label3">
-                <span className="font-mono leading-none">{row.key_hint}</span>
+        <GridTwoLineCell
+          primary={
+            <span className="flex w-full min-w-0 items-center gap-2">
+              <Icon
+                size={14}
+                className={`shrink-0 text-sn-label3 ${iconHueClass(Icon)}`}
+                aria-hidden="true"
+              />
+              <span className="truncate font-medium text-sn-label">
+                {row.label || t("monitor_center.unnamed_consumer")}
               </span>
-            ) : null}
-          </span>
-          <ShareBar share={shareOf(row, totalRequests)} color={shareColor} />
-        </span>
+              {row.key_hint ? (
+                <span className="shrink-0 text-2xs text-sn-label3">
+                  <span className="font-mono leading-none">{row.key_hint}</span>
+                </span>
+              ) : null}
+            </span>
+          }
+          primaryClassName="w-full"
+          secondary={<ShareBar share={shareOf(row, totalRequests)} color={shareColor} />}
+          secondaryClassName="w-full"
+        />
       );
     },
     [shareColor, t, totalRequests],

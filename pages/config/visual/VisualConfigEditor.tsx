@@ -52,7 +52,9 @@ function ConfigSection({
         <DialogIcon size="sm" tone={section.hue} className="hidden icon-hue:grid">
           <Icon />
         </DialogIcon>
-        <Icon size={16} className="mt-0.5 shrink-0 text-sn-label3 icon-hue:hidden" aria-hidden="true" />
+        <span className="flex h-6 shrink-0 items-center icon-hue:hidden" aria-hidden="true">
+          <Icon size={16} className="text-sn-label3" aria-hidden="true" />
+        </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h2 id={titleId} className="text-base font-semibold tracking-tight text-sn-label">

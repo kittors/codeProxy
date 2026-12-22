@@ -4,6 +4,7 @@ import { Check, Edit3, FlaskConical, Power, Trash2 } from "@code-proxy/ui/icons"
 import {
   GRID_ROW_ACTIONS_COLUMN,
   GridRowActions,
+  GridTwoLineCell,
   OverflowTooltip,
   type DataGridColumn,
 } from "@code-proxy/ui";
@@ -48,18 +49,25 @@ export function useModelColumns({
         cell: (row) => (
           <div className="flex min-w-0 items-center gap-2">
             <VendorIcon modelId={row.id} size={16} />
-            <div className="min-w-0">
-              <OverflowTooltip content={row.id} className="block min-w-0">
-                <span className="block min-w-0 truncate font-medium">{row.id}</span>
-              </OverflowTooltip>
-              {row.description ? (
-                <OverflowTooltip content={row.description} className="block min-w-0">
-                  <span className="block min-w-0 truncate text-xs text-sn-label3">
-                    {row.description}
-                  </span>
+            <GridTwoLineCell
+              className="min-w-0 flex-1"
+              primary={
+                <OverflowTooltip content={row.id} className="block min-w-0 w-full">
+                  <span className="block min-w-0 truncate font-medium">{row.id}</span>
                 </OverflowTooltip>
-              ) : null}
-            </div>
+              }
+              primaryClassName="w-full"
+              secondary={
+                row.description ? (
+                  <OverflowTooltip content={row.description} className="block min-w-0 w-full">
+                    <span className="block min-w-0 truncate text-xs text-sn-label3">
+                      {row.description}
+                    </span>
+                  </OverflowTooltip>
+                ) : undefined
+              }
+              secondaryClassName="w-full"
+            />
           </div>
         ),
       },
@@ -80,15 +88,25 @@ export function useModelColumns({
         id: "mode",
         header: t("models_page.col_pricing_mode"),
         width: 104,
-        cell: (row) =>
-          row.pricing.mode === "call" ? t("models_page.mode_call") : t("models_page.mode_token"),
+        cell: (row) => (
+          <GridTwoLineCell
+            className={row.description ? "h-9" : undefined}
+            primary={
+              row.pricing.mode === "call" ? t("models_page.mode_call") : t("models_page.mode_token")
+            }
+          />
+        ),
       },
       {
         id: "price",
         header: t("models_page.col_price"),
         width: 148,
         className: "font-mono text-xs tabular-nums text-sn-label2",
-        cell: (row) => formatPrice(row, t("models_page.not_priced")),
+        cell: (row) => (
+          <div className={row.description ? "min-h-9 min-w-0 leading-5 whitespace-normal" : "min-w-0 leading-5 whitespace-normal"}>
+            {formatPrice(row, t("models_page.not_priced"))}
+          </div>
+        ),
       },
       {
         id: "status",

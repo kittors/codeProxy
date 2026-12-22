@@ -11,7 +11,7 @@ import { HUE_GLYPH, HUE_SOFT, HoverTooltip, cn } from "@code-proxy/ui";
 import { ruleLabel } from "../model/resettableWindows";
 import { formatQuotaAmount } from "../model/quotaFormat";
 
-const CHIP = "inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium";
+const CHIP = "inline-flex h-5 items-center gap-1 rounded-full px-2 text-xs font-medium leading-4";
 const NEUTRAL = "bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]";
 
 /** 规则里已经用满（≥100%）的格子数：列表上用琥珀色提醒「这个账号的某个模型已触顶」。 */
@@ -48,7 +48,11 @@ export function PolicyBadges({
 }) {
   const { t } = useTranslation();
   if (rules.length === 0 && routes.length === 0) {
-    return <span className="text-xs text-sn-label-off">{t("access_policy.no_model_policy")}</span>;
+    return (
+      <span className="inline-flex h-5 items-center text-xs leading-4 text-sn-label-off">
+        {t("access_policy.no_model_policy")}
+      </span>
+    );
   }
   const exhausted = exhaustedRules(rules, usage);
   return (

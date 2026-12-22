@@ -116,7 +116,7 @@ export function RequestLogModelCell({ row }: { row: RequestLogsRow }) {
       </span>
       <GridTwoLineCell
         primary={
-          <span className="flex min-w-0 items-center gap-1.5">
+          <span className="flex min-w-0 items-baseline gap-1.5">
             <OverflowTooltip content={row.displayModel || row.model} className="block min-w-0 truncate text-sm font-medium text-sn-label">
               {row.model}
             </OverflowTooltip>
@@ -126,7 +126,9 @@ export function RequestLogModelCell({ row }: { row: RequestLogsRow }) {
               </span>
             ) : null}
             {row.upstreamModelMismatch && row.upstreamResponseModel ? (
-              <UpstreamModelMismatchBadge row={row} />
+              <span className="inline-flex self-center">
+                <UpstreamModelMismatchBadge row={row} />
+              </span>
             ) : null}
           </span>
         }

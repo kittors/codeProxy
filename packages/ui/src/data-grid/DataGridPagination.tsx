@@ -82,6 +82,7 @@ export function DataGridPagination({
   return (
     <nav
       aria-label={t("data_grid.pagination")}
+      data-grid-pagination=""
       className={["min-w-0", className ?? ""].join(" ")}
     >
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
