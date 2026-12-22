@@ -37,15 +37,16 @@ export function CheckboxField({
         className,
       )}
     >
-      <Checkbox
-        id={id}
-        checked={checked}
-        disabled={disabled}
-        onCheckedChange={onCheckedChange}
-        aria-labelledby={labelId}
-        aria-describedby={description ? descriptionId : undefined}
-        className="mt-0.5"
-      />
+      <span className="flex h-5 shrink-0 items-center">
+        <Checkbox
+          id={id}
+          checked={checked}
+          disabled={disabled}
+          onCheckedChange={onCheckedChange}
+          aria-labelledby={labelId}
+          aria-describedby={description ? descriptionId : undefined}
+        />
+      </span>
       <span className="min-w-0">
         <span id={labelId} className="block text-sm font-medium text-[var(--sn-label)]">
           {label}

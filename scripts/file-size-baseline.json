@@ -6,7 +6,7 @@
     "pages/api-keys/ApiKeysPage.tsx": 1024,
     "pages/auth-files/hooks/useAuthFilesDetailEditors.ts": 1288,
     "pages/auth-files/hooks/useAuthFilesStatusState.ts": 1265,
-    "pages/models/ModelsPage.tsx": 1158,
+    "pages/models/ModelsPage.tsx": 1146,
     "pages/providers/components/ProvidersPageContent.tsx": 1497
   }
 }

@@ -244,8 +244,8 @@ export function ErrorLogsTab({
                           <p className="mt-1 text-xs text-sn-label2">
                             {typeof file.size === "number"
                               ? t("logs_page.bytes", { size: formatInteger(file.size) })
-                              : "--"}{" "}
-                            · {modified ?? "--"}
+                              : "—"}{" "}
+                            · {modified ?? "—"}
                           </p>
                         </div>
 

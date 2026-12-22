@@ -47,7 +47,7 @@ describe("API key dialogs", () => {
     render(<FormHarness editMode={false} initial={makeEmptyApiKeyForm("sk-new")} onSubmit={onSubmit} />);
     const dialog = screen.getByRole("dialog", { name: "New API Key" });
 
-    await userEvent.click(within(dialog).getByRole("button", { name: "New" }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "Create" }));
     expect(onSubmit).not.toHaveBeenCalled();
     expect(within(dialog).getByRole("textbox", { name: "Name" })).toHaveAttribute(
       "aria-invalid",

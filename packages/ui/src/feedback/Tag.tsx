@@ -78,6 +78,7 @@ export function Tag({
   const baseClass = cn(
     "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full font-medium tabular-nums",
     SIZE_CLASS[size],
+    onRemove ? (size === "compact" ? "pr-1" : "pr-1.5") : null,
     brand?.className,
     TONE_CLASS[tone],
     className,
@@ -92,7 +93,7 @@ export function Tag({
       }}
       disabled={removeDisabled}
       aria-label={removeLabel}
-      className="-mr-0.5 inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sn-ring)] disabled:cursor-not-allowed disabled:opacity-40"
+      className="inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sn-ring)] disabled:cursor-not-allowed disabled:opacity-40"
     >
       <X size={12} aria-hidden="true" />
     </button>

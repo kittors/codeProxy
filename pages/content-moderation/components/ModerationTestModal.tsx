@@ -104,7 +104,7 @@ export function ModerationTestModal({ profile, onClose }: ModerationTestModalPro
           <span className="text-xs tabular-nums text-sn-label3">
             {row.threshold !== undefined
               ? formatFixedNumber(row.threshold, { fractionDigits: 4, useGrouping: false })
-              : "--"}
+              : "—"}
           </span>
         ),
       },
