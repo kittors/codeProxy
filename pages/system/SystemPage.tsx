@@ -54,8 +54,8 @@ function InfoCard({
     notify({ type: "success", message: t("system_page.copied"), duration: 1200 });
   };
 
-  const hasCopy = copyable && value && value !== "--";
-  const hasExternal = link && value && value !== "--";
+  const hasCopy = copyable && value && value !== "—";
+  const hasExternal = link && value && value !== "—";
 
   return (
     <Card
@@ -143,32 +143,32 @@ export function SystemPage() {
         <InfoCard
           icon={Globe}
           label={t("system_page.api_base")}
-          value={auth.state.apiBase || "--"}
+          value={auth.state.apiBase || "—"}
           mono
           copyable
         />
         <InfoCard
           icon={Globe}
           label={t("system_page.mgmt_endpoint")}
-          value={auth.meta.managementEndpoint || "--"}
+          value={auth.meta.managementEndpoint || "—"}
           mono
           copyable
         />
         <InfoCard
           icon={GitBranch}
           label={t("system_page.version")}
-          value={auth.state.serverVersion ?? "--"}
+          value={auth.state.serverVersion ?? "—"}
         />
         <InfoCard
           icon={CalendarClock}
           label={t("system_page.build_time")}
-          value={auth.state.serverBuildDate ?? "--"}
+          value={auth.state.serverBuildDate ?? "—"}
           mono
         />
         <InfoCard
           icon={MonitorSmartphone}
           label={t("system_page.ui_version")}
-          value={__APP_VERSION__ || "--"}
+          value={__APP_VERSION__ || "—"}
         />
         <InfoCard
           icon={KeyRound}

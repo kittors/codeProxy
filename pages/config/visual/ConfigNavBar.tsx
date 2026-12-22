@@ -147,7 +147,7 @@ export function ConfigSectionChips({
       */}
       <div
         ref={fade.ref}
-        className="scrollbar-hidden -mx-1 flex gap-1.5 overflow-x-auto px-1 py-1"
+        className="scrollbar-hidden -mx-1 -my-1 flex gap-1.5 overflow-x-auto px-1 py-1"
       >
         {sections.map((section) => {
           const selected = section.id === active;

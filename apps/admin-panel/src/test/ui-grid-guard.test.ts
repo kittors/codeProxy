@@ -41,17 +41,13 @@ const UI_GRID_ALLOWLIST: readonly AllowlistEntry[] = [
   { rule: "icon-size", file: "pages/end-users/components/EndUserEditModal.tsx", match: "<ShieldCheck size={28}>", reason: "EmptyState 空状态插画图标" },
   { rule: "icon-size", file: "pages/model-plaza/ModelPlazaPage.tsx", match: "<Store size={28}>", reason: "EmptyState 空状态插画图标" },
 
-  // --- 规则 2：1–3px / 小数 px / 负 0.5 视觉微调（9 处） ---
+  // --- 规则 2：1–3px / 小数 px / 负 0.5 视觉微调（5 处） ---
   { rule: "micro-nudge", file: "features/oauth-login/components/BrowserMock.tsx", match: "-inset-0.5", reason: "演示浏览器地址栏外扩发光晕环，待统一为 ring/shadow" },
   { rule: "micro-nudge", file: "features/privacy-masking/MaskingRecordDrawer.tsx", match: "py-px", count: 2, reason: "脱敏记录内联角色/动作小标签存量竖向内边距，待迁移至 Tag" },
   { rule: "micro-nudge", file: "packages/ui/src/brand/BrandBadges.tsx", match: "py-px", reason: "厂商/能力紧凑内联徽标存量竖向内边距，待统一为 Tag 高度" },
-  { rule: "micro-nudge", file: "pages/api-key-lookup/components/landing/LandingProviders.tsx", match: "group-hover:-translate-y-0.5", reason: "落地页提供商卡片悬停微浮交互动效，非静态对齐微调" },
-  { rule: "micro-nudge", file: "pages/api-key-lookup/components/QuickImportTabContent.tsx", match: "active:translate-y-px", reason: "客户端导入卡片按压下沉微动反馈，非静态对齐微调" },
-  { rule: "micro-nudge", file: "pages/api-keys/components/CcSwitchImportCardList.tsx", match: "active:translate-y-px", reason: "客户端导入卡片按压下沉微动反馈，非静态对齐微调" },
   { rule: "micro-nudge", file: "pages/auth-files/components/QuotaMetricChips.tsx", match: "inset-[2px]", reason: "额度圆环进度条内圆遮罩厚度 2px，待评估改为 SVG stroke" },
-  { rule: "micro-nudge", file: "pages/system/SystemPage.tsx", match: "group-hover:-translate-y-0.5", reason: "外链右上箭头悬停微浮交互动效，非静态对齐微调" },
 
-  // --- 规则 4a：pages/ 中直接使用 h1/h2（15 处） ---
+  // --- 规则 4a：pages/ 中直接使用 h1/h2（12 处） ---
   { rule: "page-heading", file: "pages/api-key-lookup/components/landing/LandingClosing.tsx", match: "<h2> <h2", reason: "对外展示型落地页收尾标题，非管理页 PageHeader" },
   { rule: "page-heading", file: "pages/api-key-lookup/components/landing/LandingHero.tsx", match: "<h1> <h1", reason: "对外展示型落地页首屏主标题，非管理页 PageHeader" },
   { rule: "page-heading", file: "pages/api-key-lookup/components/landing/LandingSectionHead.tsx", match: "<h2> <h2", reason: "对外展示型落地页分节标题，非管理页 PageHeader" },
@@ -61,31 +57,23 @@ const UI_GRID_ALLOWLIST: readonly AllowlistEntry[] = [
   { rule: "page-heading", file: "pages/billing-pay/PublicPayPage.tsx", match: "<h1> <h1", reason: "对外独立支付页标题，非管理面板外壳页" },
   { rule: "page-heading", file: "pages/change-password/ChangePasswordPage.tsx", match: "<h1> <h1", reason: "独立改密流程页主标题，非管理面板外壳页" },
   { rule: "page-heading", file: "pages/config/visual/VisualConfigEditor.tsx", match: "<h2> <h2", reason: "可视化配置分组区块标题（aria-labelledby 锚点）" },
-  { rule: "page-heading", file: "pages/data-grid-lab/ApiKeySelectionDemo.tsx", match: "<h2> <h2", reason: "数据表格实验演示页 sr-only 无障碍标题" },
-  { rule: "page-heading", file: "pages/data-grid-lab/DataGridLabPage.tsx", match: "<h1> <h1", reason: "数据表格实验演示页 sr-only 无障碍标题" },
-  { rule: "page-heading", file: "pages/data-grid-lab/RequestLogsDemo.tsx", match: "<h2> <h2", reason: "数据表格实验演示页 sr-only 无障碍标题" },
   { rule: "page-heading", file: "pages/login/LoginPage.tsx", match: "<h1> <h1", reason: "独立登录展示页左侧主标题" },
   { rule: "page-heading", file: "pages/login/LoginPage.tsx", match: "<h2> <h2", reason: "独立登录表单卡片标题" },
   { rule: "page-heading", file: "pages/providers/components/ProvidersPageHeader.tsx", match: "<h2> <h2", reason: "存量供应商子页头组件，待迁移至 PageHeader" },
 
-  // --- 规则 4b：手写 rounded-full + text-xs/text-2xs + px-* 胶囊样式（73 处） ---
-  { rule: "hand-rolled-badge", file: "apps/admin-panel/src/app/bootstrap/ChunkLoadErrorBoundary.tsx", match: "rounded-full bg-slate-900 px-4 py-1.5 text-xs font-medium", reason: "分包加载失败兜底页胶囊重试按钮，非徽标" },
-  { rule: "hand-rolled-badge", file: "apps/admin-panel/src/app/layout/shell/appearance/StylePresetCards.tsx", match: "rounded-full bg-sn-accent px-2 py-0.5 text-2xs font-semibold text-sn-on-primary", reason: "存量预设选中徽标，待迁移至 Tag/StatusTag" },
+  // --- 规则 4b：手写 rounded-full + text-xs/text-2xs + px-* 胶囊样式（58 处） ---
   { rule: "hand-rolled-badge", file: "features/access-freeze/AccessFreezeChips.tsx", match: "rounded-full bg-rose-500/10 px-2 py-0.5 text-xs font-medium", reason: "存量冻结标签，待迁移至 StatusTag" },
   { rule: "hand-rolled-badge", file: "features/access-policy/components/ModelPatternInput.tsx", match: "rounded-full bg-sn-label/[0.06] px-1 text-2xs tabular-nums", reason: "存量匹配计数角标，待迁移至 CountBadge" },
   { rule: "hand-rolled-badge", file: "features/access-policy/components/PolicyBadges.tsx", match: "inline-flex h-5 items-center gap-1 rounded-full px-2 text-xs font-medium leading-4", reason: "存量策略徽标底座，待迁移至 Tag/StatusTag" },
   { rule: "hand-rolled-badge", file: "features/access-policy/components/PolicyEditorLayout.tsx", match: "rounded-full bg-sn-label/[0.06] px-1.5 text-2xs font-semibold tabular-nums", reason: "存量分区计数角标，待迁移至 CountBadge" },
   { rule: "hand-rolled-badge", file: "features/access-policy/components/QuotaMatrixEditor.tsx", match: "flex h-8 w-full items-center justify-center rounded-full px-2 text-xs tabular-nums", reason: "额度矩阵可点击单元格控件，非徽标" },
   { rule: "hand-rolled-badge", file: "features/access-policy/components/QuotaUsageCell.tsx", match: "inline-flex h-5 items-center gap-1 rounded-full bg-sn-label/[0.05] px-2 text-xs font-medium leading-4", reason: "存量额度状态胶囊，待迁移至 StatusTag/Tag" },
-  { rule: "hand-rolled-badge", file: "features/access-policy/components/QuotaUsageCell.tsx", match: "rounded-full bg-sn-label/[0.05] px-2 text-xs font-medium tabular-nums text-sn-label2 hover:bg-sn-label/[0.08]", reason: "存量可交互额度胶囊，待迁移至 Tag" },
   { rule: "hand-rolled-badge", file: "features/api-key-restrictions/AccessScopeFields.tsx", match: "inline-flex items-center gap-1 rounded-full bg-sn-label/[0.05] px-2 py-0.5 text-xs font-medium", reason: "存量访问范围胶囊，待迁移至 Tag" },
   { rule: "hand-rolled-badge", file: "features/api-key-restrictions/AccessScopeFields.tsx", match: "inline-flex max-w-full items-center truncate rounded-full bg-sn-label/[0.05] px-2 py-0.5 font-mono text-xs", reason: "存量模型匹配模式胶囊，待迁移至 Tag" },
   { rule: "hand-rolled-badge", file: "features/api-key-restrictions/RestrictionMultiSelect.tsx", match: "inline-flex items-center gap-1 rounded-full bg-sn-label/[0.05] px-2 py-0.5 text-xs font-medium", reason: "存量已选限制胶囊，待迁移至 Tag" },
   { rule: "hand-rolled-badge", file: "features/api-key-restrictions/RestrictionMultiSelect.tsx", match: "inline-flex rounded-full bg-sn-label/[0.05] px-2 py-0.5 text-xs font-medium text-sn-label dark:bg-white/[0.07]", reason: "存量已选计数胶囊，待迁移至 Tag/CountBadge" },
   { rule: "hand-rolled-badge", file: "features/image-result-canvas/ImageResultCanvas.tsx", match: "absolute z-20 rounded-full px-2 py-1 text-xs font-semibold tabular-nums", reason: "画布角标浮层定位标签，非普通行内徽标" },
-  { rule: "hand-rolled-badge", file: "features/image-result-canvas/ImageResultCanvas.tsx", match: "sn-btn !absolute bottom-3 right-3 z-20 !h-auto !rounded-full !bg-black/60 !px-3 !py-1 !text-xs", reason: "画布预览操作胶囊按钮，非徽标" },
   { rule: "hand-rolled-badge", file: "features/log-content-viewer/log-content/detailBadge.tsx", match: "rounded-full px-2 py-0.5 text-xs font-medium", reason: "存量日志详情徽标辅助样式，待迁移至 StatusTag/Tag" },
-  { rule: "hand-rolled-badge", file: "features/log-content-viewer/log-content/imageGenerationViews.tsx", match: "absolute right-3 bottom-3 z-20 rounded-full bg-black/60 px-3 py-1 text-xs font-medium", reason: "生图预览操作胶囊按钮，非徽标" },
   { rule: "hand-rolled-badge", file: "features/oauth-login/components/BrowserMock.tsx", match: "rounded-full bg-sn-accent px-2 py-1 text-2xs font-medium text-sn-on-primary", reason: "演示浏览器中的模拟复制胶囊按钮，非徽标" },
   { rule: "hand-rolled-badge", file: "features/oauth-login/components/CallbackPasteBox.tsx", match: "sn-pop-in inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium", reason: "存量回调校验状态胶囊，待迁移至 StatusTag" },
   { rule: "hand-rolled-badge", file: "features/period-spending/OwnedApiKeyTable.tsx", match: "shrink-0 rounded-full px-1.5 py-0.5 text-2xs font-medium colorful:bg-emerald-50", reason: "存量状态小标签，待迁移至 StatusTag" },
@@ -93,22 +81,17 @@ const UI_GRID_ALLOWLIST: readonly AllowlistEntry[] = [
   { rule: "hand-rolled-badge", file: "features/period-spending/OwnedApiKeyTable.tsx", match: "inline-flex rounded-full px-2 py-0.5 text-xs font-medium", reason: "存量表格状态徽标，待迁移至 StatusTag/Tag" },
   { rule: "hand-rolled-badge", file: "features/period-spending/PeriodSpendingCell.tsx", match: "inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium", reason: "存量周期花费额度胶囊，待迁移至 Tag/StatusTag" },
   { rule: "hand-rolled-badge", file: "features/portal-billing/PlanPickerPanel.tsx", match: "rounded-full bg-sn-accent-soft px-2 py-0.5 text-2xs font-medium text-sn-accent-ink", reason: "存量套餐角标，待迁移至 Tag" },
-  { rule: "hand-rolled-badge", file: "features/portal-billing/PlanPickerPanel.tsx", match: "sn-btn gap-2 !rounded-full !px-3 !text-xs font-medium", reason: "支付渠道切换胶囊按钮，非徽标" },
   { rule: "hand-rolled-badge", file: "features/privacy-masking/KindChip.tsx", match: "inline-flex h-5 max-w-full min-w-0 items-center gap-1 rounded-full px-2 text-xs font-medium leading-4 whitespace-nowrap", reason: "存量脱敏类型标签，待迁移至 Tag" },
-  { rule: "hand-rolled-badge", file: "features/privacy-masking/MaskingFeed.tsx", match: "sn-btn !h-6 gap-1.5 !rounded-full !px-2 !py-0 !text-xs !shadow-none", reason: "脱敏记录筛选胶囊按钮，非徽标" },
   { rule: "hand-rolled-badge", file: "features/privacy-masking/MaskingRulesView.tsx", match: "rounded-full px-1.5 py-0.5 text-2xs font-medium", reason: "存量规则状态小徽标，待迁移至 StatusTag/Tag" },
   { rule: "hand-rolled-badge", file: "features/privacy-masking/MaskingRulesView.tsx", match: "rounded-full bg-sky-500/10 px-2 py-1 text-xs font-medium text-sky-700", reason: "存量规则类别胶囊，待迁移至 Tag" },
   { rule: "hand-rolled-badge", file: "features/privacy-masking/MaskingSettingsPanel.tsx", match: "rounded-full bg-sky-500/10 px-2 py-1 text-xs font-medium text-sky-700", reason: "存量设置类别胶囊，待迁移至 Tag" },
-  { rule: "hand-rolled-badge", file: "features/privacy-masking/MaskingSettingsPanel.tsx", match: "inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium transition-colors", reason: "存量可切换策略胶囊，待迁移至 Tag/Button" },
   { rule: "hand-rolled-badge", file: "features/request-log-viewer/ChannelIdentityLabel.tsx", match: "inline-flex h-4 shrink-0 items-center rounded-full px-1.5 text-2xs font-medium leading-4", reason: "存量密集日志渠道角标，待迁移至 Tag" },
   { rule: "hand-rolled-badge", file: "features/request-log-viewer/RequestLogModelCell.tsx", match: "rounded-full bg-[var(--sn-fill-subtle)] px-1.5 text-2xs leading-4 text-sn-label2", reason: "存量密集日志模型标签，待迁移至 Tag" },
   { rule: "hand-rolled-badge", file: "features/resource-sharing/ResourceSharingModal.tsx", match: "rounded-full bg-sn-label/[0.05] px-1.5 py-0.5 text-2xs font-medium text-sn-label3", reason: "存量共享状态小徽标，待迁移至 Tag" },
   { rule: "hand-rolled-badge", file: "features/resource-sharing/ResourceSharingModal.tsx", match: "rounded-full bg-amber-500/12 px-1.5 py-0.5 text-2xs font-medium text-amber-800", reason: "存量共享警示小徽标，待迁移至 StatusTag" },
   { rule: "hand-rolled-badge", file: "features/resource-sharing/SharingBadges.tsx", match: "inline-flex h-5 max-w-full items-center gap-1 rounded-full px-2 text-xs font-medium outline-none", reason: "存量共享徽标底座，待迁移至 Tag/StatusTag" },
   { rule: "hand-rolled-badge", file: "features/routing-config-editor/GroupEditorModal.tsx", match: "rounded-full bg-sn-raised px-2 py-1 text-xs font-medium text-sn-label", reason: "存量已选分组标签，待迁移至 Tag" },
-  { rule: "hand-rolled-badge", file: "packages/ui/src/brand/GitHubRepoLink.tsx", match: "sn-btn sn-secondary sn-sm !gap-2 !rounded-full !px-3 text-xs font-medium", reason: "GitHub 仓库外链胶囊按钮，非徽标" },
   { rule: "hand-rolled-badge", file: "pages/audit-logs/AuditLogDetailModal.tsx", match: "rounded-full bg-sn-active px-1.5 text-2xs font-semibold text-sn-label2 tabular-nums", reason: "存量审计详情计数角标，待迁移至 CountBadge" },
-  { rule: "hand-rolled-badge", file: "pages/auth-files/components/AuthFileModelCooldownMenu.tsx", match: "inline-flex h-5 max-w-full items-center gap-1 rounded-full px-2 text-xs font-medium tabular-nums", reason: "存量模型冷却状态胶囊，待迁移至 StatusTag/Tag" },
   { rule: "hand-rolled-badge", file: "pages/auth-files/components/AuthFileRestrictionChip.tsx", match: "inline-flex h-5 max-w-full items-center gap-1 rounded-full px-2 text-xs font-medium tabular-nums", reason: "存量访问限制胶囊，待迁移至 Tag" },
   { rule: "hand-rolled-badge", file: "pages/auth-files/components/authFilesEmptyState.tsx", match: "rounded-full bg-sn-label/[0.05] px-2 py-1 text-xs text-sn-label2 dark:bg-white/[0.07]", reason: "存量空状态辅助提示胶囊，待迁移至 Tag" },
   { rule: "hand-rolled-badge", file: "pages/auth-files/components/AuthFilesFileDialogs.tsx", match: "rounded-full bg-sn-subtle px-2 py-1 font-mono text-2xs text-sn-label2", reason: "存量文件路径等宽标签，待迁移至 Tag" },
@@ -122,11 +105,7 @@ const UI_GRID_ALLOWLIST: readonly AllowlistEntry[] = [
   { rule: "hand-rolled-badge", file: "pages/auth-files/components/SharedAuthFilesPanel.tsx", match: "rounded-full bg-sn-label/[0.05] px-2 py-0.5 text-2xs font-semibold text-sn-label2", reason: "存量共享凭证类别徽标，待迁移至 Tag" },
   { rule: "hand-rolled-badge", file: "pages/auth-files/hooks/useAuthFilesFilesPresentation.tsx", match: "inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-2xs font-semibold tabular-nums", count: 2, reason: "存量列表状态/指标胶囊，待迁移至 StatusTag/Tag" },
   { rule: "hand-rolled-badge", file: "pages/auth-files/hooks/useAuthFilesFilesPresentation.tsx", match: "inline-flex items-center rounded-full bg-sn-label/[0.05] px-2 py-0.5 text-2xs font-semibold text-sn-label2", reason: "存量列表分类胶囊，待迁移至 Tag" },
-  { rule: "hand-rolled-badge", file: "pages/auth-files/hooks/useAuthFilesFilesPresentation.tsx", match: "cursor-pointer items-center gap-1 rounded-full bg-sn-label/[0.05] px-2 py-1 text-xs tabular-nums", reason: "存量可点击列表胶囊，待迁移至 Tag/Button" },
   { rule: "hand-rolled-badge", file: "pages/channel-groups/routing-simulator/RoutingSimulationResult.tsx", match: "inline-flex h-5 items-center gap-1 rounded-full px-2 text-xs font-medium", reason: "存量路由模拟结果状态胶囊，待迁移至 StatusTag" },
-  { rule: "hand-rolled-badge", file: "pages/config/visual/ConfigNavBar.tsx", match: "sn-btn sn-sm shrink-0 gap-1.5 !rounded-full px-3 text-xs font-medium", reason: "可视化配置导航胶囊按钮，非徽标" },
-  { rule: "hand-rolled-badge", file: "pages/data-grid-lab/ApiKeySelectionDemo.tsx", match: "rounded-full bg-amber-500/10 px-2 py-0.5 text-2xs font-semibold text-amber-700", reason: "数据表格实验演示页警示标签" },
-  { rule: "hand-rolled-badge", file: "pages/data-grid-lab/RequestLogsDemo.tsx", match: "rounded-full bg-amber-500/10 px-2 py-0.5 text-2xs font-semibold text-amber-700", reason: "数据表格实验演示页警示标签" },
   { rule: "hand-rolled-badge", file: "pages/end-users/components/EndUserColumns.tsx", match: "inline-flex h-5 max-w-full items-center gap-1 rounded-full px-2 text-xs font-medium leading-4", reason: "存量终端用户列表胶囊底座，待迁移至 StatusTag/Tag" },
   { rule: "hand-rolled-badge", file: "pages/end-users/components/EndUserColumns.tsx", match: "inline-flex h-5 items-center rounded-full px-1.5 text-2xs font-medium leading-4 tabular-nums", reason: "存量终端用户数字角标，待迁移至 CountBadge/Tag" },
   { rule: "hand-rolled-badge", file: "pages/end-users/components/EndUserEditModal.tsx", match: "rounded-full bg-sn-label/[0.05] px-1.5 py-0.5 text-2xs font-medium text-sn-label2", reason: "存量编辑弹窗内标签，待迁移至 Tag" },
@@ -134,7 +113,6 @@ const UI_GRID_ALLOWLIST: readonly AllowlistEntry[] = [
   { rule: "hand-rolled-badge", file: "pages/identity-fingerprint/CodexRecommendationsModal.tsx", match: "rounded-full bg-sn-active px-2 py-0.5 text-xs font-semibold text-sn-label2 tabular-nums", reason: "存量推荐弹窗计数标签，待迁移至 CountBadge/Tag" },
   { rule: "hand-rolled-badge", file: "pages/ip-access/TrustBanner.tsx", match: "inline-flex h-6 max-w-full min-w-0 items-center gap-1.5 rounded-full px-2 text-xs font-medium", reason: "存量信任横幅状态胶囊，待迁移至 StatusTag/Tag" },
   { rule: "hand-rolled-badge", file: "pages/logs/components/LiveLogsTab.tsx", match: "inline-flex h-5 shrink-0 items-center rounded-full px-2 text-xs font-medium leading-4", reason: "存量实时日志状态标签，待迁移至 StatusTag" },
-  { rule: "hand-rolled-badge", file: "pages/models/components/model-test/ModelTestForm.tsx", match: "rounded-full px-3 py-1.5 text-xs font-semibold transition-colors", reason: "模型测试模式切换胶囊按钮，非徽标" },
   { rule: "hand-rolled-badge", file: "pages/models/components/OwnerSidebarItem.tsx", match: "inline-flex h-5 shrink-0 items-center rounded-full px-2 text-xs transition-transform", reason: "存量侧栏计数胶囊，待迁移至 CountBadge" },
   { rule: "hand-rolled-badge", file: "pages/monitor/components/DeltaBadge.tsx", match: "inline-flex h-5 items-center gap-0.5 rounded-full px-2 text-2xs leading-4 font-semibold tabular-nums", reason: "存量监控变化幅度徽标，待迁移至 StatusTag/Tag" },
   { rule: "hand-rolled-badge", file: "pages/providers/components/ProviderDialogs.tsx", match: "inline-flex h-5 items-center rounded-full px-2 text-xs font-medium", reason: "存量供应商弹窗状态胶囊，待迁移至 StatusTag/Tag" },
@@ -175,6 +153,7 @@ describe("UI 像素栅格与组件静态守卫", () => {
     expect(
       scannedFiles.every(
         (file) =>
+          !file.startsWith("pages/data-grid-lab/") &&
           !file.includes("/__tests__/") &&
           !file.endsWith(".test.tsx") &&
           !file.endsWith(".spec.tsx") &&
@@ -248,15 +227,15 @@ describe("静态守卫规则自证（checkSource & evaluateAllowlist）", () => 
     expect(formatted).toContain("12 / 14 / 16 / 20 / 24");
   });
 
-  test("自证规则 2：检出 1–3px/小数 px/负 0.5 微调类并精确计算多行行号，不误伤边框与尺寸", () => {
+  test("自证规则 2：检出静态微调类并跳过交互状态变体，精确计算多行行号且不误伤边框与尺寸", () => {
     const file = "features/mock/NudgeSample.tsx";
     const source = [
       "export function Demo({ active }: { active: boolean }) {",
       "  return (",
       "    <div",
       "      className={`",
-      "        mt-px",
-      "        top-[1px] -translate-y-[0.5px] -mt-[2px] mt-[3px] active:translate-x-[1px] -mt-0.5",
+      "        mt-px sm:mt-px",
+      "        top-[1px] -translate-y-[0.5px] -mt-[2px] mt-[3px] hover:-translate-y-0.5 group-hover:-translate-y-0.5 group-hover/card:translate-y-px active:translate-x-[1px] focus:translate-y-px -mt-0.5",
       "        border-[1px] h-[1px] w-[1px] min-w-[1px] outline-offset-[1px]",
       '        ${active ? "mb-px" : ""}',
       "      `}",
@@ -268,11 +247,11 @@ describe("静态守卫规则自证（checkSource & evaluateAllowlist）", () => 
     const hits = checkSource(file, source);
     expect(hits.map((h) => [h.rule, h.line, h.snippet])).toEqual([
       ["micro-nudge", 5, "mt-px"],
+      ["micro-nudge", 5, "sm:mt-px"],
       ["micro-nudge", 6, "top-[1px]"],
       ["micro-nudge", 6, "-translate-y-[0.5px]"],
       ["micro-nudge", 6, "-mt-[2px]"],
       ["micro-nudge", 6, "mt-[3px]"],
-      ["micro-nudge", 6, "active:translate-x-[1px]"],
       ["micro-nudge", 6, "-mt-0.5"],
       ["micro-nudge", 8, "mb-px"],
     ]);
@@ -307,7 +286,7 @@ describe("静态守卫规则自证（checkSource & evaluateAllowlist）", () => 
     expect(formatViolation(hits[0])).toContain("4 的倍数间距");
   });
 
-  test("自证规则 4：检出 pages/ 中的 h1/h2 与手写胶囊徽标，并放行反馈原语自身", () => {
+  test("自证规则 4：检出 pages/ 中的 h1/h2 与手写胶囊徽标，并放行反馈原语、button 及 sn-btn", () => {
     const pageSource = [
       "export function DemoPage() {",
       "  return (",
@@ -317,6 +296,9 @@ describe("静态守卫规则自证（checkSource & evaluateAllowlist）", () => 
       "      <h3>小标题</h3>",
       '      <span className="inline-flex rounded-full px-2 text-xs">待迁移</span>',
       '      <span className={`rounded-full px-1.5 text-2xs`}>角标</span>',
+      '      <button type="button" className="rounded-full px-3 text-xs">按钮</button>',
+      '      <a className="sn-btn rounded-full px-3 text-xs">链接按钮</a>',
+      '      <button type="button"><span className="rounded-full px-2 text-xs">内嵌徽标</span></button>',
       "    </div>",
       "  );",
       "}",
@@ -328,6 +310,7 @@ describe("静态守卫规则自证（checkSource & evaluateAllowlist）", () => 
       ["page-heading", 5],
       ["hand-rolled-badge", 7],
       ["hand-rolled-badge", 8],
+      ["hand-rolled-badge", 11],
     ]);
     expect(formatViolation(pageHits[0])).toContain("pages/mock/DemoPage.tsx:4");
     expect(formatViolation(pageHits[0])).toContain("<PageHeader>");

@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, test } from "vitest";
 import i18n from "@code-proxy/i18n";
 import { SystemMonitorSection } from "../SystemMonitorSection";
+import { formatUptime } from "../systemFormat";
 import type { SystemStats } from "../useSystemStats";
 
 const stats = {
@@ -94,5 +95,22 @@ describe("SystemMonitorSection", () => {
     expect(screen.getByText("Live")).toBeInTheDocument();
     // 「已用」出现两次：环中央的说明，和环下方图例行（图例改成纯文字行，不再是淡底小块）。
     expect(screen.getAllByText("Used", { selector: "span" })).toHaveLength(2);
+  });
+
+  test("formats uptime by active locale and keeps metric headers aligned at a fixed height", async () => {
+    const uptimeSeconds = 9 * 86_400 + 3 * 3_600 + 13 * 60;
+    expect(formatUptime(uptimeSeconds, "en")).toBe("9d 3h 13m");
+    expect(formatUptime(uptimeSeconds, "zh-CN")).toBe("9 天 3 小时 13 分");
+    expect(formatUptime(uptimeSeconds, "ru")).toBe("9 д 3 ч 13 мин");
+    expect(formatUptime(0, "zh-CN")).toBe("0 秒");
+
+    await i18n.changeLanguage("zh-CN");
+    render(<SystemMonitorSection stats={{ ...stats, uptime_seconds: uptimeSeconds }} connected apiKeyCount={1} />);
+
+    expect(screen.getByText("9 天 3 小时 13 分")).toBeInTheDocument();
+    const healthHeader = screen.getByText("健康评分").closest("div");
+    const uptimeHeader = screen.getByText("运行时间").closest("div");
+    expect(healthHeader).toHaveClass("min-h-6", "items-center");
+    expect(uptimeHeader).toHaveClass("min-h-6", "items-center");
   });
 });

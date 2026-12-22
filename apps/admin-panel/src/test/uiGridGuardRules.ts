@@ -87,6 +87,50 @@ function lineAt(sourceFile: ts.SourceFile, pos: number): number {
   return sourceFile.getLineAndCharacterOfPosition(pos).line + 1;
 }
 
+const INTERACTION_VARIANT_PREFIX =
+  /^(?:(?:group|peer)-)?(?:hover|active|focus|focus-visible|focus-within|visited|target)(?:\/[\w-]+)?$/;
+
+function hasInteractionVariant(token: string): boolean {
+  let bracketDepth = 0;
+  let start = 0;
+  for (let i = 0; i < token.length; i += 1) {
+    const ch = token[i];
+    if (ch === "[") bracketDepth += 1;
+    else if (ch === "]") bracketDepth = Math.max(0, bracketDepth - 1);
+    else if (ch === ":" && bracketDepth === 0) {
+      const prefix = token.slice(start, i);
+      if (INTERACTION_VARIANT_PREFIX.test(prefix)) return true;
+      start = i + 1;
+    }
+  }
+  return false;
+}
+
+function isInsideButtonElement(node: ts.Node, sourceFile: ts.SourceFile): boolean {
+  let cur: ts.Node | undefined = node.parent;
+  while (cur) {
+    if (ts.isJsxAttribute(cur)) {
+      if (cur.name.getText(sourceFile) !== "className") return false;
+      const opening = cur.parent?.parent;
+      if (opening && (ts.isJsxOpeningElement(opening) || ts.isJsxSelfClosingElement(opening))) {
+        return opening.tagName.getText(sourceFile) === "button";
+      }
+      return false;
+    }
+    if (
+      ts.isJsxElement(cur) ||
+      ts.isJsxOpeningElement(cur) ||
+      ts.isJsxSelfClosingElement(cur) ||
+      ts.isFunctionLike(cur) ||
+      ts.isBlock(cur)
+    ) {
+      return false;
+    }
+    cur = cur.parent;
+  }
+  return false;
+}
+
 function stripTailwindPrefixes(token: string): string {
   let bracketDepth = 0;
   let lastColon = -1;
@@ -233,6 +277,7 @@ function checkTokenClassRules(
   sourceFile: ts.SourceFile,
   segments: readonly { readonly text: string; readonly start: number }[],
   out: GuardViolation[],
+  isButtonClass: boolean,
 ): void {
   const combinedTokens: string[] = [];
 
@@ -245,9 +290,10 @@ function checkTokenClassRules(
       combinedTokens.push(base);
 
       if (
-        MICRO_NUDGE_PX.test(base) ||
-        MICRO_NUDGE_ARB.test(base) ||
-        MICRO_NUDGE_NEG_HALF.test(base)
+        !hasInteractionVariant(rawToken) &&
+        (MICRO_NUDGE_PX.test(base) ||
+          MICRO_NUDGE_ARB.test(base) ||
+          MICRO_NUDGE_NEG_HALF.test(base))
       ) {
         out.push({
           rule: "micro-nudge",
@@ -282,7 +328,7 @@ function checkTokenClassRules(
     }
   }
 
-  if (BADGE_PRIMITIVE_FILES.has(file)) return;
+  if (BADGE_PRIMITIVE_FILES.has(file) || isButtonClass || combinedTokens.includes("sn-btn")) return;
   const hasRoundedFull = combinedTokens.includes("rounded-full");
   const hasSmallText = combinedTokens.some((tok) => tok === "text-xs" || tok === "text-2xs");
   const hasPx = combinedTokens.some((tok) => /^px-(?:\d+(?:\.\d+)?|\[.+\])$/.test(tok));
@@ -348,7 +394,8 @@ export function collectGuardFiles(repoRoot: string): readonly string[] {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const fullPath = path.join(dir, entry.name);
       if (entry.isDirectory()) {
-        if (SKIP_DIRS.has(entry.name)) continue;
+        const relDir = normalizePath(path.relative(repoRoot, fullPath));
+        if (SKIP_DIRS.has(entry.name) || relDir === "pages/data-grid-lab") continue;
         walk(fullPath);
       } else if (
         entry.isFile() &&
@@ -437,6 +484,7 @@ export function checkSource(
         sourceFile,
         [{ text: node.text, start: node.getStart(sourceFile) + 1 }],
         violations,
+        isInsideButtonElement(node, sourceFile),
       );
     } else if (ts.isTemplateExpression(node) && !isIgnoredClassString(node, sourceFile)) {
       const segments = [
@@ -446,7 +494,7 @@ export function checkSource(
           start: span.literal.getStart(sourceFile) + 1,
         })),
       ];
-      checkTokenClassRules(file, sourceFile, segments, violations);
+      checkTokenClassRules(file, sourceFile, segments, violations, isInsideButtonElement(node, sourceFile));
     }
 
     if (
