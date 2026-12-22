@@ -50,13 +50,13 @@ export function AuthFilesConfigModal({
       }
       icon={configModalTab === "alias" ? <Replace /> : <EyeOff />}
       size="xl"
-      bodyHeightClassName="h-[76vh] max-h-[76vh]"
+      bodyHeightClassName="h-[min(600px,calc(100dvh-160px))]"
       bodyOverflowClassName="overflow-hidden"
       bodyClassName="flex min-h-0 flex-col"
       footer={
         <>
           <Button
-            variant="ghost"
+            variant="secondary"
             onClick={closeConfigModal}
             disabled={configSaving}
           >
@@ -74,28 +74,32 @@ export function AuthFilesConfigModal({
       }
       onClose={closeConfigModal}
     >
-      <Tabs
-        value={configModalTab}
-        onValueChange={(next) => setConfigModalTab(next as AuthFilesConfigModalTab)}
-        size="sm"
-      >
-        <div className="mb-4 flex shrink-0 justify-start">
-          <TabsList>
-            {oauthExcludedEnabled ? (
+      {oauthExcludedEnabled ? (
+        <Tabs
+          value={configModalTab}
+          onValueChange={(next) => setConfigModalTab(next as AuthFilesConfigModalTab)}
+          size="sm"
+        >
+          <div className="mb-4 flex shrink-0 justify-start">
+            <TabsList>
               <TabsTrigger value="excluded">
                 {t("auth_files_page.excluded_tab")}
               </TabsTrigger>
-            ) : null}
-            <TabsTrigger value="alias">
-              {t("auth_files_page.alias_tab")}
-            </TabsTrigger>
-          </TabsList>
-        </div>
+              <TabsTrigger value="alias">
+                {t("auth_files_page.alias_tab")}
+              </TabsTrigger>
+            </TabsList>
+          </div>
 
+          <ScrollFade className="min-h-0 flex-1 overflow-y-auto pr-1">
+            {configModalTab === "excluded" ? excludedContent : aliasContent}
+          </ScrollFade>
+        </Tabs>
+      ) : (
         <ScrollFade className="min-h-0 flex-1 overflow-y-auto pr-1">
-          {configModalTab === "excluded" ? excludedContent : aliasContent}
+          {aliasContent}
         </ScrollFade>
-      </Tabs>
+      )}
     </Modal>
   );
 }

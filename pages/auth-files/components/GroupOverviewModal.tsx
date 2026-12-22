@@ -94,16 +94,16 @@ export function GroupOverviewModal({
       description={t("auth_files.group_overview_modal_desc")}
       icon={<BarChart3 />}
       size="xl"
-      bodyHeightClassName="max-h-[68vh]"
+      bodyHeightClassName="max-h-[min(560px,calc(100dvh-160px))]"
       footer={
-        <Button variant="ghost" onClick={onClose}>
+        <Button variant="secondary" onClick={onClose}>
           {t("auth_files.close")}
         </Button>
       }
     >
       <div className="flex h-full flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Tabs value={groupOverviewTab} onValueChange={setGroupOverviewTab}>
+          <Tabs value={groupOverviewTab} onValueChange={setGroupOverviewTab} size="sm">
             <TabsList>
               {groupOverviewTabs.map((key) => (
                 <TabsTrigger key={key} value={key}>
@@ -117,7 +117,7 @@ export function GroupOverviewModal({
             </TabsList>
           </Tabs>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex h-9 items-center gap-1.5 rounded-full bg-sn-hover px-3 text-sm font-medium text-sn-label2">
+            <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-sn-hover px-3 text-xs font-medium text-sn-label2">
               <CalendarRange
                 size={14}
                 aria-hidden="true"

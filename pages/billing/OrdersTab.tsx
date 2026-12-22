@@ -495,7 +495,7 @@ export function OrdersTab({
         onSubmitShortcut={() => void submitManual()}
         footer={
           <>
-            <Button variant="ghost" onClick={() => setManualOpen(false)} disabled={creatingManual}>
+            <Button variant="secondary" onClick={() => setManualOpen(false)} disabled={creatingManual}>
               {t("common.cancel")}
             </Button>
             <Button

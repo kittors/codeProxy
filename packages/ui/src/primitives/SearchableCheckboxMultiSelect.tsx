@@ -517,6 +517,10 @@ export function SearchableCheckboxMultiSelect({
         ? createPortal(
             <div
               ref={dropdownRef}
+              id={listboxId}
+              role="listbox"
+              aria-multiselectable="true"
+              aria-label={ariaLabel}
               aria-hidden={floating.isOpen ? undefined : true}
               data-side={floating.side}
               data-state={floating.isOpen ? "open" : "closed"}
@@ -634,10 +638,6 @@ export function SearchableCheckboxMultiSelect({
                 </div>
               ) : null}
               <ScrollArea
-                id={listboxId}
-                role="listbox"
-                aria-multiselectable="true"
-                aria-label={ariaLabel}
                 className="min-h-0 flex-1 [&_[data-scroll-area-scrollbar='y']]:right-1"
                 viewportClassName="!h-auto"
                 viewportStyle={{ maxHeight: listMaxHeight }}

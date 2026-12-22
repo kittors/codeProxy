@@ -107,14 +107,14 @@ export function DetailList({
               <span
                 className={cn(
                   "min-w-0 flex-1 break-words",
-                  item.mono ? "font-mono text-xs leading-5" : null,
+                  item.mono ? "font-mono text-xs leading-6" : "leading-6",
                   empty ? "text-[var(--sn-label-off)]" : null,
                 )}
               >
                 {empty ? "—" : item.value}
               </span>
               {item.copyValue && !empty ? (
-                <CopyButton value={item.copyValue} className="-my-1" />
+                <CopyButton value={item.copyValue} />
               ) : null}
             </dd>
             {item.hint ? <p className="mt-1 text-xs text-[var(--sn-label3)]">{item.hint}</p> : null}

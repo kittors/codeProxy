@@ -1009,6 +1009,14 @@
     pointer-events: none;
   }
 
+  /* 展开浮层时按钮处于打开态，悬停不再把图标放大 1.06 倍，避免箭头与工具图标出现小数像素尺寸。 */
+  @media (hover: hover) {
+    .sn-btn:is([aria-expanded="true"], .sn-is-open):not(.sn-ibtn):hover
+      .sn-ic:not(.sn-after):not(.sn-caret) {
+      transform: none;
+    }
+  }
+
   /* 通用纯 CSS 展开/折叠容器（0fr → 1fr 丝滑过渡，对齐 Satin --sn-ease-open，零 framer-motion 依赖）。 */
   .sn-collapsible {
     display: grid;

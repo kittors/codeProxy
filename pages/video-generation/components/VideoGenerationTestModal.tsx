@@ -209,7 +209,7 @@ export function VideoGenerationTestModal({
       footerStart={t("video_generation.test_shortcut")}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="secondary" onClick={onClose}>
             {t("common.close")}
           </Button>
           <Button

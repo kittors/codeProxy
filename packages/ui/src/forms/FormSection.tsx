@@ -49,7 +49,7 @@ export function FormSection({
           </DialogIcon>
         ) : null}
         <div className="min-w-0 flex-1">
-          <h3 id={titleId} className="text-sm leading-5 font-semibold text-[var(--sn-label)]">
+          <h3 id={titleId} className="text-sm leading-6 font-semibold text-[var(--sn-label)]">
             {title}
           </h3>
           {description ? (

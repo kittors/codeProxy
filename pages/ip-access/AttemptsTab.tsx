@@ -142,17 +142,22 @@ export function AttemptsTab({
         id: "time",
         header: t("ip_access.col_time"),
         width: GRID_WIDTH.timestamp,
-        cell: (item) => new Date(item.occurred_at).toLocaleString(i18n.language),
+        minWidth: 152,
+        cell: (item) => {
+          const parsed = item.occurred_at ? Date.parse(item.occurred_at) : Number.NaN;
+          return Number.isFinite(parsed) ? new Date(parsed).toLocaleString(i18n.language) : "—";
+        },
       },
       {
         id: "ip",
         header: t("ip_access.col_source"),
-        width: GRID_WIDTH.name,
+        width: 160,
+        minWidth: 120,
         overflowTooltip: true,
         cell: (item) => (
           <span className="min-w-0 truncate text-sm">
             <span className="font-mono leading-none">{item.ip || "—"}</span>
-            {item.trusted ? "" : ` (${t("ip_access.untrusted_short")})`}
+            {item.ip && !item.trusted ? ` (${t("ip_access.untrusted_short")})` : ""}
           </span>
         ),
       },
@@ -160,32 +165,43 @@ export function AttemptsTab({
         id: "outcome",
         header: t("ip_access.col_outcome"),
         width: GRID_WIDTH.compact,
-        cell: (item) => (
-          <StatusTag
-            tone={OUTCOME_STATUS_TONE[item.outcome] ?? "neutral"}
-            className={OUTCOME_EXTRA_CLASS[item.outcome]}
-          >
-            {t(`ip_access.outcome_${item.outcome}`)}
-          </StatusTag>
-        ),
+        minWidth: 96,
+        cell: (item) =>
+          item.outcome && OUTCOMES.includes(item.outcome) ? (
+            <StatusTag
+              tone={OUTCOME_STATUS_TONE[item.outcome] ?? "neutral"}
+              className={OUTCOME_EXTRA_CLASS[item.outcome]}
+            >
+              {t(`ip_access.outcome_${item.outcome}`)}
+            </StatusTag>
+          ) : (
+            <span className="text-sn-label3">{item.outcome || "—"}</span>
+          ),
       },
       {
         id: "surface",
         header: t("ip_access.col_surface"),
         width: GRID_WIDTH.compact,
-        cell: (item) => t(`ip_access.surface_${item.surface}`, { defaultValue: item.surface }),
+        minWidth: 96,
+        cell: (item) =>
+          item.surface
+            ? t(`ip_access.surface_${item.surface}`, { defaultValue: item.surface })
+            : "—",
       },
       {
         id: "username",
         header: t("ip_access.col_username"),
-        width: GRID_WIDTH.name,
+        width: 144,
+        minWidth: 108,
         overflowTooltip: true,
         cell: (item) => item.username || "—",
       },
       {
         id: "reason",
         header: t("ip_access.col_reason"),
-        width: GRID_WIDTH.composite,
+        width: 220,
+        minWidth: 140,
+        grow: 1,
         overflowTooltip: true,
         cell: (item) => (
           <span className="text-sm text-sn-label2">{item.reason || "—"}</span>
@@ -194,7 +210,9 @@ export function AttemptsTab({
       {
         id: "ua",
         header: t("ip_access.col_user_agent"),
-        width: GRID_WIDTH.composite,
+        width: 220,
+        minWidth: 140,
+        grow: 1,
         overflowTooltip: true,
         cell: (item) => (
           <span className="text-xs text-sn-label3">{item.user_agent || "—"}</span>
@@ -282,6 +300,7 @@ export function AttemptsTab({
       <div className="flex min-h-0 flex-1 flex-col">
         <DataGrid<AuthAttempt>
           fill
+          fitColumns
           id="ip-access-attempts"
           label={t("ip_access.tab_attempts")}
           rows={items}

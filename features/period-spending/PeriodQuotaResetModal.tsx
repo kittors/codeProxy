@@ -156,7 +156,7 @@ export function PeriodQuotaResetModal({
       onClose={onClose}
       footer={
         <>
-          <Button variant="ghost" disabled={busy} onClick={onClose}>
+          <Button variant="secondary" disabled={busy} onClick={onClose}>
             {t("common.cancel")}
           </Button>
           <Button
