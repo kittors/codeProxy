@@ -48,7 +48,7 @@ function ConfigSection({
     >
       {/* 分区标题：图标 + 名称 + 说明。图标着色多彩时图标垫一块分区色相的图标块，单色时只是
           中性的线性图标（标题下面的设置组才是卡片）。 */}
-      <header className="flex items-start gap-2 px-1 icon-hue:gap-3">
+      <header className="flex items-start gap-2 icon-hue:gap-3">
         <DialogIcon size="sm" tone={section.hue} className="hidden icon-hue:grid">
           <Icon />
         </DialogIcon>
@@ -317,7 +317,7 @@ export function VisualConfigEditor({
         aria-labelledby={searching ? undefined : `${idPrefix}-tab-${group}`}
         aria-label={searching ? t("config_ui.search_results") : undefined}
         data-testid="config-visual-scroll"
-        className="table-scrollbar min-h-0 flex-1 space-y-8 overflow-y-auto pt-2 pb-28"
+        className="table-scrollbar min-h-0 flex-1 space-y-6 overflow-y-auto pt-1 pb-28"
       >
         {/* 推荐档位动的主要是日志、保留与监控：在打开页面看到的「基础」和「日志与数据」两组都放一份。 */}
         {!searching && (group === "basics" || group === "data") ? (
@@ -339,12 +339,12 @@ export function VisualConfigEditor({
             if (sections.length === 0) return null;
             const GroupIcon = def.icon;
             return (
-              <div key={def.id} className="space-y-6">
-                <p className="flex items-center gap-1.5 px-1 text-xs font-semibold text-sn-label3">
+              <div key={def.id} className="space-y-3">
+                <p className="flex items-center gap-1.5 text-xs font-semibold text-sn-label3">
                   <GroupIcon size={14} aria-hidden="true" className={HUE_GLYPH[def.hue]} />
                   {t(`config_ui.groups.${def.id}`)}
                 </p>
-                {renderSections(sections)}
+                <div className="space-y-6">{renderSections(sections)}</div>
               </div>
             );
           })

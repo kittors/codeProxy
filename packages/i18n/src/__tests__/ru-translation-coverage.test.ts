@@ -149,6 +149,7 @@ const SAME_AS_ENGLISH = new Set<string>([
   "request_logs.col_id",
   "request_logs.auth_type_api",
   "request_logs.auth_type_oauth",
+  "request_logs.first_token_short",
   // Literal examples and URLs
   "vertex_import.location_placeholder",
   "auth_login.oauth_callback_placeholder",

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useCallback, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ArrowDownRight,
@@ -88,8 +88,8 @@ function MetricHeader({
   children?: ReactNode;
 }) {
   return (
-    <div className="relative flex items-center justify-between gap-3">
-      <span className="flex min-w-0 items-center gap-2 text-xs font-medium text-sn-label2">
+    <div className="relative flex min-h-6 items-center justify-between gap-3 icon-hue:min-h-8">
+      <span className="flex min-w-0 items-center gap-2 text-xs leading-4 font-medium text-sn-label2">
         <MetricIcon icon={icon} hue={hue} />
         <span className="truncate">{label}</span>
       </span>
@@ -405,7 +405,11 @@ export function SystemMonitorSection({
   connected?: boolean;
   apiKeyCount?: number;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const formatLocalizedUptime = useCallback(
+    (seconds: number) => formatUptime(seconds, i18n.language),
+    [i18n.language],
+  );
 
   if (!stats) {
     return (
@@ -452,7 +456,7 @@ export function SystemMonitorSection({
           <div className="grid gap-3 sm:grid-cols-2">
             <MiniKpi
               label={t("system_monitor.uptime")}
-              value={<NumberFlow value={stats.uptime_seconds} format={formatUptime} />}
+              value={<NumberFlow value={stats.uptime_seconds} format={formatLocalizedUptime} />}
               icon={Clock}
               hue="emerald"
               sublabel={t("system_monitor.started", {
