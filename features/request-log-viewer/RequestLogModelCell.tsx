@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { isDistinctModelIdentity } from "@code-proxy/domain";
 import { VendorIcon } from "@code-proxy/assets";
-import { HoverTooltip, OverflowTooltip } from "@code-proxy/ui";
+import { GridTwoLineCell, HoverTooltip, OverflowTooltip } from "@code-proxy/ui";
 import type { RequestLogsRow } from "./requestLogsRow";
 
 /**
@@ -114,42 +114,46 @@ export function RequestLogModelCell({ row }: { row: RequestLogsRow }) {
       <span aria-hidden="true" className="inline-flex shrink-0">
         <VendorIcon modelId={row.model} size={16} />
       </span>
-      <span className="flex min-w-0 flex-col leading-tight">
-        <span className="flex min-w-0 items-center gap-1.5">
-          <OverflowTooltip content={row.displayModel || row.model} className="block min-w-0 truncate text-sm font-medium text-sn-label">
-            {row.model}
-          </OverflowTooltip>
-          {row.thinkingLevel ? (
-            <span className="shrink-0 rounded-full bg-[var(--sn-fill-subtle)] px-1.5 text-2xs leading-4 text-sn-label2">
-              {row.thinkingLevel}
-            </span>
-          ) : null}
-          {row.upstreamModelMismatch && row.upstreamResponseModel ? (
-            <UpstreamModelMismatchBadge row={row} />
-          ) : null}
-        </span>
-        <span className="mt-0.5 flex min-w-0 items-center gap-2 text-2xs text-sn-label3">
-          {realModel ? (
-            <ModelRouteHint
-              label={t("request_logs.real_model_id")}
-              value={realModel}
-              toneClass="bg-amber-500"
-            />
-          ) : null}
-          {visionModel ? (
-            <ModelRouteHint
-              label={t("request_logs.vision_fallback_model_id")}
-              value={visionModel}
-              toneClass="bg-sky-500"
-            />
-          ) : null}
-          {!realModel && !visionModel ? (
-            <span className="truncate">
-              {t(row.streaming ? "request_logs.mode_streaming" : "request_logs.mode_non_streaming")}
-            </span>
-          ) : null}
-        </span>
-      </span>
+      <GridTwoLineCell
+        primary={
+          <span className="flex min-w-0 items-center gap-1.5">
+            <OverflowTooltip content={row.displayModel || row.model} className="block min-w-0 truncate text-sm font-medium text-sn-label">
+              {row.model}
+            </OverflowTooltip>
+            {row.thinkingLevel ? (
+              <span className="shrink-0 rounded-full bg-[var(--sn-fill-subtle)] px-1.5 text-2xs leading-4 text-sn-label2">
+                {row.thinkingLevel}
+              </span>
+            ) : null}
+            {row.upstreamModelMismatch && row.upstreamResponseModel ? (
+              <UpstreamModelMismatchBadge row={row} />
+            ) : null}
+          </span>
+        }
+        secondary={
+          <span className="flex min-w-0 items-center gap-2 text-2xs text-sn-label3">
+            {realModel ? (
+              <ModelRouteHint
+                label={t("request_logs.real_model_id")}
+                value={realModel}
+                toneClass="bg-amber-500"
+              />
+            ) : null}
+            {visionModel ? (
+              <ModelRouteHint
+                label={t("request_logs.vision_fallback_model_id")}
+                value={visionModel}
+                toneClass="bg-sky-500"
+              />
+            ) : null}
+            {!realModel && !visionModel ? (
+              <span className="truncate">
+                {t(row.streaming ? "request_logs.mode_streaming" : "request_logs.mode_non_streaming")}
+              </span>
+            ) : null}
+          </span>
+        }
+      />
     </span>
   );
 }

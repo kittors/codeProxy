@@ -61,7 +61,7 @@ describe("Satin anti-AI shared primitives", () => {
     }
   });
 
-  test("ConfirmModal uses restrained Satin ghost cancel button and borderless subject block", () => {
+  test("ConfirmModal uses Satin secondary cancel button and borderless subject block", () => {
     render(
       <ConfirmModal
         open
@@ -75,8 +75,8 @@ describe("Satin anti-AI shared primitives", () => {
       />,
     );
     const cancelBtn = screen.getByRole("button", { name: "Cancel" });
-    expect(cancelBtn.className).toContain("sn-ghost");
-    expect(cancelBtn.className).not.toContain("sn-secondary");
+    expect(cancelBtn.className).toContain("sn-secondary");
+    expect(cancelBtn.className).not.toContain("sn-ghost");
     const subjectEl = screen.getByText("Sample target").parentElement!;
     expect(subjectEl.className).toContain("bg-sn-subtle");
     expect(subjectEl.className).not.toContain("border-sn-line");

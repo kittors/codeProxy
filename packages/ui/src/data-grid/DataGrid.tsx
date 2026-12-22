@@ -43,6 +43,7 @@ import {
 } from "./gridStorage";
 import { buildSatinColumns } from "./satinColumns";
 import type { DataGridColumn, DataGridProps, GridFilterValue, GridSort } from "./types";
+import { readRootScale, useNarrowViewport } from "./useGridViewport";
 
 const GRID_REORDER_COLUMN_ID = "__reorder__";
 const GRID_SELECT_COLUMN_ID = "__select__";
@@ -52,12 +53,6 @@ const cssEscape = (value: string): string =>
   typeof CSS !== "undefined" && typeof CSS.escape === "function"
     ? CSS.escape(value)
     : value.replace(/([^\w-])/g, "\\$1");
-
-function readRootScale(): number {
-  if (typeof window === "undefined") return 1;
-  const fs = Number.parseFloat(window.getComputedStyle(document.documentElement).fontSize);
-  return Number.isFinite(fs) && fs > 0 ? fs / 16 : 1;
-}
 
 /**
  * 统一业务数据表格（基于 Satin UI 官方 `<SatinTable>` 内核驱动）：
@@ -117,21 +112,8 @@ export function DataGrid<T>({
   // 更新 <colgroup> 与 table 宽度，避免每帧触发 React 重渲染与 500 单元格重建。
   const viewportWidthRef = useRef(0);
   const [scale, setScale] = useState(readRootScale);
-  const [isNarrowViewport, setIsNarrowViewport] = useState(() =>
-    typeof window !== "undefined" && typeof window.matchMedia === "function"
-      ? window.matchMedia("(max-width: 639px)").matches
-      : false,
-  );
+  const isNarrowViewport = useNarrowViewport();
   const [menu, setMenu] = useState<{ columnId: string; anchor: HTMLElement } | null>(null);
-
-  useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
-    const mq = window.matchMedia("(max-width: 639px)");
-    const sync = () => setIsNarrowViewport(mq.matches);
-    sync();
-    mq.addEventListener?.("change", sync);
-    return () => mq.removeEventListener?.("change", sync);
-  }, []);
   const [announcement, setAnnouncement] = useState("");
   const movedColumnRef = useRef<{ columnId: string; viaKeyboard: boolean } | null>(null);
 

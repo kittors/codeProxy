@@ -155,7 +155,7 @@ describe("ImageGenerationPage", () => {
 
     const dialog = await screen.findByRole("dialog", { name: "测试生成" });
     // Two panes on wide screens: inputs on the left, the result canvas on the right.
-    expect(dialog.className).toContain("max-w-5xl");
+    expect(dialog.className).toContain("max-w-[960px]");
     expect(dialog.className).not.toContain("w-[78vw]");
     expect(dialog.className).not.toContain("min-w-[720px]");
     expect(within(dialog).getByTestId("image-generation-stage")).toBeInTheDocument();
