@@ -119,9 +119,10 @@ export function buttonClassName({
   size?: ButtonSize;
   variant?: ButtonVariant;
 }) {
+  const resolvedVariant = variant === "default" && iconOnly ? "ghost" : variant;
   return [
     "sn-btn",
-    BUTTON_VARIANT_MAP[variant],
+    BUTTON_VARIANT_MAP[resolvedVariant],
     BUTTON_SIZE_MAP[size],
     iconOnly ? "sn-ibtn" : null,
     className,

@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { NumberFlow } from "@code-proxy/ui";
+import { GridTwoLineCell, NumberFlow } from "@code-proxy/ui";
 import {
   formatMonitorCompact,
   formatMonitorCount,
@@ -37,21 +37,28 @@ function MetricCell({
   }
   const primaryValue = view.kind === "quantiles" ? view.p50 : view.value;
   return (
-    <span className="flex flex-col items-end leading-5 tabular-nums" title={title}>
-      <span className="text-sn-label2">
-        <NumberFlow value={primaryValue} format={format} />
-      </span>
-      <span className="inline-flex items-baseline gap-1 text-2xs text-sn-label3">
-        {view.kind === "quantiles" ? (
-          <>
-            <span>P90</span>
-            <NumberFlow value={view.p90} format={format} />
-          </>
-        ) : (
-          averageLabel
-        )}
-      </span>
-    </span>
+    <GridTwoLineCell
+      align="end"
+      className="tabular-nums"
+      title={title}
+      primary={
+        <span className="text-sn-label2">
+          <NumberFlow value={primaryValue} format={format} />
+        </span>
+      }
+      secondary={
+        <span className="inline-flex items-baseline gap-1 text-2xs text-sn-label3">
+          {view.kind === "quantiles" ? (
+            <>
+              <span>P90</span>
+              <NumberFlow value={view.p90} format={format} />
+            </>
+          ) : (
+            averageLabel
+          )}
+        </span>
+      }
+    />
   );
 }
 

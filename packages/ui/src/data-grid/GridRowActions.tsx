@@ -29,7 +29,7 @@ export type GridRowAction = {
 
 /** 固定宽度的操作列里最多放得下几个图标按钮（含「更多」）。 */
 const MAX_INLINE_SLOTS = 4;
-/** xs 图标按钮 28px、按钮间距 4px、单元格左右内边距合计 24px，再留 8px 余量（设计像素）。 */
+/** sm 图标按钮 28px、按钮间距 4px、单元格左右内边距合计 24px，再留 8px 余量（设计像素）。 */
 const SLOT_WIDTH = 28;
 const SLOT_GAP = 4;
 const CELL_OVERHEAD = 32;
@@ -114,7 +114,7 @@ export function GridRowActions({
         ) : (
           <Button
             key={action.key}
-            size="xs"
+            size="sm"
             variant={action.destructive ? "ghost-danger" : "ghost"}
             disabled={action.disabled}
             title={action.tooltip ?? action.label}
@@ -132,7 +132,7 @@ export function GridRowActions({
         <DropdownMenu.Root size="sm">
           <DropdownMenu.Trigger asChild>
             <Button
-              size="xs"
+              size="sm"
               variant="ghost"
               title={more}
               aria-label={more}
@@ -167,7 +167,7 @@ export function GridRowActions({
   );
 }
 
-/** 和 xs 图标按钮一样大的空位：看不见、点不到，读屏也跳过。 */
+/** 和 sm 图标按钮一样大的空位：看不见、点不到，读屏也跳过。 */
 function EmptySlot() {
   return <span aria-hidden="true" className="inline-block h-7 w-7 shrink-0" />;
 }

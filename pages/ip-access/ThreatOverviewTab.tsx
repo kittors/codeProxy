@@ -63,8 +63,8 @@ export function ThreatOverviewTab({
         width: GRID_WIDTH.name,
         overflowTooltip: true,
         cell: (item) => (
-          <span className="font-mono text-sm text-sn-label">
-            {item.sample_ip || item.ip_prefix}
+          <span className="min-w-0 truncate text-sm text-sn-label">
+            <span className="font-mono leading-none">{item.sample_ip || item.ip_prefix}</span>
             {item.trusted ? "" : ` (${t("ip_access.untrusted_short")})`}
           </span>
         ),

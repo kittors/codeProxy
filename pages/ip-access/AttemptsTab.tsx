@@ -142,8 +142,8 @@ export function AttemptsTab({
         width: GRID_WIDTH.name,
         overflowTooltip: true,
         cell: (item) => (
-          <span className="font-mono text-sm">
-            {item.ip || "—"}
+          <span className="min-w-0 truncate text-sm">
+            <span className="font-mono leading-none">{item.ip || "—"}</span>
             {item.trusted ? "" : ` (${t("ip_access.untrusted_short")})`}
           </span>
         ),

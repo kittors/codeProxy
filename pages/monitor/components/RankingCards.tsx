@@ -5,6 +5,7 @@ import type { MonitorBreakdownRow, MonitorOverview } from "@code-proxy/api-clien
 import { VendorIcon } from "@code-proxy/assets";
 import {
   Card,
+  GridTwoLineCell,
   NumberFlow,
   NumberFlowText,
   chartUsesIdentityColors,
@@ -66,14 +67,20 @@ function useCommonColumns(totalRequests: number, legacy: boolean, compact = fals
       align: "right",
       width,
       render: (row) => (
-        <span className="flex flex-col items-end leading-5 tabular-nums">
-          <span className="font-medium text-sn-label">
-            <NumberFlow value={row.requests} format={formatMonitorCompact} />
-          </span>
-          <span className="text-2xs text-sn-label3">
-            <NumberFlow value={shareOf(row, totalRequests)} format={formatSharePercent} />
-          </span>
-        </span>
+        <GridTwoLineCell
+          align="end"
+          className="tabular-nums"
+          primary={
+            <span className="font-medium text-sn-label">
+              <NumberFlow value={row.requests} format={formatMonitorCompact} />
+            </span>
+          }
+          secondary={
+            <span className="text-2xs text-sn-label3">
+              <NumberFlow value={shareOf(row, totalRequests)} format={formatSharePercent} />
+            </span>
+          }
+        />
       ),
     };
     const success: RankingColumn = {
@@ -407,7 +414,9 @@ export const ConsumerLeaderboardCard = memo(function ConsumerLeaderboardCard({
               {row.label || t("monitor_center.unnamed_consumer")}
             </span>
             {row.key_hint ? (
-              <span className="shrink-0 font-mono text-2xs text-sn-label3">{row.key_hint}</span>
+              <span className="shrink-0 text-2xs text-sn-label3">
+                <span className="font-mono leading-none">{row.key_hint}</span>
+              </span>
             ) : null}
           </span>
           <ShareBar share={shareOf(row, totalRequests)} color={shareColor} />

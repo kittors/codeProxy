@@ -7,7 +7,7 @@ import {
   type MonitorInFlightAccount,
   type MonitorInFlightRequest,
 } from "@code-proxy/api-client";
-import { Card, DataGrid, NumberFlowText, type DataGridColumn } from "@code-proxy/ui";
+import { Card, DataGrid, GridTwoLineCell, NumberFlowText, type DataGridColumn } from "@code-proxy/ui";
 import { formatMonitorDuration } from "../model/monitorFormat";
 import { useLiveNow } from "../hooks/useLiveNow";
 import { usePageVisible } from "../hooks/usePageVisible";
@@ -191,14 +191,18 @@ function useInFlightColumns(): DataGridColumn<MonitorInFlightRequest>[] {
         width: 120,
         overflowTooltip: false,
         cell: (request) => (
-          <span className="flex flex-col whitespace-nowrap" title={request.request_id || undefined}>
-            <span className="tabular-nums text-sn-label">{clockOf(request.started_at)}</span>
-            <span className="text-xs tabular-nums text-sn-label3">
-              <Running baseMs={request.elapsed_ms}>
-                {(ms) => t("monitor_center.in_flight.elapsed", { duration: formatMonitorDuration(ms) })}
-              </Running>
-            </span>
-          </span>
+          <GridTwoLineCell
+            className="whitespace-nowrap"
+            title={request.request_id || undefined}
+            primary={<span className="tabular-nums text-sn-label">{clockOf(request.started_at)}</span>}
+            secondary={
+              <span className="text-xs tabular-nums text-sn-label3">
+                <Running baseMs={request.elapsed_ms}>
+                  {(ms) => t("monitor_center.in_flight.elapsed", { duration: formatMonitorDuration(ms) })}
+                </Running>
+              </span>
+            }
+          />
         ),
       },
       {
@@ -209,28 +213,33 @@ function useInFlightColumns(): DataGridColumn<MonitorInFlightRequest>[] {
         cell: (request) => {
           const known = KNOWN_STAGES.has(request.stage);
           return (
-            <span className="flex flex-col items-start whitespace-nowrap">
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium ${STAGE_TONE[request.stage] ?? NEUTRAL_TONE}`}
-              >
-                <span aria-hidden="true" className="size-1.5 rounded-full bg-current opacity-80" />
-                {known ? t(`monitor_center.in_flight.stage.${request.stage}`) : request.stage || "—"}
-              </span>
-              <Running baseMs={request.stage_elapsed_ms}>
-                {(inStage) => {
-                  const slow = known && request.stage !== "streaming" && inStage >= IN_FLIGHT_SLOW_STAGE_MS;
-                  return (
-                    <span
-                      data-slow={slow ? "true" : undefined}
-                      className={`mt-1 text-xs tabular-nums transition-colors duration-300 ${slow ? "font-medium text-amber-700 dark:text-amber-300" : "text-sn-label3"}`}
-                      title={slow ? t("monitor_center.in_flight.slow_hint") : undefined}
-                    >
-                      {t("monitor_center.in_flight.in_stage", { duration: formatMonitorDuration(inStage) })}
-                    </span>
-                  );
-                }}
-              </Running>
-            </span>
+            <GridTwoLineCell
+              className="whitespace-nowrap"
+              primary={
+                <span
+                  className={`inline-flex h-5 items-center gap-1.5 rounded-full px-2 text-xs font-medium leading-4 ${STAGE_TONE[request.stage] ?? NEUTRAL_TONE}`}
+                >
+                  <span aria-hidden="true" className="size-1.5 rounded-full bg-current opacity-80" />
+                  {known ? t(`monitor_center.in_flight.stage.${request.stage}`) : request.stage || "—"}
+                </span>
+              }
+              secondary={
+                <Running baseMs={request.stage_elapsed_ms}>
+                  {(inStage) => {
+                    const slow = known && request.stage !== "streaming" && inStage >= IN_FLIGHT_SLOW_STAGE_MS;
+                    return (
+                      <span
+                        data-slow={slow ? "true" : undefined}
+                        className={`text-xs tabular-nums transition-colors duration-300 ${slow ? "font-medium text-amber-700 dark:text-amber-300" : "text-sn-label3"}`}
+                        title={slow ? t("monitor_center.in_flight.slow_hint") : undefined}
+                      >
+                        {t("monitor_center.in_flight.in_stage", { duration: formatMonitorDuration(inStage) })}
+                      </span>
+                    );
+                  }}
+                </Running>
+              }
+            />
           );
         },
       },
@@ -244,21 +253,25 @@ function useInFlightColumns(): DataGridColumn<MonitorInFlightRequest>[] {
           const route = [request.method, request.path].filter(Boolean).join(" ");
           const endpoint = endpointOf(request.path);
           return (
-            <span className="flex min-w-0 flex-col">
-              <span className="flex min-w-0 items-center gap-1.5">
-                <span className="truncate text-sn-label" title={request.model || undefined}>
-                  {request.model || "—"}
-                </span>
-                {request.stream ? (
-                  <span className="shrink-0 rounded-md bg-sn-label/[0.05] px-1.5 text-2xs leading-5 text-sn-label2 dark:bg-white/[0.07]">
-                    {t("monitor_center.in_flight.stream")}
+            <GridTwoLineCell
+              primary={
+                <span className="flex min-w-0 items-center gap-1.5">
+                  <span className="truncate text-sn-label" title={request.model || undefined}>
+                    {request.model || "—"}
                   </span>
-                ) : null}
-              </span>
-              <span className="mt-0.5 truncate text-xs text-sn-label3" title={route || undefined}>
-                {endpoint || route || "—"}
-              </span>
-            </span>
+                  {request.stream ? (
+                    <span className="inline-flex h-4 shrink-0 items-center rounded-md bg-sn-label/[0.05] px-1.5 text-2xs leading-4 text-sn-label2 dark:bg-white/[0.07]">
+                      {t("monitor_center.in_flight.stream")}
+                    </span>
+                  ) : null}
+                </span>
+              }
+              secondary={
+                <span className="min-w-0 truncate text-xs text-sn-label3" title={route || undefined}>
+                  {endpoint || route || "—"}
+                </span>
+              }
+            />
           );
         },
       },
@@ -280,23 +293,27 @@ function useInFlightColumns(): DataGridColumn<MonitorInFlightRequest>[] {
             account.model && account.model !== request.model ? account.model : "",
           ].filter(Boolean);
           return (
-            <span className="flex min-w-0 flex-col">
-              <span className="truncate text-sn-label" title={accountTitle(account)}>
-                {account.label || account.auth_id}
-                {account.provider ? <span className="text-sn-label3"> · {account.provider}</span> : null}
-              </span>
-              {retried || details.length > 0 ? (
-                <span className="mt-0.5 truncate text-xs text-sn-label3">
-                  {retried ? (
-                    <span className="font-medium text-amber-700 dark:text-amber-300">
-                      {t("monitor_center.in_flight.attempt", { attempt: request.attempt })}
-                    </span>
-                  ) : null}
-                  {retried && details.length > 0 ? " · " : null}
-                  {details.join(" · ")}
+            <GridTwoLineCell
+              primary={
+                <span className="min-w-0 truncate text-sn-label" title={accountTitle(account)}>
+                  {account.label || account.auth_id}
+                  {account.provider ? <span className="text-sn-label3"> · {account.provider}</span> : null}
                 </span>
-              ) : null}
-            </span>
+              }
+              secondary={
+                retried || details.length > 0 ? (
+                  <span className="min-w-0 truncate text-xs text-sn-label3">
+                    {retried ? (
+                      <span className="font-medium text-amber-700 dark:text-amber-300">
+                        {t("monitor_center.in_flight.attempt", { attempt: request.attempt })}
+                      </span>
+                    ) : null}
+                    {retried && details.length > 0 ? " · " : null}
+                    {details.join(" · ")}
+                  </span>
+                ) : undefined
+              }
+            />
           );
         },
       },

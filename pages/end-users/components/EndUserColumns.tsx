@@ -22,6 +22,7 @@ import {
   HoverTooltip,
   GRID_ROW_ACTIONS_COLUMN,
   GridRowActions,
+  GridTwoLineCell,
   StatusTag,
   cn,
   type DataGridColumn,
@@ -91,18 +92,22 @@ function AccountCell({ row, masked, t }: { row: EndUser; masked: boolean; t: Tra
       <span aria-hidden="true" className="inline-flex shrink-0">
         <Avatar name={avatarSeed} size={32} decorative />
       </span>
-      <div className="min-w-0">
-        <div className="flex min-w-0 items-center gap-1.5">
-          <span className="truncate font-medium text-sn-label">{displayName}</span>
-          <StatusTag size="sm" tone="neutral" dot={false} className="shrink-0 tabular-nums">
-            {t("access_policy.key_count", { count: row.api_key_count ?? 0 })}
-          </StatusTag>
-        </div>
-        <div className="flex min-w-0 items-center gap-1.5">
-          <span className="truncate text-xs text-sn-label3">{username}</span>
-          <ExpiryTag expiresAt={row.expires_at} t={t} />
-        </div>
-      </div>
+      <GridTwoLineCell
+        primary={
+          <span className="flex min-w-0 items-center gap-1.5">
+            <span className="truncate font-medium text-sn-label">{displayName}</span>
+            <StatusTag size="sm" tone="neutral" dot={false} className="shrink-0 tabular-nums">
+              {t("access_policy.key_count", { count: row.api_key_count ?? 0 })}
+            </StatusTag>
+          </span>
+        }
+        secondary={
+          <span className="flex min-w-0 items-center gap-1.5">
+            <span className="truncate text-xs text-sn-label3">{username}</span>
+            <ExpiryTag expiresAt={row.expires_at} t={t} />
+          </span>
+        }
+      />
     </div>
   );
 }
@@ -236,24 +241,31 @@ export function getEndUserColumns({
       cell: (row) => {
         const active = row.status === "active";
         const upstreamFreezes = accessFreezes?.get(row.id) ?? [];
-        return (
-          <div className="flex flex-col items-center gap-1">
-            <StatusTag size="sm" tone={active ? "ok" : "warn"}>
-              {active ? t("end_users.status_active") : t("end_users.status_frozen")}
-            </StatusTag>
-            {onViewAccessFreezes ? (
-              <AccessFreezeChips freezes={upstreamFreezes} onOpen={() => onViewAccessFreezes(row)} />
-            ) : null}
-            <span
-              className="text-2xs text-sn-label3"
-              title={row.last_login_at ? new Date(row.last_login_at).toLocaleString() : undefined}
-            >
-              {row.last_login_at
-                ? t("access_policy.last_login_at", { time: formatRelativeTime(row.last_login_at, locale) })
-                : t("access_policy.never_logged_in")}
-            </span>
-          </div>
+        const statusTag = (
+          <StatusTag size="sm" tone={active ? "ok" : "warn"}>
+            {active ? t("end_users.status_active") : t("end_users.status_frozen")}
+          </StatusTag>
         );
+        const lastLogin = (
+          <span
+            className="text-2xs text-sn-label3"
+            title={row.last_login_at ? new Date(row.last_login_at).toLocaleString() : undefined}
+          >
+            {row.last_login_at
+              ? t("access_policy.last_login_at", { time: formatRelativeTime(row.last_login_at, locale) })
+              : t("access_policy.never_logged_in")}
+          </span>
+        );
+        if (onViewAccessFreezes && upstreamFreezes.length > 0) {
+          return (
+            <div className="flex flex-col items-center">
+              <span className="flex h-5 items-center leading-5">{statusTag}</span>
+              <AccessFreezeChips freezes={upstreamFreezes} onOpen={() => onViewAccessFreezes(row)} />
+              <span className="flex h-4 items-center leading-4">{lastLogin}</span>
+            </div>
+          );
+        }
+        return <GridTwoLineCell align="center" primary={statusTag} secondary={lastLogin} />;
       },
     },
     {
@@ -298,16 +310,20 @@ export function getEndUserColumns({
       minWidth: 124,
       className: "whitespace-nowrap tabular-nums",
       cell: (row) => (
-        <div className="leading-4">
-          <div className="text-xs text-sn-label2">
-            <span className="mr-1 text-sn-label3">{t("access_policy.spend_today")}</span>
-            {formatUsdAmount(row["daily-spending-used"])}
-          </div>
-          <div className="mt-0.5 text-xs text-sn-label2">
-            <span className="mr-1 text-sn-label3">{t("access_policy.spend_lifetime")}</span>
-            {formatUsdAmount(row["lifetime-spending-used"])}
-          </div>
-        </div>
+        <GridTwoLineCell
+          primary={
+            <span className="text-xs text-sn-label2">
+              <span className="mr-1 text-sn-label3">{t("access_policy.spend_today")}</span>
+              {formatUsdAmount(row["daily-spending-used"])}
+            </span>
+          }
+          secondary={
+            <span className="text-xs text-sn-label2">
+              <span className="mr-1 text-sn-label3">{t("access_policy.spend_lifetime")}</span>
+              {formatUsdAmount(row["lifetime-spending-used"])}
+            </span>
+          }
+        />
       ),
     },
     {

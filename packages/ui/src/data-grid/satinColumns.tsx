@@ -75,6 +75,8 @@ export interface BuildSatinColumnsOptions<T> {
   designWidths: Record<string, number>;
   resizable: boolean;
   reorderEnabled: boolean;
+  /** 窄屏（<640px）取消右侧固定列，避免操作列盖住内容。 */
+  unpinEnd?: boolean;
   canSort: boolean;
   activeSort: GridSort | null;
   filters?: GridFilters;
@@ -101,6 +103,7 @@ export function buildSatinColumns<T>({
   designWidths,
   resizable,
   reorderEnabled,
+  unpinEnd = false,
   canSort,
   activeSort,
   filters,
@@ -119,7 +122,8 @@ export function buildSatinColumns<T>({
   return columns.map((column) => {
     const align = column.align ?? "start";
     const satinAlign = align === "end" ? "right" : align === "center" ? "center" : "left";
-    const fixed = column.pin === "start" ? "left" : column.pin === "end" ? "right" : undefined;
+    const fixed =
+      column.pin === "start" ? "left" : column.pin === "end" && !unpinEnd ? "right" : undefined;
     const colResizable = column.resizable ?? resizable;
     const movable = reorderEnabled && !column.pin && column.reorderable !== false;
     const sortable = Boolean(column.sortable && canSort);

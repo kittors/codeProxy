@@ -36,13 +36,14 @@ export function SegmentedControl<T extends string>({
   const enabled = options.filter((option) => !option.disabled);
   const isBlock = Boolean(className && /\bw-full\b/.test(className));
   const optionSig = useMemo(() => options.map((opt) => opt.value).join("\u001f"), [options]);
+  const hidden = options.length <= 1;
   const activeIdx = options.findIndex((option) => option.value === value);
   const activeIdxRef = useRef(activeIdx);
   activeIdxRef.current = activeIdx;
 
   useLayoutEffect(() => {
     const container = containerRef.current;
-    if (!container) return undefined;
+    if (!container || hidden) return undefined;
     const api = initSeg(container, undefined, activeIdxRef.current, {
       role: "radio",
       controlled: true,
@@ -54,11 +55,14 @@ export function SegmentedControl<T extends string>({
       api.destroy();
       if (segRef.current === api) segRef.current = null;
     };
-  }, [optionSig]);
+  }, [hidden, optionSig]);
 
   useLayoutEffect(() => {
+    if (hidden) return;
     segRef.current?.sync(activeIdx, false);
-  }, [activeIdx, optionSig]);
+  }, [activeIdx, hidden, optionSig]);
+
+  if (hidden) return null;
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const forward = event.key === "ArrowRight" || event.key === "ArrowDown";
@@ -104,7 +108,7 @@ export function SegmentedControl<T extends string>({
             disabled={disabled || option.disabled}
             onClick={() => onChange(option.value)}
             className={cn(
-              "box-border !inline-flex h-full items-center justify-center gap-1.5 whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-45",
+              "box-border !inline-flex h-full items-center justify-center gap-1.5 whitespace-nowrap font-medium focus-visible:-outline-offset-2 disabled:cursor-not-allowed disabled:opacity-45",
               isBlock ? "min-w-0 w-full" : null,
               size === "sm" ? "!px-2 !text-xs" : "!px-3 !text-sm",
             )}

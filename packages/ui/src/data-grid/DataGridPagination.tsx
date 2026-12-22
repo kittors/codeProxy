@@ -109,7 +109,7 @@ export function DataGridPagination({
           {onPageSizeChange ? (
             <SatinSelect
               className="sn-tbl-ps"
-              size="sm"
+              size="md"
               up
               value={String(pageSize)}
               items={pageSizeItems}
