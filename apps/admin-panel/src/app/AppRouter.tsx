@@ -66,14 +66,14 @@ function AuthorizedPage({ route }: { route: PageRoute }) {
     !route.requiredPermission ||
     can(route.requiredPermission) ||
     (route.requiredAnyPermissions?.some((p) => can(p)) ?? false);
-  if (!allowed) return <ForbiddenPage />;
-  if (!menuChainEnabled(state.principal?.menus, route.path)) return <ForbiddenPage />;
+  if (!allowed) return readyRoute(<ForbiddenPage />);
+  if (!menuChainEnabled(state.principal?.menus, route.path)) return readyRoute(<ForbiddenPage />);
   return readyRoute(route.element);
 }
 
 function AuthorizedEmbedPage({ path }: { path: string }) {
   const { state } = useAuth();
-  if (!menuChainEnabled(state.principal?.menus, path)) return <ForbiddenPage />;
+  if (!menuChainEnabled(state.principal?.menus, path)) return readyRoute(<ForbiddenPage />);
   return readyRoute(<EmbedPage />);
 }
 

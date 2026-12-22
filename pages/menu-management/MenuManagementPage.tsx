@@ -223,40 +223,44 @@ export function MenuManagementPage() {
       {
         id: "menu",
         header: t("identity_admin.menu"),
-        width: 256,
+        width: 248,
+        minWidth: 180,
+        grow: 1.5,
         cell: (menu) => {
           const isExpanded = expanded.has(menu.code);
           const label = t(menu.label_key, { defaultValue: menu.title || menu.code });
           const Icon = resolveMenuIcon(menu.icon);
           return (
             <div
-              className="flex min-w-0 items-center gap-2"
+              className="flex min-w-0 items-start gap-2"
               style={{ paddingLeft: menu.depth * 24 }}
             >
               {menu.hasChildren ? (
-                <Button
-                  size="xs"
-                  variant="ghost"
-                  tooltip={
-                    isExpanded ? t("identity_admin.tree_collapse") : t("identity_admin.tree_expand")
-                  }
-                  aria-expanded={isExpanded}
-                  onClick={() => {
-                    setExpanded((current) => {
-                      const next = new Set(current);
-                      if (isExpanded) next.delete(menu.code);
-                      else next.add(menu.code);
-                      return next;
-                    });
-                  }}
-                >
-                  <ChevronRight
-                    size={16}
-                    className={`transition-[rotate] duration-200 ease-sn-strong ${isExpanded ? "rotate-90" : ""}`}
-                  />
-                </Button>
+                <span className="flex h-5 w-6 shrink-0 items-center justify-center">
+                  <Button
+                    size="xs"
+                    variant="ghost"
+                    tooltip={
+                      isExpanded ? t("identity_admin.tree_collapse") : t("identity_admin.tree_expand")
+                    }
+                    aria-expanded={isExpanded}
+                    onClick={() => {
+                      setExpanded((current) => {
+                        const next = new Set(current);
+                        if (isExpanded) next.delete(menu.code);
+                        else next.add(menu.code);
+                        return next;
+                      });
+                    }}
+                  >
+                    <ChevronRight
+                      size={16}
+                      className={`transition-[rotate] duration-200 ease-sn-strong ${isExpanded ? "rotate-90" : ""}`}
+                    />
+                  </Button>
+                </span>
               ) : (
-                <span className="h-6 w-6 shrink-0" aria-hidden="true" />
+                <span className="h-5 w-6 shrink-0" aria-hidden="true" />
               )}
               <span className="inline-flex h-5 shrink-0 items-center text-sn-label3" aria-hidden="true">
                 <Icon size={16} />
@@ -279,7 +283,8 @@ export function MenuManagementPage() {
       {
         id: "type",
         header: t("identity_admin.menu_type"),
-        width: GRID_WIDTH.badge,
+        width: 92,
+        minWidth: 80,
         cell: (menu) => (
           <Tag className={TYPE_TAG_HUE[menu.type]}>{typeLabel(menu.type)}</Tag>
         ),
@@ -288,6 +293,8 @@ export function MenuManagementPage() {
         id: "permission",
         header: t("identity_admin.permission_code"),
         width: GRID_WIDTH.badgeStacked,
+        minWidth: 116,
+        grow: 1,
         cell: (menu) => {
           const text = displayCell(menu.permission_code);
           return (
@@ -307,6 +314,8 @@ export function MenuManagementPage() {
         id: "route",
         header: t("identity_admin.route_address"),
         width: GRID_WIDTH.badgeStacked,
+        minWidth: 116,
+        grow: 1,
         cell: (menu) => {
           const pathText = displayCell(menu.path);
           return (
@@ -335,6 +344,8 @@ export function MenuManagementPage() {
         id: "component",
         header: t("identity_admin.page_component"),
         width: GRID_WIDTH.timestamp,
+        minWidth: 124,
+        grow: 1,
         cell: (menu) => {
           const text =
             menu.type === "directory"
@@ -352,7 +363,8 @@ export function MenuManagementPage() {
       {
         id: "status",
         header: t("identity_admin.status"),
-        width: GRID_WIDTH.badge,
+        width: 88,
+        minWidth: 76,
         cell: (menu) => (
           <StatusTag tone={menu.enabled ? "ok" : "neutral"}>
             {menu.enabled
@@ -418,6 +430,7 @@ export function MenuManagementPage() {
         <div className="flex min-h-0 flex-1 flex-col">
           <DataGrid<(typeof rows)[number]>
             fill
+            fitColumns
             id="identity-menus"
             label={t("identity_admin.menu_management_title")}
             rows={rows}

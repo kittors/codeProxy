@@ -20,7 +20,6 @@ import {
   ConfirmModal,
   DataGrid,
   GRID_ROW_ACTIONS_COLUMN,
-  GRID_WIDTH,
   GridRowActions,
   PageHeader,
   Tag,
@@ -288,7 +287,9 @@ export function ProxiesPage() {
       {
         id: "name",
         header: t("proxies.name"),
-        width: GRID_WIDTH.name,
+        width: 184,
+        minWidth: 144,
+        grow: 0.8,
         cell: (entry) => (
           <div className="min-w-0">
             <div className="flex min-w-0 items-center gap-1.5">
@@ -312,7 +313,7 @@ export function ProxiesPage() {
         header: t("proxies.endpoint_label"),
         width: 248,
         minWidth: 220,
-        grow: 1,
+        grow: 1.2,
         cell: (entry) => (
           <div className="flex min-w-0 items-center gap-2">
             <Tag>{proxyProtocol(entry.url)}</Tag>
@@ -325,7 +326,8 @@ export function ProxiesPage() {
       {
         id: "status",
         header: t("proxies.latency"),
-        width: GRID_WIDTH.compact,
+        width: 108,
+        minWidth: 96,
         cell: (entry) => <ProxyLatencyCell result={checkState[entry.id]} />,
       },
       ...(showEgressColumn
@@ -333,7 +335,8 @@ export function ProxiesPage() {
             {
               id: "egress",
               header: t("proxies.egress_column"),
-              width: GRID_WIDTH.badgeStacked,
+              width: 144,
+              minWidth: 120,
               // 停用的代理不承载流量（选它的账号会回落到别的出口），没有熔断可言。
               cell: (entry: ProxyPoolEntry) =>
                 entry.enabled ? (
@@ -352,7 +355,8 @@ export function ProxiesPage() {
             {
               id: "sharing",
               header: t("resource_sharing.column"),
-              width: GRID_WIDTH.badgeStacked,
+              width: 144,
+              minWidth: 120,
               cell: (entry: ProxyPoolEntry) => (
                 <ProxySharingCell
                   entry={entry}
@@ -366,7 +370,9 @@ export function ProxiesPage() {
       {
         id: "description",
         header: t("proxies.remark_label"),
-        width: GRID_WIDTH.badgeGroup,
+        width: 160,
+        minWidth: 108,
+        grow: 1,
         cell: (entry) => (
           <p className="truncate text-xs text-sn-label2">
             {entry.description || "--"}
@@ -496,6 +502,7 @@ export function ProxiesPage() {
           id="proxy-pool"
           label={t("proxies.table_caption")}
           fill={!hasSharedSection}
+          fitColumns
           maxHeight={hasSharedSection ? "60vh" : undefined}
           rows={sortedEntries}
           columns={columns}

@@ -153,7 +153,7 @@ function ModelPlazaCard({
   // 价格条与卡片正文用 1px 极细线分隔，保持卡片通透底色。
   const priceGrid =
     model.pricing.mode === "call" ? (
-      <div className="grid grid-cols-1 gap-2 border-t border-sn-line pt-2">
+      <div className="grid grid-cols-1 gap-2 border-t border-sn-line pt-1.5">
         <PriceChip
           label={t("model_plaza.price_per_call")}
           value={formatPriceCell(model.pricing.pricePerCall, notPriced)}
@@ -161,7 +161,7 @@ function ModelPlazaCard({
         />
       </div>
     ) : (
-      <div className="grid grid-cols-3 gap-2 border-t border-sn-line pt-2">
+      <div className="grid grid-cols-3 gap-2 border-t border-sn-line pt-1.5">
         <PriceChip
           label={t("model_plaza.input_price")}
           value={formatPriceCell(model.pricing.inputPricePerMillion, notPriced)}
@@ -190,10 +190,10 @@ function ModelPlazaCard({
 
 
   return (
-    <div data-testid="model-plaza-card" className="h-full min-h-[196px]">
+    <div data-testid="model-plaza-card" className="h-full min-h-[180px]">
       <Card
         padding="compact"
-        bodyClassName="mt-0 flex h-full min-h-[172px] flex-col"
+        bodyClassName="mt-0 flex h-full min-h-[156px] flex-col"
         className="group h-full transition-shadow hover:shadow-sn-lift"
       >
         <div className="flex items-start gap-3">
@@ -203,10 +203,10 @@ function ModelPlazaCard({
               <div className="min-w-0 flex-1">
                 <div className="flex h-6 min-w-0 items-center gap-1.5">
                   <h3
-                    className="truncate font-mono text-sm leading-5 font-semibold text-sn-label"
+                    className="truncate text-sm leading-5 font-semibold text-sn-label"
                     title={model.id}
                   >
-                    {model.id}
+                    <span className="font-mono leading-none">{model.id}</span>
                   </h3>
                 </div>
                 {model.ownedBy ? (
@@ -232,7 +232,7 @@ function ModelPlazaCard({
                 )}
               </Button>
             </div>
-            <div className="mt-1.5">
+            <div className="mt-1">
               <ModelCapabilityBadges
                 model={{
                   id: model.id,
@@ -247,7 +247,7 @@ function ModelPlazaCard({
           </div>
         </div>
 
-        <div className="mt-2 min-h-8 min-w-0 flex-1" data-testid="model-description-space">
+        <div className="mt-1.5 min-h-8 min-w-0 flex-1" data-testid="model-description-space">
           <p
             className="line-clamp-2 break-words text-xs leading-4 text-sn-label3"
             data-testid="model-description-clamp"
@@ -258,7 +258,7 @@ function ModelPlazaCard({
           </p>
         </div>
 
-        <div className="mt-2 min-h-4">
+        <div className="mt-1.5 min-h-4">
           {sourceSummary ? (
             <OverflowTooltip content={sourceSummary} className="block w-full min-w-0">
               <p
@@ -275,8 +275,8 @@ function ModelPlazaCard({
           )}
         </div>
 
-        <div className="mt-auto pt-2">
-          <div className="mb-1.5 flex items-center justify-between gap-2">
+        <div className="mt-auto pt-1.5">
+          <div className="mb-1 flex items-center justify-between gap-2">
             <span className="text-2xs font-medium text-sn-label3">
               {t("model_plaza.pricing")}
             </span>

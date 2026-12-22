@@ -233,7 +233,7 @@ export function getEndUserColumns({
       id: "account",
       header: t("end_users.username"),
       width: 176,
-      minWidth: 148,
+      minWidth: 128,
       maxWidth: 480,
       pin: "start",
       cell: (row) => <AccountCell row={row} masked={masked} t={t} />,
@@ -242,6 +242,7 @@ export function getEndUserColumns({
       id: "status",
       header: t("end_users.status"),
       width: 104,
+      minWidth: 80,
       align: "center",
       cell: (row) => {
         const active = row.status === "active";
@@ -277,7 +278,7 @@ export function getEndUserColumns({
       id: "source",
       header: t("access_policy.col_source"),
       width: 112,
-      minWidth: 108,
+      minWidth: 100,
       grow: 0.4,
       cell: (row) => (
         <GridTwoLineCell
@@ -290,8 +291,8 @@ export function getEndUserColumns({
       id: "quota",
       header: t("access_policy.col_quota"),
       // 预留充足宽度让「日 $8.81 / $10.00」在 1280–1470 视口完整显示且无横向滚动。
-      width: 312,
-      minWidth: 244,
+      width: 280,
+      minWidth: 184,
       grow: 2.2,
       overflowTooltip: false,
       cell: (row) => (
@@ -308,8 +309,8 @@ export function getEndUserColumns({
     {
       id: "models",
       header: t("access_policy.col_model_policy"),
-      width: 84,
-      minWidth: 72,
+      width: 80,
+      minWidth: 64,
       grow: 0.4,
       overflowTooltip: false,
       cell: (row) => (
@@ -321,7 +322,7 @@ export function getEndUserColumns({
     {
       id: "spend",
       header: t("access_policy.col_spend"),
-      width: 136,
+      width: 140,
       minWidth: 128,
       className: "whitespace-nowrap tabular-nums",
       cell: (row) => (
@@ -344,8 +345,8 @@ export function getEndUserColumns({
     {
       id: "rate",
       header: t("access_policy.col_rate"),
-      width: 84,
-      minWidth: 72,
+      width: 80,
+      minWidth: 64,
       grow: 0.3,
       cell: (row) => (
         <div className="flex min-h-9 min-w-0 items-start">

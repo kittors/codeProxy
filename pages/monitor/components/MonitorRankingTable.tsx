@@ -121,6 +121,7 @@ export function MonitorRankingTable({
           headerHint: column.headerHint,
           align: column.align === "right" ? "end" : "start",
           width,
+          minWidth: first ? Math.min(width ?? 144, 144) : Math.min(width ?? 76, 72),
           grow: first,
           overflowTooltip: false,
           cell: (row, { rowIndex }) => {
@@ -157,6 +158,7 @@ export function MonitorRankingTable({
   return (
     <DataGrid<MonitorBreakdownRow>
       frame={false}
+      fitColumns
       label={columns[0]?.header ?? ""}
       columns={gridColumns}
       rows={visible}

@@ -44,12 +44,15 @@ export function useModelColumns({
         id: "model",
         header: t("models_page.col_model"),
         // 主文字列：吸收宽屏多出来的宽度，窄屏不小于 180。
-        width: 260,
+        width: 288,
         minWidth: 180,
         grow: true,
+        className: "align-top",
         cell: (row) => (
-          <div className="flex min-w-0 items-center gap-2">
-            <VendorIcon modelId={row.id} size={16} />
+          <div className={row.description ? "flex min-w-0 items-start gap-2" : "flex min-w-0 items-center gap-2"}>
+            <span className="flex h-5 shrink-0 items-center">
+              <VendorIcon modelId={row.id} size={16} />
+            </span>
             <GridTwoLineCell
               className="min-w-0 flex-1"
               primary={
@@ -75,7 +78,8 @@ export function useModelColumns({
       {
         id: "owner",
         header: t("models_page.col_owner"),
-        width: 96,
+        width: 84,
+        minWidth: 76,
         className: "align-top",
         // 归属标签 + 归属方 logo；标签配色（多彩风格下的品牌淡底）由 ModelOwnerTag 统一决定。
         cell: (row) => (
@@ -88,6 +92,7 @@ export function useModelColumns({
         id: "capabilities",
         header: t("models_page.col_capabilities"),
         width: 148,
+        minWidth: 112,
         className: "align-top",
         cell: (row) => (
           <div className={row.description ? "flex min-h-9 items-start" : "flex items-center"}>
@@ -98,7 +103,8 @@ export function useModelColumns({
       {
         id: "mode",
         header: t("models_page.col_pricing_mode"),
-        width: 112,
+        width: 108,
+        minWidth: 104,
         className: "align-top",
         cell: (row) => (
           <GridTwoLineCell
@@ -112,8 +118,8 @@ export function useModelColumns({
       {
         id: "price",
         header: t("models_page.col_price"),
-        width: 196,
-        minWidth: 184,
+        width: 180,
+        minWidth: 160,
         className: "align-top text-xs tabular-nums text-sn-label2",
         cell: (row) => (
           <div className={row.description ? "min-h-9 min-w-0 leading-5 whitespace-normal" : "min-w-0 leading-5 whitespace-normal"}>
@@ -126,7 +132,8 @@ export function useModelColumns({
       {
         id: "status",
         header: t("models_page.col_status"),
-        width: 80,
+        width: 76,
+        minWidth: 68,
         align: "center",
         className: "align-top",
         cell: (row) => (

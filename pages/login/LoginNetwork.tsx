@@ -139,17 +139,17 @@ export function LoginNetwork({ cardRef }: { cardRef: RefObject<HTMLElement | nul
   const clients = visible
     ? CLIENTS.map((client, index) => ({
         ...client,
-        x: geometry.left + client.dx * scale,
-        y: geometry.centerY + client.dy,
-        anchorY: geometry.centerY + (index - 1) * 46,
+        x: Math.round(geometry.left + client.dx * scale),
+        y: Math.round(geometry.centerY + client.dy),
+        anchorY: Math.round(geometry.centerY + (index - 1) * 46),
       }))
     : [];
   const slots = visible
     ? MODEL_SLOTS.map((slot, index) => ({
         ...slot,
-        x: geometry.right + slot.dx * scale,
-        y: geometry.centerY + slot.dy,
-        anchorY: geometry.centerY + (index - 2) * 34,
+        x: Math.round(geometry.right + slot.dx * scale),
+        y: Math.round(geometry.centerY + slot.dy),
+        anchorY: Math.round(geometry.centerY + (index - 2) * 34),
         model: slot.models[variants[index] % slot.models.length],
         variantIndex: variants[index] % slot.models.length,
       }))

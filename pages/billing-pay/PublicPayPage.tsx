@@ -171,25 +171,27 @@ export function PublicPayPage() {
                         <UserRound size={16} />
                       )}
                     </span>
-                    <div>
-                      <div className="text-xs text-sn-label3">{t("billing.current_target_label")}</div>
-                      <div className="text-sm font-semibold text-sn-label">
-                        {target.label}
-                        {target.key_masked ? (
-                          <span className="ml-2 font-mono text-xs font-normal text-sn-label3">
-                            {target.key_masked}
-                          </span>
-                        ) : null}
+                    <div className="space-y-1">
+                      <div className="text-xs leading-4 text-sn-label3">{t("billing.current_target_label")}</div>
+                      <div className="flex h-5 items-center">
+                        <span className="flex items-baseline text-sm leading-5 font-semibold text-sn-label">
+                          {target.label}
+                          {target.key_masked ? (
+                            <span className="ml-2 font-mono text-xs font-normal leading-none text-sn-label3">
+                              {target.key_masked}
+                            </span>
+                          ) : null}
+                        </span>
                       </div>
                     </div>
                   </div>
 
                   <div className="flex flex-wrap items-start gap-4 text-xs">
-                    <div className="space-y-1">
-                      <div className="text-sn-label3">{t("billing.subscription_expiry_label")}</div>
+                    <div className="flex flex-col gap-1">
+                      <div className="leading-4 text-sn-label3">{t("billing.subscription_expiry_label")}</div>
                       <div
                         className={cn(
-                          "inline-flex h-5 items-center gap-1 font-medium leading-4",
+                          "flex h-5 items-center gap-1 font-medium leading-4",
                           expiry?.expired
                             ? "text-rose-600 dark:text-rose-400"
                             : expiry?.soon
@@ -201,8 +203,8 @@ export function PublicPayPage() {
                         <span>{expiry ? expiry.text : t("billing.no_expiry_limit")}</span>
                       </div>
                     </div>
-                    <div className="space-y-1">
-                      <div className="text-sn-label3">{t("billing.lifetime_quota_label")}</div>
+                    <div className="flex flex-col gap-1">
+                      <div className="leading-4 text-sn-label3">{t("billing.lifetime_quota_label")}</div>
                       <div className="flex h-5 items-center font-semibold leading-4 tabular-nums text-sn-label">
                         {target.lifetime_limit_usd > 0 ? (
                           <span className="font-mono">

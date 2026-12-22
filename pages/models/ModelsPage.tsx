@@ -785,6 +785,7 @@ export function ModelsPage() {
       id={id}
       label={t("models_page.table_caption")}
       fill
+      fitColumns
       frame={false}
       rows={filteredModels}
       columns={modelColumns}

@@ -218,7 +218,9 @@ export function CcSwitchImportSettingsPage() {
       {
         id: "client",
         header: t("ccswitch.config_table_client"),
-        width: 224,
+        width: 220,
+        minWidth: 164,
+        grow: 1,
         cell: (row) => (
           <div className="flex min-w-0 items-center gap-3">
             <CcSwitchClientIcon clientType={row.clientType} className="h-5 w-5" />
@@ -235,6 +237,8 @@ export function CcSwitchImportSettingsPage() {
         id: "provider",
         header: t("ccswitch.config_table_provider"),
         width: GRID_WIDTH.nameStacked,
+        minWidth: 164,
+        grow: 1.2,
         overflowTooltip: (row) =>
           row.note ? `${row.providerName}\n${row.note}` : row.providerName,
         cell: (row) => (
@@ -252,6 +256,8 @@ export function CcSwitchImportSettingsPage() {
         id: "model",
         header: t("ccswitch.config_table_model"),
         width: GRID_WIDTH.name,
+        minWidth: 148,
+        grow: 1,
         overflowTooltip: (row) => {
           const models = row.clientType === "claude" ? [] : getRouteModels(row);
           return models.length > 1 ? models.join("\n") : getPrimaryModel(row);
@@ -302,6 +308,8 @@ export function CcSwitchImportSettingsPage() {
         id: "groups",
         header: t("ccswitch.config_table_groups"),
         width: GRID_WIDTH.nameStacked,
+        minWidth: 148,
+        grow: 1,
         overflowTooltip: (row) =>
           row.allowedChannelGroups.length > 0 ? row.allowedChannelGroups.join(", ") : null,
         cell: (row) =>
@@ -395,6 +403,7 @@ export function CcSwitchImportSettingsPage() {
       >
         <DataGrid<CcSwitchImportConfigListItem>
           fill
+          fitColumns
           id="ccswitch-import-configs"
           label={t("ccswitch.config_table_caption")}
           rows={configs}

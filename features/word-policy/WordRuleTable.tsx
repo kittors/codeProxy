@@ -106,6 +106,8 @@ export function WordRuleTable({
         id: "pattern",
         header: t("content_moderation.words.col_pattern"),
         width: GRID_WIDTH.composite,
+        minWidth: 200,
+        grow: 1.5,
         cell: (rule) => {
           const problem = problems.get(rule.key);
           // 绝大多数规则是关键词：只给正则挂类型标签，免得每一行都重复「关键词」三个字。
@@ -151,6 +153,8 @@ export function WordRuleTable({
         id: "note",
         header: t("content_moderation.words.col_note"),
         width: GRID_WIDTH.name,
+        minWidth: 120,
+        grow: 1,
         className: "text-xs text-sn-label2",
         cell: (rule) => rule.note ?? "",
       },
@@ -158,6 +162,7 @@ export function WordRuleTable({
         id: "enabled",
         header: t("content_moderation.words.col_enabled"),
         width: GRID_WIDTH.toggle,
+        minWidth: 80,
         cell: (rule) => (
           <ToggleSwitch
             checked={rule.enabled}
@@ -244,6 +249,7 @@ export function WordRuleTable({
 
       <DataGrid<DraftRule>
         fill
+        fitColumns
         id="word-policy-rules"
         label={t("content_moderation.words.table_caption")}
         rows={pageRules}

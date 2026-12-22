@@ -320,7 +320,7 @@ export function LiveLogsTab({
                           <div
                             className={[
                               hasMeta ? "mt-1" : "min-h-5",
-                              "whitespace-pre-wrap break-words font-mono text-xs leading-5 text-sn-label",
+                              "whitespace-pre-wrap break-words font-mono text-xs leading-4 text-sn-label",
                             ].join(" ")}
                           >
                             {line.message}
