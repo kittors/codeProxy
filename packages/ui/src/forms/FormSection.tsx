@@ -44,16 +44,16 @@ export function FormSection({
     >
       <header className="mb-3 flex items-start gap-2">
         {icon ? (
-          <DialogIcon size="xs" tone={tone} className="-mt-px">
+          <DialogIcon size="xs" tone={tone}>
             {icon}
           </DialogIcon>
         ) : null}
         <div className="min-w-0 flex-1">
-          <h3 id={titleId} className="text-sm font-semibold text-[var(--sn-label)]">
+          <h3 id={titleId} className="text-sm leading-5 font-semibold text-[var(--sn-label)]">
             {title}
           </h3>
           {description ? (
-            <p className="mt-0.5 text-xs leading-4 text-[var(--sn-label3)]">{description}</p>
+            <p className="mt-1 text-xs leading-4 text-[var(--sn-label3)]">{description}</p>
           ) : null}
         </div>
         {actions ? <div className="shrink-0">{actions}</div> : null}

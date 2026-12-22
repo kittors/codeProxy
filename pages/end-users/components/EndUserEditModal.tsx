@@ -203,7 +203,7 @@ export function EndUserEditModal({
 
   if (!form || !user) {
     return (
-      <Modal open={open} onClose={onClose} title={t("end_users.edit")} hideHeader size="2xl">
+      <Modal open={open} onClose={onClose} title={t("end_users.edit")} hideHeader size="xl">
         {null}
       </Modal>
     );
@@ -566,7 +566,7 @@ export function EndUserEditModal({
       onClose={onClose}
       title={t("end_users.edit")}
       hideHeader
-      size="2xl"
+      size="xl"
       bodyHeightClassName="h-[min(46rem,calc(100dvh-4rem))]"
       bodyOverflowClassName="overflow-hidden"
       bodyClassName="!p-0"

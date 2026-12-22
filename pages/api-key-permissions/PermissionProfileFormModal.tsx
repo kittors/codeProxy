@@ -318,7 +318,7 @@ export function PermissionProfileFormModal({
       open={open}
       title={title}
       hideHeader
-      size="2xl"
+      size="xl"
       bodyHeightClassName="h-[min(46rem,calc(100dvh-4rem))]"
       bodyOverflowClassName="overflow-hidden"
       bodyClassName="!p-0"

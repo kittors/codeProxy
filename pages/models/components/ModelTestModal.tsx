@@ -273,7 +273,7 @@ export function ModelTestModal({
             )
           : undefined
       }
-      maxWidth={mediaModel ? "max-w-5xl" : "max-w-2xl"}
+      size={mediaModel ? "xl" : "lg"}
       footer={
         <>
           <Button variant="ghost" onClick={onClose} disabled={running}>

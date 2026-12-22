@@ -19,6 +19,8 @@ import {
   OVERLAY_NUDGE_MS,
 } from "../utils/motion";
 import type { DialogTone } from "./DialogIcon";
+import { isDecorativeHeaderIcon } from "./Modal";
+import { OverlayFooter } from "./OverlayFooter";
 import { useOverlayPresence } from "./overlayMotion";
 import {
   useDialogBehavior,
@@ -41,6 +43,7 @@ export function Drawer({
   icon,
   tone = "auto",
   footer,
+  footerStart,
   widthClassName = "w-[min(720px,100vw)]",
   bodyClassName,
   initialFocus = "panel",
@@ -56,6 +59,7 @@ export function Drawer({
   icon?: ReactNode;
   tone?: DialogTone;
   footer?: ReactNode;
+  footerStart?: ReactNode;
   widthClassName?: string;
   bodyClassName?: string;
   /** 抽屉多用来查看详情，默认只把焦点放在面板上，不去点亮第一个输入框。 */
@@ -209,6 +213,10 @@ export function Drawer({
 
   if (!mounted) return null;
 
+  const showHeaderIcon = Boolean(
+    icon && (tone === "danger" || tone === "warning" || !isDecorativeHeaderIcon(icon)),
+  );
+
   return createPortal(
     <>
       <button
@@ -246,14 +254,14 @@ export function Drawer({
           .filter(Boolean)
           .join(" ")}
       >
-        {/* 抽屉内容通常很长：头尾不画硬分隔线，正文滚动时上下渐隐，和 Modal 一致；遵循 Satin no-icon-box 不套灰底小方盒。 */}
-        <div className="flex shrink-0 items-start justify-between gap-3 py-3 pr-4 pl-5">
-          <div className="min-w-0 flex-1 pt-0.5">
+        {/* 抽屉内容通常很长：头尾不画硬分隔线，正文滚动时上下渐隐，和 Modal 一致；标题与关闭按钮同一中线。 */}
+        <div className="flex shrink-0 flex-col gap-1 px-5 pt-5">
+          <div className="flex min-w-0 items-center justify-between gap-3">
             <h2
               id={titleId}
-              className="flex min-w-0 items-center gap-2 text-base font-semibold tracking-tight text-sn-label"
+              className="flex min-w-0 flex-1 items-center gap-2 text-base leading-6 font-semibold tracking-tight text-sn-label"
             >
-              {icon ? (
+              {showHeaderIcon ? (
                 <span
                   aria-hidden="true"
                   className={[
@@ -270,34 +278,34 @@ export function Drawer({
               ) : null}
               <span className="min-w-0 truncate">{title}</span>
             </h2>
-            {description ? (
-              <div id={descriptionId} className="mt-0.5 text-sm text-sn-label2">
-                {description}
-              </div>
-            ) : null}
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={!open}
+              data-kbd="Esc"
+              className="sn-btn sn-ghost sn-sm sn-ibtn sn-round shrink-0"
+              aria-label={t("common.close")}
+            >
+              <Icon name="x" size={16} />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={!open}
-            data-kbd="Esc"
-            className="sn-btn sn-ghost sn-sm sn-ibtn sn-round shrink-0"
-            aria-label={t("common.close")}
-          >
-            <Icon name="x" size={16} />
-          </button>
+          {description ? (
+            <div id={descriptionId} className="text-sm leading-5 text-sn-label2">
+              {description}
+            </div>
+          ) : null}
         </div>
         <div
           ref={fade.ref}
-          className={`min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-3 ${bodyClassName ?? ""}`}
+          className={[
+            "min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-3",
+            footer || footerStart ? "pb-2" : "pb-5",
+            bodyClassName ?? "",
+          ].join(" ")}
         >
           {children}
         </div>
-        {footer ? (
-          <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 px-5 py-3">
-            {footer}
-          </div>
-        ) : null}
+        <OverlayFooter start={footerStart}>{footer}</OverlayFooter>
       </aside>
     </>,
     document.body,

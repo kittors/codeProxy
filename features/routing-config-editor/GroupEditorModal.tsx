@@ -256,7 +256,7 @@ export function GroupEditorModal({
       description={t("channel_groups_page.group_modal_desc")}
       icon={<Route />}
       onClose={onClose}
-      maxWidth="max-w-4xl"
+      size="xl"
       bodyTestId="group-editor-modal-body"
       bodyHeightClassName="h-[560px] max-h-[calc(100vh-8rem)]"
       bodyOverflowClassName="overflow-hidden"
