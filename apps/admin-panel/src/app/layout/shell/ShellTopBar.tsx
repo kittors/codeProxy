@@ -50,7 +50,7 @@ export function ShellTopBar({
   const { t } = useTranslation();
 
   return (
-    <header className="z-20 flex h-11 shrink-0 items-center gap-2 px-4 sm:px-5">
+    <header className="z-20 flex h-11 shrink-0 items-center gap-2 px-4 md:border-l md:border-transparent lg:px-6">
       <h1 className="sr-only">{t(titleKey)}</h1>
       {isMobile ? (
         <button

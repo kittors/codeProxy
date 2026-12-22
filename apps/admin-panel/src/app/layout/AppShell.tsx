@@ -210,7 +210,10 @@ export function AppShell({ children, onLogout }: PropsWithChildren<{ onLogout?: 
              * 内容区是固定外框里的面板，到头就停，也不再把滚动传给窗口。只对鼠标 / 触控板生效：手机、
              * 平板上的回弹和下拉刷新是系统行为，保持原样。
              */}
-            <ScrollFade className="flex-1 overflow-x-hidden overflow-y-auto pointer-fine:overscroll-y-none">
+            <ScrollFade
+              overlayScrollbar
+              className="flex-1 overflow-x-hidden overflow-y-auto pointer-fine:overscroll-y-none"
+            >
               {/*
                * 默认 min-h-full：内容长了 main 跟着长高，底部内边距排在内容之后。
                * 页面根声明了 data-page-fill 时改 h-full，给「表格吃满剩余高度、内部滚动」的
@@ -220,7 +223,7 @@ export function AppShell({ children, onLogout }: PropsWithChildren<{ onLogout?: 
                 id="main-content"
                 tabIndex={-1}
                 className={[
-                  "flex min-h-full flex-col px-4 pt-3 pb-4 focus-visible:outline-none sm:px-6 sm:pt-4 sm:pb-6",
+                  "flex min-h-full flex-col px-4 pt-4 pb-6 focus-visible:outline-none lg:px-6",
                   "has-[[data-page-fill=always]]:h-full md:has-[[data-page-fill=md]]:h-full",
                   "lg:has-[[data-page-fill=lg]]:h-full",
                 ].join(" ")}

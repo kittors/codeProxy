@@ -67,6 +67,8 @@ export type { EChartEvents } from "./charts/EChart";
 export type { EChartProps, EChartEvents as EChartRendererEvents } from "./charts/EChartRenderer";
 
 export { PageBackground } from "./layout/PageBackground";
+export { PageHeader } from "./layout/PageHeader";
+export type { PageHeaderProps } from "./layout/PageHeader";
 
 export { NavList } from "./navigation/NavList";
 export type { NavListGroup, NavListItem } from "./navigation/NavList";

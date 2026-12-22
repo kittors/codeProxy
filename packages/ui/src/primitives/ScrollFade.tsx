@@ -1,4 +1,5 @@
-import { forwardRef, useCallback, type HTMLAttributes } from "react";
+import { forwardRef, useCallback, useLayoutEffect, useRef, type HTMLAttributes } from "react";
+import { createScrollArea } from "satin-ui";
 import { useScrollFade } from "../hooks/useScrollFade";
 
 /**
@@ -14,16 +15,45 @@ export const ScrollFade = forwardRef<
     /** 渐隐长度上限（px）。 */
     fadeSize?: number;
     axis?: "x" | "y";
+    /** 使用 Satin 悬浮细滚动条（0px 布局占位，不挤占右侧内容宽度）。 */
+    overlayScrollbar?: boolean;
   }
->(function ScrollFade({ fadeSize = 28, axis = "y", ...rest }, forwardedRef) {
+>(function ScrollFade(
+  { fadeSize = 28, axis = "y", overlayScrollbar = false, className, ...rest },
+  forwardedRef,
+) {
   const fade = useScrollFade<HTMLDivElement>({ size: fadeSize, axis });
+  const localRef = useRef<HTMLDivElement | null>(null);
   const setRef = useCallback(
     (node: HTMLDivElement | null) => {
+      localRef.current = node;
       fade.ref.current = node;
       if (typeof forwardedRef === "function") forwardedRef(node);
       else if (forwardedRef) forwardedRef.current = node;
     },
     [fade.ref, forwardedRef],
   );
-  return <div {...rest} ref={setRef} />;
+
+  useLayoutEffect(() => {
+    const el = localRef.current;
+    if (!overlayScrollbar || !el || !el.parentElement) return undefined;
+    const api = createScrollArea(el, {
+      fade: "none",
+      bar: "auto",
+      barInset: 2,
+      overscroll: "auto",
+    });
+    api.box.classList.add("flex", "min-h-0", "flex-1", "flex-col");
+    return () => {
+      api.destroy();
+    };
+  }, [overlayScrollbar]);
+
+  return (
+    <div
+      {...rest}
+      ref={setRef}
+      className={[overlayScrollbar ? "table-scrollbar" : null, className].filter(Boolean).join(" ")}
+    />
+  );
 });
