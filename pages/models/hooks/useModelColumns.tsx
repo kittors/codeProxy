@@ -66,14 +66,14 @@ export function useModelColumns({
       {
         id: "owner",
         header: t("models_page.col_owner"),
-        width: 112,
+        width: 96,
         // 归属标签 + 归属方 logo；标签配色（多彩风格下的品牌淡底）由 ModelOwnerTag 统一决定。
         cell: (row) => (row.owned_by ? <ModelOwnerTag owner={row.owned_by} withLogo /> : "-"),
       },
       {
         id: "capabilities",
         header: t("models_page.col_capabilities"),
-        width: 136,
+        width: 120,
         cell: (row) => <ModelCapabilityBadges model={row} />,
       },
       {
@@ -86,7 +86,7 @@ export function useModelColumns({
       {
         id: "price",
         header: t("models_page.col_price"),
-        width: 176,
+        width: 148,
         className: "font-mono text-xs tabular-nums text-sn-label2",
         cell: (row) => formatPrice(row, t("models_page.not_priced")),
       },

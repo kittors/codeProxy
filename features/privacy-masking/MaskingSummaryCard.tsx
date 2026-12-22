@@ -36,7 +36,7 @@ export function MaskingSummaryCard({
   scope?: "tenant" | "portal";
 }) {
   const { t, i18n } = useTranslation();
-  const card = `${surface({ radius: "3xl" })} p-5`;
+  const card = `${surface({ radius: "3xl" })} p-4`;
 
   if (summary && summary.requests === 0 && !enabled) {
     return (
@@ -100,18 +100,18 @@ export function MaskingSummaryCard({
       </header>
 
       {summary ? (
-        <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:gap-10">
-          <div className="flex min-w-0 flex-col gap-7">
+        <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:gap-8">
+          <div className="flex min-w-0 flex-col gap-4">
             <div>
               <div className="flex items-baseline gap-2">
                 <AnimatedNumber
                   value={summary.places}
                   format={(v) => Math.round(v).toLocaleString(i18n.language)}
-                  className="text-5xl leading-none font-light tracking-tight text-sn-label tabular-nums"
+                  className="text-4xl leading-10 font-light tracking-tight text-sn-label tabular-nums"
                 />
               </div>
-              <p className="mt-1.5 text-sm text-sn-label2">{t("privacy_masking.summary.places", { count: summary.places })}</p>
-              <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-sn-label3">
+              <p className="mt-1 text-sm text-sn-label2">{t("privacy_masking.summary.places", { count: summary.places })}</p>
+              <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-sn-label3">
                 <li className="flex items-center gap-1">
                   <span className="font-semibold text-sn-label tabular-nums">
                     <NumberFlow value={summary.distinct} format={formatCompact} />

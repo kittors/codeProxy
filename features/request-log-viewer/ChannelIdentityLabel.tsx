@@ -64,7 +64,7 @@ export function ChannelIdentityLabel({
 
   return (
     <span
-      className={["inline-flex min-w-0 max-w-full items-center gap-1.5", className]
+      className={["inline-flex min-w-0 max-w-full items-center gap-1", className]
         .filter(Boolean)
         .join(" ")}
     >
@@ -82,7 +82,7 @@ export function ChannelIdentityLabel({
       {badgeLabel ? (
         <span
           className={[
-            "inline-flex shrink-0 items-center rounded-full px-1.5 py-0.5 text-2xs font-semibold leading-none",
+            "inline-flex h-4 shrink-0 items-center rounded-full px-1.5 text-2xs font-medium leading-4",
             channelAuthTypeBadgeClass(normalizedAuth),
           ].join(" ")}
         >

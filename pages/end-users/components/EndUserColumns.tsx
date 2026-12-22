@@ -222,7 +222,7 @@ export function getEndUserColumns({
     {
       id: "account",
       header: t("end_users.username"),
-      width: 200,
+      width: 188,
       minWidth: 160,
       maxWidth: 480,
       pin: "start",
@@ -231,7 +231,7 @@ export function getEndUserColumns({
     {
       id: "status",
       header: t("end_users.status"),
-      width: 124,
+      width: 112,
       align: "center",
       cell: (row) => {
         const active = row.status === "active";
@@ -259,18 +259,18 @@ export function getEndUserColumns({
     {
       id: "source",
       header: t("access_policy.col_source"),
-      width: 120,
-      minWidth: 96,
-      grow: 0.6,
+      width: 104,
+      minWidth: 92,
+      grow: 0.5,
       cell: (row) => <SourceCell row={row} profileById={profileById} t={t} />,
     },
     {
       id: "quota",
       header: t("access_policy.col_quota"),
       // 对齐 Satin 工作台紧凑比例：宽屏自适应舒展，1280px 视口完整放下不压截右侧模型列。
-      width: 232,
-      minWidth: 184,
-      grow: 1.5,
+      width: 264,
+      minWidth: 224,
+      grow: 1.8,
       overflowTooltip: false,
       cell: (row) => (
         <QuotaUsageCell
@@ -283,9 +283,9 @@ export function getEndUserColumns({
     {
       id: "models",
       header: t("access_policy.col_model_policy"),
-      width: 124,
-      minWidth: 96,
-      grow: 0.8,
+      width: 96,
+      minWidth: 88,
+      grow: 0.5,
       overflowTooltip: false,
       cell: (row) => (
         <PolicyBadges rules={row["model-rules"]} routes={row["model-routes"]} usage={row["quota-usage"]} />
@@ -294,8 +294,8 @@ export function getEndUserColumns({
     {
       id: "spend",
       header: t("access_policy.col_spend"),
-      width: 112,
-      minWidth: 96,
+      width: 136,
+      minWidth: 124,
       className: "whitespace-nowrap tabular-nums",
       cell: (row) => (
         <div className="leading-4">
@@ -313,9 +313,9 @@ export function getEndUserColumns({
     {
       id: "rate",
       header: t("access_policy.col_rate"),
-      width: 116,
-      minWidth: 96,
-      grow: 0.5,
+      width: 96,
+      minWidth: 84,
+      grow: 0.4,
       cell: (row) => <RateCell row={row} t={t} />,
     },
     {

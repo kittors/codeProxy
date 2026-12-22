@@ -136,7 +136,7 @@ export function QuotaUsageCell({
       : t("access_policy.cell_usage_detail", values);
   };
   return (
-    <div className={cn("grid min-w-0 grid-cols-2 items-center gap-x-4 gap-y-1.5", className)}>
+    <div className={cn("grid min-w-0 grid-cols-2 items-center gap-x-2 gap-y-1.5", className)}>
       {visible.map((cell) => (
         <div key={`${cell.metric}.${cell.window}`} className="min-w-0" title={describe(cell)}>
           <CellLine cell={cell} withBar={withBar} />

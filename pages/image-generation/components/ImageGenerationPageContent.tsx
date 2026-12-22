@@ -6,7 +6,6 @@ import {
   Card,
   CodeBlock,
   DataGrid,
-  GRID_WIDTH,
   surface,
   Tabs,
   TabsContent,
@@ -114,7 +113,7 @@ export function ImageGenerationPage() {
                 </div>
               </Card>
 
-              <div className="grid gap-4 xl:grid-cols-2">
+              <div className="grid gap-4 2xl:grid-cols-2">
                 <SpecTable
                   tableId="image-generation-request-params"
                   title={t("image_generation.request_params_title")}
@@ -140,8 +139,8 @@ function EndpointCallDoc({ doc }: { doc: EndpointDoc }) {
   const { t } = useTranslation();
 
   return (
-    <div className="space-y-4">
-      <div className="rounded-inner border border-sn-line bg-sn-raised p-4">
+    <div className="space-y-3">
+      <div className="rounded-inner border border-sn-line bg-sn-raised p-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-sm font-semibold text-sn-label">
@@ -181,22 +180,25 @@ function SpecTable({ tableId, title, rows }: { tableId: string; title: string; r
       {
         id: "name",
         header: t("image_generation.table_param"),
-        width: GRID_WIDTH.badgeStacked,
+        width: 148,
+        minWidth: 112,
         // 参数名可能很长（response_format），按字符折行而不是截断：说明文档要看全。
         cell: (row) => (
-          <span className="min-w-0 break-all font-mono text-xs leading-5 text-sn-label">{row.name}</span>
+          <span className="min-w-0 whitespace-normal break-all font-mono text-xs leading-4 text-sn-label">{row.name}</span>
         ),
       },
       {
         id: "type",
         header: t("image_generation.table_type"),
-        width: GRID_WIDTH.badge,
+        width: 68,
+        minWidth: 56,
         cell: (row) => <span className="truncate font-mono text-xs text-sn-label2">{row.type}</span>,
       },
       {
         id: "required",
         header: t("image_generation.table_required"),
-        width: GRID_WIDTH.badge,
+        width: 56,
+        minWidth: 48,
         cell: (row) => (
           <span className="text-xs text-sn-label2">{row.required ? t("common.yes") : t("common.no")}</span>
         ),
@@ -204,9 +206,10 @@ function SpecTable({ tableId, title, rows }: { tableId: string; title: string; r
       {
         id: "description",
         header: t("image_generation.table_description"),
-        width: 240,
+        width: 312,
+        minWidth: 240,
         grow: true,
-        cell: (row) => <span className="text-xs leading-5 text-sn-label2">{t(row.descriptionKey)}</span>,
+        cell: (row) => <span className="whitespace-normal text-xs leading-4 text-sn-label2">{t(row.descriptionKey)}</span>,
       },
     ],
     [t],
@@ -224,6 +227,8 @@ function SpecTable({ tableId, title, rows }: { tableId: string; title: string; r
         <DataGrid<SpecRow>
           id={tableId}
           frame={false}
+          density="compact"
+          fitColumns
           rows={rows}
           columns={columns}
           rowKey={(row) => row.name}

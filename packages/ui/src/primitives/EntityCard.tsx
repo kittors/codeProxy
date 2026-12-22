@@ -105,7 +105,7 @@ export function EntityCard({
         .filter(Boolean)
         .join(" ")}
     >
-      <div className={dense ? "space-y-2" : "space-y-2"}>
+      <div className="space-y-1">
         <div className="flex items-center gap-2">
           <OverflowTooltip
             content={title}
@@ -154,7 +154,7 @@ export function EntityCard({
           data-testid={bodyTestId}
           className={[
             "min-h-0 min-w-0 flex-1 touch-pan-y px-0.5",
-            dense ? "mt-2 py-0.5" : "mt-3 py-1",
+            dense ? "mt-2 py-0" : "mt-2 py-0",
           ].join(" ")}
         >
           {children}
@@ -166,7 +166,7 @@ export function EntityCard({
           className={[
             // 底部操作行靠留白和正文分开，不画分隔线。
             "mt-auto flex items-center justify-between gap-2",
-            dense ? "pt-2" : "pt-3",
+            dense ? "pt-2" : "pt-2",
           ].join(" ")}
         >
           {footer}
@@ -217,14 +217,14 @@ export function EntityCardSkeleton({
       className={[
         "relative flex w-full min-w-0 max-w-[34rem] flex-col md:max-w-none",
         surface({ tone: "card", radius: "xl" }),
-        dense ? "rounded-lg p-3" : "rounded-xl p-5",
+        dense ? "rounded-lg p-3" : "rounded-xl p-4",
         fill ? "h-full" : "",
         className,
       ]
         .filter(Boolean)
         .join(" ")}
     >
-      <div className={dense ? "space-y-2" : "space-y-2"}>
+      <div className="space-y-1">
         <div className="flex h-6 items-center gap-2">
           <Skeleton className={dense ? "h-3 w-2/5" : "h-3.5 w-1/2"} rounded="full" />
           <div className="ml-auto flex shrink-0 items-center gap-1.5">
@@ -307,7 +307,7 @@ export function entityCardGridClass({
   return [
     "grid grid-cols-1 justify-items-center md:grid-cols-2 md:justify-items-stretch",
     align === "stretch" ? "items-stretch" : "items-start",
-    dense ? "gap-3" : "gap-5",
+    dense ? "gap-3" : "gap-3",
     columnClass,
   ].join(" ");
 }

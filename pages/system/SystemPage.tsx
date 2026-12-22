@@ -133,7 +133,7 @@ export function SystemPage() {
   const apiKeyUsageUrl = `${window.location.origin}/manage/apikey-usage`;
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-6 overflow-x-hidden">
+    <div className="flex min-w-0 flex-1 flex-col gap-4 overflow-x-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sn-active">

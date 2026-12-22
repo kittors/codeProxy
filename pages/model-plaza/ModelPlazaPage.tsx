@@ -186,10 +186,10 @@ function ModelPlazaCard({
 
 
   return (
-    <div data-testid="model-plaza-card" className="h-full min-h-[220px]">
+    <div data-testid="model-plaza-card" className="h-full min-h-[196px]">
       <Card
         padding="compact"
-        bodyClassName="mt-0 flex h-full min-h-[196px] flex-col"
+        bodyClassName="mt-0 flex h-full min-h-[172px] flex-col"
         className="group h-full transition-shadow hover:shadow-sn-lift"
       >
         <div className="flex items-start gap-3">
@@ -242,9 +242,9 @@ function ModelPlazaCard({
           </div>
         </div>
 
-        <div className="mt-3 min-h-10 min-w-0 flex-1" data-testid="model-description-space">
+        <div className="mt-2 min-h-8 min-w-0 flex-1" data-testid="model-description-space">
           <p
-            className="line-clamp-2 break-words text-xs leading-5 text-sn-label3"
+            className="line-clamp-2 break-words text-xs leading-4 text-sn-label3"
             data-testid="model-description-clamp"
           >
             {model.description?.trim()

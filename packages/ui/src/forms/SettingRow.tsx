@@ -99,14 +99,14 @@ export function SettingRow({
       data-slot="setting-row"
       data-modified={modified || undefined}
       className={cn(
-        "relative px-4 py-4 transition-colors duration-500",
+        "relative px-4 py-3 transition-colors duration-500",
         highlighted ? "bg-[var(--sn-fill-active)]" : null,
         className,
       )}
     >
       <div
         className={cn(
-          "grid items-center gap-x-8 gap-y-3",
+          "grid items-center gap-x-8 gap-y-2",
           full ? "grid-cols-1" : cn("grid-cols-1", CONTROL_COLUMN[controlWidth]),
         )}
       >
@@ -140,7 +140,7 @@ export function SettingRow({
             ) : null}
           </div>
           {hasDescription ? (
-            <p id={descriptionId} className="mt-1 text-xs leading-5 text-[var(--sn-label3)]">
+            <p id={descriptionId} className="mt-1 text-xs leading-4 text-[var(--sn-label3)]">
               {description}
               {meta ? (
                 <code
@@ -155,7 +155,7 @@ export function SettingRow({
             </p>
           ) : null}
           {error ? (
-            <p id={errorId} role="alert" className="mt-1 text-xs leading-5 text-[var(--sn-danger)]">
+            <p id={errorId} role="alert" className="mt-1 text-xs leading-4 text-[var(--sn-danger)]">
               {error}
             </p>
           ) : null}
@@ -172,7 +172,7 @@ export function SettingRow({
           </div>
         ) : null}
       </div>
-      {children ? <div className="mt-4">{children}</div> : null}
+      {children ? <div className="mt-3">{children}</div> : null}
     </div>
   );
 }

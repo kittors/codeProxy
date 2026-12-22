@@ -342,12 +342,12 @@ function CacheMeter({
         ? "bg-sn-label/30 bar-semantic:bg-amber-500"
         : "bg-sn-label/20 bar-semantic:bg-rose-400";
   return (
-    <span className="flex items-center gap-1.5 text-2xs leading-4">
+    <span className="flex items-center gap-1 text-2xs leading-4">
       {label}
-      <span className="h-1 w-9 overflow-hidden rounded-full bg-sn-label/[0.07] dark:bg-white/[0.08]" aria-hidden="true">
+      <span className="h-1 w-8 overflow-hidden rounded-full bg-sn-label/[0.07] dark:bg-white/[0.08]" aria-hidden="true">
         <span className={`block h-full rounded-full ${tone}`} style={{ width: `${Math.max(2, ratio * 100)}%` }} />
       </span>
-      <span className="w-[5ch] text-right tabular-nums text-sn-label2">{Math.round(ratio * 100)}%</span>
+      <span className="shrink-0 text-right tabular-nums text-sn-label2">{Math.round(ratio * 100)}%</span>
     </span>
   );
 }

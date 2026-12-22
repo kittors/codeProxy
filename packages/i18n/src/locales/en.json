@@ -8317,7 +8317,7 @@
     "bar_thickness": "Progress-bar thickness",
     "bar_thickness_description": "Height of quota, usage and monitor bars; the small bars on compact cards scale to 3/4.",
     "ui_scale": "Interface scale",
-    "ui_scale_description": "Scales spacing, controls and text together. Automatic is 100% on Windows and 90% elsewhere.",
+    "ui_scale_description": "Scales spacing, controls and text together. Automatic is 100% on all platforms.",
     "ui_scale_auto_value": "Automatic · {{value}}",
     "text_scale": "Text size",
     "text_scale_description": "Makes only the text larger or smaller; spacing and controls keep their size.",

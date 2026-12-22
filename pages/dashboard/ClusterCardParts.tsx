@@ -56,7 +56,7 @@ export function CardShell({
       data-testid={testId}
       className={[
         surface({ tone: "card", radius: "2xl" }),
-        "row-span-5 grid min-w-0 grid-rows-subgrid gap-y-3 p-4 [--sn-inner-radius:var(--radius-lg)]",
+        "row-span-5 grid min-w-0 grid-rows-subgrid gap-y-3 p-3 [--sn-inner-radius:var(--radius-lg)]",
       ].join(" ")}
     >
       {children}
@@ -102,7 +102,7 @@ export function CardHeader({
 /** 第二行：2×2 的关键指标。 */
 export function MetricGrid({ children, dimmed }: { children: ReactNode; dimmed?: boolean }) {
   return (
-    <div className={`grid min-w-0 grid-cols-2 gap-x-5 gap-y-4 ${dimmed ? "opacity-60" : ""}`}>{children}</div>
+    <div className={`grid min-w-0 grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-x-2 gap-y-3 ${dimmed ? "opacity-60" : ""}`}>{children}</div>
   );
 }
 
@@ -179,12 +179,12 @@ export function MetricCell({
   testId?: string;
 }) {
   return (
-    <div data-testid={testId} data-level={level} className="min-w-0 space-y-1.5">
+    <div data-testid={testId} data-level={level} className="min-w-0 space-y-1">
       <div className="flex items-center justify-between gap-2">
-        <span className="truncate text-xs font-medium text-sn-label3">{label}</span>
+        <span className="truncate text-xs leading-4 font-medium text-sn-label3">{label}</span>
         {aside !== undefined && aside !== null ? (
           <span
-            className={`shrink-0 text-xs font-semibold tabular-nums ${level === "normal" ? "text-sn-label2" : levelText(level)}`}
+            className={`shrink-0 text-xs leading-4 font-semibold tabular-nums ${level === "normal" ? "text-sn-label2" : levelText(level)}`}
           >
             {aside}
           </span>
@@ -192,14 +192,14 @@ export function MetricCell({
       </div>
       <p
         title={valueTitle ?? (typeof value === "string" ? value : undefined)}
-        className={`min-h-[1.375em] truncate text-base font-semibold leading-snug tabular-nums ${levelText(level)}`}
+        className={`min-h-6 truncate text-base leading-6 font-semibold tabular-nums ${levelText(level)}`}
       >
         {value}
       </p>
       {bar ?? <div className="h-bar-sm" aria-hidden="true" />}
       <p
         title={footTitle ?? (typeof foot === "string" ? foot : undefined)}
-        className={`truncate text-2xs ${footLevel && footLevel !== "normal" ? levelText(footLevel) : "text-sn-label3"}`}
+        className={`truncate text-2xs leading-4 ${footLevel && footLevel !== "normal" ? levelText(footLevel) : "text-sn-label3"}`}
       >
         {foot ?? " "}
       </p>
@@ -229,8 +229,8 @@ export function Stat({
 }) {
   return (
     <div className="min-w-0" title={title}>
-      <dt className="truncate text-2xs text-sn-label3">{label}</dt>
-      <dd className={`min-h-[1.375em] truncate text-xs font-semibold leading-snug tabular-nums ${levelText(level)}`}>{value}</dd>
+      <dt className="truncate text-2xs leading-4 text-sn-label3">{label}</dt>
+      <dd className={`min-h-4 truncate text-xs leading-4 font-semibold tabular-nums ${levelText(level)}`}>{value}</dd>
     </div>
   );
 }

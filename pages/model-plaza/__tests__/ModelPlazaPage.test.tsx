@@ -199,8 +199,8 @@ describe("ModelPlazaPage", () => {
     const spacer = screen.getByTestId("model-description-space");
 
     expect(clamp).toHaveClass("line-clamp-2");
-    expect(clamp).not.toHaveClass("flex-1", "min-h-10");
-    expect(spacer).toHaveClass("flex-1", "min-h-10");
+    expect(clamp).not.toHaveClass("flex-1", "min-h-8");
+    expect(spacer).toHaveClass("flex-1", "min-h-8");
     expect(spacer).toContainElement(clamp);
   });
 

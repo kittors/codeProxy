@@ -101,7 +101,7 @@ export function useModelPerformanceColumns() {
       header: t("monitor_center.ranking.first_token"),
       headerHint: t("monitor_center.ranking.first_token_hint"),
       align: "right",
-      width: 96,
+      width: 108,
       minBreakpoint: "xl",
       render: (row) => {
         const view = modelFirstTokenView(row);
@@ -126,7 +126,7 @@ export function useModelPerformanceColumns() {
       header: t("monitor_center.ranking.speed"),
       headerHint: t("monitor_center.ranking.speed_hint"),
       align: "right",
-      width: 96,
+      width: 112,
       minBreakpoint: "xl",
       render: (row) => {
         const view = modelSpeedView(row);
@@ -152,7 +152,7 @@ export function useModelPerformanceColumns() {
       header: t("monitor_center.ranking.first_token_per_1k"),
       headerHint: t("monitor_center.ranking.first_token_per_1k_hint"),
       align: "right",
-      width: 96,
+      width: 108,
       minBreakpoint: "2xl",
       render: (row) => {
         const value = row.performance?.first_token_ms_per_1k_input ?? null;

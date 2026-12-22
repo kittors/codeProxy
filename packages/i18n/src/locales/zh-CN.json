@@ -8275,7 +8275,7 @@
     "bar_thickness": "进度条粗细",
     "bar_thickness_description": "额度、用量与监控进度条的高度；紧凑卡片里的小条按 3/4 缩放。",
     "ui_scale": "界面缩放",
-    "ui_scale_description": "间距、控件和文字一起缩放。自动：Windows 为 100%，其它系统为 90%。",
+    "ui_scale_description": "间距、控件和文字一起缩放。自动：全平台 100%。",
     "ui_scale_auto_value": "自动 · {{value}}",
     "text_scale": "文字大小",
     "text_scale_description": "只放大或缩小文字，不改变间距和控件尺寸。",

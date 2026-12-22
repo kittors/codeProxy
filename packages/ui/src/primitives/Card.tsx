@@ -77,14 +77,14 @@ export function Card({
               </h3>
             ) : null}
             {description ? (
-              <p className="text-xs leading-5 text-[var(--sn-label3)]">{description}</p>
+              <p className="text-xs leading-4 text-[var(--sn-label3)]">{description}</p>
             ) : null}
           </div>
           {actions ? <div className="shrink-0">{actions}</div> : null}
         </div>
       ) : null}
       <div
-        className={[hasHeader ? "mt-4" : null, "min-w-0", bodyClassName].filter(Boolean).join(" ")}
+        className={[hasHeader ? "mt-3" : null, "min-w-0", bodyClassName].filter(Boolean).join(" ")}
       >
         {children}
       </div>
