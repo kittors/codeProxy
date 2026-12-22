@@ -18,7 +18,7 @@ import {
   Select,
   StatusTag,
   Tag,
-  GRID_ROW_ACTIONS_COLUMN,
+  gridRowActionsColumn,
   GridRowActions,
   TextInput,
   ToggleSwitch,
@@ -332,7 +332,7 @@ export function AccessRulesTab({
       {
         id: "actions",
         header: t("ip_access.col_actions"),
-        ...GRID_ROW_ACTIONS_COLUMN,
+        ...gridRowActionsColumn(3),
         cell: (item) => (
           <PermissionGate permission="platform.ip_access.write">
             <GridRowActions

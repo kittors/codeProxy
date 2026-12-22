@@ -120,6 +120,8 @@ export interface DataGridColumn<T> {
   overflowTooltip?: boolean | ((row: T) => string | null | undefined);
   /** 表头文字后面的控件（例如「全部允许」的勾选框），点它不会触发排序或拖动。 */
   headerAccessory?: ReactNode;
+  /** 附加在表头内容容器上的类名（用于操作列与图标对齐等微调）。 */
+  headerClassName?: string;
   /** 附加在 td 上的类名。 */
   className?: string;
 }

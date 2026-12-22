@@ -10,7 +10,7 @@ import {
 import {
   Button,
   DataGrid,
-  GRID_ROW_ACTIONS_COLUMN,
+  gridRowActionsColumn,
   GridRowActions,
   OverflowTooltip,
   PageHeader,
@@ -342,9 +342,9 @@ export function MenuManagementPage() {
       {
         id: "component",
         header: t("identity_admin.page_component"),
-        width: 132,
-        minWidth: 112,
-        grow: 0.3,
+        width: 176,
+        minWidth: 152,
+        grow: 0.5,
         cell: (menu) => {
           const text =
             menu.type === "directory"
@@ -375,7 +375,7 @@ export function MenuManagementPage() {
       {
         id: "actions",
         header: t("identity_admin.actions"),
-        ...GRID_ROW_ACTIONS_COLUMN,
+        ...gridRowActionsColumn(3),
         cell: (menu) => (
           <GridRowActions
             actions={[

@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { CircleAlert } from "@code-proxy/ui/icons";
-import { DialogIcon, NavList, useScrollFade, type NavListGroup } from "@code-proxy/ui";
+import { CountBadge, DialogIcon, NavList, useScrollFade, type NavListGroup } from "@code-proxy/ui";
 
 export interface PolicyEditorSection {
   id: string;
@@ -153,8 +153,8 @@ function SectionPane({ section }: { section: PolicyEditorSection }) {
 export function NavCountBadge({ count }: { count: number }) {
   if (count <= 0) return null;
   return (
-    <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-sn-label/[0.06] px-1.5 text-2xs font-semibold tabular-nums text-sn-label2 dark:bg-white/[0.08]">
+    <CountBadge className="ml-0 h-5 min-w-5 bg-sn-label/[0.06] px-1.5 dark:bg-white/[0.08]">
       {count}
-    </span>
+    </CountBadge>
   );
 }

@@ -157,6 +157,7 @@ export function buildSatinColumns<T>({
             "group/head relative flex h-full w-full min-w-0 items-center",
             ALIGN_INNER[align],
             filterActive ? (align === "end" ? "pl-6" : "pr-6") : "",
+            column.headerClassName ?? "",
           ]
             .filter(Boolean)
             .join(" ")}

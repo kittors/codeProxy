@@ -11,7 +11,7 @@ import {
   Button,
   GRID_WIDTH,
   DataGrid,
-  GRID_ROW_ACTIONS_COLUMN,
+  gridRowActionsColumn,
   GridRowActions,
   PageHeader,
   Tag,
@@ -226,7 +226,7 @@ export function RolesPage() {
       {
         id: "actions",
         header: t("identity_admin.actions"),
-        ...GRID_ROW_ACTIONS_COLUMN,
+        ...gridRowActionsColumn(1 + (canAssignUsers ? 1 : 0) + (canDeleteRoles ? 1 : 0)),
         cell: (role) => (
           <GridRowActions
             actions={[

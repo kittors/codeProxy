@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Infinity as InfinityIcon } from "@code-proxy/ui/icons";
 import {
@@ -8,7 +9,7 @@ import {
   type QuotaMetric,
   type QuotaWindow,
 } from "@code-proxy/api-client";
-import { HoverTooltip, cn } from "@code-proxy/ui";
+import { HoverTooltip, Tag, cn } from "@code-proxy/ui";
 import {
   USAGE_BAR_FILL,
   USAGE_BAR_TRACK,
@@ -20,6 +21,9 @@ import {
   usageTone,
 } from "../model/quotaFormat";
 import { MetricGlyph } from "./metricMeta";
+
+/** 窄于该容器像素宽度时退为「每行一条、进度条在同一行右侧」；宽列两列并排。 */
+const WIDE_TWO_COL_MIN_WIDTH = 264;
 
 interface CellUsage {
   metric: QuotaMetric;
@@ -59,77 +63,97 @@ export function UnlimitedChip({ label, plain = false }: { label: string; plain?:
     );
   }
   return (
-    <span className="inline-flex h-5 items-center gap-1 rounded-full bg-sn-label/[0.05] px-2 text-xs font-medium leading-4 text-sn-label2 dark:bg-white/[0.07] colorful:bg-emerald-50 colorful:text-emerald-700 colorful:dark:bg-emerald-500/10 colorful:dark:text-emerald-300">
+    <Tag className="colorful:bg-emerald-50 colorful:text-emerald-700 colorful:dark:bg-emerald-500/10 colorful:dark:text-emerald-300">
       <InfinityIcon size={14} aria-hidden="true" className="text-sn-label3 colorful:text-current" />
       {label}
-    </span>
+    </Tag>
   );
 }
 
-function CellLine({
+function QuotaBar({
   cell,
-  withBar,
-  adaptive = false,
-  index = 0,
+  className,
+  positioned = false,
 }: {
   cell: CellUsage;
-  withBar: boolean;
-  adaptive?: boolean;
-  index?: number;
+  className?: string;
+  positioned?: boolean;
 }) {
+  const tone = usageTone(cell.ratio);
+  return (
+    <div className={cn(positioned ? undefined : "relative", "h-1 overflow-hidden rounded-full", USAGE_BAR_TRACK[tone], className)}>
+      {/* 在途预留画在已用后面、颜色更浅：条的总长就是准入检查看到的量。 */}
+      {cell.held > 0 ? (
+        <div
+          data-testid="quota-bar-in-flight"
+          className={cn("absolute inset-y-0 left-0 rounded-full opacity-40", USAGE_BAR_FILL[tone])}
+          style={{ width: `${barPercent(cell.ratio)}%` }}
+        />
+      ) : null}
+      <div
+        className={cn("relative h-full rounded-full", USAGE_BAR_FILL[tone])}
+        style={{ width: `${barPercent(usageRatio(cell.used, cell.limit))}%` }}
+      />
+    </div>
+  );
+}
+
+function QuotaText({ cell }: { cell: CellUsage }) {
   const { t } = useTranslation();
   const tone = usageTone(cell.ratio);
   const hasUsage = typeof cell.used === "number";
   const label = `${t(`access_policy.window_short.${cell.window}`)}`;
-  // 自适应窄列（<236px）单列堆叠时与 GridTwoLineCell 对齐为 20px + 16px = 36px，进度条贴底边不撑高行。
-  const stackLineClass = adaptive
-    ? index === 0
-      ? "h-5 @[236px]:h-5"
-      : index === 1
-        ? "h-4 @[236px]:h-5"
-        : "mt-1 h-4 @[236px]:mt-0 @[236px]:h-5"
-    : "h-5";
-  const stackBarClass = adaptive
-    ? index === 0
-      ? "absolute inset-x-0 bottom-0 h-[2px] @[236px]:top-full @[236px]:bottom-auto @[236px]:h-1"
-      : "absolute inset-x-0 top-full h-[2px] @[236px]:h-1"
-    : "relative h-1";
   return (
-    <div className={cn("min-w-0", adaptive ? "relative" : null)}>
-      <div className={cn("flex min-w-0 items-center gap-1 text-xs leading-4", stackLineClass)}>
-        <MetricGlyph metric={cell.metric} size={12} />
-        <span className="shrink-0 font-semibold text-sn-label2">{label}</span>
-        <span className={cn("min-w-0 truncate tabular-nums", hasUsage ? USAGE_TEXT[tone] : "text-sn-label2")}>
-          {hasUsage
-            ? `${formatQuotaAmount(cell.metric, cell.used, { compact: true })} / ${formatQuotaAmount(cell.metric, cell.limit, { compact: true })}`
-            : formatQuotaAmount(cell.metric, cell.limit, { compact: true })}
-        </span>
-      </div>
-      {withBar && hasUsage ? (
-        <div className={cn("overflow-hidden rounded-full", stackBarClass, USAGE_BAR_TRACK[tone])}>
-          {/* 在途预留画在已用后面、颜色更浅：条的总长就是准入检查看到的量。 */}
-          {cell.held > 0 ? (
-            <div
-              data-testid="quota-bar-in-flight"
-              className={cn("absolute inset-y-0 left-0 rounded-full opacity-40", USAGE_BAR_FILL[tone])}
-              style={{ width: `${barPercent(cell.ratio)}%` }}
-            />
-          ) : null}
-          <div
-            className={cn("relative h-full rounded-full", USAGE_BAR_FILL[tone])}
-            style={{ width: `${barPercent(usageRatio(cell.used, cell.limit))}%` }}
-          />
-        </div>
-      ) : null}
-    </div>
+    <>
+      <MetricGlyph metric={cell.metric} size={12} />
+      <span className="shrink-0 font-semibold text-sn-label2">{label}</span>
+      <span className={cn("min-w-0 truncate tabular-nums", hasUsage ? USAGE_TEXT[tone] : "text-sn-label2")}>
+        {hasUsage
+          ? `${formatQuotaAmount(cell.metric, cell.used, { compact: true })} / ${formatQuotaAmount(cell.metric, cell.limit, { compact: true })}`
+          : formatQuotaAmount(cell.metric, cell.limit, { compact: true })}
+      </span>
+    </>
+  );
+}
+
+function MoreCellsTag({
+  ordered,
+  hidden,
+  describe,
+}: {
+  ordered: readonly CellUsage[];
+  hidden: number;
+  describe: (cell: CellUsage) => string;
+}) {
+  const { t } = useTranslation();
+  return (
+    <HoverTooltip
+      className="!flex"
+      content={
+        <ul className="space-y-0.5 text-xs">
+          {ordered.map((cell) => (
+            <li key={`${cell.metric}.${cell.window}`}>{describe(cell)}</li>
+          ))}
+        </ul>
+      }
+    >
+      <Tag
+        size="compact"
+        aria-label={t("access_policy.more_cells", { count: hidden })}
+        onClick={() => undefined}
+        className="text-sn-label2 hover:bg-sn-label/[0.08] dark:hover:bg-white/[0.1]"
+      >
+        +{hidden}
+      </Tag>
+    </HoverTooltip>
   );
 }
 
 /**
  * 列表里的额度格：只列出配置了的格子，按用量占比从高到低排——最该关注的在最前面。
- * 两列网格，最多四格（两行，和账号名两行等高）；放不下的收进最后一格的「+N」，悬停看全部。
+ * 宽列两列网格（每条自带 4px 圆头进度条）；开启 adaptiveColumns 后在窄列（<264px）退为每行一条：
+ * 图标和文字在左、进度条在同一行右侧占满剩余宽度，两行进度条左缘对齐，总高不超过 36px，多出的收进「+N」。
  * 没有任何限额时显示「不限制」。不传 usage 时只显示上限（模板列表）。
- * inFlight 是在途预留：进度条在已用之后用浅色接上，悬停写明「已用 / 在途预留 / 上限」。
  */
 export function QuotaUsageCell({
   limits,
@@ -144,19 +168,38 @@ export function QuotaUsageCell({
   usage?: QuotaMatrix;
   inFlight?: InFlightUsage;
   max?: number;
-  /** 窄列下自动由两列收成单列上下堆叠，宽列保持两列并排。 */
+  /** 窄列下自动由两列收成「每行一条、右侧对齐进度条」，宽列保持两列并排。 */
   adaptiveColumns?: boolean;
   /** 「不限制」以纯文字展示（与模板卡片里其余纯文字额度对齐）。 */
   plainUnlimited?: boolean;
   className?: string;
 }) {
   const { t } = useTranslation();
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [compactSingle, setCompactSingle] = useState(false);
+
+  useLayoutEffect(() => {
+    if (!adaptiveColumns) {
+      setCompactSingle(false);
+      return undefined;
+    }
+    const node = containerRef.current;
+    if (!node) return undefined;
+    const sync = () => {
+      const width = node.clientWidth;
+      if (width <= 0) return;
+      setCompactSingle(width < WIDE_TWO_COL_MIN_WIDTH);
+    };
+    sync();
+    if (typeof ResizeObserver === "undefined") return undefined;
+    const ro = new ResizeObserver(sync);
+    ro.observe(node);
+    return () => ro.disconnect();
+  }, [adaptiveColumns]);
+
   const cells = collectCells(limits, usage, inFlight);
   if (cells.length === 0) return <UnlimitedChip label={t("access_policy.unlimited")} plain={plainUnlimited} />;
   const ordered = usage ? [...cells].sort((a, b) => b.ratio - a.ratio) : cells;
-  // 超出时最后一格让给「+N」，总格数仍是 max。
-  const visible = ordered.length > max ? ordered.slice(0, max - 1) : ordered;
-  const hidden = ordered.length - visible.length;
   const withBar = Boolean(usage);
   const describe = (cell: CellUsage) => {
     if (typeof cell.used !== "number") {
@@ -172,45 +215,100 @@ export function QuotaUsageCell({
       ? t("access_policy.cell_usage_detail_in_flight", { ...values, held: formatQuotaAmount(cell.metric, cell.held) })
       : t("access_policy.cell_usage_detail", values);
   };
+
+  if (adaptiveColumns && compactSingle) {
+    // 窄列严格限制两行（20px + 16px = 36px）：正好 2 条时两条各带右侧对齐条；3+ 条时第 1 条带条，第 2 行收起为「+N」。
+    const visibleCount = ordered.length > 2 ? 1 : ordered.length;
+    const visible = ordered.slice(0, visibleCount);
+    const hidden = ordered.length - visible.length;
+    return (
+      <div
+        ref={containerRef}
+        className={cn(
+          "grid w-full min-w-0 items-center gap-x-2 gap-y-0",
+          withBar ? "grid-cols-[max-content_minmax(20px,1fr)]" : "grid-cols-1",
+          className,
+        )}
+      >
+        {visible.map((cell, index) => {
+          const rowHeight = index === 0 ? "h-5" : "h-4";
+          const hasUsage = typeof cell.used === "number";
+          const detail = describe(cell);
+          if (!withBar) {
+            return (
+              <div
+                key={`${cell.metric}.${cell.window}`}
+                title={detail}
+                className={cn("flex min-w-0 items-center gap-1 text-xs leading-4", rowHeight)}
+              >
+                <QuotaText cell={cell} />
+              </div>
+            );
+          }
+          return (
+            <div key={`${cell.metric}.${cell.window}`} className="contents">
+              <div
+                title={detail}
+                className={cn("flex min-w-0 items-center gap-1 text-xs leading-4", rowHeight)}
+              >
+                <QuotaText cell={cell} />
+              </div>
+              <div title={detail} className={cn("flex min-w-0 items-center", rowHeight)}>
+                {hasUsage ? <QuotaBar cell={cell} className="w-full" /> : null}
+              </div>
+            </div>
+          );
+        })}
+        {hidden > 0 ? (
+          <div className={cn("flex h-4 items-center", withBar ? "col-span-2" : null)}>
+            <MoreCellsTag ordered={ordered} hidden={hidden} describe={describe} />
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+
+  // 超出时最后一格让给「+N」，总格数仍是 max。
+  const visible = ordered.length > max ? ordered.slice(0, max - 1) : ordered;
+  const hidden = ordered.length - visible.length;
+  const hasTwoRows = visible.length + (hidden > 0 ? 1 : 0) > 2;
   const grid = (
     <div
+      ref={adaptiveColumns ? containerRef : undefined}
       className={cn(
-        "grid min-w-0 items-start",
-        adaptiveColumns
-          ? "w-full grid-cols-1 gap-y-0 @[236px]:grid-cols-2 @[236px]:gap-x-2 @[236px]:gap-y-1"
-          : "grid-cols-2 gap-x-2 gap-y-1",
-        adaptiveColumns ? undefined : className,
+        "grid min-w-0 items-center grid-cols-2",
+        adaptiveColumns ? "w-full gap-x-3 gap-y-0" : "gap-x-2 gap-y-1",
+        className,
       )}
     >
-      {visible.map((cell, index) => (
-        <div key={`${cell.metric}.${cell.window}`} className="min-w-0" title={describe(cell)}>
-          <CellLine cell={cell} withBar={withBar} adaptive={adaptiveColumns} index={index} />
-        </div>
-      ))}
-      {hidden > 0 ? (
-        <HoverTooltip
-          className="!flex"
-          content={
-            <ul className="space-y-0.5 text-xs">
-              {ordered.map((cell) => (
-                <li key={`${cell.metric}.${cell.window}`}>{describe(cell)}</li>
-              ))}
-            </ul>
-          }
-        >
-          <button
-            type="button"
-            aria-label={t("access_policy.more_cells", { count: hidden })}
-            className={cn(
-              "inline-flex h-5 items-center rounded-full bg-sn-label/[0.05] px-2 text-xs font-medium tabular-nums text-sn-label2 hover:bg-sn-label/[0.08] dark:bg-white/[0.07] dark:hover:bg-white/[0.1]",
-              adaptiveColumns ? "mt-1 @[236px]:mt-0" : null,
-            )}
-          >
-            +{hidden}
-          </button>
-        </HoverTooltip>
-      ) : null}
+      {visible.map((cell, index) => {
+        const hasUsage = typeof cell.used === "number";
+        const isFirstRow = index < 2;
+        if (adaptiveColumns) {
+          // 宽列对齐 GridTwoLineCell（单行 h-5=20px；两行 h-5+h-4=36px），进度条绝对定位在槽位边沿，
+          // 避免把文字顶高 2–4px 破坏同行基线（baseSame）。
+          const lineClass = isFirstRow ? "h-5" : "h-4";
+          const barClass = !hasTwoRows || !isFirstRow ? "absolute inset-x-0 top-full h-1" : "absolute inset-x-0 bottom-0 h-1";
+          return (
+            <div key={`${cell.metric}.${cell.window}`} className="relative min-w-0" title={describe(cell)}>
+              <div className={cn("flex min-w-0 items-center gap-1 text-xs leading-4", lineClass)}>
+                <QuotaText cell={cell} />
+              </div>
+              {withBar && hasUsage ? <QuotaBar cell={cell} positioned className={barClass} /> : null}
+            </div>
+          );
+        }
+        return (
+          <div key={`${cell.metric}.${cell.window}`} className="min-w-0" title={describe(cell)}>
+            <div className="flex h-4 min-w-0 items-center gap-1 text-xs leading-4">
+              <QuotaText cell={cell} />
+            </div>
+            {withBar && hasUsage ? <QuotaBar cell={cell} className="w-full" /> : null}
+          </div>
+        );
+      })}
+      {hidden > 0 ? <MoreCellsTag ordered={ordered} hidden={hidden} describe={describe} /> : null}
     </div>
   );
-  return adaptiveColumns ? <div className={cn("@container min-w-0 w-full", className)}>{grid}</div> : grid;
+  return grid;
 }

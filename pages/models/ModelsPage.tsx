@@ -911,14 +911,8 @@ export function ModelsPage() {
                     className="!w-48"
                     startAdornment={<Search size={14} className="text-sn-label3" />}
                   />
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    onClick={() => openAddModel(ownerFilter)}
-                    aria-label={t("models_page.add_model")}
-                    title={t("models_page.add_model")}
-                  >
-                    <Plus size={14} />
+                  <Button variant="primary" size="sm" onClick={() => openAddModel(ownerFilter)} aria-label={t("models_page.add_model")} title={t("models_page.add_model")}>
+                    <Plus size={14} />{t("models_page.add_model")}
                   </Button>
                   <Button
                     variant="secondary"
@@ -1063,14 +1057,8 @@ export function ModelsPage() {
                 className="!w-48"
                 startAdornment={<Search size={14} className="text-sn-label3" />}
               />
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => openAddModel()}
-                aria-label={t("models_page.add_model")}
-                title={t("models_page.add_model")}
-              >
-                <Plus size={14} />
+              <Button variant="primary" size="sm" onClick={() => openAddModel()} aria-label={t("models_page.add_model")} title={t("models_page.add_model")}>
+                <Plus size={14} />{t("models_page.add_model")}
               </Button>
               <Button
                 variant="secondary"

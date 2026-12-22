@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { isDistinctModelIdentity } from "@code-proxy/domain";
 import { VendorIcon } from "@code-proxy/assets";
-import { GridTwoLineCell, HoverTooltip, OverflowTooltip } from "@code-proxy/ui";
+import { GridTwoLineCell, HoverTooltip, OverflowTooltip, Tag } from "@code-proxy/ui";
 import type { RequestLogsRow } from "./requestLogsRow";
 
 /**
@@ -121,9 +121,9 @@ export function RequestLogModelCell({ row }: { row: RequestLogsRow }) {
               {row.model}
             </OverflowTooltip>
             {row.thinkingLevel ? (
-              <span className="shrink-0 rounded-full bg-[var(--sn-fill-subtle)] px-1.5 text-2xs leading-4 text-sn-label2">
+              <Tag size="compact" className="text-sn-label2">
                 {row.thinkingLevel}
-              </span>
+              </Tag>
             ) : null}
             {row.upstreamModelMismatch && row.upstreamResponseModel ? (
               <span className="inline-flex self-center">
