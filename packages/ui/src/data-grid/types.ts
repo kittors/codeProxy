@@ -8,9 +8,9 @@ import type { EmptyStateScene } from "../feedback/EmptyState";
  * - 排序、筛选、选择、展开都是受控状态：服务端分页的页面（请求日志）把它们拼进请求参数，
  *   客户端小表用 gridModel 里的纯函数（applyGridFilters / sortGridRows）自己算，
  *   表格本身不偷偷持有一份「真实数据」的副本。
- * - 列宽按「设计像素」（16px 根字号下的像素）声明和持久化，渲染时乘以实际根字号：
- *   面板默认根字号是 14.4px（--ui-scale 0.9），Windows 是 16px，直接写像素会让同一列在两个平台上
- *   一宽一窄，持久化的值也会在换平台后错位。
+ * - 列宽按「设计像素」（16px 根字号下的像素）声明和持久化，渲染时乘以实际根字号比例：
+ *   全平台默认根字号均为 16px（--ui-scale: 1），用户在外观里手动调整缩放时按比例跟随，
+ *   避免不同缩放下同一列一宽一窄或持久化值错位。
  */
 
 export type GridAlign = "start" | "center" | "end";

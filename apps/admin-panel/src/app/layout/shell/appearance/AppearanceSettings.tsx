@@ -52,9 +52,8 @@ const RADIUS_KEYS: Record<ControlRadius, string> = {
 
 const percent = (value: number) => `${Math.round(value * 100)}%`;
 
-/** 平台默认的界面缩放（与 styles/index.css 的 --ui-scale 一致）。 */
-const platformScale = () =>
-  typeof document !== "undefined" && document.documentElement.dataset.os === "windows" ? 1 : 0.9;
+/** 平台默认的界面缩放（全平台统一 100%，与 styles/index.css 的 --ui-scale 一致）。 */
+const platformScale = () => 1;
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
