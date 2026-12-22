@@ -3,9 +3,8 @@ import type {
   ProviderModel,
   ProviderSimpleConfig,
 } from "@code-proxy/api-client";
-import { Card, entityCardGridClass, ScrollFade } from "@code-proxy/ui";
+import { Card, EmptyState, entityCardGridClass, ScrollFade, Tag } from "@code-proxy/ui";
 import { ProviderCard, ProviderCardSkeleton } from "./ProviderCard";
-import { EmptyState } from "@code-proxy/ui";
 import { ProviderSuccessRateBar } from "./components/ProviderSuccessRateBar";
 import type { KeyStatBucket, StatusBarData } from "@code-proxy/domain";
 import {
@@ -267,7 +266,7 @@ export function ProviderKeyListCard({
                 {/* Zero-valued badges are dropped rather than greyed: a fresh
                     channel showed "Models 0 / Success 0 / Failed 0", three chips
                     that only said the card has nothing to report yet. */}
-                <div className="mt-2 flex flex-wrap items-center gap-1.5 empty:mt-0">
+                <div className="mt-2 flex flex-wrap items-center gap-1 empty:mt-0">
                   {showModelMetric && models.length ? (
                     <ProviderMetricChip
                       tone="blue"
@@ -310,14 +309,14 @@ export function ProviderKeyListCard({
                 {headerEntries.length ? (
                   <div className="mt-2 flex flex-wrap gap-1">
                     {headerEntries.map(([k, v]) => (
-                      <span
+                      <Tag
                         key={k}
-                        className="inline-flex h-5 max-w-full min-w-0 items-center gap-1 rounded-md bg-sn-label/[0.05] px-1.5 text-2xs font-semibold leading-none text-sn-label2 dark:bg-white/[0.07]"
+                        className="max-w-full min-w-0"
                         title={`${k}: ${String(v)}`}
                       >
                         <span className="shrink-0 font-semibold">{k}:</span>
                         <span className="min-w-0 truncate">{String(v)}</span>
-                      </span>
+                      </Tag>
                     ))}
                   </div>
                 ) : null}

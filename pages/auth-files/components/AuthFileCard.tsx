@@ -4,7 +4,7 @@ import { Eye, Gauge, Power, RefreshCw } from "@code-proxy/ui/icons";
 import { Loader } from "satin-ui/react";
 import type { AuthFileItem } from "@code-proxy/api-client";
 import { VendorIcon } from "@code-proxy/assets";
-import { Button, EntityCard, HoverTooltip, ProviderTag, ToggleSwitch, iconHueClass } from "@code-proxy/ui";
+import { Button, EntityCard, HoverTooltip, ProviderTag, Tag, ToggleSwitch, iconHueClass } from "@code-proxy/ui";
 import {
   formatCompactNumber,
   isRuntimeOnlyAuthFile,
@@ -255,7 +255,7 @@ export const AuthFileCard = memo(function AuthFileCard({
       headerControls={
         <>
           {runtimeOnly ? (
-            <span className="text-xs leading-none text-slate-400 dark:text-white/40">
+            <span className="text-xs leading-none text-sn-label3">
               --
             </span>
           ) : denseCards ? (
@@ -326,8 +326,8 @@ export const AuthFileCard = memo(function AuthFileCard({
                 <button
                   type="button"
                   className={[
-                    "sn-btn !h-auto shrink-0 gap-1 !rounded-md !bg-sn-label/[0.05] !text-2xs font-semibold !text-sn-label2 !shadow-none hover:!bg-sn-accent-soft hover:!text-sn-accent-ink disabled:cursor-wait disabled:opacity-70 dark:!bg-white/[0.07] colorful:hover:!bg-blue-50 colorful:hover:!text-blue-700 colorful:dark:hover:!bg-blue-500/15 colorful:dark:hover:!text-blue-200",
-                    denseCards ? "!h-5 !px-1.5" : "!px-2 !py-0.5",
+                    "sn-btn !h-5 shrink-0 gap-1 !rounded-full !bg-sn-label/[0.05] !text-xs font-medium !text-sn-label2 !shadow-none hover:!bg-sn-accent-soft hover:!text-sn-accent-ink disabled:cursor-wait disabled:opacity-70 dark:!bg-white/[0.07] colorful:hover:!bg-blue-50 colorful:hover:!text-blue-700 colorful:dark:hover:!bg-blue-500/15 colorful:dark:hover:!text-blue-200",
+                    denseCards ? "!px-1.5" : "!px-2",
                   ].join(" ")}
                   disabled={quotaRefreshing}
                   onClick={() => void refreshQuota(file, provider)}
@@ -347,26 +347,16 @@ export const AuthFileCard = memo(function AuthFileCard({
             ) : null}
             {typeof cycleCalls === "number" ? (
               <HoverTooltip content={cycleCallsLabel} className="shrink-0">
-                <span
-                  className={[
-                    "inline-flex shrink-0 items-center rounded-md bg-sn-label/[0.05] text-2xs font-semibold tabular-nums text-sn-label2 dark:bg-white/[0.07]",
-                    denseCards ? "h-5 px-1.5" : "px-2 py-0.5",
-                  ].join(" ")}
-                >
+                <Tag className={denseCards ? "px-1.5" : undefined}>
                   {denseCards ? cycleCalls : cycleCallsLabel}
-                </span>
+                </Tag>
               </HoverTooltip>
             ) : null}
             {cycleTokensKnown ? (
               <HoverTooltip content={cycleTokensTooltip} className="shrink-0">
-                <span
-                  className={[
-                    "inline-flex shrink-0 items-center rounded-md bg-sn-label/[0.05] text-2xs font-semibold tabular-nums text-sn-label2 dark:bg-white/[0.07]",
-                    denseCards ? "h-5 px-1.5" : "px-2 py-0.5",
-                  ].join(" ")}
-                >
+                <Tag className={denseCards ? "px-1.5" : undefined}>
                   {denseCards ? cycleTokensCompact : cycleTokensLabel}
-                </span>
+                </Tag>
               </HoverTooltip>
             ) : null}
             {successRate !== null ? (
@@ -374,23 +364,18 @@ export const AuthFileCard = memo(function AuthFileCard({
                 content={`${t("common.success_rate")} ${successRateLabel}`}
                 className="shrink-0"
               >
-                <span
-                  className={[
-                    "inline-flex shrink-0 items-center rounded-md bg-sn-label/[0.05] text-2xs font-semibold text-sn-label2 dark:bg-white/[0.07]",
-                    denseCards ? "h-5 gap-0 px-1.5" : "gap-1 px-2 py-0.5",
-                  ].join(" ")}
-                >
+                <Tag className={denseCards ? "gap-0 px-1.5" : "gap-1"}>
                   {denseCards ? null : <span>{t("common.success_rate")}</span>}
                   <span className={`tabular-nums ${successRateClass}`}>
                     {successRateLabel}
                   </span>
-                </span>
+                </Tag>
               </HoverTooltip>
             ) : null}
             {runtimeOnly ? (
-              <span className="inline-flex shrink-0 items-center rounded-md bg-slate-900 px-2 py-0.5 text-2xs font-semibold text-white dark:bg-white dark:text-neutral-950">
+              <Tag className="bg-sn-label text-sn-raised">
                 {t("auth_files.virtual_auth_file")}
-              </span>
+              </Tag>
             ) : null}
           </div>
 
@@ -413,18 +398,18 @@ export const AuthFileCard = memo(function AuthFileCard({
                 </div>
               ))}
               {visibleTags.map((tag) => (
-                <span
+                <Tag
                   key={tag}
-                  className="inline-flex max-w-full items-center truncate rounded-full bg-sn-label/[0.05] px-2 py-0.5 text-2xs font-semibold text-sn-label2 dark:bg-white/[0.07] colorful:bg-sky-50 colorful:text-sky-700 colorful:dark:bg-sky-500/15 colorful:dark:text-sky-200"
+                  className="max-w-full truncate colorful:bg-sky-50 colorful:text-sky-700 colorful:dark:bg-sky-500/15 colorful:dark:text-sky-200"
                 >
-                  {tag}
-                </span>
+                  <span className="truncate">{tag}</span>
+                </Tag>
               ))}
               {hiddenTagCount > 0 ? (
                 <HoverTooltip content={displayTags.join("\n")} className="shrink-0">
-                  <span className="inline-flex items-center rounded-full bg-sn-label/[0.05] px-2 py-0.5 text-2xs font-semibold text-sn-label2 dark:bg-white/[0.07] colorful:bg-sky-50 colorful:text-sky-700 colorful:dark:bg-sky-500/15 colorful:dark:text-sky-200">
+                  <Tag className="colorful:bg-sky-50 colorful:text-sky-700 colorful:dark:bg-sky-500/15 colorful:dark:text-sky-200">
                     +{hiddenTagCount}
-                  </span>
+                  </Tag>
                 </HoverTooltip>
               ) : null}
             </div>
@@ -444,7 +429,7 @@ export const AuthFileCard = memo(function AuthFileCard({
       }
       footer={
         <>
-          <div className="inline-flex items-center gap-0.5">
+          <div className="-ml-1.5 inline-flex items-center gap-1">
             {provider ? (
               <HoverTooltip content={t("common.refresh")}>
                 <Button

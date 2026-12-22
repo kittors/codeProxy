@@ -66,7 +66,7 @@ function CellLine({ cell, withBar }: { cell: CellUsage; withBar: boolean }) {
   return (
     <div className="min-w-0">
       <div className="flex h-5 min-w-0 items-center gap-1 text-xs leading-4">
-        <MetricGlyph metric={cell.metric} size={12} />
+        {hasUsage && cell.metric === "cost" ? null : <MetricGlyph metric={cell.metric} size={12} />}
         <span className="shrink-0 font-semibold text-sn-label2">{label}</span>
         <span className={cn("min-w-0 truncate tabular-nums", hasUsage ? USAGE_TEXT[tone] : "text-sn-label2")}>
           {hasUsage
@@ -156,7 +156,7 @@ export function QuotaUsageCell({
           <button
             type="button"
             aria-label={t("access_policy.more_cells", { count: hidden })}
-            className="inline-flex h-6 items-center rounded-full bg-sn-label/[0.05] px-2 text-xs font-medium tabular-nums text-sn-label2 hover:bg-sn-label/[0.08] dark:bg-white/[0.07] dark:hover:bg-white/[0.1]"
+            className="inline-flex h-5 items-center rounded-full bg-sn-label/[0.05] px-2 text-xs font-medium tabular-nums text-sn-label2 hover:bg-sn-label/[0.08] dark:bg-white/[0.07] dark:hover:bg-white/[0.1]"
           >
             +{hidden}
           </button>

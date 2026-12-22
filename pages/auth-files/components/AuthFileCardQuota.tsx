@@ -74,14 +74,14 @@ export function AuthFileCardQuota({
     >
       <div
         className={[
-          "flex items-center justify-center rounded-full bg-slate-100/90 text-slate-400 dark:bg-white/[0.06] dark:text-white/40",
+          "flex items-center justify-center rounded-full bg-sn-subtle text-sn-label3",
           dense ? "h-7 w-7" : "h-9 w-9",
         ].join(" ")}
         aria-hidden="true"
       >
         <Gauge size={dense ? 14 : 16} strokeWidth={1.5} />
       </div>
-      <p className="text-xs font-medium text-slate-500 dark:text-white/50">{emptyLabel}</p>
+      <p className="text-xs font-medium text-sn-label3">{emptyLabel}</p>
     </div>
   );
 }

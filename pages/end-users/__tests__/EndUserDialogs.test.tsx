@@ -132,14 +132,14 @@ describe("end-user dialogs", () => {
   test("create: display name is required and a typed password must meet the policy", async () => {
     const onSubmit = vi.fn();
     render(<CreateHarness onSubmit={onSubmit} />);
-    const dialog = screen.getByRole("dialog", { name: "Create user" });
+    const dialog = screen.getByRole("dialog", { name: "New user" });
 
     // 不填密码会随机生成且只显示一次——常驻在表单里，不再藏在占位文字。
     expect(within(dialog).getByText(/generate a random password/i)).toBeInTheDocument();
     // 后端没声明 create-with-profile 时不出现模板选择。
     expect(within(dialog).queryByRole("combobox", { name: "Permission template" })).toBeNull();
 
-    await userEvent.click(within(dialog).getByRole("button", { name: "Create user" }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "New user" }));
     expect(onSubmit).not.toHaveBeenCalled();
     expect(within(dialog).getByText("Required")).toBeInTheDocument();
 
@@ -151,14 +151,14 @@ describe("end-user dialogs", () => {
     expect(within(dialog).getByText("At least 12 characters")).toBeInTheDocument();
 
     await userEvent.clear(password);
-    await userEvent.click(within(dialog).getByRole("button", { name: "Create user" }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "New user" }));
     expect(onSubmit).toHaveBeenCalledTimes(1);
   });
 
   test("create: binds a template up front when the backend supports it", async () => {
     const onSubmit = vi.fn();
     render(<CreateHarness onSubmit={onSubmit} allowProfile />);
-    const dialog = screen.getByRole("dialog", { name: "Create user" });
+    const dialog = screen.getByRole("dialog", { name: "New user" });
 
     await userEvent.type(within(dialog).getAllByRole("textbox")[0]!, "Bob");
     await userEvent.click(within(dialog).getByRole("combobox", { name: "Permission template" }));
@@ -166,7 +166,7 @@ describe("end-user dialogs", () => {
     // 选中后写明这个模板限了什么。
     expect(within(dialog).getByText(/Day \$300/)).toBeInTheDocument();
 
-    await userEvent.click(within(dialog).getByRole("button", { name: "Create user" }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "New user" }));
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ permissionProfileId: "standard" }));
   });
 

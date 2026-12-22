@@ -232,8 +232,8 @@ export function getEndUserColumns({
     {
       id: "account",
       header: t("end_users.username"),
-      width: 188,
-      minWidth: 160,
+      width: 176,
+      minWidth: 148,
       maxWidth: 480,
       pin: "start",
       cell: (row) => <AccountCell row={row} masked={masked} t={t} />,
@@ -241,7 +241,7 @@ export function getEndUserColumns({
     {
       id: "status",
       header: t("end_users.status"),
-      width: 112,
+      width: 104,
       align: "center",
       cell: (row) => {
         const active = row.status === "active";
@@ -276,9 +276,9 @@ export function getEndUserColumns({
     {
       id: "source",
       header: t("access_policy.col_source"),
-      width: 104,
-      minWidth: 92,
-      grow: 0.5,
+      width: 96,
+      minWidth: 84,
+      grow: 0.4,
       cell: (row) => (
         <GridTwoLineCell
           className="h-9"
@@ -289,10 +289,10 @@ export function getEndUserColumns({
     {
       id: "quota",
       header: t("access_policy.col_quota"),
-      // 对齐 Satin 工作台紧凑比例：宽屏自适应舒展，1280px 视口完整放下不压截右侧模型列。
-      width: 264,
-      minWidth: 224,
-      grow: 1.8,
+      // 预留充足宽度让「日 $8.81 / $10.00」在 1280–1470 视口完整显示且无横向滚动。
+      width: 320,
+      minWidth: 276,
+      grow: 2.2,
       overflowTooltip: false,
       cell: (row) => (
         <div className="flex min-h-9 min-w-0 items-start">
@@ -308,9 +308,9 @@ export function getEndUserColumns({
     {
       id: "models",
       header: t("access_policy.col_model_policy"),
-      width: 96,
-      minWidth: 88,
-      grow: 0.5,
+      width: 84,
+      minWidth: 72,
+      grow: 0.4,
       overflowTooltip: false,
       cell: (row) => (
         <div className="flex min-h-9 min-w-0 items-start">
@@ -321,8 +321,8 @@ export function getEndUserColumns({
     {
       id: "spend",
       header: t("access_policy.col_spend"),
-      width: 136,
-      minWidth: 124,
+      width: 120,
+      minWidth: 108,
       className: "whitespace-nowrap tabular-nums",
       cell: (row) => (
         <GridTwoLineCell
@@ -344,9 +344,9 @@ export function getEndUserColumns({
     {
       id: "rate",
       header: t("access_policy.col_rate"),
-      width: 96,
-      minWidth: 84,
-      grow: 0.4,
+      width: 84,
+      minWidth: 72,
+      grow: 0.3,
       cell: (row) => (
         <div className="flex min-h-9 min-w-0 items-start">
           <RateCell row={row} t={t} />

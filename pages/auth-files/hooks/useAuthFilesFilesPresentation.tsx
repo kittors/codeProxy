@@ -123,7 +123,7 @@ export function useAuthFilesFilesPresentation({
   masked = false,
 }: UseAuthFilesFilesPresentationOptions) {
   const resolveStickyDisplayPlanType = useStickyDisplayPlans();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const translateQuotaText = useCallback(
     (text: string) => {
@@ -231,17 +231,20 @@ export function useAuthFilesFilesPresentation({
       const minutes = Math.floor(seconds / 60);
       seconds -= minutes * 60;
 
+      const durationJoiner = /^zh\b/i.test(i18n.resolvedLanguage ?? i18n.language ?? "")
+        ? " "
+        : "";
       const parts: string[] = [];
       if (days) parts.push(t("m_quota.duration_day_compact", { count: days }));
       if (hours) parts.push(t("m_quota.duration_hour_compact", { count: hours }));
       if (minutes) parts.push(t("m_quota.duration_minute_compact", { count: minutes }));
       parts.push(t("m_quota.duration_second_compact", { count: seconds }));
-      return parts.join("");
+      return parts.join(durationJoiner);
     },
-    [nowMs, t],
+    [i18n.language, i18n.resolvedLanguage, nowMs, t],
   );
 
-  // Chips keep only the two largest units ("2d19h") so the countdown never
+  // Chips keep only the two largest units ("2d19h" / "2 天 19 小时") so the countdown never
   // squeezes the percent out of a half-width chip.
   const formatQuotaResetTextChip = useCallback(
     (resetAtMs?: number) => {
@@ -258,6 +261,9 @@ export function useAuthFilesFilesPresentation({
       const minutes = Math.floor(seconds / 60);
       seconds -= minutes * 60;
 
+      const durationJoiner = /^zh\b/i.test(i18n.resolvedLanguage ?? i18n.language ?? "")
+        ? " "
+        : "";
       const units = [
         days ? t("m_quota.duration_day_compact", { count: days }) : "",
         hours ? t("m_quota.duration_hour_compact", { count: hours }) : "",
@@ -269,9 +275,9 @@ export function useAuthFilesFilesPresentation({
       return units
         .slice(firstIndex, firstIndex + 2)
         .filter(Boolean)
-        .join("");
+        .join(durationJoiner);
     },
-    [nowMs, t],
+    [i18n.language, i18n.resolvedLanguage, nowMs, t],
   );
 
   const renderFilesViewModeTabs = useMemo(() => {

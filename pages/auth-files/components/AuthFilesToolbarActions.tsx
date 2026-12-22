@@ -60,7 +60,7 @@ export function AuthFilesToolbarActions({
   onCardColumnsChange,
 }: AuthFilesToolbarActionsProps) {
   return (
-    <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+    <div className="flex shrink-0 flex-wrap items-center gap-1">
       <MaskToggleButton masked={masked} onToggle={onToggleMask} />
       <HoverTooltip content={t("auth_files.group_overview_button")}>
         <Button

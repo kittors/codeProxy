@@ -28,6 +28,7 @@ import {
   GridRowActions,
   HoverTooltip,
   OverflowTooltip,
+  Tag,
   TooltipChip,
 } from "@code-proxy/ui";
 import type { DataGridColumn } from "@code-proxy/ui";
@@ -132,7 +133,7 @@ export const createApiKeyColumns = ({
       minWidth: 112,
       className: "font-medium",
       cell: (row) => (
-        <div className="flex min-w-0 items-center gap-1.5">
+        <div className="flex min-w-0 items-center gap-1">
           <OverflowTooltip
             content={row.name || t("api_keys_page.unnamed")}
             className="block min-w-0"
@@ -144,11 +145,9 @@ export const createApiKeyColumns = ({
             </span>
           </OverflowTooltip>
           {row.is_default ? (
-            <span
-              className={`shrink-0 rounded-full px-1.5 py-0.5 text-2xs font-medium ${NEUTRAL_TAG} colorful:bg-emerald-50 colorful:text-emerald-700 colorful:dark:bg-emerald-500/15 colorful:dark:text-emerald-300`}
-            >
+            <Tag className="colorful:bg-emerald-50 colorful:text-emerald-700 colorful:dark:bg-emerald-500/15 colorful:dark:text-emerald-300">
               default
-            </span>
+            </Tag>
           ) : null}
         </div>
       ),
@@ -331,7 +330,7 @@ export const createApiKeyColumns = ({
             count={row["allowed-models"].length}
             firstValue={row["allowed-models"][0]}
             tooltipContent={
-              <div className="flex max-w-xs flex-wrap gap-1.5">
+              <div className="flex max-w-xs flex-wrap gap-1">
                 {row["allowed-models"].map((model) => (
                   <TooltipChip key={model} mono>
                     <VendorIcon modelId={model} size={12} />
@@ -362,7 +361,7 @@ export const createApiKeyColumns = ({
             count={row["allowed-channel-groups"].length}
             firstValue={row["allowed-channel-groups"][0]}
             tooltipContent={
-              <div className="flex max-w-xs flex-wrap gap-1.5">
+              <div className="flex max-w-xs flex-wrap gap-1">
                 {row["allowed-channel-groups"].map((group) => (
                   <TooltipChip key={group} mono>
                     {group}
@@ -393,7 +392,7 @@ export const createApiKeyColumns = ({
             firstValue={row["allowed-channels"][0]}
             tone="cyan"
             tooltipContent={
-              <div className="flex max-w-xs flex-wrap gap-1.5">
+              <div className="flex max-w-xs flex-wrap gap-1">
                 {row["allowed-channels"].map((channel) => (
                   <TooltipChip key={channel} mono>
                     {channel}

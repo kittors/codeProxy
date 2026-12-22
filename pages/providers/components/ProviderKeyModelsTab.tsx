@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { RefreshCw } from "@code-proxy/ui/icons";
-import { Button, GRID_WIDTH } from "@code-proxy/ui";
+import { Button, Callout, GRID_WIDTH } from "@code-proxy/ui";
 import { Checkbox } from "@code-proxy/ui";
 import { DataGrid, type DataGridColumn } from "@code-proxy/ui";
 import { TextInput } from "@code-proxy/ui";
@@ -289,9 +289,9 @@ export function ProviderKeyModelsTab({
           </div>
 
           {openCodeModelsError ? (
-            <p className="mt-3 rounded-lg bg-rose-500/10 px-3 py-2 text-xs font-medium text-rose-700 dark:text-rose-300">
+            <Callout tone="danger" role="alert" className="mt-3">
               {openCodeModelsError}
-            </p>
+            </Callout>
           ) : null}
 
           <div className="mt-3">
