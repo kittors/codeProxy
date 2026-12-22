@@ -541,7 +541,8 @@ test("API Keys: the pinned action column stays put while dragging the horizontal
 test("Portal Accounts: dark hover keeps the start-pinned columns opaque above scrolled content", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1360, height: 980 });
+  // 表格已按 spec §8 在 1280px 放下全部列；这里用 1120px 窄桌面视口产生横向滚动，以验证左侧冻结列悬停不透明。
+  await page.setViewportSize({ width: 1120, height: 980 });
   await setAuthed(page, { dark: true });
   await mockPortalAccountsApis(page);
   await openPortalAccounts(page);
@@ -608,7 +609,8 @@ test("Portal Accounts: dark hover keeps the start-pinned columns opaque above sc
 test("Portal Accounts: the start-pinned columns stay at the left edge while scrolling", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1360, height: 980 });
+  // 表格已按 spec §8 在 1280px 放下全部列；这里用 1120px 窄桌面视口产生横向滚动，以验证左侧冻结列贴边与阴影。
+  await page.setViewportSize({ width: 1120, height: 980 });
   await setAuthed(page);
   await mockPortalAccountsApis(page);
   await openPortalAccounts(page);
