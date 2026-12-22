@@ -41,7 +41,7 @@ function MetricCell({
       <span className="text-sn-label2">
         <NumberFlow value={primaryValue} format={format} />
       </span>
-      <span className="inline-flex items-center gap-1 text-2xs text-sn-label3">
+      <span className="inline-flex items-baseline gap-1 text-2xs text-sn-label3">
         {view.kind === "quantiles" ? (
           <>
             <span>P90</span>

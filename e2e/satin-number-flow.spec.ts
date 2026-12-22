@@ -1,5 +1,6 @@
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
 
 /**
@@ -799,5 +800,179 @@ test.describe("Satin NumberFlow across codeProxy", () => {
     expect(afterSnapshot.lineD).not.toBe(beforeSnapshot.lineD);
     expect(afterSnapshot.cardText).not.toContain("—");
     expect(afterSnapshot.cardText).not.toContain("--");
+  });
+
+  test("同一行里普通文字与四种 NumberFlow 格式基线一致、左缘对齐且不撑高行", async ({ page }) => {
+    await seedAdminSession(page);
+    await page.route("**/v0/**", async (route) => {
+      const url = new URL(route.request().url());
+      const json = (body: unknown) =>
+        route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
+      if (url.pathname.endsWith("/auth/me")) return json({ principal: ADMIN_PRINCIPAL });
+      if (url.pathname.endsWith("/config")) return json({ config: {} });
+      return json({ items: [], total: 0 });
+    });
+
+    await page.goto("/#/runtime/logs");
+    await expect(page.locator("#main-content")).toBeVisible({ timeout: 15_000 });
+
+    const numberJsSource = readFileSync(
+      fileURLToPath(new URL("../vendor/satin-ui/src/feedback/number.js", import.meta.url)),
+      "utf8",
+    );
+
+    const result = await page.evaluate(async (source) => {
+      const samples = ["$1,234.56", "12.3K", "97.4%", "1.7 GB"];
+      const blobUrl = URL.createObjectURL(new Blob([source], { type: "text/javascript" }));
+      const { numberFlow } = await import(/* @vite-ignore */ blobUrl);
+      URL.revokeObjectURL(blobUrl);
+
+      const host = document.createElement("div");
+      host.style.cssText =
+        "position:fixed;top:120px;left:120px;z-index:99999;padding:16px;background:#fff;color:#1d1d1f;font-size:13px;line-height:20px;font-variant-numeric:lining-nums tabular-nums;";
+
+      // 1. 对照行：纯普通文字，测自然行高与各文本左缘
+      const plainRow = document.createElement("div");
+      plainRow.style.cssText = "display:block;white-space:nowrap;";
+      const plainSpans: Record<string, HTMLSpanElement> = {};
+      const plainPrefix = document.createElement("span");
+      plainPrefix.textContent = "普通文字 ";
+      plainRow.append(plainPrefix);
+      for (const s of samples) {
+        const sp = document.createElement("span");
+        sp.textContent = s;
+        sp.style.marginRight = "12px";
+        plainSpans[s] = sp;
+        plainRow.append(sp);
+      }
+
+      // 2. 混合行：普通文字 + 4 个真实 numberFlow（分别在同一样式下渲染）
+      const mixedRow = document.createElement("div");
+      mixedRow.style.cssText = "display:block;white-space:nowrap;";
+      const mixedPrefix = document.createElement("span");
+      mixedPrefix.textContent = "普通文字 ";
+      mixedRow.append(mixedPrefix);
+      const nfMap: Record<string, HTMLElement> = {};
+      for (const s of samples) {
+        const nf = document.createElement("span");
+        nf.style.marginRight = "12px";
+        mixedRow.append(nf);
+        numberFlow(nf, { value: 1234, format: () => s, style: "roll", reduced: () => false });
+        nfMap[s] = nf;
+      }
+
+      host.append(plainRow, mixedRow);
+      document.body.append(host);
+      await document.fonts.ready;
+
+      const cv = document.createElement("canvas").getContext("2d")!;
+      const getFontMetrics = (el: Element) => {
+        const cs = getComputedStyle(el);
+        cv.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        const m = cv.measureText("Hg国");
+        return { asc: m.fontBoundingBoxAscent, desc: m.fontBoundingBoxDescent };
+      };
+
+      const plainHeight = plainRow.getBoundingClientRect().height;
+      const mixedHeight = mixedRow.getBoundingClientRect().height;
+
+      const measureEl = (el: HTMLElement) => {
+        const isNf = el.classList.contains("sn-nf");
+        const { asc, desc } = getFontMetrics(el);
+        if (!isNf) {
+          const r = document.createRange();
+          r.selectNodeContents(el);
+          const rect = r.getBoundingClientRect();
+          return {
+            visualBase: rect.top + asc,
+            left: rect.left,
+            height: rect.height,
+          };
+        }
+        const slots = [...el.querySelectorAll<HTMLElement>(".sn-nf-d, .sn-nf-c")];
+        const first = slots[0];
+        const fr = first.getBoundingClientRect();
+        // 真实视觉基线：静态字符看 text range，数字槽看渲染伪元素所在行盒中心推算基线
+        let visualBase = fr.top + (fr.height - (asc + desc)) / 2 + asc;
+        if (first.classList.contains("sn-nf-c")) {
+          const r = document.createRange();
+          r.selectNodeContents(first);
+          const tr = r.getBoundingClientRect();
+          if (tr.height > 0) visualBase = tr.top + asc;
+        }
+        return {
+          visualBase,
+          left: el.getBoundingClientRect().left,
+          height: el.getBoundingClientRect().height,
+        };
+      };
+
+      const mixedBases: Record<string, number> = {
+        普通文字: measureEl(mixedPrefix).visualBase,
+      };
+      const leftDiffs: Record<string, number> = {};
+      const details: Record<string, unknown> = { 普通文字: mixedBases["普通文字"] };
+      for (const s of samples) {
+        const p = measureEl(plainSpans[s]);
+        const n = measureEl(nfMap[s]);
+        mixedBases[s] = n.visualBase;
+        leftDiffs[s] = Math.abs(n.left - p.left);
+        details[s] = {
+          plainLeft: Math.round(p.left * 100) / 100,
+          nfLeft: Math.round(n.left * 100) / 100,
+          leftDiff: Math.round(leftDiffs[s] * 100) / 100,
+          nfBase: Math.round(n.visualBase * 100) / 100,
+          deltaFromText: Math.round((n.visualBase - mixedBases["普通文字"]) * 100) / 100,
+        };
+      }
+
+      const vals = Object.values(mixedBases);
+      let maxBaselineDiff = 0;
+      for (let i = 0; i < vals.length; i++) {
+        for (let j = i + 1; j < vals.length; j++) {
+          maxBaselineDiff = Math.max(maxBaselineDiff, Math.abs(vals[i] - vals[j]));
+        }
+      }
+      const maxLeftDiff = Math.max(...Object.values(leftDiffs));
+
+      // 再单独验证纯 flex-row align-items: baseline 下的真实数字与普通文字偏移
+      const flexRow = document.createElement("div");
+      flexRow.style.cssText = "display:flex;align-items:baseline;gap:12px;margin-top:8px;white-space:nowrap;";
+      const fp = document.createElement("span");
+      fp.textContent = "普通文字";
+      flexRow.append(fp);
+      const fnfs: Record<string, HTMLElement> = {};
+      for (const s of samples) {
+        const nf = document.createElement("span");
+        flexRow.append(nf);
+        numberFlow(nf, { value: 1234, format: () => s, style: "roll", reduced: () => false });
+        fnfs[s] = nf;
+      }
+      host.append(flexRow);
+      const flexBase = measureEl(fp).visualBase;
+      const flexDeltas: Record<string, number> = {};
+      for (const s of samples) {
+        flexDeltas[s] = Math.round(Math.abs(measureEl(fnfs[s]).visualBase - flexBase) * 100) / 100;
+      }
+      const maxFlexBaselineDiff = Math.max(...Object.values(flexDeltas));
+
+      host.remove();
+      return {
+        plainHeight,
+        mixedHeight,
+        heightDelta: Math.round((mixedHeight - plainHeight) * 100) / 100,
+        maxBaselineDiff: Math.round(maxBaselineDiff * 100) / 100,
+        maxFlexBaselineDiff,
+        maxLeftDiff: Math.round(maxLeftDiff * 100) / 100,
+        details,
+        flexDeltas,
+      };
+    }, numberJsSource);
+
+    console.log("NumberFlow baseline probe:", JSON.stringify(result, null, 2));
+    expect(result.heightDelta, "NumberFlow 不应撑高所在行").toBeLessThanOrEqual(0.5);
+    expect(result.maxBaselineDiff, "五种内容基线两两相差应 ≤ 0.5px").toBeLessThanOrEqual(0.5);
+    expect(result.maxFlexBaselineDiff, "flex baseline 下基线相差应 ≤ 0.5px").toBeLessThanOrEqual(0.5);
+    expect(result.maxLeftDiff, "左缘与同内容普通文字相差应 ≤ 0.5px").toBeLessThanOrEqual(0.5);
   });
 });

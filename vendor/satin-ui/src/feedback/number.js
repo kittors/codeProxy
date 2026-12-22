@@ -125,9 +125,8 @@ export function numberFlow(el, { value = 0, format = (v) => Number(v).toLocaleSt
   }
   // ———— 宽度：新增的一位从 0 宽长出来，去掉的收成 0 宽（留在原位，旁边的数字平滑让开） ————
   const widthOf = (s) => {
-    if (s.kind === "d") return "1ch";
     const w = s.el.getBoundingClientRect().width;
-    return w > 0 ? w + "px" : "auto";
+    return w > 0 ? w + "px" : s.kind === "d" ? "1ch" : "auto";
   };
   function enter(s, delay, fromDigit) {
     if (reduced()) return;

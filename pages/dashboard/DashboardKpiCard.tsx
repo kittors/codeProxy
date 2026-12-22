@@ -30,7 +30,7 @@ export function DashboardKpiCard({
         <span className="min-w-0 truncate text-xs font-medium text-sn-label3">{title}</span>
         <Icon name={icon} size={15} className="shrink-0 text-sn-label3" />
       </div>
-      <div className="mt-2.5 text-2xl leading-none font-semibold tracking-tight text-sn-label tabular-nums">
+      <div className="mt-2 text-2xl font-semibold tracking-tight text-sn-label tabular-nums">
         {value}
       </div>
       <p className="mt-2 text-xs text-sn-label3 tabular-nums">{hint}</p>

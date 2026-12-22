@@ -182,7 +182,7 @@ export function NumberFlowText({
 
   return (
     <span
-      className={["inline-flex items-center whitespace-nowrap tabular-nums", className]
+      className={["inline-flex items-baseline whitespace-nowrap tabular-nums", className]
         .filter(Boolean)
         .join(" ")}
       aria-live={ariaLive}

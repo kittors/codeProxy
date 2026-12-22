@@ -73,9 +73,7 @@ export function DashboardMetricValue({
       content={tooltip}
       disabled={!compact}
       placement="top"
-      className={[animated ? "align-[-0.22em]" : null, compact ? "cursor-help" : null]
-        .filter(Boolean)
-        .join(" ") || undefined}
+      className={compact ? "cursor-help" : undefined}
     >
       {content}
     </HoverTooltip>
