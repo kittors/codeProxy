@@ -162,7 +162,7 @@ export function CheckoutQrModal({
         </div>
 
         {isSuccess ? (
-          <div className="flex w-full flex-col items-center gap-2 rounded-2xl bg-sn-subtle px-5 py-6">
+          <div className="flex w-full flex-col items-center gap-2 rounded-xl bg-sn-subtle px-5 py-6">
             <CheckCircle2 size={44} className="text-sn-success" />
             <div className="text-base font-semibold text-sn-label">{t("billing.pay_success_title")}</div>
             {liveOrder.fulfillment_summary ? (
@@ -170,7 +170,7 @@ export function CheckoutQrModal({
             ) : null}
           </div>
         ) : isExpired || isFailed ? (
-          <div className="flex w-full flex-col items-center gap-2 rounded-2xl bg-sn-subtle px-5 py-6">
+          <div className="flex w-full flex-col items-center gap-2 rounded-xl bg-sn-subtle px-5 py-6">
             <XCircle size={40} className="text-sn-danger" />
             <div className="text-sm font-semibold text-sn-label">{statusInfo.label}</div>
             {liveOrder.fulfillment_error ? (

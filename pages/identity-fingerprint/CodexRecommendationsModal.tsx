@@ -340,7 +340,7 @@ export function CodexRecommendationsModal({
 }
 
 // 详情区是一层无边淡底；里面的差异、样本、请求头只是一行行文字，不再各垫一块白底（弹窗里叠三层）。
-const DETAIL_BOX = "min-w-0 rounded-2xl bg-sn-subtle p-4";
+const DETAIL_BOX = "min-w-0 rounded-xl bg-sn-subtle p-4";
 
 function RecommendationDetail({
   item,

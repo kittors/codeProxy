@@ -113,7 +113,7 @@ export function QuotaLimitKpiCards({
 
   return (
     <div
-      className={`grid gap-px overflow-hidden rounded-2xl border border-sn-line bg-sn-line ${gridColsClass}`}
+      className={`grid gap-px overflow-hidden rounded-xl border border-sn-line bg-sn-line ${gridColsClass}`}
     >
       {items.map((item) => {
         const Icon = item.icon;

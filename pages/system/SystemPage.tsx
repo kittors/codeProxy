@@ -20,6 +20,7 @@ import {
   GITHUB_PROJECT_SLUG,
   GITHUB_PROJECT_URL,
   iconHueClass,
+  surface,
   useToast,
 } from "@code-proxy/ui";
 import { SystemUpdateCard } from "@features/online-update";
@@ -221,7 +222,7 @@ export function SystemPage() {
               href={repo.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="border border-sn-line group flex items-center gap-3 rounded-2xl bg-[var(--sn-raised)] px-4 py-3 text-left no-underline transition-[box-shadow,background-color,transform] duration-150 ease-[var(--sn-ease-out)] hover:bg-[var(--sn-fill-hover)] hover:shadow-sn-lift active:scale-[0.99]"
+              className={`group flex items-center gap-3 px-4 py-3 text-left no-underline transition-[box-shadow,background-color,transform] duration-150 ease-[var(--sn-ease-out)] hover:bg-[var(--sn-fill-hover)] hover:shadow-sn-lift active:scale-[0.99] ${surface({ radius: "xl" })}`}
             >
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--sn-accent)] text-[var(--sn-on-primary)]">
                 <GitHubIcon size={20} />

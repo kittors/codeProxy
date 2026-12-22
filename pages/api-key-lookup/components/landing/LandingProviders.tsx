@@ -40,7 +40,7 @@ export function LandingProviders({ copy }: { copy: LandingCopy }) {
         />
 
         {/* 严丝合缝 1px 发丝网格（gap-px 无双边线）：20 家已接入上游与客户端一目了然 */}
-        <ul className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-sn-line bg-sn-line sm:grid-cols-4 lg:grid-cols-5">
+        <ul className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-sn-line bg-sn-line sm:grid-cols-4 lg:grid-cols-5">
           {PROVIDERS.map((provider) => (
             <li
               key={provider.id}

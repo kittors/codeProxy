@@ -171,7 +171,7 @@ export function PeriodQuotaResetModal({
       }
     >
       <div className="space-y-4">
-        <div className="rounded-2xl bg-sn-subtle px-4 py-3 text-sm text-sn-label">
+        <div className="rounded-xl bg-sn-subtle px-4 py-3 text-sm text-sn-label">
           {subject}
         </div>
         <div className="space-y-2">

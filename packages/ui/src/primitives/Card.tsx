@@ -1,7 +1,9 @@
-import { type PropsWithChildren, type ReactNode } from "react";
+import { useEffect, useState, type PropsWithChildren, type ReactNode } from "react";
 import { Progress } from "satin-ui/react";
 import { useResizeLayoutAnimation } from "../hooks/useResizeLayoutAnimation";
 import { surface } from "./Surface";
+
+const LOADING_BAR_DELAY_MS = 300;
 
 const prefersReducedMotion = (): boolean =>
   typeof window !== "undefined" &&
@@ -9,16 +11,17 @@ const prefersReducedMotion = (): boolean =>
 
 /**
  * Padding and the matching inner radius, aligned with Satin `.sn-panel` (`rounded-xl`, 12px):
- * children in corners opt in with `rounded-inner` so nested blocks stay concentric with 12px cards.
+ * children in corners opt in with `rounded-inner` so nested blocks use 8px (`--sn-r-md`).
  */
 const PADDING = {
   default: "p-4 [--sn-inner-radius:var(--sn-r-md)]",
-  compact: "p-3 [--sn-inner-radius:var(--sn-r-sm)]",
+  compact: "p-3 [--sn-inner-radius:var(--sn-r-md)]",
   none: "p-0 [--sn-inner-radius:var(--sn-r-lg)]",
 } as const;
 
 export function Card({
   title,
+  meta,
   description,
   actions,
   loading = false,
@@ -29,6 +32,8 @@ export function Card({
   children,
 }: PropsWithChildren<{
   title?: ReactNode;
+  /** 标题旁同基线的小注（可选）。 */
+  meta?: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
   loading?: boolean;
@@ -46,7 +51,19 @@ export function Card({
 }>) {
   const reduceMotion = prefersReducedMotion();
   const cardRef = useResizeLayoutAnimation<HTMLElement>(!reduceMotion);
-  const hasHeader = Boolean(title || description || actions);
+  const [showLoadingBar, setShowLoadingBar] = useState(false);
+
+  useEffect(() => {
+    if (!loading) {
+      setShowLoadingBar(false);
+      return undefined;
+    }
+    const timer = window.setTimeout(() => setShowLoadingBar(true), LOADING_BAR_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [loading]);
+
+  const hasTitleRow = Boolean(title || meta || actions);
+  const hasHeader = Boolean(hasTitleRow || description);
 
   return (
     <section
@@ -63,24 +80,36 @@ export function Card({
       aria-busy={loading}
     >
       {hasHeader ? (
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div className="space-y-1">
-            {title ? (
-              <h3
-                className={
-                  flat
-                    ? "text-xl leading-7 font-semibold tracking-tight text-[var(--sn-label)]"
-                    : "text-base leading-6 font-semibold tracking-tight text-[var(--sn-label)]"
-                }
-              >
-                {title}
-              </h3>
-            ) : null}
-            {description ? (
-              <p className="text-xs leading-4 text-[var(--sn-label3)]">{description}</p>
-            ) : null}
-          </div>
-          {actions ? <div className="shrink-0">{actions}</div> : null}
+        <div className="min-w-0">
+          {hasTitleRow ? (
+            <div className="flex min-h-7 flex-wrap items-center justify-between gap-x-3 gap-y-2">
+              <div className="flex min-w-0 flex-wrap items-baseline gap-2">
+                {title ? (
+                  <h3 className="text-base leading-6 font-semibold tracking-tight text-[var(--sn-label)]">
+                    {title}
+                  </h3>
+                ) : null}
+                {meta ? (
+                  <span className="text-xs leading-4 text-[var(--sn-label3)]">{meta}</span>
+                ) : null}
+              </div>
+              {actions ? (
+                <div className="flex shrink-0 items-center gap-2">{actions}</div>
+              ) : null}
+            </div>
+          ) : null}
+          {description ? (
+            <p
+              className={[
+                hasTitleRow ? "mt-1" : null,
+                "text-xs leading-4 text-[var(--sn-label3)]",
+              ]
+                .filter(Boolean)
+                .join(" ")}
+            >
+              {description}
+            </p>
+          ) : null}
         </div>
       ) : null}
       <div
@@ -88,10 +117,11 @@ export function Card({
       >
         {children}
       </div>
-      {loading ? (
+      {showLoadingBar ? (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-10 overflow-hidden rounded-t-[inherit]"
+          data-card-loading-bar=""
+          className="pointer-events-none absolute inset-x-0 top-0 z-10 overflow-hidden rounded-t-[inherit] opacity-50 [--sn-p-fg:var(--sn-label3)]"
         >
           <Progress height={2} className="!rounded-none !bg-transparent" />
         </div>

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { describe, expect, test, vi } from "vitest";
 import { Card } from "../primitives/Card";
 import { FormField } from "../primitives/Form";
@@ -20,7 +20,8 @@ describe("Satin anti-AI shared primitives", () => {
     }
   });
 
-  test("Card loading renders an unobtrusive top progress bar instead of a centered loading pill", () => {
+  test("Card loading renders an unobtrusive top progress bar after 300ms instead of a centered loading pill", () => {
+    vi.useFakeTimers();
     const { container } = render(
       <Card title="Demo" loading>
         <p>Body content</p>
@@ -29,7 +30,12 @@ describe("Satin anti-AI shared primitives", () => {
     expect(screen.getByText("Body content")).toBeVisible();
     expect(container.textContent).not.toContain("加载中");
     expect(container.textContent).not.toContain("Loading");
+    expect(container.querySelector(".sn-progress, [role='progressbar']")).toBeNull();
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
     expect(container.querySelector(".sn-progress, [role='progressbar']")).not.toBeNull();
+    vi.useRealTimers();
   });
 
   test("SkeletonSection renders structured Satin skeletons without bare loading text", () => {

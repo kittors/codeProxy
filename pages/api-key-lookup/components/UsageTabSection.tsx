@@ -352,7 +352,7 @@ export function UsageTabSection({
         {expiryMeta ? (
           <div
             className={cn(
-              "flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-2 text-xs",
+              "flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-2 text-xs",
               expiryMeta.expired
                 ? "border-rose-500/20 bg-rose-500/8 text-rose-700 dark:text-rose-300"
                 : expiryMeta.soon
@@ -387,8 +387,8 @@ export function UsageTabSection({
           renderValue={renderKpiValue}
         />
 
-        {/* 核心 5 项用量：统一扁平发丝分隔指标带（gap-px 无双边线），与下方卡片保持统一 rounded-2xl */}
-        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-sn-line bg-sn-line sm:grid-cols-3 lg:grid-cols-5">
+        {/* 核心 5 项用量：统一扁平发丝分隔指标带（gap-px 无双边线），与下方卡片保持统一 rounded-xl */}
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-sn-line bg-sn-line sm:grid-cols-3 lg:grid-cols-5">
           {metricItems.map((metric, index) => {
             const Icon = metric.icon;
             return (
