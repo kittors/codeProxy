@@ -17,7 +17,7 @@ import { canReauthorizeAuthFile } from "../components/AuthFileMoreActionsMenu";
 import { AuthFileSuccessRateCell } from "../components/AuthFileSuccessRateCell";
 import { AuthFilePlanBadge } from "../components/AuthFilePlanBadge";
 import { AuthFileSubscriptionBadge } from "../components/AuthFileSubscriptionBadge";
-import { ProviderTag, Tabs, TabsList, TabsTrigger } from "@code-proxy/ui";
+import { ProviderTag, Tabs, TabsList, TabsTrigger, Tag } from "@code-proxy/ui";
 import { GRID_ROW_ACTIONS_COLUMN, GRID_WIDTH, GridRowActions, HoverTooltip } from "@code-proxy/ui";
 import { Checkbox, Skeleton, ToggleSwitch, type DataGridColumn } from "@code-proxy/ui";
 import {
@@ -50,11 +50,7 @@ import { useAuthFileRestrictionBadges } from "./useAuthFileRestrictionBadges";
 import { AuthFileQuotaCell } from "../components/AuthFileQuotaCell";
 import { useQuotaBarRenderer } from "./quotaBar";
 import type { QuotaItem, QuotaState } from "@features/quota-preview/quota-helpers";
-import {
-  CLAUDE_OAUTH_HEALTH_TONE_CLASSES,
-  KNOWN_QUOTA_TEXT_KEYS,
-  RESTRICTION_TONE_CLASSES,
-} from "./presentationStyles";
+import { KNOWN_QUOTA_TEXT_KEYS } from "./presentationStyles";
 
 interface UseAuthFilesFilesPresentationOptions {
   filesViewMode: FilesViewMode;
@@ -191,15 +187,14 @@ export function useAuthFilesFilesPresentation({
         <div className="flex min-w-0 flex-wrap gap-1.5">
           {badges.map((badge) => (
             <HoverTooltip key={badge.key} content={formatBadgeTooltip(badge)} placement="top">
-              <span
-                className={[
-                  "inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-2xs font-semibold tabular-nums",
-                  CLAUDE_OAUTH_HEALTH_TONE_CLASSES[badge.tone],
-                ].join(" ")}
+              <Tag
+                size="compact"
+                tone={badge.tone === "danger" ? "bad" : "warn"}
+                className="max-w-full"
               >
                 <AlertTriangle size={12} className="shrink-0" />
                 <span className="min-w-0 truncate">{formatBadgeLabel(badge.label)}</span>
-              </span>
+              </Tag>
             </HoverTooltip>
           ))}
         </div>
@@ -366,17 +361,16 @@ export function useAuthFilesFilesPresentation({
       });
       return (
         <HoverTooltip content={formatted.tooltip} placement="top" className="max-w-full">
-          <span
+          <Tag
+            size="compact"
+            tone="bad"
             data-testid="auth-file-quota-error-badge"
             data-error-code={formatted.code}
-            className={[
-              "inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-2xs font-semibold tabular-nums",
-              RESTRICTION_TONE_CLASSES.danger,
-            ].join(" ")}
+            className="max-w-full"
           >
             <AlertTriangle size={12} className="shrink-0" />
             <span className="min-w-0 truncate">{formatted.badge}</span>
-          </span>
+          </Tag>
         </HoverTooltip>
       );
     },
@@ -451,12 +445,13 @@ export function useAuthFilesFilesPresentation({
               {supplementalTags.length > 0 ? (
                 <div className="mt-1 flex flex-wrap gap-1">
                   {supplementalTags.map((tag) => (
-                    <span
+                    <Tag
                       key={tag}
-                      className="inline-flex items-center rounded-full bg-sn-label/[0.05] px-2 py-0.5 text-2xs font-semibold text-sn-label2 dark:bg-white/[0.07] colorful:bg-sky-50 colorful:text-sky-700 colorful:dark:bg-sky-500/15 colorful:dark:text-sky-200"
+                      size="compact"
+                      className="colorful:!bg-sky-50 colorful:!text-sky-700 colorful:dark:!bg-sky-500/15 colorful:dark:!text-sky-200"
                     >
                       {tag}
-                    </span>
+                    </Tag>
                   ))}
                 </div>
               ) : null}
@@ -532,10 +527,9 @@ export function useAuthFilesFilesPresentation({
         cell: (file) => {
           const state = connectivityState.get(file.name);
           return (
-            <button
-              type="button"
+            <Tag
               disabled={state?.loading}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-sn-label/[0.05] px-2 py-1 text-xs tabular-nums text-sn-label2 transition-colors hover:bg-sn-accent-soft hover:text-sn-accent-ink disabled:cursor-default disabled:opacity-40 dark:bg-white/[0.07] colorful:hover:bg-blue-50 colorful:hover:text-blue-700 colorful:dark:hover:bg-blue-950 colorful:dark:hover:text-blue-300"
+              className="hover:!bg-sn-accent-soft hover:!text-sn-accent-ink colorful:hover:!bg-blue-50 colorful:hover:!text-blue-700 colorful:dark:hover:!bg-blue-950 colorful:dark:hover:!text-blue-300"
               onClick={() => void checkAuthFileConnectivity(file.name)}
               title={t("auth_files.check_connectivity")}
               aria-label={t("auth_files.check_connectivity")}
@@ -549,7 +543,7 @@ export function useAuthFilesFilesPresentation({
               ) : (
                 <Zap size={12} />
               )}
-            </button>
+            </Tag>
           );
         },
       },

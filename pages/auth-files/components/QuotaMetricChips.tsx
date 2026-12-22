@@ -15,27 +15,49 @@ export type { QuotaVisualTone };
 export function QuotaProgressRing({ percent }: { percent: number | null }) {
   const tone = resolveQuotaVisualTone(percent);
   const normalized = tone.normalized;
-  const deg = normalized === null ? 0 : Math.max(0, Math.min(360, (normalized / 100) * 360));
+  const clamped = normalized === null ? 0 : Math.max(0, Math.min(100, normalized));
+  const circumference = 2 * Math.PI * 6;
+  const dashOffset = circumference * (1 - clamped / 100);
 
   return (
-    <span
-      className="relative inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center"
+    <svg
+      width={14}
+      height={14}
+      viewBox="0 0 14 14"
+      className="h-3.5 w-3.5 shrink-0 -rotate-90"
       aria-hidden="true"
     >
-      <span
-        className="absolute inset-0 rounded-full dark:hidden"
-        style={{
-          background: `conic-gradient(${tone.fillHex} ${deg}deg, rgba(148, 163, 184, 0.35) 0deg)`,
-        }}
+      <circle
+        cx={7}
+        cy={7}
+        r={6}
+        fill="none"
+        strokeWidth={2}
+        stroke="rgba(148, 163, 184, 0.35)"
+        className="dark:hidden"
       />
-      <span
-        className="absolute inset-0 hidden rounded-full dark:block"
-        style={{
-          background: `conic-gradient(${tone.fillHex} ${deg}deg, rgba(255, 255, 255, 0.14) 0deg)`,
-        }}
+      <circle
+        cx={7}
+        cy={7}
+        r={6}
+        fill="none"
+        strokeWidth={2}
+        stroke="rgba(255, 255, 255, 0.14)"
+        className="hidden dark:block"
       />
-      <span className="absolute inset-[2px] rounded-full bg-sn-raised" />
-    </span>
+      {clamped > 0 ? (
+        <circle
+          cx={7}
+          cy={7}
+          r={6}
+          fill="none"
+          strokeWidth={2}
+          stroke={tone.fillHex}
+          strokeDasharray={circumference}
+          strokeDashoffset={dashOffset}
+        />
+      ) : null}
+    </svg>
   );
 }
 

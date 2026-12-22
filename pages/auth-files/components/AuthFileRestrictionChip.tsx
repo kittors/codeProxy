@@ -1,8 +1,13 @@
 import { AlertTriangle } from "@code-proxy/ui/icons";
-import { HoverTooltip } from "@code-proxy/ui";
+import { HoverTooltip, Tag, type TagTone } from "@code-proxy/ui";
 import type { AuthFileRestrictionBadge } from "@code-proxy/domain";
-import { RESTRICTION_TONE_CLASSES } from "../hooks/presentationStyles";
 import { useLiveNowMs } from "../hooks/useLiveNowMs";
+
+const RESTRICTION_TAG_TONE: Record<AuthFileRestrictionBadge["tone"], TagTone> = {
+  danger: "bad",
+  warning: "warn",
+  neutral: "neutral",
+};
 
 /** 随时间变化的文字：自己带时钟，一秒重渲染一次，不牵动调用方。 */
 function LiveText({ render }: { render: (nowMs: number) => string }) {
@@ -40,16 +45,14 @@ export function AuthFileRestrictionChip({
 
   return (
     <HoverTooltip content={<LiveText render={(at) => formatTooltip(badge, at)} />} placement="top">
-      <span
+      <Tag
+        tone={RESTRICTION_TAG_TONE[badge.tone]}
         data-testid="auth-file-restriction-badge"
-        className={[
-          "inline-flex h-5 max-w-full items-center gap-1 rounded-full px-2 text-xs font-medium tabular-nums",
-          RESTRICTION_TONE_CLASSES[badge.tone],
-        ].join(" ")}
+        className="max-w-full tabular-nums"
       >
         <AlertTriangle size={12} className="shrink-0" />
         <span className="min-w-0 truncate">{formatText(badge, clockMs)}</span>
-      </span>
+      </Tag>
     </HoverTooltip>
   );
 }

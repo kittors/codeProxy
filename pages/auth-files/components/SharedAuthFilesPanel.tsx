@@ -17,9 +17,11 @@ import {
   DataGrid,
   GRID_WIDTH,
   ProviderTag,
+  StatusTag,
   Tabs,
   TabsList,
   TabsTrigger,
+  Tag,
   type DataGridColumn,
 } from "@code-proxy/ui";
 import { AuthFilePlanBadge } from "./AuthFilePlanBadge";
@@ -56,12 +58,6 @@ export function AuthFilesScopeTabs({
   );
 }
 
-const STATUS_CLASS = {
-  ok: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
-  warning: "bg-amber-500/12 text-amber-800 dark:bg-amber-400/15 dark:text-amber-200",
-  neutral: "bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]",
-} as const;
-
 /**
  * 平台共享给本租户的 AI 账号，只读。
  *
@@ -94,11 +90,7 @@ export function SharedAuthFilesPanel({
     const renderStatus = (file: AuthFileItem) => {
       if (file.disabled === true) {
         return (
-          <span
-            className={`inline-flex rounded-full px-2 py-0.5 text-2xs font-semibold ${STATUS_CLASS.neutral}`}
-          >
-            {t("auth_files.shared_status_disabled")}
-          </span>
+          <StatusTag tone="neutral">{t("auth_files.shared_status_disabled")}</StatusTag>
         );
       }
       // 限流 / 鉴权失败 / 冷却等与本租户自己的账号同一套徽标（悬停有原因和恢复时间）。
@@ -106,21 +98,15 @@ export function SharedAuthFilesPanel({
       if (restrictions) return restrictions;
       if (file.unavailable === true) {
         return (
-          <span
+          <StatusTag
+            tone="warn"
             title={typeof file.status_message === "string" ? file.status_message : undefined}
-            className={`inline-flex rounded-full px-2 py-0.5 text-2xs font-semibold ${STATUS_CLASS.warning}`}
           >
             {t("auth_files.shared_status_unavailable")}
-          </span>
+          </StatusTag>
         );
       }
-      return (
-        <span
-          className={`inline-flex rounded-full px-2 py-0.5 text-2xs font-semibold ${STATUS_CLASS.ok}`}
-        >
-          {t("auth_files.shared_status_ok")}
-        </span>
-      );
+      return <StatusTag tone="ok">{t("auth_files.shared_status_ok")}</StatusTag>;
     };
 
     return [
@@ -208,12 +194,13 @@ export function SharedAuthFilesPanel({
           return (
             <div className="flex min-w-0 flex-wrap gap-1">
               {tags.map((tag) => (
-                <span
+                <Tag
                   key={tag}
-                  className="inline-flex max-w-full items-center truncate rounded-full bg-sn-label/[0.05] px-2 py-0.5 text-2xs font-semibold text-sn-label2 dark:bg-white/[0.07] colorful:bg-sky-50 colorful:text-sky-700 colorful:dark:bg-sky-500/15 colorful:dark:text-sky-200"
+                  size="compact"
+                  className="max-w-full colorful:!bg-sky-50 colorful:!text-sky-700 colorful:dark:!bg-sky-500/15 colorful:dark:!text-sky-200"
                 >
-                  {tag}
-                </span>
+                  <span className="truncate">{tag}</span>
+                </Tag>
               ))}
             </div>
           );

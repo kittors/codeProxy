@@ -328,7 +328,7 @@ export function GroupEditorModal({
             ) : groupEditorId ? (
               t("common.save")
             ) : (
-              t("common.add")
+              t("api_keys_page.create_btn")
             )}
           </Button>
         </>
@@ -340,11 +340,8 @@ export function GroupEditorModal({
             {t("channel_groups_page.stale_alert_message", { count: draftStaleChannels.length })}
             <span className="mt-2 flex flex-wrap gap-1.5">
               {draftStaleChannels.map((channel) => (
-                <span
-                  key={channel.id}
-                  className="inline-flex items-center gap-1 rounded-full bg-sn-raised px-2 py-1 text-xs font-medium text-sn-label"
-                >
-                  {channel.name}
+                <span key={channel.id} className="inline-flex h-5 items-center gap-1">
+                  <Tag className="!bg-sn-raised !text-sn-label">{channel.name}</Tag>
                   <StatusTag tone="bad" dot={false}>
                     {t("channel_groups_page.deleted_badge")}
                   </StatusTag>
@@ -437,22 +434,24 @@ export function GroupEditorModal({
                   />
 
                   <label className="flex items-start gap-3 rounded-xl bg-sn-subtle px-3 py-3 text-sm">
-                    <Checkbox
-                      checked={groupDraft.scheduling.sticky.enabled}
-                      onCheckedChange={(checked) =>
-                        setGroupDraft((current) => ({
-                          ...current,
-                          scheduling: {
-                            ...current.scheduling,
-                            sticky: { ...current.scheduling.sticky, enabled: checked },
-                          },
-                        }))
-                      }
-                      disabled={disabled}
-                      aria-label={t("channel_groups_page.sticky_enabled_label")}
-                    />
+                    <span className="flex h-5 shrink-0 items-center">
+                      <Checkbox
+                        checked={groupDraft.scheduling.sticky.enabled}
+                        onCheckedChange={(checked) =>
+                          setGroupDraft((current) => ({
+                            ...current,
+                            scheduling: {
+                              ...current.scheduling,
+                              sticky: { ...current.scheduling.sticky, enabled: checked },
+                            },
+                          }))
+                        }
+                        disabled={disabled}
+                        aria-label={t("channel_groups_page.sticky_enabled_label")}
+                      />
+                    </span>
                     <span className="min-w-0">
-                      <span className="flex items-center gap-1.5 font-semibold text-sn-label">
+                      <span className="flex items-center gap-1.5 leading-5 font-semibold text-sn-label">
                         <span>{t("channel_groups_page.sticky_enabled_label")}</span>
                         <InfoTooltip content={t("channel_groups_page.sticky_enabled_tooltip")} />
                       </span>
@@ -493,19 +492,21 @@ export function GroupEditorModal({
                   {!editingSystemDefaultGroup ? (
                     <>
                       <label className="flex items-start gap-3 rounded-xl bg-sn-subtle px-3 py-3 text-sm">
-                        <Checkbox
-                          checked={groupDraft.excludeFromDefault}
-                          onCheckedChange={(checked) =>
-                            setGroupDraft((current) => ({
-                              ...current,
-                              excludeFromDefault: checked,
-                            }))
-                          }
-                          disabled={disabled}
-                          aria-label={t("channel_groups_page.exclude_from_default_label")}
-                        />
+                        <span className="flex h-5 shrink-0 items-center">
+                          <Checkbox
+                            checked={groupDraft.excludeFromDefault}
+                            onCheckedChange={(checked) =>
+                              setGroupDraft((current) => ({
+                                ...current,
+                                excludeFromDefault: checked,
+                              }))
+                            }
+                            disabled={disabled}
+                            aria-label={t("channel_groups_page.exclude_from_default_label")}
+                          />
+                        </span>
                         <span className="min-w-0">
-                          <span className="flex items-center gap-1.5 font-semibold text-sn-label">
+                          <span className="flex items-center gap-1.5 leading-5 font-semibold text-sn-label">
                             <span>{t("channel_groups_page.exclude_from_default_label")}</span>
                             <InfoTooltip
                               content={t("channel_groups_page.exclude_from_default_tooltip")}

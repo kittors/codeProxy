@@ -9,7 +9,7 @@ import {
   type BillingPlan,
   type BillingTargetKind,
 } from "@code-proxy/api-client";
-import { formatInteger } from "@code-proxy/domain";
+import { formatCentsInput, formatInteger } from "@code-proxy/domain";
 import {
   Button,
   DataGrid,
@@ -116,7 +116,7 @@ export function OrdersTab({
     setManualKind("api_key");
     setManualTargetId("");
     setManualPlanId(firstPlan?.id ?? "");
-    setManualYuan(firstPlan ? (firstPlan.price_cents / 100).toFixed(2) : "");
+    setManualYuan(firstPlan ? formatCentsInput(firstPlan.price_cents) : "");
     setManualPaidAtLocal("");
     setManualDurationDays(
       firstPlan?.kind === "subscription" && firstPlan.duration_days > 0
@@ -542,7 +542,7 @@ export function OrdersTab({
                   setManualPlanId(pid);
                   const found = plans.find((p) => p.id === pid);
                   if (found) {
-                    setManualYuan((found.price_cents / 100).toFixed(2));
+                    setManualYuan(formatCentsInput(found.price_cents));
                     setManualDurationDays(
                       found.kind === "subscription" && found.duration_days > 0
                         ? String(found.duration_days)

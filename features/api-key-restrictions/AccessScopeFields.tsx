@@ -4,6 +4,7 @@ import {
   FormField,
   SettingGroup,
   SettingRow,
+  Tag,
   ToggleSwitch,
   type MultiSelectOption,
 } from "@code-proxy/ui";
@@ -20,21 +21,18 @@ export interface AccessScopeValue {
 function ReadOnlyList({ items, unrestricted }: { items: string[]; unrestricted: string }) {
   if (items.length === 0) {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-sn-label/[0.05] px-2 py-0.5 text-xs font-medium text-sn-label2 dark:bg-white/[0.07] colorful:bg-emerald-50 colorful:text-emerald-700 colorful:dark:bg-emerald-500/15 colorful:dark:text-emerald-300">
+      <Tag className="colorful:bg-emerald-50 colorful:text-emerald-700 colorful:dark:bg-emerald-500/15 colorful:dark:text-emerald-300">
         <Check size={12} aria-hidden="true" className="text-sn-label3 colorful:text-current" />
         {unrestricted}
-      </span>
+      </Tag>
     );
   }
   return (
     <div className="flex flex-wrap gap-1">
       {items.map((item) => (
-        <span
-          key={item}
-          className="inline-flex max-w-full items-center truncate rounded-full bg-sn-label/[0.05] px-2 py-0.5 font-mono text-xs text-sn-label2 dark:bg-white/[0.07]"
-        >
-          {item}
-        </span>
+        <Tag key={item} className="max-w-full font-mono">
+          <span className="truncate">{item}</span>
+        </Tag>
       ))}
     </div>
   );

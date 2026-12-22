@@ -9,6 +9,7 @@ import {
   SettingGroup,
   SettingRow,
   StatusTag,
+  Tag,
   TextInput,
   ToggleSwitch,
 } from "@code-proxy/ui";
@@ -25,9 +26,9 @@ import { WordListEditor } from "./WordListEditor";
 function Section({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
   return (
     <section className="space-y-2">
-      <div className="px-1">
+      <div>
         <h3 className="text-sm font-semibold text-sn-label">{title}</h3>
-        {description ? <p className="mt-0.5 text-xs text-sn-label3">{description}</p> : null}
+        {description ? <p className="mt-1 text-xs text-sn-label3">{description}</p> : null}
       </div>
       {children}
     </section>
@@ -259,7 +260,7 @@ export function MaskingSettingsPanel({
             </div>
           </SettingGroup>
         </Section>
-        <p className="px-1 text-xs leading-relaxed text-sn-label3">{t("privacy_masking.explain.where")}</p>
+        <p className="text-xs leading-relaxed text-sn-label3">{t("privacy_masking.explain.where")}</p>
       </aside>
       </div>
     </div>
@@ -285,31 +286,26 @@ function PersonalKinds({
     <div className="mt-3 space-y-2">
       <div className="flex flex-wrap gap-1.5">
         {PERSONAL_KINDS.map((kind) => (
-          <span key={kind} className="inline-flex items-center gap-1 rounded-full bg-sky-500/10 px-2 py-1 text-xs font-medium text-sky-700 dark:bg-sky-400/15 dark:text-sky-200">
+          <Tag key={kind} tone="info">
             <Check size={12} aria-hidden="true" />
             {kindLabel(kind)}
-          </span>
+          </Tag>
         ))}
         {PERSONAL_CATEGORIES.map((category) => {
           const on = kindOn(category.id, category.on);
           return (
-            <button
+            <Tag
               key={category.id}
-              type="button"
+              tone={on ? "info" : "neutral"}
               disabled={disabled}
               aria-pressed={on}
               title={t(`privacy_masking.category.${category.id}_desc`)}
               onClick={() => onToggle(category.id, !on)}
-              className={[
-                "inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium transition-colors disabled:cursor-not-allowed",
-                on
-                  ? "bg-sky-500/10 text-sky-700 hover:bg-sky-500/15 dark:bg-sky-400/15 dark:text-sky-200"
-                  : "bg-sn-label/[0.04] text-sn-label3 hover:bg-sn-label/[0.07] dark:bg-white/[0.06] dark:hover:bg-white/[0.09]",
-              ].join(" ")}
+              className={on ? undefined : "text-sn-label3"}
             >
               {on ? <Check size={12} aria-hidden="true" /> : <Plus size={12} aria-hidden="true" />}
               {t(`privacy_masking.category.${category.id}`)}
-            </button>
+            </Tag>
           );
         })}
       </div>

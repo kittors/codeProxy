@@ -1,4 +1,4 @@
-import { Button, type GridEmptyState } from "@code-proxy/ui";
+import { Button, Tag, type GridEmptyState } from "@code-proxy/ui";
 import type { TFunction } from "i18next";
 
 /**
@@ -25,11 +25,8 @@ export function authFilesEmptyState(
     details: (
       <ul className="flex flex-wrap justify-center gap-1.5">
         {labels.map((label) => (
-          <li
-            key={label}
-            className="rounded-full bg-sn-label/[0.05] px-2 py-1 text-xs text-sn-label2 dark:bg-white/[0.07]"
-          >
-            {label}
+          <li key={label}>
+            <Tag>{label}</Tag>
           </li>
         ))}
       </ul>

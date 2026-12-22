@@ -7,7 +7,7 @@ import {
   type BillingPlan,
   type BillingTargetKind,
 } from "@code-proxy/api-client";
-import { formatUsd } from "@code-proxy/domain";
+import { formatCentsInput, formatUsd } from "@code-proxy/domain";
 import {
   Button,
   Checkbox,
@@ -108,7 +108,7 @@ export function BindingsTab({
   const openEditBinding = useCallback((b: BillingBinding) => {
     const overrides: Record<string, string> = {};
     for (const [pid, cents] of Object.entries(b.price_overrides ?? {})) {
-      if (cents > 0) overrides[pid] = (cents / 100).toFixed(2);
+      if (cents > 0) overrides[pid] = formatCentsInput(cents);
     }
     setSelectedHint({
       target_kind: b.target_kind,
@@ -528,7 +528,7 @@ export function BindingsTab({
                           step="0.01"
                           min="0.01"
                           className="w-24"
-                          placeholder={(plan.price_cents / 100).toFixed(2)}
+                          placeholder={formatCentsInput(plan.price_cents)}
                           value={draft.priceOverridesYuan[plan.id] ?? ""}
                           onChange={(e) =>
                             setDraft((p) => ({

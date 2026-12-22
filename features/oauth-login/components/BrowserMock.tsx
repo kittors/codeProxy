@@ -67,7 +67,7 @@ export function BrowserMock({
               <span
                 aria-hidden="true"
                 className={[
-                  "pointer-events-none absolute -inset-0.5 rounded-full border border-sn-focus shadow-[0_0_0_3px_var(--sn-ring)] transition-opacity duration-500",
+                  "pointer-events-none absolute inset-0 rounded-full shadow-[0_0_0_1px_var(--sn-focus),0_0_0_4px_var(--sn-ring)] transition-opacity duration-500",
                   animate ? "opacity-100" : "opacity-0",
                   play ? "animate-pulse" : "",
                 ].join(" ")}

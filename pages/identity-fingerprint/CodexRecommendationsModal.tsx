@@ -16,6 +16,7 @@ import {
   Modal,
   Skeleton,
   SkeletonLines,
+  Tag,
   type DataGridColumn,
 } from "@code-proxy/ui";
 import { codexFromRecommendation } from "./codexRecommendation";
@@ -387,9 +388,9 @@ function RecommendationDetail({
             })}
           </p>
         </div>
-        <span className="shrink-0 rounded-full bg-sn-active px-2 py-0.5 text-xs font-semibold text-sn-label2 tabular-nums">
+        <Tag className="!bg-sn-active">
           {t("identity_fingerprint.recommend_count", { count: item.count })}
-        </span>
+        </Tag>
       </div>
 
       {/* 先看「和现在有什么不同」，再看完整的将写入值。 */}

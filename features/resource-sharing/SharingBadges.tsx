@@ -2,27 +2,10 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Share2 } from "@code-proxy/ui/icons";
 import type { ResourceSharing, TenantRef } from "@code-proxy/api-client";
-import { HoverTooltip } from "@code-proxy/ui";
+import { HoverTooltip, Tag } from "@code-proxy/ui";
 import { resolveTenantNames } from "./sharingTenants";
 
 export type SharingBadgeTone = "info" | "warning";
-
-/**
- * 标签只用淡底、不描边（097 规则）：共享状态是说明性质，用天蓝；副本、覆盖、重复这类
- * 「需要处理」的提示用琥珀。
- */
-const TONE_CLASS: Record<SharingBadgeTone, string> = {
-  info: "bg-sky-500/10 text-sky-700 dark:text-sky-300",
-  warning: "bg-amber-500/12 text-amber-800 dark:bg-amber-400/15 dark:text-amber-200",
-};
-
-const INTERACTIVE_TONE_CLASS: Record<SharingBadgeTone, string> = {
-  info: "hover:bg-sky-500/15",
-  warning: "hover:bg-amber-500/20 dark:hover:bg-amber-400/25",
-};
-
-const BADGE_CLASS =
-  "inline-flex h-5 max-w-full items-center gap-1 rounded-full px-2 text-xs font-medium outline-none focus-visible:border-sn-focus focus-visible:shadow-[0_0_0_3px_var(--sn-ring)] [&_svg]:shrink-0";
 
 /** 多行提示：一句说明 + 逐行列出租户。 */
 export const tenantListTooltip = (lead: string, names: readonly string[]): string =>
@@ -48,14 +31,8 @@ export function SharingNoticeBadge({
   testId?: string;
   className?: string;
 }) {
-  const classes = [
-    BADGE_CLASS,
-    TONE_CLASS[tone],
-    onClick ? INTERACTIVE_TONE_CLASS[tone] : null,
-    className,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const tagTone = tone === "warning" ? "warn" : "info";
+  const classes = ["max-w-full [&_svg]:shrink-0", className].filter(Boolean).join(" ");
   const content = (
     <>
       {icon}
@@ -65,20 +42,26 @@ export function SharingNoticeBadge({
   return (
     <HoverTooltip content={tooltip} className="max-w-full" placement="top">
       {onClick ? (
-        <button
-          type="button"
+        <Tag
+          tone={tagTone}
           className={classes}
           onClick={onClick}
           aria-label={ariaLabel}
           data-testid={testId}
         >
           {content}
-        </button>
+        </Tag>
       ) : (
         // 可聚焦：键盘用户也要能读到悬停才出现的租户列表（HoverTooltip 在聚焦时同样展开）。
-        <span tabIndex={0} className={classes} aria-label={ariaLabel} data-testid={testId}>
+        <Tag
+          tone={tagTone}
+          tabIndex={0}
+          className={`${classes} outline-none focus-visible:shadow-[0_0_0_3px_var(--sn-ring)]`}
+          aria-label={ariaLabel}
+          data-testid={testId}
+        >
           {content}
-        </span>
+        </Tag>
       )}
     </HoverTooltip>
   );

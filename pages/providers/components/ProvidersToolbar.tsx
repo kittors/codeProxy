@@ -43,7 +43,7 @@ export function ProvidersToolbar({
     // 按钮直接排在内容区上，不再垫一条灰底：按钮本身有阴影描边，底条只是又多一层框。
     <div
       data-testid="providers-batch-actions"
-      className="flex flex-wrap items-center justify-end gap-2"
+      className="flex flex-wrap items-center justify-start gap-2 sm:justify-end"
     >
       {hasImportExport ? (
         <>

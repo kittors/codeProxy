@@ -52,9 +52,9 @@ export function AuthFilesExcludedTab({
       {showHeading ? (
         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div>
-            <h2 className="text-lg font-bold text-sn-label">
+            <h3 className="text-base font-semibold text-sn-label">
               {t("auth_files_page.excluded_title")}
-            </h2>
+            </h3>
             <p className="mt-1 text-sm text-sn-label3">
               {t("auth_files_page.excluded_desc")}
             </p>

@@ -1,6 +1,21 @@
 import { useTranslation } from "react-i18next";
 import { formatInteger } from "@code-proxy/domain";
-import { KNOWN_KINDS, kindStyle } from "./maskKinds";
+import { Tag, type TagTone } from "@code-proxy/ui";
+import { KNOWN_KINDS, kindStyle, maskCategory, type MaskCategory } from "./maskKinds";
+
+// 脱敏类目色是产品特色：天蓝和琥珀直接映射到 Tag 语义色，紫色和靛蓝通过覆写类完整保留。
+const CATEGORY_TAG_PROPS: Record<MaskCategory, { tone: TagTone; className?: string }> = {
+  secret: {
+    tone: "neutral",
+    className: "!bg-violet-500/10 !text-violet-700 dark:!bg-violet-400/15 dark:!text-violet-200",
+  },
+  personal: { tone: "info" },
+  word: { tone: "warn" },
+  rule: {
+    tone: "neutral",
+    className: "!bg-indigo-500/10 !text-indigo-700 dark:!bg-indigo-400/15 dark:!text-indigo-200",
+  },
+};
 
 /** 内置类型的名字有译文；用户规则的类型名原样显示。 */
 export function useKindLabel() {
@@ -17,16 +32,18 @@ export function useKindLabel() {
 export function KindChip({ kind, count }: { kind: string; count?: number }) {
   const label = useKindLabel();
   const style = kindStyle(kind);
+  const tagProps = CATEGORY_TAG_PROPS[maskCategory(kind)];
   const name = label(kind);
   return (
-    <span
+    <Tag
       title={name}
-      className={`inline-flex h-5 max-w-full min-w-0 items-center gap-1 rounded-full px-2 text-xs font-medium leading-4 whitespace-nowrap ${style.chip}`}
+      tone={tagProps.tone}
+      className={["max-w-full min-w-0", tagProps.className].filter(Boolean).join(" ")}
     >
       <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${style.dot}`} />
       <span className="truncate">{name}</span>
       {count !== undefined ? <span className="shrink-0 tabular-nums opacity-80">×{formatInteger(count)}</span> : null}
-    </span>
+    </Tag>
   );
 }
 

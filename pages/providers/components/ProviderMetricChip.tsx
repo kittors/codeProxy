@@ -1,6 +1,6 @@
 import { type ReactNode } from "react";
 import { formatInteger } from "@code-proxy/domain";
-import { NumberFlow } from "@code-proxy/ui";
+import { NumberFlow, Tag, type TagTone } from "@code-proxy/ui";
 
 /**
  * 语义色调 danger 只给「失败」这种出了问题的数，两种配色风格都是红色淡底。
@@ -17,16 +17,20 @@ interface ProviderMetricChipProps {
   title?: string;
 }
 
-const NEUTRAL_CHIP = "bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]";
+const METRIC_TAG_TONE: Record<MetricTone, TagTone> = {
+  neutral: "neutral",
+  danger: "bad",
+  blue: "neutral",
+  rose: "neutral",
+  emerald: "neutral",
+};
 
-// Squared corners, 2xs type, flat tint: the badge language of the AI accounts
-// card, so a provider card and an account card read as the same component.
-const toneClass: Record<MetricTone, string> = {
-  neutral: NEUTRAL_CHIP,
-  danger: "bg-rose-500/10 text-rose-700 dark:text-rose-300",
-  blue: `${NEUTRAL_CHIP} colorful:bg-blue-50 colorful:text-blue-700 colorful:dark:bg-blue-500/15 colorful:dark:text-blue-200`,
-  rose: `${NEUTRAL_CHIP} colorful:bg-rose-50 colorful:text-rose-700 colorful:dark:bg-rose-500/15 colorful:dark:text-rose-200`,
-  emerald: `${NEUTRAL_CHIP} colorful:bg-emerald-50 colorful:text-emerald-700 colorful:dark:bg-emerald-500/15 colorful:dark:text-emerald-200`,
+const METRIC_COLORFUL_CLASS: Record<MetricTone, string> = {
+  neutral: "",
+  danger: "",
+  blue: "colorful:!bg-blue-50 colorful:!text-blue-700 colorful:dark:!bg-blue-500/15 colorful:dark:!text-blue-200",
+  rose: "colorful:!bg-rose-50 colorful:!text-rose-700 colorful:dark:!bg-rose-500/15 colorful:dark:!text-rose-200",
+  emerald: "colorful:!bg-emerald-50 colorful:!text-emerald-700 colorful:dark:!bg-emerald-500/15 colorful:dark:!text-emerald-200",
 };
 
 export function ProviderMetricChip({
@@ -37,8 +41,9 @@ export function ProviderMetricChip({
   title,
 }: ProviderMetricChipProps) {
   return (
-    <span
-      className={`inline-flex h-5 min-w-0 max-w-full shrink-0 items-center gap-1 rounded-full px-2 text-xs font-medium leading-4 ${toneClass[tone]}`}
+    <Tag
+      tone={METRIC_TAG_TONE[tone]}
+      className={["min-w-0 max-w-full", METRIC_COLORFUL_CLASS[tone]].filter(Boolean).join(" ")}
       title={title}
     >
       {icon ? <span className="shrink-0">{icon}</span> : null}
@@ -52,6 +57,6 @@ export function ProviderMetricChip({
           )}
         </span>
       ) : null}
-    </span>
+    </Tag>
   );
 }

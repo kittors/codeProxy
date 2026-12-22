@@ -1,31 +1,45 @@
 import type { Dispatch, SetStateAction } from "react";
 import { formatInteger } from "@code-proxy/domain";
 import { Download, RefreshCw, Search, Trash2 } from "@code-proxy/ui/icons";
-import type { ParsedLogLine } from "../logsHelpers";
+import type { LogLevel, ParsedLogLine } from "../logsHelpers";
 import {
-  LOG_MUTED_BADGE,
   LOG_NEUTRAL_BADGE,
   getLevelStyles,
-  getStatusStyles,
 } from "../logsHelpers";
-import { Button, NumberFlowText, ScrollFade, surface } from "@code-proxy/ui";
+import { Button, NumberFlowText, ScrollFade, Tag, surface, type TagTone } from "@code-proxy/ui";
 import { EmptyState } from "@code-proxy/ui";
 import { TextInput } from "@code-proxy/ui";
 import { ToggleSwitch } from "@code-proxy/ui";
 import { Card } from "@code-proxy/ui";
 
-/** 日志行里的小标签：只有淡底、不描边，颜色由调用方按级别 / 状态码给（见 logsHelpers）。 */
-function Badge({ children, className }: { children: React.ReactNode; className: string }) {
-  return (
-    <span
-      className={[
-        "inline-flex h-5 shrink-0 items-center rounded-full px-2 text-xs font-medium leading-4",
-        className,
-      ].join(" ")}
-    >
-      {children}
-    </span>
-  );
+const INFO_TAG_CLASS =
+  "colorful:!bg-sky-50 colorful:!text-sky-700 colorful:dark:!bg-sky-500/10 colorful:dark:!text-sky-200";
+const SUCCESS_TAG_CLASS =
+  "colorful:!bg-emerald-50 colorful:!text-emerald-700 colorful:dark:!bg-emerald-500/10 colorful:dark:!text-emerald-200";
+
+function getLevelTagProps(level: LogLevel): { tone: TagTone; className?: string } {
+  switch (level) {
+    case "info":
+      return { tone: "neutral", className: INFO_TAG_CLASS };
+    case "warn":
+      return { tone: "warn" };
+    case "error":
+    case "fatal":
+      return { tone: "bad" };
+    case "debug":
+    case "trace":
+      return { tone: "neutral", className: "text-sn-label3" };
+    default:
+      return { tone: "neutral" };
+  }
+}
+
+function getStatusTagProps(statusCode: number): { tone: TagTone; className?: string } {
+  if (statusCode >= 500) return { tone: "bad" };
+  if (statusCode >= 400) return { tone: "warn" };
+  if (statusCode >= 300) return { tone: "neutral", className: INFO_TAG_CLASS };
+  if (statusCode >= 200) return { tone: "neutral", className: SUCCESS_TAG_CLASS };
+  return { tone: "neutral" };
 }
 
 function RequestPath({ children }: { children: string }) {
@@ -291,32 +305,24 @@ export function LiveLogsTab({
                           {hasMeta ? (
                             <div className="flex flex-wrap items-center gap-2">
                               {line.level ? (
-                                <Badge className={levelStyles?.badge ?? ""}>
+                                <Tag {...getLevelTagProps(line.level)}>
                                   {line.level.toUpperCase()}
-                                </Badge>
+                                </Tag>
                               ) : null}
                               {line.source ? (
-                                <Badge className={LOG_MUTED_BADGE}>{line.source}</Badge>
+                                <Tag className="text-sn-label3">{line.source}</Tag>
                               ) : null}
                               {line.requestId ? (
-                                <Badge className={`font-mono ${LOG_NEUTRAL_BADGE}`}>
-                                  {line.requestId}
-                                </Badge>
+                                <Tag className="font-mono">{line.requestId}</Tag>
                               ) : null}
                               {typeof line.statusCode === "number" ? (
-                                <Badge className={getStatusStyles(line.statusCode)}>
+                                <Tag {...getStatusTagProps(line.statusCode)}>
                                   {line.statusCode}
-                                </Badge>
+                                </Tag>
                               ) : null}
-                              {line.latency ? (
-                                <Badge className={LOG_NEUTRAL_BADGE}>{line.latency}</Badge>
-                              ) : null}
-                              {line.ip ? (
-                                <Badge className={`font-mono ${LOG_NEUTRAL_BADGE}`}>{line.ip}</Badge>
-                              ) : null}
-                              {line.method ? (
-                                <Badge className={LOG_NEUTRAL_BADGE}>{line.method}</Badge>
-                              ) : null}
+                              {line.latency ? <Tag>{line.latency}</Tag> : null}
+                              {line.ip ? <Tag className="font-mono">{line.ip}</Tag> : null}
+                              {line.method ? <Tag>{line.method}</Tag> : null}
                               {line.path ? <RequestPath>{line.path}</RequestPath> : null}
                             </div>
                           ) : null}

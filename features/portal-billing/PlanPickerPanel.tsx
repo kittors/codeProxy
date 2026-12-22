@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CalendarClock, Check, Coins, RotateCcw, Tag, Wallet } from "@code-proxy/ui/icons";
-import { formatUsd } from "@code-proxy/domain";
+import { formatCentsInput, formatUsd } from "@code-proxy/domain";
 import type { PortalBillingPlan, PortalBillingTarget } from "@code-proxy/api-client";
-import { Button, TextInput, cn, surface } from "@code-proxy/ui";
+import { Button, Tag as BadgeTag, TextInput, cn, surface } from "@code-proxy/ui";
 import { describePlanBenefits, formatYuan, planKindLabel } from "./billingFormat";
 
 function PlanKindIcon({ kind }: { kind: PortalBillingPlan["kind"] }) {
@@ -46,7 +46,7 @@ export function PlanPickerPanel({
       const first = target.plans[0];
       setSelectedPlanId(first?.id ?? "");
       if (first?.kind === "custom_quota") {
-        setCustomYuan((Math.max(first.price_cents, first.min_amount_cents) / 100).toFixed(2));
+        setCustomYuan(formatCentsInput(Math.max(first.price_cents, first.min_amount_cents)));
       }
     }
   }, [selectedPlanId, target.plans]);
@@ -122,7 +122,7 @@ export function PlanPickerPanel({
               onClick={() => {
                 setSelectedPlanId(plan.id);
                 if (plan.kind === "custom_quota") {
-                  setCustomYuan((Math.max(plan.price_cents, plan.min_amount_cents) / 100).toFixed(2));
+                  setCustomYuan(formatCentsInput(Math.max(plan.price_cents, plan.min_amount_cents)));
                 }
               }}
               className={cn(
@@ -155,10 +155,10 @@ export function PlanPickerPanel({
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-sm font-semibold text-sn-label">{plan.name}</span>
                         {plan.badge ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-sn-accent-soft px-2 py-0.5 text-2xs font-medium text-sn-accent-ink">
+                          <BadgeTag className="!bg-sn-accent-soft !text-sn-accent-ink">
                             <Tag size={12} aria-hidden="true" />
                             {plan.badge}
-                          </span>
+                          </BadgeTag>
                         ) : null}
                       </div>
                       <div className="text-2xs text-sn-label3">{planKindLabel(plan.kind, t)}</div>
@@ -254,8 +254,8 @@ export function PlanPickerPanel({
             <TextInput
               type="number"
               step="0.01"
-              min={(selectedPlan.min_amount_cents / 100).toFixed(2)}
-              max={(selectedPlan.max_amount_cents / 100).toFixed(2)}
+              min={formatCentsInput(selectedPlan.min_amount_cents)}
+              max={formatCentsInput(selectedPlan.max_amount_cents)}
               value={customYuan}
               onChange={(e) => setCustomYuan(e.target.value)}
             />
