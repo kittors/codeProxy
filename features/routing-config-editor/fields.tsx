@@ -1,26 +1,42 @@
 import { CircleAlert } from "@code-proxy/ui/icons";
-import { HoverTooltip, Tag } from "@code-proxy/ui";
+import { FormField, HoverTooltip, Tag } from "@code-proxy/ui";
 
 export function Field({
   label,
   hint,
   tooltip,
+  required = false,
+  optional = false,
+  error,
   children,
 }: {
   label: string;
   hint?: string;
   tooltip?: string;
+  required?: boolean;
+  optional?: boolean;
+  error?: string;
   children: React.ReactNode;
 }) {
   return (
-    <div className="space-y-1">
-      <div className="flex items-center gap-2">
-        <div className="text-sm font-medium text-sn-label">{label}</div>
-        {tooltip ? <InfoTooltip content={tooltip} /> : null}
-      </div>
+    <FormField
+      label={
+        tooltip ? (
+          <span className="inline-flex items-center gap-1.5">
+            <span>{label}</span>
+            <InfoTooltip content={tooltip} />
+          </span>
+        ) : (
+          label
+        )
+      }
+      required={required}
+      optional={optional}
+      description={hint}
+      error={error}
+    >
       {children}
-      {hint ? <div className="text-xs leading-4 text-sn-label3">{hint}</div> : null}
-    </div>
+    </FormField>
   );
 }
 

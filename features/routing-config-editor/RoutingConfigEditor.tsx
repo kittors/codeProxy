@@ -124,9 +124,9 @@ export function RoutingConfigEditor({
       {
         id: "description",
         header: t("channel_groups_page.description_label"),
-        width: 200,
-        minWidth: 160,
-        grow: 1,
+        width: 180,
+        minWidth: 140,
+        grow: 0.4,
         cell: (group) => {
           const description = group.system
             ? t("channel_groups_page.system_default_route_description")
@@ -142,7 +142,8 @@ export function RoutingConfigEditor({
         id: "channelCount",
         header: t("channel_groups_page.table_channel_count"),
         align: "center",
-        width: 112,
+        width: 126,
+        minWidth: 100,
         cell: (group) => {
           if (group.system) {
             return (
@@ -162,7 +163,8 @@ export function RoutingConfigEditor({
       {
         id: "status",
         header: t("channel_groups_page.table_status"),
-        width: 100,
+        width: 106,
+        minWidth: 96,
         cell: (group) => {
           const staleChannels = editor.staleChannelsByGroup.get(group.id) ?? [];
           if (staleChannels.length === 0) {
@@ -190,7 +192,8 @@ export function RoutingConfigEditor({
         id: "defaultScope",
         header: t("channel_groups_page.table_default_scope"),
         headerHint: t("channel_groups_page.table_default_scope_tooltip"),
-        width: 112,
+        width: 132,
+        minWidth: 112,
         cell: (group) => {
           if (group.system) {
             return (
@@ -213,8 +216,9 @@ export function RoutingConfigEditor({
       {
         id: "channels",
         header: t("channel_groups_page.table_channels"),
-        width: 120,
-        minWidth: 96,
+        width: 154,
+        minWidth: 120,
+        grow: 0.5,
         cell: (group) => {
           if (group.system) {
             return (
@@ -256,8 +260,8 @@ export function RoutingConfigEditor({
       {
         id: "priorityMode",
         header: t("channel_groups_page.table_priority_mode"),
-        width: 148,
-        minWidth: 112,
+        width: 106,
+        minWidth: 100,
         grow: 0,
         cell: (group) => {
           // The distribution and the weights are independent facts, so both are
@@ -282,8 +286,8 @@ export function RoutingConfigEditor({
       {
         id: "routes",
         header: t("channel_groups_page.table_routes"),
-        width: 96,
-        minWidth: 80,
+        width: 94,
+        minWidth: 88,
         cell: (group) => {
           if (group.system) {
             return (

@@ -3682,7 +3682,7 @@
     "group_name_label": "Название группы",
     "group_name_required": "Укажите название группы.",
     "description_label": "Описание",
-    "description_placeholder": "Необязательная заметка о группе",
+    "description_placeholder": "Заметка о группе",
     "no_description": "Без описания",
     "exclude_from_default_label": "Исключить из системного пути по умолчанию",
     "exclude_from_default_hint": "Если включено, группа не попадает в общий пул распределения системного пути по умолчанию.",

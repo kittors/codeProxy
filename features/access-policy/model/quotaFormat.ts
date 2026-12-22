@@ -41,9 +41,9 @@ export const formatQuotaAmount = (
   return formatInteger(amount);
 };
 
-/** 消费事实（今日、累计花了多少）精确到分；额度上限是整美元，用 formatQuotaAmount。 */
+/** 消费事实（今日、累计花了多少）按全站 spec §7 口径：0 写 $0.00，≥1 两位，(0,1) 最多 4 位小数。 */
 export const formatUsdAmount = (value: number | null | undefined): string =>
-  formatUsd(safeAmount(value), { fractionDigits: 2 });
+  formatUsd(safeAmount(value));
 
 export type UsageTone = "healthy" | "warning" | "danger";
 

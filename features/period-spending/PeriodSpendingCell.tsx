@@ -14,7 +14,7 @@ export const formatQuotaUsd = (value: number): string =>
   });
 
 export const formatQuotaUsdAmount = (value: number | null | undefined): string =>
-  formatUsd(Number.isFinite(value) ? Math.max(0, value ?? 0) : 0, { fractionDigits: 2 });
+  formatUsd(Number.isFinite(value) ? Math.max(0, value ?? 0) : 0);
 
 /** Lifetime spend has no reset cycle, so an overspend must read as 0 left, never negative. */
 export const remainingQuotaUsd = (

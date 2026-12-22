@@ -4011,7 +4011,7 @@
     "group_name_label": "Group name",
     "group_name_required": "Group name is required.",
     "description_label": "Description",
-    "description_placeholder": "Optional note for this group",
+    "description_placeholder": "Note for this group",
     "no_description": "No description",
     "exclude_from_default_label": "Exclude from system default",
     "exclude_from_default_hint": "When enabled, this group is not added to the system default scheduling pool.",

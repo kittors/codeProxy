@@ -381,7 +381,7 @@ export function GroupEditorModal({
                   {!editingSystemDefaultGroup ? (
                     <>
                       <div className="grid gap-4 md:grid-cols-2">
-                        <Field label={t("channel_groups_page.group_name_label")}>
+                        <Field label={t("channel_groups_page.group_name_label")} required>
                           <TextInput
                             value={groupDraft.name}
                             onChange={(event) => {
@@ -392,7 +392,7 @@ export function GroupEditorModal({
                             disabled={disabled}
                           />
                         </Field>
-                        <Field label={t("channel_groups_page.description_label")}>
+                        <Field label={t("channel_groups_page.description_label")} optional>
                           <TextInput
                             value={groupDraft.description}
                             onChange={(event) => {
@@ -409,6 +409,7 @@ export function GroupEditorModal({
                         <Field
                           label={t("channel_groups_page.route_path_label")}
                           hint={t("channel_groups_page.route_path_hint")}
+                          required
                         >
                           <TextInput
                             value={primaryRoute.path}

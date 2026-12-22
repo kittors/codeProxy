@@ -4312,7 +4312,7 @@
     "group_name_label": "分组名称",
     "group_name_required": "请填写分组名称。",
     "description_label": "说明",
-    "description_placeholder": "可选，备注这个分组的用途",
+    "description_placeholder": "备注这个分组的用途",
     "no_description": "无说明",
     "exclude_from_default_label": "从系统默认路径隔离",
     "exclude_from_default_hint": "开启后，这个分组不会加入系统默认路径的默认调度池。",

@@ -232,7 +232,7 @@ export function getEndUserColumns({
     {
       id: "account",
       header: t("end_users.username"),
-      width: 184,
+      width: 212,
       minWidth: 128,
       maxWidth: 480,
       pin: "start",
@@ -241,8 +241,8 @@ export function getEndUserColumns({
     {
       id: "status",
       header: t("end_users.status"),
-      width: 104,
-      minWidth: 96,
+      width: 100,
+      minWidth: 92,
       align: "center",
       cell: (row) => {
         const active = row.status === "active";
@@ -277,18 +277,17 @@ export function getEndUserColumns({
     {
       id: "source",
       header: t("access_policy.col_source"),
-      width: 140,
-      minWidth: 100,
-      grow: 1.4,
+      width: 160,
+      minWidth: 96,
+      grow: 1.0,
       cell: (row) => <SourceCell row={row} profileById={profileById} t={t} />,
     },
     {
       id: "quota",
       header: t("access_policy.col_quota"),
       // 宽屏两列并排显示；1280px 窄列下由 adaptiveColumns 退为单列堆叠，完整展示上限且无横向滚动。
-      width: 260,
+      width: 216,
       minWidth: 144,
-      grow: 2.2,
       overflowTooltip: false,
       cell: (row) => (
         <div className="flex w-full min-w-0 items-center">
@@ -306,8 +305,7 @@ export function getEndUserColumns({
       id: "models",
       header: t("access_policy.col_model_policy"),
       width: 88,
-      minWidth: 84,
-      grow: 0.4,
+      minWidth: 76,
       overflowTooltip: false,
       cell: (row) => (
         <div className="flex min-w-0 items-center">
@@ -318,8 +316,8 @@ export function getEndUserColumns({
     {
       id: "spend",
       header: t("access_policy.col_spend"),
-      width: 140,
-      minWidth: 128,
+      width: 136,
+      minWidth: 124,
       className: "whitespace-nowrap tabular-nums",
       cell: (row) => (
         <GridTwoLineCell
@@ -341,9 +339,8 @@ export function getEndUserColumns({
     {
       id: "rate",
       header: t("access_policy.col_rate"),
-      width: 72,
-      minWidth: 64,
-      grow: 0.2,
+      width: 68,
+      minWidth: 60,
       cell: (row) => (
         <div className="flex min-w-0 items-center">
           <RateCell row={row} t={t} />
