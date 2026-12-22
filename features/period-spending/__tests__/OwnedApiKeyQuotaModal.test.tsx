@@ -45,7 +45,7 @@ describe("OwnedApiKeyQuotaModal", () => {
     const onSubmit = vi.fn();
     render(<Harness onSubmit={onSubmit} />);
 
-    const dialog = screen.getByRole("dialog", { name: "Create key" });
+    const dialog = screen.getByRole("dialog", { name: "New key" });
     const create = within(dialog).getByRole("button", { name: "Create" });
     expect(create).toBeEnabled();
     await userEvent.click(create);
@@ -62,7 +62,7 @@ describe("OwnedApiKeyQuotaModal", () => {
     const onSubmit = vi.fn();
     render(<Harness onSubmit={onSubmit} existingNames={["Primary"]} />);
 
-    const dialog = screen.getByRole("dialog", { name: "Create key" });
+    const dialog = screen.getByRole("dialog", { name: "New key" });
     // 账号上限常驻在输入框下方。
     expect(within(dialog).getByText("Account limit $300")).toBeInTheDocument();
 
