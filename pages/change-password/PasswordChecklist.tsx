@@ -45,13 +45,13 @@ export function PasswordChecklist({
           />
         ))}
       </div>
-      <ul className="grid grid-cols-2 gap-x-3 gap-y-1.5">
+      <ul className="grid grid-cols-2 gap-x-3 gap-y-2">
         {items.map((item) => (
           <li
             key={item.key}
             data-met={item.met ? "true" : "false"}
             className={[
-              "flex items-center gap-1.5 text-xs transition-colors duration-200",
+              "flex items-center gap-2 text-xs transition-colors duration-200",
               item.met ? "text-sn-label2" : "text-sn-label3",
             ].join(" ")}
           >

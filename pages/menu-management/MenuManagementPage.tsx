@@ -13,6 +13,10 @@ import {
   DataGrid,
   GRID_ROW_ACTIONS_COLUMN,
   GridRowActions,
+  OverflowTooltip,
+  PageHeader,
+  StatusTag,
+  Tag,
   resolveMenuIcon,
   useToast,
   type DataGridColumn,
@@ -31,11 +35,8 @@ const displayCell = (value: string | null | undefined, fallback = "—") => {
 };
 
 /**
- * 菜单类型、徽标的基础样式是中性淡底标签：简约风格下类型只靠文字区分。
- * 多彩风格下按类型叠一层颜色（目录蓝 / 按钮红 / 内嵌绿 / 外链琥珀，普通菜单保持中性），徽标是实色蓝。
+ * 多彩风格下按菜单类型叠一层语义色（目录蓝 / 按钮红 / 内嵌绿 / 外链琥珀，普通菜单保持中性）。
  */
-const NEUTRAL_TAG = "bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]";
-
 const TYPE_TAG_HUE: Partial<Record<MenuType, string>> = {
   directory: "colorful:bg-blue-500/15 colorful:text-blue-600 colorful:dark:text-blue-300",
   button: "colorful:bg-rose-500/15 colorful:text-rose-600 colorful:dark:text-rose-300",
@@ -229,14 +230,13 @@ export function MenuManagementPage() {
           const Icon = resolveMenuIcon(menu.icon);
           return (
             <div
-              className="flex min-w-0 items-start gap-2"
+              className="flex min-w-0 items-center gap-2"
               style={{ paddingLeft: menu.depth * 24 }}
             >
               {menu.hasChildren ? (
                 <Button
                   size="xs"
                   variant="ghost"
-                  className="mt-0.5"
                   tooltip={
                     isExpanded ? t("identity_admin.tree_collapse") : t("identity_admin.tree_expand")
                   }
@@ -256,23 +256,21 @@ export function MenuManagementPage() {
                   />
                 </Button>
               ) : (
-                <span className="h-7 w-7" aria-hidden="true" />
+                <span className="h-6 w-6 shrink-0" aria-hidden="true" />
               )}
               <span className="inline-flex h-5 shrink-0 items-center text-sn-label3" aria-hidden="true">
                 <Icon size={16} />
               </span>
               <span className="min-w-0">
                 <span className="flex min-w-0 items-center gap-1.5">
-                  <span className="truncate font-medium text-sn-label">{label}</span>
+                  <span className="truncate leading-5 font-medium text-sn-label">{label}</span>
                   {menu.badge_content ? (
-                    <span
-                      className={`shrink-0 rounded-full px-1.5 py-0.5 text-2xs font-medium ${NEUTRAL_TAG} colorful:bg-sky-500/12 colorful:text-sky-700 colorful:dark:bg-sky-400/18 colorful:dark:text-sky-200`}
-                    >
+                    <Tag className="colorful:bg-sky-500/12 colorful:text-sky-700 colorful:dark:bg-sky-400/18 colorful:dark:text-sky-200">
                       {menu.badge_content}
-                    </span>
+                    </Tag>
                   ) : null}
                 </span>
-                <span className="block truncate text-xs text-sn-label3">{menu.code}</span>
+                <span className="block truncate text-xs leading-4 text-sn-label3">{menu.code}</span>
               </span>
             </div>
           );
@@ -283,62 +281,84 @@ export function MenuManagementPage() {
         header: t("identity_admin.menu_type"),
         width: GRID_WIDTH.badge,
         cell: (menu) => (
-          <span
-            className={`inline-flex rounded-md px-2 py-0.5 text-xs font-medium ${NEUTRAL_TAG} ${TYPE_TAG_HUE[menu.type] ?? ""}`}
-          >
-            {typeLabel(menu.type)}
-          </span>
+          <Tag className={TYPE_TAG_HUE[menu.type]}>{typeLabel(menu.type)}</Tag>
         ),
       },
       {
         id: "permission",
         header: t("identity_admin.permission_code"),
         width: GRID_WIDTH.badgeStacked,
-        cell: (menu) => (
-          <span className="truncate text-xs text-sn-label2">
-            {displayCell(menu.permission_code)}
-          </span>
-        ),
+        cell: (menu) => {
+          const text = displayCell(menu.permission_code);
+          return (
+            <OverflowTooltip content={text} className="block min-w-0">
+              <span className="block truncate text-xs text-sn-label2">
+                {menu.permission_code?.trim() ? (
+                  <span className="font-mono leading-none">{text}</span>
+                ) : (
+                  text
+                )}
+              </span>
+            </OverflowTooltip>
+          );
+        },
       },
       {
         id: "route",
         header: t("identity_admin.route_address"),
         width: GRID_WIDTH.badgeStacked,
-        cell: (menu) => (
-          <div className="min-w-0 text-xs">
-            <div className="truncate text-sn-label2">{displayCell(menu.path)}</div>
-            {menu.link_url ? <div className="truncate text-sn-label3">{menu.link_url}</div> : null}
-          </div>
-        ),
+        cell: (menu) => {
+          const pathText = displayCell(menu.path);
+          return (
+            <div className="min-w-0 text-xs">
+              <OverflowTooltip content={pathText} className="block min-w-0">
+                <div className="truncate leading-5 text-sn-label2">
+                  {menu.path?.trim() ? (
+                    <span className="font-mono leading-none">{pathText}</span>
+                  ) : (
+                    pathText
+                  )}
+                </div>
+              </OverflowTooltip>
+              {menu.link_url ? (
+                <OverflowTooltip content={menu.link_url} className="block min-w-0">
+                  <div className="truncate leading-4 text-sn-label3">
+                    <span className="font-mono leading-none">{menu.link_url}</span>
+                  </div>
+                </OverflowTooltip>
+              ) : null}
+            </div>
+          );
+        },
       },
       {
         id: "component",
         header: t("identity_admin.page_component"),
         width: GRID_WIDTH.timestamp,
-        cell: (menu) => (
-          <span className="truncate text-xs text-sn-label2">
-            {menu.type === "directory"
+        cell: (menu) => {
+          const text =
+            menu.type === "directory"
               ? displayCell(menu.component, "Layout")
-              : displayCell(menu.component)}
-          </span>
-        ),
+              : displayCell(menu.component);
+          return (
+            <OverflowTooltip content={text} className="block min-w-0">
+              <span className="block truncate text-xs text-sn-label2">
+                {text !== "—" ? <span className="font-mono leading-none">{text}</span> : text}
+              </span>
+            </OverflowTooltip>
+          );
+        },
       },
       {
         id: "status",
         header: t("identity_admin.status"),
         width: GRID_WIDTH.badge,
         cell: (menu) => (
-          <span
-            className={
-              menu.enabled
-                ? "inline-flex rounded-md bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-300"
-                : "inline-flex rounded-md bg-rose-500/10 px-2 py-0.5 text-xs font-medium text-rose-700 dark:text-rose-300"
-            }
-          >
+          <StatusTag tone={menu.enabled ? "ok" : "neutral"}>
             {menu.enabled
               ? t("identity_admin.menu_status_enabled")
               : t("identity_admin.menu_status_disabled")}
-          </span>
+          </StatusTag>
         ),
       },
       {
@@ -382,20 +402,18 @@ export function MenuManagementPage() {
     <section data-page-fill="always" className="flex flex-1 flex-col">
       {/* 不再包一层卡片：外壳内容区就是这一页的面板，标题和表格直接落在上面（同请求日志页）。 */}
       <div className="flex min-h-0 flex-1 flex-col">
-        <div className="flex items-start justify-between gap-3 pb-3">
-          <div>
-            <h2 className="text-base font-semibold text-sn-label">
-              {t("identity_admin.menu_management_title")}
-            </h2>
-            <p className="text-sm text-sn-label3">{t("identity_admin.menu_management_description")}</p>
-          </div>
-          {canUpdate ? (
-            <Button variant="primary" size="sm" onClick={() => openCreate("")}>
-              <Plus size={16} className="mr-1" />
-              {t("identity_admin.menu_create")}
-            </Button>
-          ) : null}
-        </div>
+        <PageHeader
+          title={t("shell.nav_menu_management")}
+          description={t("identity_admin.menu_management_description")}
+          actions={
+            canUpdate ? (
+              <Button variant="primary" onClick={() => openCreate("")}>
+                <Plus size={16} />
+                {t("identity_admin.menu_create")}
+              </Button>
+            ) : null
+          }
+        />
         {/* 表格 fill 铺满页面剩余高度、再多就内部滚动：加载、空、行少、行多都是同一个框，分页条和横向滚动条不随行数移动；不设最小高度保底——页面高度被窗口钉死，保底只会在矮窗口下把表格挤出页面（见请求日志页）。 */}
         <div className="flex min-h-0 flex-1 flex-col">
           <DataGrid<(typeof rows)[number]>

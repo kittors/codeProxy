@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Plus } from "@code-proxy/ui/icons";
 import {
   channelGroupsApi,
   type ChannelGroupChannelDetail,
@@ -33,8 +34,7 @@ import {
   invalidateConfiguredModelAvailability,
   loadConfiguredModelAvailability,
 } from "@features/model-availability";
-import { Card } from "@code-proxy/ui";
-import { useToast } from "@code-proxy/ui";
+import { Button, Callout, Card, PageHeader, useToast } from "@code-proxy/ui";
 import { useOptionalAuth } from "@app/providers/AuthProvider";
 import { PoolCapacitySection } from "./PoolCapacitySection";
 import { RoutingSimulatorButton } from "./routing-simulator/RoutingSimulatorButton";
@@ -302,6 +302,7 @@ export function ChannelGroupsPage() {
   // and offers no follow-upstream switch.
   const [modelGateSupport, setModelGateSupport] =
     useState<RoutingConfigSupport>(NO_ROUTING_CONFIG_SUPPORT);
+  const createGroupRef = useRef<(() => void) | null>(null);
 
   const loadAvailableChannels = useCallback(async (options?: { signal?: AbortSignal }) => {
     const items = await channelGroupsApi.list(
@@ -552,8 +553,27 @@ export function ChannelGroupsPage() {
   );
 
   return (
-    <div data-page-fill="md" className="space-y-4 overflow-x-hidden md:flex md:min-h-0 md:flex-1 md:flex-col">
-      {/* flat：外壳内容区就是这一页的面板，标题、工具栏和表格直接落在上面，不再套一张大卡片。 */}
+    <div data-page-fill="md" className="flex min-h-0 flex-1 flex-col overflow-x-hidden">
+      <PageHeader
+        title={t("shell.nav_channel_groups")}
+        actions={
+          <>
+            {canSimulate ? (
+              <RoutingSimulatorButton pathRoutes={simulatorPathRoutes} disabled={loading} />
+            ) : null}
+            <Button
+              variant="primary"
+              onClick={() => createGroupRef.current?.()}
+              disabled={loading || saving}
+            >
+              <Plus size={16} />
+              {t("channel_groups_page.add_group")}
+            </Button>
+          </>
+        }
+      />
+
+      {/* flat：外壳内容区就是这一页的面板，容量卡和表格直接落在上面，不再套一张大卡片。 */}
       <Card
         flat
         className="md:flex md:min-h-0 md:flex-1 md:flex-col md:overflow-hidden"
@@ -561,27 +581,16 @@ export function ChannelGroupsPage() {
         loading={loading}
       >
         {error ? (
-          <div className="rounded-xl bg-rose-500/[0.08] px-4 py-3 text-sm text-rose-700 dark:text-rose-300">
+          <Callout tone="danger" role="alert" className="mb-4">
             {error}
-          </div>
+          </Callout>
         ) : null}
 
-        <div
-          className={[
-            error ? "mt-4" : null,
-            "space-y-4 md:flex md:min-h-0 md:flex-1 md:flex-col",
-          ]
-            .filter(Boolean)
-            .join(" ")}
-        >
+        <div className="space-y-4 md:flex md:min-h-0 md:flex-1 md:flex-col">
           <PoolCapacitySection />
           <RoutingConfigEditor
-            title={t("channel_groups_page.title")}
-            headerActions={
-              canSimulate ? (
-                <RoutingSimulatorButton pathRoutes={simulatorPathRoutes} disabled={loading} />
-              ) : undefined
-            }
+            hideHeader
+            createActionRef={createGroupRef}
             values={visualValues}
             disabled={loading || saving}
             modelGateSupport={modelGateSupport}

@@ -24,7 +24,9 @@ import {
   EmptyState,
   PageBackground,
   SkeletonSection,
+  buttonClassName,
   cn,
+  formatUsd,
   surface,
   useToast,
 } from "@code-proxy/ui";
@@ -102,7 +104,7 @@ export function PublicPayPage() {
   return (
     <PageBackground variant="app">
       <div className="min-h-dvh bg-sn-workspace px-4 py-8 sm:px-6 sm:py-12">
-        <div className="mx-auto max-w-3xl space-y-5">
+        <div className="mx-auto max-w-3xl space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-sn-accent-soft text-sn-accent-ink">
@@ -113,10 +115,7 @@ export function PublicPayPage() {
                 <p className="text-xs text-sn-label3">{t("billing.public_page_subtitle")}</p>
               </div>
             </div>
-            <Link
-              to="/"
-              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-sn-label2 transition hover:bg-sn-hover hover:text-sn-label"
-            >
+            <Link to="/" className={buttonClassName({ variant: "ghost", size: "sm" })}>
               <ArrowLeft size={14} />
               {t("billing.back_to_portal")}
             </Link>
@@ -141,7 +140,7 @@ export function PublicPayPage() {
           ) : !info || !target ? (
             <Card>
               <EmptyState
-                icon={<Wallet size={28} />}
+                icon={<Wallet size={24} />}
                 title={t("billing.portal_unavailable_title")}
                 description={t("billing.portal_unavailable_desc")}
               />
@@ -162,7 +161,7 @@ export function PublicPayPage() {
                 </Callout>
               ) : null}
 
-              <div className={`${surface({ tone: "card", radius: "2xl" })} space-y-3 p-4 sm:p-5`}>
+              <div className={`${surface({ tone: "card", radius: "xl" })} space-y-3 p-4`}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-sn-label/[0.06] text-sn-label dark:bg-white/[0.08]">
@@ -186,7 +185,7 @@ export function PublicPayPage() {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-4 text-xs">
-                    <div className="space-y-0.5">
+                    <div className="space-y-1">
                       <div className="text-sn-label3">{t("billing.subscription_expiry_label")}</div>
                       <div
                         className={cn(
@@ -202,12 +201,16 @@ export function PublicPayPage() {
                         <span>{expiry ? expiry.text : t("billing.no_expiry_limit")}</span>
                       </div>
                     </div>
-                    <div className="space-y-0.5">
+                    <div className="space-y-1">
                       <div className="text-sn-label3">{t("billing.lifetime_quota_label")}</div>
-                      <div className="font-mono font-semibold tabular-nums text-sn-label">
-                        {target.lifetime_limit_usd > 0
-                          ? `$${remainingUsd.toFixed(2)} / $${target.lifetime_limit_usd.toFixed(2)}`
-                          : t("billing.unlimited_quota")}
+                      <div className="font-semibold tabular-nums text-sn-label">
+                        {target.lifetime_limit_usd > 0 ? (
+                          <span className="font-mono leading-none">
+                            {formatUsd(remainingUsd)} / {formatUsd(target.lifetime_limit_usd)}
+                          </span>
+                        ) : (
+                          t("billing.unlimited_quota")
+                        )}
                       </div>
                     </div>
                     <Button

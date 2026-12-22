@@ -180,7 +180,7 @@ export function LoginPage() {
           {/* 登录卡对齐 Satin .sn-auth 表面：16px 清晰圆角、1px 细描边与干净抬升投影。 */}
           <section
             ref={sectionRef}
-            className="border border-sn-line rounded-2xl bg-[var(--sn-raised)] p-7 shadow-sn-lift sm:p-8"
+            className="border border-sn-line rounded-2xl bg-[var(--sn-raised)] p-6 shadow-sn-lift sm:p-8"
           >
             <div className="mb-7">
               <h2 className="text-2xl font-semibold tracking-tight text-sn-label">{t("login.sign_in")}</h2>
@@ -268,7 +268,7 @@ export function LoginPage() {
                   type="button"
                   onClick={() => setShowAdvanced((value) => !value)}
                   aria-expanded={showAdvanced}
-                  className="sn-btn sn-ghost sn-xs -ml-2 text-[var(--sn-label3)]"
+                  className="sn-btn sn-ghost sn-xs text-[var(--sn-label3)]"
                 >
                   {t("login.advanced_connection", "Advanced connection settings")}
                   <Icon
@@ -295,7 +295,7 @@ export function LoginPage() {
                   variant="primary"
                   loading={loading}
                   disabled={locked}
-                  className="group h-12 w-full"
+                  className="group h-11 w-full"
                 >
                   {loading ? (
                     t("login.signing_in")

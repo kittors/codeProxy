@@ -1,6 +1,6 @@
 import { memo, useMemo, type ReactNode } from "react";
 import { Activity, CalendarClock, Coins, MessagesSquare, ShieldCheck, Sigma } from "@code-proxy/ui/icons";
-import { AnimatedNumber, Button, ScrollFade, Skeleton, cn } from "@code-proxy/ui";
+import { AnimatedNumber, Button, Callout, ScrollFade, Skeleton, cn } from "@code-proxy/ui";
 import { Reveal } from "@code-proxy/ui";
 import { Tabs, TabsList, TabsTrigger } from "@code-proxy/ui";
 import { EChart } from "@code-proxy/ui";
@@ -350,33 +350,28 @@ export function UsageTabSection({
     <Reveal>
       <div className="flex flex-col gap-4">
         {expiryMeta ? (
-          <div
-            className={cn(
-              "flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-2 text-xs",
-              expiryMeta.expired
-                ? "border-rose-500/20 bg-rose-500/8 text-rose-700 dark:text-rose-300"
-                : expiryMeta.soon
-                  ? "border-amber-500/20 bg-amber-500/8 text-amber-800 dark:text-amber-300"
-                  : "border-sn-line bg-sn-raised text-sn-label2",
-            )}
+          <Callout
+            tone={expiryMeta.expired ? "danger" : expiryMeta.soon ? "warning" : "neutral"}
+            icon={<CalendarClock size={16} />}
+            actions={
+              showBillingShortcut && onOpenBilling ? (
+                <Button
+                  size="xs"
+                  variant={expiryMeta.expired ? "primary" : "secondary"}
+                  onClick={onOpenBilling}
+                >
+                  {t("billing.go_recharge")}
+                </Button>
+              ) : undefined
+            }
           >
-            <div className="flex items-center gap-2">
-              <CalendarClock size={14} className="shrink-0" />
-              <span>
-                {expiryMeta.expired
-                  ? t("billing.expiry_banner_expired", { date: expiryMeta.formatted })
-                  : t("billing.expiry_banner_active", {
-                      date: expiryMeta.formatted,
-                      days: expiryMeta.days,
-                    })}
-              </span>
-            </div>
-            {showBillingShortcut && onOpenBilling ? (
-              <Button size="sm" variant={expiryMeta.expired ? "primary" : "secondary"} onClick={onOpenBilling}>
-                {t("billing.go_recharge")}
-              </Button>
-            ) : null}
-          </div>
+            {expiryMeta.expired
+              ? t("billing.expiry_banner_expired", { date: expiryMeta.formatted })
+              : t("billing.expiry_banner_active", {
+                  date: expiryMeta.formatted,
+                  days: expiryMeta.days,
+                })}
+          </Callout>
         ) : null}
 
         {/* 独立横向配额条带：按配额数量自适应铺满整行，彻底消除 6+1 孤儿卡与宽金额截断 */}
@@ -410,7 +405,7 @@ export function UsageTabSection({
                     </span>,
                   )}
                 </div>
-                <p className="mt-1.5 text-xs text-sn-label3">{metric.hint}</p>
+                <p className="mt-1 text-xs text-sn-label3">{metric.hint}</p>
               </div>
             );
           })}

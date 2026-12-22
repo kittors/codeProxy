@@ -160,7 +160,7 @@ export function LandingHero({
             </div>
 
             <h1
-              className="sn-fade-up mt-5 font-sans text-4xl font-semibold leading-[1.12] tracking-[-0.03em] text-sn-label sm:text-5xl"
+              className="sn-fade-up mt-5 font-sans text-4xl font-semibold leading-[44px] tracking-[-0.03em] text-sn-label sm:text-5xl sm:leading-[56px]"
               style={{ animationDelay: "50ms" }}
             >
               <span className="block">{copy.hero.titleLine1}</span>

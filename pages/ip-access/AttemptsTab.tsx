@@ -12,9 +12,12 @@ import {
   DataGrid,
   DataGridPagination,
   Select,
+  StatusTag,
+  Tag,
   TextInput,
   useToast,
   type DataGridColumn,
+  type StatusTagTone,
 } from "@code-proxy/ui";
 
 const PAGE_SIZE_OPTIONS = [20, 50, 100];
@@ -22,14 +25,19 @@ const WINDOW_OPTIONS: AuthAttemptWindow[] = ["1h", "6h", "24h", "7d"];
 const OUTCOMES = ["", "failure", "throttled", "blocked", "success", "auto_banned", "would_ban"];
 const SURFACES = ["", "admin_login", "portal_login", "management_key", "refresh", "request"];
 
-// 语义色只用淡底 + 同色字；「已拦截 / 已自动封禁」沿用墨色实底和失败的红色区分开（墨色不是装饰色）。
-const OUTCOME_TONE: Record<string, string> = {
-  failure: "bg-rose-500/10 text-rose-700 dark:text-rose-300",
-  throttled: "bg-amber-500/10 text-amber-700 dark:text-amber-300",
+const OUTCOME_STATUS_TONE: Record<string, StatusTagTone> = {
+  failure: "bad",
+  throttled: "warn",
+  blocked: "bad",
+  auto_banned: "bad",
+  would_ban: "neutral",
+  success: "ok",
+};
+
+// 「已拦截 / 已自动封禁」沿用墨色实底和失败的红色区分开（墨色不是装饰色）。
+const OUTCOME_EXTRA_CLASS: Record<string, string> = {
   blocked: "bg-sn-label text-sn-workspace dark:bg-white/20 dark:text-sn-label",
   auto_banned: "bg-sn-label text-sn-workspace dark:bg-white/20 dark:text-sn-label",
-  would_ban: "bg-sn-hover text-sn-label",
-  success: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
 };
 
 export function AttemptsTab({
@@ -153,13 +161,12 @@ export function AttemptsTab({
         header: t("ip_access.col_outcome"),
         width: GRID_WIDTH.compact,
         cell: (item) => (
-          <span
-            className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
-              OUTCOME_TONE[item.outcome] ?? "bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]"
-            }`}
+          <StatusTag
+            tone={OUTCOME_STATUS_TONE[item.outcome] ?? "neutral"}
+            className={OUTCOME_EXTRA_CLASS[item.outcome]}
           >
             {t(`ip_access.outcome_${item.outcome}`)}
-          </span>
+          </StatusTag>
         ),
       },
       {
@@ -258,7 +265,8 @@ export function AttemptsTab({
             />
           </div>
           <Button
-            variant="secondary"
+            variant="ghost"
+            size="sm"
             className="ml-auto"
             onClick={() => void exportAttempts()}
             disabled={exporting}
@@ -266,7 +274,7 @@ export function AttemptsTab({
             aria-label={t("ip_access.export_csv")}
             title={t("ip_access.export_csv")}
           >
-            <Download size={16} aria-hidden="true" />
+            <Download size={14} aria-hidden="true" />
           </Button>
         </div>
       </div>
@@ -289,11 +297,8 @@ export function AttemptsTab({
                   details: (
                     <ul className="flex flex-wrap justify-center gap-1.5">
                       {filterLabels.map((label) => (
-                        <li
-                          key={label}
-                          className="rounded-full bg-sn-label/[0.05] px-2 py-1 text-xs text-sn-label2 dark:bg-white/[0.07]"
-                        >
-                          {label}
+                        <li key={label}>
+                          <Tag>{label}</Tag>
                         </li>
                       ))}
                     </ul>

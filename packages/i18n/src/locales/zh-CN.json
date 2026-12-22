@@ -6731,7 +6731,7 @@
     "menu_management_description": "管理系统菜单的显示、启用状态和顺序。角色权限决定用户最终可见的菜单。",
     "menu_updated": "菜单配置已更新。",
     "no_menus": "暂无菜单。",
-    "menu_create": "新增菜单",
+    "menu_create": "新建菜单",
     "menu_edit": "修改菜单",
     "menu_created": "菜单已创建。",
     "menu_deleted": "菜单已删除。",

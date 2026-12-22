@@ -16,6 +16,7 @@ import {
   Modal,
   SearchableSelect,
   Select,
+  Tag,
   type SearchableSelectOption,
 } from "@code-proxy/ui";
 import { RoutingSimulationResult, simulationHeadline } from "./RoutingSimulationResult";
@@ -125,9 +126,7 @@ export function RoutingSimulatorDialog({
           label: name,
           searchText: `${name} ${id}`,
           trailing: entry.disabled ? (
-            <span className="rounded-md bg-sn-subtle px-1.5 py-0.5 text-2xs text-sn-label3">
-              {t("channel_groups_page.simulator.key_disabled")}
-            </span>
+            <Tag>{t("channel_groups_page.simulator.key_disabled")}</Tag>
           ) : undefined,
         };
       }),

@@ -1,5 +1,5 @@
-import { useCallback, useMemo, useState, type ReactNode } from "react";
-import { Pencil, Plus, Trash2, TriangleAlert } from "@code-proxy/ui/icons";
+import { useCallback, useEffect, useMemo, useState, type MutableRefObject, type ReactNode } from "react";
+import { Pencil, Plus, Trash2 } from "@code-proxy/ui/icons";
 import { useTranslation } from "react-i18next";
 import type { ChannelGroupChannelDetail } from "@code-proxy/api-client/endpoints/channel-groups";
 import {
@@ -18,6 +18,8 @@ import {
   GridRowActions,
   HoverTooltip,
   OverflowTooltip,
+  StatusTag,
+  Tag,
   TooltipChip,
   gridRowActionsColumn,
   type DataGridColumn,
@@ -33,6 +35,8 @@ export type { RoutingModelOption } from "./types";
 export function RoutingConfigEditor({
   title,
   headerActions,
+  hideHeader = false,
+  createActionRef,
   values,
   disabled,
   modelGateSupport = NO_ROUTING_CONFIG_SUPPORT,
@@ -46,6 +50,10 @@ export function RoutingConfigEditor({
   title?: string;
   /** Tools shown next to「新增分组」, such as the routing simulator. */
   headerActions?: ReactNode;
+  /** When the parent renders PageHeader, hide this component's inline header row. */
+  hideHeader?: boolean;
+  /** Exposes openCreateGroup to a parent PageHeader primary button. */
+  createActionRef?: MutableRefObject<(() => void) | null>;
   values: VisualConfigValues;
   disabled?: boolean;
   /** What the backend stores for channel groups: model gates and distributions (routing-config capabilities). */
@@ -74,6 +82,14 @@ export function RoutingConfigEditor({
     loadModelsForChannels,
     onChange,
   });
+
+  useEffect(() => {
+    if (!createActionRef) return;
+    createActionRef.current = editor.openCreateGroup;
+    return () => {
+      createActionRef.current = null;
+    };
+  }, [createActionRef, editor.openCreateGroup]);
 
   const issueStaleChannels = useMemo(
     () => (issueGroup ? (editor.staleChannelsByGroup.get(issueGroup.id) ?? []) : []),
@@ -108,8 +124,8 @@ export function RoutingConfigEditor({
       {
         id: "description",
         header: t("channel_groups_page.description_label"),
-        width: 128,
-        minWidth: 96,
+        width: 112,
+        minWidth: 88,
         grow: 0.5,
         cell: (group) => {
           const description = group.system
@@ -126,20 +142,16 @@ export function RoutingConfigEditor({
         id: "channelCount",
         header: t("channel_groups_page.table_channel_count"),
         align: "center",
-        width: 108,
+        width: 96,
         cell: (group) => {
           if (group.system) {
-            return (
-              <span className="inline-flex min-w-0 items-center truncate whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-semibold bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]">
-                {t("channel_groups_page.default_pool_label")}
-              </span>
-            );
+            return <Tag>{t("channel_groups_page.default_pool_label")}</Tag>;
           }
           const channels = editor.resolveGroupChannels(group);
           return (
-            <span className="inline-flex h-5 min-w-[24px] items-center justify-center rounded-md px-1.5 text-xs font-semibold tabular-nums bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07] colorful:bg-sky-50 colorful:text-sky-700 colorful:dark:bg-sky-900/30 colorful:dark:text-sky-300">
+            <Tag className="min-w-6 justify-center px-1.5 colorful:bg-sky-50 colorful:text-sky-700 colorful:dark:bg-sky-900/30 colorful:dark:text-sky-300">
               {channels.length}
-            </span>
+            </Tag>
           );
         },
       },
@@ -150,11 +162,7 @@ export function RoutingConfigEditor({
         cell: (group) => {
           const staleChannels = editor.staleChannelsByGroup.get(group.id) ?? [];
           if (staleChannels.length === 0) {
-            return (
-              <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                {t("channel_groups_page.status_normal")}
-              </span>
-            );
+            return <StatusTag tone="ok">{t("channel_groups_page.status_normal")}</StatusTag>;
           }
           return (
             <button
@@ -162,9 +170,9 @@ export function RoutingConfigEditor({
               onClick={() => setIssueGroup(group)}
               disabled={disabled}
               title={t("channel_groups_page.view_issue_reason")}
-              className="inline-flex items-center gap-1.5 rounded-full bg-rose-500/10 px-2 py-1 text-xs font-semibold text-rose-700 transition-[background-color,box-shadow] hover:bg-rose-500/15 focus-visible:border-sn-focus focus-visible:shadow-[0_0_0_3px_var(--sn-ring)] focus-visible:outline-none disabled:opacity-40 dark:text-rose-300"
+              className="sn-tag sn-bad cursor-pointer transition-[filter,box-shadow] hover:brightness-95 focus-visible:border-sn-focus focus-visible:shadow-[0_0_0_3px_var(--sn-ring)] focus-visible:outline-none disabled:opacity-40"
             >
-              <TriangleAlert size={14} />
+              <i aria-hidden="true" />
               <span>{t("channel_groups_page.status_invalid")}</span>
             </button>
           );
@@ -177,35 +185,25 @@ export function RoutingConfigEditor({
         width: 96,
         cell: (group) => {
           if (group.system) {
-            return (
-              <span className="inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]">
-                {t("channel_groups_page.system_default_route")}
-              </span>
-            );
+            return <Tag>{t("channel_groups_page.system_default_route")}</Tag>;
           }
           return group.excludeFromDefault ? (
-            <span className="inline-flex items-center rounded-full bg-amber-500/10 px-2 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
+            <StatusTag tone="warn" dot={false}>
               {t("channel_groups_page.default_scope_isolated")}
-            </span>
+            </StatusTag>
           ) : (
-            <span className="inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]">
-              {t("channel_groups_page.default_scope_included")}
-            </span>
+            <Tag>{t("channel_groups_page.default_scope_included")}</Tag>
           );
         },
       },
       {
         id: "channels",
         header: t("channel_groups_page.table_channels"),
-        width: 128,
-        minWidth: 96,
+        width: 112,
+        minWidth: 88,
         cell: (group) => {
           if (group.system) {
-            return (
-              <span className="inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]">
-                {t("channel_groups_page.default_pool_label")}
-              </span>
-            );
+            return <Tag>{t("channel_groups_page.default_pool_label")}</Tag>;
           }
           const channels = editor.resolveGroupChannels(group);
           const names = channels.map((channel) => channel.name.trim()).filter(Boolean);
@@ -240,8 +238,8 @@ export function RoutingConfigEditor({
       {
         id: "priorityMode",
         header: t("channel_groups_page.table_priority_mode"),
-        width: 196,
-        minWidth: 168,
+        width: 180,
+        minWidth: 148,
         grow: 1,
         cell: (group) => {
           // The distribution and the weights are independent facts, so both are
@@ -266,8 +264,8 @@ export function RoutingConfigEditor({
       {
         id: "routes",
         header: t("channel_groups_page.table_routes"),
-        width: 128,
-        minWidth: 96,
+        width: 108,
+        minWidth: 88,
         cell: (group) => {
           if (group.system) {
             return (
@@ -342,20 +340,22 @@ export function RoutingConfigEditor({
   return (
     <>
       <div className="space-y-3 md:flex md:min-h-0 md:flex-1 md:flex-col">
-        <div className="flex flex-wrap items-center justify-between gap-3 md:shrink-0">
-          {title ? (
-            <h3 className="text-base font-semibold tracking-tight text-sn-label">{title}</h3>
-          ) : (
-            <span aria-hidden="true" />
-          )}
-          <div className="flex flex-wrap items-center gap-2">
-            {headerActions}
-            <Button variant="primary" size="sm" onClick={editor.openCreateGroup} disabled={disabled}>
-              <Plus size={14} />
-              {t("channel_groups_page.add_group")}
-            </Button>
+        {hideHeader ? null : (
+          <div className="flex flex-wrap items-center justify-between gap-3 md:shrink-0">
+            {title ? (
+              <h3 className="text-base font-semibold tracking-tight text-sn-label">{title}</h3>
+            ) : (
+              <span aria-hidden="true" />
+            )}
+            <div className="flex flex-wrap items-center gap-2">
+              {headerActions}
+              <Button variant="primary" onClick={editor.openCreateGroup} disabled={disabled}>
+                <Plus size={16} />
+                {t("channel_groups_page.add_group")}
+              </Button>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* 行底色走 DataGrid 的 --grid-bg：悬停、选中色在它之上照常叠加，冻结列也跟着变色。 */}
         <DataGrid<RoutingChannelGroupEntry>
