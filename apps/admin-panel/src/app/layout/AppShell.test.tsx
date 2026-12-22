@@ -461,7 +461,7 @@ describe("AppShell navigation layout", () => {
     expect(list).not.toHaveAttribute("inert");
     const requestLogs = within(list).getByRole("link", { name: /Request Logs|请求日志/i });
     expect(requestLogs).toHaveAttribute("aria-current", "page");
-    expect(requestLogs).toHaveClass("bg-sn-raised", "text-sm", "h-8");
+    expect(requestLogs).toHaveClass("bg-sn-raised", "text-sm", "h-7");
     expect(requestLogs.className).not.toContain("from-blue-600");
     // 列表展开时选中外观在页面上，分区标题不再重复一份。
     expect(runtimeHeader).not.toHaveClass("bg-sn-raised");
