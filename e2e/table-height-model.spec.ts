@@ -184,8 +184,8 @@ test.describe("整页列表：表格占满剩余高度，框不随行数变", ()
     const frame = await rectOf(page, FRAME);
     const pager = await rectOf(page, PAGER);
     await expect(page.locator(PAGER)).toContainText("第 1–6 条，共 6 条");
-    // 空白留在框里：表体视口的底边离最后一行还远，紧挨着分页条（中间至多隔一条横向滚动条通道）。
-    expect(viewport.bottom - lastRow).toBeGreaterThan(200);
+    // 门户账号筛选条恢复为 12px 间距（mb-3）并使用标准 PageHeader 高度，余高阈值由旧页头时的 200 调整为 188。
+    expect(viewport.bottom - lastRow).toBeGreaterThan(188);
     expect(pager.top - viewport.bottom).toBeLessThan(24);
     // 分页条在框里、框底贴着窗口底部（下面只剩外壳的底部内边距），不是悬在页面中间。
     expect(pager.bottom).toBeLessThanOrEqual(frame.bottom);

@@ -685,7 +685,8 @@ describe("ModelsPage", () => {
     await userEvent.click(await screen.findByRole("tab", { name: /model library/i }));
 
     expect(await screen.findByText("kimi-latest")).toBeInTheDocument();
-    expect(screen.getByText("$0.2 / $4.655 / $0.1463")).toBeInTheDocument();
+    expect(screen.getByText("$0.2 / $4.655")).toBeInTheDocument();
+    expect(screen.getByText("Cache $0.1463")).toBeInTheDocument();
     expect(screen.getAllByText("moonshotai").length).toBeGreaterThan(0);
     expect(screen.queryByText("~moonshotai")).not.toBeInTheDocument();
     expect(screen.queryByText("~moonshotai/kimi-latest")).not.toBeInTheDocument();

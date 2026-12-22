@@ -100,23 +100,12 @@ function AlertsWorkspace() {
   const draft = settings.draft;
 
   return (
-    <Tabs value={tab} onValueChange={(next) => setTab(next as TabKey)} size="sm">
-      <section className="flex flex-col gap-4">
-        {/*
-          页签和保存按钮钉在顶部：通道多了页面会很长，改完往下滚也要够得着保存。保存失败的原因放在
-          同一层，否则滚在下面点了保存，错误出现在视口外。
-        */}
-        <div
-          data-scroll-fade-pin="top"
-          className="sticky top-0 z-20 -mx-4 space-y-3 bg-sn-workspace px-4 pt-1 pb-1 sm:-mx-6 sm:px-6"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <TabsList aria-label={t("nav.alerts")} className="max-w-full">
-              <TabsTrigger value="notify">{t("alerts_page.tab.notify")}</TabsTrigger>
-              <TabsTrigger value="rules">{t("alerts_page.tab.rules")}</TabsTrigger>
-              <TabsTrigger value="events">{t("alerts_page.tab.events")}</TabsTrigger>
-            </TabsList>
-            {tab === "events" ? null : (
+    <Tabs value={tab} onValueChange={(next) => setTab(next as TabKey)}>
+      <section className="flex flex-col">
+        <PageHeader
+          title={t("shell.nav_alerts")}
+          actions={
+            tab === "events" ? null : (
               <div className="flex flex-wrap items-center gap-2">
                 {dirty ? (
                   <StatusTag tone="warn" role="status">
@@ -124,39 +113,51 @@ function AlertsWorkspace() {
                   </StatusTag>
                 ) : null}
                 <Button
-                  size="sm"
-                  variant="ghost"
+                  size="md"
+                  variant="secondary"
                   disabled={!dirty || saving || locked}
                   onClick={settings.discard}
                 >
-                  <Undo2 size={14} aria-hidden="true" />
+                  <Undo2 size={16} aria-hidden="true" />
                   {t("alerts_page.discard")}
                 </Button>
                 <Button
-                  size="sm"
+                  size="md"
                   variant="primary"
                   disabled={!dirty || hasIssues || saving || locked}
                   aria-busy={saving}
                   title={hasIssues ? t("alerts_page.fix_errors") : undefined}
                   onClick={() => void handleSave()}
                 >
-                  <Save size={14} aria-hidden="true" />
+                  <Save size={16} aria-hidden="true" />
                   {saving ? t("common.saving") : t("common.save")}
                 </Button>
               </div>
-            )}
-          </div>
-          {saveError ? (
+            )
+          }
+        >
+          <TabsList aria-label={t("nav.alerts")} className="max-w-full">
+            <TabsTrigger value="notify">{t("alerts_page.tab.notify")}</TabsTrigger>
+            <TabsTrigger value="rules">{t("alerts_page.tab.rules")}</TabsTrigger>
+            <TabsTrigger value="events">{t("alerts_page.tab.events")}</TabsTrigger>
+          </TabsList>
+        </PageHeader>
+        {saveError ? (
+          <div className="mb-4">
             <Callout tone="danger" role="alert" title={t("alerts_page.save_failed")}>
               {saveError.message}
             </Callout>
-          ) : null}
-        </div>
+          </div>
+        ) : null}
 
         {!persistent ? (
-          <Callout tone="warning">{t("alerts_page.not_persistent")}</Callout>
+          <div className="mb-4">
+            <Callout tone="warning">{t("alerts_page.not_persistent")}</Callout>
+          </div>
         ) : !canWrite ? (
-          <Callout tone="neutral">{t("alerts_page.read_only")}</Callout>
+          <div className="mb-4">
+            <Callout tone="neutral">{t("alerts_page.read_only")}</Callout>
+          </div>
         ) : null}
 
         <TabsContent value="notify">
@@ -206,9 +207,11 @@ export function AlertsPage() {
   const { t } = useTranslation();
   const capabilities = useConfigCapabilities();
 
+  const ready = capabilities.status === "ready" && capabilities.capabilities.alerts;
+
   return (
     <section className="flex flex-col">
-      <PageHeader title={t("shell.nav_alerts")} />
+      {ready ? null : <PageHeader title={t("shell.nav_alerts")} />}
       {capabilities.status === "loading" ? (
         <SkeletonSection rows={4} label={t("common.loading")} />
       ) : capabilities.status === "error" ? (

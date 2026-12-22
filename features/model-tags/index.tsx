@@ -246,7 +246,11 @@ export function buildModelVendorStats(models: string[], otherLabel = "Other") {
     });
   }
 
-  return Array.from(stats.values()).sort((left, right) => right.count - left.count);
+  return Array.from(stats.values()).sort((left, right) => {
+    if (left.key === "other") return 1;
+    if (right.key === "other") return -1;
+    return right.count - left.count;
+  });
 }
 
 /**

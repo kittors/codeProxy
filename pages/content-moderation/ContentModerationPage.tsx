@@ -435,7 +435,7 @@ export function ContentModerationPage() {
   return (
     <div data-page-fill={pageFill} className="flex flex-1 flex-col">
       {wordsAvailable || capabilities.secretMasking ? (
-        <Tabs value={activeTab} size="sm" onValueChange={(next) => requestTab(next as PageTab)}>
+        <Tabs value={activeTab} onValueChange={(next) => requestTab(next as PageTab)}>
           <PageHeader title={t("shell.nav_content_moderation")}>
             <TabsList>
               {wordsAvailable ? (

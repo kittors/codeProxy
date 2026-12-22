@@ -81,7 +81,7 @@ export function IpAccessPage() {
         状态提醒（TrustBanner）放在 PageHeader 的 meta 里、不另起一行，保证异步读回状态前后
         标题行、页签与表格位置都不跳动。
       */}
-      <Tabs value={tab} onValueChange={(next) => setTab(next as TabKey)} size="sm">
+      <Tabs value={tab} onValueChange={(next) => setTab(next as TabKey)}>
         <PageHeader
           data-ip-access-header=""
           title={t("shell.nav_ip_access")}
@@ -122,18 +122,17 @@ export function IpAccessPage() {
           }
           actions={
             <Button
-              variant="ghost"
+              variant="secondary"
               onClick={() => void refreshAll()}
               disabled={refreshing}
               aria-busy={refreshing}
-              aria-label={t("ip_access.refresh")}
-              title={t("ip_access.refresh")}
             >
               <RefreshCw
                 size={16}
                 className={refreshing ? "motion-reduce:animate-none motion-safe:animate-spin" : ""}
                 aria-hidden="true"
               />
+              {t("ip_access.refresh")}
             </Button>
           }
         >

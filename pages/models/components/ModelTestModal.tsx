@@ -273,7 +273,7 @@ export function ModelTestModal({
       size={mediaModel ? "xl" : "lg"}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose} disabled={running}>
+          <Button variant="secondary" onClick={onClose} disabled={running}>
             {t("models_page.cancel")}
           </Button>
           <Button variant="primary" onClick={run} disabled={!canRun || noChannels}>

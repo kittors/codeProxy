@@ -114,7 +114,11 @@ export function useApiKeyUsageView() {
         onOpenContent: (row, side) =>
           handleUsageContentClick(Number(row.id), side, row.displayModel || row.model),
         onOpenError: (row) => handleUsageErrorClick(Number(row.id), row.displayModel || row.model),
-      }),
+      }).map((column) =>
+        column.id === "agent" || column.id === "throughput"
+          ? { ...column, defaultHidden: true }
+          : column,
+      ),
     [t, handleUsageContentClick, handleUsageErrorClick, usageClients, usageLastUpdatedAt],
   );
 

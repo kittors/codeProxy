@@ -232,7 +232,7 @@ export function getEndUserColumns({
     {
       id: "account",
       header: t("end_users.username"),
-      width: 176,
+      width: 184,
       minWidth: 128,
       maxWidth: 480,
       pin: "start",
@@ -277,26 +277,21 @@ export function getEndUserColumns({
     {
       id: "source",
       header: t("access_policy.col_source"),
-      width: 112,
+      width: 140,
       minWidth: 100,
-      grow: 0.4,
-      cell: (row) => (
-        <GridTwoLineCell
-          className="h-9"
-          primary={<SourceCell row={row} profileById={profileById} t={t} />}
-        />
-      ),
+      grow: 1.4,
+      cell: (row) => <SourceCell row={row} profileById={profileById} t={t} />,
     },
     {
       id: "quota",
       header: t("access_policy.col_quota"),
       // 宽屏两列并排显示；1280px 窄列下由 adaptiveColumns 退为单列堆叠，完整展示上限且无横向滚动。
-      width: 280,
-      minWidth: 148,
+      width: 260,
+      minWidth: 144,
       grow: 2.2,
       overflowTooltip: false,
       cell: (row) => (
-        <div className="flex min-h-9 w-full min-w-0 items-start">
+        <div className="flex w-full min-w-0 items-center">
           <QuotaUsageCell
             limits={row["quota-limits"]}
             usage={row["quota-usage"]?.total}
@@ -315,7 +310,7 @@ export function getEndUserColumns({
       grow: 0.4,
       overflowTooltip: false,
       cell: (row) => (
-        <div className="flex min-h-9 min-w-0 items-start">
+        <div className="flex min-w-0 items-center">
           <PolicyBadges rules={row["model-rules"]} routes={row["model-routes"]} usage={row["quota-usage"]} />
         </div>
       ),
@@ -346,11 +341,11 @@ export function getEndUserColumns({
     {
       id: "rate",
       header: t("access_policy.col_rate"),
-      width: 80,
+      width: 72,
       minWidth: 64,
-      grow: 0.3,
+      grow: 0.2,
       cell: (row) => (
-        <div className="flex min-h-9 min-w-0 items-start">
+        <div className="flex min-w-0 items-center">
           <RateCell row={row} t={t} />
         </div>
       ),

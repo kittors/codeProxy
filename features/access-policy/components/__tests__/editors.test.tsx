@@ -162,7 +162,7 @@ describe("access policy editors", () => {
     expect(container.firstElementChild).toHaveClass("@container");
     expect(container.firstElementChild?.firstElementChild).toHaveClass(
       "grid-cols-1",
-      "@[216px]:grid-cols-2",
+      "@[236px]:grid-cols-2",
     );
   });
 

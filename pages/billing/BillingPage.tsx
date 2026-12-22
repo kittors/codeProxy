@@ -132,7 +132,7 @@ function BillingWorkspace() {
       data-page-fill="always"
       className="flex min-h-0 flex-1 flex-col"
     >
-      <Tabs value={tab} onValueChange={(next) => setTab(next as BillingTabKey)} size="sm">
+      <Tabs value={tab} onValueChange={(next) => setTab(next as BillingTabKey)}>
         <PageHeader title={t("shell.nav_billing")}>
           <TabsList aria-label={t("shell.nav_billing")} className="max-w-full">
             <TabsTrigger value="gateway">{t("billing_admin.tab_gateway")}</TabsTrigger>

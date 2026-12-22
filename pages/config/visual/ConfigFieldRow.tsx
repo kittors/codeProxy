@@ -156,7 +156,11 @@ export function ConfigFieldRow({
       description={description || undefined}
       meta={field.yamlKey}
       htmlFor={field.kind === "choice" ? undefined : controlId}
-      controlWidth={field.width ?? "md"}
+      controlWidth={
+        field.width === "full" || field.width === "auto" || field.kind === "choice"
+          ? (field.width ?? "md")
+          : "auto"
+      }
       modified={modified}
       onReset={() => onChange(field.set(values, field.get(baseline)))}
       error={errorText}
@@ -178,7 +182,15 @@ export function ConfigFieldRow({
           </span>
         ) : null
       }
-      control={field.width === "full" ? undefined : control}
+      control={
+        field.width === "full" ? undefined : field.width === "auto" || field.kind === "switch" || field.kind === "choice" ? (
+          control
+        ) : (
+          <div className={field.kind === "number" ? "w-[120px]" : "w-full sm:w-64"}>
+            {control}
+          </div>
+        )
+      }
     >
       {field.width === "full" || field.warning ? (
         <div className="space-y-3">

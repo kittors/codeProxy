@@ -13,7 +13,7 @@ import {
   NO_CC_SWITCH_IMPORT_CAPABILITIES,
   type CcSwitchImportCapabilities,
 } from "@code-proxy/api-client/endpoints/ccswitch-import-configs";
-import { Button, GRID_WIDTH, NumberFlowText, PageHeader, Tag } from "@code-proxy/ui";
+import { Button, CountBadge, GRID_WIDTH, NumberFlowText, PageHeader, Tag } from "@code-proxy/ui";
 import { Card } from "@code-proxy/ui";
 import { ConfirmModal } from "@code-proxy/ui";
 import { useToast } from "@code-proxy/ui";
@@ -368,6 +368,14 @@ export function CcSwitchImportSettingsPage() {
     <div data-page-fill="md" className="flex flex-1 flex-col md:min-h-0">
       <PageHeader
         title={t("shell.nav_ccswitch_import_settings")}
+        meta={
+          <CountBadge>
+            <NumberFlowText
+              template="{{count}}"
+              tokens={{ count: { value: configs.length, format: (v) => Math.round(v).toLocaleString() } }}
+            />
+          </CountBadge>
+        }
         description={t("ccswitch.settings_description")}
         actions={
           <Button
@@ -385,19 +393,9 @@ export function CcSwitchImportSettingsPage() {
         }
       />
 
-      {/* 外壳内容区就是页面面板：配置列表是页面里的一个分区（flat），不再包一张卡。 */}
+      {/* 外壳内容区就是页面面板：配置列表直接铺在内容区，不再重复一层「配置列表」标题。 */}
       <Card
         flat
-        title={t("ccswitch.config_table_title")}
-        description={
-          <NumberFlowText
-            template={t("ccswitch.config_table_description", {
-              count: configs.length,
-              skipInterpolation: true,
-            })}
-            tokens={{ count: { value: configs.length, format: (v) => Math.round(v).toLocaleString() } }}
-          />
-        }
         className="md:flex md:min-h-0 md:flex-1 md:flex-col"
         bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
       >

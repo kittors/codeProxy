@@ -18,9 +18,11 @@ export function PrivacyMaskingPage() {
   const capabilities = useConfigCapabilities();
   const canWrite = auth?.can("content_moderation.write") ?? true;
 
+  const ready = capabilities.status === "ready" && capabilities.capabilities.privacyMasking;
+
   return (
     <section className="flex flex-col">
-      <PageHeader title={t("shell.nav_privacy_masking")} />
+      {ready ? null : <PageHeader title={t("shell.nav_privacy_masking")} />}
       {capabilities.status === "loading" ? (
         <SkeletonSection rows={4} label={t("common.loading")} />
       ) : capabilities.status === "error" ? (
@@ -43,7 +45,7 @@ export function PrivacyMaskingPage() {
           description={t("privacy_masking.unsupported_desc")}
         />
       ) : (
-        <PrivacyMaskingWorkspace scope="tenant" canWrite={canWrite} />
+        <PrivacyMaskingWorkspace scope="tenant" canWrite={canWrite} pageTitle={t("shell.nav_privacy_masking")} />
       )}
     </section>
   );

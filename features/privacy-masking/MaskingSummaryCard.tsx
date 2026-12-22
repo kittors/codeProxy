@@ -68,7 +68,7 @@ export function MaskingSummaryCard({
 
   return (
     <section className={card} aria-labelledby="pm-summary-title">
-      <header className="flex flex-wrap items-center justify-between gap-3">
+      <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 id="pm-summary-title" className="text-base leading-6 font-semibold text-sn-label">
             {t("privacy_masking.summary.title")}
@@ -102,7 +102,7 @@ export function MaskingSummaryCard({
                 <AnimatedNumber
                   value={summary.places}
                   format={(v) => Math.round(v).toLocaleString(i18n.language)}
-                  className="text-4xl leading-10 font-light tracking-tight text-sn-label tabular-nums"
+                  className="text-4xl leading-10 font-semibold tracking-tight text-sn-label tabular-nums"
                 />
               </div>
               <p className="mt-1 text-sm text-sn-label2">{t("privacy_masking.summary.places", { count: summary.places })}</p>

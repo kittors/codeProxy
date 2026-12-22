@@ -108,8 +108,8 @@ export function RoutingConfigEditor({
         id: "name",
         header: t("channel_groups_page.table_group"),
         pin: "start",
-        width: 128,
-        minWidth: 104,
+        width: 200,
+        minWidth: 200,
         cell: (group, { rowIndex }) => {
           const name = group.system
             ? t("channel_groups_page.system_default_route")
@@ -124,9 +124,9 @@ export function RoutingConfigEditor({
       {
         id: "description",
         header: t("channel_groups_page.description_label"),
-        width: 112,
-        minWidth: 88,
-        grow: 0.5,
+        width: 200,
+        minWidth: 160,
+        grow: 1,
         cell: (group) => {
           const description = group.system
             ? t("channel_groups_page.system_default_route_description")
@@ -238,9 +238,9 @@ export function RoutingConfigEditor({
       {
         id: "priorityMode",
         header: t("channel_groups_page.table_priority_mode"),
-        width: 180,
-        minWidth: 148,
-        grow: 1,
+        width: 148,
+        minWidth: 112,
+        grow: 0,
         cell: (group) => {
           // The distribution and the weights are independent facts, so both are
           // shown. The old column hid weights entirely for sticky/fill-first
@@ -264,8 +264,8 @@ export function RoutingConfigEditor({
       {
         id: "routes",
         header: t("channel_groups_page.table_routes"),
-        width: 108,
-        minWidth: 88,
+        width: 96,
+        minWidth: 80,
         cell: (group) => {
           if (group.system) {
             return (

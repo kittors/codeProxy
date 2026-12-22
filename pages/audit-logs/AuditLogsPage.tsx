@@ -193,6 +193,8 @@ export function AuditLogsPage() {
       {
         id: "what",
         header: t("identity_admin.what_happened"),
+        minWidth: 200,
+        grow: true,
         overflowTooltip: true,
         cell: (item) => formatWhatHappened(item),
       },

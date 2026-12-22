@@ -20,7 +20,7 @@ export function KindChip({ kind, count }: { kind: string; count?: number }) {
   return (
     <span
       title={name}
-      className={`inline-flex h-5 max-w-full min-w-0 items-center gap-1 rounded px-1.5 text-2xs font-medium leading-4 whitespace-nowrap ${style.chip}`}
+      className={`inline-flex h-5 max-w-full min-w-0 items-center gap-1 rounded-full px-2 text-xs font-medium leading-4 whitespace-nowrap ${style.chip}`}
     >
       <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${style.dot}`} />
       <span className="truncate">{name}</span>

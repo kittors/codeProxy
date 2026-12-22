@@ -311,7 +311,7 @@ export function ApiKeyPermissionsPage() {
                     }
                   >
                     <div className="space-y-3">
-                      <QuotaUsageCell limits={profile["quota-limits"]} max={6} />
+                      <QuotaUsageCell limits={profile["quota-limits"]} max={6} plainUnlimited />
                       {hasModelPolicy ? (
                         <PolicyBadges rules={profile["model-rules"]} routes={profile["model-routes"]} />
                       ) : null}

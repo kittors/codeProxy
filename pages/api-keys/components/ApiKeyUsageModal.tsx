@@ -123,7 +123,7 @@ export function ApiKeyUsageModal({
       // 日志表格最少 1320px 宽（时间、Key、模型、渠道、Token、耗时、费用、状态……），
       // 标准档位最宽 1152px 会把后几列挤到横向滚动里，所以保留接近整屏的宽度。
       size="xl"
-      bodyHeightClassName="h-[80vh]"
+      bodyHeightClassName="h-[min(680px,calc(100dvh-160px))]"
       // 只有筛选与分页，没有要保存的内容：点遮罩直接关闭。
       dirty={false}
     >

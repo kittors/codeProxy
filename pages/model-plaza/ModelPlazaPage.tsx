@@ -153,7 +153,7 @@ function ModelPlazaCard({
   // 价格条与卡片正文用 1px 极细线分隔，保持卡片通透底色。
   const priceGrid =
     model.pricing.mode === "call" ? (
-      <div className="grid grid-cols-1 gap-2 border-t border-sn-line pt-1.5">
+      <div className="grid grid-cols-1 gap-2 border-t border-sn-line pt-2">
         <PriceChip
           label={t("model_plaza.price_per_call")}
           value={formatPriceCell(model.pricing.pricePerCall, notPriced)}
@@ -161,7 +161,7 @@ function ModelPlazaCard({
         />
       </div>
     ) : (
-      <div className="grid grid-cols-3 gap-2 border-t border-sn-line pt-1.5">
+      <div className="grid grid-cols-3 gap-2 border-t border-sn-line pt-2">
         <PriceChip
           label={t("model_plaza.input_price")}
           value={formatPriceCell(model.pricing.inputPricePerMillion, notPriced)}
@@ -210,11 +210,35 @@ function ModelPlazaCard({
                   </h3>
                 </div>
                 {model.ownedBy ? (
-                  <ModelOwnerTag owner={model.ownedBy} className="mt-1" />
+                  <div className="mt-1 flex min-w-0 flex-wrap items-center gap-1">
+                    <ModelOwnerTag owner={model.ownedBy} className="shrink-0" />
+                    <ModelCapabilityBadges
+                      model={{
+                        id: model.id,
+                        inputModalities: model.inputModalities,
+                        outputModalities: model.outputModalities,
+                        supportsVision: model.supportsVision,
+                      }}
+                      size="sm"
+                      showUnknown={false}
+                    />
+                  </div>
                 ) : (
-                  <p className="mt-0.5 truncate text-2xs text-sn-label3">
-                    {t("model_plaza.no_owner")}
-                  </p>
+                  <div className="mt-1 flex min-w-0 flex-wrap items-center gap-1">
+                    <p className="truncate text-2xs text-sn-label3">
+                      {t("model_plaza.no_owner")}
+                    </p>
+                    <ModelCapabilityBadges
+                      model={{
+                        id: model.id,
+                        inputModalities: model.inputModalities,
+                        outputModalities: model.outputModalities,
+                        supportsVision: model.supportsVision,
+                      }}
+                      size="sm"
+                      showUnknown={false}
+                    />
+                  </div>
                 )}
               </div>
               <Button
@@ -232,22 +256,10 @@ function ModelPlazaCard({
                 )}
               </Button>
             </div>
-            <div className="mt-1">
-              <ModelCapabilityBadges
-                model={{
-                  id: model.id,
-                  inputModalities: model.inputModalities,
-                  outputModalities: model.outputModalities,
-                  supportsVision: model.supportsVision,
-                }}
-                size="sm"
-                showUnknown={false}
-              />
-            </div>
           </div>
         </div>
 
-        <div className="mt-1.5 min-h-8 min-w-0 flex-1" data-testid="model-description-space">
+        <div className="mt-2 min-h-8 min-w-0 flex-1" data-testid="model-description-space">
           <p
             className="line-clamp-2 break-words text-xs leading-4 text-sn-label3"
             data-testid="model-description-clamp"
@@ -258,7 +270,7 @@ function ModelPlazaCard({
           </p>
         </div>
 
-        <div className="mt-1.5 min-h-4">
+        <div className="mt-2 min-h-4">
           {sourceSummary ? (
             <OverflowTooltip content={sourceSummary} className="block w-full min-w-0">
               <p
@@ -275,7 +287,7 @@ function ModelPlazaCard({
           )}
         </div>
 
-        <div className="mt-auto pt-1.5">
+        <div className="mt-auto pt-2">
           <div className="mb-1 flex items-center justify-between gap-2">
             <span className="text-2xs font-medium text-sn-label3">
               {t("model_plaza.pricing")}

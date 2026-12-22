@@ -9,10 +9,10 @@ import {
   gridRowActionsColumn,
   type DataGridColumn,
 } from "@code-proxy/ui";
+import { formatModelPriceAmount, hasModelPricing } from "@features/model-availability";
 import { ModelOwnerTag } from "@features/model-tags";
 import { ModelCapabilityBadges } from "../components/ModelCapabilityBadges";
 import { ModelVendorIcon as VendorIcon } from "../components/ModelVendorIcon";
-import { formatPrice } from "../modelsUtils";
 import type { ModelItem } from "../types";
 
 /**
@@ -50,7 +50,6 @@ export function useModelColumns({
         width: 288,
         minWidth: 180,
         grow: true,
-        className: "align-top",
         cell: (row) => (
           <div className={row.description ? "flex min-w-0 items-start gap-2" : "flex min-w-0 items-center gap-2"}>
             <span className="flex h-5 shrink-0 items-center">
@@ -83,10 +82,9 @@ export function useModelColumns({
         header: t("models_page.col_owner"),
         width: 92,
         minWidth: 92,
-        className: "align-top",
         // 归属标签 + 归属方 logo；标签配色（多彩风格下的品牌淡底）由 ModelOwnerTag 统一决定。
         cell: (row) => (
-          <div className={row.description ? "flex min-h-9 items-start" : "flex items-center"}>
+          <div className="flex items-center">
             {row.owned_by ? <ModelOwnerTag owner={row.owned_by} withLogo /> : <span className="leading-5">-</span>}
           </div>
         ),
@@ -96,9 +94,8 @@ export function useModelColumns({
         header: t("models_page.col_capabilities"),
         width: 188,
         minWidth: 188,
-        className: "align-top",
         cell: (row) => (
-          <div className={row.description ? "flex min-h-9 items-start" : "flex items-center"}>
+          <div className="flex items-center">
             <ModelCapabilityBadges model={row} tagClassName="!px-1.5" />
           </div>
         ),
@@ -108,14 +105,10 @@ export function useModelColumns({
         header: t("models_page.col_pricing_mode"),
         width: 104,
         minWidth: 104,
-        className: "align-top",
         cell: (row) => (
-          <GridTwoLineCell
-            className={row.description ? "h-9" : undefined}
-            primary={
-              row.pricing.mode === "call" ? t("models_page.mode_call") : t("models_page.mode_token")
-            }
-          />
+          <span className="whitespace-nowrap leading-5">
+            {row.pricing.mode === "call" ? t("models_page.mode_call") : t("models_page.mode_token")}
+          </span>
         ),
       },
       {
@@ -123,14 +116,42 @@ export function useModelColumns({
         header: t("models_page.col_price"),
         width: 180,
         minWidth: 160,
-        className: "align-top text-xs tabular-nums text-sn-label2",
-        cell: (row) => (
-          <div className={row.description ? "min-h-9 min-w-0 leading-5 whitespace-normal" : "min-w-0 leading-5 whitespace-normal"}>
-            <span className="font-mono leading-5">
-              {formatPrice(row, t("models_page.not_priced"))}
-            </span>
-          </div>
-        ),
+        className: "tabular-nums text-sn-label2",
+        cell: (row) => {
+          const pricing = row.pricing;
+          if (pricing.mode === "call") {
+            return pricing.pricePerCall > 0 ? (
+              <span className="whitespace-nowrap text-xs leading-5 text-sn-label2">
+                {t("models_page.price_per_call_short", { price: formatModelPriceAmount(pricing.pricePerCall) })}
+              </span>
+            ) : (
+              <span className="text-xs leading-5 text-sn-label3">{t("models_page.not_priced")}</span>
+            );
+          }
+          if (!hasModelPricing(pricing)) {
+            return <span className="text-xs leading-5 text-sn-label3">{t("models_page.not_priced")}</span>;
+          }
+          const primary = `$${formatModelPriceAmount(pricing.inputPricePerMillion)} / $${formatModelPriceAmount(pricing.outputPricePerMillion)}`;
+          const secondaryParts: string[] = [];
+          if (pricing.cacheReadPricePerMillion > 0) {
+            secondaryParts.push(t("models_page.price_cache_read", { price: formatModelPriceAmount(pricing.cacheReadPricePerMillion) }));
+          } else if (pricing.cachedPricePerMillion > 0) {
+            secondaryParts.push(t("models_page.price_cache_short", { price: formatModelPriceAmount(pricing.cachedPricePerMillion) }));
+          }
+          if (pricing.cacheWritePricePerMillion > 0) {
+            secondaryParts.push(t("models_page.price_cache_write", { price: formatModelPriceAmount(pricing.cacheWritePricePerMillion) }));
+          }
+          return (
+            <GridTwoLineCell
+              primary={<span className="font-mono leading-none text-xs text-sn-label2">{primary}</span>}
+              secondary={
+                secondaryParts.length > 0 ? (
+                  <span className="truncate text-xs text-sn-label3">{secondaryParts.join(" · ")}</span>
+                ) : undefined
+              }
+            />
+          );
+        },
       },
       {
         id: "status",
@@ -138,9 +159,8 @@ export function useModelColumns({
         width: 76,
         minWidth: 68,
         align: "center",
-        className: "align-top",
         cell: (row) => (
-          <div className={row.description ? "flex min-h-9 items-start justify-center" : "flex items-center justify-center"}>
+          <div className="flex items-center justify-center">
             <StatusTag tone={row.enabled ? "ok" : "neutral"}>
               {row.enabled ? t("models_page.enabled") : t("models_page.disabled")}
             </StatusTag>

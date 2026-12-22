@@ -328,7 +328,7 @@ export function AuthFileDetailModal({
       }
       size="xl"
       panelClassName="dark:!bg-[var(--sn-raised)] dark:[--sn-backdrop:var(--sn-raised)]"
-      bodyHeightClassName="h-[76vh]"
+      bodyHeightClassName="h-[640px]"
       bodyClassName="flex flex-col !overflow-hidden !pt-1"
       bodyTestId="auth-file-detail-body"
       onClose={closeModal}

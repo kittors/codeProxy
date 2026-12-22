@@ -36,7 +36,7 @@ export function EndUserToolbar({
   const hasFilters = search.trim().length > 0 || status !== "all" || source !== "all";
 
   return (
-    <div className="mb-1 flex flex-shrink-0 flex-col gap-2 sm:flex-row sm:items-center">
+    <div className="mb-3 flex flex-shrink-0 flex-col gap-2 sm:flex-row sm:items-center">
       <div className="min-w-0 flex-1 sm:max-w-sm">
         <TextInput
           size="sm"

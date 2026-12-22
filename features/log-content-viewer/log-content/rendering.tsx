@@ -486,9 +486,8 @@ export function ContentModal({
       open={open}
       title={model ? `${t("log_content.message_content")} · ${model}` : t("log_content.message_content")}
       description={description || t("log_content.title")}
-      icon={<ScrollText />}
       size="xl"
-      panelClassName="h-[min(82dvh,760px)]"
+      panelClassName="h-[min(680px,calc(100dvh-64px))]"
       bodyHeightClassName="flex-1"
       bodyOverflowClassName="overflow-hidden"
       bodyClassName="flex flex-col gap-4"

@@ -48,8 +48,16 @@ const collectCells = (limits: QuotaMatrix, usage?: QuotaMatrix, inFlight?: InFli
 /** 进度条宽度（%）：有一点用量也至少露出 4%，免得看起来像没用过。 */
 const barPercent = (ratio: number): number => Math.min(100, Math.max(ratio > 0 ? 4 : 0, ratio * 100));
 
-/** 「不限制」：简约风格是中性胶囊，多彩风格叠回绿色。 */
-export function UnlimitedChip({ label }: { label: string }) {
+/** 「不限制」：简约风格是中性胶囊，多彩风格叠回绿色；plain 时改为纯文字与其它额度行对齐。 */
+export function UnlimitedChip({ label, plain = false }: { label: string; plain?: boolean }) {
+  if (plain) {
+    return (
+      <span className="inline-flex h-5 items-center gap-1 text-xs leading-4 text-sn-label2">
+        <InfinityIcon size={12} aria-hidden="true" className="shrink-0 text-sn-label3" />
+        <span>{label}</span>
+      </span>
+    );
+  }
   return (
     <span className="inline-flex h-5 items-center gap-1 rounded-full bg-sn-label/[0.05] px-2 text-xs font-medium leading-4 text-sn-label2 dark:bg-white/[0.07] colorful:bg-emerald-50 colorful:text-emerald-700 colorful:dark:bg-emerald-500/10 colorful:dark:text-emerald-300">
       <InfinityIcon size={14} aria-hidden="true" className="text-sn-label3 colorful:text-current" />
@@ -73,23 +81,23 @@ function CellLine({
   const tone = usageTone(cell.ratio);
   const hasUsage = typeof cell.used === "number";
   const label = `${t(`access_policy.window_short.${cell.window}`)}`;
-  // 自适应窄列（<216px）单列堆叠时与 GridTwoLineCell 对齐为 20px + 16px = 36px，进度条贴底边不撑高行。
+  // 自适应窄列（<236px）单列堆叠时与 GridTwoLineCell 对齐为 20px + 16px = 36px，进度条贴底边不撑高行。
   const stackLineClass = adaptive
     ? index === 0
-      ? "h-5 @[216px]:h-5"
+      ? "h-5 @[236px]:h-5"
       : index === 1
-        ? "h-4 @[216px]:h-5"
-        : "mt-1 h-4 @[216px]:mt-0 @[216px]:h-5"
+        ? "h-4 @[236px]:h-5"
+        : "mt-1 h-4 @[236px]:mt-0 @[236px]:h-5"
     : "h-5";
   const stackBarClass = adaptive
     ? index === 0
-      ? "absolute inset-x-0 bottom-0 h-[2px] @[216px]:relative @[216px]:inset-auto @[216px]:h-1"
-      : "absolute inset-x-0 top-full h-[2px] @[216px]:relative @[216px]:inset-auto @[216px]:h-1"
+      ? "absolute inset-x-0 bottom-0 h-[2px] @[236px]:top-full @[236px]:bottom-auto @[236px]:h-1"
+      : "absolute inset-x-0 top-full h-[2px] @[236px]:h-1"
     : "relative h-1";
   return (
     <div className={cn("min-w-0", adaptive ? "relative" : null)}>
       <div className={cn("flex min-w-0 items-center gap-1 text-xs leading-4", stackLineClass)}>
-        {hasUsage && cell.metric === "cost" ? null : <MetricGlyph metric={cell.metric} size={12} />}
+        <MetricGlyph metric={cell.metric} size={12} />
         <span className="shrink-0 font-semibold text-sn-label2">{label}</span>
         <span className={cn("min-w-0 truncate tabular-nums", hasUsage ? USAGE_TEXT[tone] : "text-sn-label2")}>
           {hasUsage
@@ -129,6 +137,7 @@ export function QuotaUsageCell({
   inFlight,
   max = 4,
   adaptiveColumns = false,
+  plainUnlimited = false,
   className,
 }: {
   limits: QuotaMatrix;
@@ -137,11 +146,13 @@ export function QuotaUsageCell({
   max?: number;
   /** 窄列下自动由两列收成单列上下堆叠，宽列保持两列并排。 */
   adaptiveColumns?: boolean;
+  /** 「不限制」以纯文字展示（与模板卡片里其余纯文字额度对齐）。 */
+  plainUnlimited?: boolean;
   className?: string;
 }) {
   const { t } = useTranslation();
   const cells = collectCells(limits, usage, inFlight);
-  if (cells.length === 0) return <UnlimitedChip label={t("access_policy.unlimited")} />;
+  if (cells.length === 0) return <UnlimitedChip label={t("access_policy.unlimited")} plain={plainUnlimited} />;
   const ordered = usage ? [...cells].sort((a, b) => b.ratio - a.ratio) : cells;
   // 超出时最后一格让给「+N」，总格数仍是 max。
   const visible = ordered.length > max ? ordered.slice(0, max - 1) : ordered;
@@ -166,7 +177,7 @@ export function QuotaUsageCell({
       className={cn(
         "grid min-w-0 items-start",
         adaptiveColumns
-          ? "w-full grid-cols-1 gap-y-0 @[216px]:grid-cols-2 @[216px]:gap-x-2 @[216px]:gap-y-1"
+          ? "w-full grid-cols-1 gap-y-0 @[236px]:grid-cols-2 @[236px]:gap-x-2 @[236px]:gap-y-1"
           : "grid-cols-2 gap-x-2 gap-y-1",
         adaptiveColumns ? undefined : className,
       )}
@@ -190,7 +201,10 @@ export function QuotaUsageCell({
           <button
             type="button"
             aria-label={t("access_policy.more_cells", { count: hidden })}
-            className="inline-flex h-5 items-center rounded-full bg-sn-label/[0.05] px-2 text-xs font-medium tabular-nums text-sn-label2 hover:bg-sn-label/[0.08] dark:bg-white/[0.07] dark:hover:bg-white/[0.1]"
+            className={cn(
+              "inline-flex h-5 items-center rounded-full bg-sn-label/[0.05] px-2 text-xs font-medium tabular-nums text-sn-label2 hover:bg-sn-label/[0.08] dark:bg-white/[0.07] dark:hover:bg-white/[0.1]",
+              adaptiveColumns ? "mt-1 @[236px]:mt-0" : null,
+            )}
           >
             +{hidden}
           </button>

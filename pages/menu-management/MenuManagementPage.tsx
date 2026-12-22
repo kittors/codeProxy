@@ -9,7 +9,6 @@ import {
 } from "@code-proxy/api-client";
 import {
   Button,
-  GRID_WIDTH,
   DataGrid,
   GRID_ROW_ACTIONS_COLUMN,
   GridRowActions,
@@ -223,16 +222,16 @@ export function MenuManagementPage() {
       {
         id: "menu",
         header: t("identity_admin.menu"),
-        width: 248,
-        minWidth: 180,
-        grow: 1.5,
+        width: 212,
+        minWidth: 168,
+        grow: 0.5,
         cell: (menu) => {
           const isExpanded = expanded.has(menu.code);
           const label = t(menu.label_key, { defaultValue: menu.title || menu.code });
           const Icon = resolveMenuIcon(menu.icon);
           return (
             <div
-              className="flex min-w-0 items-start gap-2"
+              className="flex min-w-0 items-center gap-2"
               style={{ paddingLeft: menu.depth * 24 }}
             >
               {menu.hasChildren ? (
@@ -292,9 +291,9 @@ export function MenuManagementPage() {
       {
         id: "permission",
         header: t("identity_admin.permission_code"),
-        width: GRID_WIDTH.badgeStacked,
-        minWidth: 116,
-        grow: 1,
+        width: 220,
+        minWidth: 160,
+        grow: 1.4,
         cell: (menu) => {
           const text = displayCell(menu.permission_code);
           return (
@@ -313,9 +312,9 @@ export function MenuManagementPage() {
       {
         id: "route",
         header: t("identity_admin.route_address"),
-        width: GRID_WIDTH.badgeStacked,
-        minWidth: 116,
-        grow: 1,
+        width: 236,
+        minWidth: 176,
+        grow: 1.6,
         cell: (menu) => {
           const pathText = displayCell(menu.path);
           return (
@@ -343,9 +342,9 @@ export function MenuManagementPage() {
       {
         id: "component",
         header: t("identity_admin.page_component"),
-        width: GRID_WIDTH.timestamp,
-        minWidth: 124,
-        grow: 1,
+        width: 152,
+        minWidth: 120,
+        grow: 0.4,
         cell: (menu) => {
           const text =
             menu.type === "directory"

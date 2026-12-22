@@ -1,5 +1,5 @@
 import type { Dispatch, SetStateAction } from "react";
-import { Download, RefreshCw, Trash2 } from "@code-proxy/ui/icons";
+import { Download, RefreshCw, Search, Trash2 } from "@code-proxy/ui/icons";
 import type { ParsedLogLine } from "../logsHelpers";
 import {
   LOG_MUTED_BADGE,
@@ -143,55 +143,57 @@ export function LiveLogsTab({
       }
       loading={loading}
     >
-      <div className="space-y-3 md:shrink-0">
-        <TextInput
-          value={search}
-          onChange={(e) => setSearch(e.currentTarget.value)}
-          placeholder={t("logs_page.search_placeholder")}
-          type="search"
-          name="log_search"
-          autoComplete="off"
-          spellCheck={false}
-        />
-
-        <div>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="text-xs text-sn-label2">{quotaSummary}</div>
-            <Button
-              variant="secondary"
+      <div className="space-y-2 md:shrink-0">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="min-w-0 flex-1 sm:max-w-md">
+            <TextInput
               size="sm"
-              onClick={() => setOptionsOpen((prev) => !prev)}
-            >
-              {optionsOpen ? t("logs_page.collapse_options") : t("logs_page.expand_options")}
-            </Button>
+              value={search}
+              onChange={(e) => setSearch(e.currentTarget.value)}
+              placeholder={t("logs_page.search_placeholder")}
+              type="search"
+              name="log_search"
+              autoComplete="off"
+              spellCheck={false}
+              startAdornment={<Search size={14} className="text-sn-label3" aria-hidden="true" />}
+            />
           </div>
-
-          {optionsOpen ? (
-            <div className="mt-2 grid gap-4 pb-1 sm:grid-cols-2">
-              <ToggleSwitch
-                label={t("logs_page.auto_refresh")}
-                description={t("logs_page.auto_refresh_desc")}
-                checked={autoRefresh}
-                onCheckedChange={setAutoRefresh}
-                disabled={loading}
-              />
-              <ToggleSwitch
-                label={t("logs_page.hide_mgmt")}
-                description={t("logs_page.hide_mgmt_desc")}
-                checked={hideManagement}
-                onCheckedChange={setHideManagement}
-                disabled={loading}
-              />
-              <ToggleSwitch
-                label={t("logs_page.show_raw")}
-                description={t("logs_page.raw_desc")}
-                checked={showRawLogs}
-                onCheckedChange={setShowRawLogs}
-                disabled={loading}
-              />
-            </div>
-          ) : null}
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => setOptionsOpen((prev) => !prev)}
+          >
+            {optionsOpen ? t("logs_page.collapse_options") : t("logs_page.expand_options")}
+          </Button>
+          <div className="ml-auto hidden text-xs text-sn-label2 lg:block">{quotaSummary}</div>
         </div>
+        <div className="text-xs text-sn-label2 lg:hidden">{quotaSummary}</div>
+
+        {optionsOpen ? (
+          <div className="grid gap-4 pt-1 pb-1 sm:grid-cols-2">
+            <ToggleSwitch
+              label={t("logs_page.auto_refresh")}
+              description={t("logs_page.auto_refresh_desc")}
+              checked={autoRefresh}
+              onCheckedChange={setAutoRefresh}
+              disabled={loading}
+            />
+            <ToggleSwitch
+              label={t("logs_page.hide_mgmt")}
+              description={t("logs_page.hide_mgmt_desc")}
+              checked={hideManagement}
+              onCheckedChange={setHideManagement}
+              disabled={loading}
+            />
+            <ToggleSwitch
+              label={t("logs_page.show_raw")}
+              description={t("logs_page.raw_desc")}
+              checked={showRawLogs}
+              onCheckedChange={setShowRawLogs}
+              disabled={loading}
+            />
+          </div>
+        ) : null}
       </div>
 
       <div

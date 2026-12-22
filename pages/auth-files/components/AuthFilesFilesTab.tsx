@@ -539,7 +539,7 @@ export function AuthFilesFilesTab(props: AuthFilesFilesTabProps) {
               viewportClassName="max-md:h-auto max-md:touch-pan-y max-md:overflow-visible max-md:overscroll-auto"
               contentClassName={[
                 entityCardGridClass({ columns: cardColumns, dense: denseCards }),
-                "px-4 py-4 sm:px-5 sm:py-5 md:pr-8",
+                "px-4 py-4 sm:px-5 sm:py-5 md:pr-5",
               ].join(" ")}
               data-card-columns={cardColumns}
               scrollbarTrackInset={0}

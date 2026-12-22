@@ -310,7 +310,7 @@ describe("CcSwitchImportSettingsPage", () => {
     expect(saved).not.toHaveProperty("apiKeyField");
     await waitFor(() => {
       const flowText = document.querySelector("[data-flow-text]")?.getAttribute("data-flow-text") ?? "";
-      expect(flowText).toMatch(/1 saved CC Switch config preset/i);
+      expect(flowText).toBe("1");
     });
   });
 

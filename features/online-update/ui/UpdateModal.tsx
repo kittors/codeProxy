@@ -263,7 +263,7 @@ export function UpdateModal({
           </Button>
         ) : (
           <>
-            <Button variant="ghost" onClick={onClose} disabled={updating}>
+            <Button variant="secondary" onClick={onClose} disabled={updating}>
               {t("common.close")}
             </Button>
             {failed || !showProgress ? (
