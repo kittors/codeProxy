@@ -15,7 +15,6 @@ import {
   Button,
   ConfirmModal,
   DataGrid,
-  GRID_WIDTH,
   GridRowActions,
   HoverTooltip,
   OverflowTooltip,
@@ -93,7 +92,8 @@ export function RoutingConfigEditor({
         id: "name",
         header: t("channel_groups_page.table_group"),
         pin: "start",
-        width: GRID_WIDTH.numericWide,
+        width: 128,
+        minWidth: 104,
         cell: (group, { rowIndex }) => {
           const name = group.system
             ? t("channel_groups_page.system_default_route")
@@ -108,7 +108,8 @@ export function RoutingConfigEditor({
       {
         id: "description",
         header: t("channel_groups_page.description_label"),
-        width: 220,
+        width: 160,
+        minWidth: 112,
         grow: true,
         cell: (group) => {
           const description = group.system
@@ -125,7 +126,7 @@ export function RoutingConfigEditor({
         id: "channelCount",
         header: t("channel_groups_page.table_channel_count"),
         align: "center",
-        width: GRID_WIDTH.compact,
+        width: 108,
         cell: (group) => {
           if (group.system) {
             return (
@@ -145,12 +146,12 @@ export function RoutingConfigEditor({
       {
         id: "status",
         header: t("channel_groups_page.table_status"),
-        width: GRID_WIDTH.badge,
+        width: 88,
         cell: (group) => {
           const staleChannels = editor.staleChannelsByGroup.get(group.id) ?? [];
           if (staleChannels.length === 0) {
             return (
-              <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+              <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                 {t("channel_groups_page.status_normal")}
               </span>
             );
@@ -161,9 +162,9 @@ export function RoutingConfigEditor({
               onClick={() => setIssueGroup(group)}
               disabled={disabled}
               title={t("channel_groups_page.view_issue_reason")}
-              className="inline-flex items-center gap-1.5 rounded-full bg-rose-500/10 px-2.5 py-1 text-xs font-semibold text-rose-700 transition-[background-color,box-shadow] hover:bg-rose-500/15 focus-visible:border-sn-focus focus-visible:shadow-[0_0_0_3px_var(--sn-ring)] focus-visible:outline-none disabled:opacity-40 dark:text-rose-300"
+              className="inline-flex items-center gap-1.5 rounded-full bg-rose-500/10 px-2 py-1 text-xs font-semibold text-rose-700 transition-[background-color,box-shadow] hover:bg-rose-500/15 focus-visible:border-sn-focus focus-visible:shadow-[0_0_0_3px_var(--sn-ring)] focus-visible:outline-none disabled:opacity-40 dark:text-rose-300"
             >
-              <TriangleAlert size={13} />
+              <TriangleAlert size={14} />
               <span>{t("channel_groups_page.status_invalid")}</span>
             </button>
           );
@@ -173,21 +174,21 @@ export function RoutingConfigEditor({
         id: "defaultScope",
         header: t("channel_groups_page.table_default_scope"),
         headerHint: t("channel_groups_page.table_default_scope_tooltip"),
-        width: GRID_WIDTH.compact,
+        width: 96,
         cell: (group) => {
           if (group.system) {
             return (
-              <span className="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]">
+              <span className="inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]">
                 {t("channel_groups_page.system_default_route")}
               </span>
             );
           }
           return group.excludeFromDefault ? (
-            <span className="inline-flex items-center rounded-full bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
+            <span className="inline-flex items-center rounded-full bg-amber-500/10 px-2 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
               {t("channel_groups_page.default_scope_isolated")}
             </span>
           ) : (
-            <span className="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]">
+            <span className="inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]">
               {t("channel_groups_page.default_scope_included")}
             </span>
           );
@@ -196,11 +197,12 @@ export function RoutingConfigEditor({
       {
         id: "channels",
         header: t("channel_groups_page.table_channels"),
-        width: GRID_WIDTH.nameStacked,
+        width: 160,
+        minWidth: 112,
         cell: (group) => {
           if (group.system) {
             return (
-              <span className="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]">
+              <span className="inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]">
                 {t("channel_groups_page.default_pool_label")}
               </span>
             );
@@ -238,7 +240,8 @@ export function RoutingConfigEditor({
       {
         id: "priorityMode",
         header: t("channel_groups_page.table_priority_mode"),
-        width: 190,
+        width: 148,
+        minWidth: 112,
         cell: (group) => {
           // The distribution and the weights are independent facts, so both are
           // shown. The old column hid weights entirely for sticky/fill-first
@@ -262,7 +265,8 @@ export function RoutingConfigEditor({
       {
         id: "routes",
         header: t("channel_groups_page.table_routes"),
-        width: 220,
+        width: 128,
+        minWidth: 96,
         cell: (group) => {
           if (group.system) {
             return <span className="font-mono text-sn-label">/</span>;

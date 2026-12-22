@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { Check, Edit3, FlaskConical, Power, Trash2 } from "@code-proxy/ui/icons";
 import {
   GRID_ROW_ACTIONS_COLUMN,
-  GRID_WIDTH,
   GridRowActions,
   OverflowTooltip,
   type DataGridColumn,
@@ -42,9 +41,9 @@ export function useModelColumns({
       {
         id: "model",
         header: t("models_page.col_model"),
-        // 主文字列：吸收宽屏多出来的宽度，窄屏不小于 240。
-        width: 352,
-        minWidth: 240,
+        // 主文字列：吸收宽屏多出来的宽度，窄屏不小于 200。
+        width: 280,
+        minWidth: 200,
         grow: true,
         cell: (row) => (
           <div className="flex min-w-0 items-center gap-2">
@@ -67,45 +66,45 @@ export function useModelColumns({
       {
         id: "owner",
         header: t("models_page.col_owner"),
-        width: 128,
+        width: 112,
         // 归属标签 + 归属方 logo；标签配色（多彩风格下的品牌淡底）由 ModelOwnerTag 统一决定。
         cell: (row) => (row.owned_by ? <ModelOwnerTag owner={row.owned_by} withLogo /> : "-"),
       },
       {
         id: "capabilities",
         header: t("models_page.col_capabilities"),
-        width: GRID_WIDTH.badgeStacked,
+        width: 136,
         cell: (row) => <ModelCapabilityBadges model={row} />,
       },
       {
         id: "mode",
         header: t("models_page.col_pricing_mode"),
-        width: GRID_WIDTH.numericWide,
+        width: 104,
         cell: (row) =>
           row.pricing.mode === "call" ? t("models_page.mode_call") : t("models_page.mode_token"),
       },
       {
         id: "price",
         header: t("models_page.col_price"),
-        width: GRID_WIDTH.name,
+        width: 176,
         className: "font-mono text-xs tabular-nums text-sn-label2",
         cell: (row) => formatPrice(row, t("models_page.not_priced")),
       },
       {
         id: "status",
         header: t("models_page.col_status"),
-        width: GRID_WIDTH.badge,
+        width: 96,
         align: "center",
         cell: (row) => (
           <span
             className={[
-              "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-2xs font-semibold",
+              "inline-flex items-center gap-1 rounded-full px-2 py-1 text-2xs font-semibold",
               row.enabled
                 ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
                 : "bg-sn-label/[0.05] text-sn-label3 dark:bg-white/[0.07]",
             ].join(" ")}
           >
-            {row.enabled ? <Check size={10} /> : null}
+            {row.enabled ? <Check size={12} /> : null}
             {row.enabled ? t("models_page.enabled") : t("models_page.disabled")}
           </span>
         ),
@@ -130,7 +129,7 @@ export function useModelColumns({
                 {
                   key: "toggle",
                   label: toggleLabel,
-                  icon: <Power size={15} />,
+                  icon: <Power size={16} />,
                   visible: Boolean(onToggleEnabled),
                   disabled: isToggling,
                   // 简约风格下用共享 ghost 按钮的中性墨色（启用状态看「状态」列）；
@@ -143,7 +142,7 @@ export function useModelColumns({
                 {
                   key: "test",
                   label: testLabel,
-                  icon: <FlaskConical size={15} />,
+                  icon: <FlaskConical size={16} />,
                   visible: Boolean(onTestModel),
                   className: "icon-hue:hover:text-sky-600 icon-hue:dark:hover:text-sky-400",
                   onClick: () => onTestModel?.(row),
@@ -151,13 +150,13 @@ export function useModelColumns({
                 {
                   key: "edit",
                   label: editLabel,
-                  icon: <Edit3 size={15} />,
+                  icon: <Edit3 size={16} />,
                   onClick: () => onEditModel(row.id),
                 },
                 {
                   key: "delete",
                   label: deleteLabel,
-                  icon: <Trash2 size={15} />,
+                  icon: <Trash2 size={16} />,
                   visible: canDeleteModels,
                   destructive: true,
                   onClick: () => onDeleteModel(row),

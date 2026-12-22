@@ -752,13 +752,19 @@ test.describe("Satin NumberFlow across codeProxy", () => {
     // 刷新过程中绝不盖毛玻璃加载遮罩
     expect(await modelSection.locator(".backdrop-blur-\\[2px\\]").count()).toBe(0);
 
-    // 等响应落盘后，在 400ms 形变窗口中采样一次中间帧，再等待收敛
-    await page.waitForTimeout(230);
-    const midLineD = await page.evaluate(() => {
-      const refs = (window as unknown as Record<string, { line?: SVGPathElement }>)
-        .__item302Refs;
-      return refs?.line?.getAttribute("d") ?? "";
-    });
+    // 等响应落盘并进入 Sparkline 400ms 形变窗口后采样中间帧，再等待收敛
+    const midLineD = await page
+      .waitForFunction(
+        (prev) => {
+          const refs = (window as unknown as Record<string, { line?: SVGPathElement }>)
+            .__item302Refs;
+          const d = refs?.line?.getAttribute("d") ?? "";
+          return d && d !== prev ? d : false;
+        },
+        beforeSnapshot.lineD,
+        { timeout: 1500 },
+      )
+      .then((h) => h.jsonValue() as Promise<string>);
     await page.waitForTimeout(500);
 
     // 再切一次时间范围「7 天」确认切换态同样零遮罩、DOM 零重建

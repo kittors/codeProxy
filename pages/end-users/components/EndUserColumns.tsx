@@ -17,7 +17,6 @@ import {
 import type { AccessFreeze, ApiKeyPermissionProfile, EndUser } from "@code-proxy/api-client";
 import {
   Avatar,
-  GRID_WIDTH,
   HUE_GLYPH,
   HUE_SOFT,
   HoverTooltip,
@@ -88,7 +87,7 @@ function AccountCell({ row, masked, t }: { row: EndUser; masked: boolean; t: Tra
   const username = masked ? maskSensitiveIdentity(row.username) : row.username;
   const avatarSeed = masked ? "masked-account" : (row.display_name || row.username || row.id);
   return (
-    <div className="flex min-w-0 items-center gap-2.5">
+    <div className="flex min-w-0 items-center gap-2">
       <span aria-hidden="true" className="inline-flex shrink-0">
         <Avatar name={avatarSeed} size={32} decorative />
       </span>
@@ -223,8 +222,8 @@ export function getEndUserColumns({
     {
       id: "account",
       header: t("end_users.username"),
-      width: 240,
-      minWidth: 180,
+      width: 200,
+      minWidth: 160,
       maxWidth: 480,
       pin: "start",
       cell: (row) => <AccountCell row={row} masked={masked} t={t} />,
@@ -232,7 +231,7 @@ export function getEndUserColumns({
     {
       id: "status",
       header: t("end_users.status"),
-      width: GRID_WIDTH.badgeStacked,
+      width: 124,
       align: "center",
       cell: (row) => {
         const active = row.status === "active";
@@ -260,8 +259,8 @@ export function getEndUserColumns({
     {
       id: "source",
       header: t("access_policy.col_source"),
-      width: 144,
-      minWidth: 112,
+      width: 120,
+      minWidth: 96,
       grow: 0.6,
       cell: (row) => <SourceCell row={row} profileById={profileById} t={t} />,
     },
@@ -269,8 +268,8 @@ export function getEndUserColumns({
       id: "quota",
       header: t("access_policy.col_quota"),
       // 对齐 Satin 工作台紧凑比例：宽屏自适应舒展，1280px 视口完整放下不压截右侧模型列。
-      width: 280,
-      minWidth: 216,
+      width: 232,
+      minWidth: 184,
       grow: 1.5,
       overflowTooltip: false,
       cell: (row) => (
@@ -284,8 +283,8 @@ export function getEndUserColumns({
     {
       id: "models",
       header: t("access_policy.col_model_policy"),
-      width: 148,
-      minWidth: 112,
+      width: 124,
+      minWidth: 96,
       grow: 0.8,
       overflowTooltip: false,
       cell: (row) => (
@@ -295,11 +294,11 @@ export function getEndUserColumns({
     {
       id: "spend",
       header: t("access_policy.col_spend"),
-      width: GRID_WIDTH.numericWide,
-      minWidth: 100,
+      width: 112,
+      minWidth: 96,
       className: "whitespace-nowrap tabular-nums",
       cell: (row) => (
-        <div className="leading-tight">
+        <div className="leading-4">
           <div className="text-xs text-sn-label2">
             <span className="mr-1 text-sn-label3">{t("access_policy.spend_today")}</span>
             {formatUsdAmount(row["daily-spending-used"])}
@@ -314,8 +313,8 @@ export function getEndUserColumns({
     {
       id: "rate",
       header: t("access_policy.col_rate"),
-      width: 136,
-      minWidth: 104,
+      width: 116,
+      minWidth: 96,
       grow: 0.5,
       cell: (row) => <RateCell row={row} t={t} />,
     },

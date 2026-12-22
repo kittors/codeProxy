@@ -178,9 +178,9 @@ const openEndUsers = async (page: Page) => {
 };
 
 for (const { label, scale, expectedRootFontSizePx, viewportWidth } of [
-  // 两阶段 fitColumns 下 1440×900 的 0.9 缩放已能完整一屏放下零横滚；用 1120 宽明确触发横滚以验证固定列对齐。
-  { label: "the shipped 0.9 UI scale", scale: 0.9, expectedRootFontSizePx: 14.4, viewportWidth: 1120 },
-  { label: "an unscaled 1.0 UI", scale: 1, expectedRootFontSizePx: 16, viewportWidth: 1440 },
+  // 两阶段 fitColumns 下 1440×900 的 0.9 和 1.0 缩放均已能完整一屏放下零横滚；用窄视口明确触发横滚以验证固定列对齐。
+  { label: "a compact 0.9 UI scale", scale: 0.9, expectedRootFontSizePx: 14.4, viewportWidth: 1120 },
+  { label: "an unscaled 1.0 UI", scale: 1, expectedRootFontSizePx: 16, viewportWidth: 1080 },
   { label: "an enlarged 1.25 UI scale", scale: 1.25, expectedRootFontSizePx: 20, viewportWidth: 1440 },
 ]) {
   test(`End Users: the fixed action column hugs its edges under ${label}`, async ({ page }) => {

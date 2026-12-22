@@ -202,7 +202,7 @@ export function RequestLogsDemo({ switcher }: { switcher: ReactNode }) {
       <div className="flex min-h-0 flex-1 flex-col gap-3">
         <header className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2">
               <h2 className="sr-only">请求日志</h2>
               {switcher}
               <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-2xs font-semibold text-amber-700 dark:bg-amber-400/15 dark:text-amber-300">
@@ -246,13 +246,12 @@ export function RequestLogsDemo({ switcher }: { switcher: ReactNode }) {
                 ]}
               />
               <Button
-                size="sm"
+                size="md"
                 onClick={() => setRefreshTick((tick) => tick + 1)}
                 aria-label="刷新"
-                className="h-8 w-8"
               >
                 <RefreshCw
-                  size={14}
+                  size={16}
                   aria-hidden="true"
                   className={demoLoading ? "motion-safe:animate-spin" : ""}
                 />
@@ -279,8 +278,8 @@ export function RequestLogsDemo({ switcher }: { switcher: ReactNode }) {
                   onHiddenColumnIdsChange={prefs.setHiddenColumnIds}
                   onReset={prefs.resetView}
                 />
-                <Button size="sm" className="h-8 px-3 text-xs" onClick={() => exportResults(total)}>
-                  <Download size={13} aria-hidden="true" />
+                <Button size="md" onClick={() => exportResults(total)}>
+                  <Download size={14} aria-hidden="true" />
                   导出
                 </Button>
               </>
@@ -379,7 +378,7 @@ export function RequestLogsDemo({ switcher }: { switcher: ReactNode }) {
                         aria-label="生效的筛选条件"
                       >
                         {activeFilterLabels.map((label) => (
-                          <li key={label} className="sn-chip sn-tag !h-6 !px-2.5 !text-xs">
+                          <li key={label} className="sn-chip sn-tag !h-6 !px-2 !text-xs">
                             {label}
                           </li>
                         ))}
