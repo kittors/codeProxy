@@ -65,7 +65,7 @@ export function AuthFileModelCooldownMenu({
           type="button"
           data-testid="auth-file-model-cooldown-trigger"
           className={[
-            "inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-2xs font-semibold tabular-nums",
+            "inline-flex h-5 max-w-full items-center gap-1 rounded-full px-2 text-xs font-medium tabular-nums",
             RESTRICTION_TONE_CLASSES.warning,
           ].join(" ")}
         >

@@ -5,7 +5,7 @@ import type {
   IdentityFingerprintLearnedRecord,
   IdentityFingerprintProviderStatus,
 } from "@code-proxy/api-client/endpoints/identity-fingerprint";
-import { Button } from "@code-proxy/ui";
+import { Button, EmptyState } from "@code-proxy/ui";
 import {
   KeyValueList,
   PreviewRow,
@@ -68,7 +68,7 @@ export function RuntimeStatePanel({
           {effective.map((record, index) => (
             <div
               key={`${record.account_key || "default"}-${index}`}
-              className="rounded-xl border border-sn-line bg-sn-raised p-3"
+              className="rounded-lg border border-sn-line bg-sn-raised p-3"
             >
               <RecordHeader
                 accountKey={record.account_key}
@@ -95,9 +95,10 @@ export function RuntimeStatePanel({
           ))}
         </div>
       ) : (
-        <p className="rounded-xl border border-sn-line bg-sn-raised px-3 py-2 text-xs leading-5 text-sn-label3">
-          {t("identity_fingerprint.no_effective_records")}
-        </p>
+        <EmptyState
+          compact
+          title={t("identity_fingerprint.no_effective_records")}
+        />
       )}
 
       {learned.length > 0 ? (
@@ -108,7 +109,7 @@ export function RuntimeStatePanel({
           {learned.map((record) => (
             <div
               key={record.account_key}
-              className="space-y-2 rounded-xl border border-sn-line bg-sn-raised p-3"
+              className="space-y-2 rounded-lg border border-sn-line bg-sn-raised p-3"
             >
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <RecordHeader
@@ -120,6 +121,7 @@ export function RuntimeStatePanel({
                 />
                 <Button
                   variant="secondary"
+                  size="sm"
                   onClick={() => onClear(provider, record.account_key)}
                   disabled={disabled}
                 >

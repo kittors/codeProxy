@@ -1,6 +1,6 @@
 import { type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Button, Callout, surface } from "@code-proxy/ui";
+import { Button, Callout, Tag, surface } from "@code-proxy/ui";
 
 // Presentational pieces of the identity fingerprint page.
 //
@@ -91,13 +91,7 @@ export function SourcePill({
   tone?: keyof typeof SOURCE_PILL_HUE;
   children: ReactNode;
 }) {
-  return (
-    <span
-      className={`rounded-full bg-sn-label/[0.05] px-2 py-0.5 text-xs font-semibold text-sn-label2 dark:bg-white/[0.07] ${SOURCE_PILL_HUE[tone]}`}
-    >
-      {children}
-    </span>
-  );
+  return <Tag className={SOURCE_PILL_HUE[tone]}>{children}</Tag>;
 }
 
 export function ProviderActions({

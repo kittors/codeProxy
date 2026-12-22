@@ -196,7 +196,7 @@ describe("access policy editors", () => {
         onClose={vi.fn()}
       />,
     );
-    const dialog = screen.getByRole("dialog", { name: "Create key" });
+    const dialog = screen.getByRole("dialog", { name: "New key" });
     await userEvent.type(within(dialog).getByRole("textbox", { name: "Name" }), "taken");
     await userEvent.click(within(dialog).getByRole("button", { name: "Create" }));
     expect(onSubmit).not.toHaveBeenCalled();

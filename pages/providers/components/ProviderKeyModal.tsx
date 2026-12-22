@@ -669,7 +669,7 @@ export function ProviderKeyModal({
       bodyClassName="!px-0 !py-0"
       footerStart={
         keyDraftError ? (
-          <span role="alert" className="inline-flex items-center gap-1.5 text-sm font-medium text-rose-600 dark:text-rose-400">
+          <span role="alert" className="inline-flex items-center gap-2 text-sm font-medium text-rose-600 dark:text-rose-400">
             <AlertCircle size={16} aria-hidden="true" />
             {keyDraftError}
           </span>
@@ -677,7 +677,7 @@ export function ProviderKeyModal({
       }
       footer={
         <>
-          <Button variant="ghost" onClick={closeKeyEditor}>
+          <Button variant="secondary" onClick={closeKeyEditor}>
             {t("providers.cancel")}
           </Button>
           <Button variant="primary" onClick={() => void saveKeyDraft()}>

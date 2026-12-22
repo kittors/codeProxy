@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Copy, MessageSquareText, Pencil, Plus, RefreshCw, ShieldCheck, Trash2, Users } from "@code-proxy/ui/icons";
+import { Copy, MessageSquareText, Pencil, Plus, RefreshCw, Trash2, Users } from "@code-proxy/ui/icons";
 import { endUsersApi, type EndUser } from "@code-proxy/api-client/endpoints/end-users";
 import {
   apiKeyPermissionProfilesApi,
@@ -19,6 +19,8 @@ import {
   HUE_GLYPH,
   HUE_SOFT,
   NumberFlowText,
+  PageHeader,
+  Tag,
   cn,
   entityCardGridClass,
   ScrollFade,
@@ -37,9 +39,6 @@ import {
   readDraft,
   type ProfileDraft,
 } from "./profileDraft";
-
-const CHIP = "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium";
-const NEUTRAL = "bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]";
 
 function ScopeLine({ profile }: { profile: ApiKeyPermissionProfile }) {
   const { t } = useTranslation();
@@ -215,58 +214,61 @@ export function ApiKeyPermissionsPage() {
 
   return (
     <div data-page-fill="always" className="flex flex-1 flex-col">
+      <PageHeader
+        title={t("shell.nav_api_key_permissions")}
+        description={t("access_policy.profiles_page_desc")}
+        actions={
+          <>
+            <Button variant="secondary" onClick={() => void loadPage()} disabled={loading}>
+              <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
+              {t("api_key_permissions_page.refresh")}
+            </Button>
+            <Button variant="primary" onClick={() => openEditor(emptyDraft())}>
+              <Plus size={16} />
+              {t("api_key_permissions_page.create")}
+            </Button>
+          </>
+        }
+      />
       {/* 外壳内容区就是页面面板：这里是页面分区（flat），不再包一张大卡。 */}
       <Card
         flat
         className="md:flex md:min-h-0 md:flex-1 md:flex-col"
         bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
-        title={t("api_key_permissions_page.title")}
-        description={t("access_policy.profiles_page_desc")}
-        actions={
-          <div className="flex gap-2">
-            <Button variant="secondary" size="sm" onClick={() => void loadPage()} disabled={loading}>
-              <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
-              {t("api_key_permissions_page.refresh")}
-            </Button>
-            <Button variant="primary" size="sm" onClick={() => openEditor(emptyDraft())}>
-              <Plus size={14} />
-              {t("api_key_permissions_page.create")}
-            </Button>
-          </div>
-        }
         loading={loading}
       >
         {profiles.length === 0 ? (
           <EmptyState
             title={t("api_key_permissions_page.empty_title")}
             description={t("api_key_permissions_page.empty_desc")}
-            icon={<ShieldCheck size={32} className={cn("text-sn-label3", HUE_GLYPH.violet)} />}
             action={
-              <Button variant="primary" size="sm" onClick={() => openEditor(emptyDraft())}>
-                <Plus size={14} />
+              <Button variant="primary" onClick={() => openEditor(emptyDraft())}>
+                <Plus size={16} />
                 {t("api_key_permissions_page.create")}
               </Button>
             }
           />
         ) : (
           <ScrollFade className="md:min-h-0 md:flex-1 md:overflow-y-auto">
-            <div className={entityCardGridClass({ columns: 3, align: "start" })}>
+            <div className={entityCardGridClass({ columns: 3, align: "stretch" })}>
               {profiles.map((profile) => {
                 const bound = boundProfileCount(profile, accounts);
+                const hasModelPolicy =
+                  profile["model-rules"].length > 0 || profile["model-routes"].length > 0;
                 return (
                   <EntityCard
                     key={profile.id}
                     title={profile.name}
-                    fill={false}
+                    fill
                     titleAdornment={
-                      <span className={cn(CHIP, NEUTRAL, HUE_SOFT.violet)}>
+                      <Tag className={cn(HUE_SOFT.violet)}>
                         <Users size={12} aria-hidden="true" className={cn("text-sn-label3", HUE_GLYPH.violet)} />
                         <NumberFlowText
                           effect="fade"
                           template={t("access_policy.bound_accounts", { count: bound, skipInterpolation: true })}
                           tokens={{ count: { value: bound, format: (v) => String(Math.round(v)) } }}
                         />
-                      </span>
+                      </Tag>
                     }
                     header={<ScopeLine profile={profile} />}
                     footer={
@@ -277,7 +279,7 @@ export function ApiKeyPermissionsPage() {
                             {profile["system-prompt"] || t("api_key_permissions_page.no_system_prompt")}
                           </span>
                         </span>
-                        <span className="flex shrink-0 items-center gap-0.5">
+                        <span className="flex shrink-0 items-center gap-1">
                           <Button
                             size="xs"
                             variant="ghost"
@@ -286,7 +288,7 @@ export function ApiKeyPermissionsPage() {
                               openEditor(duplicateDraft(profile, t("access_policy.profile_copy_name", { name: profile.name })))
                             }
                           >
-                            <Copy size={14} />
+                            <Copy size={12} />
                           </Button>
                           <Button
                             size="xs"
@@ -294,15 +296,15 @@ export function ApiKeyPermissionsPage() {
                             aria-label={t("access_policy.edit_profile", { name: profile.name })}
                             onClick={() => openEditor(readDraft(profile))}
                           >
-                            <Pencil size={14} />
+                            <Pencil size={12} />
                           </Button>
                           <Button
                             size="xs"
-                            variant="ghost"
+                            variant="ghost-danger"
                             aria-label={t("access_policy.delete_profile", { name: profile.name })}
                             onClick={() => setDeleteTarget(profile)}
                           >
-                            <Trash2 size={14} />
+                            <Trash2 size={12} />
                           </Button>
                         </span>
                       </>
@@ -310,7 +312,9 @@ export function ApiKeyPermissionsPage() {
                   >
                     <div className="space-y-3">
                       <QuotaUsageCell limits={profile["quota-limits"]} max={6} />
-                      <PolicyBadges rules={profile["model-rules"]} routes={profile["model-routes"]} />
+                      {hasModelPolicy ? (
+                        <PolicyBadges rules={profile["model-rules"]} routes={profile["model-routes"]} />
+                      ) : null}
                     </div>
                   </EntityCard>
                 );

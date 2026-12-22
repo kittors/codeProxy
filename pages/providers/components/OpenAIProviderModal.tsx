@@ -70,7 +70,7 @@ export function OpenAIProviderModal({
       onClose={closeOpenAIEditor}
       footerStart={
         openaiDraftError ? (
-          <span role="alert" className="inline-flex items-center gap-1.5 text-sm font-medium text-rose-600 dark:text-rose-400">
+          <span role="alert" className="inline-flex items-center gap-2 text-sm font-medium text-rose-600 dark:text-rose-400">
             <AlertCircle size={16} aria-hidden="true" />
             {openaiDraftError}
           </span>
@@ -78,7 +78,7 @@ export function OpenAIProviderModal({
       }
       footer={
         <>
-          <Button variant="ghost" onClick={closeOpenAIEditor}>
+          <Button variant="secondary" onClick={closeOpenAIEditor}>
             {t("providers.cancel")}
           </Button>
           <Button variant="primary" onClick={() => void saveOpenAIDraft()}>

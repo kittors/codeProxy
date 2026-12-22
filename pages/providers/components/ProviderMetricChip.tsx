@@ -37,7 +37,7 @@ export function ProviderMetricChip({
 }: ProviderMetricChipProps) {
   return (
     <span
-      className={`inline-flex h-5 min-w-0 max-w-full shrink-0 items-center gap-1 rounded-md px-1.5 text-2xs font-semibold leading-none ${toneClass[tone]}`}
+      className={`inline-flex h-5 min-w-0 max-w-full shrink-0 items-center gap-1 rounded-full px-2 text-xs font-medium leading-4 ${toneClass[tone]}`}
       title={title}
     >
       {icon ? <span className="shrink-0">{icon}</span> : null}

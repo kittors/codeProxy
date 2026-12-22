@@ -1,9 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { Plus } from "@code-proxy/ui/icons";
 import type { OpenAIProvider } from "@code-proxy/api-client";
-import { Button, ScrollFade } from "@code-proxy/ui";
-import { Card } from "@code-proxy/ui";
-import { EmptyState } from "@code-proxy/ui";
+import { Card, EmptyState, ScrollFade, Tag } from "@code-proxy/ui";
 import { ProviderCard, ProviderCardSkeleton } from "../ProviderCard";
 import { CARD_GRID_CLASS } from "../ProviderKeyListCard";
 import { ProviderSuccessRateBar } from "./ProviderSuccessRateBar";
@@ -60,25 +57,13 @@ export function OpenAIProvidersTab({
   const showSkeleton = loading && providers.length === 0;
 
   return (
-    // 页面级分区而不是卡片：标题、说明和「添加」按钮直接落在内容区上，里面只有提供商卡片这一层。
+    // 页面级分区而不是卡片：标题和说明直接落在内容区上，新建按钮已统一在页头右侧。
     <Card
       flat
       title={t("providers.openai_compatible")}
       description={t("providers.openai_tab_desc")}
       className="flex h-full min-h-0 flex-col"
       bodyClassName="min-h-0 flex flex-1 flex-col"
-      actions={
-        canWrite ? (
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => openOpenAIEditor(null)}
-          >
-            <Plus size={14} />
-            {t("providers.add_provider")}
-          </Button>
-        ) : undefined
-      }
     >
       {showSkeleton ? (
         <div
@@ -156,16 +141,16 @@ export function OpenAIProvidersTab({
                 {headerEntries.length ? (
                   <div className="mt-2 flex flex-wrap gap-1">
                     {headerEntries.map(([key, value]) => (
-                      <span
+                      <Tag
                         key={key}
-                        className="inline-flex max-w-full min-w-0 items-center gap-1 rounded-full bg-sn-label/[0.05] px-2 py-0.5 text-xs text-sn-label2 dark:bg-white/[0.07]"
+                        className="max-w-full min-w-0"
                         title={`${key}: ${String(value)}`}
                       >
                         <span className="shrink-0 font-semibold">{key}:</span>
                         <span className="min-w-0 truncate">
                           {String(value)}
                         </span>
-                      </span>
+                      </Tag>
                     ))}
                   </div>
                 ) : null}
@@ -186,7 +171,7 @@ export function OpenAIProvidersTab({
 
                 {/* Zero-valued badges are dropped, as on the key list: a fresh
                     provider showed three chips all reading 0. */}
-                <div className="mt-2 flex flex-wrap gap-1.5 empty:mt-0">
+                <div className="mt-2 flex flex-wrap gap-1 empty:mt-0">
                   {provider.models?.length ? (
                     <ProviderMetricChip
                       tone="blue"
@@ -211,9 +196,7 @@ export function OpenAIProvidersTab({
                     />
                   ) : null}
                   {provider.testModel ? (
-                    <span className="inline-flex items-center rounded-full bg-sn-label/[0.05] px-2 py-0.5 text-xs font-medium text-sn-label2 dark:bg-white/[0.07]">
-                      testModel: {provider.testModel}
-                    </span>
+                    <Tag>testModel: {provider.testModel}</Tag>
                   ) : null}
                 </div>
 

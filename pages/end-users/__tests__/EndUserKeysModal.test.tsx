@@ -215,9 +215,9 @@ describe("EndUserKeysModal", () => {
   test("creates a key with a token limit and shows its secret once", async () => {
     const dialog = renderModal();
     await within(dialog).findByText("primary");
-    await userEvent.click(within(dialog).getByRole("button", { name: "Create key" }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "New key" }));
 
-    const editor = await screen.findByRole("dialog", { name: "Create key" });
+    const editor = await screen.findByRole("dialog", { name: "New key" });
     await userEvent.type(within(editor).getByRole("textbox", { name: "Name" }), "worker");
     await userEvent.click(within(editor).getByRole("tab", { name: /Quota/ }));
     await userEvent.type(within(editor).getByRole("textbox", { name: "Tokens · Daily" }), "2M");

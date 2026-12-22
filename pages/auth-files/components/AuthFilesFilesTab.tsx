@@ -595,7 +595,7 @@ export function AuthFilesFilesTab(props: AuthFilesFilesTabProps) {
       )}
 
       {props.usageData ? null : (
-        <p className="text-xs text-slate-500 dark:text-white/55">
+        <p className="text-xs text-sn-label3">
           {t("auth_files.usage_stats_warning")}
         </p>
       )}

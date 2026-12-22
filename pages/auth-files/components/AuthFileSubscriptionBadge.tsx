@@ -81,7 +81,7 @@ export function AuthFileSubscriptionBadge({ status, nowMs }: AuthFileSubscriptio
       <span
         data-subscription-source={status.source}
         className={[
-          "inline-flex max-w-full items-center gap-1 rounded-md px-1.5 py-0.5 text-2xs font-semibold tabular-nums",
+          "inline-flex h-5 max-w-full items-center gap-1 rounded-full px-2 text-xs font-medium tabular-nums",
           SUBSCRIPTION_TONE_CLASSES[status.tone],
         ].join(" ")}
       >

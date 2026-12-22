@@ -18,10 +18,12 @@ import {
 import {
   Button,
   Card,
+  CountBadge,
   DataGrid,
   DataGridPagination,
   MaskToggleButton,
   NumberFlow,
+  PageHeader,
   buttonClassName,
   useSensitiveDataMasking,
   useToast,
@@ -456,43 +458,45 @@ export function EndUsersPage() {
        * 外壳内容区本身就是页面面板，这里不再包一张大卡（flat），表格直接落在内容区上。
        */}
       <div data-page-fill="md" className="flex flex-1 flex-col">
-        <Card
-          flat
-          className="md:flex md:min-h-0 md:flex-1 md:flex-col"
-          bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
-          title={t("end_users.title")}
+        <PageHeader
+          title={t("shell.nav_end_users")}
           description={t("access_policy.page_subtitle")}
           actions={
-            <div className="flex items-center gap-2">
+            <>
               <MaskToggleButton masked={masked} onToggle={() => setMasked((prev) => !prev)} />
               {freezeEnabled ? (
-                <Button variant="secondary" size="sm" onClick={() => setFreezesOpen(true)}>
-                  <Lock size={14} aria-hidden="true" />
+                <Button variant="secondary" onClick={() => setFreezesOpen(true)}>
+                  <Lock size={16} aria-hidden="true" />
                   {t("access_freeze.toolbar_button")}
                   {accessFreezes.freezes.length > 0 ? (
-                    <span className="inline-flex items-center rounded-full bg-rose-500/10 px-1.5 text-2xs font-semibold tabular-nums text-rose-700 dark:text-rose-300">
+                    <CountBadge className="bg-rose-500/10 text-rose-700 dark:text-rose-300">
                       <NumberFlow
                         effect="fade"
                         value={accessFreezes.freezes.length}
                         format={(v) => String(Math.round(v))}
                       />
-                    </span>
+                    </CountBadge>
                   ) : null}
                 </Button>
               ) : null}
               {can("api_key_profiles.read") ? (
-                <Link to="/access/api-key-permissions" className={buttonClassName({ size: "sm", variant: "secondary" })}>
-                  <ShieldCheck size={14} aria-hidden="true" />
+                <Link to="/access/api-key-permissions" className={buttonClassName({ variant: "secondary" })}>
+                  <ShieldCheck size={16} aria-hidden="true" />
                   {t("access_policy.manage_profiles")}
                 </Link>
               ) : null}
               {canWrite ? (
-                <Button variant="primary" size="sm" onClick={() => setCreateOpen(true)}>
+                <Button variant="primary" onClick={() => setCreateOpen(true)}>
                   {t("end_users.create")}
                 </Button>
               ) : null}
-            </div>
+            </>
           }
+        />
+        <Card
+          flat
+          className="md:flex md:min-h-0 md:flex-1 md:flex-col"
+          bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
           // 加载由表格自己表示：首次是骨架，刷新是表头下沿的进度条，框都不动。
         >
           <EndUserToolbar
