@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { ShieldAlert, ShieldCheck, ShieldX, TriangleAlert } from "@code-proxy/ui/icons";
 import type { WordTestResult as WordTestOutcome } from "@code-proxy/api-client";
-import { Callout, DataGrid, surface, type DataGridColumn } from "@code-proxy/ui";
+import { Callout, DataGrid, Tag, surface, type DataGridColumn } from "@code-proxy/ui";
 import { highlightSegments } from "./wordPolicyModel";
 
 export interface WordTestResultProps {
@@ -111,9 +111,9 @@ export function WordTestResult({ input, result }: WordTestResultProps) {
         icon={verdict.icon}
         title={verdict.title}
         actions={
-          <span className="rounded-full bg-sn-label/[0.05] px-2 py-1 text-xs font-semibold tabular-nums text-sn-label2 dark:bg-white/[0.07]">
+          <Tag className="tabular-nums">
             {t("content_moderation.latency_value", { value: result.latency_ms })}
-          </span>
+          </Tag>
         }
       >
         <div className="space-y-0.5 text-xs text-sn-label3">

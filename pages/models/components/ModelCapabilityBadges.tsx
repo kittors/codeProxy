@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { Tag } from "@code-proxy/ui";
 import { AudioLines, Eye, ImagePlus, MessageSquareText, Video } from "@code-proxy/ui/icons";
 import {
   resolveModelCapabilities,
@@ -18,14 +19,14 @@ type BadgeItem = {
  * 能力标签的基础形态（简约风格）是中性淡底，靠图标和文字区分。多彩风格下按类别叠回颜色：
  * 视觉天蓝、出图琥珀、音频绿；文本与视频一直是中性的。
  */
-const NEUTRAL_BADGE = "bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]";
+const NEUTRAL_BADGE = "";
 
 const BADGE_CLASS: Record<ModelCapabilityKey, string> = {
   text: NEUTRAL_BADGE,
-  vision: `${NEUTRAL_BADGE} colorful:bg-sky-50 colorful:text-sky-700 colorful:dark:bg-sky-500/15 colorful:dark:text-sky-300`,
-  image: `${NEUTRAL_BADGE} colorful:bg-amber-50 colorful:text-amber-700 colorful:dark:bg-amber-500/15 colorful:dark:text-amber-300`,
+  vision: "colorful:bg-sky-50 colorful:text-sky-700 colorful:dark:bg-sky-500/15 colorful:dark:text-sky-300",
+  image: "colorful:bg-amber-50 colorful:text-amber-700 colorful:dark:bg-amber-500/15 colorful:dark:text-amber-300",
   video: NEUTRAL_BADGE,
-  audio: `${NEUTRAL_BADGE} colorful:bg-emerald-50 colorful:text-emerald-700 colorful:dark:bg-emerald-500/15 colorful:dark:text-emerald-300`,
+  audio: "colorful:bg-emerald-50 colorful:text-emerald-700 colorful:dark:bg-emerald-500/15 colorful:dark:text-emerald-300",
 };
 
 const BADGE_ICON: Record<ModelCapabilityKey, ReactNode> = {
@@ -84,7 +85,7 @@ export function ModelCapabilityBadges({
     });
   }
 
-  const pad = size === "sm" ? "px-1.5 py-0.5" : "px-2 py-0.5";
+  const pad = size === "sm" ? "px-1.5" : undefined;
 
   return (
     <div
@@ -93,14 +94,14 @@ export function ModelCapabilityBadges({
       aria-label={badges.map((badge) => badge.label).join(", ")}
     >
       {badges.map((badge) => (
-        <span
+        <Tag
           key={badge.key}
           title={badge.label}
-          className={`inline-flex items-center gap-1 rounded-full ${pad} text-2xs font-semibold ${badge.className}`}
+          className={[pad, badge.className].filter(Boolean).join(" ")}
         >
           {badge.icon}
           <span>{badge.label}</span>
-        </span>
+        </Tag>
       ))}
     </div>
   );

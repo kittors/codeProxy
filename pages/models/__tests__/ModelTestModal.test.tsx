@@ -181,7 +181,9 @@ describe("ModelTestModal", () => {
 
     const error = screen.getByTestId("model-test-error");
     expect(error).toHaveTextContent("upstream timeout");
-    expect(error.querySelector("[role='alert']")?.className).toMatch(/rose/);
+    const alert = error.querySelector("[role='alert']");
+    expect(alert).toHaveAttribute("data-tone", "danger");
+    expect(alert?.className).toMatch(/\bsn-bad\b/);
   });
 
   // The reported bug: opening the probe on an image model offered a chat box and

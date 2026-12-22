@@ -50,7 +50,7 @@ export function OwnerSidebarItem({
       </button>
       <span
         style={brand.style}
-        className={`${brand.className} shrink-0 rounded-full px-2 py-0.5 text-xs transition-transform duration-200 ease-out group-focus-within/owner:-translate-x-16 group-hover/owner:-translate-x-16 motion-reduce:transition-none`}
+        className={`${brand.className} inline-flex h-5 shrink-0 items-center rounded-full px-2 text-xs transition-transform duration-200 ease-out group-focus-within/owner:-translate-x-16 group-hover/owner:-translate-x-16 motion-reduce:transition-none`}
       >
         <NumberFlowText
           effect="fade"

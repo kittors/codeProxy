@@ -9,7 +9,9 @@ import {
   GRID_ROW_ACTIONS_COLUMN,
   GRID_WIDTH,
   Select,
+  StatusTag,
   GridRowActions,
+  Tag,
   TextInput,
   ToggleSwitch,
   type DataGridColumn,
@@ -34,16 +36,15 @@ export interface WordRuleTableProps {
 function KindBadge({ kind }: { kind: WordRuleKind }) {
   const { t } = useTranslation();
   return (
-    <span
-      className={[
-        "rounded-full px-2 py-1 text-xs font-medium",
+    <Tag
+      className={
         kind === "regex"
           ? "bg-sn-accent-soft text-sn-accent-ink colorful:bg-sky-500/10 colorful:text-sky-700 colorful:dark:text-sky-300"
-          : "bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]",
-      ].join(" ")}
+          : undefined
+      }
     >
       {t(`content_moderation.words.kind_${kind}`)}
-    </span>
+    </Tag>
   );
 }
 
@@ -57,19 +58,14 @@ function RuleTag({
   title?: string;
   warning?: boolean;
 }) {
-  return (
-    <span
-      title={title}
-      className={[
-        "rounded-full px-2 py-0.5 text-2xs font-medium",
-        warning
-          ? "bg-amber-500/10 text-amber-700 dark:text-amber-300"
-          : "bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]",
-      ].join(" ")}
-    >
-      {children}
-    </span>
-  );
+  if (warning) {
+    return (
+      <StatusTag tone="warn" dot={false} title={title}>
+        {children}
+      </StatusTag>
+    );
+  }
+  return <Tag title={title}>{children}</Tag>;
 }
 
 /**

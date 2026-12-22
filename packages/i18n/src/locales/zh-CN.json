@@ -6323,6 +6323,7 @@
     "copy_id": "复制模型 ID",
     "copied": "已复制",
     "vendor_tabs": "按厂商筛选",
+    "filter_all": "全部",
     "model_actual_call": "实际 ID"
   },
   "resource_config": {
@@ -7414,7 +7415,7 @@
       "scope_end_user": "门户账号",
       "scope_hint_end_user": "这个门户账号在门户里为自己设置的敏感词，只对它名下的 API Key 生效。它只能额外拦截，不能关闭平台和本租户的规则。",
       "quick_add_label": "添加敏感词",
-      "quick_add_placeholder": "输入敏感词后按回车；用逗号、顿号或换行隔开可一次添加多个",
+      "quick_add_placeholder": "输入敏感词按回车；逗号或换行批量添加",
       "quick_add_submit": "添加",
       "quick_add_hint": "可以直接粘贴一整段词表。加入后点「保存修改」才会生效。",
       "quick_added": "已加入 {{count}} 个",

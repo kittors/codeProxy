@@ -17,7 +17,10 @@ import {
   FormField,
   GridRowActions,
   Modal,
+  OverflowTooltip,
   Select,
+  StatusTag,
+  Tag,
   TextInput,
   Textarea,
   ToggleSwitch,
@@ -269,10 +272,9 @@ export function BindingsTab({
               <div className="flex items-center gap-1.5 font-medium text-sn-label">
                 <span className="truncate">{b.target_label || b.target_id}</span>
                 {!b.enabled ? (
-                  <span className="sn-tag sn-sm shrink-0">
-                    <i />
+                  <StatusTag tone="neutral" className="shrink-0">
                     {t("common.disabled")}
-                  </span>
+                  </StatusTag>
                 ) : null}
               </div>
               <div className="truncate font-mono text-2xs text-sn-label3">
@@ -296,10 +298,10 @@ export function BindingsTab({
               const p = planById.get(pid);
               const override = b.price_overrides?.[pid];
               return (
-                <span key={pid} className="sn-tag sn-sm">
+                <Tag key={pid}>
                   {p ? p.name : pid}
                   {override ? ` (${formatYuan(override)})` : ""}
-                </span>
+                </Tag>
               );
             })}
           </div>
@@ -348,10 +350,7 @@ export function BindingsTab({
         minWidth: 100,
         cell: (b) =>
           b.allow_public_pay && b.public_code ? (
-            <span className="sn-tag sn-sm sn-ok">
-              <i />
-              {t("common.enabled")}
-            </span>
+            <StatusTag tone="ok">{t("common.enabled")}</StatusTag>
           ) : (
             <span className="text-xs text-sn-label3">{t("billing_admin.portal_only")}</span>
           ),
@@ -506,7 +505,7 @@ export function BindingsTab({
                 return (
                   <div
                     key={plan.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-sn-subtle px-3 py-2"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-sn-subtle px-3 py-2"
                   >
                     <label className="flex cursor-pointer items-center gap-2 text-xs text-sn-label">
                       <Checkbox checked={checked} onCheckedChange={() => togglePlan(plan.id)} />
@@ -587,7 +586,7 @@ export function BindingsTab({
             />
           </FormField>
 
-          <div className="space-y-3 rounded-xl bg-sn-subtle p-3">
+          <div className="space-y-3 rounded-lg bg-sn-subtle p-3">
             <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-sn-label">
               <Checkbox
                 checked={draft.setExpiresAt}
@@ -676,8 +675,12 @@ export function BindingsTab({
                 label={qrTarget.target_label}
               />
             </div>
-            <div className="flex w-full items-center justify-between gap-2 rounded-xl bg-sn-subtle px-3 py-2 text-left text-xs">
-              <span className="truncate font-mono text-sn-label2">{resolvePublicUrl(qrTarget)}</span>
+            <div className="flex w-full items-center justify-between gap-2 rounded-lg bg-sn-subtle px-3 py-2 text-left text-xs">
+              <OverflowTooltip content={resolvePublicUrl(qrTarget)} className="block min-w-0 flex-1">
+                <span className="block truncate font-mono leading-4 text-sn-label2">
+                  {resolvePublicUrl(qrTarget)}
+                </span>
+              </OverflowTooltip>
               <CopyButton value={resolvePublicUrl(qrTarget)} label={t("common.copy")} />
             </div>
           </div>

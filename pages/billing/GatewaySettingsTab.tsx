@@ -12,6 +12,7 @@ import {
   Card,
   CopyButton,
   FormField,
+  OverflowTooltip,
   TextInput,
   ToggleSwitch,
   useToast,
@@ -177,10 +178,12 @@ export function GatewaySettingsTab({
             </FormField>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-sn-subtle px-3 py-2 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-sn-subtle px-3 py-2 text-xs">
             <div className="min-w-0 flex-1">
               <div className="text-2xs text-sn-label3">{t("billing_admin.notify_url_label")}</div>
-              <div className="truncate font-mono text-sn-label2">{notifyUrl}</div>
+              <OverflowTooltip content={notifyUrl} className="block w-full min-w-0">
+                <span className="block truncate font-mono leading-4 text-sn-label2">{notifyUrl}</span>
+              </OverflowTooltip>
             </div>
             <CopyButton value={notifyUrl} label={t("common.copy")} />
           </div>

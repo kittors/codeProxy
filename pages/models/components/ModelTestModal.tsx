@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FlaskConical, Timer } from "@code-proxy/ui/icons";
-import { Button, Callout, Modal } from "@code-proxy/ui";
+import { Button, Callout, Modal, Tag } from "@code-proxy/ui";
 import type { ModelTestMode, ModelTestOptions, ModelTestResult } from "@code-proxy/api-client";
 import { formatLatency } from "@features/provider-latency";
 import {
@@ -228,13 +228,10 @@ export function ModelTestModal({
 
   const durationBadge =
     typeof displayDurationMs === "number" && Number.isFinite(displayDurationMs) ? (
-      <span
-        data-testid="model-test-duration"
-        className="inline-flex shrink-0 items-center gap-1 rounded-full bg-sn-label/[0.05] px-2 py-0.5 text-2xs font-semibold tabular-nums text-sn-label2 dark:bg-white/[0.07]"
-      >
+      <Tag data-testid="model-test-duration" className="tabular-nums">
         <Timer size={12} className="shrink-0" aria-hidden />
         {t("models_page.test_duration", { duration: formatLatency(displayDurationMs) })}
-      </span>
+      </Tag>
     ) : null;
 
   // 底部「运行」按钮与 ⌘ / Ctrl + Enter 共用同一个入口。
@@ -358,12 +355,9 @@ export function ModelTestModal({
                     </span>
                     {durationBadge}
                   </div>
-                  <div
-                    role="alert"
-                    className="max-h-64 overflow-auto whitespace-pre-wrap rounded-lg bg-rose-500/[0.08] px-3 py-2 text-sm text-rose-700 dark:text-rose-300"
-                  >
-                    {displayError}
-                  </div>
+                  <Callout tone="danger" role="alert">
+                    <div className="max-h-64 overflow-auto whitespace-pre-wrap">{displayError}</div>
+                  </Callout>
                   {/* A failed probe still shows what was sent, which is usually
                       the fastest route to the cause. */}
                   {displayResult ? <ModelTestInspector result={displayResult} /> : null}

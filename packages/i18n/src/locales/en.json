@@ -6128,6 +6128,7 @@
     "copy_id": "Copy model ID",
     "copied": "Copied",
     "vendor_tabs": "Filter by vendor",
+    "filter_all": "All",
     "model_actual_call": "Actual ID"
   },
   "resource_config": {
@@ -7444,7 +7445,7 @@
       "scope_end_user": "Portal account",
       "scope_hint_end_user": "The words this portal account set for itself in the portal. They apply only to its own API keys and can only add hits: they cannot switch off the platform's or this tenant's rules.",
       "quick_add_label": "Add sensitive words",
-      "quick_add_placeholder": "Type a word and press Enter; separate several with commas or new lines",
+      "quick_add_placeholder": "Type a word, Enter to add (comma/newline for many)",
       "quick_add_submit": "Add",
       "quick_add_hint": "You can paste a whole word list at once. Words take effect once you press Save changes.",
       "quick_added": "Added: {{count}}",
