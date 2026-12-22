@@ -27,11 +27,7 @@ import { useOptionalAuth } from "@app/providers/AuthProvider";
 import { generateApiKey, makeEmptyApiKeyForm, maskApiKey } from "./apiKeyPageUtils";
 import { createApiKeyColumns } from "./components/ApiKeyColumns";
 import { DeleteApiKeyModal } from "./components/DeleteApiKeyModal";
-import { copyTextToClipboard } from "@code-proxy/ui";
-import { Button, Card, PageHeader, buttonClassName } from "@code-proxy/ui";
-import { ConfirmModal, SecretRevealModal } from "@code-proxy/ui";
-import { useToast } from "@code-proxy/ui";
-import { DataGrid } from "@code-proxy/ui";
+import { Button, Card, ConfirmModal, DataGrid, PageHeader, SecretRevealModal, buttonClassName, copyTextToClipboard, useToast } from "@code-proxy/ui";
 import { ApiKeyFormModal } from "./components/ApiKeyFormModal";
 import { OwnedApiKeyEditModal } from "./components/OwnedApiKeyEditModal";
 import { ApiKeyPeriodQuotaResetModal } from "./components/ApiKeyPeriodQuotaResetModal";
@@ -735,20 +731,12 @@ export function ApiKeysPage({
   const toolbar = (
     <div className="flex flex-wrap justify-end gap-2">
       {endUserIdFilter && !embed ? (
-        <Link
-          to="/access/end-users"
-          className={buttonClassName({ variant: "secondary", size: embed ? "sm" : "md" })}
-        >
+        <Link to="/access/end-users" className={buttonClassName({ variant: "secondary", size: embed ? "sm" : "md" })}>
           <ArrowLeft size={embed ? 14 : 16} aria-hidden="true" />
           {t("end_users.back_to_users", { defaultValue: "返回用户账号" })}
         </Link>
       ) : null}
-      <Button
-        variant="secondary"
-        size={embed ? "sm" : "md"}
-        onClick={() => void loadEntries()}
-        disabled={loading}
-      >
+      <Button variant="secondary" size={embed ? "sm" : "md"} onClick={() => void loadEntries()} disabled={loading}>
         <RefreshCw size={embed ? 14 : 16} className={loading ? "animate-spin" : ""} />
         {t("api_keys_page.refresh")}
       </Button>

@@ -1181,23 +1181,12 @@ export function ProvidersPage() {
         title={t("shell.nav_ai_providers")}
         actions={
           <ProvidersToolbar
-            currentImportKind={currentImportKind}
-            currentTabItemsCount={currentTabItems.length}
-            selectedExportCount={selectedExportCount}
-            allCurrentSelected={allCurrentSelected}
-            loading={loading || refreshing}
-            onImportClick={() => importInputRef.current?.click()}
-            onExport={handleExport}
-            onExportSelected={handleExportSelected}
-            onSelectAll={selectAllCurrentItems}
-            onRefresh={() => void refreshAll()}
-            onAddCurrent={
-              tab === "ampcode"
-                ? null
-                : tab === "openai"
-                  ? () => openOpenAIEditor(null)
-                  : () => openKeyEditor(tab, null)
-            }
+            currentImportKind={currentImportKind} currentTabItemsCount={currentTabItems.length}
+            selectedExportCount={selectedExportCount} allCurrentSelected={allCurrentSelected}
+            loading={loading || refreshing} onImportClick={() => importInputRef.current?.click()}
+            onExport={handleExport} onExportSelected={handleExportSelected}
+            onSelectAll={selectAllCurrentItems} onRefresh={() => void refreshAll()}
+            onAddCurrent={tab === "ampcode" ? null : tab === "openai" ? () => openOpenAIEditor(null) : () => openKeyEditor(tab, null)}
           />
         }
       />

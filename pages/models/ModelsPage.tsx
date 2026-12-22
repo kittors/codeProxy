@@ -2,21 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Plus, RefreshCw, Search, Trash2 } from "@code-proxy/ui/icons";
 import {
-  Button,
-  Callout,
-  Card,
-  ConfirmModal,
-  CountBadge,
-  DataGrid,
-  PageHeader,
-  ScrollFade,
-  StatusTag,
-  Tag,
-  TextInput,
-  ToggleSwitch,
-  type GridEmptyState,
-  type SearchableSelectOption,
-  useToast,
+  Button, Callout, Card, ConfirmModal, CountBadge, DataGrid, PageHeader, ScrollFade,
+  StatusTag, Tag, TextInput, ToggleSwitch,
+  type GridEmptyState, type SearchableSelectOption, useToast,
 } from "@code-proxy/ui";
 import { apiClient } from "@code-proxy/api-client";
 import { getActiveCacheTenantId } from "@code-proxy/domain";
