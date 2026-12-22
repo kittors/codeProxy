@@ -180,7 +180,7 @@ test.describe("privacy masking page", () => {
     await mock(page);
     await page.goto("/#/runtime/privacy-masking");
 
-    await expect(page.getByRole("heading", { name: "没让上游看到的" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "已拦截的敏感内容" })).toBeVisible();
     await expect(page.getByText("60,625")).toBeVisible();
     await expect(page.getByRole("button", { name: /Codex/ }).first()).toBeVisible();
     await expect(page.getByText("今天").first()).toBeVisible();

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../primitives/Button";
 import { Checkbox } from "../primitives/Checkbox";
+import { CountBadge } from "../feedback/CountBadge";
 import { NumberFlowText } from "../feedback/NumberFlow";
 import { SegmentedControl } from "../forms/SegmentedControl";
 import { GridPopover } from "./GridPopover";
@@ -77,7 +78,7 @@ export function GridViewMenu<T>({
         <Icon name="sliders-horizontal" size={14} />
         {t("data_grid.view")}
         {hiddenCount > 0 ? (
-          <span className="sn-badge sn-soft ml-0.5 tabular-nums">
+          <CountBadge className="ml-0.5 inline-flex items-center">
             <NumberFlowText
               effect="fade"
               template={t("data_grid.hidden_count", { count: hiddenCount, skipInterpolation: true })}
@@ -85,7 +86,7 @@ export function GridViewMenu<T>({
                 count: { value: hiddenCount, format: (v) => String(Math.round(v)) },
               }}
             />
-          </span>
+          </CountBadge>
         ) : null}
       </Button>
       <GridPopover
