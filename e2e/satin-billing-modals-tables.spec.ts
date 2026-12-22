@@ -442,11 +442,11 @@ test.describe("Satin billing tables & modals audit regressions", () => {
     expect(segBounds.thumbRight).toBeLessThanOrEqual(segBounds.segRight + 0.5);
     expect(await dialog.locator('input[type="datetime-local"]').count()).toBe(0);
     await expect(dialog.getByPlaceholder("YYYY-MM-DD HH:mm")).toBeVisible();
-    const adjustCancelIsGhost = await dialog.evaluate((dlg) => {
+    const adjustCancelIsSecondary = await dialog.evaluate((dlg) => {
       const btn = [...dlg.querySelectorAll("button")].find((b) => b.textContent?.includes("取消"));
-      return Boolean(btn?.classList.contains("sn-ghost"));
+      return Boolean(btn?.classList.contains("sn-secondary"));
     });
-    expect(adjustCancelIsGhost).toBe(true);
+    expect(adjustCancelIsSecondary).toBe(true);
     if (SCREENSHOT_DIR) {
       await page.screenshot({ path: `${SCREENSHOT_DIR}/adjust-expiry-modal-dark.png` });
     }

@@ -125,17 +125,24 @@ export function PrivacyMaskingWorkspace({
     <Tabs value={tab} onValueChange={(next) => setTab(next as Tab)}>
       <section className={pageTitle ? "flex flex-col" : "flex flex-col gap-4"}>
         {pageTitle ? (
-          <PageHeader
-            title={pageTitle}
-            actions={<div ref={setActionsSlot} className="flex flex-wrap items-center justify-end gap-2 empty:hidden" />}
+          /* 钉住区：滚动时保留页头、标签栏与保存按钮在顶上，顶部渐隐从标签栏下沿开始。 */
+          <div
+            data-scroll-fade-pin="top"
+            className="sticky top-0 z-20 -mx-4 -mt-4 bg-sn-workspace px-4 pt-4 pb-1 lg:-mx-6 lg:px-6"
           >
-            <TabsList aria-label={t("privacy_masking.title")} className="max-w-full">
-              <TabsTrigger value="overview">{t("privacy_masking.tab.overview")}</TabsTrigger>
-              <TabsTrigger value="settings">
-                {portal ? t("privacy_masking.portal.tab_rules") : t("privacy_masking.tab.settings")}
-              </TabsTrigger>
-            </TabsList>
-          </PageHeader>
+            <PageHeader
+              title={pageTitle}
+              className="mb-3"
+              actions={<div ref={setActionsSlot} className="flex flex-wrap items-center justify-end gap-2 empty:hidden" />}
+            >
+              <TabsList aria-label={t("privacy_masking.title")} className="max-w-full">
+                <TabsTrigger value="overview">{t("privacy_masking.tab.overview")}</TabsTrigger>
+                <TabsTrigger value="settings">
+                  {portal ? t("privacy_masking.portal.tab_rules") : t("privacy_masking.tab.settings")}
+                </TabsTrigger>
+              </TabsList>
+            </PageHeader>
+          </div>
         ) : (
           /* 钉住区：外面滚动区的顶部渐隐从这条栏的下沿开始，栏本身不被淡掉。门户里上面紧挨着门户
              自己的标签栏，不再留顶部的空。右边的 actionsSlot 放设置页的「未保存 · 放弃 · 保存」

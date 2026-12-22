@@ -190,7 +190,7 @@ test.describe("Satin NumberFlow across codeProxy", () => {
 
     // 验证 5 项汇总均挂载真实 Satin .sn-nf[data-nf-style="roll"] 滚筒组件
     const summaryLabels = ["请求", "成功率", "总 Token", "费用", "缓存命中率"];
-    const expected7d = ["50.1K", "98.9%", "7.19B", "$2,741.88", "95.6%"];
+    const expected7d = ["50.1K", "98.9%", "7.2B", "$2,741.88", "95.6%"];
     for (let i = 0; i < summaryLabels.length; i++) {
       const flow = page.locator(`.sn-nf[aria-label="${expected7d[i]}"]`).first();
       await expect(flow).toBeVisible();
@@ -239,7 +239,7 @@ test.describe("Satin NumberFlow across codeProxy", () => {
     expect(await page.getByTestId("pagination-pending-skeleton").count()).toBe(0);
     await expect(page.locator('.sn-nf[aria-label="50.1K"]').first()).toBeVisible();
 
-    const expected30d = ["182K", "99.3%", "24.9B", "$9,124.50", "96.4%"];
+    const expected30d = ["182.4K", "99.3%", "24.9B", "$9,124.50", "96.4%"];
     for (const value of expected30d) {
       await expect(page.locator(`.sn-nf[aria-label="${value}"]`).first()).toBeVisible();
     }
