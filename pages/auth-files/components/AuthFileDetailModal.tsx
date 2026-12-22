@@ -15,7 +15,7 @@ import type {
 } from "@code-proxy/api-client";
 import type { ProxyPoolEntry } from "@code-proxy/api-client/endpoints/proxies";
 import { VendorIcon } from "@code-proxy/assets";
-import { Button, EmptyState, Modal, ScrollFade } from "@code-proxy/ui";
+import { Button, EmptyState, Modal, ScrollFade, Tabs, TabsList, TabsTrigger } from "@code-proxy/ui";
 import { AuthFilePlanBadge } from "./AuthFilePlanBadge";
 import { AuthFileStatusAlert } from "./AuthFileStatusAlert";
 import { AuthFileDetailFieldsTab } from "./detail-modal/AuthFileDetailFieldsTab";
@@ -25,10 +25,6 @@ import {
   AuthFileDetailUsageTab,
   type DetailTrendWindow,
 } from "./detail-modal/AuthFileDetailUsageTab";
-import {
-  DetailUnderlineTabs,
-  type DetailUnderlineTabItem,
-} from "./detail-modal/DetailUnderlineTabs";
 import { useProxyPoolChecks } from "@features/proxy-pool";
 import { useModerationPermissions } from "@app/providers/useModerationPermissions";
 import {
@@ -262,8 +258,8 @@ export function AuthFileDetailModal({
   const saveFieldsDisabled =
     prefixProxyEditor.loading || isFieldsSaving || !hasUnsavedFieldChanges;
 
-  const tabItems = useMemo<DetailUnderlineTabItem<DetailTab>[]>(() => {
-    const next: DetailUnderlineTabItem<DetailTab>[] = [];
+  const tabItems = useMemo<{ value: DetailTab; label: string }[]>(() => {
+    const next: { value: DetailTab; label: string }[] = [];
     if (supportsUsageTrend) {
       next.push({ value: "usage", label: t("auth_files.detail_tab_usage") });
     }
@@ -378,12 +374,15 @@ export function AuthFileDetailModal({
       ) : (
         <div className="flex min-h-0 flex-1 flex-col">
           <AuthFileStatusAlert quotaState={quotaState} file={detailFile} />
-          <DetailUnderlineTabs
-            items={tabItems}
-            value={detailTab}
-            onChange={setDetailTab}
-            ariaLabel={detailTitle}
-          />
+          <Tabs value={detailTab} onValueChange={(next) => setDetailTab(next as DetailTab)}>
+            <TabsList aria-label={detailTitle}>
+              {tabItems.map((item) => (
+                <TabsTrigger key={item.value} value={item.value}>
+                  {item.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
 
           <ScrollFade
             // 底栏自带 1px 分隔线，缩小渐隐上限至 10px 避免把底端最后一行字段文案压灰变暗；

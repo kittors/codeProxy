@@ -270,7 +270,11 @@ export function RoutingConfigEditor({
         minWidth: 96,
         cell: (group) => {
           if (group.system) {
-            return <span className="font-mono text-sn-label">/</span>;
+            return (
+              <span className="text-sn-label">
+                <span className="font-mono leading-none">/</span>
+              </span>
+            );
           }
           const routes = editor.routesByGroup.get(group.name.trim().toLowerCase()) ?? [];
           const routePaths = routes.map((route) => route.path.trim()).filter(Boolean);

@@ -255,7 +255,9 @@ export function AccessRulesTab({
         width: GRID_WIDTH.name,
         overflowTooltip: true,
         cell: (item) => (
-          <span className="font-mono text-sm text-sn-label">{item.cidr}</span>
+          <span className="min-w-0 truncate text-sm text-sn-label">
+            <span className="font-mono leading-none">{item.cidr}</span>
+          </span>
         ),
       },
       {

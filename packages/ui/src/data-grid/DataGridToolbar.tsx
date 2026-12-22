@@ -292,20 +292,20 @@ export function GridFilterChips<T>({
   ];
 
   return (
-    <div className="relative h-7 min-w-0">
+    <div className="relative h-8 min-w-0">
       {chips.length === 0 ? (
         <p className="absolute inset-0 flex items-center px-1 text-xs text-sn-label3 transition-opacity duration-150 ease-sn-out">
           {placeholder ?? t("data_grid.no_active_filters")}
         </p>
       ) : null}
       <ul
-        className="flex h-7 min-w-0 flex-nowrap items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex h-8 min-w-0 flex-nowrap items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         aria-label={t("data_grid.active_filters")}
       >
         {chips.map((chip) => (
           <li
             key={chip.id}
-            className="sn-chip sn-tag sn-pop-in !h-7 max-w-[22rem] shrink-0 !gap-1.5 !text-xs"
+            className="sn-chip sn-tag sn-pop-in max-w-[22rem] shrink-0 !gap-1.5 !text-xs"
           >
             <span className="min-w-0 truncate">{chip.label}</span>
             <button
@@ -326,7 +326,7 @@ export function GridFilterChips<T>({
                 onFiltersChange({});
                 for (const chip of extra ?? []) chip.onRemove();
               }}
-              className="sn-btn sn-ghost sn-sm whitespace-nowrap"
+              className="sn-btn sn-ghost whitespace-nowrap"
             >
               {t("data_grid.clear_all_filters")}
             </button>

@@ -9,6 +9,8 @@ export {
 } from "./DataGridToolbar";
 export { GridViewMenu } from "./GridViewMenu";
 export { GridCellTooltip, GridTooltipRows } from "./GridCellTooltip";
+export { GridTwoLineCell } from "./GridTwoLineCell";
+export type { GridTwoLineCellProps } from "./GridTwoLineCell";
 export { GridPopover } from "./GridPopover";
 export { GRID_ROW_ACTIONS_COLUMN, GridRowActions, gridRowActionsColumn } from "./GridRowActions";
 export type { GridRowAction } from "./GridRowActions";

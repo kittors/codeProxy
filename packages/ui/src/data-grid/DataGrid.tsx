@@ -117,7 +117,21 @@ export function DataGrid<T>({
   // 更新 <colgroup> 与 table 宽度，避免每帧触发 React 重渲染与 500 单元格重建。
   const viewportWidthRef = useRef(0);
   const [scale, setScale] = useState(readRootScale);
+  const [isNarrowViewport, setIsNarrowViewport] = useState(() =>
+    typeof window !== "undefined" && typeof window.matchMedia === "function"
+      ? window.matchMedia("(max-width: 639px)").matches
+      : false,
+  );
   const [menu, setMenu] = useState<{ columnId: string; anchor: HTMLElement } | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
+    const mq = window.matchMedia("(max-width: 639px)");
+    const sync = () => setIsNarrowViewport(mq.matches);
+    sync();
+    mq.addEventListener?.("change", sync);
+    return () => mq.removeEventListener?.("change", sync);
+  }, []);
   const [announcement, setAnnouncement] = useState("");
   const movedColumnRef = useRef<{ columnId: string; viaKeyboard: boolean } | null>(null);
 
@@ -189,7 +203,7 @@ export function DataGrid<T>({
       ...visibleColumns.map((column) => ({
         id: column.id,
         width: designWidths[column.id],
-        pin: column.pin,
+        pin: isNarrowViewport && column.pin === "end" ? undefined : column.pin,
         grow: column.grow,
         minWidth: column.minWidth ?? DEFAULT_MIN_COLUMN_WIDTH,
         shrink:
@@ -200,7 +214,7 @@ export function DataGrid<T>({
             (column.minWidth !== undefined && column.minWidth < designWidths[column.id])),
       })),
     ],
-    [designWidths, fitColumns, leadingColumns, visibleColumns, widthOverrides],
+    [designWidths, fitColumns, isNarrowViewport, leadingColumns, visibleColumns, widthOverrides],
   );
 
   const layout = useMemo(
@@ -564,6 +578,7 @@ export function DataGrid<T>({
         designWidths,
         resizable,
         reorderEnabled,
+        unpinEnd: isNarrowViewport,
         canSort,
         activeSort,
         filters,
@@ -588,6 +603,7 @@ export function DataGrid<T>({
       handleColumnGripKeyDown,
       handleToggleFilterMenu,
       idBase,
+      isNarrowViewport,
       layout.widths,
       menu?.columnId,
       onFiltersChange,

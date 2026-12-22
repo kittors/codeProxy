@@ -406,13 +406,13 @@
     height: 2.25rem;
   }
 
-  /* 表格底部分页栏对齐 spec §3 sm (28px) 与整数字号（消除 30px / 12.5px / 10px）。 */
+  /* 表格底部分页栏对齐 spec §3 md (32px) 与整数字号，和工具栏控件同高同中线。 */
   .sn-tbl-foot {
     gap: 8px 16px;
     padding: 12px 16px;
   }
   .sn-tbl-foot .sn-tbl-ps.sn-select > .sn-trigger {
-    height: 1.75rem;
+    height: 2rem;
     padding: 0 8px 0 12px;
     gap: 4px;
     font-size: calc(0.75rem * var(--sn-font-scale, 1));
@@ -422,14 +422,15 @@
     padding: 0 8px 0 12px;
     font-size: calc(0.75rem * var(--sn-font-scale, 1));
   }
-  .sn-tbl-foot .sn-pager > .sn-btn.sn-sm.sn-ibtn {
-    width: 1.75rem;
-    height: 1.75rem;
+  .sn-tbl-foot .sn-pager > .sn-btn.sn-sm.sn-ibtn,
+  .sn-tbl-foot .sn-pager > .sn-btn.sn-ibtn {
+    width: 2rem;
+    height: 2rem;
   }
   .sn-tbl-foot .sn-pager .sn-pg,
   .sn-tbl-foot .sn-pager .sn-cur {
-    min-width: 1.75rem;
-    height: 1.75rem;
+    min-width: 2rem;
+    height: 2rem;
     font-size: calc(0.75rem * var(--sn-font-scale, 1));
   }
   /* 消除表头/单元格内勾选框因 inline-flex 按文字基线对齐导致的 0.41px 偏移。 */
@@ -492,7 +493,7 @@
 
   /* Satin 扩展按钮语义态（对齐 Satin 令牌，仅用于明确有后果的成功/警告操作与行内危险图标）。 */
   .sn-btn.sn-ghost-danger {
-    --sn-fg: var(--sn-danger);
+    --sn-fg: var(--sn-label3);
   }
   @media (hover: hover) {
     .sn-btn.sn-ghost-danger:hover {
@@ -500,8 +501,13 @@
       --sn-fg: var(--sn-danger);
     }
   }
+  .sn-btn.sn-ghost-danger:focus-visible,
+  .sn-btn.sn-ghost-danger.sn-is-focus {
+    --sn-fg: var(--sn-danger);
+  }
   .sn-btn.sn-ghost-danger:active {
     --sn-bg: var(--sn-b-danger-soft-active);
+    --sn-fg: var(--sn-danger);
   }
   .sn-btn.sn-success-fill {
     --sn-bg: var(--sn-success);

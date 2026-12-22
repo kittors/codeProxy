@@ -32,7 +32,7 @@ const tabsListSizeClass: Record<ControlSize, string> = {
 };
 
 const tabsTriggerPaddingBySize: Record<ControlSize, string> = {
-  sm: "!px-3 !text-xs",
+  sm: "!px-2 !text-xs",
   default: "!px-3 !text-sm",
   lg: "!px-4 !text-sm",
 };
@@ -178,7 +178,7 @@ export function TabsTrigger({
       onClick={onClick}
       {...buttonProps}
       className={[
-        "!inline-flex h-full shrink-0 items-center justify-center gap-2 whitespace-nowrap font-medium focus-visible:-outline-offset-2",
+        "box-border !inline-flex h-full shrink-0 items-center justify-center gap-1.5 whitespace-nowrap font-medium focus-visible:-outline-offset-2",
         tabsTriggerPaddingBySize[size],
         active && tone === "brand" ? "!text-[var(--sn-on-primary)]" : null,
         buttonProps.className,

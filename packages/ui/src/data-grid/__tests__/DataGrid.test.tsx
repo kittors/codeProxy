@@ -120,6 +120,29 @@ describe("DataGrid header", () => {
     expect(status.style.getPropertyValue("--sn-pin-x")).toBe("0px");
   });
 
+  test("窄屏（<640）取消右侧固定操作列，避免盖住内容", () => {
+    const origMatchMedia = window.matchMedia;
+    window.matchMedia = ((query: string) =>
+      ({
+        matches: /max-width:\s*639px/.test(query),
+        media: query,
+        onchange: null,
+        addListener: () => undefined,
+        removeListener: () => undefined,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+        dispatchEvent: () => false,
+      }) as unknown as MediaQueryList) as typeof window.matchMedia;
+    try {
+      render(<Harness />);
+      const status = screen.getByRole("columnheader", { name: /Status/ });
+      expect(status).not.toHaveAttribute("data-pin");
+      expect(status).not.toHaveClass("sn-pin-r");
+    } finally {
+      window.matchMedia = origMatchMedia;
+    }
+  });
+
   test("列宽把手可以用方向键调整并持久化，回车按内容自适应", async () => {
     render(<Harness id="grid-test" />);
     const handle = screen.getByRole("separator", {
