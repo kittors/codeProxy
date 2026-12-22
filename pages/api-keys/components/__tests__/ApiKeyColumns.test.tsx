@@ -209,9 +209,9 @@ describe("ApiKeyColumns", () => {
     expect(columns.find((column) => column.id === "select")).toBeUndefined();
     expect(nameColumn?.pin).toBe("start");
     expect(actionsColumn?.pin).toBe("end");
-    expect(actionsColumn?.width).toBe(160);
-    expect(actionsColumn?.minWidth).toBe(160);
-    expect(actionsColumn?.maxWidth).toBe(160);
+    expect(actionsColumn?.width).toBe(148);
+    expect(actionsColumn?.minWidth).toBe(148);
+    expect(actionsColumn?.maxWidth).toBe(148);
     expect(actionsColumn?.resizable).toBe(false);
     expect(actionsColumn?.hideable).toBe(false);
   });
@@ -257,7 +257,7 @@ describe("ApiKeyColumns", () => {
       "createdAt",
       "actions",
     ]);
-    expect(actionsColumn?.width).toBe(160);
+    expect(actionsColumn?.width).toBe(148);
 
     render(<div>{cellOf(actionsColumn, row)}</div>);
 

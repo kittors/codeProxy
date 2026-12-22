@@ -137,10 +137,10 @@ describe("createOwnedApiKeyColumns", () => {
     expect(columns.find((column) => column.id === "key")?.overflowTooltip).toBe(false);
     expect(columns.find((column) => column.id === "actions")?.overflowTooltip).toBe(false);
     const actionsColumn = columns.find((column) => column.id === "actions");
-    // 固定 160 设计像素、冻结在右侧、不能拖宽：四个图标按钮的位置
-    expect(actionsColumn?.width).toBe(160);
-    expect(actionsColumn?.minWidth).toBe(160);
-    expect(actionsColumn?.maxWidth).toBe(160);
+    // 固定 148 设计像素、冻结在右侧、不能拖宽：四个图标按钮的位置
+    expect(actionsColumn?.width).toBe(148);
+    expect(actionsColumn?.minWidth).toBe(148);
+    expect(actionsColumn?.maxWidth).toBe(148);
     expect(actionsColumn?.pin).toBe("end");
     expect(actionsColumn?.resizable).toBe(false);
   });

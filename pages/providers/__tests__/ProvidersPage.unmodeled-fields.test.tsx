@@ -303,7 +303,7 @@ describe("ProvidersPage keeps the fields it has no input for", () => {
       expect(body?.value).not.toHaveProperty("codex-tool-bridge");
 
       await user.click(screen.getByRole("button", { name: /^New$/ }));
-      const dialog = await screen.findByRole("dialog", { name: /Add OpenCode Go configuration/i });
+      const dialog = await screen.findByRole("dialog", { name: /New OpenCode Go configuration/i });
       await user.type(within(dialog).getByPlaceholderText("e.g. Gemini Primary"), "Go Second");
       await user.type(within(dialog).getByPlaceholderText(/Paste API Key/i), "go-key-second-0987");
       await user.click(within(dialog).getByRole("button", { name: /Save/ }));

@@ -227,7 +227,7 @@ describe("access policy editors", () => {
     );
     const dialog = screen.getByRole("dialog", { name: "New key" });
     await userEvent.type(within(dialog).getByRole("textbox", { name: "Name" }), "taken");
-    await userEvent.click(within(dialog).getByRole("button", { name: "New" }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "Create" }));
     expect(onSubmit).not.toHaveBeenCalled();
     expect(within(dialog).getByText("That name is already taken")).toBeInTheDocument();
 
@@ -236,7 +236,7 @@ describe("access policy editors", () => {
     await userEvent.type(name, "worker");
     await userEvent.click(within(dialog).getByRole("tab", { name: /Quota/ }));
     await userEvent.type(within(dialog).getByRole("textbox", { name: "Spend · Daily" }), "80");
-    await userEvent.click(within(dialog).getByRole("button", { name: "New" }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "Create" }));
     expect(onSubmit).not.toHaveBeenCalled();
     expect(within(dialog).getByText("Can't exceed the account limit of $50")).toBeInTheDocument();
 
@@ -244,7 +244,7 @@ describe("access policy editors", () => {
     await userEvent.clear(day);
     await userEvent.type(day, "40");
     await userEvent.type(within(dialog).getByRole("textbox", { name: "Tokens · Daily" }), "2M");
-    await userEvent.click(within(dialog).getByRole("button", { name: "New" }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "Create" }));
     expect(onSubmit).toHaveBeenCalledWith(
       expect.objectContaining({
         name: "worker",

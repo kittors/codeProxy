@@ -1012,7 +1012,7 @@ describe("ModelsPage", () => {
     expect(await screen.findByRole("option", { name: "Anthropic" })).toBeInTheDocument();
 
     await userEvent.type(screen.getByPlaceholderText(/search or create owner/i), "new-owner");
-    await userEvent.click(await screen.findByRole("option", { name: /new "new-owner"/i }));
+    await userEvent.click(await screen.findByRole("option", { name: /create "new-owner"/i }));
     await userEvent.click(within(dialog).getByRole("button", { name: /^save$/i }));
 
     await waitFor(() => {

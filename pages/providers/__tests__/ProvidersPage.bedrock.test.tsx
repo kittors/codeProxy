@@ -100,7 +100,7 @@ describe("ProvidersPage Bedrock tab", () => {
     );
 
     expect(await screen.findByRole("tab", { name: /Bedrock/ })).toBeInTheDocument();
-    expect(await screen.findByText("Add Bedrock configuration")).toBeInTheDocument();
+    expect(await screen.findByText("New Bedrock configuration")).toBeInTheDocument();
 
     await user.type(screen.getByPlaceholderText("e.g. Gemini Primary"), "AWS Production");
 
