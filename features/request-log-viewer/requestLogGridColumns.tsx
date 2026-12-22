@@ -73,9 +73,9 @@ function RowActions({
         <button
           type="button"
           aria-label={t("request_logs.row_actions", { id: row.id })}
-          className="sn-btn sn-ghost sn-sm sn-ibtn !h-7 !w-7 text-[var(--sn-label3)] hover:text-[var(--sn-label)]"
+          className="sn-btn sn-ghost sn-sm sn-ibtn text-[var(--sn-label3)] hover:text-[var(--sn-label)]"
         >
-          <MoreHorizontal size={15} aria-hidden="true" />
+          <MoreHorizontal size={16} aria-hidden="true" />
         </button>
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>

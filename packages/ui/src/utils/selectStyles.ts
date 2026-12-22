@@ -36,10 +36,10 @@ export const selectTriggerChip = [
   "disabled:cursor-not-allowed disabled:border-sn-line disabled:bg-sn-subtle disabled:text-sn-label-off disabled:active:scale-100",
 ].join(" ");
 
-/** 幽灵触发器（顶栏里的切换租户）：无边框无底色，跟随 Satin 控件圆角，悬停与展开共用一层浅灰。 */
+/** 幽灵触发器（顶栏里的切换租户）：无边框无底色，跟随 Satin 控件圆角，与顶栏 sm 控件同高（28px）。 */
 export const selectTriggerGhost = [
-  "inline-flex h-8 min-w-0 max-w-full items-center justify-between gap-1.5 rounded-[var(--sn-btn-r)] border-0 bg-transparent px-3",
-  "text-sm font-medium text-sn-label2 outline-none transition-colors duration-150 ease-[var(--sn-ease-out)]",
+  "inline-flex h-7 min-w-0 max-w-full items-center justify-between gap-1.5 rounded-[var(--sn-btn-r)] border-0 bg-transparent px-2",
+  "text-xs leading-4 font-medium text-sn-label2 outline-none transition-colors duration-150 ease-[var(--sn-ease-out)]",
   "hover:bg-sn-hover hover:text-sn-label data-[state=open]:bg-sn-hover data-[state=open]:text-sn-label",
   "disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent",
 ].join(" ");
@@ -60,7 +60,7 @@ export const selectPanel = "sn-menu sn-float sn-solid !p-0 overflow-hidden outli
 export const searchableSelectPanel = "sn-menu sn-float sn-solid !p-0 flex flex-col overflow-hidden outline-none";
 
 export const selectSearchRow =
-  "flex items-center gap-2 border-b border-[var(--sn-line)] px-3.5 py-2.5 transition-colors duration-150 focus-within:border-[var(--sn-line-control-hover)] [&:focus-within_svg]:text-[var(--sn-label2)]";
+  "flex items-center gap-2 border-b border-[var(--sn-line)] px-3 py-2 transition-colors duration-150 focus-within:border-[var(--sn-line-control-hover)] [&:focus-within_svg]:text-[var(--sn-label2)]";
 
 export const selectSearchInput =
   "h-6 w-full bg-transparent text-sm text-[var(--sn-label)] outline-none placeholder:text-[var(--sn-label3)]";
@@ -68,7 +68,7 @@ export const selectSearchInput =
 /** 选项：对齐 Satin `.sn-item`（圆角行 + 统一选中柔和底色 + --sn-b-ghost-hover 悬停/高亮反馈）。
  * 不在此写死 items-center，由 @layer satin 默认居中、@layer components 对多行富内容项自动顶对齐。 */
 export const selectOptionBase =
-  "sn-item flex w-full justify-start gap-2.5 border-0 text-left text-sm text-[var(--sn-label)] outline-none";
+  "sn-item flex w-full justify-start gap-2 border-0 text-left text-sm text-[var(--sn-label)] outline-none";
 
 export const selectOptionSelected = "sn-sel font-medium text-[var(--sn-label)]";
 
@@ -91,4 +91,4 @@ export const selectCheckboxBox = (checked: boolean) =>
 /** 浮层里的轻量文字操作（全选、清空、取消）。 */
 export const selectTextAction = "sn-btn sn-ghost sn-xs text-[var(--sn-label2)]";
 
-export const selectEmptyState = "px-2.5 py-3 text-center text-xs text-[var(--sn-label3)]";
+export const selectEmptyState = "px-3 py-3 text-center text-xs text-[var(--sn-label3)]";

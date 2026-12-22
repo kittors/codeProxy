@@ -1,9 +1,9 @@
 export type ControlSize = "sm" | "default" | "lg";
 
 export const controlHeightBySize: Record<ControlSize, string> = {
-  sm: "h-8",
-  default: "h-9",
-  lg: "h-10",
+  sm: "h-7",
+  default: "h-8",
+  lg: "h-9",
 };
 
 export const controlTextBySize: Record<ControlSize, string> = {
@@ -14,7 +14,7 @@ export const controlTextBySize: Record<ControlSize, string> = {
 
 export const controlPaddingBySize: Record<ControlSize, string> = {
   sm: "px-3",
-  default: "px-3.5",
+  default: "px-3",
   lg: "px-4",
 };
 

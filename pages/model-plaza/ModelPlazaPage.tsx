@@ -453,11 +453,11 @@ export function ModelPlazaPage() {
           />
           <Button
             variant="secondary"
-            size="sm"
+            size="md"
             onClick={() => void loadModels()}
             disabled={loading}
           >
-            <RefreshCw size={13} className={loading ? "animate-spin" : ""} />
+            <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
             {t("model_plaza.refresh")}
           </Button>
         </div>

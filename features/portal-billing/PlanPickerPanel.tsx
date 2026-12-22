@@ -286,7 +286,7 @@ export function PlanPickerPanel({
                 className={cn(
                   // 禁止使用 bg-sn-accent + text-white：深色模式下 --sn-accent 反转为近纯白会导致白底白字，
                   // 且左侧渠道选择不应与右侧 primary 支付主按钮争夺视觉焦点。
-                  "sn-btn !h-9 gap-2 !rounded-full !px-3.5 !text-xs font-medium",
+                  "sn-btn gap-2 !rounded-full !px-3 !text-xs font-medium",
                   active
                     ? "!bg-sn-accent-soft !text-sn-label !shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--sn-accent)_45%,transparent)]"
                     : "!bg-sn-raised !text-sn-label2 !border !border-sn-line-control hover:!bg-sn-hover-solid hover:!text-sn-label",

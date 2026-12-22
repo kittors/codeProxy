@@ -695,7 +695,7 @@ export function SearchableCheckboxMultiSelect({
                 )}
               </ScrollArea>
               {manualApply ? (
-                <div className="flex items-center justify-end gap-2 border-t border-[var(--sn-line)] px-3 py-2.5">
+                <div className="flex items-center justify-end gap-2 border-t border-[var(--sn-line)] px-3 py-2">
                   <button
                     type="button"
                     onClick={() => closeDropdown(true)}
@@ -707,7 +707,7 @@ export function SearchableCheckboxMultiSelect({
                     type="button"
                     onClick={applyDraftSelection}
                     disabled={!hasPendingChanges}
-                    className="sn-btn sn-primary sn-xs !h-7 !px-3.5 !text-xs"
+                    className="sn-btn sn-primary sn-xs"
                   >
                     {applyLabel}
                   </button>

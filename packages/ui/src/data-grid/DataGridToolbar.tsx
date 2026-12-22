@@ -106,7 +106,7 @@ export function GridSearchInput({
         }}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="sn-input sn-sm !h-8 [&::-webkit-search-cancel-button]:hidden"
+        className="sn-input [&::-webkit-search-cancel-button]:hidden"
       />
       <span className="sn-post">
         {value ? (
@@ -189,7 +189,7 @@ export function GridFacetFilter({
           setAnchor(event.currentTarget);
         }}
         className={[
-          "sn-btn sn-secondary sn-sm !h-8 shrink-0 !pl-3.5 !pr-2.5",
+          "sn-btn sn-secondary shrink-0 !pl-3 !pr-2",
           open ? "sn-is-open" : "",
           active ? "!bg-[var(--sn-fill-active)] !text-[var(--sn-label)]" : "",
         ]
@@ -326,7 +326,7 @@ export function GridFilterChips<T>({
                 onFiltersChange({});
                 for (const chip of extra ?? []) chip.onRemove();
               }}
-              className="sn-btn sn-ghost sn-sm !h-7 whitespace-nowrap"
+              className="sn-btn sn-ghost sn-sm whitespace-nowrap"
             >
               {t("data_grid.clear_all_filters")}
             </button>

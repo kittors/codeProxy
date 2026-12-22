@@ -203,11 +203,11 @@ export function DashboardPage() {
           </Tabs>
           <Button
             variant="secondary"
-            size="sm"
+            size="md"
             onClick={() => void refresh(range)}
             disabled={loading}
           >
-            <Icon name="refresh-cw" size={14} className={loading ? "animate-spin" : ""} />
+            <Icon name="refresh-cw" size={16} className={loading ? "animate-spin" : ""} />
             {t("dashboard.refresh")}
           </Button>
         </div>

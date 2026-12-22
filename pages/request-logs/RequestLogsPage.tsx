@@ -356,13 +356,13 @@ export function RequestLogsPage() {
         <div className="-m-1 flex flex-wrap items-center gap-1.5 p-1">
           <RequestLogsTimeRangeSelector value={timeRange} onChange={setTimeRange} />
           <MaskToggleButton
+            size="md"
             masked={masked}
             onToggle={() => setMasked((prev) => !prev)}
-            className="h-8 w-8"
           />
           <Button
             variant="ghost-danger"
-            size="sm"
+            size="md"
             onClick={() => {
               setClearOptions(DEFAULT_CLEAR_OPTIONS);
               setConfirmClearOpen(true);
@@ -370,13 +370,12 @@ export function RequestLogsPage() {
             disabled={loading || clearingLogs}
             aria-label={t("request_logs.clear_database_logs")}
             title={t("request_logs.clear_database_logs")}
-            className="h-8 w-8"
           >
-            <Trash2 size={15} aria-hidden="true" />
+            <Trash2 size={16} aria-hidden="true" />
           </Button>
           <Button
             variant="ghost"
-            size="sm"
+            size="md"
             // 刷新回到第一页：日志按时间倒序，新请求都在第一页。
             onClick={() => void fetchLogs(1, pageSize)}
             disabled={loading}
@@ -384,10 +383,10 @@ export function RequestLogsPage() {
             aria-label={t("request_logs.refresh")}
             title={t("request_logs.refresh")}
             // 加载中刷新按钮禁用但图标在转，别淡到看不清。
-            className="h-8 w-8 disabled:opacity-70"
+            className="disabled:opacity-70"
           >
             <RefreshCw
-              size={15}
+              size={16}
               className={loading ? "motion-reduce:animate-none motion-safe:animate-spin" : ""}
               aria-hidden="true"
             />

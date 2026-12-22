@@ -26,7 +26,6 @@ export function RequestLogGuardFilter({
   return (
     <div className={className}>
       <Select
-        size="sm"
         value={value}
         onChange={(next) => {
           if (isGuardFilterValue(next)) onChange(next);

@@ -415,7 +415,8 @@ export function MultiSelect({
         }}
         className={cn(
           getSelectTriggerBase(size, "multiline"),
-          "h-auto min-h-9 w-full justify-between py-1 text-left",
+          "h-auto w-full justify-between py-1 text-left",
+          size === "sm" ? "min-h-7" : size === "lg" ? "min-h-9" : "min-h-8",
         )}
       >
         <div className="flex min-w-0 flex-1 flex-wrap gap-1">

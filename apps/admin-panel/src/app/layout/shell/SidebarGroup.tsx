@@ -211,8 +211,8 @@ export function SidebarGroup({
           收起时 grid-template-rows: 0fr 仍归零无残留，展开后四边描边与焦点环完整无裁切。
         */}
         <div className="-mx-1 min-h-0 overflow-hidden px-1">
-          {/* 对齐 Satin 工作台侧栏：子项文字左缘精确对齐父级图标右侧（36px - 10px 内边距 = 26px 缩进）。 */}
-          <div className="space-y-0.5 py-1 pl-[26px]">
+          {/* 对齐 Satin 工作台侧栏：子项文字左缘对齐父级图标右侧。 */}
+          <div className="space-y-0.5 py-1 pl-7">
             {section.items.map((item) => (
               <SidebarItemLink
                 key={item.to}

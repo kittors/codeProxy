@@ -27,9 +27,9 @@ export const sidebarRowClass = (active: boolean) =>
 
 export function SidebarRowIcon({ icon: Icon, active }: { icon: MenuIconComponent; active: boolean }) {
   return (
-    <span className="grid h-8 w-[36px] shrink-0 place-items-center">
+    <span className="grid h-8 w-10 shrink-0 place-items-center">
       <Icon
-        size={17}
+        size={16}
         strokeWidth={active ? ACTIVE_ICON_STROKE : undefined}
         className={sidebarIconClass(Icon, active)}
         aria-hidden="true"

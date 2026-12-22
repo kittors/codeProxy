@@ -188,7 +188,7 @@ export function ImageResultCanvas({
               disabled={step < 0 ? activeIndex <= 0 : activeIndex >= images.length - 1}
               aria-label={t(key === "prev" ? "image_generation.prev_image" : "image_generation.next_image")}
               className={[
-                "sn-btn !absolute top-1/2 z-20 !h-8 !w-8 !p-0 -translate-y-1/2 !rounded-full hover:!bg-sn-overlay disabled:pointer-events-none disabled:opacity-35",
+                "sn-btn sn-ibtn !absolute top-1/2 z-20 -translate-y-1/2 !rounded-full hover:!bg-sn-overlay disabled:pointer-events-none disabled:opacity-35",
                 FLOATING,
                 side,
               ].join(" ")}

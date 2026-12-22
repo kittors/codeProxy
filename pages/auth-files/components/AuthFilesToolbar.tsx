@@ -337,9 +337,8 @@ export function AuthFilesToolbar({
     <HoverTooltip content={t("auth_files.model_owner_group")} placement="top">
       <Button
         variant="secondary"
-        size="sm"
+        size="md"
         className={[
-          "!h-8 px-3 text-xs",
           selectedModelOwner
             ? "bg-sn-accent-soft text-sn-accent-ink hover:bg-sn-accent-soft colorful:bg-emerald-50 colorful:text-emerald-700 colorful:hover:bg-emerald-100 colorful:dark:bg-emerald-400/10 colorful:dark:text-emerald-100 colorful:dark:hover:bg-emerald-400/15"
             : "",

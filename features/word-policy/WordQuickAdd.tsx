@@ -90,7 +90,10 @@ export function WordQuickAdd({ rules, limits, disabled = false, onAdd, onAddRege
             disabled={disabled}
             aria-label={t("content_moderation.words.quick_add_label")}
             placeholder={t("content_moderation.words.quick_add_placeholder")}
-            className="!min-h-9 !resize-none !py-2"
+            className={[
+              "!resize-none !py-1.5 leading-5",
+              text.includes("\n") ? "!min-h-8" : "!h-8 !min-h-8",
+            ].join(" ")}
             onChange={(event) => {
               setText(event.currentTarget.value);
               setFeedback(null);
@@ -99,16 +102,16 @@ export function WordQuickAdd({ rules, limits, disabled = false, onAdd, onAddRege
           />
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
-          <Button variant="primary" size="sm" disabled={disabled || text.trim() === ""} onClick={submit}>
-            <Plus size={14} />
+          <Button variant="primary" size="md" disabled={disabled || text.trim() === ""} onClick={submit}>
+            <Plus size={16} />
             {t("content_moderation.words.quick_add_submit")}
           </Button>
-          <Button variant="secondary" size="sm" disabled={disabled} onClick={onAddRegex}>
-            <Regex size={14} />
+          <Button variant="secondary" size="md" disabled={disabled} onClick={onAddRegex}>
+            <Regex size={16} />
             {t("content_moderation.words.add_regex")}
           </Button>
-          <Button variant="secondary" size="sm" disabled={disabled} onClick={onImport}>
-            <FileUp size={14} />
+          <Button variant="secondary" size="md" disabled={disabled} onClick={onImport}>
+            <FileUp size={16} />
             {t("content_moderation.words.import")}
           </Button>
         </div>

@@ -33,7 +33,7 @@ export function MaskToggleButton({
         title={label}
         className={className}
       >
-        <Icon name={masked ? "eye-off" : "eye"} size={15} />
+        <Icon name={masked ? "eye-off" : "eye"} size={size === "xs" ? 12 : size === "sm" ? 14 : 16} />
       </Button>
     </HoverTooltip>
   );

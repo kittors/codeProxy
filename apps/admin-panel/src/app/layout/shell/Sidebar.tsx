@@ -42,8 +42,8 @@ export function Sidebar({
       data-collapsed={collapsed ? "true" : "false"}
       className="cp-sidebar relative z-30 flex h-full shrink-0 flex-col overflow-hidden bg-[var(--sn-side-bg)] pb-2.5"
     >
-      {/* 顶栏高 42px，与右侧 ShellTopBar 严格同高同中轴；左右固定 10px 内边距 + 36px 图标槽锁定 28px 垂直中轴。 */}
-      <div className="relative flex h-[42px] shrink-0 items-center px-[10px]">
+      {/* 顶栏高 44px，与右侧 ShellTopBar 严格同高同中轴；左右固定 8px 内边距 + 40px 图标槽锁定 28px 垂直中轴。 */}
+      <div className="relative flex h-11 shrink-0 items-center px-2">
         {/*
           Logo 与收起按钮叠在同一个位置：平时显示 Logo，悬停或键盘聚焦时换成侧栏图标，
           点击切换收起/展开。两种状态共用一个按钮，所以收起前后它的位置和大小都不会变。
@@ -56,23 +56,23 @@ export function Sidebar({
           data-sidebar-toggle="true"
           data-tooltip={`${toggleLabel}  ${SHORTCUT_HINT}`}
           data-tooltip-placement="right"
-          className="group/logo grid h-[32px] w-[36px] shrink-0 place-items-center rounded-lg outline-none transition-colors duration-150 ease-[var(--sn-ease-out)] hover:bg-[var(--sn-fill-hover)] focus-visible:bg-[var(--sn-fill-hover)]"
+          className="group/logo grid h-8 w-10 shrink-0 place-items-center rounded-lg outline-none transition-colors duration-150 ease-[var(--sn-ease-out)] hover:bg-[var(--sn-fill-hover)] focus-visible:bg-[var(--sn-fill-hover)]"
         >
           <span
             data-sidebar-logo="true"
             className="col-start-1 row-start-1 grid place-items-center transition-[opacity,scale] duration-150 ease-[var(--sn-ease-out)] group-hover/logo:scale-90 group-hover/logo:opacity-0 group-focus-visible/logo:scale-90 group-focus-visible/logo:opacity-0"
           >
-            <LogoMark size={22} />
+            <LogoMark size={20} />
           </span>
           <Icon
             name="panel-left"
-            size={17}
+            size={16}
             className="col-start-1 row-start-1 scale-90 text-[var(--sn-label2)] opacity-0 transition-[opacity,scale] duration-200 ease-[var(--sn-ease-out-strong)] group-hover/logo:scale-100 group-hover/logo:opacity-100 group-focus-visible/logo:scale-100 group-focus-visible/logo:opacity-100"
           />
         </button>
         <span
           aria-hidden={collapsed}
-          className={`ml-1.5 min-w-0 flex-1 overflow-hidden pr-9 leading-tight whitespace-nowrap ${sidebarFadeClass(collapsed)}`}
+          className={`ml-1.5 min-w-0 flex-1 overflow-hidden pr-9 leading-4 whitespace-nowrap ${sidebarFadeClass(collapsed)}`}
         >
           <span className="block truncate text-sm font-semibold tracking-tight text-[var(--sn-label)]">
             {t("shell.console")}
@@ -91,12 +91,12 @@ export function Sidebar({
           data-tooltip={collapsed ? undefined : `${toggleLabel}  ${SHORTCUT_HINT}`}
           data-tooltip-placement="bottom"
           className={[
-            "sn-btn sn-ghost sn-sm sn-ibtn absolute right-[10px] top-1/2 -translate-y-1/2 text-[var(--sn-label3)] hover:text-[var(--sn-label)]",
+            "sn-btn sn-ghost sn-sm sn-ibtn absolute right-2 top-1/2 -translate-y-1/2 text-[var(--sn-label3)] hover:text-[var(--sn-label)]",
             "transition-[opacity,scale] ease-sn-out motion-reduce:transition-none",
             collapsed ? "pointer-events-none scale-90 opacity-0 duration-100" : "scale-100 opacity-100 delay-140 duration-160",
           ].join(" ")}
         >
-          <Icon name="panel-left" size={15} />
+          <Icon name="panel-left" size={14} />
         </button>
       </div>
       {/* 展开时上下渐隐；收起时关掉——渐隐用的 mask 会把伸出侧边栏的分区浮层一起裁掉。 */}

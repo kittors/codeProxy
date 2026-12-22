@@ -69,13 +69,12 @@ export function GridViewMenu<T>({
   return (
     <>
       <Button
-        size="sm"
+        size="md"
         aria-haspopup="dialog"
         aria-expanded={Boolean(anchor)}
         onClick={(event) => setAnchor(anchor ? null : event.currentTarget)}
-        className="h-8 px-3 text-xs"
       >
-        <Icon name="sliders-horizontal" size={13} />
+        <Icon name="sliders-horizontal" size={14} />
         {t("data_grid.view")}
         {hiddenCount > 0 ? (
           <span className="sn-badge sn-soft ml-0.5 tabular-nums">

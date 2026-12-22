@@ -192,64 +192,63 @@
 
 @layer satin {
   /*
-   * 跨控件尺寸对齐阶梯（与 controlHeightBySize 的 h-8 / h-9 / h-10 同源 rem）：
-   * - macOS (--ui-scale: 0.9, 1rem=14.4px): xs=23.4px / sm=28.8px / md=32.4px / lg=36px / xl=39.6px
-   * - Windows (--ui-scale: 1, 1rem=16px):   xs=26px   / sm=32px   / md=36px   / lg=40px / xl=44px
+   * 跨控件尺寸对齐阶梯（全平台默认根字号 16px，对齐 spec §3）：
+   * - xs=24px (1.5rem) / sm=28px (1.75rem) / md=32px (2rem) / lg=36px (2.25rem) / xl=44px (2.75rem)
    * 同一工具栏内的 Button、TextInput、Select、Tabs、SegmentedControl 永远严丝合缝同高，
    * 且跟随「外观 → 界面缩放」同步缩放。
    */
   .sn-btn {
-    --sn-h: 2.25rem;
-    --sn-px: 0.875rem;
-    --sn-fs: 0.875rem;
+    --sn-h: 2rem;
+    --sn-px: 0.75rem;
+    --sn-fs: 0.8125rem;
     --sn-icon: 16px;
   }
   .sn-btn.sn-xs {
-    --sn-h: 1.625rem;
+    --sn-h: 1.5rem;
     --sn-px: 0.5rem;
     --sn-r: max(4px, calc(var(--sn-btn-r) - 2px));
     --sn-fs: 0.75rem;
-    --sn-icon: 13px;
+    --sn-icon: 12px;
   }
   .sn-btn.sn-sm {
-    --sn-h: 2rem;
-    --sn-px: 0.75rem;
+    --sn-h: 1.75rem;
+    --sn-px: 0.5rem;
     --sn-r: max(4px, calc(var(--sn-btn-r) - 2px));
     --sn-fs: 0.75rem;
     --sn-icon: 14px;
   }
   .sn-btn.sn-lg {
-    --sn-h: 2.5rem;
-    --sn-px: 1.125rem;
+    --sn-h: 2.25rem;
+    --sn-px: 1rem;
     --sn-r: calc(var(--sn-btn-r) + 2px);
-    --sn-fs: 0.875rem;
+    --sn-fs: 0.8125rem;
     --sn-icon: 16px;
   }
 
   .sn-ibtn {
-    --sn-h: 2.25rem;
-    --sn-icon: 17px;
+    --sn-h: 2rem;
+    --sn-icon: 16px;
   }
   .sn-ibtn.sn-xs {
-    --sn-h: 1.625rem;
-    --sn-icon: 13px;
+    --sn-h: 1.5rem;
+    --sn-icon: 12px;
   }
   .sn-ibtn.sn-sm {
-    --sn-h: 2rem;
-    --sn-icon: 15px;
+    --sn-h: 1.75rem;
+    --sn-icon: 14px;
   }
   .sn-ibtn.sn-lg {
-    --sn-h: 2.5rem;
-    --sn-icon: 18px;
+    --sn-h: 2.25rem;
+    --sn-icon: 16px;
   }
 
   .sn-field {
     align-content: start;
   }
   .sn-input {
-    --sn-h: 2.25rem;
-    --sn-px: 11px;
-    font-size: calc(0.875rem * var(--sn-font-scale, 1));
+    --sn-h: 2rem;
+    --sn-px: 12px;
+    font-size: calc(0.8125rem * var(--sn-font-scale, 1));
   }
   /* 隐藏浏览器原生 number 输入框上下箭头，保持 Satin 纯净控件观感。 */
   input.sn-input[type="number"] {
@@ -262,94 +261,130 @@
     margin: 0;
   }
   .sn-input.sn-sm {
-    --sn-h: 2rem;
-    --sn-px: 9px;
+    --sn-h: 1.75rem;
+    --sn-px: 8px;
     padding-bottom: 0;
     font-size: calc(0.75rem * var(--sn-font-scale, 1));
   }
   .sn-input.sn-lg {
-    --sn-h: 2.5rem;
-    --sn-px: 12px;
-    font-size: calc(0.875rem * var(--sn-font-scale, 1));
+    --sn-h: 2.25rem;
+    --sn-px: 16px;
+    font-size: calc(0.8125rem * var(--sn-font-scale, 1));
   }
   .sn-input.sn-xl {
     --sn-h: max(44px, 2.75rem);
-    --sn-px: 13px;
+    --sn-px: 16px;
     font-size: calc(0.9375rem * var(--sn-font-scale, 1));
   }
   :is([data-radius="pill"], :root:not([data-radius])) .sn-input:not(textarea) {
-    --sn-px: 14px;
+    --sn-px: 16px;
   }
   :is([data-radius="pill"], :root:not([data-radius])) .sn-input.sn-sm:not(textarea) {
     --sn-px: 12px;
+  }
+  :is([data-radius="pill"], :root:not([data-radius])) .sn-input.sn-lg:not(textarea) {
+    --sn-px: 20px;
+  }
+  :is([data-radius="pill"], :root:not([data-radius])) .sn-input.sn-xl:not(textarea) {
+    --sn-px: 20px;
   }
   :is([data-radius="pill"], :root:not([data-radius])) .sn-btn:not(.sn-ibtn) {
     --sn-px: 1rem;
   }
   :is([data-radius="pill"], :root:not([data-radius])) .sn-btn.sn-sm:not(.sn-ibtn) {
-    --sn-px: 0.875rem;
+    --sn-px: 0.75rem;
   }
   :is([data-radius="pill"], :root:not([data-radius])) .sn-btn.sn-xs:not(.sn-ibtn) {
-    --sn-px: 0.625rem;
+    --sn-px: 0.5rem;
+  }
+  :is([data-radius="pill"], :root:not([data-radius])) .sn-btn.sn-lg:not(.sn-ibtn) {
+    --sn-px: 1.25rem;
   }
 
   /* 输入框前后缀：对齐 Satin 圆角同心间距；胶囊态自动让开左侧半圆弧线。 */
   .sn-ib > .sn-pre {
-    left: 11px;
+    left: 12px;
   }
   :is([data-radius="pill"], :root:not([data-radius])) .sn-ib > .sn-pre {
-    left: 13px;
+    left: 12px;
   }
   :is([data-radius="pill"], :root:not([data-radius])) .sn-ib.sn-has-pre > .sn-input {
     padding-left: 36px;
   }
   :is([data-radius="pill"], :root:not([data-radius])) .sn-ib.sn-has-pre > .sn-input.sn-sm {
-    padding-left: 34px;
+    padding-left: 32px;
   }
   /* 非按钮类后置图标/单位文本与前置图标左右光学对称，按钮保留 right: 4px 严格同心圆。 */
   .sn-ib > .sn-post:not(:has(button)) {
-    right: 11px;
+    right: 12px;
   }
   :is([data-radius="pill"], :root:not([data-radius])) .sn-ib > .sn-post:not(:has(button)) {
-    right: 13px;
+    right: 12px;
   }
   .sn-ib.sn-has-pre > .sn-input {
-    padding-left: 34px;
+    padding-left: 36px;
   }
   .sn-ib.sn-has-pre > .sn-input.sn-sm {
     padding-left: 32px;
   }
   .sn-ib.sn-has-post > .sn-input {
-    padding-right: 38px;
+    padding-right: 40px;
   }
   .sn-ib.sn-has-post > .sn-input.sn-xl {
     padding-right: 44px;
   }
   .sn-ib > .sn-post .sn-eye,
   .sn-ib > .sn-post .sn-clear {
-    width: calc(var(--sn-ib-h, 2.25rem) - 8px);
-    height: calc(var(--sn-ib-h, 2.25rem) - 8px);
+    width: calc(var(--sn-ib-h, 2rem) - 8px);
+    height: calc(var(--sn-ib-h, 2rem) - 8px);
     border-radius: max(4px, calc(var(--sn-btn-r) - 3px));
   }
   .sn-ib:has(> .sn-input.sn-sm) {
-    --sn-ib-h: 2rem;
+    --sn-ib-h: 1.75rem;
   }
   .sn-ib:has(> .sn-input.sn-lg) {
-    --sn-ib-h: 2.5rem;
+    --sn-ib-h: 2.25rem;
   }
   .sn-ib:has(> .sn-input.sn-xl) {
     --sn-ib-h: 2.75rem;
   }
 
-  /* 分段控件与标签页高度对齐按钮和下拉框。 */
+  /* 分段控件与标签页高度对齐按钮和下拉框（xs=24 / sm=28 / md=32 / lg=36）。 */
   .sn-seg {
-    height: 2.25rem;
-  }
-  .sn-seg.sn-sm {
     height: 2rem;
   }
+  .sn-seg.sn-sm {
+    height: 1.75rem;
+  }
   .sn-seg.sn-lg {
-    height: 2.5rem;
+    height: 2.25rem;
+  }
+
+  /* 表格底部分页栏对齐 spec §3 sm (28px) 与整数字号（消除 30px / 12.5px / 10px）。 */
+  .sn-tbl-foot {
+    gap: 8px 16px;
+    padding: 12px 16px;
+  }
+  .sn-tbl-foot .sn-tbl-ps.sn-select > .sn-trigger {
+    height: 1.75rem;
+    padding: 0 8px 0 12px;
+    gap: 4px;
+    font-size: calc(0.75rem * var(--sn-font-scale, 1));
+  }
+  .sn-tbl-foot .sn-tbl-ps.sn-select > .sn-menu .sn-item {
+    height: 2rem;
+    padding: 0 8px 0 12px;
+    font-size: calc(0.75rem * var(--sn-font-scale, 1));
+  }
+  .sn-tbl-foot .sn-pager > .sn-btn.sn-sm.sn-ibtn {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+  .sn-tbl-foot .sn-pager .sn-pg,
+  .sn-tbl-foot .sn-pager .sn-cur {
+    min-width: 1.75rem;
+    height: 1.75rem;
+    font-size: calc(0.75rem * var(--sn-font-scale, 1));
   }
   .sn-seg.sn-seg-block {
     display: grid;
@@ -687,18 +722,18 @@
     border-left: 1px solid var(--sn-workspace-line);
   }
 
-  /* 顶栏 ⌘K 命令面板触发器：融入 --sn-shell 顶栏，悬停清透抬起，带精致键帽提示。 */
+  /* 顶栏 ⌘K 命令面板触发器：融入 --sn-shell 顶栏，与 sm 控件（28px）严格同高同中线。 */
   .cp-cmdk-trigger {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    height: 1.875rem;
-    padding: 0 8px 0 10px;
+    height: 1.75rem;
+    padding: 0 8px 0 12px;
     border-radius: var(--sn-btn-r);
     background: color-mix(in srgb, var(--sn-raised) 76%, transparent);
     box-shadow: inset 0 0 0 1px var(--sn-line);
     color: var(--sn-label3);
-    font: 400 calc(0.75rem * var(--sn-font-scale, 1)) / 1 var(--sn-sans);
+    font: 400 calc(0.75rem * var(--sn-font-scale, 1)) / calc(1rem * var(--sn-font-scale, 1)) var(--sn-sans);
     cursor: pointer;
     transition:
       background-color 140ms var(--sn-ease-out),
@@ -731,12 +766,12 @@
   .cp-cmdk-kbd {
     display: inline-flex;
     align-items: center;
-    height: 18px;
-    padding: 0 5px;
+    height: 16px;
+    padding: 0 4px;
     border-radius: 4px;
     background: var(--sn-fill-subtle);
     box-shadow: inset 0 0 0 1px var(--sn-line);
-    font: 500 11px / 1 var(--sn-sans);
+    font: 500 11px / 16px var(--sn-sans);
     color: var(--sn-label3);
   }
 
@@ -904,7 +939,7 @@
     height: auto;
     min-height: 32px;
     padding-block: 4px;
-    line-height: calc(18px * var(--sn-font-scale, 1));
+    line-height: calc(20px * var(--sn-font-scale, 1));
     overflow-x: clip;
     overflow-y: visible;
     justify-content: flex-start;

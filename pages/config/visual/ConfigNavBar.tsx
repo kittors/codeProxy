@@ -86,7 +86,7 @@ export function ConfigGroupTabs({
       role="tablist"
       aria-label={t("config_ui.groups_label")}
       onKeyDown={onKeyDown}
-      className="scrollbar-hidden relative flex max-w-full gap-1 overflow-x-auto rounded-xl bg-sn-sunken p-1"
+      className="scrollbar-hidden relative flex h-8 max-w-full items-center gap-1 overflow-x-auto rounded-xl bg-sn-sunken p-1"
     >
       <span
         aria-hidden="true"
@@ -110,14 +110,14 @@ export function ConfigGroupTabs({
             tabIndex={focusable ? 0 : -1}
             onClick={() => onChange(def.id)}
             className={cn(
-              "relative z-[1] flex shrink-0 items-center gap-2 rounded-[var(--sn-btn-r)] py-1.5 pr-3 pl-1.5 text-sm font-medium transition-colors",
+              "relative z-[1] flex h-6 shrink-0 items-center gap-1.5 rounded-[var(--sn-btn-r)] pr-3 pl-1 text-sm font-medium transition-colors",
               selected ? "text-sn-label" : "text-sn-label2 hover:text-sn-label",
             )}
           >
             <span
               aria-hidden="true"
               className={cn(
-                "relative grid h-7 w-7 shrink-0 place-items-center rounded-lg transition-colors [&_svg]:size-[15px]",
+                "relative grid h-5 w-5 shrink-0 place-items-center rounded-md transition-colors [&_svg]:size-3.5",
                 selected
                   ? cn("bg-sn-accent-soft text-sn-accent-ink icon-hue:shadow-xs", HUE_SOLID[def.hue])
                   : cn("text-sn-label3", HUE_TILE[def.hue]),

@@ -274,7 +274,7 @@ export function VisualConfigEditor({
               placeholder={t("config_ui.search_placeholder")}
               aria-label={t("config_ui.search_label")}
               className="w-full min-w-0 sm:w-72"
-              startAdornment={<Search size={15} className="text-sn-label3" aria-hidden="true" />}
+              startAdornment={<Search size={16} className="text-sn-label3" aria-hidden="true" />}
               endAdornment={
                 query ? (
                   <button

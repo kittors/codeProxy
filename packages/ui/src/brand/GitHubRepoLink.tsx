@@ -55,9 +55,9 @@ const SIZE_CLASS: Record<NonNullable<GitHubRepoLinkProps["size"]>, string> = {
 };
 
 const ICON_SIZE: Record<NonNullable<GitHubRepoLinkProps["size"]>, number> = {
-  sm: 15,
+  sm: 14,
   md: 16,
-  lg: 18,
+  lg: 16,
 };
 
 /**
@@ -105,14 +105,14 @@ export function GitHubRepoLink({
         data-tip-side="bottom"
         data-github-repo-link="badge"
         className={cn(
-          "sn-btn sn-secondary sn-sm !h-8 !gap-2 !rounded-full !px-3.5 text-xs font-medium text-[var(--sn-label)] shadow-[var(--sn-b-lift)]",
+          "sn-btn sn-secondary sn-sm !gap-2 !rounded-full !px-3 text-xs font-medium text-[var(--sn-label)] shadow-[var(--sn-b-lift)]",
           className,
         )}
         {...props}
       >
-        <GitHubIcon size={15} />
+        <GitHubIcon size={14} />
         <span className="font-mono text-xs tracking-tight">{resolvedLabel}</span>
-        <SatinIcon name="arrow-up-right" size={13} className="sn-after text-[var(--sn-label3)]" />
+        <SatinIcon name="arrow-up-right" size={12} className="sn-after text-[var(--sn-label3)]" />
       </a>
     );
   }

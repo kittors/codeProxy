@@ -32,7 +32,7 @@ const tabsListSizeClass: Record<ControlSize, string> = {
 };
 
 const tabsTriggerPaddingBySize: Record<ControlSize, string> = {
-  sm: "!px-2.5 !text-xs",
+  sm: "!px-3 !text-xs",
   default: "!px-3 !text-sm",
   lg: "!px-4 !text-sm",
 };

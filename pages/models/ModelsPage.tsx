@@ -906,6 +906,7 @@ export function ModelsPage() {
               actions={
                 <div className="flex flex-wrap items-center justify-end gap-2">
                   <TextInput
+                    size="sm"
                     value={searchFilter}
                     onChange={(e) => setSearchFilter(e.target.value)}
                     placeholder={t("models_page.search")}
@@ -1065,6 +1066,7 @@ export function ModelsPage() {
           actions={
             <div className="flex flex-wrap items-center justify-end gap-2">
               <TextInput
+                size="sm"
                 value={searchFilter}
                 onChange={(e) => setSearchFilter(e.target.value)}
                 placeholder={t("models_page.search")}

@@ -158,8 +158,8 @@ export function LanguageSelector({
         data-tip={tooltip}
         data-tip-side="bottom"
       >
-        <SatinIcon name="compass" size={15} />
-        <span className="text-xs font-semibold leading-none">{shortLabel}</span>
+        <SatinIcon name="compass" size={14} />
+        <span className="text-xs leading-4 font-semibold">{shortLabel}</span>
       </button>
 
       {floating.mounted
