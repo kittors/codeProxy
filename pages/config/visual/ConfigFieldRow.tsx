@@ -7,6 +7,8 @@ import {
   Callout,
   ChoiceCards,
   SettingRow,
+  StatusTag,
+  Tag,
   Textarea,
   TextInput,
   ToggleSwitch,
@@ -19,13 +21,11 @@ import {
 } from "./configSchema";
 import { fieldDescriptionKey, fieldLabelKey } from "./configSearch";
 
-// 「需重启」是要留意的变更（琥珀），「安全相关」是说明（天蓝）；「影响费用」简约风格同为琥珀
-// （红色只留给错误），多彩风格是红色。
-const BADGE_TONE: Record<ConfigBadge, string> = {
-  restart: "bg-amber-500/10 text-amber-700 dark:text-amber-300",
-  security: "bg-sky-500/10 text-sky-700 dark:text-sky-300",
-  cost: "bg-amber-500/10 text-amber-700 dark:text-amber-300 colorful:bg-rose-500/10 colorful:text-rose-700 colorful:dark:text-rose-300",
-};
+// 「需重启」/「影响费用」是要留意的变更（琥珀无点）；「安全相关」用中性分类标签。
+const BADGE_TONE = {
+  restart: "warn",
+  cost: "warn",
+} as const;
 
 export function configFieldDomId(fieldId: string) {
   return `config-field-${fieldId}`;
@@ -164,17 +164,17 @@ export function ConfigFieldRow({
       badges={
         field.badges?.length ? (
           <span className="flex flex-wrap gap-1">
-            {field.badges.map((badge) => (
-              <span
-                key={badge}
-                className={[
-                  "rounded-full px-2 py-0.5 text-2xs font-medium",
-                  BADGE_TONE[badge],
-                ].join(" ")}
-              >
-                {t(`config_ui.badges.${badge}`)}
-              </span>
-            ))}
+            {field.badges.map((badge: ConfigBadge) =>
+              badge === "security" ? (
+                <Tag key={badge} tone="neutral">
+                  {t(`config_ui.badges.${badge}`)}
+                </Tag>
+              ) : (
+                <StatusTag key={badge} tone={BADGE_TONE[badge]} dot={false}>
+                  {t(`config_ui.badges.${badge}`)}
+                </StatusTag>
+              ),
+            )}
           </span>
         ) : null
       }

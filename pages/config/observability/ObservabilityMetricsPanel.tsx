@@ -44,7 +44,7 @@ function SnippetCopyButton({ text }: { text: string }) {
   return (
     <button
       type="button"
-      className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-2xs text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+      className="inline-flex items-center gap-1 rounded px-2 py-1 text-2xs text-white/60 transition-colors hover:bg-white/10 hover:text-white"
       onClick={() =>
         void copyTextToClipboard(text).then((ok) => {
           if (ok) setCopied(true);

@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { ShieldCheck, ShieldOff } from "@code-proxy/ui/icons";
-import { AnimatedNumber, Button, NumberFlow, SegmentedControl, Skeleton, surface } from "@code-proxy/ui";
+import { AnimatedNumber, Button, EmptyState, NumberFlow, SegmentedControl, Skeleton, StatusTag, surface } from "@code-proxy/ui";
 import type { MaskSummary } from "@code-proxy/api-client";
 import { formatCompact } from "./format";
 import { MaskingDayBars } from "./MaskingDayBars";
@@ -36,56 +36,51 @@ export function MaskingSummaryCard({
   scope?: "tenant" | "portal";
 }) {
   const { t, i18n } = useTranslation();
-  const card = `${surface({ radius: "3xl" })} p-4`;
+  const card = `${surface({ radius: "xl" })} p-4`;
 
   if (summary && summary.requests === 0 && !enabled) {
     return (
-      <section className={`${card} flex flex-col items-center gap-3 py-12 text-center`}>
-        <span className="grid size-11 place-items-center rounded-full bg-sn-label/[0.05] text-sn-label3 dark:bg-white/[0.07]">
-          <ShieldOff size={20} aria-hidden="true" />
-        </span>
-        {scope === "portal" ? (
-          <>
-            <h2 className="text-base font-semibold text-sn-label">{t("privacy_masking.portal.off_title")}</h2>
-            <p className="max-w-md text-sm text-sn-label3">{t("privacy_masking.portal.off_desc")}</p>
-          </>
-        ) : (
-          <>
-            <h2 className="text-base font-semibold text-sn-label">{t("privacy_masking.off.title")}</h2>
-            <p className="max-w-md text-sm text-sn-label3">{t("privacy_masking.off.description")}</p>
-            <Button size="sm" variant="primary" onClick={onOpenSettings}>
-              <ShieldCheck size={14} aria-hidden="true" />
-              {t("privacy_masking.off.turn_on")}
-            </Button>
-          </>
-        )}
+      <section className={card}>
+        <EmptyState
+          icon={<ShieldOff size={20} aria-hidden="true" />}
+          title={
+            scope === "portal"
+              ? t("privacy_masking.portal.off_title")
+              : t("privacy_masking.off.title")
+          }
+          description={
+            scope === "portal"
+              ? t("privacy_masking.portal.off_desc")
+              : t("privacy_masking.off.description")
+          }
+          action={
+            scope === "portal" ? undefined : (
+              <Button size="sm" variant="primary" onClick={onOpenSettings}>
+                <ShieldCheck size={14} aria-hidden="true" />
+                {t("privacy_masking.off.turn_on")}
+              </Button>
+            )
+          }
+        />
       </section>
     );
   }
 
   return (
     <section className={card} aria-labelledby="pm-summary-title">
-      <header className="flex flex-wrap items-start justify-between gap-3">
+      <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 id="pm-summary-title" className="text-base font-semibold text-sn-label">
+          <h2 id="pm-summary-title" className="text-base leading-6 font-semibold text-sn-label">
             {t("privacy_masking.summary.title")}
           </h2>
-          <p className="mt-0.5 text-xs text-sn-label3">
+          <p className="mt-0.5 text-xs leading-4 text-sn-label3">
             {enabled ? t("privacy_masking.summary.subtitle_on") : t("privacy_masking.summary.subtitle_off")}
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span
-            className={[
-              "inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-medium",
-              enabled
-                ? "bg-violet-500/10 text-violet-700 dark:bg-violet-400/15 dark:text-violet-200"
-                : "bg-sn-label/[0.05] text-sn-label3 dark:bg-white/[0.07]",
-            ].join(" ")}
-          >
-            <span aria-hidden="true" className={`size-1.5 rounded-full ${enabled ? "bg-violet-500" : "bg-sn-label3"}`} />
+          <StatusTag tone={enabled ? "ok" : "neutral"}>
             {enabled ? t("privacy_masking.status_on") : t("privacy_masking.status_off")}
-          </span>
+          </StatusTag>
           <SegmentedControl
             size="sm"
             ariaLabel={t("privacy_masking.range_aria")}
@@ -146,9 +141,7 @@ export function MaskingSummaryCard({
               channelsSelectable={scope !== "portal"}
             />
           ) : (
-            <div className="grid place-items-center rounded-xl border border-sn-line bg-sn-raised px-6 py-10 text-center text-sm text-sn-label3">
-              {t("privacy_masking.summary.nothing_yet")}
-            </div>
+            <EmptyState compact title={t("privacy_masking.summary.nothing_yet")} />
           )}
         </div>
       ) : (

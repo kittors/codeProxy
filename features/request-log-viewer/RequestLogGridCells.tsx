@@ -15,7 +15,7 @@ import {
   formatUsd,
   isSameLocalDay,
 } from "@code-proxy/ui";
-import { CircleHelp, Globe, Package, SquareTerminal } from "@code-proxy/ui/icons";
+import { ArrowRight, CircleHelp, Globe, Package, SquareTerminal } from "@code-proxy/ui/icons";
 import { useTranslation } from "react-i18next";
 import { describeRequestLogClient } from "./requestLogClients";
 import { loopStoppedExplanation } from "./requestLogGuard";
@@ -316,11 +316,9 @@ export function RequestLogTokensCell({
       <GridTwoLineCell
         align="end"
         primary={
-          <span className="inline-flex items-baseline gap-1 whitespace-nowrap text-sn-label">
+          <span className="inline-flex items-center gap-1 whitespace-nowrap text-sn-label">
             {number("input", input)}
-            <span className="text-2xs text-sn-label-off" aria-hidden="true">
-              →
-            </span>
+            <ArrowRight size={12} aria-hidden="true" className="shrink-0 text-sn-label-off" />
             {output > 0 ? number("output", output) : <span className="text-sn-label-off">{DASH}</span>}
           </span>
         }
@@ -522,7 +520,7 @@ export function RequestLogStatusCell({
   const label = t(loop ? "request_logs.status_loop_stopped" : "request_logs.status_failed");
   const hint = loop ? loopStoppedExplanation(t, row.guardKind) : t("request_logs.view_error");
   const tagClassName = [
-    "sn-tag sn-sm",
+    "sn-tag",
     loop ? "sn-warn" : "sn-bad",
     onOpenError ? "cursor-pointer transition-opacity hover:opacity-80" : null,
   ]

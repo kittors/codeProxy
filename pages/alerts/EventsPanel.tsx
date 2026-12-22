@@ -7,19 +7,18 @@ import type {
   AlertEventDelivery,
   AlertSeverity,
 } from "@code-proxy/api-client";
-import { Button, DataGrid, NumberFlowText, surface, type DataGridColumn } from "@code-proxy/ui";
+import { Button, DataGrid, NumberFlowText, StatusTag, surface, type DataGridColumn, type StatusTagTone } from "@code-proxy/ui";
 import { formatEventTime } from "./eventFormat";
 
-// 语义色只用淡底 + 同色字（和 IP 防护的尝试记录同一套），深色下换浅一档的字色。
-const SEVERITY_TONE: Record<AlertSeverity, string> = {
-  info: "bg-sky-500/10 text-sky-700 dark:text-sky-300",
-  warning: "bg-amber-500/10 text-amber-800 dark:text-amber-200",
-  critical: "bg-rose-500/10 text-rose-700 dark:text-rose-300",
+const SEVERITY_TONE: Record<AlertSeverity, StatusTagTone> = {
+  info: "neutral",
+  warning: "warn",
+  critical: "bad",
 };
 
-const DELIVERY_TONE: Record<AlertDeliveryStatus, { chip: string; icon: SatinIconComponent }> = {
-  sent: { chip: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300", icon: Check },
-  failed: { chip: "bg-rose-500/10 text-rose-700 dark:text-rose-300", icon: X },
+const DELIVERY_TONE: Record<AlertDeliveryStatus, { tone: StatusTagTone; icon: SatinIconComponent }> = {
+  sent: { tone: "ok", icon: Check },
+  failed: { tone: "bad", icon: X },
 };
 
 function DeliveryItem({ delivery }: { delivery: AlertEventDelivery }) {
@@ -30,9 +29,7 @@ function DeliveryItem({ delivery }: { delivery: AlertEventDelivery }) {
   const reason = delivery.error;
   return (
     <li className="min-w-0">
-      <span
-        className={`inline-flex max-w-full items-center gap-1 rounded-full px-2 py-px text-2xs font-medium ${tone.chip}`}
-      >
+      <StatusTag tone={tone.tone} dot={false} className="max-w-full">
         <Icon size={12} aria-hidden="true" className="shrink-0" />
         <span className="truncate">{delivery.channel_name || delivery.channel_id}</span>
         <span className="sr-only">
@@ -40,7 +37,7 @@ function DeliveryItem({ delivery }: { delivery: AlertEventDelivery }) {
             defaultValue: delivery.status,
           })}
         </span>
-      </span>
+      </StatusTag>
       {reason ? (
         <span className="mt-0.5 block break-words text-2xs leading-4 text-sn-label3" title={reason}>
           {reason}
@@ -101,11 +98,9 @@ export function EventsPanel({
         header: header("severity"),
         width: 96,
         cell: (event) => (
-          <span
-            className={`inline-flex whitespace-nowrap rounded-full px-2 py-px text-2xs font-medium ${SEVERITY_TONE[event.severity] ?? SEVERITY_TONE.info}`}
-          >
+          <StatusTag tone={SEVERITY_TONE[event.severity] ?? SEVERITY_TONE.info}>
             {t(`alerts_page.events.severity.${event.severity}`, { defaultValue: event.severity })}
-          </span>
+          </StatusTag>
         ),
       },
       {
@@ -164,7 +159,7 @@ export function EventsPanel({
   return (
     <section
       aria-labelledby="alerts-events-title"
-      className={`p-4 [--sn-inner-radius:var(--radius-lg)] ${surface({ radius: "3xl" })}`}
+      className={`p-4 [--sn-inner-radius:var(--radius-lg)] ${surface({ radius: "xl" })}`}
     >
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">

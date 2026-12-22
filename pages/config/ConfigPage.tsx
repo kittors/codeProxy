@@ -24,7 +24,7 @@ import {
   useVisualConfig,
   type LiveConfig,
 } from "@features/visual-config-editor";
-import { Button, Callout, Card, SkeletonSection } from "@code-proxy/ui";
+import { Button, Callout, Card, PageHeader, SkeletonSection } from "@code-proxy/ui";
 import { ConfirmModal } from "@code-proxy/ui";
 import { EmptyState } from "@code-proxy/ui";
 import { TextInput } from "@code-proxy/ui";
@@ -541,10 +541,11 @@ export function ConfigPage() {
       data-page-fill="always"
       className={
         visualLayoutEnabled
-          ? "-mx-1 flex min-h-0 flex-1 flex-col gap-6 overflow-x-hidden px-1"
-          : "-mx-1 space-y-6 overflow-x-hidden px-1"
+          ? "flex min-h-0 flex-1 flex-col overflow-x-hidden"
+          : "overflow-x-hidden"
       }
     >
+      <PageHeader title={t("shell.nav_config")} />
       <div className={visualLayoutEnabled ? "flex min-h-0 flex-1 flex-col gap-4" : undefined}>
         <Tabs value={tab} onValueChange={(next) => handleTabChange(next as ConfigTab)}>
           {/* 可视化模式下这个切换放进编辑器工具栏的最右侧（和分组页签、搜索同一行），
@@ -651,7 +652,7 @@ export function ConfigPage() {
                             }
                           />
                           <p className="text-xs text-sn-label3">
-                            Enter: next · Shift+Enter: prev · Results:
+                            {t("config_page.search_shortcuts_results")}
                             <span className="ml-1 font-mono tabular-nums">
                               {!lastSearchedQuery.trim()
                                 ? t("config_page.not_searched")
@@ -661,7 +662,7 @@ export function ConfigPage() {
                             </span>
                           </p>
                         </div>
-                        <div className="flex h-11 items-center justify-end gap-1.5">
+                        <div className="flex h-8 items-center justify-end gap-2">
                           <HoverTooltip
                             content={t("config_page.prev_match_hint")}
                             placement="top"
@@ -669,7 +670,7 @@ export function ConfigPage() {
                           >
                             <Button
                               variant="ghost"
-                              size="sm"
+                              size="md"
                               onClick={() => executeSearch("prev")}
                               disabled={!searchStats.total}
                               aria-label={t("config_page.prev_match")}
@@ -684,7 +685,7 @@ export function ConfigPage() {
                           >
                             <Button
                               variant="ghost"
-                              size="sm"
+                              size="md"
                               onClick={() => executeSearch("next")}
                               disabled={!searchStats.total}
                               aria-label={t("config_page.next_match")}

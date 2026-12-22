@@ -47,13 +47,13 @@ export function MaskingExplainer() {
   ];
 
   return (
-    <section className={`${surface({ radius: "3xl" })} overflow-hidden`}>
+    <section className={`${surface({ radius: "xl" })} overflow-hidden`}>
       <button
         type="button"
         aria-expanded={open}
         aria-controls={bodyId}
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center gap-3 px-5 py-3 text-left transition-colors hover:bg-sn-label/[0.02] dark:hover:bg-white/[0.03]"
+        className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-sn-label/[0.02] dark:hover:bg-white/[0.03]"
       >
         <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-violet-500/10 text-violet-600 dark:bg-violet-400/15 dark:text-violet-300">
           <ShieldCheck size={20} aria-hidden="true" />
@@ -68,7 +68,7 @@ export function MaskingExplainer() {
           className={`shrink-0 text-sn-label3 transition-transform duration-200 ${open ? "rotate-90" : ""}`}
         />
       </button>
-      <div id={bodyId} hidden={!open} className="px-5 pb-5">
+      <div id={bodyId} hidden={!open} className="px-4 pb-4">
         <ol className="grid gap-2 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)] md:items-stretch">
           {steps.map((step, index) => (
             <li key={step.key} className="contents">
@@ -77,7 +77,7 @@ export function MaskingExplainer() {
                   <ArrowRight size={14} />
                 </span>
               ) : null}
-              <div className="rounded-xl border border-sn-line bg-sn-raised px-3 py-3">
+              <div className="rounded-lg border border-sn-line bg-sn-raised p-3">
                 <p className="text-2xs font-medium text-sn-label3">
                   {index + 1}. {step.label}
                 </p>

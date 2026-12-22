@@ -8,6 +8,7 @@ import {
   SegmentedControl,
   SettingGroup,
   SettingRow,
+  StatusTag,
   TextInput,
   ToggleSwitch,
 } from "@code-proxy/ui";
@@ -87,10 +88,9 @@ export function MaskingSettingsPanel({
       {dirty && actionsSlot
         ? createPortal(
             <>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-2 py-1 text-xs font-medium text-amber-800 dark:text-amber-200">
-                <span aria-hidden="true" className="size-1.5 rounded-full bg-amber-500" />
+              <StatusTag tone="warn" role="status">
                 {t("privacy_masking.settings.unsaved")}
-              </span>
+              </StatusTag>
               {/* xs 和页签条同高（h-8）：钉住区出现保存操作时不长高，下面的内容不跳 */}
               <Button size="xs" variant="ghost" disabled={saving} onClick={() => setDraft(settings)}>
                 <Undo2 size={14} aria-hidden="true" />
