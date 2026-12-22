@@ -681,3 +681,11 @@ export function formatDayLabel(date: Date): string {
   const day = date.getDate().toString().padStart(2, "0");
   return `${year}-${month}-${day}`;
 }
+
+/** 将分值整数转换为表单输入 / min / max 使用的两位小数字符串（如 1250 -> "12.50"）。 */
+export function formatCentsInput(cents: number): string {
+  return formatFixedNumber(toFiniteNumber(cents) / 100, {
+    fractionDigits: 2,
+    useGrouping: false,
+  });
+}

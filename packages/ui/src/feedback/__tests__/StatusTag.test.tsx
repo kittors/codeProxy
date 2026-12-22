@@ -54,6 +54,42 @@ describe("Tag", () => {
     const planTag = screen.getByText("PRO");
     expect(planTag).toHaveClass("border", "text-[var(--brand-text)]");
     expect(planTag.getAttribute("style")).toContain("--brand");
+
+    rerender(
+      <Tag tone="ok" size="compact">
+        正常
+      </Tag>,
+    );
+    expect(screen.getByText("正常")).toHaveClass("h-4", "px-1.5", "text-2xs", "text-emerald-700");
+
+    let clicked = false;
+    rerender(
+      <Tag
+        tone="info"
+        onClick={() => {
+          clicked = true;
+        }}
+      >
+        可点
+      </Tag>,
+    );
+    const clickable = screen.getByRole("button", { name: "可点" });
+    clickable.click();
+    expect(clicked).toBe(true);
+
+    let removed = false;
+    rerender(
+      <Tag
+        onRemove={() => {
+          removed = true;
+        }}
+        removeLabel="移除标签"
+      >
+        可删
+      </Tag>,
+    );
+    screen.getByRole("button", { name: "移除标签" }).click();
+    expect(removed).toBe(true);
   });
 });
 
