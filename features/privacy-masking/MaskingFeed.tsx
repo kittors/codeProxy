@@ -115,7 +115,7 @@ export function MaskingFeed({
             key={filter.key}
             type="button"
             onClick={() => onClearFilter(filter.key)}
-            className="sn-btn !h-auto gap-1 !rounded-full !bg-violet-500/10 !py-1 !pr-1.5 !pl-2.5 !text-xs font-medium !text-violet-700 !shadow-none hover:!bg-violet-500/15 dark:!bg-violet-400/15 dark:!text-violet-200"
+            className="sn-btn !h-auto gap-1 !rounded-full !bg-violet-500/10 !py-1 !pr-1.5 !pl-2 !text-xs font-medium !text-violet-700 !shadow-none hover:!bg-violet-500/15 dark:!bg-violet-400/15 dark:!text-violet-200"
             title={t("privacy_masking.feed.clear_filter")}
           >
             {filter.label}
@@ -208,11 +208,11 @@ function RowGlyph({
   fallbackClassName?: string;
 }) {
   return (
-    <span aria-hidden="true" className="grid size-[13px] shrink-0 place-items-center">
+    <span aria-hidden="true" className="grid size-3.5 shrink-0 place-items-center">
       {vendor && hasVendorIcon(vendor) ? (
-        <VendorIcon modelId={vendor} size={13} />
+        <VendorIcon modelId={vendor} size={14} />
       ) : (
-        <Fallback size={13} className={fallbackClassName} />
+        <Fallback size={14} className={fallbackClassName} />
       )}
     </span>
   );
@@ -240,7 +240,7 @@ function RecordRow({ record, onOpen }: { record: MaskRecord; onOpen: (record: Ma
       <button
         type="button"
         onClick={() => onOpen(record)}
-        className="group grid w-full grid-cols-[3.25rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-5 py-2.5 text-left transition-colors hover:bg-sn-label/[0.025] @min-[44rem]:grid-cols-[3.25rem_minmax(0,2fr)_minmax(6rem,1fr)_3rem_1rem] @min-[64rem]:grid-cols-[3.25rem_minmax(0,2fr)_minmax(0,1fr)_minmax(6rem,1.2fr)_3rem_1rem] dark:hover:bg-white/[0.04]"
+        className="group grid w-full grid-cols-[3.25rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-5 py-2 text-left transition-colors hover:bg-sn-label/[0.025] @min-[44rem]:grid-cols-[3.25rem_minmax(0,2fr)_minmax(6rem,1fr)_3rem_1rem] @min-[64rem]:grid-cols-[3.25rem_minmax(0,2fr)_minmax(0,1fr)_minmax(6rem,1.2fr)_3rem_1rem] dark:hover:bg-white/[0.04]"
       >
         <span className="text-xs whitespace-nowrap text-sn-label3 tabular-nums">{time}</span>
         <span className="flex min-w-0 items-center gap-1.5 text-sm text-sn-label">
@@ -268,7 +268,7 @@ function RecordRow({ record, onOpen }: { record: MaskRecord; onOpen: (record: Ma
         <span className="col-span-2 col-start-2 flex min-w-0 flex-wrap items-center gap-1 @min-[44rem]:col-span-1 @min-[44rem]:col-start-auto @min-[44rem]:justify-end-safe">
           {record.blocked ? (
             <span className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-2xs font-medium ${ACTION_CHIP.block}`}>
-              <ShieldAlert size={11} aria-hidden="true" />
+              <ShieldAlert size={12} aria-hidden="true" />
               {t("privacy_masking.action.block")}
             </span>
           ) : null}

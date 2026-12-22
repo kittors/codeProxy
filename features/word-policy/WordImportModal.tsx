@@ -48,7 +48,7 @@ const readTextFile = (file: File): Promise<string> =>
 
 function Stat({ label, value, tone }: { label: string; value: number; tone?: "danger" }) {
   return (
-    <div className="rounded-xl bg-sn-subtle px-3 py-2.5">
+    <div className="rounded-xl bg-sn-subtle px-3 py-2">
       <dt className="text-xs text-sn-label3">{label}</dt>
       <dd
         className={[

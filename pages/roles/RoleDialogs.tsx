@@ -321,7 +321,7 @@ export function AssignRoleUsersModal({
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t("identity_admin.search_users_placeholder")}
             aria-label={t("identity_admin.search_users")}
-            startAdornment={<Search size={15} className="text-sn-label3" aria-hidden="true" />}
+            startAdornment={<Search size={16} className="text-sn-label3" aria-hidden="true" />}
             autoComplete="off"
           />
         ) : null}

@@ -229,13 +229,14 @@ export function MenuManagementPage() {
           const Icon = resolveMenuIcon(menu.icon);
           return (
             <div
-              className="flex min-w-0 items-center gap-2"
-              style={{ paddingLeft: menu.depth * 22 }}
+              className="flex min-w-0 items-start gap-2"
+              style={{ paddingLeft: menu.depth * 24 }}
             >
               {menu.hasChildren ? (
                 <Button
                   size="xs"
                   variant="ghost"
+                  className="mt-0.5"
                   tooltip={
                     isExpanded ? t("identity_admin.tree_collapse") : t("identity_admin.tree_expand")
                   }
@@ -250,14 +251,16 @@ export function MenuManagementPage() {
                   }}
                 >
                   <ChevronRight
-                    size={15}
+                    size={16}
                     className={`transition-[rotate] duration-200 ease-sn-strong ${isExpanded ? "rotate-90" : ""}`}
                   />
                 </Button>
               ) : (
                 <span className="h-7 w-7" aria-hidden="true" />
               )}
-              <Icon size={16} className="shrink-0 text-sn-label3" aria-hidden="true" />
+              <span className="inline-flex h-5 shrink-0 items-center text-sn-label3" aria-hidden="true">
+                <Icon size={16} />
+              </span>
               <span className="min-w-0">
                 <span className="flex min-w-0 items-center gap-1.5">
                   <span className="truncate font-medium text-sn-label">{label}</span>
@@ -388,7 +391,7 @@ export function MenuManagementPage() {
           </div>
           {canUpdate ? (
             <Button variant="primary" size="sm" onClick={() => openCreate("")}>
-              <Plus size={15} className="mr-1" />
+              <Plus size={16} className="mr-1" />
               {t("identity_admin.menu_create")}
             </Button>
           ) : null}

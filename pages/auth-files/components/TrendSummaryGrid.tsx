@@ -43,7 +43,7 @@ function TrendSummaryTile({
 }) {
   return (
     <div
-      className="flex h-full min-w-0 flex-col gap-2 rounded-lg border border-sn-line bg-transparent px-3 py-2.5"
+      className="flex h-full min-w-0 flex-col gap-2 rounded-lg border border-sn-line bg-transparent px-3 py-2"
       data-testid={testId}
     >
       <p className="flex min-w-0 items-center gap-1.5 text-xs leading-snug font-medium text-sn-label3">

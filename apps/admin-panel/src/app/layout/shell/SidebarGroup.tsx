@@ -292,7 +292,7 @@ function SectionFlyout({
       // before: 伪元素在图标与浮层之间搭一座 12px 的「桥」，指针穿过空隙时不会触发离开。
       className={`${floatingPanelSurface} fixed z-50 min-w-52 max-w-64 p-1.5 before:absolute before:top-0 before:-left-3 before:h-full before:w-3`}
     >
-      <div className="px-2.5 pt-1 pb-1.5 text-xs font-semibold text-[var(--sn-label3)]">{label}</div>
+      <div className="px-2 pt-1 pb-1.5 text-xs font-semibold text-[var(--sn-label3)]">{label}</div>
       <div className="space-y-0.5">
         {section.items.map((item) => (
           <SidebarItemLink

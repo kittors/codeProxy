@@ -48,7 +48,7 @@ export function AuditLogDetailModal({
                 label: t("identity_admin.result"),
                 value: badge ? (
                   <span
-                    className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${badge.className}`}
+                    className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${badge.className}`}
                   >
                     {t(badge.labelKey)}
                   </span>

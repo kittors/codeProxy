@@ -48,8 +48,8 @@ export const PageLoader: FC<PageLoaderProps> = ({ variant = "initial", text }) =
     >
       <div className="sn-fade-up relative z-10 flex flex-col items-center gap-4">
         <div className="flex items-center gap-3 text-[var(--sn-label)]">
-          <LogoMark size={22} />
-          <Loader variant="matrix" size={22} label={label} />
+          <LogoMark size={20} />
+          <Loader variant="matrix" size={20} label={label} />
         </div>
         <span
           className="sn-t-callout sn-c-secondary font-medium"

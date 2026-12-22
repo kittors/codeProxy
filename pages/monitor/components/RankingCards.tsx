@@ -66,7 +66,7 @@ function useCommonColumns(totalRequests: number, legacy: boolean, compact = fals
       align: "right",
       width,
       render: (row) => (
-        <span className="flex flex-col items-end leading-snug tabular-nums">
+        <span className="flex flex-col items-end leading-5 tabular-nums">
           <span className="font-medium text-sn-label">
             <NumberFlow value={row.requests} format={formatMonitorCompact} />
           </span>
@@ -278,7 +278,7 @@ export const ChannelHealthCard = memo(function ChannelHealthCard({
       const level = successLevel(row.success_rate);
       const idle = row.requests < MONITOR_CHANNEL_MIN_REQUESTS;
       return (
-        <span className="flex min-w-0 items-center gap-2.5">
+        <span className="flex min-w-0 items-center gap-2">
           {/* 空闲点与 LevelDot 一样：多彩风格加一圈淡光晕，简约风格只有实心点。 */}
           {idle ? (
             <span

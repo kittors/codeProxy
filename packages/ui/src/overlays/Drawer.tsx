@@ -247,7 +247,7 @@ export function Drawer({
           .join(" ")}
       >
         {/* 抽屉内容通常很长：头尾不画硬分隔线，正文滚动时上下渐隐，和 Modal 一致；遵循 Satin no-icon-box 不套灰底小方盒。 */}
-        <div className="flex shrink-0 items-start justify-between gap-3 py-3.5 pr-4 pl-5">
+        <div className="flex shrink-0 items-start justify-between gap-3 py-3 pr-4 pl-5">
           <div className="min-w-0 flex-1 pt-0.5">
             <h2
               id={titleId}
@@ -257,7 +257,7 @@ export function Drawer({
                 <span
                   aria-hidden="true"
                   className={[
-                    "inline-flex shrink-0 items-center justify-center [&_svg:is(.lucide,.sn-ic)]:size-[17px]",
+                    "inline-flex shrink-0 items-center justify-center [&_svg:is(.lucide,.sn-ic)]:size-4",
                     tone === "danger"
                       ? "text-sn-danger"
                       : tone === "warning"
@@ -294,7 +294,7 @@ export function Drawer({
           {children}
         </div>
         {footer ? (
-          <div className="flex shrink-0 flex-wrap items-center justify-end gap-2.5 px-5 py-3.5">
+          <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 px-5 py-3">
             {footer}
           </div>
         ) : null}

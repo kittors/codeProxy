@@ -419,7 +419,7 @@ export function AccessRulesTab({
               aria-label={t("ip_access.add_rule")}
               title={t("ip_access.add_rule")}
             >
-              <Plus size={15} aria-hidden="true" />
+              <Plus size={16} aria-hidden="true" />
             </Button>
           </PermissionGate>
         </div>

@@ -51,7 +51,7 @@ export function RoutingIssueModal({
             tone="danger"
             title={t("channel_groups_page.stale_alert_title")}
             actions={
-              <span className="rounded-full bg-sn-raised px-2.5 py-1 text-xs font-medium text-sn-danger">
+              <span className="rounded-full bg-sn-raised px-2 py-1 text-xs font-medium text-sn-danger">
                 {t("channel_groups_page.deleted_channels_count", { count: staleChannels.length })}
               </span>
             }
@@ -67,7 +67,7 @@ export function RoutingIssueModal({
               {staleChannels.map((channel) => (
                 <li
                   key={channel.id}
-                  className="grid grid-cols-[minmax(0,1fr)_88px] items-center gap-3 px-3 py-2.5 text-sm"
+                  className="grid grid-cols-[minmax(0,1fr)_88px] items-center gap-3 px-3 py-2 text-sm"
                 >
                   <OverflowTooltip content={channel.name} className="block min-w-0">
                     <span className="block truncate font-medium text-sn-label">{channel.name}</span>

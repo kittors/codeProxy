@@ -91,7 +91,7 @@ export function AccountMenu({
           collisionPadding={8}
           className="w-64"
         >
-          <div className="flex items-center gap-3 px-2.5 py-2 [--sn-av-ring:var(--sn-overlay)]">
+          <div className="flex items-center gap-3 px-2 py-2 [--sn-av-ring:var(--sn-overlay)]">
             <AccountAvatar initials={account.initials} name={account.name} size="lg" />
             <div className="min-w-0 flex-1 leading-tight">
               <div className="truncate text-sm font-semibold text-[var(--sn-label)]">

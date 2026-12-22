@@ -71,37 +71,37 @@ const ROLE_TINTS = {
  * 用户天蓝、助手绿、工具琥珀、函数调用橙、函数返回青；系统 / 开发者 / 指令 / 思考保持中性。
  */
 const ROLE_STYLES: Record<string, { labelKey: string; icon: ReactNode; tint?: RoleTint }> = {
-  system: { labelKey: "log_content.role_system", icon: <Settings size={15} /> },
-  developer: { labelKey: "log_content.role_developer", icon: <Settings size={15} /> },
-  instructions: { labelKey: "log_content.role_instructions", icon: <ClipboardList size={15} /> },
-  user: { labelKey: "log_content.role_user", icon: <User size={15} />, tint: ROLE_TINTS.sky },
+  system: { labelKey: "log_content.role_system", icon: <Settings size={16} /> },
+  developer: { labelKey: "log_content.role_developer", icon: <Settings size={16} /> },
+  instructions: { labelKey: "log_content.role_instructions", icon: <ClipboardList size={16} /> },
+  user: { labelKey: "log_content.role_user", icon: <User size={16} />, tint: ROLE_TINTS.sky },
   assistant: {
     labelKey: "log_content.role_assistant",
-    icon: <Cpu size={15} />,
+    icon: <Cpu size={16} />,
     tint: ROLE_TINTS.emerald,
   },
-  tool: { labelKey: "log_content.role_tool", icon: <Wrench size={15} />, tint: ROLE_TINTS.amber },
+  tool: { labelKey: "log_content.role_tool", icon: <Wrench size={16} />, tint: ROLE_TINTS.amber },
   function_call: {
     labelKey: "log_content.role_function_call",
-    icon: <Zap size={15} />,
+    icon: <Zap size={16} />,
     tint: ROLE_TINTS.orange,
   },
   function_call_output: {
     labelKey: "log_content.role_function_return",
-    icon: <Upload size={15} />,
+    icon: <Upload size={16} />,
     tint: ROLE_TINTS.teal,
   },
-  thinking: { labelKey: "log_content.role_thinking", icon: <ScrollText size={15} /> },
+  thinking: { labelKey: "log_content.role_thinking", icon: <ScrollText size={16} /> },
   tool_use: {
     labelKey: "log_content.role_tool_use",
-    icon: <Wrench size={15} />,
+    icon: <Wrench size={16} />,
     tint: ROLE_TINTS.amber,
   },
 };
 
 const DEFAULT_STYLE: { labelKey: string; icon: ReactNode; tint?: RoleTint } = {
   labelKey: "log_content.role_message",
-  icon: <MessageSquare size={15} />,
+  icon: <MessageSquare size={16} />,
 };
 
 function cleanContent(raw: string): string {
@@ -161,7 +161,7 @@ function TagSection({
       <button
         type="button"
         onClick={() => setExpanded((prev) => !prev)}
-        className="flex w-full items-center gap-2 px-3.5 py-2 text-left text-xs font-medium text-sn-label3 transition-colors hover:bg-sn-hover"
+        className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-sn-label3 transition-colors hover:bg-sn-hover"
       >
         <code className="shrink-0 rounded bg-sn-active px-1.5 py-0.5 font-mono text-xs text-sn-label2">
           {name}
@@ -173,7 +173,7 @@ function TagSection({
         />
       </button>
       {expanded && (
-        <div className="px-3.5 pb-3 text-sm text-sn-label">
+        <div className="px-3 pb-3 text-sm text-sn-label">
           <MarkdownContent content={content} />
         </div>
       )}
@@ -305,7 +305,7 @@ export function MessageBlock({
       <button
         type="button"
         onClick={() => setExpanded((prev) => !prev)}
-        className={`flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm font-semibold text-sn-label transition-colors hover:bg-sn-hover ${tint ? `${tint.header} ${ROLE_TINT_HOVER}` : ""}`}
+        className={`flex w-full items-center gap-2 px-4 py-2 text-left text-sm font-semibold text-sn-label transition-colors hover:bg-sn-hover ${tint ? `${tint.header} ${ROLE_TINT_HOVER}` : ""}`}
       >
         <span className={`flex shrink-0 items-center text-sn-label3 ${tint?.icon ?? ""}`}>
           {style.icon}

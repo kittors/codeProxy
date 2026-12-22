@@ -367,7 +367,7 @@ export function QuickImportTabContent({
       <Card padding="compact">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           {/* 线性图标跟在标题前，不再垫一块反色的图标方块（卡片角落里的又一层）。 */}
-          <div className="flex items-start gap-2.5">
+          <div className="flex items-start gap-2">
             <Download size={16} className="mt-0.5 shrink-0 text-sn-label3" aria-hidden="true" />
             <div className="space-y-1">
               <h3 className="text-sm font-semibold text-sn-label">
@@ -385,7 +385,7 @@ export function QuickImportTabContent({
             className="sn-btn sn-secondary shrink-0"
           >
             {t("apikey_lookup.quick_import_download_latest")}
-            <ExternalLink size={13} />
+            <ExternalLink size={14} />
           </a>
         </div>
       </Card>
@@ -393,7 +393,7 @@ export function QuickImportTabContent({
       {showSkeleton ? <QuickImportLoadingSkeleton /> : null}
 
       {error ? (
-        <div className="rounded-xl bg-rose-500/10 px-5 py-2.5 text-sm text-rose-700 dark:bg-rose-400/15 dark:text-rose-300">
+        <div className="rounded-xl bg-rose-500/10 px-5 py-2 text-sm text-rose-700 dark:bg-rose-400/15 dark:text-rose-300">
           {error}
         </div>
       ) : null}

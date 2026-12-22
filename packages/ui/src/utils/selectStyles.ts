@@ -30,7 +30,7 @@ export const selectTriggerState = (open: boolean) => (open ? "open" : "closed");
 /** 紧凑型触发器（分页条的每页条数等）：对齐 Satin `.sn-select.sn-sm > .sn-trigger`。 */
 export const selectTriggerChip = [
   "inline-flex h-7 min-w-0 max-w-full items-center justify-center gap-1.5 rounded-[var(--sn-btn-r)] border border-sn-line-control bg-sn-field px-3",
-  "text-xs font-medium text-sn-label2 outline-none transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-[var(--sn-ease-out)] active:scale-[var(--sn-press)]",
+  "text-xs leading-4 font-medium text-sn-label2 outline-none transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-[var(--sn-ease-out)] active:scale-[var(--sn-press)]",
   "hover:border-sn-line-control-hover hover:text-sn-label data-[state=open]:border-sn-line-control-hover data-[state=open]:bg-sn-hover-solid data-[state=open]:text-sn-label",
   "focus-visible:border-sn-focus focus-visible:shadow-[0_0_0_3px_var(--sn-ring)]",
   "disabled:cursor-not-allowed disabled:border-sn-line disabled:bg-sn-subtle disabled:text-sn-label-off disabled:active:scale-100",

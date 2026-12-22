@@ -104,7 +104,7 @@ export function PublicPayPage() {
       <div className="min-h-dvh bg-sn-workspace px-4 py-8 sm:px-6 sm:py-12">
         <div className="mx-auto max-w-3xl space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2">
               <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-sn-accent-soft text-sn-accent-ink">
                 <Wallet size={20} />
               </span>
@@ -167,9 +167,9 @@ export function PublicPayPage() {
                   <div className="flex items-center gap-3">
                     <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-sn-label/[0.06] text-sn-label dark:bg-white/[0.08]">
                       {target.target_kind === "api_key" ? (
-                        <KeyRound size={18} />
+                        <KeyRound size={16} />
                       ) : (
-                        <UserRound size={18} />
+                        <UserRound size={16} />
                       )}
                     </span>
                     <div>
@@ -198,7 +198,7 @@ export function PublicPayPage() {
                               : "text-sn-label",
                         )}
                       >
-                        <CalendarClock size={13} />
+                        <CalendarClock size={14} />
                         <span>{expiry ? expiry.text : t("billing.no_expiry_limit")}</span>
                       </div>
                     </div>

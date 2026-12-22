@@ -41,7 +41,7 @@ export function ProviderSuccessRateBar({ data }: { data: StatusBarData }) {
           tone={tone}
           percentText={`${rate.toFixed(1)}%`}
           detailText={t("providers.request_total", { count: total })}
-          detailIcon={<Activity size={10} className="shrink-0" aria-hidden />}
+          detailIcon={<Activity size={12} className="shrink-0" aria-hidden />}
           testId="provider-success-rate"
         />
       </div>

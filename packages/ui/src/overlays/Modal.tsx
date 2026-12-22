@@ -581,14 +581,14 @@ export function Modal({
           // 遵循 Satin 去 AI 规范 `no-icon-box`：不再套 40×40 灰底圆角小方盒；仅 danger / warning 确认语义
           // 使用 Satin 原生圆形语义标 `.sn-dlg-icon`，其余图标以干净裸矢量方式轻盈呈现。
           <div className="sn-hd flex shrink-0 items-start justify-between gap-3">
-            <div className="flex min-w-0 flex-1 items-start gap-2.5">
+            <div className="flex min-w-0 flex-1 items-start gap-2">
               {snapshot.icon && (tone === "danger" || tone === "warning") ? (
                 <span
                   aria-hidden="true"
                   className={
                     tone === "danger"
                       ? "sn-dlg-icon mt-0.5 shrink-0"
-                      : "mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-amber-500/12 text-amber-600 dark:bg-amber-400/15 dark:text-amber-300 [&_svg:is(.lucide,.sn-ic)]:size-[18px]"
+                      : "mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-amber-500/12 text-amber-600 dark:bg-amber-400/15 dark:text-amber-300 [&_svg:is(.lucide,.sn-ic)]:size-5"
                   }
                 >
                   {snapshot.icon}
@@ -599,7 +599,7 @@ export function Modal({
                   {snapshot.icon && tone !== "danger" && tone !== "warning" ? (
                     <span
                       aria-hidden="true"
-                      className="inline-flex shrink-0 items-center justify-center text-sn-label2 [&_svg:is(.lucide,.sn-ic)]:size-[18px]"
+                      className="inline-flex shrink-0 items-center justify-center text-sn-label2 [&_svg:is(.lucide,.sn-ic)]:size-5"
                     >
                       {snapshot.icon}
                     </span>
@@ -614,7 +614,7 @@ export function Modal({
                   ) : null}
                 </h2>
                 {snapshot.description ? (
-                  <div id={descriptionId} className="mt-1 text-sm leading-relaxed text-sn-label2">
+                  <div id={descriptionId} className="mt-1 text-sm leading-5 text-sn-label2">
                     {snapshot.description}
                   </div>
                 ) : null}
@@ -644,7 +644,7 @@ export function Modal({
             bodyHeightCls,
             bodyOverflowCls,
             "overscroll-contain px-5",
-            hideHeader ? "pt-5" : "pt-3.5",
+            hideHeader ? "pt-5" : "pt-3",
             snapshot.footer ? "pb-2" : "pb-5",
             bodyClassName ?? "",
           ].join(" ")}
@@ -655,7 +655,7 @@ export function Modal({
         {snapshot.footer ? (
           <div
             className={[
-              "flex shrink-0 flex-wrap items-center gap-x-4 gap-y-3 px-5 pt-3.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-5",
+              "flex shrink-0 flex-wrap items-center gap-x-4 gap-y-3 px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-5",
               snapshot.footerStart ? "justify-between" : "justify-end",
               footerClassName ?? "",
             ]

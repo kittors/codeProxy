@@ -42,7 +42,7 @@ export function FormSection({
         className,
       )}
     >
-      <header className="mb-4 flex items-start gap-2.5">
+      <header className="mb-4 flex items-start gap-2">
         {icon ? (
           <DialogIcon size="xs" tone={tone} className="-mt-px">
             {icon}

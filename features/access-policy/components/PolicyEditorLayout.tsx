@@ -118,7 +118,7 @@ export function PolicyEditorLayout({
         {active ? <SectionPane key={active.id} section={active} /> : null}
         <div className="flex shrink-0 flex-wrap items-center justify-end gap-x-4 gap-y-3 px-6 pb-6 pt-3">
           {footerStart ? <div className="min-w-0 flex-1">{footerStart}</div> : null}
-          <div className="flex items-center gap-2.5 max-sm:w-full max-sm:[&>button]:flex-1">{footer}</div>
+          <div className="flex items-center gap-2 max-sm:w-full max-sm:[&>button]:flex-1">{footer}</div>
         </div>
       </section>
     </div>

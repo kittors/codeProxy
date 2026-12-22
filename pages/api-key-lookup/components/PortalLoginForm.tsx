@@ -101,7 +101,7 @@ export function PortalLoginForm({
             className={fieldClass}
             aria-label={t("apikey_lookup.username", { defaultValue: "账号" })}
             placeholder={t("apikey_lookup.username_placeholder", { defaultValue: "请输入账号" })}
-            startAdornment={<UserRound size={17} className={adornmentClass} />}
+            startAdornment={<UserRound size={16} className={adornmentClass} />}
             {...validation.bind("username")}
           />
         </FormField>
@@ -118,7 +118,7 @@ export function PortalLoginForm({
             className={fieldClass}
             aria-label={t("apikey_lookup.password", { defaultValue: "密码" })}
             placeholder={t("apikey_lookup.password_placeholder", { defaultValue: "请输入密码" })}
-            startAdornment={<KeyRound size={17} className={adornmentClass} />}
+            startAdornment={<KeyRound size={16} className={adornmentClass} />}
             endAdornment={
               <button
                 type="button"

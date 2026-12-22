@@ -670,7 +670,7 @@ export function ProviderKeyModal({
       footerStart={
         keyDraftError ? (
           <span role="alert" className="inline-flex items-center gap-1.5 text-sm font-medium text-rose-600 dark:text-rose-400">
-            <AlertCircle size={15} aria-hidden="true" />
+            <AlertCircle size={16} aria-hidden="true" />
             {keyDraftError}
           </span>
         ) : null

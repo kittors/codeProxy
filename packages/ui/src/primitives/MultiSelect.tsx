@@ -346,7 +346,7 @@ export function MultiSelect({
               </span>
             </button>
 
-            <div className="mx-2.5 my-1 h-px bg-[var(--sn-line)]" />
+            <div className="mx-2 my-1 h-px bg-[var(--sn-line)]" />
 
             {filteredOptions.length === 0 ? (
               <div className={selectEmptyState}>{t("ui.no_match")}</div>
@@ -440,9 +440,9 @@ export function MultiSelect({
                     <span
                       aria-hidden="true"
                       onClick={(e) => removeTag(v, e)}
-                      className="-mr-0.5 ml-0.5 flex-shrink-0 cursor-pointer rounded p-0.5 text-[var(--sn-label3)] hover:bg-[var(--sn-fill-hover)] hover:text-[var(--sn-label)]"
+                      className="flex-shrink-0 cursor-pointer rounded p-0.5 text-[var(--sn-label3)] hover:bg-[var(--sn-fill-hover)] hover:text-[var(--sn-label)]"
                     >
-                      <Icon name="x" size={10} />
+                      <Icon name="x" size={12} />
                     </span>
                   )}
                 </span>

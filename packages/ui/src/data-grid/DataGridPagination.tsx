@@ -86,7 +86,7 @@ export function DataGridPagination({
     >
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div className="sn-tbl-foot-l min-w-0 text-xs text-[var(--sn-label3)]">
-          <span className="inline-flex items-center whitespace-nowrap leading-snug tabular-nums" aria-live="polite">
+          <span className="inline-flex items-center whitespace-nowrap leading-4 tabular-nums" aria-live="polite">
             {pending ? (
               <Skeleton
                 data-testid="pagination-pending-skeleton"

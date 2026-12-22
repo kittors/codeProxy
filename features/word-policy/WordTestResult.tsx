@@ -11,7 +11,7 @@ export interface WordTestResultProps {
   result: WordTestOutcome;
 }
 
-const TEXT_BOX = `max-h-52 overflow-auto whitespace-pre-wrap break-words px-3 py-2.5 text-sm text-sn-label2 ${surface({ tone: "inset", radius: "xl" })}`;
+const TEXT_BOX = `max-h-52 overflow-auto whitespace-pre-wrap break-words px-3 py-2 text-sm text-sn-label2 ${surface({ tone: "inset", radius: "xl" })}`;
 
 /**
  * 敏感词测试的结果：先给结论，再给依据——高亮标出原文里每一处命中，
@@ -111,7 +111,7 @@ export function WordTestResult({ input, result }: WordTestResultProps) {
         icon={verdict.icon}
         title={verdict.title}
         actions={
-          <span className="rounded-full bg-sn-label/[0.05] px-2.5 py-1 text-xs font-semibold tabular-nums text-sn-label2 dark:bg-white/[0.07]">
+          <span className="rounded-full bg-sn-label/[0.05] px-2 py-1 text-xs font-semibold tabular-nums text-sn-label2 dark:bg-white/[0.07]">
             {t("content_moderation.latency_value", { value: result.latency_ms })}
           </span>
         }

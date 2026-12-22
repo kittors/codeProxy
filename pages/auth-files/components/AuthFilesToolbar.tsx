@@ -189,9 +189,9 @@ export function AuthFilesToolbar({
           label,
           // Icon lives inside the select trigger; no separate leading glyph.
           triggerLabel: (
-            <span className="inline-flex min-w-0 items-center gap-1.5">
+            <span className="inline-flex min-w-0 items-center gap-1.5 leading-4">
               <Columns3 size={14} className="shrink-0 opacity-70" aria-hidden />
-              <span className="truncate">{label}</span>
+              <span className="truncate leading-4">{label}</span>
             </span>
           ),
         };
@@ -310,7 +310,7 @@ export function AuthFilesToolbar({
         title={t("auth_files_page.config_menu")}
         data-tooltip-placement="top"
       >
-        <Settings2 size={15} />
+        <Settings2 size={16} />
       </button>
     </HoverTooltip>
   );
@@ -376,7 +376,7 @@ export function AuthFilesToolbar({
             onClick={() => setMobileFiltersOpen((open) => !open)}
           >
             <span className="inline-flex min-w-0 items-center gap-2">
-              <SlidersHorizontal size={15} />
+              <SlidersHorizontal size={16} />
               <span className="truncate">{t("auth_files.filters")}</span>
             </span>
             {activeFilterCount > 0 ? (
@@ -520,7 +520,7 @@ export function AuthFilesToolbar({
             {/* Action row. The batch bar lives here rather than in a row of its
                 own: selecting files used to append a third row and push the
                 grid down, so the toolbar changed height as you worked. */}
-            <div className="flex min-h-9 flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex min-h-8 flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <div
                   className={

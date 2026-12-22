@@ -44,10 +44,10 @@ export function LandingProviders({ copy }: { copy: LandingCopy }) {
           {PROVIDERS.map((provider) => (
             <li
               key={provider.id}
-              className="group flex items-center gap-2.5 bg-sn-raised px-4 py-3.5 transition-colors duration-150 hover:bg-sn-hover/70"
+              className="group flex items-center gap-2 bg-sn-raised px-4 py-3 transition-colors duration-150 hover:bg-sn-hover/70"
             >
               <span className="inline-flex shrink-0 transition-transform duration-150 group-hover:-translate-y-0.5">
-                <VendorIcon modelId={provider.id} size={18} />
+                <VendorIcon modelId={provider.id} size={16} />
               </span>
               <span className="truncate font-sans text-sm font-medium text-sn-label2 transition-colors duration-150 group-hover:text-sn-label">
                 {provider.label}

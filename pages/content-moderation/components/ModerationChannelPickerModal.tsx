@@ -429,7 +429,7 @@ export function ModerationChannelPickerModal({
           return (
             <span
               className={[
-                "inline-flex max-w-full rounded-full px-2.5 py-1 text-xs font-semibold",
+                "inline-flex max-w-full rounded-full px-2 py-1 text-xs font-semibold",
                 isCurrentProfile
                   ? "bg-sn-accent-soft text-sn-accent-ink colorful:bg-sky-500/10 colorful:text-sky-700 colorful:dark:text-sky-300"
                   : "bg-amber-500/10 text-amber-700 dark:text-amber-300",

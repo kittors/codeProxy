@@ -36,7 +36,7 @@ function KindBadge({ kind }: { kind: WordRuleKind }) {
   return (
     <span
       className={[
-        "rounded-full px-2.5 py-1 text-xs font-medium",
+        "rounded-full px-2 py-1 text-xs font-medium",
         kind === "regex"
           ? "bg-sn-accent-soft text-sn-accent-ink colorful:bg-sky-500/10 colorful:text-sky-700 colorful:dark:text-sky-300"
           : "bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]",
@@ -185,13 +185,13 @@ export function WordRuleTable({
                     {
                       key: "edit",
                       label: t("content_moderation.words.edit_rule"),
-                      icon: <Pencil size={15} />,
+                      icon: <Pencil size={16} />,
                       onClick: () => onEdit(rule),
                     },
                     {
                       key: "delete",
                       label: t("content_moderation.words.delete_rule"),
-                      icon: <Trash2 size={15} />,
+                      icon: <Trash2 size={16} />,
                       onClick: () => onDelete(rule),
                       destructive: true,
                     },
@@ -212,7 +212,7 @@ export function WordRuleTable({
         <div className="w-full min-w-48 sm:w-72">
           <TextInput
             value={query}
-            startAdornment={<Search size={15} className="text-sn-label3" aria-hidden="true" />}
+            startAdornment={<Search size={16} className="text-sn-label3" aria-hidden="true" />}
             placeholder={t("content_moderation.words.search_placeholder")}
             aria-label={t("content_moderation.words.search_placeholder")}
             onChange={(event) => {

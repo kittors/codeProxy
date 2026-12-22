@@ -276,7 +276,7 @@ export const AuthFileCard = memo(function AuthFileCard({
                 disabled={statusUpdating}
                 onClick={() => void setFileEnabled(file, fileDisabled)}
               >
-                <Power size={13} />
+                <Power size={14} />
               </button>
             </HoverTooltip>
           ) : (
@@ -334,7 +334,7 @@ export const AuthFileCard = memo(function AuthFileCard({
                   aria-label={t("auth_files.reset_credits_query")}
                 >
                   <RefreshCw
-                    size={10}
+                    size={12}
                     className={`text-sn-label3 ${iconHueClass(RefreshCw)} ${quotaRefreshing ? "animate-spin" : ""}`}
                   />
                   <span className="tabular-nums">

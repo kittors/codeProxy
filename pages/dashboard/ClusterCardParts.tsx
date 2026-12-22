@@ -82,7 +82,7 @@ export function CardHeader({
 }) {
   return (
     <div className="flex min-w-0 items-start justify-between gap-3">
-      <div className="flex min-w-0 items-center gap-2.5">
+      <div className="flex min-w-0 items-center gap-2">
         <MetricIcon icon={icon} hue={hue} />
         <div className="min-w-0">
           <div className="flex min-w-0 items-center gap-1.5">
@@ -301,7 +301,7 @@ export function CardFooter({
           className="sn-btn sn-ghost sn-xs shrink-0 text-[var(--sn-label2)]"
         >
           {t("cluster_nodes.details")}
-          <PanelRightOpen size={13} aria-hidden="true" />
+          <PanelRightOpen size={14} aria-hidden="true" />
         </button>
       ) : null}
     </div>

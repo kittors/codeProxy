@@ -26,17 +26,17 @@ export function LandingClosing({
           <p className="mx-auto mt-3 max-w-lg text-sm leading-7 text-sn-label2 sm:text-base">
             {copy.closing.subtitle}
           </p>
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-2">
             <LandingButton onClick={onLogin}>{copy.closing.cta}</LandingButton>
             <button
               type="button"
               onClick={onBrowseModels}
-              className="sn-btn sn-ghost group !h-10 gap-1.5 !px-3.5 !text-sm font-medium text-sn-label2"
+              className="sn-btn sn-ghost group !h-10 gap-1.5 !px-3 !text-sm font-medium text-sn-label2"
             >
               {copy.closing.secondary}
               <SatinIcon
                 name="arrow-right"
-                size={15}
+                size={16}
                 className="transition-transform duration-200 group-hover:translate-x-1"
               />
             </button>

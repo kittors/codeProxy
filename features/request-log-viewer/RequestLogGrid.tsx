@@ -110,7 +110,7 @@ export function RequestLogGrid({
             aria-label={t("request_logs.active_filters")}
           >
             {activeLabels.map((text) => (
-              <li key={text} className="sn-chip sn-tag !h-6 !px-2.5 !text-xs">
+              <li key={text} className="sn-chip sn-tag !h-6 !px-2 !text-xs">
                 {text}
               </li>
             ))}

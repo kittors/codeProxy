@@ -264,7 +264,7 @@ export function PlansTab({
                   ) : undefined
                 }
               >
-                <div className="space-y-2.5">
+                <div className="space-y-2">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <span className="font-mono text-2xl font-semibold tabular-nums text-sn-label">
                       {plan.kind === "custom_quota"
@@ -273,7 +273,7 @@ export function PlansTab({
                     </span>
                     {plan.badge ? (
                       <span className="inline-flex items-center gap-1 rounded-full bg-sn-accent-soft px-2 py-0.5 text-2xs font-medium text-sn-accent-ink">
-                        <Tag size={11} aria-hidden="true" />
+                        <Tag size={12} aria-hidden="true" />
                         {plan.badge}
                       </span>
                     ) : null}

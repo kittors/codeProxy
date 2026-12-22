@@ -163,9 +163,9 @@ export function AuthFileDetailFieldsTab({
     if (windowMetrics.length === 0) return null;
 
     return (
-      <div className="min-w-0 rounded-lg border border-sn-line px-3.5 py-3">
+      <div className="min-w-0 rounded-lg border border-sn-line px-3 py-3">
         <p className="text-xs font-semibold text-sn-label">{label}</p>
-        <dl className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-2.5">
+        <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2">
           {windowMetrics.map((metric) => (
             <div key={metric.label} className="min-w-0">
               <dt className="text-2xs text-sn-label3">{metric.label}</dt>
@@ -261,7 +261,7 @@ export function AuthFileDetailFieldsTab({
       {hasCapabilitiesSection ? (
         <ModalSettingSection title={t("auth_files.detail_fields_section_capabilities")}>
           {moderationCanRead ? (
-            <div className="py-3.5">
+            <div className="py-3">
               <ModerationProfileSelect
                 layout="inline"
                 canRead={moderationCanRead}
@@ -357,11 +357,11 @@ export function AuthFileDetailFieldsTab({
                       {t("auth_files.codex_oauth_admission_allowed_clients_hint")}
                     </p>
                     {codexOAuthAdmissionEditor.availableAllowedClients.length > 0 ? (
-                      <div className="mt-2.5 space-y-1">
+                      <div className="mt-2 space-y-1">
                         {codexOAuthAdmissionEditor.availableAllowedClients.map((preset) => (
                           <label
                             key={preset.id}
-                            className="-mx-2.5 grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-start gap-2.5 rounded-lg px-2.5 py-2 transition-colors hover:bg-sn-hover"
+                            className="-mx-2 grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-start gap-2 rounded-lg px-2 py-2 transition-colors hover:bg-sn-hover"
                           >
                             <Checkbox
                               checked={codexOAuthAdmissionEditor.allowedClients.includes(preset.id)}
@@ -471,7 +471,7 @@ export function AuthFileDetailFieldsTab({
                 }
               />
 
-              <div className="py-3.5" data-testid="auth-file-proxy-url-row">
+              <div className="py-3" data-testid="auth-file-proxy-url-row">
                 <ProxyUrlInput
                   layout="inline"
                   collapsible
@@ -579,7 +579,7 @@ export function AuthFileDetailFieldsTab({
             ) : undefined
           }
         >
-          <div className="space-y-4 py-3.5">
+          <div className="space-y-4 py-3">
             <p className="text-xs text-sn-label3">{t("auth_files.claude_oauth_health_desc")}</p>
             {healthMetrics.length > 0 ? (
               <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">

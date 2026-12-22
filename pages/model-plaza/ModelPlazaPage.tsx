@@ -149,7 +149,7 @@ function ModelPlazaCard({
   // 价格条与卡片正文用 1px 极细线分隔，保持卡片通透底色。
   const priceGrid =
     model.pricing.mode === "call" ? (
-      <div className="grid grid-cols-1 gap-2 border-t border-sn-line pt-2.5">
+      <div className="grid grid-cols-1 gap-2 border-t border-sn-line pt-2">
         <PriceChip
           label={t("model_plaza.price_per_call")}
           value={formatPriceCell(model.pricing.pricePerCall, notPriced)}
@@ -157,7 +157,7 @@ function ModelPlazaCard({
         />
       </div>
     ) : (
-      <div className="grid grid-cols-3 gap-2 border-t border-sn-line pt-2.5">
+      <div className="grid grid-cols-3 gap-2 border-t border-sn-line pt-2">
         <PriceChip
           label={t("model_plaza.input_price")}
           value={formatPriceCell(model.pricing.inputPricePerMillion, notPriced)}
@@ -424,9 +424,9 @@ export function ModelPlazaPage() {
     // 从而切断相对 AppShell 滚动容器的 sticky 吸顶。
     <div className="flex min-w-0 flex-col">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           {/* 标题前是线性图标，不垫图标块（同请求日志页）；图标着色为多彩时按图标取色。 */}
-          <Store size={18} className={`shrink-0 text-sn-label3 ${iconHueClass(Store)}`} aria-hidden="true" />
+          <Store size={16} className={`shrink-0 text-sn-label3 ${iconHueClass(Store)}`} aria-hidden="true" />
           <div>
             <h2 className="text-lg font-semibold tracking-tight text-sn-label">{t("model_plaza.title")}</h2>
             <p className="hidden text-xs text-sn-label3 sm:block">
@@ -466,7 +466,7 @@ export function ModelPlazaPage() {
       {vendorStats.length > 0 && !loading ? (
         <div
           data-testid="model-plaza-tabs-sticky"
-          className="sticky top-0 z-20 py-2.5"
+          className="sticky top-0 z-20 py-2"
         >
           <Tabs
             value={tabValue}
@@ -497,7 +497,7 @@ export function ModelPlazaPage() {
 
       <div className="mt-4 flex min-w-0 flex-col gap-4">
         {error ? (
-          <div className="rounded-xl bg-rose-500/[0.08] px-4 py-2.5 text-sm text-rose-700 dark:text-rose-300">
+          <div className="rounded-xl bg-rose-500/[0.08] px-4 py-2 text-sm text-rose-700 dark:text-rose-300">
             {error}
           </div>
         ) : null}

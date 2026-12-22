@@ -71,7 +71,7 @@ export function OpenAIProviderModal({
       footerStart={
         openaiDraftError ? (
           <span role="alert" className="inline-flex items-center gap-1.5 text-sm font-medium text-rose-600 dark:text-rose-400">
-            <AlertCircle size={15} aria-hidden="true" />
+            <AlertCircle size={16} aria-hidden="true" />
             {openaiDraftError}
           </span>
         ) : null

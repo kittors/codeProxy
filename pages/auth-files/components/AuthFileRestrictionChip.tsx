@@ -47,7 +47,7 @@ export function AuthFileRestrictionChip({
           RESTRICTION_TONE_CLASSES[badge.tone],
         ].join(" ")}
       >
-        <AlertTriangle size={11} className="shrink-0" />
+        <AlertTriangle size={12} className="shrink-0" />
         <span className="min-w-0 truncate">{formatText(badge, clockMs)}</span>
       </span>
     </HoverTooltip>

@@ -168,7 +168,7 @@ export function ConfigFieldRow({
               <span
                 key={badge}
                 className={[
-                  "rounded-full px-2 py-px text-2xs font-medium",
+                  "rounded-full px-2 py-0.5 text-2xs font-medium",
                   BADGE_TONE[badge],
                 ].join(" ")}
               >

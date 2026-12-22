@@ -157,7 +157,7 @@ export function LoginPage() {
       <LoginNetwork cardRef={cardRef} />
       <div className="relative flex min-h-[100dvh] flex-col items-center justify-center px-6 py-16">
         <div className="sn-fade-up mb-9 flex flex-col items-center text-center">
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <LogoMark size={32} />
             <span className="text-xl font-normal tracking-tight text-sn-label">
               {BRAND_NAME_PREFIX}
@@ -204,7 +204,7 @@ export function LoginPage() {
                   </Callout>
                 </div>
               ) : null}
-              <label className="group block space-y-2.5">
+              <label className="group block space-y-2">
                 <span className={FIELD_LABEL}>{t("login.username_label", "Username")}</span>
                 <TextInput
                   ref={usernameRef}
@@ -217,7 +217,7 @@ export function LoginPage() {
                 />
               </label>
               <div>
-                <label className="group block space-y-2.5">
+                <label className="group block space-y-2">
                   <span className={FIELD_LABEL}>{t("login.password_label", "Password")}</span>
                   <TextInput
                     ref={passwordRef}

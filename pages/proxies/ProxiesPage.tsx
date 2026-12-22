@@ -467,11 +467,11 @@ export function ProxiesPage() {
             disabled={loading}
             size="sm"
           >
-            <RefreshCw size={15} />
+            <RefreshCw size={16} />
             {t("common.refresh")}
           </Button>
           <Button onClick={openCreate} variant="primary" size="sm">
-            <Plus size={15} />
+            <Plus size={16} />
             {t("proxies.add")}
           </Button>
         </div>

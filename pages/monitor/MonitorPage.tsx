@@ -91,7 +91,7 @@ export function MonitorPage() {
 
       {legacy ? (
         <div
-          className={`${surface({ tone: "inset", radius: "2xl" })} flex items-start gap-2.5 px-4 py-3 text-sm text-sn-label2`}
+          className={`${surface({ tone: "inset", radius: "2xl" })} flex items-start gap-2 px-4 py-3 text-sm text-sn-label2`}
         >
           <Info
             size={16}

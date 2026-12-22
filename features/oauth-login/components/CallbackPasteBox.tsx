@@ -20,7 +20,7 @@ function CheckChip({ tone, label }: Omit<Chip, "key">) {
     ) : tone === "warn" ? (
       <AlertTriangle size={12} />
     ) : (
-      <Circle size={10} />
+      <Circle size={12} />
     );
   return (
     <span
@@ -237,7 +237,7 @@ export function CallbackPasteBox({
               void submit(check);
             }
           }}
-          className="block max-h-36 w-full resize-none overflow-y-auto bg-transparent px-4 pt-3 pb-2.5 font-mono text-xs leading-5 break-all text-[var(--sn-label)] outline-none placeholder:font-sans placeholder:text-sm placeholder:text-[var(--sn-label3)] disabled:opacity-60"
+          className="block max-h-36 w-full resize-none overflow-y-auto bg-transparent px-4 pt-3 pb-2 font-mono text-xs leading-5 break-all text-[var(--sn-label)] outline-none placeholder:font-sans placeholder:text-sm placeholder:text-[var(--sn-label3)] disabled:opacity-60"
         />
         <div
           data-callback-footer=""
@@ -257,7 +257,7 @@ export function CallbackPasteBox({
                 loading={busy}
                 onClick={() => void submit(check)}
               >
-                <CornerDownLeft size={13} aria-hidden="true" />
+                <CornerDownLeft size={14} aria-hidden="true" />
                 {t("add_account.paste.submit")}
               </Button>
             ) : clipboardReadable ? (
@@ -274,7 +274,7 @@ export function CallbackPasteBox({
                   disabled={busy}
                   onClick={() => void pasteFromClipboard()}
                 >
-                  <ClipboardPaste size={13} aria-hidden="true" />
+                  <ClipboardPaste size={14} aria-hidden="true" />
                   {t("add_account.paste.paste_button")}
                 </Button>
               </span>

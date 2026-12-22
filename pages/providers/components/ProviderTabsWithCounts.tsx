@@ -38,7 +38,7 @@ function defaultProviderTabIcon(id: ProviderTabId): ReactNode {
  * 下面的字。
  */
 const COUNT_BADGE_BASE =
-  "absolute -right-0.5 -top-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-2xs font-semibold leading-none tabular-nums";
+  "ml-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-2xs font-semibold leading-4 tabular-nums";
 const COUNT_BADGE_ACTIVE =
   "bg-sn-accent text-sn-on-primary colorful:bg-[var(--brand-fill)] colorful:text-[var(--brand-on)]";
 const COUNT_BADGE_IDLE =
@@ -58,9 +58,9 @@ export function ProviderTabsWithCounts({ tabs, value }: ProviderTabsWithCountsPr
           const brand = brandVars(tab.id);
           const hasCount = tab.count !== null && tab.count > 0;
           return (
-            <TabsTrigger key={tab.id} value={tab.id} className="!gap-1.5 !px-2">
+            <TabsTrigger key={tab.id} value={tab.id} className="!gap-1 !px-2">
               {icon}
-              <span className={hasCount ? "relative inline-flex items-center pr-3.5" : "relative inline-flex items-center"}>
+              <span className="relative inline-flex items-center">
                 {tab.label}
                 {hasCount ? (
                   <span

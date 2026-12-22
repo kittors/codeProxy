@@ -184,7 +184,7 @@ export function RequestLogAgentCell({ row }: { row: RequestLogsRow }) {
         </span>
       ) : (
         <Glyph
-          size={15}
+          size={16}
           aria-hidden="true"
           className={`shrink-0 ${client ? "text-sn-label3" : "text-sn-label-off"}`}
         />
@@ -323,7 +323,7 @@ function CacheMeter({
   const label = <span className="text-sn-label-off">{t("request_logs.cache_short")}</span>;
   if (ratio === null) {
     return (
-      <span className="flex items-center gap-1.5 text-2xs leading-none">
+      <span className="flex items-center gap-1.5 text-2xs leading-4">
         {label}
         {legacyCached > 0 ? (
           <span className="tabular-nums text-sn-label3">{formatCompactNumber(legacyCached)}</span>
@@ -342,7 +342,7 @@ function CacheMeter({
         ? "bg-sn-label/30 bar-semantic:bg-amber-500"
         : "bg-sn-label/20 bar-semantic:bg-rose-400";
   return (
-    <span className="flex items-center gap-1.5 text-2xs leading-none">
+    <span className="flex items-center gap-1.5 text-2xs leading-4">
       {label}
       <span className="h-1 w-9 overflow-hidden rounded-full bg-sn-label/[0.07] dark:bg-white/[0.08]" aria-hidden="true">
         <span className={`block h-full rounded-full ${tone}`} style={{ width: `${Math.max(2, ratio * 100)}%` }} />

@@ -125,7 +125,7 @@ export function EndUserKeysModal({
                   }`}
                   title={new Date(expMs).toLocaleString()}
                 >
-                  <CalendarClock size={11} />
+                  <CalendarClock size={12} />
                   {expired
                     ? t("billing.expiry_expired")
                     : new Date(expMs).toLocaleDateString()}
@@ -140,7 +140,7 @@ export function EndUserKeysModal({
                   onConfigureKeyBilling(row);
                 }}
               >
-                <QrCode size={13} />
+                <QrCode size={14} />
                 {t("billing_admin.key_qr_shortcut")}
               </Button>
             </div>

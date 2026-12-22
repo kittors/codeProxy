@@ -765,7 +765,7 @@ export function ModelsPage() {
               {activeFilterLabels.map((label) => (
                 <li
                   key={label}
-                  className="rounded-full bg-sn-label/[0.05] px-2.5 py-1 text-xs text-sn-label2 dark:bg-white/[0.07]"
+                  className="rounded-full bg-sn-label/[0.05] px-2 py-1 text-xs text-sn-label2 dark:bg-white/[0.07]"
                 >
                   {label}
                 </li>
@@ -841,7 +841,7 @@ export function ModelsPage() {
                   aria-label={t("models_page.add_owner")}
                   title={t("models_page.add_owner")}
                 >
-                  <Plus size={13} />
+                  <Plus size={14} />
                   {t("models_page.add_owner")}
                 </Button>
               }
@@ -905,15 +905,11 @@ export function ModelsPage() {
               bodyClassName="relative flex min-h-0 flex-1 flex-col"
               actions={
                 <div className="flex flex-wrap items-center justify-end gap-2">
-                  <TextInput
-                    size="sm"
-                    value={searchFilter}
+                  <TextInput size="sm" value={searchFilter}
                     onChange={(e) => setSearchFilter(e.target.value)}
                     placeholder={t("models_page.search")}
                     className="!w-48"
-                    startAdornment={
-                      <Search size={14} className="text-sn-label3" />
-                    }
+                    startAdornment={<Search size={14} className="text-sn-label3" />}
                   />
                   <Button
                     variant="primary"
@@ -1065,9 +1061,7 @@ export function ModelsPage() {
           bodyClassName="relative flex min-h-0 flex-1 flex-col"
           actions={
             <div className="flex flex-wrap items-center justify-end gap-2">
-              <TextInput
-                size="sm"
-                value={searchFilter}
+              <TextInput size="sm" value={searchFilter}
                 onChange={(e) => setSearchFilter(e.target.value)}
                 placeholder={t("models_page.search")}
                 className="!w-48"

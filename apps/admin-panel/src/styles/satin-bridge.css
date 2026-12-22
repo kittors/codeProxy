@@ -386,6 +386,16 @@
     height: 1.75rem;
     font-size: calc(0.75rem * var(--sn-font-scale, 1));
   }
+  /* 消除表头/单元格内勾选框因 inline-flex 按文字基线对齐导致的 0.41px 偏移。 */
+  .sn-tbl .sn-tbl-pick {
+    vertical-align: middle;
+    line-height: 0;
+  }
+  .sn-tbl .sn-tbl-pick .sn-check {
+    display: inline-flex;
+    vertical-align: middle;
+    line-height: 0;
+  }
   .sn-seg.sn-seg-block {
     display: grid;
     width: 100%;

@@ -86,7 +86,7 @@ export function CodexOAuthAdmissionPanel() {
         className={`space-y-3 p-5 ${surface({ radius: "2xl" })}`}
       >
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex rounded-full bg-sky-500/10 px-2.5 py-1 text-2xs font-medium text-sky-700 dark:text-sky-300">
+          <span className="inline-flex rounded-full bg-sky-500/10 px-2 py-1 text-2xs font-medium text-sky-700 dark:text-sky-300">
             {t("config_page.tenant_override_badge")}
           </span>
           <span className="text-xs text-sn-label3">{t("config_page.codex_oauth_admission_source_desc")}</span>
@@ -104,7 +104,7 @@ export function CodexOAuthAdmissionPanel() {
                 <label
                   key={preset.id}
                   className={[
-                    "grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-xl border px-3.5 py-3 transition-colors",
+                    "grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-xl border px-3 py-3 transition-colors",
                     checked
                       ? "border-sn-line-control bg-sn-hover"
                       : "border-sn-line bg-sn-raised hover:bg-sn-hover",

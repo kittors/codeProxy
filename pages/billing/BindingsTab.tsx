@@ -261,7 +261,7 @@ export function BindingsTab({
         grow: 1.4,
         skeleton: "two-line",
         cell: (b) => (
-          <div className="flex min-w-0 items-center gap-2.5 py-1">
+          <div className="flex min-w-0 items-center gap-2 py-1">
             <span className="inline-flex shrink-0 items-center text-sn-label3">
               <Icon name={b.target_kind === "api_key" ? "key-round" : "user"} size={16} />
             </span>
@@ -326,7 +326,7 @@ export function BindingsTab({
                       : "text-sn-label2",
                 )}
               >
-                <Icon name="calendar" size={13} className="shrink-0" />
+                <Icon name="calendar" size={14} className="shrink-0" />
                 <span className="truncate">{exp ? exp.text : t("billing.no_expiry_limit")}</span>
               </div>
               <div className="truncate font-mono text-2xs text-sn-label3">

@@ -87,13 +87,13 @@ export function ResourceProfileBanner({
     // 按钮和「已应用」状态说清；多彩风格叠一层绿→青渐变淡底，和下面白底的设置分区区分开。
     // 叶子图标：图标着色多彩时是绿色图标块（叶子 = 省资源），单色时是无底的中性小图标。
     <section className={surface({ radius: "2xl" })}>
-      <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5">
-        <div className="flex min-w-0 flex-1 items-start gap-3 icon-hue:gap-3.5">
+      <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
+        <div className="flex min-w-0 flex-1 items-center gap-3 icon-hue:gap-3">
           <DialogIcon tone="emerald" className="hidden icon-hue:grid">
             <Leaf />
           </DialogIcon>
-          <Leaf size={18} className="mt-0.5 shrink-0 text-sn-label3 icon-hue:hidden" aria-hidden="true" />
-          <div className="min-w-0">
+          <Leaf size={16} className="shrink-0 text-sn-label3 icon-hue:hidden" aria-hidden="true" />
+          <div className="flex min-w-0 flex-col items-start">
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-base font-semibold text-sn-label">{t("resource_config.title")}</h3>
               <span
@@ -106,7 +106,7 @@ export function ResourceProfileBanner({
                 {active ? t("resource_config.profile_active") : t("resource_config.profile_custom")}
               </span>
             </div>
-            <p className="mt-0.5 text-sm leading-relaxed text-sn-label3">
+            <p className="mt-1 text-sm leading-5 text-sn-label3">
               {t("config_ui.profile.desc")}
             </p>
             {active ? null : (
@@ -115,11 +115,11 @@ export function ResourceProfileBanner({
                 aria-expanded={open}
                 aria-controls={listId}
                 onClick={() => setOpen((previous) => !previous)}
-                className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-sn-label2 transition-colors hover:text-sn-label"
+                className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-sn-label2 transition-colors hover:text-sn-label"
               >
                 {t("config_ui.profile.preview", { count: changes.length })}
                 <ChevronDown
-                  size={13}
+                  size={14}
                   aria-hidden="true"
                   className={["transition-transform duration-200", open ? "rotate-180" : ""].join(" ")}
                 />

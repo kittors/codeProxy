@@ -274,7 +274,7 @@ export function RestrictionMultiSelect({
               spellCheck={false}
             />
           </div>
-          <div className="flex items-center justify-between gap-2 border-b border-[var(--sn-line)] py-2 pr-2 pl-3.5">
+          <div className="flex items-center justify-between gap-2 border-b border-[var(--sn-line)] py-2 pr-2 pl-3">
             <span
               className={`text-xs font-medium text-[var(--sn-label3)] ${
                 selectedValues.length === 0 ? "colorful:text-emerald-600 colorful:dark:text-emerald-300" : ""

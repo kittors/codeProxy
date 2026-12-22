@@ -105,7 +105,7 @@ export function EntityCard({
         .filter(Boolean)
         .join(" ")}
     >
-      <div className={dense ? "space-y-2" : "space-y-2.5"}>
+      <div className={dense ? "space-y-2" : "space-y-2"}>
         <div className="flex items-center gap-2">
           <OverflowTooltip
             content={title}
@@ -217,14 +217,14 @@ export function EntityCardSkeleton({
       className={[
         "relative flex w-full min-w-0 max-w-[34rem] flex-col md:max-w-none",
         surface({ tone: "card", radius: "xl" }),
-        dense ? "rounded-lg p-3.5" : "rounded-xl p-5",
+        dense ? "rounded-lg p-3" : "rounded-xl p-5",
         fill ? "h-full" : "",
         className,
       ]
         .filter(Boolean)
         .join(" ")}
     >
-      <div className={dense ? "space-y-2" : "space-y-2.5"}>
+      <div className={dense ? "space-y-2" : "space-y-2"}>
         <div className="flex h-6 items-center gap-2">
           <Skeleton className={dense ? "h-3 w-2/5" : "h-3.5 w-1/2"} rounded="full" />
           <div className="ml-auto flex shrink-0 items-center gap-1.5">

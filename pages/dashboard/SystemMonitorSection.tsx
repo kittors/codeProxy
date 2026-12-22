@@ -354,7 +354,7 @@ function SkeletonLayout() {
   return (
     <div className="space-y-4">
       <div className="grid gap-3 xl:grid-cols-[260px_minmax(0,1fr)_280px]">
-        <Card bodyClassName="mt-0 flex h-full items-center justify-center p-2.5" className="min-h-[246px]">
+        <Card bodyClassName="mt-0 flex h-full items-center justify-center p-2" className="min-h-[246px]">
           <Skeleton className="h-32 w-32 rounded-full" />
         </Card>
         <div className="grid gap-3 sm:grid-cols-2">

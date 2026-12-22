@@ -85,7 +85,7 @@ export function AuthFileSubscriptionBadge({ status, nowMs }: AuthFileSubscriptio
           SUBSCRIPTION_TONE_CLASSES[status.tone],
         ].join(" ")}
       >
-        <Icon size={11} className="shrink-0" />
+        <Icon size={12} className="shrink-0" />
         <span className="min-w-0 truncate">{label}</span>
       </span>
     </HoverTooltip>

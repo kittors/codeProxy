@@ -165,7 +165,7 @@ const MODEL_TAG_SIZE_CLASSES = {
     icon: 12,
   },
   md: {
-    wrapper: "gap-1.5 rounded-lg px-2.5 py-1.5 text-xs",
+    wrapper: "gap-1.5 rounded-lg px-2 py-1.5 text-xs",
     icon: 14,
   },
 } as const;
@@ -328,7 +328,7 @@ export function ModelOwnerTag({
         className,
       )}
     >
-      {withLogo ? <VendorIcon modelId={vendorIconId(owner)} size={11} /> : null}
+      {withLogo ? <VendorIcon modelId={vendorIconId(owner)} size={12} /> : null}
       <span className="min-w-0 truncate">{owner}</span>
     </span>
   );
@@ -397,7 +397,7 @@ export function CopyableModelTag({
       title={title}
       style={brand.style}
       className={cn(
-        "sn-btn !h-auto max-w-full gap-1.5 !rounded-lg !px-2.5 !py-1.5 font-mono !text-xs font-semibold leading-none !shadow-none hover:!bg-sn-label/[0.08] dark:hover:!bg-white/[0.1]",
+        "sn-btn !h-auto max-w-full gap-1.5 !rounded-lg !px-2 !py-1.5 font-mono !text-xs font-semibold leading-none !shadow-none hover:!bg-sn-label/[0.08] dark:hover:!bg-white/[0.1]",
         brand.className,
         // 多彩风格悬停时保留品牌淡底，只浮起一层投影（中性的悬停底会把品牌色盖掉）。
         "colorful:hover:!bg-[color-mix(in_oklab,var(--brand)_10%,transparent)] colorful:hover:!shadow-sm colorful:dark:hover:!bg-[color-mix(in_oklab,var(--brand)_18%,transparent)]",
@@ -406,7 +406,7 @@ export function CopyableModelTag({
     >
       {copied ? (
         <>
-          <Check size={11} className="text-emerald-500" />
+          <Check size={12} className="text-emerald-500" />
           <span>{copiedLabel}</span>
         </>
       ) : (

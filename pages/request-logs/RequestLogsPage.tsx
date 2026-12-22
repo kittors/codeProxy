@@ -325,7 +325,7 @@ export function RequestLogsPage() {
   const guardVisible = guardFilterVisible(guardFacet.supported, guardFacet.kinds, guardFilter);
 
   return (
-    <section data-page-fill="always" className="flex min-h-0 flex-1 flex-col gap-3.5">
+    <section data-page-fill="always" className="flex min-h-0 flex-1 flex-col gap-3">
       <h1 className="sr-only">{t("request_logs.title")}</h1>
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0 space-y-1">

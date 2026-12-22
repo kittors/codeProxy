@@ -78,7 +78,7 @@ export function BrowserMock({
 
         {variant === "redirect" ? (
           <div className="grid justify-items-center gap-0.5 rounded-lg bg-sn-raised px-4 py-4 text-center">
-            <MonitorX size={22} className="text-sn-label3" aria-hidden="true" />
+            <MonitorX size={20} className="text-sn-label3" aria-hidden="true" />
             <p className="mt-1 text-sm font-semibold text-sn-label">
               {t("add_account.mock.unreachable_title")}
             </p>
@@ -91,8 +91,8 @@ export function BrowserMock({
               <span className="truncate font-mono text-xs text-sn-label2">
                 Wq3k8••••••••9xZ#a1b2••••
               </span>
-              <span className="relative inline-flex shrink-0 items-center gap-1 rounded-full bg-sn-accent px-2.5 py-1 text-2xs font-medium text-sn-on-primary">
-                <Copy size={11} aria-hidden="true" />
+              <span className="relative inline-flex shrink-0 items-center gap-1 rounded-full bg-sn-accent px-2 py-1 text-2xs font-medium text-sn-on-primary">
+                <Copy size={12} aria-hidden="true" />
                 {t("add_account.mock.copy")}
                 <span
                   aria-hidden="true"
@@ -115,7 +115,7 @@ export function BrowserMock({
           play ? "sn-fade-up" : "",
         ].join(" ")}
       >
-        <ArrowUp size={13} aria-hidden="true" />
+        <ArrowUp size={14} aria-hidden="true" />
         {variant === "redirect"
           ? t("add_account.mock.copy_address")
           : t("add_account.mock.copy_code")}

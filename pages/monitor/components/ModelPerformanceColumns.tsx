@@ -37,7 +37,7 @@ function MetricCell({
   }
   const primaryValue = view.kind === "quantiles" ? view.p50 : view.value;
   return (
-    <span className="flex flex-col items-end leading-snug tabular-nums" title={title}>
+    <span className="flex flex-col items-end leading-5 tabular-nums" title={title}>
       <span className="text-sn-label2">
         <NumberFlow value={primaryValue} format={format} />
       </span>

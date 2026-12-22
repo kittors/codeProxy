@@ -230,7 +230,7 @@ export function CcSwitchImportConfigModal({
     >
       <div className="space-y-6">
         {mode === "create" ? (
-          <div className="space-y-2.5">
+          <div className="space-y-2">
             <div id={appLabelId} className="text-sm font-medium text-sn-label">
               {t("ccswitch.config_app")}
             </div>

@@ -66,7 +66,7 @@ export function SidebarRowLabel({
     <span
       className={[
         "min-w-0 flex-1",
-        collapsed ? "overflow-hidden pr-0" : trailingSpace ? "truncate pr-7" : "truncate pr-2.5",
+        collapsed ? "overflow-hidden pr-0" : trailingSpace ? "truncate pr-7" : "truncate pr-2",
         sidebarFadeClass(collapsed),
       ].join(" ")}
     >

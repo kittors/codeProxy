@@ -140,7 +140,7 @@ function ProvenanceLine({ image }: { image: ModelTestImage }) {
   if (!generator) return null;
   return (
     <p className="flex items-center gap-1 text-2xs text-sn-label2">
-      <ShieldCheck size={11} className="shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden />
+      <ShieldCheck size={12} className="shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden />
       <span className="truncate">
         {t("models_page.test_provenance_generator")}: {generator}
       </span>
@@ -200,7 +200,7 @@ export function ProvenanceWarning({ result }: { result: ModelTestResult }) {
       data-testid="model-test-provenance-warning"
       className="flex items-start gap-1.5 rounded-lg bg-amber-500/[0.09] px-3 py-2 text-xs text-amber-800 dark:text-amber-200"
     >
-      <ShieldAlert size={13} className="mt-0.5 shrink-0" aria-hidden />
+      <ShieldAlert size={14} className="mt-0.5 shrink-0" aria-hidden />
       <span>
         {t("models_page.test_provenance_mismatch", {
           requested: meta.requested_model,

@@ -34,7 +34,7 @@ export function SuccessPanel({
       actions={
         <>
           <Button variant="default" onClick={onAddAnother}>
-            <Plus size={15} aria-hidden="true" />
+            <Plus size={16} aria-hidden="true" />
             {t("add_account.success.add_another")}
           </Button>
           <Button autoFocus variant="primary" onClick={onDone}>
@@ -50,7 +50,7 @@ export function SuccessPanel({
             <span className="truncate font-medium">{account}</span>
           ) : (
             <span className="inline-flex items-center gap-1.5 text-sn-label3">
-              <Loader2 size={13} className="animate-spin" aria-hidden="true" />
+              <Loader2 size={14} className="animate-spin" aria-hidden="true" />
               {t("add_account.success.resolving")}
             </span>
           )}

@@ -183,7 +183,7 @@ export function ActivityHeatmapCard({ overview, legacy, loading, isDark }: CardP
             role="img"
             aria-label={t("monitor_center.heatmap.aria", { days: overview.heatmap.days })}
           >
-            <div className="grid grid-cols-[auto_repeat(24,minmax(0,1fr))] gap-[3px]">
+            <div className="grid grid-cols-[auto_repeat(24,minmax(0,1fr))] gap-1">
               {WEEKDAY_ORDER.map((weekday) => (
                 <HeatmapRow
                   key={weekday}

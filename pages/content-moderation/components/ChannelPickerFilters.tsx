@@ -119,7 +119,7 @@ export function ChannelPickerFilters({
           {tags.map((tag) => (
             <span
               key={tag}
-              className="inline-flex items-center gap-1.5 rounded-full bg-sn-label/[0.05] py-0.5 pr-1 pl-2.5 text-xs font-medium text-sn-label2 dark:bg-white/[0.07]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-sn-label/[0.05] py-0.5 pr-1 pl-2 text-xs font-medium text-sn-label2 dark:bg-white/[0.07]"
             >
               {tag}
               <button

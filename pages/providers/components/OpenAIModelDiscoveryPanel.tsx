@@ -113,7 +113,7 @@ export function OpenAIModelDiscoveryPanel({
             </p>
           </div>
 
-          <div className="mt-2.5 flex flex-wrap items-center gap-2">
+          <div className="mt-2 flex flex-wrap items-center gap-2">
             <TextInput
               value={discoverQuery}
               onChange={(e) => setDiscoverQuery(e.currentTarget.value)}
@@ -152,7 +152,7 @@ export function OpenAIModelDiscoveryPanel({
           <div
             ref={discoveredListRef}
             // 列表直接放在淡底里滚动，不再套一层描边白框；行悬停加深一档。
-            className="mt-2.5 max-h-52 overflow-y-auto"
+            className="mt-2 max-h-52 overflow-y-auto"
             role="list"
             aria-label={t("providers.found_models", {
               count: discoveredModels.length,
@@ -179,7 +179,7 @@ export function OpenAIModelDiscoveryPanel({
                       transform: `translateY(${item.start}px)`,
                     }}
                   >
-                    <label className="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1 text-xs font-mono text-sn-label2 transition-colors hover:bg-sn-hover">
+                    <label className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1 text-xs font-mono text-sn-label2 transition-colors hover:bg-sn-hover">
                       <Checkbox
                         checked={checked}
                         onCheckedChange={() => handleCheckboxChange(model.id)}

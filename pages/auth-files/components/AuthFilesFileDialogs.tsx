@@ -71,7 +71,7 @@ export function UploadProgressDialog({
         <div>
           <div className="flex items-baseline justify-between gap-3">
             <p className="flex min-w-0 items-center gap-2 text-sm font-medium text-sn-label">
-              <Loader2 size={15} className="shrink-0 animate-spin text-sn-label3" aria-hidden="true" />
+              <Loader2 size={16} className="shrink-0 animate-spin text-sn-label3" aria-hidden="true" />
               <span className="truncate" data-testid="auth-files-upload-progress-title">
                 {title}
               </span>
@@ -83,7 +83,7 @@ export function UploadProgressDialog({
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={percent}
-            className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-sn-sunken"
+            className="mt-2 h-1.5 overflow-hidden rounded-full bg-sn-sunken"
           >
             <div
               className="h-full rounded-full bg-sn-accent transition-[width] duration-450 ease-[var(--sn-ease-out-strong)] motion-reduce:transition-none bar-semantic:bg-gradient-to-r bar-semantic:from-teal-400 bar-semantic:to-sky-500"
@@ -109,7 +109,7 @@ export function UploadProgressDialog({
             {progress.activeFileNames.map((name) => (
               <span
                 key={name}
-                className="inline-flex max-w-full items-center rounded-full bg-sn-subtle px-2.5 py-1 font-mono text-2xs text-sn-label2"
+                className="inline-flex max-w-full items-center rounded-full bg-sn-subtle px-2 py-1 font-mono text-2xs text-sn-label2"
               >
                 <span className="truncate">{name}</span>
               </span>
@@ -294,7 +294,7 @@ export function ModelOwnerGroupDialog({
         </SettingGroup>
 
         <section>
-          <header className="mb-2.5 flex items-center justify-between gap-3">
+          <header className="mb-2 flex items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-2">
               <p className="text-sm font-medium text-sn-label">{t("auth_files.detail_tab_models")}</p>
               {sharedOwner ? (

@@ -173,7 +173,7 @@ export function UsersPage() {
         header: t("identity_admin.user"),
         width: GRID_WIDTH.name,
         cell: (user) => (
-          <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex min-w-0 items-center gap-2">
             <span aria-hidden="true" className="inline-flex shrink-0">
               <Avatar name={userName(user) || user.username} size={28} decorative />
             </span>
@@ -199,7 +199,7 @@ export function UsersPage() {
                 : t("identity_admin.status_disabled");
           return (
             <PermissionGate permission="tenant.users.update" fallback={<span>{label}</span>}>
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2">
                 <ToggleSwitch
                   checked={checked}
                   disabled={protectedUser || busy}

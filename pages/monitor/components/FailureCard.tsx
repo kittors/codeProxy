@@ -141,7 +141,7 @@ export function FailureCard({
                     aria-pressed={selected}
                     title={t("monitor_center.click_to_filter")}
                     className={[
-                      "grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 rounded-xl px-2.5 py-2 text-left transition-colors",
+                      "grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 rounded-xl px-2 py-2 text-left transition-colors",
                       selected ? "bg-sn-active" : "hover:bg-sn-hover",
                       "disabled:cursor-default disabled:hover:bg-transparent",
                     ].join(" ")}

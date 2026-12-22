@@ -352,7 +352,7 @@ export function UsageTabSection({
         {expiryMeta ? (
           <div
             className={cn(
-              "flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-2.5 text-xs",
+              "flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-2 text-xs",
               expiryMeta.expired
                 ? "border-rose-500/20 bg-rose-500/8 text-rose-700 dark:text-rose-300"
                 : expiryMeta.soon
@@ -403,7 +403,7 @@ export function UsageTabSection({
                   <span className="truncate">{metric.title}</span>
                   <Icon size={14} className="shrink-0 opacity-75" />
                 </div>
-                <div className="mt-2.5 text-2xl font-semibold tracking-tight text-sn-label">
+                <div className="mt-2 text-2xl font-semibold tracking-tight text-sn-label">
                   {renderKpiValue(
                     <span className="block whitespace-nowrap tabular-nums leading-tight">
                       {metric.value}

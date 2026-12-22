@@ -85,7 +85,7 @@ export function IpAccessPage() {
         <div data-ip-access-header className="flex items-center justify-between gap-3 pb-3">
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <h2 className="flex shrink-0 items-center gap-2 text-base font-semibold text-sn-label">
-              <ShieldBan size={18} className="text-sn-label3" aria-hidden="true" />
+              <ShieldBan size={16} className="text-sn-label3" aria-hidden="true" />
               {t("ip_access.page_title")}
             </h2>
             {status ? (

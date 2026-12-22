@@ -151,7 +151,7 @@ export function ModelTestForm({
                   onClick={() => onChange({ images: state.images.filter((_, i) => i !== index) })}
                   className="absolute right-0.5 top-0.5 rounded-full bg-slate-900/70 p-0.5 text-white opacity-0 transition-opacity group-hover:opacity-100"
                 >
-                  <X size={11} aria-hidden />
+                  <X size={12} aria-hidden />
                 </button>
               </div>
             ))}

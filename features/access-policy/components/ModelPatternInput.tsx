@@ -78,7 +78,7 @@ export function ModelPatternChip({
           aria-label={removeLabel}
           className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-sn-label3 hover:bg-sn-label/[0.08] hover:text-sn-label dark:hover:bg-white/[0.1]"
         >
-          <X size={10} aria-hidden="true" />
+          <X size={12} aria-hidden="true" />
         </button>
       ) : null}
     </span>
@@ -299,7 +299,7 @@ export function ModelPatternInput({
                   role="option"
                   aria-selected={index === active}
                   className={cn(
-                    "flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs",
+                    "flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-xs",
                     index === active ? "bg-sn-hover text-sn-label" : "text-sn-label2",
                   )}
                   onMouseEnter={() => setActive(index)}
@@ -307,12 +307,12 @@ export function ModelPatternInput({
                 >
                   {item.kind === "add" ? (
                     isWildcardPattern(item.value) ? (
-                      <Asterisk size={13} aria-hidden="true" className={cn("text-sn-label3", HUE_GLYPH.fuchsia)} />
+                      <Asterisk size={14} aria-hidden="true" className={cn("text-sn-label3", HUE_GLYPH.fuchsia)} />
                     ) : (
-                      <Plus size={13} aria-hidden="true" className={cn("text-sn-label3", HUE_GLYPH.blue)} />
+                      <Plus size={14} aria-hidden="true" className={cn("text-sn-label3", HUE_GLYPH.blue)} />
                     )
                   ) : (
-                    (item.icon ?? <VendorIcon modelId={item.value} size={13} />)
+                    (item.icon ?? <VendorIcon modelId={item.value} size={14} />)
                   )}
                   <span className="min-w-0 flex-1 truncate font-mono">
                     {item.kind === "add" ? t("access_policy.add_pattern", { pattern: item.value }) : item.value}

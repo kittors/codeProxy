@@ -134,9 +134,9 @@ export function PlanPickerPanel({
                   : "hover:bg-sn-hover-solid",
               )}
             >
-              <div className={cn("space-y-2.5", isSinglePlan ? "min-w-0 flex-1" : null)}>
+              <div className={cn("space-y-2", isSinglePlan ? "min-w-0 flex-1" : null)}>
                 <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-2">
                     <span
                       className={cn(
                         "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors",
@@ -152,7 +152,7 @@ export function PlanPickerPanel({
                         <span className="text-sm font-semibold text-sn-label">{plan.name}</span>
                         {plan.badge ? (
                           <span className="inline-flex items-center gap-1 rounded-full bg-sn-accent-soft px-2 py-0.5 text-2xs font-medium text-sn-accent-ink">
-                            <Tag size={11} aria-hidden="true" />
+                            <Tag size={12} aria-hidden="true" />
                             {plan.badge}
                           </span>
                         ) : null}
@@ -184,7 +184,7 @@ export function PlanPickerPanel({
                 <ul className={cn("text-xs text-sn-label2", isSinglePlan ? "flex flex-wrap gap-x-4 gap-y-1.5" : "space-y-1")}>
                   {benefits.map((line) => (
                     <li key={line} className="flex items-center gap-1.5">
-                      <Check size={13} className="shrink-0 text-sn-success" />
+                      <Check size={14} className="shrink-0 text-sn-success" />
                       <span>{line}</span>
                     </li>
                   ))}
@@ -210,7 +210,7 @@ export function PlanPickerPanel({
                       aria-hidden="true"
                       className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-sn-accent text-sn-on-primary"
                     >
-                      <Check size={10} strokeWidth={3} />
+                      <Check size={12} strokeWidth={3} />
                     </span>
                     {t("billing.selected_plan")}
                   </span>
@@ -227,7 +227,7 @@ export function PlanPickerPanel({
                       active ? "bg-sn-accent text-sn-on-primary" : "bg-sn-field border border-sn-line-control",
                     )}
                   >
-                    {active ? <Check size={10} strokeWidth={3} /> : null}
+                    {active ? <Check size={12} strokeWidth={3} /> : null}
                   </span>
                 </div>
               )}
@@ -271,7 +271,7 @@ export function PlanPickerPanel({
       <div
         className={`${surface({ tone: "card", radius: "2xl" })} flex flex-wrap items-center justify-between gap-4 p-4`}
       >
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-medium text-sn-label2">{t("billing.pay_channel_label")}</span>
           {channels.map((ch) => {
             const active = selectedChannel === ch;
@@ -299,7 +299,7 @@ export function PlanPickerPanel({
                     active ? channelDotClass : "bg-sn-field border border-sn-line-control",
                   )}
                 >
-                  {active ? <Check size={10} strokeWidth={3} /> : null}
+                  {active ? <Check size={12} strokeWidth={3} /> : null}
                 </span>
                 <span>
                   {ch === "wechat" ? t("billing.channel_wechat") : t("billing.channel_alipay")}

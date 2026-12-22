@@ -177,7 +177,7 @@ export function GatewaySettingsTab({
             </FormField>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-sn-subtle px-3.5 py-2.5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-sn-subtle px-3 py-2 text-xs">
             <div className="min-w-0 flex-1">
               <div className="text-2xs text-sn-label3">{t("billing_admin.notify_url_label")}</div>
               <div className="truncate font-mono text-sn-label2">{notifyUrl}</div>

@@ -55,7 +55,7 @@ export function MonitorInlineNotice({
       <span
         className={`grid size-9 place-items-center rounded-full ${dialogToneClass("auto", <Icon />)}`}
       >
-        <Icon size={18} aria-hidden="true" />
+        <Icon size={16} aria-hidden="true" />
       </span>
       <p className="text-sm font-medium text-sn-label2">{title}</p>
       {description ? <p className="max-w-sm text-xs text-sn-label3">{description}</p> : null}

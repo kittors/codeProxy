@@ -216,7 +216,7 @@ export function AuditLogsPage() {
           const badge = resultBadge(item.result);
           return (
             <span
-              className={`inline-flex min-w-[52px] justify-center rounded-full px-2.5 py-1 text-xs font-semibold ${badge.className}`}
+              className={`inline-flex min-w-[52px] justify-center rounded-full px-2 py-1 text-xs font-semibold ${badge.className}`}
             >
               {t(badge.labelKey)}
             </span>

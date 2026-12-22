@@ -67,7 +67,7 @@ export function OwnerSidebarItem({
           aria-label={t("models_page.edit_owner_aria", { owner: owner.label })}
           title={t("models_page.edit_owner_aria", { owner: owner.label })}
         >
-          <Edit3 size={13} />
+          <Edit3 size={14} />
         </Button>
         <Button
           size="xs"
@@ -77,7 +77,7 @@ export function OwnerSidebarItem({
           aria-label={t("models_page.delete_owner_aria", { owner: owner.label })}
           title={t("models_page.delete_owner_aria", { owner: owner.label })}
         >
-          <Trash2 size={13} />
+          <Trash2 size={14} />
         </Button>
       </div>
     </div>

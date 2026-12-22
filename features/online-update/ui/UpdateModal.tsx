@@ -65,7 +65,7 @@ function VersionRow({
         <span className="truncate text-sn-label3">{from}</span>
         {unchanged ? null : (
           <>
-            <ArrowRight size={11} className="shrink-0 text-sn-label3" />
+            <ArrowRight size={12} className="shrink-0 text-sn-label3" />
             <span className="truncate font-medium text-sn-label">{to}</span>
           </>
         )}

@@ -18,7 +18,7 @@ export function LookupBrand({ showLanding, title }: { showLanding: boolean; titl
   }
 
   return (
-    <div className="flex min-w-0 items-center gap-2.5">
+    <div className="flex min-w-0 items-center gap-2">
       <LogoMark size={26} className="shrink-0" />
       <span className="truncate whitespace-nowrap text-sm font-semibold tracking-tight text-sn-label sm:text-base">
         {title}

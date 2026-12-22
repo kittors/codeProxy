@@ -227,7 +227,7 @@ export function buildSatinColumns<T>({
                   : "opacity-0 group-hover/head:opacity-100 focus-visible:opacity-100",
               ].join(" ")}
             >
-              <Icon name="list-filter" size={13} />
+              <Icon name="list-filter" size={14} />
               {filterActive ? (
                 <span
                   aria-hidden="true"

@@ -314,7 +314,7 @@ function MetricTile({
         {tile.unavailable ? null : <DeltaBadge delta={tile.delta} hint={deltaHint} />}
       </div>
       <div
-        className={`mt-3 text-2xl leading-snug font-semibold tracking-tight tabular-nums ${tile.valueClassName ?? "text-sn-label"}`}
+        className={`mt-3 text-2xl leading-7 font-semibold tracking-tight tabular-nums ${tile.valueClassName ?? "text-sn-label"}`}
       >
         {tile.unavailable ? (
           <span className="inline-block min-h-[1em] text-sn-label-off" aria-hidden="true">

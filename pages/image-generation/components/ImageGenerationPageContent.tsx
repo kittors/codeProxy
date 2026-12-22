@@ -47,8 +47,8 @@ export function ImageGenerationPage() {
   }, [channelsLoading, disabled]);
 
   return (
-    <div className="min-w-0 space-y-6 overflow-x-hidden">
-      <section className="space-y-4">
+    <div className="min-w-0 space-y-3 overflow-x-hidden">
+      <section className="space-y-3">
         <h2 className="text-xl font-semibold tracking-tight text-sn-label">
           {t("image_generation.title")}
         </h2>
@@ -58,7 +58,7 @@ export function ImageGenerationPage() {
             <TabsTrigger value={FALLBACK_IMAGE_MODEL}>{t("image_generation.tab_label")}</TabsTrigger>
           </TabsList>
 
-          <TabsContent value={FALLBACK_IMAGE_MODEL} className="mt-4 space-y-4">
+          <TabsContent value={FALLBACK_IMAGE_MODEL} className="mt-3 space-y-3">
             {disabled ? (
               <Callout tone="warning">
                 {channelsFailed
@@ -159,10 +159,10 @@ function EndpointCallDoc({ doc }: { doc: EndpointDoc }) {
           </div>
         </div>
         <div className="mt-3 flex flex-wrap gap-2 text-xs text-sn-label2">
-          <span className="rounded-full bg-sn-raised px-2.5 py-1">
+          <span className="rounded-full bg-sn-raised px-2 py-1">
             Authorization: Bearer YOUR_API_KEY
           </span>
-          <span className="rounded-full bg-sn-raised px-2.5 py-1">
+          <span className="rounded-full bg-sn-raised px-2 py-1">
             {doc.contentType}
           </span>
         </div>

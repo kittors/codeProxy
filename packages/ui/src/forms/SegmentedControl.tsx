@@ -106,7 +106,7 @@ export function SegmentedControl<T extends string>({
             className={cn(
               "box-border !inline-flex h-full items-center justify-center gap-1.5 whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-45",
               isBlock ? "min-w-0 w-full" : null,
-              size === "sm" ? "!px-2.5 !text-xs" : "!px-3.5 !text-sm",
+              size === "sm" ? "!px-2 !text-xs" : "!px-3 !text-sm",
             )}
           >
             {option.label}

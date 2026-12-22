@@ -266,7 +266,7 @@ export function KeyBillingPanel({
                 )}
                 title={target.expires_at ? new Date(target.expires_at).toLocaleString() : undefined}
               >
-                <Icon name="calendar" size={13} />
+                <Icon name="calendar" size={14} />
                 <span>
                   {target.expires_at
                     ? `${new Date(target.expires_at).toLocaleString()} (${expiry?.text ?? ""})`

@@ -77,7 +77,7 @@ export function MaskingSummaryCard({
         <div className="flex items-center gap-2">
           <span
             className={[
-              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium",
+              "inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-medium",
               enabled
                 ? "bg-violet-500/10 text-violet-700 dark:bg-violet-400/15 dark:text-violet-200"
                 : "bg-sn-label/[0.05] text-sn-label3 dark:bg-white/[0.07]",

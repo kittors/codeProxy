@@ -19,7 +19,7 @@ export function LandingSectionHead({
     <LandingFade className={centered ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
       <div
         className={[
-          "flex items-center gap-2.5 text-xs font-medium text-sn-label3",
+          "flex items-center gap-2 text-xs font-medium text-sn-label3",
           centered ? "justify-center" : "",
         ].join(" ")}
       >
@@ -28,7 +28,7 @@ export function LandingSectionHead({
         <span>{eyebrow}</span>
       </div>
 
-      <h2 className="mt-3.5 font-sans text-2xl font-semibold leading-tight tracking-[-0.025em] text-sn-label sm:text-3xl">
+      <h2 className="mt-3 font-sans text-2xl font-semibold leading-tight tracking-[-0.025em] text-sn-label sm:text-3xl">
         {title}
       </h2>
 

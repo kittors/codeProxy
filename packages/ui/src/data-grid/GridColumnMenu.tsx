@@ -93,14 +93,14 @@ export function GridColumnMenu<T>({
         onClick={() => chooseSort(direction)}
         className="!inline-flex items-center justify-center gap-1.5 !px-2"
       >
-        <Icon name={direction === "asc" ? "arrow-up" : "arrow-down"} size={13} />
+        <Icon name={direction === "asc" ? "arrow-up" : "arrow-down"} size={14} />
         {direction === "asc" ? t("data_grid.sort_asc") : t("data_grid.sort_desc")}
       </button>
     );
   };
 
   return (
-    <div className="flex w-[18.5rem] max-w-[calc(100vw-2rem)] flex-col p-2.5">
+    <div className="flex w-[18.5rem] max-w-[calc(100vw-2rem)] flex-col p-2">
       <div className="flex min-h-7 items-center justify-between gap-2 px-1.5 pb-1.5">
         <span className="truncate text-xs font-semibold text-[var(--sn-label)]">{column.header}</span>
         {onHide ? (
@@ -133,7 +133,7 @@ export function GridColumnMenu<T>({
 
       {canFilter && filter && draft ? (
         <>
-          <div className={canSort ? "mt-2 border-t border-sn-line pt-2.5" : "pt-1"}>
+          <div className={canSort ? "mt-2 border-t border-sn-line pt-2" : "pt-1"}>
             <GridFilterEditor
               filter={filter}
               draft={draft}
@@ -141,7 +141,7 @@ export function GridColumnMenu<T>({
               onSubmit={apply}
             />
           </div>
-          <div className="mt-2.5 flex items-center justify-end gap-1.5 border-t border-sn-line pt-2">
+          <div className="mt-2 flex items-center justify-end gap-1.5 border-t border-sn-line pt-2">
             <Button size="xs" variant="ghost" onClick={reset}>
               {t("data_grid.reset")}
             </Button>

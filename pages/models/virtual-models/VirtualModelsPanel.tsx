@@ -219,13 +219,13 @@ export function VirtualModelsPanel() {
                     {
                       key: "edit",
                       label: t("models_page.virtual.edit", { name: vm.name }),
-                      icon: <Edit3 size={15} />,
+                      icon: <Edit3 size={16} />,
                       onClick: () => setDraft(toDraft(vm)),
                     },
                     {
                       key: "delete",
                       label: t("models_page.virtual.delete", { name: vm.name }),
-                      icon: <Trash2 size={15} />,
+                      icon: <Trash2 size={16} />,
                       destructive: true,
                       onClick: () => setDeleteTarget(vm),
                     },
@@ -305,7 +305,7 @@ export function VirtualModelsPanel() {
                   title: t("models_page.virtual.no_results"),
                   description: t("common.grid_filters_in_effect"),
                   details: (
-                    <span className="rounded-full bg-sn-label/[0.05] px-2.5 py-1 text-xs text-sn-label2 dark:bg-white/[0.07]">
+                    <span className="rounded-full bg-sn-label/[0.05] px-2 py-1 text-xs text-sn-label2 dark:bg-white/[0.07]">
                       {t("common.grid_search_chip", { query: search.trim() })}
                     </span>
                   ),

@@ -26,7 +26,7 @@ export function AccentPicker({
     <div
       role="radiogroup"
       aria-label={t("appearance.accent")}
-      className="flex flex-wrap items-center gap-2.5"
+      className="flex flex-wrap items-center gap-2"
     >
       {ACCENT_PRESETS.map((preset) => {
         const selected = value === preset.id;
@@ -58,7 +58,7 @@ export function AccentPicker({
             {selected ? (
               <Icon
                 name="check"
-                size={13}
+                size={14}
                 className="text-white drop-shadow-[0_0_1.5px_rgb(0_0_0/0.85)]"
               />
             ) : null}
@@ -85,7 +85,7 @@ export function AccentPicker({
       >
         <Icon
           name="droplet"
-          size={13}
+          size={14}
           className="text-white drop-shadow-[0_1px_1px_rgb(0_0_0/0.4)]"
         />
         <input
@@ -113,7 +113,7 @@ export function StatusColorInput({
 }) {
   const id = useId();
   return (
-    <label htmlFor={id} className="sn-th-pick inline-flex cursor-pointer items-center gap-2.5">
+    <label htmlFor={id} className="sn-th-pick inline-flex cursor-pointer items-center gap-2">
       <span
         aria-hidden="true"
         className="relative size-7 shrink-0 overflow-hidden rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.16)]"

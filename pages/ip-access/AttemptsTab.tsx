@@ -266,7 +266,7 @@ export function AttemptsTab({
             aria-label={t("ip_access.export_csv")}
             title={t("ip_access.export_csv")}
           >
-            <Download size={15} aria-hidden="true" />
+            <Download size={16} aria-hidden="true" />
           </Button>
         </div>
       </div>
@@ -291,7 +291,7 @@ export function AttemptsTab({
                       {filterLabels.map((label) => (
                         <li
                           key={label}
-                          className="rounded-full bg-sn-label/[0.05] px-2.5 py-1 text-xs text-sn-label2 dark:bg-white/[0.07]"
+                          className="rounded-full bg-sn-label/[0.05] px-2 py-1 text-xs text-sn-label2 dark:bg-white/[0.07]"
                         >
                           {label}
                         </li>

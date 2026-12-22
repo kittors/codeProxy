@@ -62,7 +62,7 @@ export function Callout({
       data-slot="callout"
       data-tone={tone}
       className={cn(
-        "sn-banner !items-start !px-3.5 !py-3",
+        "sn-banner !items-start !px-3 !py-3",
         BANNER_TONE_CLASS[tone],
         className,
       )}
@@ -72,7 +72,7 @@ export function Callout({
           {resolvedIcon}
         </span>
       )}
-      <div className="sn-msg !py-0 leading-relaxed text-[var(--sn-label2)]">
+      <div className="sn-msg !py-0 leading-5 text-[var(--sn-label2)]">
         {title ? <p className="font-medium text-[var(--sn-label)]">{title}</p> : null}
         {children ? <div className={title ? "mt-0.5" : undefined}>{children}</div> : null}
       </div>

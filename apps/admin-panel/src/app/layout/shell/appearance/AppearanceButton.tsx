@@ -51,7 +51,7 @@ export function AppearanceButton({ className }: { className?: string }) {
         open={open}
         title={label}
         description={t("appearance.drawer_description")}
-        icon={<Icon name="palette" size={18} />}
+        icon={<Icon name="palette" size={16} />}
         widthClassName="w-[min(30rem,100vw)]"
         dirty={false}
         onClose={() => setOpen(false)}

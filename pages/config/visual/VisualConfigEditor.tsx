@@ -48,11 +48,11 @@ function ConfigSection({
     >
       {/* 分区标题：图标 + 名称 + 说明。图标着色多彩时图标垫一块分区色相的图标块，单色时只是
           中性的线性图标（标题下面的设置组才是卡片）。 */}
-      <header className="flex items-start gap-2.5 px-1 icon-hue:gap-3">
+      <header className="flex items-start gap-2 px-1 icon-hue:gap-3">
         <DialogIcon size="sm" tone={section.hue} className="hidden icon-hue:grid">
           <Icon />
         </DialogIcon>
-        <Icon size={18} className="mt-0.5 shrink-0 text-sn-label3 icon-hue:hidden" aria-hidden="true" />
+        <Icon size={16} className="mt-0.5 shrink-0 text-sn-label3 icon-hue:hidden" aria-hidden="true" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h2 id={titleId} className="text-base font-semibold tracking-tight text-sn-label">
@@ -323,7 +323,7 @@ export function VisualConfigEditor({
         ) : null}
         {visibleSections.length === 0 ? (
           <div className="grid place-items-center rounded-xl border border-sn-line bg-sn-raised px-6 py-16 text-center">
-            <SearchX size={22} className="text-sn-label3 icon-hue:text-sky-500" aria-hidden="true" />
+            <SearchX size={20} className="text-sn-label3 icon-hue:text-sky-500" aria-hidden="true" />
             <p className="mt-3 text-sm font-medium text-sn-label">
               {t("config_ui.search_empty_title", { query: deferredQuery.trim() })}
             </p>
@@ -338,7 +338,7 @@ export function VisualConfigEditor({
             return (
               <div key={def.id} className="space-y-6">
                 <p className="flex items-center gap-1.5 px-1 text-xs font-semibold text-sn-label3">
-                  <GroupIcon size={13} aria-hidden="true" className={HUE_GLYPH[def.hue]} />
+                  <GroupIcon size={14} aria-hidden="true" className={HUE_GLYPH[def.hue]} />
                   {t(`config_ui.groups.${def.id}`)}
                 </p>
                 {renderSections(sections)}

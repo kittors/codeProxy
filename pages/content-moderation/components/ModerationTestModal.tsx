@@ -189,7 +189,7 @@ export function ModerationTestModal({ profile, onClose }: ModerationTestModalPro
                   : t("content_moderation.test_allowed")
               }
               actions={
-                <span className="rounded-full bg-sn-label/[0.05] px-2.5 py-1 text-xs font-semibold tabular-nums text-sn-label2 dark:bg-white/[0.07]">
+                <span className="rounded-full bg-sn-label/[0.05] px-2 py-1 text-xs font-semibold tabular-nums text-sn-label2 dark:bg-white/[0.07]">
                   {t("content_moderation.latency_value", { value: decision.latency_ms })}
                 </span>
               }
@@ -200,7 +200,7 @@ export function ModerationTestModal({ profile, onClose }: ModerationTestModalPro
             {decision.safety ? (
               <div className="flex flex-wrap items-center gap-2">
                 <span
-                  className={`rounded-full px-2.5 py-1 text-xs font-semibold ${SAFETY_BADGE[decision.safety]}`}
+                  className={`rounded-full px-2 py-1 text-xs font-semibold ${SAFETY_BADGE[decision.safety]}`}
                 >
                   {t(`content_moderation.safety_${decision.safety.toLowerCase()}`)}
                 </span>
@@ -212,7 +212,7 @@ export function ModerationTestModal({ profile, onClose }: ModerationTestModalPro
                       // 命中的类别：简约风格是强调色淡底；多彩风格的强调色是墨色，淡底和未命中的中性底
                       // 几乎分不出，所以和以前一样用强调色实心。
                       className={[
-                        "rounded-full px-2.5 py-1 text-xs",
+                        "rounded-full px-2 py-1 text-xs",
                         matched
                           ? "bg-sn-accent-soft font-medium text-sn-accent-ink colorful:bg-sn-accent colorful:text-sn-on-primary"
                           : "bg-sn-label/[0.05] text-sn-label3 dark:bg-white/[0.07]",

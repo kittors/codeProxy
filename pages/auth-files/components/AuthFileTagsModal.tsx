@@ -169,7 +169,7 @@ export function AuthFileTagsModal({
               {customTags.map((tag) => (
                 <span
                   key={tag}
-                  className="inline-flex items-center gap-1 rounded-full bg-sn-label/[0.05] py-1 pr-1 pl-2.5 text-xs font-medium text-sn-label dark:bg-white/[0.07]"
+                  className="inline-flex items-center gap-1 rounded-full bg-sn-label/[0.05] py-1 pr-1 pl-2 text-xs font-medium text-sn-label dark:bg-white/[0.07]"
                 >
                   <span>{tag}</span>
                   <button
@@ -204,13 +204,13 @@ export function AuthFileTagsModal({
                   <label
                     key={tag}
                     className={[
-                      "flex cursor-pointer items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-sm transition-colors",
+                      "flex cursor-pointer items-center justify-between gap-3 rounded-xl border px-3 py-2 text-sm transition-colors",
                       checked
                         ? "border-sn-line-control bg-sn-hover text-sn-label"
                         : "border-sn-line bg-sn-raised text-sn-label2 hover:bg-sn-hover",
                     ].join(" ")}
                   >
-                    <span className="flex min-w-0 items-center gap-2.5">
+                    <span className="flex min-w-0 items-center gap-2">
                       <Checkbox
                         checked={checked}
                         onCheckedChange={(next) => handleToggleDisplayTag(tag, next)}

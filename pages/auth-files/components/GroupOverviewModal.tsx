@@ -28,7 +28,7 @@ function StatCard({
   help: ReactNode;
 }) {
   return (
-    <div className="flex flex-col rounded-xl border border-sn-line bg-sn-raised px-4 py-3.5">
+    <div className="flex flex-col rounded-xl border border-sn-line bg-sn-raised px-4 py-3">
       <div className="flex items-center gap-2">
         <span
           aria-hidden="true"
@@ -41,7 +41,7 @@ function StatCard({
         </DialogIcon>
         <p className="min-w-0 truncate text-xs font-medium text-sn-label3">{label}</p>
       </div>
-      <div className="mt-2.5 text-2xl font-semibold tracking-tight text-sn-label tabular-nums">{value}</div>
+      <div className="mt-2 text-2xl font-semibold tracking-tight text-sn-label tabular-nums">{value}</div>
       <p className="mt-1 text-xs leading-5 text-sn-label3">{help}</p>
     </div>
   );
@@ -117,7 +117,7 @@ export function GroupOverviewModal({
             </TabsList>
           </Tabs>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex h-9 items-center gap-1.5 rounded-full bg-sn-hover px-3.5 text-sm font-medium text-sn-label2">
+            <span className="inline-flex h-9 items-center gap-1.5 rounded-full bg-sn-hover px-3 text-sm font-medium text-sn-label2">
               <CalendarRange
                 size={14}
                 aria-hidden="true"

@@ -28,7 +28,7 @@ export function DashboardKpiCard({
     <Card className="h-full" bodyClassName="mt-0 flex h-full min-w-0 flex-col">
       <div className="flex items-center justify-between gap-2">
         <span className="min-w-0 truncate text-xs font-medium text-sn-label3">{title}</span>
-        <Icon name={icon} size={15} className="shrink-0 text-sn-label3" />
+        <Icon name={icon} size={16} className="shrink-0 text-sn-label3" />
       </div>
       <div className="mt-2 text-2xl font-semibold tracking-tight text-sn-label tabular-nums">
         {value}

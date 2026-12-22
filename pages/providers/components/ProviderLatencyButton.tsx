@@ -58,13 +58,13 @@ export function ProviderLatencyButton({
       title={label}
     >
       {entry.loading ? (
-        <Loader variant="arc" size={10} label={label} />
+        <Loader variant="arc" size={12} label={label} />
       ) : entry.error ? (
         <span>×</span>
       ) : latencyMs !== null ? (
         <span>{formatLatency(latencyMs)}</span>
       ) : (
-        <Zap size={10} />
+        <Zap size={12} />
       )}
     </button>
   );

@@ -64,7 +64,7 @@ export function PolicyTester({
   }
 
   return (
-    <div className="rounded-xl border border-sn-line bg-sn-raised p-3.5">
+    <div className="rounded-xl border border-sn-line bg-sn-raised p-3">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <span className="flex shrink-0 items-center gap-2 text-xs font-semibold text-sn-label2">
           <span
@@ -74,7 +74,7 @@ export function PolicyTester({
               HUE_TILE.teal,
             )}
           >
-            <FlaskConical size={13} />
+            <FlaskConical size={14} />
           </span>
           {t("access_policy.tester_title")}
         </span>
@@ -90,7 +90,7 @@ export function PolicyTester({
         </div>
       </div>
       {requested ? (
-        <ul id={resultId} aria-live="polite" className="mt-2.5 space-y-1 pl-8 text-xs text-sn-label2">
+        <ul id={resultId} aria-live="polite" className="mt-2 space-y-1 pl-8 text-xs text-sn-label2">
           {lines.map((line) => (
             <li key={line} className="list-disc">
               {line}

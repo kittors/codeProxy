@@ -71,7 +71,7 @@ export function TenantDetailsModal({
               label: t("identity_admin.status"),
               value: (
                 <span
-                  className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_BADGE[tenant.effective_status]}`}
+                  className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS_BADGE[tenant.effective_status]}`}
                 >
                   {statusLabel(tenant.effective_status)}
                 </span>

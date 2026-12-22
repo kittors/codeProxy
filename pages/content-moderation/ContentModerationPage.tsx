@@ -238,7 +238,7 @@ export function ContentModerationPage() {
         cell: (profile) => {
           const enabled = profile.mode === "pre_block";
           return (
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2">
               <ToggleSwitch
                 checked={enabled}
                 disabled={!canWrite || modeUpdatingId !== null}
@@ -266,7 +266,7 @@ export function ContentModerationPage() {
         header: t("content_moderation.backend"),
         width: GRID_WIDTH.badgeGroup,
         cell: (profile) => (
-          <span className="rounded-full bg-sn-label/[0.05] px-2.5 py-1 text-xs font-medium text-sn-label2 dark:bg-white/[0.07]">
+          <span className="rounded-full bg-sn-label/[0.05] px-2 py-1 text-xs font-medium text-sn-label2 dark:bg-white/[0.07]">
             {t(`content_moderation.backend_${profile.backend}`)}
           </span>
         ),
@@ -339,34 +339,34 @@ export function ContentModerationPage() {
               {
                 key: "edit",
                 label: t("content_moderation.edit_profile"),
-                icon: <Pencil size={15} />,
+                icon: <Pencil size={16} />,
                 onClick: () => openEdit(profile),
                 visible: canWrite,
               },
               {
                 key: "channels",
                 label: t("content_moderation.manage_channels"),
-                icon: <Link2 size={15} />,
+                icon: <Link2 size={16} />,
                 onClick: () => setPickerProfile(profile),
                 visible: canWrite,
               },
               {
                 key: "test",
                 label: t("content_moderation.test_profile"),
-                icon: <FlaskConical size={15} />,
+                icon: <FlaskConical size={16} />,
                 onClick: () => setTestProfile(profile),
                 visible: canTest,
               },
               {
                 key: "metrics",
                 label: t("content_moderation.view_status"),
-                icon: <Activity size={15} />,
+                icon: <Activity size={16} />,
                 onClick: () => setMetricsOpen(true),
               },
               {
                 key: "delete",
                 label: t("content_moderation.delete_profile"),
-                icon: <Trash2 size={15} />,
+                icon: <Trash2 size={16} />,
                 onClick: () => setDeleteTarget(profile),
                 destructive: true,
                 visible: canWrite,

@@ -99,7 +99,7 @@ export function SettingRow({
       data-slot="setting-row"
       data-modified={modified || undefined}
       className={cn(
-        "relative px-5 py-4 transition-colors duration-500",
+        "relative px-4 py-4 transition-colors duration-500",
         highlighted ? "bg-[var(--sn-fill-active)]" : null,
         className,
       )}
@@ -145,7 +145,7 @@ export function SettingRow({
               {meta ? (
                 <code
                   className={cn(
-                    "rounded-md bg-[var(--sn-fill-subtle)] px-1.5 py-px font-mono text-2xs text-[var(--sn-label3)]",
+                    "inline-block rounded-md bg-[var(--sn-fill-subtle)] px-1.5 py-0 font-mono text-2xs leading-4 text-[var(--sn-label3)]",
                     description ? "ml-1.5" : null,
                   )}
                 >
@@ -163,7 +163,7 @@ export function SettingRow({
         {control ? (
           <div
             className={cn(
-              "min-w-0",
+              "flex min-w-0 items-center",
               full ? null : "sm:w-full sm:justify-self-end",
               controlWidth === "auto" ? "sm:w-auto" : null,
             )}

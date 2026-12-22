@@ -12,8 +12,8 @@ const prefersReducedMotion = (): boolean =>
  * children in corners opt in with `rounded-inner` so nested blocks stay concentric with 12px cards.
  */
 const PADDING = {
-  default: "p-5 [--sn-inner-radius:var(--sn-r-md)]",
-  compact: "p-3.5 [--sn-inner-radius:var(--sn-r-sm)]",
+  default: "p-4 [--sn-inner-radius:var(--sn-r-md)]",
+  compact: "p-3 [--sn-inner-radius:var(--sn-r-sm)]",
   none: "p-0 [--sn-inner-radius:var(--sn-r-lg)]",
 } as const;
 

@@ -178,7 +178,7 @@ export function PermissionTree({
               }}
             >
               <ChevronRight
-                size={15}
+                size={16}
                 className={isExpanded ? "rotate-90 transition-transform" : "transition-transform"}
               />
             </Button>
@@ -199,7 +199,7 @@ export function PermissionTree({
               onChange(next);
             }}
           />
-          <Icon size={15} className={`shrink-0 text-sn-label3 ${iconHueClass(Icon)}`} aria-hidden="true" />
+          <Icon size={16} className={`shrink-0 text-sn-label3 ${iconHueClass(Icon)}`} aria-hidden="true" />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-medium text-sn-label">
               {node.label}

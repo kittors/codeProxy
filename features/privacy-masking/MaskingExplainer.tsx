@@ -53,10 +53,10 @@ export function MaskingExplainer() {
         aria-expanded={open}
         aria-controls={bodyId}
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center gap-3 px-5 py-3.5 text-left transition-colors hover:bg-sn-label/[0.02] dark:hover:bg-white/[0.03]"
+        className="flex w-full items-center gap-3 px-5 py-3 text-left transition-colors hover:bg-sn-label/[0.02] dark:hover:bg-white/[0.03]"
       >
         <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-violet-500/10 text-violet-600 dark:bg-violet-400/15 dark:text-violet-300">
-          <ShieldCheck size={18} aria-hidden="true" />
+          <ShieldCheck size={20} aria-hidden="true" />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-medium text-sn-label">{t("privacy_masking.explain.title")}</span>
@@ -77,7 +77,7 @@ export function MaskingExplainer() {
                   <ArrowRight size={14} />
                 </span>
               ) : null}
-              <div className="rounded-xl border border-sn-line bg-sn-raised px-3.5 py-3">
+              <div className="rounded-xl border border-sn-line bg-sn-raised px-3 py-3">
                 <p className="text-2xs font-medium text-sn-label3">
                   {index + 1}. {step.label}
                 </p>

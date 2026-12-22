@@ -62,13 +62,13 @@ export function ModelRoutesEditor({
   }
 
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-2">
       {issues.routes ? (
         <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">
           {issueText(issues.routes)}
         </p>
       ) : null}
-      <ol className="space-y-2.5">
+      <ol className="space-y-2">
         {value.map((route, index) => {
           const prefix = `routes.${route.key}`;
           const fromIssue = issues[`${prefix}.from`];
@@ -80,11 +80,11 @@ export function ModelRoutesEditor({
               key={route.key}
               aria-label={t("access_policy.route_label", { index: position })}
               className={cn(
-                "rounded-xl border border-sn-line bg-sn-raised p-3.5",
+                "rounded-xl border border-sn-line bg-sn-raised p-3",
                 hasIssueUnder(issues, prefix) ? "ring-1 ring-rose-500/40" : null,
               )}
             >
-              <div className="flex items-start gap-2.5">
+              <div className="flex items-start gap-2">
                 <span
                   aria-hidden="true"
                   className="mt-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sn-label/[0.05] text-xs font-semibold tabular-nums text-sn-label2 dark:bg-white/[0.07] icon-hue:bg-teal-500/10 icon-hue:text-teal-600 icon-hue:dark:bg-teal-400/15 icon-hue:dark:text-teal-300"
@@ -155,7 +155,7 @@ export function ModelRoutesEditor({
                       aria-label={t("access_policy.move_route_up", { index: position })}
                       onClick={() => onChange?.(move(value, index, index - 1))}
                     >
-                      <ArrowUp size={13} />
+                      <ArrowUp size={14} />
                     </Button>
                     <Button
                       size="xs"
@@ -164,7 +164,7 @@ export function ModelRoutesEditor({
                       aria-label={t("access_policy.move_route_down", { index: position })}
                       onClick={() => onChange?.(move(value, index, index + 1))}
                     >
-                      <ArrowDown size={13} />
+                      <ArrowDown size={14} />
                     </Button>
                     <Button
                       size="xs"
@@ -172,7 +172,7 @@ export function ModelRoutesEditor({
                       aria-label={t("access_policy.remove_route", { index: position })}
                       onClick={() => onChange?.(value.filter((item) => item.key !== route.key))}
                     >
-                      <Trash2 size={13} />
+                      <Trash2 size={14} />
                     </Button>
                   </div>
                 ) : null}

@@ -100,7 +100,7 @@ export function LatencyCard({
                 >
                   {item.label}
                 </dt>
-                <dd className="mt-1 text-lg leading-snug font-semibold tabular-nums text-sn-label">
+                <dd className="mt-1 text-lg leading-6 font-semibold tabular-nums text-sn-label">
                   <NumberFlow value={stats[item.key]} format={formatMonitorDuration} />
                 </dd>
               </div>

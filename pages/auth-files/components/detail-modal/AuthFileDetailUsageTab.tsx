@@ -206,7 +206,7 @@ export function AuthFileDetailUsageTab({
         : "weekly_limit";
   const showPredictedWeeklyQuota = isCodex || isClaude || isAnti || detailProviderKey === "xai";
   const summaryGridClassName =
-    "grid gap-2.5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]";
+    "grid gap-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]";
   const summarySkeletonCount = showPredictedWeeklyQuota ? 7 : 6;
 
   if (detailTrendLoading && !detailTrend) {
@@ -216,7 +216,7 @@ export function AuthFileDetailUsageTab({
           {Array.from({ length: summarySkeletonCount }).map((_, index) => (
             <div
               key={index}
-              className="flex h-[4.75rem] flex-col justify-between rounded-lg border border-sn-line px-3 py-2.5"
+              className="flex h-[4.75rem] flex-col justify-between rounded-lg border border-sn-line px-3 py-2"
             >
               <Skeleton className="block h-3 w-20" rounded="sm" />
               <Skeleton className="block h-5 w-16" rounded="sm" />

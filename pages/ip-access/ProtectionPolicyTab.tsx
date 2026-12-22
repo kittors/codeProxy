@@ -174,7 +174,7 @@ export function ProtectionPolicyTab({ status, onPolicySaved }: ProtectionPolicyT
                     aria-label={t("ip_access.proxy_remove", { cidr: proxy })}
                     className="inline-flex h-4 w-4 items-center justify-center rounded-full transition hover:bg-sn-hover hover:text-sn-label"
                   >
-                    <X size={11} aria-hidden="true" />
+                    <X size={12} aria-hidden="true" />
                   </button>
                 </PermissionGate>
               </span>
@@ -466,7 +466,7 @@ export function ProtectionPolicyTab({ status, onPolicySaved }: ProtectionPolicyT
       <PermissionGate permission="platform.ip_access.write">
         <div className="flex justify-end">
           <Button variant="primary" onClick={() => void save()} disabled={saving}>
-            <Save size={15} />
+            <Save size={16} />
             {t("common.save")}
           </Button>
         </div>

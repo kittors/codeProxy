@@ -202,7 +202,7 @@ export function GridFacetFilter({
         <span className="relative inline-flex h-4 w-[1.375rem] shrink-0 items-center justify-center">
           <Icon
             name="chevron-down"
-            size={13}
+            size={14}
             className={[
               "text-[var(--sn-label3)] transition-[rotate,opacity,scale] duration-200 ease-sn-strong",
               open ? "rotate-180" : "",
@@ -314,7 +314,7 @@ export function GridFilterChips<T>({
               aria-label={t("data_grid.remove_filter", { filter: chip.label })}
               className="sn-x"
             >
-              <Icon name="x" size={11} />
+              <Icon name="x" size={12} />
             </button>
           </li>
         ))}

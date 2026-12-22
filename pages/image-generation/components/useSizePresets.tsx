@@ -214,7 +214,7 @@ export function useSizePresets(open: boolean) {
           action: custom
             ? {
                 label: t("image_generation.size_delete_label", { size: value }),
-                icon: <Trash2 size={13} aria-hidden="true" />,
+                icon: <Trash2 size={14} aria-hidden="true" />,
                 onClick: () => {
                   void deletePreset(value);
                 },

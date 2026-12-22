@@ -220,7 +220,7 @@ const buildOwnedApiKeyColumns = ({
             {
               key: "edit",
               label: t("api_keys_page.edit_key_quota"),
-              icon: <Pencil size={15} />,
+              icon: <Pencil size={16} />,
               visible: Boolean(actions.onEdit),
               disabled: busy,
               className: "icon-hue:hover:text-amber-600 icon-hue:dark:hover:text-amber-400",
@@ -231,7 +231,7 @@ const buildOwnedApiKeyColumns = ({
               label: row.disabled
                 ? t("api_keys_page.click_enable")
                 : t("api_keys_page.click_disable"),
-              icon: <Power size={15} />,
+              icon: <Power size={16} />,
               visible: Boolean(actions.onToggleDisabled),
               disabled: busy,
               onClick: () => actions.onToggleDisabled?.(row),
@@ -239,7 +239,7 @@ const buildOwnedApiKeyColumns = ({
             {
               key: "copy",
               label: t("api_keys_page.copy_key"),
-              icon: <Copy size={15} />,
+              icon: <Copy size={16} />,
               visible: Boolean(actions.onCopy),
               disabled: busy || (!row.key && !copyOnDemand),
               onClick: () => actions.onCopy?.(row),
@@ -247,7 +247,7 @@ const buildOwnedApiKeyColumns = ({
             {
               key: "rotate",
               label: t("end_users.rotate_key"),
-              icon: <RotateCcw size={15} />,
+              icon: <RotateCcw size={16} />,
               visible: Boolean(actions.onRotate),
               disabled: busy,
               className: "icon-hue:hover:text-orange-600 icon-hue:dark:hover:text-orange-400",
@@ -258,7 +258,7 @@ const buildOwnedApiKeyColumns = ({
               label: hasResettablePeriod
                 ? t("api_keys_page.reset_period_spending")
                 : t("api_keys_page.reset_period_spending_disabled"),
-              icon: <RotateCcw size={15} className={busy ? "animate-spin" : ""} />,
+              icon: <RotateCcw size={16} className={busy ? "animate-spin" : ""} />,
               visible: Boolean(actions.onResetPeriodSpending),
               disabled: busy || !hasResettablePeriod,
               className: "icon-hue:hover:text-orange-600 icon-hue:dark:hover:text-orange-400",
@@ -267,7 +267,7 @@ const buildOwnedApiKeyColumns = ({
             {
               key: "reset-history",
               label: t("api_keys_page.view_reset_history"),
-              icon: <History size={15} />,
+              icon: <History size={16} />,
               visible: Boolean(actions.onViewResetHistory),
               disabled: busy,
               onClick: () => actions.onViewResetHistory?.(row),
@@ -275,14 +275,14 @@ const buildOwnedApiKeyColumns = ({
             {
               key: "usage",
               label: t("api_keys_page.view_usage"),
-              icon: <BarChart3 size={15} />,
+              icon: <BarChart3 size={16} />,
               visible: Boolean(actions.onViewUsage),
               onClick: () => actions.onViewUsage?.(row),
             },
             {
               key: "delete",
               label: deletable ? t("common.delete") : t("apikey_lookup.keep_one_key"),
-              icon: <Trash2 size={15} />,
+              icon: <Trash2 size={16} />,
               visible: Boolean(actions.onDelete),
               disabled: busy || !deletable,
               destructive: true,

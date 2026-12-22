@@ -95,9 +95,9 @@ export function IFlowCookieImport({
               ].join(" ")}
             >
               {valid ? (
-                <Check size={13} aria-hidden="true" />
+                <Check size={14} aria-hidden="true" />
               ) : (
-                <TriangleAlert size={13} aria-hidden="true" />
+                <TriangleAlert size={14} aria-hidden="true" />
               )}
               {t(valid ? "add_account.import.iflow_ok" : "add_account.import.iflow_missing_bxauth")}
             </p>
@@ -123,7 +123,7 @@ export function IFlowCookieImport({
             loading={importing}
             onClick={() => void submit()}
           >
-            {importing ? null : <ShieldCheck size={15} aria-hidden="true" />}
+            {importing ? null : <ShieldCheck size={16} aria-hidden="true" />}
             {t("add_account.import.iflow_submit")}
           </Button>
         </div>

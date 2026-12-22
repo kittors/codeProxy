@@ -212,7 +212,13 @@ export function Select({
           className,
         )}
       >
-        <span className="min-w-0 flex-1 truncate text-left">{selectedLabel ?? placeholder}</span>
+        <span className="inline-flex min-w-0 flex-1 items-center text-left leading-4">
+          {typeof (selectedLabel ?? placeholder) === "string" ? (
+            <span className="min-w-0 truncate">{selectedLabel ?? placeholder}</span>
+          ) : (
+            (selectedLabel ?? placeholder)
+          )}
+        </span>
         <Icon
           name="chevron-down"
           size={14}
@@ -273,7 +279,7 @@ export function Select({
                         {opt.label}
                       </span>
                       {selected ? (
-                        <Icon name="check" size={15} className={selectOptionCheck} />
+                        <Icon name="check" size={16} className={selectOptionCheck} />
                       ) : null}
                     </button>
                   );

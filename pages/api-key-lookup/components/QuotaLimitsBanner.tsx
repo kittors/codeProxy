@@ -153,7 +153,7 @@ export function QuotaLimitKpiCards({
               </div>
               <span className="shrink-0 text-xs tabular-nums text-sn-label3">{hint}</span>
             </div>
-            <div className="mt-2.5 text-xl font-semibold tracking-tight text-sn-label">
+            <div className="mt-2 text-xl font-semibold tracking-tight text-sn-label">
               {renderValue(
                 <span className="inline-flex items-center whitespace-nowrap tabular-nums leading-snug">
                   {usedNode}

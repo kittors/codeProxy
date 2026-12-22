@@ -40,7 +40,7 @@ export function Sidebar({
   return (
     <aside
       data-collapsed={collapsed ? "true" : "false"}
-      className="cp-sidebar relative z-30 flex h-full shrink-0 flex-col overflow-hidden bg-[var(--sn-side-bg)] pb-2.5"
+      className="cp-sidebar relative z-30 flex h-full shrink-0 flex-col overflow-hidden bg-[var(--sn-side-bg)] pb-2"
     >
       {/* 顶栏高 44px，与右侧 ShellTopBar 严格同高同中轴；左右固定 8px 内边距 + 40px 图标槽锁定 28px 垂直中轴。 */}
       <div className="relative flex h-11 shrink-0 items-center px-2">
@@ -108,7 +108,7 @@ export function Sidebar({
       >
         <SidebarNav sections={sections} activeTo={activeTo} collapsed={collapsed} nav={nav} />
       </ScrollArea>
-      <div className="shrink-0 px-[10px] pt-1.5">
+      <div className="shrink-0 px-2 pt-1.5">
         <AccountMenu onLogout={onLogout} collapsed={collapsed} />
       </div>
     </aside>

@@ -66,7 +66,7 @@ export function UserCell({ row }: { row: LabLogRow }) {
         />
       }
     >
-      <span className="flex min-w-0 items-center gap-2.5">
+      <span className="flex min-w-0 items-center gap-2">
         <span aria-hidden="true" className="inline-flex shrink-0">
           <Avatar name={row.user.name} size={28} decorative />
         </span>
@@ -104,9 +104,9 @@ export function ModelCell({ row }: { row: LabLogRow }) {
         />
       }
     >
-      <span className="flex min-w-0 items-center gap-2.5">
+      <span className="flex min-w-0 items-center gap-2">
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sn-label/[0.04] dark:bg-white/[0.06]">
-          <VendorIcon modelId={row.model} size={15} />
+          <VendorIcon modelId={row.model} size={16} />
         </span>
         <span className="flex min-w-0 flex-col leading-tight">
           <span className="flex min-w-0 items-center gap-1.5">
@@ -152,7 +152,7 @@ export function ChannelCell({ row }: { row: LabLogRow }) {
       }
     >
       {/* 渠道名常是 OAuth 邮箱，独占第一行；认证方式和厂商放第二行，不和名字抢宽度。 */}
-      <span className="flex min-w-0 items-center gap-2.5">
+      <span className="flex min-w-0 items-center gap-2">
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sn-label/[0.04] dark:bg-white/[0.06]">
           <VendorIcon modelId={row.channel.provider} size={14} />
         </span>

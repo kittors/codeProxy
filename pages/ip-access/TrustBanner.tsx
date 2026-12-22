@@ -28,7 +28,7 @@ export function TrustBanner({
     return (
       <Notice
         tone="warning"
-        icon={<TriangleAlert size={13} aria-hidden="true" />}
+        icon={<TriangleAlert size={14} aria-hidden="true" />}
         message={t("ip_access.banner_no_storage")}
       />
     );
@@ -38,7 +38,7 @@ export function TrustBanner({
     return (
       <Notice
         tone="danger"
-        icon={<ShieldAlert size={13} aria-hidden="true" />}
+        icon={<ShieldAlert size={14} aria-hidden="true" />}
         hints={[
           t("ip_access.banner_untrusted_hint", { ip: status.client_ip || "-" }),
           t("ip_access.banner_fix_hint"),
@@ -53,7 +53,7 @@ export function TrustBanner({
     return (
       <Notice
         tone="warning"
-        icon={<TriangleAlert size={13} aria-hidden="true" />}
+        icon={<TriangleAlert size={14} aria-hidden="true" />}
         message={t("ip_access.banner_dropped", { count: status.dropped_events })}
       />
     );

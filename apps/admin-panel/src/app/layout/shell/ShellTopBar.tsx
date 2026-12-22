@@ -158,7 +158,7 @@ function TenantSwitcher() {
         value: tenant.id,
         label,
         searchText: `${label} ${tenant.slug ?? ""} ${tenant.name}`,
-        icon: <Icon name="house" size={16} className={`shrink-0 text-sn-label3 ${HUE_GLYPH.indigo}`} />,
+        icon: <Icon name="house" size={14} className={`shrink-0 text-sn-label3 ${HUE_GLYPH.indigo}`} />,
       };
     });
   }, [effectiveTenant, systemTenantLabel, tenants]);

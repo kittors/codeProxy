@@ -134,9 +134,9 @@ export function SharedAuthFilesPanel({
           const title = resolveAuthFileDisplayName(file) || file.name;
           const email = typeof file.email === "string" ? file.email.trim() : "";
           return (
-            <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex min-w-0 items-center gap-2">
               <span className="shrink-0" aria-hidden="true">
-                <VendorIcon modelId={typeKey} size={18} />
+                <VendorIcon modelId={typeKey} size={16} />
               </span>
               <div className="min-w-0">
                 <p className="truncate font-medium text-sn-label">{mask(title)}</p>

@@ -39,7 +39,7 @@ export function SystemUpdateCard({ className }: { className?: string }) {
           onClick={() => context?.checkNow()}
           disabled={!context || state?.checking || state?.updating}
         >
-          <RefreshCw size={13} className={state?.checking ? "animate-spin" : ""} />
+          <RefreshCw size={14} className={state?.checking ? "animate-spin" : ""} />
           {t("auto_update.check_button")}
         </Button>
       }

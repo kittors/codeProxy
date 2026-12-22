@@ -49,7 +49,7 @@ export function EmptyState({
     >
       {showVisual ? (
         icon === undefined ? (
-          <div data-empty-icon="">
+          <div className="flex justify-center" data-empty-icon="">
             <EmptyArt name={resolvedScene} />
           </div>
         ) : (

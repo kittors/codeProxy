@@ -48,7 +48,7 @@ function CopyValue({ value, label }: { value: string; label: string }) {
             <Copy size={12} aria-hidden="true" />
           </span>
           <span className="sn-b text-emerald-600 dark:text-emerald-400">
-            <Check size={13} aria-hidden="true" />
+            <Check size={14} aria-hidden="true" />
           </span>
         </span>
       </span>
@@ -110,7 +110,7 @@ export function RequestLogDetailPanel({
     <div className="flex flex-col gap-4 px-5 pb-5 pt-3">
       {row.failed ? (
         <div
-          className={`flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl px-3.5 py-2.5 text-xs ${
+          className={`flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl px-3 py-2 text-xs ${
             row.guardKind
               ? "bg-amber-500/[0.08] text-amber-800 dark:bg-amber-400/10 dark:text-amber-200"
               : "bg-rose-500/[0.07] text-rose-700 dark:bg-rose-400/10 dark:text-rose-300"
@@ -168,7 +168,7 @@ export function RequestLogDetailPanel({
         <Section title={t("request_logs.detail_routing")}>
           <Field label={t("request_logs.col_model")}>
             <span className="flex min-w-0 items-center gap-1.5">
-              <VendorIcon modelId={row.model} size={13} />
+              <VendorIcon modelId={row.model} size={14} />
               <span className="break-all">{row.displayModel || row.model || DASH}</span>
             </span>
           </Field>

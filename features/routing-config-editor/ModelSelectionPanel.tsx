@@ -324,7 +324,7 @@ export function ModelSelectionPanel({
             {ruleChips.map(({ list, entry, tagKey }) => (
               <span
                 key={`${list}:${entry}`}
-                className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-sn-raised py-0.5 pl-2.5 pr-1"
+                className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-sn-raised py-0.5 pl-2 pr-1"
               >
                 <span className="truncate font-mono">{entry}</span>
                 <span className="shrink-0 rounded-full bg-amber-500/15 px-1.5 text-2xs font-semibold">

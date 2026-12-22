@@ -117,7 +117,7 @@ export function RebindChannelsConfirm({
       subject={
         operationCount !== null ? (
           <span className="block min-w-0">
-            <span className="flex min-w-0 items-center gap-2.5">
+            <span className="flex min-w-0 items-center gap-2">
               <span className="shrink-0 text-sn-label3">
                 {t("content_moderation.channel_count", { count: operationCount })}
               </span>

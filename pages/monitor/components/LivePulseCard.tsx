@@ -117,7 +117,7 @@ export function LivePulseCard({
               <div key={stat.key} className="min-w-0">
                 <dt className="truncate text-xs text-sn-label3">{stat.label}</dt>
                 <dd
-                  className={`mt-1 text-2xl leading-snug font-semibold tracking-tight tabular-nums ${stat.className ?? "text-sn-label"}`}
+                  className={`mt-1 text-2xl leading-7 font-semibold tracking-tight tabular-nums ${stat.className ?? "text-sn-label"}`}
                 >
                   <AnimatedNumber value={stat.value} format={stat.format} />
                 </dd>

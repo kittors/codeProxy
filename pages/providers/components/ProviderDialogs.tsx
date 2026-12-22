@@ -153,7 +153,7 @@ export function ProviderImportPreviewModal({
                 key={tile.key}
                 role="group"
                 aria-label={t(TILE_ARIA[tile.key], { count: diff[tile.key] })}
-                className="rounded-xl border border-sn-line bg-sn-raised px-3.5 py-3"
+                className="rounded-xl border border-sn-line bg-sn-raised px-3 py-3"
               >
                 <p className="flex items-center gap-1.5 text-xs text-sn-label3">
                   <span aria-hidden="true" className={["h-1.5 w-1.5 rounded-full", tile.dot].join(" ")} />
@@ -172,7 +172,7 @@ export function ProviderImportPreviewModal({
                 <h3 className="text-xs font-medium text-sn-label2">{t(titleKey)}</h3>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {labels.map((label) => (
-                    <span key={`${kind}-${label}`} className={["rounded-full px-2.5 py-1 text-xs", CHIP[kind]].join(" ")}>
+                    <span key={`${kind}-${label}`} className={["rounded-full px-2 py-1 text-xs", CHIP[kind]].join(" ")}>
                       {label}
                     </span>
                   ))}

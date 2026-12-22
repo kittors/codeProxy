@@ -52,7 +52,7 @@ const barPercent = (ratio: number): number => Math.min(100, Math.max(ratio > 0 ?
 export function UnlimitedChip({ label }: { label: string }) {
   return (
     <span className="inline-flex items-center gap-1 rounded-full bg-sn-label/[0.05] px-2 py-1 text-xs font-medium text-sn-label2 dark:bg-white/[0.07] colorful:bg-emerald-50 colorful:text-emerald-700 colorful:dark:bg-emerald-500/10 colorful:dark:text-emerald-300">
-      <InfinityIcon size={13} aria-hidden="true" className="text-sn-label3 colorful:text-current" />
+      <InfinityIcon size={14} aria-hidden="true" className="text-sn-label3 colorful:text-current" />
       {label}
     </span>
   );

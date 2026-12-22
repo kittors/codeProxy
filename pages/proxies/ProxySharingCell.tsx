@@ -28,7 +28,7 @@ export function ProxySharingCell({
         tenants={overriddenBy}
         label={t("proxies.overridden_by_badge", { count: overriddenBy.length })}
         lead={onAdopt ? t("proxies.overridden_by_lead_action") : t("proxies.overridden_by_lead")}
-        icon={<AlertTriangle size={11} aria-hidden="true" />}
+        icon={<AlertTriangle size={12} aria-hidden="true" />}
         onClick={onAdopt ? () => onAdopt(entry) : undefined}
         ariaLabel={
           onAdopt

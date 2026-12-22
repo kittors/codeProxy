@@ -32,7 +32,7 @@ export function Skeleton({
 export function SkeletonLines({ rows = 3, className }: { rows?: number; className?: string }) {
   const widths = ["w-full", "w-11/12", "w-9/12", "w-10/12", "w-8/12"];
   return (
-    <div className={["space-y-2.5", className].filter(Boolean).join(" ")} role="presentation">
+    <div className={["space-y-2", className].filter(Boolean).join(" ")} role="presentation">
       {Array.from({ length: rows }, (_, index) => (
         <Skeleton key={index} className={`h-3.5 ${widths[index % widths.length]}`} />
       ))}
@@ -72,7 +72,7 @@ export function SkeletonSection({
       ) : null}
       <div className="divide-y divide-[var(--sn-line)] rounded-xl border border-sn-line bg-sn-raised">
         {Array.from({ length: rows }, (_, index) => (
-          <div key={index} className="flex items-center justify-between gap-4 px-4 py-3.5">
+          <div key={index} className="flex items-center justify-between gap-4 px-4 py-3">
             <div className="min-w-0 flex-1 space-y-2">
               <Skeleton className={`h-3.5 ${titleWidths[index % titleWidths.length]}`} rounded="sm" />
               <Skeleton

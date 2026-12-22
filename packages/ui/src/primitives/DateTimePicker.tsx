@@ -280,7 +280,7 @@ export function DateTimePicker({
             }}
             className="sn-eye"
           >
-            <Icon name="calendar" size={15} />
+            <Icon name="calendar" size={16} />
           </button>
         }
       />

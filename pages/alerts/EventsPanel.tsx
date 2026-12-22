@@ -33,7 +33,7 @@ function DeliveryItem({ delivery }: { delivery: AlertEventDelivery }) {
       <span
         className={`inline-flex max-w-full items-center gap-1 rounded-full px-2 py-px text-2xs font-medium ${tone.chip}`}
       >
-        <Icon size={11} aria-hidden="true" className="shrink-0" />
+        <Icon size={12} aria-hidden="true" className="shrink-0" />
         <span className="truncate">{delivery.channel_name || delivery.channel_id}</span>
         <span className="sr-only">
           {t(`alerts_page.events.delivery.${delivery.status}`, {

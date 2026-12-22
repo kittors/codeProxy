@@ -297,7 +297,7 @@ export function CcSwitchModelFields({
                       onChange((current) => removeAliasMapping(current, alias.requestModel))
                     }
                   >
-                    <Trash2 size={13} />
+                    <Trash2 size={14} />
                   </Button>
                 </li>
               );

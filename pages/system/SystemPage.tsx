@@ -82,17 +82,17 @@ function InfoCard({
             aria-hidden="true"
           >
             <span className="sn-a">
-              <SatinIcon name="copy" size={13} />
+              <SatinIcon name="copy" size={14} />
             </span>
             <span className="sn-b text-emerald-500">
-              <SatinIcon name="check" size={13} />
+              <SatinIcon name="check" size={14} />
             </span>
           </span>
         </button>
       ) : null}
 
       <div className="flex items-center gap-2 mb-1.5">
-        <Icon size={13} className="hidden text-sn-label3 sm:block" />
+        <Icon size={14} className="hidden text-sn-label3 sm:block" />
         <span className="text-2xs font-medium text-sn-label3">
           {label}
         </span>
@@ -115,7 +115,7 @@ function InfoCard({
           </span>
         )}
         {link ? (
-          <ExternalLink size={11} className="hidden shrink-0 text-sn-label-off sm:inline" />
+          <ExternalLink size={12} className="hidden shrink-0 text-sn-label-off sm:inline" />
         ) : null}
       </div>
     </Card>
@@ -135,7 +135,7 @@ export function SystemPage() {
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-6 overflow-x-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sn-active">
             <Server size={16} className={`text-sn-label3 ${iconHueClass(Server)}`} />
           </div>
@@ -196,7 +196,7 @@ export function SystemPage() {
         />
       </div>
 
-      <section aria-label={t("system_page.github_section")} className="flex flex-col gap-2.5">
+      <section aria-label={t("system_page.github_section")} className="flex flex-col gap-2">
         <div className="flex items-center gap-2 text-xs font-medium text-sn-label3">
           <GitHubIcon size={14} className="text-sn-label2" />
           <span>{t("system_page.github_section")}</span>
@@ -221,7 +221,7 @@ export function SystemPage() {
               href={repo.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="border border-sn-line group flex items-center gap-3.5 rounded-2xl bg-[var(--sn-raised)] px-4 py-3.5 text-left no-underline transition-[box-shadow,background-color,transform] duration-150 ease-[var(--sn-ease-out)] hover:bg-[var(--sn-fill-hover)] hover:shadow-sn-lift active:scale-[0.99]"
+              className="border border-sn-line group flex items-center gap-3 rounded-2xl bg-[var(--sn-raised)] px-4 py-3 text-left no-underline transition-[box-shadow,background-color,transform] duration-150 ease-[var(--sn-ease-out)] hover:bg-[var(--sn-fill-hover)] hover:shadow-sn-lift active:scale-[0.99]"
             >
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--sn-accent)] text-[var(--sn-on-primary)]">
                 <GitHubIcon size={20} />

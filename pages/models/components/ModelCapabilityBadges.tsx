@@ -29,11 +29,11 @@ const BADGE_CLASS: Record<ModelCapabilityKey, string> = {
 };
 
 const BADGE_ICON: Record<ModelCapabilityKey, ReactNode> = {
-  text: <MessageSquareText size={11} aria-hidden="true" />,
-  vision: <Eye size={11} aria-hidden="true" />,
-  image: <ImagePlus size={11} aria-hidden="true" />,
-  video: <Video size={11} aria-hidden="true" />,
-  audio: <AudioLines size={11} aria-hidden="true" />,
+  text: <MessageSquareText size={12} aria-hidden="true" />,
+  vision: <Eye size={12} aria-hidden="true" />,
+  image: <ImagePlus size={12} aria-hidden="true" />,
+  video: <Video size={12} aria-hidden="true" />,
+  audio: <AudioLines size={12} aria-hidden="true" />,
 };
 
 function capabilityLabel(

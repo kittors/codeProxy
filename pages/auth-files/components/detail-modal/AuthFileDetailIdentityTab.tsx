@@ -285,7 +285,7 @@ export function AuthFileDetailIdentityTab({
                     {t("auth_files.identity_strategy_cli_preferred")}
                   </Button>
                 </div>
-                <div className="mt-2.5 space-y-1.5 text-xs">
+                <div className="mt-2 space-y-1.5 text-xs">
                   {outboundLabel ? (
                     <p className="flex min-w-0 items-baseline justify-between gap-2">
                       <span className="shrink-0 text-sn-label3">
@@ -338,7 +338,7 @@ export function AuthFileDetailIdentityTab({
                         type="button"
                         aria-pressed={viewed}
                         className={[
-                          "w-full rounded-lg px-2.5 py-2 text-left transition-colors",
+                          "w-full rounded-lg px-2 py-2 text-left transition-colors",
                           viewed
                             ? "bg-sn-hover ring-1 ring-inset ring-sn-line"
                             : "bg-transparent hover:bg-sn-hover/70",
@@ -439,7 +439,7 @@ export function AuthFileDetailIdentityTab({
             ) : null}
 
             {metadataItems.length > 0 ? (
-              <dl className="mt-3.5 grid grid-cols-1 gap-y-2.5 sm:grid-cols-2 sm:gap-x-4 lg:grid-cols-1">
+              <dl className="mt-3 grid grid-cols-1 gap-y-2 sm:grid-cols-2 sm:gap-x-4 lg:grid-cols-1">
                 {metadataItems.map((item) => (
                   <div key={item.label} className="min-w-0">
                     <dt className="text-2xs text-sn-label3">{item.label}</dt>
@@ -456,7 +456,7 @@ export function AuthFileDetailIdentityTab({
               </dl>
             ) : null}
 
-            <p className="mt-3.5 text-2xs leading-5 tabular-nums text-sn-label3">
+            <p className="mt-3 text-2xs leading-5 tabular-nums text-sn-label3">
               {countParts.join(" · ")}
             </p>
           </div>
@@ -479,7 +479,7 @@ export function AuthFileDetailIdentityTab({
                 {Array.from({ length: 5 }).map((_, index) => (
                   <div
                     key={index}
-                    className="grid grid-cols-[10rem_minmax(0,1fr)] gap-4 py-2.5"
+                    className="grid grid-cols-[10rem_minmax(0,1fr)] gap-4 py-2"
                   >
                     <Skeleton className="block h-3.5 w-24" rounded="sm" />
                     <Skeleton className="block h-3.5 w-4/5" rounded="sm" />
@@ -498,7 +498,7 @@ export function AuthFileDetailIdentityTab({
 
           {identityFingerprintDetail ? (
             <>
-              <div className="flex min-w-0 shrink-0 items-baseline justify-between gap-3 pb-3.5">
+              <div className="flex min-w-0 shrink-0 items-baseline justify-between gap-3 pb-3">
                 <h3 className="text-sm font-semibold text-sn-label">
                   {t("auth_files.identity_fingerprint_title")}
                 </h3>
@@ -529,7 +529,7 @@ export function AuthFileDetailIdentityTab({
                         {section.rows.map((row) => (
                           <div
                             key={row.id}
-                            className="group grid grid-cols-1 gap-x-4 gap-y-1 py-2.5 sm:grid-cols-[11rem_minmax(0,1fr)] sm:items-start"
+                            className="group grid grid-cols-1 gap-x-4 gap-y-1 py-2 sm:grid-cols-[11rem_minmax(0,1fr)] sm:items-start"
                           >
                             <dt className="min-w-0 break-words font-mono text-xs font-medium text-sn-label2">
                               {row.field}

@@ -33,7 +33,7 @@ export function PasswordChecklist({
   const complete = metCount === items.length && rules.maxBytes;
 
   return (
-    <div id={id} className="space-y-2.5 pt-2.5" data-testid="password-checklist">
+    <div id={id} className="space-y-2 pt-2" data-testid="password-checklist">
       <div className="flex gap-1" aria-hidden="true">
         {items.map((item, index) => (
           <span
@@ -63,7 +63,7 @@ export function PasswordChecklist({
               ].join(" ")}
             >
               <Check
-                size={10}
+                size={12}
                 strokeWidth={3}
                 aria-hidden="true"
                 className={[

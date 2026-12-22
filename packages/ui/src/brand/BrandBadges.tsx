@@ -93,7 +93,7 @@ export function PlanBadge({
         <path d="M3 18h18l1-11-5.5 4.5L12 5 6.5 11.5 1 7l2 11z" />
       </svg>
     ) : tier === "max" ? (
-      <Icon name="zap" size={10} className="relative shrink-0" />
+      <Icon name="zap" size={12} className="relative shrink-0" />
     ) : null;
   const appearanceClass =
     variant === "subtle"
@@ -156,7 +156,7 @@ export function ProviderTag({
       {withLogo && vendor ? (
         // 没有 logo 的厂商 VendorIcon 什么也不渲染：空的这层要收起，不然多出一截间距。
         <span className="inline-flex shrink-0 items-center empty:hidden" aria-hidden="true">
-          <VendorIcon modelId={vendor} size={11} />
+          <VendorIcon modelId={vendor} size={12} />
         </span>
       ) : null}
       {children}

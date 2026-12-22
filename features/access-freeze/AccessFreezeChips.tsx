@@ -41,7 +41,7 @@ export function AccessFreezeChips({
             })}
             onClick={onOpen}
           >
-            <Lock size={11} aria-hidden="true" className="shrink-0" />
+            <Lock size={12} aria-hidden="true" className="shrink-0" />
             <span className="truncate">{t("access_freeze.chip", { provider })}</span>
           </button>
         );

@@ -70,7 +70,7 @@ export function MaskingRulesView({ settings }: { settings: PortalPrivacyMaskSett
   const state = (on: boolean) => (
     <span
       className={[
-        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium",
+        "inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-medium",
         on
           ? "bg-violet-500/10 text-violet-700 dark:bg-violet-400/15 dark:text-violet-200"
           : "bg-sn-label/[0.05] text-sn-label3 dark:bg-white/[0.07]",
@@ -93,7 +93,7 @@ export function MaskingRulesView({ settings }: { settings: PortalPrivacyMaskSett
         return (
           <li
             key={kind}
-            className="inline-flex items-center gap-1.5 rounded-full bg-sn-label/[0.04] py-1 pr-1 pl-2.5 text-xs text-sn-label2 dark:bg-white/[0.06]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-sn-label/[0.04] py-1 pr-1 pl-2 text-xs text-sn-label2 dark:bg-white/[0.06]"
           >
             <KindDot kind={kind} />
             {kindLabel(kind)}
@@ -143,7 +143,7 @@ export function MaskingRulesView({ settings }: { settings: PortalPrivacyMaskSett
                     <li
                       key={c.id}
                       title={t(`privacy_masking.category.${c.id}_desc`)}
-                      className="inline-flex items-center gap-1 rounded-full bg-sky-500/10 px-2.5 py-1 text-xs font-medium text-sky-700 dark:bg-sky-400/15 dark:text-sky-200"
+                      className="inline-flex items-center gap-1 rounded-full bg-sky-500/10 px-2 py-1 text-xs font-medium text-sky-700 dark:bg-sky-400/15 dark:text-sky-200"
                     >
                       <Check size={12} aria-hidden="true" />
                       {t(`privacy_masking.category.${c.id}`)}
@@ -169,7 +169,7 @@ export function MaskingRulesView({ settings }: { settings: PortalPrivacyMaskSett
           description={t("privacy_masking.portal.try_desc")}
         >
           <SettingGroup>
-            <div className="px-4 py-3.5">
+            <div className="px-4 py-3">
               <MaskingTryIt preview={portalPreview} stacked />
             </div>
           </SettingGroup>

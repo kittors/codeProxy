@@ -52,7 +52,7 @@ function PriceChip({
 }
 
 /* 价格区与卡片正文用 1px 极细线分隔，保持卡片通透纯白/深石墨底色。 */
-const PRICE_GRID = "border-t border-sn-line pt-2.5";
+const PRICE_GRID = "border-t border-sn-line pt-2";
 
 function formatPriceCell(amount: number, notPriced: string): string {
   if (!Number.isFinite(amount) || amount <= 0) return notPriced;
@@ -238,7 +238,7 @@ export function ModelsTabContent({
   return (
     <div className="flex min-w-0 flex-col" data-testid="apikey-lookup-models-scroll-area">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sn-active">
             <Store size={16} className={`text-sn-label3 ${iconHueClass(Store)}`} />
           </div>
@@ -265,7 +265,7 @@ export function ModelsTabContent({
       {vendorStats.length > 0 && !loading ? (
         <div
           data-testid="apikey-lookup-model-tabs-sticky"
-          className="sticky top-20 z-10 -mx-1 flex flex-col gap-2 bg-sn-workspace/95 px-1 py-2.5 backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between"
+          className="sticky top-20 z-10 -mx-1 flex flex-col gap-2 bg-sn-workspace/95 px-1 py-2 backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between"
         >
           <Tabs
             value={selectedVendor}
@@ -311,7 +311,7 @@ export function ModelsTabContent({
 
       <div className="mt-4 flex min-w-0 flex-col gap-4">
         {error ? (
-          <div className="rounded-xl bg-rose-500/10 px-4 py-2.5 text-sm text-rose-700 dark:bg-rose-400/15 dark:text-rose-300">
+          <div className="rounded-xl bg-rose-500/10 px-4 py-2 text-sm text-rose-700 dark:bg-rose-400/15 dark:text-rose-300">
             {error}
           </div>
         ) : null}

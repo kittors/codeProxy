@@ -256,7 +256,7 @@ export function CodexRecommendationsModal({
             onClick={() => void loadRecommendations()}
             disabled={loading}
           >
-            <RefreshCw size={15} className={loading ? "motion-safe:animate-spin" : ""} />
+            <RefreshCw size={16} className={loading ? "motion-safe:animate-spin" : ""} />
             {t("common.refresh")}
           </Button>
         }
@@ -270,7 +270,7 @@ export function CodexRecommendationsModal({
               onClick={() => setConfirmApplyOpen(true)}
               disabled={!selected || (loading && items.length === 0) || applying}
             >
-              <Check size={15} />
+              <Check size={16} />
               {t("identity_fingerprint.recommend_apply_selected")}
             </Button>
           </>

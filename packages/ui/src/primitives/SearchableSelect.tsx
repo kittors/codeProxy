@@ -152,7 +152,7 @@ function OptionContent({
         </span>
       ) : null}
       <span className="sn-option-check ml-auto inline-flex h-4 w-4 flex-none shrink-0 items-center justify-center">
-        {selected ? <Icon name="check" size={15} className="text-[var(--sn-label)]" /> : null}
+        {selected ? <Icon name="check" size={16} className="text-[var(--sn-label)]" /> : null}
       </span>
     </>
   );
@@ -551,7 +551,9 @@ export function SearchableSelect({
           className,
         )}
       >
-        <span className="min-w-0 flex-1 truncate text-left">{selectedLabel ?? placeholder}</span>
+        <span className="inline-flex min-w-0 flex-1 items-center text-left leading-4">
+          {selectedLabel ?? <span className="min-w-0 truncate">{placeholder}</span>}
+        </span>
         <Icon
           name="chevron-down"
           size={14}

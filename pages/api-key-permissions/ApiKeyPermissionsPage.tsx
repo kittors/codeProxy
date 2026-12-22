@@ -272,7 +272,7 @@ export function ApiKeyPermissionsPage() {
                     footer={
                       <>
                         <span className="flex min-w-0 items-center gap-1 text-xs text-sn-label3">
-                          <MessageSquareText size={13} aria-hidden="true" className="shrink-0" />
+                          <MessageSquareText size={14} aria-hidden="true" className="shrink-0" />
                           <span className="truncate">
                             {profile["system-prompt"] || t("api_key_permissions_page.no_system_prompt")}
                           </span>

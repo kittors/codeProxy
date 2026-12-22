@@ -371,7 +371,7 @@ export function OpenCodeGoUsageRefreshButton({
       aria-label={refreshLabel}
       title={refreshLabel}
     >
-      <RefreshCcw size={13} className={loading ? "animate-spin" : ""} />
+      <RefreshCcw size={14} className={loading ? "animate-spin" : ""} />
     </button>
   );
 }

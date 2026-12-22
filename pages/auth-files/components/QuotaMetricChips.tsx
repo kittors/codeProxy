@@ -152,7 +152,7 @@ export function QuotaMetricChips({
                 data-testid="auth-file-quota-reset"
                 className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap text-2xs tabular-nums text-slate-500 dark:text-white/45"
               >
-                <Clock size={10} className="shrink-0 opacity-70" aria-hidden />
+                <Clock size={12} className="shrink-0 opacity-70" aria-hidden />
                 {resetText}
               </span>
             ) : null}

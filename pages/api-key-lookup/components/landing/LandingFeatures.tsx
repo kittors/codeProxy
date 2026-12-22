@@ -40,7 +40,7 @@ export function LandingFeatures({ copy }: { copy: LandingCopy }) {
                 className="bg-sn-raised p-6 transition-colors duration-150 hover:bg-sn-hover/60"
               >
                 <div className="flex items-center justify-between text-sn-label3">
-                  <Icon size={18} strokeWidth={1.7} aria-hidden className="text-sn-label" />
+                  <Icon size={16} strokeWidth={1.7} aria-hidden className="text-sn-label" />
                   <span className="font-mono text-2xs tabular-nums">{item.index}</span>
                 </div>
                 <h3 className="mt-4 font-sans text-base font-semibold tracking-tight text-sn-label">

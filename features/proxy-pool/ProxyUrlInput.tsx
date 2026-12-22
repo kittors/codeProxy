@@ -226,14 +226,14 @@ export function ProxyUrlInput({
           className="min-w-0 border-0 p-0"
           disabled={disabled}
         >
-          <div className="grid min-w-0 grid-cols-1 gap-x-8 gap-y-2.5 sm:grid-cols-[minmax(0,1fr)_21rem] sm:items-center">
+          <div className="grid min-w-0 grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-[minmax(0,1fr)_21rem] sm:items-center">
             {inlineMeta}
             <div className="min-w-0 sm:w-full">
               <button
                 type="button"
                 onClick={() => setExpanded(true)}
                 data-testid="proxy-url-inline-trigger"
-                className="sn-btn sn-secondary inline-flex h-9 w-full justify-start gap-2 rounded-[var(--sn-btn-r)] border border-sn-line-control bg-sn-field px-3.5 text-sm font-normal text-sn-label2 shadow-none hover:border-sn-line-control-hover hover:bg-sn-hover/40 hover:text-sn-label focus-visible:border-sn-focus focus-visible:shadow-[0_0_0_3px_var(--sn-ring)] disabled:cursor-not-allowed disabled:border-sn-line disabled:bg-sn-subtle disabled:text-sn-label-off"
+                className="sn-btn sn-secondary inline-flex h-9 w-full justify-start gap-2 rounded-[var(--sn-btn-r)] border border-sn-line-control bg-sn-field px-3 text-sm font-normal text-sn-label2 shadow-none hover:border-sn-line-control-hover hover:bg-sn-hover/40 hover:text-sn-label focus-visible:border-sn-focus focus-visible:shadow-[0_0_0_3px_var(--sn-ring)] disabled:cursor-not-allowed disabled:border-sn-line disabled:bg-sn-subtle disabled:text-sn-label-off"
               >
                 <Icon name="plus" size={14} className="shrink-0 text-sn-label3" />
                 <span className="truncate">{t("proxy_input.add")}</span>
@@ -252,7 +252,7 @@ export function ProxyUrlInput({
           onClick={() => setExpanded(true)}
           className="sn-btn sn-secondary sn-xs"
         >
-          <Icon name="plus" size={13} />
+          <Icon name="plus" size={14} />
           {t("proxy_input.add")}
         </button>
       </fieldset>
@@ -286,7 +286,7 @@ export function ProxyUrlInput({
           .filter(Boolean)
           .join(" ")}
       >
-        <Icon name={pasteOpen ? "x" : "clipboard"} size={13} />
+        <Icon name={pasteOpen ? "x" : "clipboard"} size={14} />
         {pasteOpen ? t("proxy_input.paste_cancel") : t("proxy_input.paste_open")}
       </button>
       {collapsible ? (
@@ -299,7 +299,7 @@ export function ProxyUrlInput({
           }}
           className="sn-btn sn-ghost sn-xs text-sn-danger"
         >
-          <Icon name="trash-2" size={13} />
+          <Icon name="trash-2" size={14} />
           {t("proxy_input.remove")}
         </button>
       ) : null}
@@ -466,7 +466,7 @@ export function ProxyUrlInput({
         className="min-w-0 border-0 p-0"
         disabled={disabled}
       >
-        <div className="grid min-w-0 grid-cols-1 gap-x-8 gap-y-2.5 sm:grid-cols-[minmax(0,1fr)_21rem] sm:items-center">
+        <div className="grid min-w-0 grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-[minmax(0,1fr)_21rem] sm:items-center">
           {inlineMeta}
           <div className="flex min-w-0 sm:justify-end">{schemeControl}</div>
         </div>

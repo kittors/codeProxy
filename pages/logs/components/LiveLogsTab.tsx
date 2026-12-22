@@ -29,7 +29,7 @@ function Badge({ children, className }: { children: React.ReactNode; className: 
 function RequestPath({ children }: { children: string }) {
   return (
     <code
-      className={`inline-block max-w-full rounded-md px-2 py-1 font-mono text-xs font-medium leading-relaxed ${LOG_NEUTRAL_BADGE}`}
+      className={`inline-block max-w-full rounded-md px-2 py-0.5 font-mono text-xs font-medium leading-4 ${LOG_NEUTRAL_BADGE}`}
     >
       <span className="break-all">{children}</span>
     </code>
@@ -243,7 +243,7 @@ export function LiveLogsTab({
           ) : showRawLogs ? (
             <pre
               spellCheck={false}
-              className="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed"
+              className="whitespace-pre-wrap break-words font-mono text-xs leading-4"
             >
               {visibleLines.join("\n")}
             </pre>
@@ -301,7 +301,7 @@ export function LiveLogsTab({
                             ) : null}
                             {line.path ? <RequestPath>{line.path}</RequestPath> : null}
                           </div>
-                          <div className="mt-1 whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-sn-label">
+                          <div className="mt-1 whitespace-pre-wrap break-words font-mono text-xs leading-4 text-sn-label">
                             {line.message}
                           </div>
                         </div>

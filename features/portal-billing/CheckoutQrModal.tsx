@@ -198,7 +198,7 @@ export function CheckoutQrModal({
 
             <div className="space-y-1 text-xs text-sn-label2">
               <div className="flex items-center justify-center gap-1.5">
-                <Clock size={13} className="text-sn-label3" />
+                <Clock size={14} className="text-sn-label3" />
                 <span>
                   {t("billing.scan_hint", {
                     channel: channelName,

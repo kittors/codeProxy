@@ -128,7 +128,7 @@ export function TimePicker({
             }}
             className="sn-eye"
           >
-            <Icon name="clock" size={15} />
+            <Icon name="clock" size={16} />
           </button>
         }
       />

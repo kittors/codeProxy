@@ -676,7 +676,7 @@ export function RouteTimelineBadges({ trace }: { trace: RouteTrace }) {
 
 // 时刻 · 圆点 · 内容三列：省略标记也用同一套列，对得齐。
 const STEP_ROW =
-  "grid min-w-0 grid-cols-[4.5rem_0.5rem_minmax(0,1fr)] items-start gap-x-2.5 py-2.5";
+  "grid min-w-0 grid-cols-[4.5rem_0.5rem_minmax(0,1fr)] items-start gap-x-2 py-2";
 
 export function RouteTimeline({ trace }: { trace: RouteTrace }) {
   const { t, i18n } = useTranslation();

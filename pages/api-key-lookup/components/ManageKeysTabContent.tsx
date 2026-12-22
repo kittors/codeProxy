@@ -73,7 +73,7 @@ export function ManageKeysTabContent({
                   : "bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]"
             }`}
           >
-            <CalendarClock size={11} />
+            <CalendarClock size={12} />
             {expired
               ? t("billing.expiry_expired")
               : t("billing.expiry_remaining_days", { days })}

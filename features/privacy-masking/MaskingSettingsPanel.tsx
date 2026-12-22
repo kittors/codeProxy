@@ -87,17 +87,17 @@ export function MaskingSettingsPanel({
       {dirty && actionsSlot
         ? createPortal(
             <>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-800 dark:text-amber-200">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-2 py-1 text-xs font-medium text-amber-800 dark:text-amber-200">
                 <span aria-hidden="true" className="size-1.5 rounded-full bg-amber-500" />
                 {t("privacy_masking.settings.unsaved")}
               </span>
               {/* xs 和页签条同高（h-8）：钉住区出现保存操作时不长高，下面的内容不跳 */}
               <Button size="xs" variant="ghost" disabled={saving} onClick={() => setDraft(settings)}>
-                <Undo2 size={13} aria-hidden="true" />
+                <Undo2 size={14} aria-hidden="true" />
                 {t("privacy_masking.settings.discard")}
               </Button>
               <Button size="xs" variant="primary" disabled={locked} onClick={() => onSave(draft)}>
-                <Save size={13} aria-hidden="true" />
+                <Save size={14} aria-hidden="true" />
                 {saving ? t("common.saving") : t("common.save")}
               </Button>
             </>,
@@ -151,7 +151,7 @@ export function MaskingSettingsPanel({
 
       <Section title={t("privacy_masking.settings.words_title")} description={t("privacy_masking.settings.words_desc")}>
         <SettingGroup>
-          <div className="px-4 py-3.5">
+          <div className="px-4 py-3">
             <WordListEditor
               values={policy.words}
               onChange={(words) => update({ words })}
@@ -187,9 +187,9 @@ export function MaskingSettingsPanel({
               onRemove={() => update({ rules: policy.rules.filter((_, i) => i !== index) })}
             />
           ))}
-          <div className="px-4 py-2.5">
+          <div className="px-4 py-2">
             <Button size="xs" variant="ghost" disabled={locked} onClick={() => update({ rules: [...policy.rules, { kind: "", prefix: "" }] })}>
-              <Plus size={13} aria-hidden="true" />
+              <Plus size={14} aria-hidden="true" />
               {t("privacy_masking.settings.add_rule")}
             </Button>
           </div>
@@ -230,7 +230,7 @@ export function MaskingSettingsPanel({
 
       <Section title={t("privacy_masking.settings.allow_title")} description={t("privacy_masking.settings.allow_desc")}>
         <SettingGroup>
-          <div className="px-4 py-3.5">
+          <div className="px-4 py-3">
             <WordListEditor
               values={policy.allow}
               onChange={(allow) => update({ allow })}
@@ -254,7 +254,7 @@ export function MaskingSettingsPanel({
       <aside className="flex flex-col gap-3 xl:sticky xl:top-20">
         <Section title={t("privacy_masking.try.title")} description={t("privacy_masking.try.desc")}>
           <SettingGroup>
-            <div className="px-4 py-3.5">
+            <div className="px-4 py-3">
               <MaskingTryIt policy={policy} stacked />
             </div>
           </SettingGroup>
@@ -282,10 +282,10 @@ function PersonalKinds({
   const { t } = useTranslation();
   const kindLabel = useKindLabel();
   return (
-    <div className="mt-3 space-y-2.5">
+    <div className="mt-3 space-y-2">
       <div className="flex flex-wrap gap-1.5">
         {PERSONAL_KINDS.map((kind) => (
-          <span key={kind} className="inline-flex items-center gap-1 rounded-full bg-sky-500/10 px-2.5 py-1 text-xs font-medium text-sky-700 dark:bg-sky-400/15 dark:text-sky-200">
+          <span key={kind} className="inline-flex items-center gap-1 rounded-full bg-sky-500/10 px-2 py-1 text-xs font-medium text-sky-700 dark:bg-sky-400/15 dark:text-sky-200">
             <Check size={12} aria-hidden="true" />
             {kindLabel(kind)}
           </span>
@@ -301,7 +301,7 @@ function PersonalKinds({
               title={t(`privacy_masking.category.${category.id}_desc`)}
               onClick={() => onToggle(category.id, !on)}
               className={[
-                "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium transition-colors disabled:cursor-not-allowed",
+                "inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium transition-colors disabled:cursor-not-allowed",
                 on
                   ? "bg-sky-500/10 text-sky-700 hover:bg-sky-500/15 dark:bg-sky-400/15 dark:text-sky-200"
                   : "bg-sn-label/[0.04] text-sn-label3 hover:bg-sn-label/[0.07] dark:bg-white/[0.06] dark:hover:bg-white/[0.09]",

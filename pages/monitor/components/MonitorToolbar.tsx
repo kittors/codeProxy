@@ -62,9 +62,9 @@ export function MonitorToolbar(props: MonitorToolbarProps) {
     <section className="relative space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight text-sn-label">
-              <Activity size={18} aria-hidden="true" className={`text-sn-label3 ${iconHueClass(Activity)}`} />
+              <Activity size={16} aria-hidden="true" className={`text-sn-label3 ${iconHueClass(Activity)}`} />
               {t("monitor_center.title")}
             </h2>
             <LiveStatus {...props} t={t} />
@@ -327,7 +327,7 @@ function ActiveFilterChips({
         query[dimension].map((value) => (
           <span
             key={`${dimension}:${value}`}
-            className="sn-chip sn-tag !h-6 max-w-72 gap-1 !pr-1 !pl-2.5 !text-xs"
+            className="sn-chip sn-tag !h-6 max-w-72 gap-1 !pr-1 !pl-2 !text-xs"
           >
             <span className="shrink-0 text-[var(--sn-label3)]">{t(`monitor_center.filter.${dimension}`)}</span>
             <span className="truncate font-medium">{labelFor(dimension, value)}</span>

@@ -64,7 +64,7 @@ export function Step({
       aria-current={state === "active" ? "step" : undefined}
       data-step-state={state}
       className={[
-        "relative grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3.5",
+        "relative grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3",
         last ? "" : "pb-6",
       ].join(" ")}
     >

@@ -197,7 +197,7 @@ export function useAuthFilesFilesPresentation({
                   CLAUDE_OAUTH_HEALTH_TONE_CLASSES[badge.tone],
                 ].join(" ")}
               >
-                <AlertTriangle size={11} className="shrink-0" />
+                <AlertTriangle size={12} className="shrink-0" />
                 <span className="min-w-0 truncate">{formatBadgeLabel(badge.label)}</span>
               </span>
             </HoverTooltip>
@@ -368,7 +368,7 @@ export function useAuthFilesFilesPresentation({
               RESTRICTION_TONE_CLASSES.danger,
             ].join(" ")}
           >
-            <AlertTriangle size={11} className="shrink-0" />
+            <AlertTriangle size={12} className="shrink-0" />
             <span className="min-w-0 truncate">{formatted.badge}</span>
           </span>
         </HoverTooltip>
@@ -539,9 +539,9 @@ export function useAuthFilesFilesPresentation({
               ) : state?.latencyMs != null ? (
                 <span className="font-medium">{formatLatency(state.latencyMs)}</span>
               ) : state?.loading ? (
-                <Loader2 size={10} className="animate-spin" />
+                <Loader2 size={12} className="animate-spin" />
               ) : (
-                <Zap size={10} />
+                <Zap size={12} />
               )}
             </button>
           );

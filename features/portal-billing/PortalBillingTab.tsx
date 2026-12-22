@@ -297,7 +297,7 @@ export function PortalBillingTab({
                         : "text-[var(--sn-label)]",
                   )}
                 >
-                  <Icon name="calendar" size={13} />
+                  <Icon name="calendar" size={14} />
                   <span>{expiry ? expiry.text : t("billing.no_expiry_limit")}</span>
                 </div>
               </div>

@@ -38,10 +38,10 @@ export function ProviderIdCopyButton({ id }: { id: string }) {
           aria-hidden="true"
         >
           <span className="sn-a">
-            <Hash size={11} />
+            <Hash size={12} />
           </span>
           <span className="sn-b text-emerald-500">
-            <SatinIcon name="check" size={11} />
+            <SatinIcon name="check" size={12} />
           </span>
         </span>
       </button>

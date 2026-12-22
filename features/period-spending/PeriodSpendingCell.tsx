@@ -88,7 +88,7 @@ function UnlimitedChip({ label }: { label: string }) {
   return (
     <span className={`${CHIP} ${NEUTRAL_CHIP} ${UNLIMITED_CHIP}`}>
       <InfinityIcon
-        size={13}
+        size={14}
         className="text-sn-label3 colorful:text-emerald-700 colorful:dark:text-emerald-300"
         aria-hidden="true"
       />
@@ -135,8 +135,8 @@ export function PeriodSpendingCell({
             className={`${CHIP} tabular-nums ${chipTone(ratio)}`}
             title={reset ? `${usage} · ${reset}` : usage}
           >
-            {danger ? <AlertCircle size={13} aria-hidden="true" /> : null}
-            {warning ? <AlertTriangle size={13} aria-hidden="true" /> : null}
+            {danger ? <AlertCircle size={14} aria-hidden="true" /> : null}
+            {warning ? <AlertTriangle size={14} aria-hidden="true" /> : null}
             <span className="font-semibold">{periodLabel(t, item.period)}</span>
             <span>
               {formatQuotaUsd(item.used)} / {formatQuotaUsd(item.limit)}
@@ -178,8 +178,8 @@ function LifetimeSpendingChip({
         remaining: formatQuotaUsd(remaining),
       })}
     >
-      {danger ? <AlertCircle size={13} aria-hidden="true" /> : null}
-      {warning ? <AlertTriangle size={13} aria-hidden="true" /> : null}
+      {danger ? <AlertCircle size={14} aria-hidden="true" /> : null}
+      {warning ? <AlertTriangle size={14} aria-hidden="true" /> : null}
       <span className="font-semibold">{t("quota.lifetime_label")}</span>
       <span>
         {t("quota.remaining_value", { remaining: formatQuotaUsd(remaining) })} /{" "}

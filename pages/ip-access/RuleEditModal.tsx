@@ -124,7 +124,7 @@ export function RuleEditModal({
         }}
       >
         {rule ? (
-          <div className="space-y-3 rounded-2xl bg-sn-subtle px-4 py-3.5">
+          <div className="space-y-3 rounded-2xl bg-sn-subtle px-4 py-3">
             <DetailList
               items={[
                 {

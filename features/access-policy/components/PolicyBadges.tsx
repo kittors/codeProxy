@@ -113,7 +113,7 @@ export function PolicyBadges({
               {routes.map((route) => (
                 <li key={route.id || `${route.from.join(",")}->${route.to}`} className="flex items-center gap-1">
                   <span className="font-mono">{route.from.join(", ")}</span>
-                  <ArrowRight size={11} aria-hidden="true" />
+                  <ArrowRight size={12} aria-hidden="true" />
                   <span className="font-mono">{route.to}</span>
                 </li>
               ))}

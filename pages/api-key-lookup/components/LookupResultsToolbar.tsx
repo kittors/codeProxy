@@ -164,7 +164,7 @@ export function LookupResultsToolbar({
             ].join(" "),
       ].join(" ")}
     >
-      <div className="flex flex-wrap items-center gap-2.5">
+      <div className="flex flex-wrap items-center gap-2">
         <Tabs
           value={activeTab}
           tone="brand"
@@ -191,7 +191,7 @@ export function LookupResultsToolbar({
               return (
                 <div
                   key={item.key}
-                  className="inline-flex h-8 items-center gap-2 rounded-lg border border-sn-line bg-sn-raised px-2.5 text-xs text-sn-label2"
+                  className="inline-flex h-8 items-center gap-2 rounded-lg border border-sn-line bg-sn-raised px-2 text-xs text-sn-label2"
                 >
                   <span className="text-sn-label3">{item.title}</span>
                   <span className="inline-flex items-center gap-1 font-mono font-semibold tabular-nums text-sn-label">
@@ -232,7 +232,7 @@ export function LookupResultsToolbar({
               className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-transparent text-sn-label2 transition-[background-color,border-color,color,transform] duration-150 hover:border-sn-line hover:bg-sn-hover hover:text-sn-label active:scale-95 disabled:opacity-40"
             >
               <RefreshCw
-                size={15}
+                size={16}
                 className={loading || chartLoading || modelsLoading ? "animate-spin" : ""}
               />
             </button>

@@ -112,7 +112,7 @@ export function HealthCard({
           )}
         </MeterRing>
       </div>
-      <ul className="relative space-y-2.5">
+      <ul className="relative space-y-2">
         {report.checks.length === 0 ? (
           <li className="text-center text-xs text-sn-label3">{t("monitor_center.health.idle_hint")}</li>
         ) : (

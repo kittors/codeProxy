@@ -415,7 +415,7 @@ export function ApiKeyUsagePage() {
           className="fixed inset-x-0 top-0 z-30 border-b border-sn-line bg-sn-workspace"
         >
           <div className="mx-auto flex h-14 max-w-screen-xl items-center justify-between gap-3 px-4 sm:px-6">
-            <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex min-w-0 items-center gap-2">
               <LogoMark size={26} className="shrink-0" />
               <span className="truncate whitespace-nowrap text-sm font-semibold tracking-tight text-sn-label sm:text-base">
                 {t("apikey_usage.title")}
@@ -429,11 +429,11 @@ export function ApiKeyUsagePage() {
                       type="button"
                       aria-label={displayName}
                       data-testid="apikey-usage-key-menu"
-                      className="group inline-flex h-8 max-w-[36vw] items-center gap-1.5 rounded-lg border border-sn-line bg-sn-raised px-2.5 text-xs font-medium text-sn-label2 transition-[background-color,border-color,color,transform] duration-150 hover:border-sn-line-control hover:bg-sn-hover hover:text-sn-label active:scale-[0.98] sm:max-w-56 sm:text-sm"
+                      className="group inline-flex h-8 max-w-[36vw] items-center gap-1.5 rounded-lg border border-sn-line bg-sn-raised px-2 text-xs font-medium text-sn-label2 transition-[background-color,border-color,color,transform] duration-150 hover:border-sn-line-control hover:bg-sn-hover hover:text-sn-label active:scale-[0.98] sm:max-w-56 sm:text-sm"
                     >
-                      <KeyRound size={13} className="shrink-0 text-sn-label3 transition-colors group-hover:text-sn-label" />
+                      <KeyRound size={14} className="shrink-0 text-sn-label3 transition-colors group-hover:text-sn-label" />
                       <span className="min-w-0 truncate">{displayName}</span>
-                      <ChevronRight size={13} className="shrink-0 rotate-90 text-sn-label3 transition-transform duration-150 group-data-[state=open]:-rotate-90" />
+                      <ChevronRight size={14} className="shrink-0 rotate-90 text-sn-label3 transition-transform duration-150 group-data-[state=open]:-rotate-90" />
                     </button>
                   </DropdownMenu.Trigger>
                   <DropdownMenu.Portal>
@@ -512,7 +512,7 @@ export function ApiKeyUsagePage() {
                 <div
                   data-testid="apikey-usage-billing-banner"
                   className={cn(
-                    "shrink-0 flex flex-wrap items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-xs",
+                    "shrink-0 flex flex-wrap items-center justify-between gap-3 rounded-xl border px-3 py-2 text-xs",
                     expiryMeta?.expired
                       ? "border-rose-500/20 bg-rose-500/8 text-rose-700 dark:text-rose-300"
                       : expiryMeta?.soon
@@ -606,7 +606,7 @@ export function ApiKeyUsagePage() {
               <h2 className="mt-6 text-xl font-semibold tracking-tight text-sn-label">
                 {t("apikey_usage.empty_title")}
               </h2>
-              <p className="mt-2.5 text-sm leading-6 text-sn-label3">
+              <p className="mt-2 text-sm leading-6 text-sn-label3">
                 {t("apikey_usage.empty_desc")}
               </p>
               <div className="mt-7">

@@ -448,7 +448,7 @@ export const createApiKeyColumns = ({
               {
                 key: "toggle",
                 label: toggleLabel,
-                icon: <Power size={15} />,
+                icon: <Power size={16} />,
                 // 行内操作是纯图标按钮：表示状态的颜色（启用绿、停用悬停红）和悬停淡底挂在
                 // colorful:，表示操作身份的图标色（导入青、编辑琥珀……）挂在 icon-hue:。
                 className: row.disabled
@@ -459,27 +459,27 @@ export const createApiKeyColumns = ({
               {
                 key: "usage",
                 label: viewUsageLabel,
-                icon: <BarChart3 size={15} />,
+                icon: <BarChart3 size={16} />,
                 visible: !accountScoped,
                 onClick: () => onViewUsage(row),
               },
               {
                 key: "copy",
                 label: copyKeyLabel,
-                icon: <Copy size={15} />,
+                icon: <Copy size={16} />,
                 onClick: () => onCopy(row.key),
               },
               {
                 key: "import",
                 label: importLabel,
-                icon: <Upload size={15} />,
+                icon: <Upload size={16} />,
                 className: "icon-hue:hover:text-cyan-600 icon-hue:dark:hover:text-cyan-400",
                 onClick: () => onImportToCcSwitch(row),
               },
               {
                 key: "rotate",
                 label: rotateKeyLabel,
-                icon: <RotateCcw size={15} />,
+                icon: <RotateCcw size={16} />,
                 visible: accountScoped,
                 className:
                   "colorful:hover:bg-orange-50 colorful:dark:hover:bg-orange-900/20 icon-hue:hover:text-orange-600 icon-hue:dark:hover:text-orange-400",
@@ -488,7 +488,7 @@ export const createApiKeyColumns = ({
               {
                 key: "reset-spending",
                 label: resetLabel,
-                icon: <RotateCcw size={15} className={isResetting ? "animate-spin" : ""} />,
+                icon: <RotateCcw size={16} className={isResetting ? "animate-spin" : ""} />,
                 disabled: !hasResettablePeriod || isResetting,
                 className: "icon-hue:hover:text-orange-600 icon-hue:dark:hover:text-orange-400",
                 onClick: () => onResetPeriodSpending(idx),
@@ -496,14 +496,14 @@ export const createApiKeyColumns = ({
               {
                 key: "edit",
                 label: editLabel,
-                icon: <Pencil size={15} />,
+                icon: <Pencil size={16} />,
                 className: "icon-hue:hover:text-amber-600 icon-hue:dark:hover:text-amber-400",
                 onClick: () => onEdit(idx),
               },
               {
                 key: "delete",
                 label: deleteLabel,
-                icon: <Trash2 size={15} />,
+                icon: <Trash2 size={16} />,
                 destructive: true,
                 onClick: () => onDelete(idx),
               },

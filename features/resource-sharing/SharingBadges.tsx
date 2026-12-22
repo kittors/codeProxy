@@ -101,7 +101,7 @@ export function SharingStatusBadge({
       <SharingNoticeBadge
         label={t("resource_sharing.badge_all")}
         tooltip={t("resource_sharing.badge_all_tooltip")}
-        icon={<Share2 size={11} aria-hidden="true" />}
+        icon={<Share2 size={12} aria-hidden="true" />}
         testId="resource-sharing-badge"
         className={className}
       />
@@ -112,7 +112,7 @@ export function SharingStatusBadge({
     <SharingNoticeBadge
       label={t("resource_sharing.badge_tenants", { count: names.length })}
       tooltip={tenantListTooltip(t("resource_sharing.badge_tenants_tooltip"), names)}
-      icon={<Share2 size={11} aria-hidden="true" />}
+      icon={<Share2 size={12} aria-hidden="true" />}
       testId="resource-sharing-badge"
       className={className}
     />
