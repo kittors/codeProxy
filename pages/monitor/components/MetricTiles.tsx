@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  Activity,
   CircleDollarSign,
   Cpu,
-  Gauge,
+  Hash,
   ShieldCheck,
   Timer,
+  Zap,
   type SatinIconComponent,
 } from "@code-proxy/ui/icons";
 import type { MonitorOverview } from "@code-proxy/api-client";
@@ -96,7 +96,7 @@ export function MetricTiles({
     {
       key: "requests",
       label: t("monitor_center.tiles.requests"),
-      icon: Activity,
+      icon: Hash,
       hue: METRIC_HUE.requests,
       color: sparkColor("requests", isDark),
       value: current.requests,
@@ -189,7 +189,7 @@ export function MetricTiles({
       label: hasFirstTokenSamples
         ? t("monitor_center.tiles.first_token_p50")
         : t("monitor_center.tiles.first_token_avg"),
-      icon: Gauge,
+      icon: Zap,
       hue: METRIC_HUE.latency,
       color: sparkColor("latency", isDark),
       value: hasFirstTokenSamples ? latency.first_token.p50_ms : current.first_token_avg_ms,

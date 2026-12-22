@@ -1,6 +1,6 @@
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { CircleCheck, Hourglass } from "@code-proxy/ui/icons";
+import { CircleCheck, LoaderCircle } from "@code-proxy/ui/icons";
 import {
   MONITOR_IN_FLIGHT_STAGES,
   type MonitorInFlight,
@@ -109,7 +109,7 @@ export function InFlightCard({
     <Card
       title={
         <MonitorCardTitle
-          icon={Hourglass}
+          icon={LoaderCircle}
           label={t("monitor_center.in_flight.title")}
           note={
             inFlight
@@ -146,7 +146,7 @@ export function InFlightCard({
       <div key={view} className="sn-fade-up">
           {view === "error" ? (
             <MonitorInlineNotice
-              icon={Hourglass}
+              icon={LoaderCircle}
               title={t("monitor_center.in_flight.load_failed")}
               className="py-6"
             />
