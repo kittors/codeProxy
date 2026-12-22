@@ -124,14 +124,26 @@ export function NavList({
     const root = rootRef.current;
     const button = buttonsRef.current[value];
     if (!root || !button) return null;
-    const rootRect = root.getBoundingClientRect();
-    const btnRect = button.getBoundingClientRect();
-    if (btnRect.width <= 0 || btnRect.height <= 0) return null;
+    if (button.offsetWidth <= 0 || button.offsetHeight <= 0) return null;
+    let left = 0;
+    let top = 0;
+    let node: HTMLElement | null = button;
+    while (node && node !== root) {
+      left += node.offsetLeft;
+      top += node.offsetTop;
+      node = node.offsetParent as HTMLElement | null;
+    }
+    if (node !== root) {
+      const rootRect = root.getBoundingClientRect();
+      const btnRect = button.getBoundingClientRect();
+      left = btnRect.left - rootRect.left + root.scrollLeft;
+      top = btnRect.top - rootRect.top + root.scrollTop;
+    }
     return {
-      left: btnRect.left - rootRect.left + root.scrollLeft,
-      top: btnRect.top - rootRect.top + root.scrollTop,
-      width: btnRect.width,
-      height: btnRect.height,
+      left: Math.round(left),
+      top: Math.round(top),
+      width: Math.round(button.offsetWidth),
+      height: Math.round(button.offsetHeight),
     };
   }, [value]);
 

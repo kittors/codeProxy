@@ -196,7 +196,7 @@ export function WarmupPolicyModal({ open, onClose, allFileNames }: WarmupPolicyM
       size="lg"
       footer={
         <>
-          <Button variant="ghost" onClick={onClose} disabled={saving}>
+          <Button variant="secondary" onClick={onClose} disabled={saving}>
             {t("common.cancel")}
           </Button>
           <Button

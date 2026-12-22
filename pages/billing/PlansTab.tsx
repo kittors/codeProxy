@@ -311,7 +311,7 @@ export function PlansTab({
         }}
         footer={
           <>
-            <Button variant="ghost" onClick={() => setEditing(null)} disabled={saving}>
+            <Button variant="secondary" onClick={() => setEditing(null)} disabled={saving}>
               {t("common.cancel")}
             </Button>
             <Button
@@ -424,6 +424,7 @@ export function PlansTab({
             <div className="grid gap-4 sm:grid-cols-2">
               <FormField
                 label={t("billing_admin.plan_bonus_usd_label")}
+                optional
                 description={t("billing_admin.plan_bonus_usd_desc")}
               >
                 <TextInput
@@ -436,6 +437,7 @@ export function PlansTab({
               </FormField>
               <FormField
                 label={t("billing_admin.plan_profile_label")}
+                optional
                 description={t("billing_admin.plan_profile_desc")}
               >
                 <Select
@@ -461,7 +463,7 @@ export function PlansTab({
                   onChange={(e) => setForm((p) => ({ ...p, quotaUsd: e.target.value }))}
                 />
               </FormField>
-              <FormField label={t("billing_admin.plan_quota_requests_label")}>
+              <FormField label={t("billing_admin.plan_quota_requests_label")} optional>
                 <TextInput
                   type="number"
                   min="0"
@@ -469,7 +471,7 @@ export function PlansTab({
                   onChange={(e) => setForm((p) => ({ ...p, quotaRequests: e.target.value }))}
                 />
               </FormField>
-              <FormField label={t("billing_admin.plan_quota_tokens_label")}>
+              <FormField label={t("billing_admin.plan_quota_tokens_label")} optional>
                 <TextInput
                   type="number"
                   min="0"

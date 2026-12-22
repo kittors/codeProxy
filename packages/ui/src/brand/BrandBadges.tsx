@@ -97,9 +97,9 @@ export function PlanBadge({
     ) : null;
   const appearanceClass =
     variant === "subtle"
-      ? "rounded-md border border-sn-line-control bg-transparent px-1.5 py-0.5 text-2xs font-medium tracking-normal text-sn-label2"
+      ? "h-5 rounded-md border border-sn-line-control bg-transparent px-1.5 text-2xs leading-4 font-medium tracking-normal text-sn-label2"
       : cn(
-          "rounded-md px-1.5 py-px text-2xs font-semibold tracking-wide",
+          "h-5 rounded-md px-1.5 text-2xs leading-4 font-semibold tracking-wide",
           TIER_CLASS[tier],
         );
   return (

@@ -135,7 +135,7 @@ export function ModelFormModal({
       size="lg"
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="secondary" onClick={onClose}>
             {t("models_page.cancel")}
           </Button>
           <Button type="submit" form={FORM_ID} variant="primary" loading={saving}>
@@ -149,7 +149,6 @@ export function ModelFormModal({
           ref={formRef}
           id={FORM_ID}
           noValidate
-          className="space-y-6"
           onSubmit={(event) => {
             event.preventDefault();
             submit();
@@ -160,7 +159,7 @@ export function ModelFormModal({
             description={t("models_page.section_basics_desc")}
             icon={<Info />}
           >
-            <div className="grid gap-x-4 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2">
               <FormField
                 label={t("models_page.model_id")}
                 htmlFor="model-config-id"
@@ -248,6 +247,8 @@ export function ModelFormModal({
                   placeholder={t("models_page.owner_placeholder")}
                   searchPlaceholder={t("models_page.owner_search_placeholder")}
                   aria-label={t("models_page.owner")}
+                  fullWidth
+                  className="w-full"
                   allowCreate
                   normalizeCreateValue={normalizeOwnerValue}
                   createLabel={(ownedBy) =>
@@ -310,7 +311,7 @@ export function ModelFormModal({
                 {priceField("pricePerCall", "model-config-price-per-call", "models_page.price_per_call", "0.04")}
               </div>
             ) : (
-              <div className="grid gap-x-4 sm:grid-cols-3">
+              <div className="grid gap-4 sm:grid-cols-3">
                 {priceField(
                   "inputPrice",
                   "model-config-input-price",

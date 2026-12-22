@@ -1,4 +1,4 @@
-import { useMemo, type Dispatch, type SetStateAction } from "react";
+import { useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { Loader2, Route, X } from "@code-proxy/ui/icons";
 import { useTranslation } from "react-i18next";
 import type { ChannelGroupChannelDetail } from "@code-proxy/api-client/endpoints/channel-groups";
@@ -117,6 +117,48 @@ export function GroupEditorModal({
   onUpdateDraftModels,
 }: GroupEditorModalProps) {
   const { t } = useTranslation();
+  const [attemptedSave, setAttemptedSave] = useState(false);
+  const wasOpenRef = useRef(false);
+  const openedDraftSignatureRef = useRef("");
+  const interactedDuringOpenRef = useRef(false);
+
+  const draftSignature = useMemo(
+    () =>
+      JSON.stringify({
+        name: groupDraft.name,
+        description: groupDraft.description,
+        routePath: primaryRoute.path,
+        matchMode: groupDraft.matchMode,
+        channels: groupDraft.channels,
+        tags: groupDraft.tags,
+        models: groupDraft.models,
+        scheduling: groupDraft.scheduling,
+        streamGuards: groupDraft.streamGuards,
+        excludeFromDefault: groupDraft.excludeFromDefault,
+      }),
+    [groupDraft, primaryRoute.path],
+  );
+
+  if (open && !wasOpenRef.current) {
+    openedDraftSignatureRef.current = draftSignature;
+    interactedDuringOpenRef.current = false;
+    if (attemptedSave) setAttemptedSave(false);
+  }
+  wasOpenRef.current = open;
+  if (open && draftSignature !== openedDraftSignatureRef.current) {
+    interactedDuringOpenRef.current = true;
+  }
+
+  const visibleDraftError =
+    attemptedSave || interactedDuringOpenRef.current ? groupDraftError : "";
+
+  const handleSaveClick = () => {
+    if (groupDraftError) {
+      setAttemptedSave(true);
+      return;
+    }
+    void onSave();
+  };
 
   const channelOptions = useMemo(() => {
     return availableChannels
@@ -260,9 +302,9 @@ export function GroupEditorModal({
       bodyOverflowClassName="overflow-hidden"
       bodyClassName="flex flex-col"
       footerStart={
-        groupDraftError ? (
+        visibleDraftError ? (
           <span role="alert" className="text-sm font-medium text-rose-600 dark:text-rose-400">
-            {groupDraftError}
+            {visibleDraftError}
           </span>
         ) : null
       }
@@ -273,8 +315,8 @@ export function GroupEditorModal({
           </Button>
           <Button
             variant="primary"
-            onClick={() => void onSave()}
-            disabled={disabled || Boolean(groupDraftError) || groupSaving}
+            onClick={handleSaveClick}
+            disabled={disabled || Boolean(visibleDraftError) || groupSaving}
             aria-busy={groupSaving || undefined}
             data-testid="group-editor-save-button"
           >

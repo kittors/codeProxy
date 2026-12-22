@@ -670,7 +670,7 @@ export function Modal({
                     {snapshot.title}
                   </span>
                   {snapshot.titleAccessory ? (
-                    <span className="shrink-0" aria-hidden="true">
+                    <span className="inline-flex shrink-0 items-center" aria-hidden="true">
                       {snapshot.titleAccessory}
                     </span>
                   ) : null}

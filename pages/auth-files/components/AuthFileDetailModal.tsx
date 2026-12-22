@@ -328,7 +328,7 @@ export function AuthFileDetailModal({
       }
       size="xl"
       panelClassName="dark:!bg-[var(--sn-raised)] dark:[--sn-backdrop:var(--sn-raised)]"
-      bodyHeightClassName="h-[640px]"
+      bodyHeightClassName="h-[min(684px,calc(100dvh-160px))]"
       bodyClassName="flex flex-col !overflow-hidden !pt-1"
       bodyTestId="auth-file-detail-body"
       onClose={closeModal}
@@ -362,7 +362,7 @@ export function AuthFileDetailModal({
               </Button>
             ) : null}
 
-            <Button variant="ghost" onClick={closeModal}>
+            <Button variant="secondary" onClick={closeModal}>
               {t("auth_files.close")}
             </Button>
           </div>

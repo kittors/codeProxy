@@ -313,7 +313,7 @@ export function ModelTestModal({
             result={displayResult}
             error={displayError}
             durationBadge={durationBadge}
-            className="h-[clamp(220px,38vh,340px)] lg:h-auto lg:min-h-[clamp(300px,50vh,480px)] lg:flex-1"
+            className="h-[clamp(220px,38vh,340px)] lg:h-auto lg:min-h-[420px] lg:flex-1"
           />
         </div>
       ) : displayModel ? (

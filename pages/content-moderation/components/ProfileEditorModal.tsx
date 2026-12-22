@@ -293,7 +293,7 @@ export function ProfileEditorModal({
       description={t("content_moderation.editor_description")}
       icon={<ShieldCheck />}
       size="xl"
-      bodyHeightClassName="max-h-[76vh]"
+      bodyHeightClassName="max-h-[min(600px,calc(100dvh-160px))]"
       footerStart={
         attempted && issueCount > 0 ? (
           <span className="text-rose-600 dark:text-rose-400">
@@ -303,7 +303,7 @@ export function ProfileEditorModal({
       }
       footer={
         <>
-          <Button type="button" variant="ghost" onClick={onClose} disabled={saving}>
+          <Button type="button" variant="secondary" onClick={onClose} disabled={saving}>
             {t("common.cancel")}
           </Button>
           <Button
@@ -320,7 +320,6 @@ export function ProfileEditorModal({
       <div ref={formAreaRef}>
       <Form
         id="content-moderation-profile-form"
-        className="space-y-6"
         noValidate
         onSubmit={(event) => {
           event.preventDefault();

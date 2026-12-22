@@ -319,7 +319,7 @@ export function PermissionProfileFormModal({
       title={title}
       hideHeader
       size="xl"
-      bodyHeightClassName="h-[min(46rem,calc(100dvh-4rem))]"
+      bodyHeightClassName="h-[min(736px,calc(100dvh-64px))]"
       bodyOverflowClassName="overflow-hidden"
       bodyClassName="!p-0"
       onClose={onClose}
@@ -346,7 +346,7 @@ export function PermissionProfileFormModal({
         }
         footer={
           <>
-            <Button variant="ghost" onClick={onClose} disabled={saving}>
+            <Button variant="secondary" onClick={onClose} disabled={saving}>
               {t("common.cancel")}
             </Button>
             <Button variant="primary" loading={saving} onClick={submit}>

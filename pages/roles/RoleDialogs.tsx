@@ -158,7 +158,7 @@ export function RolePermissionsModal({
       description={t("identity_admin.role_permissions_description")}
       icon={<ShieldCheck />}
       size="xl"
-      bodyHeightClassName="max-h-[66vh]"
+      bodyHeightClassName="max-h-[min(560px,calc(100dvh-200px))]"
       onClose={onClose}
       footerStart={t("identity_admin.permissions_selected", { count: selectedCount })}
       footer={
@@ -295,7 +295,7 @@ export function AssignRoleUsersModal({
       description={t("identity_admin.assign_role_users_description")}
       icon={<UserRoundCog />}
       size="md"
-      bodyHeightClassName="max-h-[60vh]"
+      bodyHeightClassName="max-h-[min(500px,calc(100dvh-200px))]"
       onClose={onClose}
       footerStart={t("identity_admin.users_selected", { count: selected.size })}
       footer={

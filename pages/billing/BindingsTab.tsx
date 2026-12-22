@@ -444,7 +444,7 @@ export function BindingsTab({
         onSubmitShortcut={() => void handleSave()}
         footer={
           <>
-            <Button variant="ghost" onClick={() => setModalOpen(false)} disabled={saving}>
+            <Button variant="secondary" onClick={() => setModalOpen(false)} disabled={saving}>
               {t("common.cancel")}
             </Button>
             <Button

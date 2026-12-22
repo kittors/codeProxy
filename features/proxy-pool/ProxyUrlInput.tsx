@@ -284,8 +284,8 @@ export function ProxyUrlInput({
         }}
         aria-expanded={pasteOpen}
         className={[
-          "sn-btn sn-ghost sn-xs text-[var(--sn-label2)]",
-          isInline ? "" : "ml-auto",
+          "sn-btn sn-ghost text-[var(--sn-label2)]",
+          isInline ? "sn-xs" : "sn-sm ml-auto",
         ]
           .filter(Boolean)
           .join(" ")}
@@ -301,7 +301,11 @@ export function ProxyUrlInput({
             setPasteOpen(false);
             setExpanded(false);
           }}
-          className="sn-btn sn-ghost sn-xs text-sn-label3 hover:text-sn-danger"
+          className={
+            isInline
+              ? "sn-btn sn-ghost sn-xs text-sn-label3 hover:text-sn-danger"
+              : "sn-btn sn-ghost sn-sm text-sn-label3 hover:text-sn-danger"
+          }
         >
           <Icon name="trash-2" size={14} />
           {t("proxy_input.remove")}

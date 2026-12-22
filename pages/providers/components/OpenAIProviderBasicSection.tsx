@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { diagnoseUrl } from "@code-proxy/domain";
-import { TextInput } from "@code-proxy/ui";
+import { FormField, TextInput } from "@code-proxy/ui";
 import { ChannelCoolingField, useChannelCoolingSupported } from "@features/channel-cooling";
 import { KeyValueInputList } from "../KeyValueInputList";
 import { buildModelsEndpoint } from "../providers-helpers";
@@ -85,10 +85,7 @@ export function OpenAIProviderBasicSection({
         </div>
 
         <div className="mt-3 grid gap-3 md:grid-cols-3">
-          <div className="space-y-2">
-            <p className="text-sm font-semibold text-sn-label">
-              {t("providers.prefix_optional")}
-            </p>
+          <FormField label={t("providers.prefix_optional")} optional>
             <TextInput
               value={openaiDraft.prefix}
               onChange={(e) => {
@@ -97,11 +94,8 @@ export function OpenAIProviderBasicSection({
               }}
               placeholder={t("providers.prefix_placeholder")}
             />
-          </div>
-          <div className="space-y-2">
-            <p className="text-sm font-semibold text-sn-label">
-              {t("providers.priority_label")}
-            </p>
+          </FormField>
+          <FormField label={t("providers.priority_label")} optional>
             <TextInput
               value={openaiDraft.priorityText}
               onChange={(e) => {
@@ -111,11 +105,8 @@ export function OpenAIProviderBasicSection({
               placeholder={t("providers.priority_placeholder")}
               inputMode="numeric"
             />
-          </div>
-          <div className="space-y-2">
-            <p className="text-sm font-semibold text-sn-label">
-              {t("providers.test_model_label")}
-            </p>
+          </FormField>
+          <FormField label={t("providers.test_model_label")} optional>
             <TextInput
               value={openaiDraft.testModel}
               onChange={(e) => {
@@ -124,7 +115,7 @@ export function OpenAIProviderBasicSection({
               }}
               placeholder={t("providers.test_model_placeholder")}
             />
-          </div>
+          </FormField>
         </div>
       </FieldGroup>
 

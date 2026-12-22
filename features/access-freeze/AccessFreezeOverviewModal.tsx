@@ -181,13 +181,13 @@ export function AccessFreezeOverviewModal({
         icon={<Lock />}
         size="xl"
         footerStart={
-          <Button size="sm" variant="ghost" disabled={loading} onClick={() => void refresh()}>
-            <RefreshCw size={14} aria-hidden="true" />
+          <Button variant="secondary" disabled={loading} onClick={() => void refresh()}>
+            <RefreshCw size={16} aria-hidden="true" />
             {t("common.refresh")}
           </Button>
         }
         footer={
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="secondary" onClick={onClose}>
             {t("common.close")}
           </Button>
         }

@@ -126,13 +126,15 @@ export const buildRequestLogKeyOptions = (
 export function RequestLogsTimeRangeSelector({
   value,
   onChange,
+  size = "default",
 }: {
   value: TimeRange;
   onChange: (next: TimeRange) => void;
+  size?: "sm" | "default" | "lg";
 }) {
   const { t } = useTranslation();
   return (
-    <Tabs value={String(value)} onValueChange={(next) => onChange(Number(next) as TimeRange)}>
+    <Tabs value={String(value)} onValueChange={(next) => onChange(Number(next) as TimeRange)} size={size}>
       <TabsList aria-label={t("request_logs.time_range")}>
         {REQUEST_LOG_TIME_RANGES.map((range) => {
           const label =

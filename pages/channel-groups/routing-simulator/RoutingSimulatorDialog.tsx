@@ -195,7 +195,7 @@ export function RoutingSimulatorDialog({
       }
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="secondary" onClick={onClose}>
             {t("common.close")}
           </Button>
           <Button variant="primary" onClick={() => void run()} disabled={running}>

@@ -152,7 +152,7 @@ export function ModerationTestModal({ profile, onClose }: ModerationTestModalPro
       onSubmitShortcut={() => void run()}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose} disabled={running}>
+          <Button variant="secondary" onClick={onClose} disabled={running}>
             {t("common.close")}
           </Button>
           <Button

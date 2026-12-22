@@ -261,7 +261,7 @@ export function AuthFileDetailUsageTab({
         className={summaryGridClassName}
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-sn-line pt-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-sn-label">
             {t("auth_files.trend_window_title")}

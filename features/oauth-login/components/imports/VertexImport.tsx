@@ -2,7 +2,7 @@ import { FileJson, ShieldCheck, X } from "@code-proxy/ui/icons";
 import { useState, type ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
 import { vertexApi, type ProxyPoolEntry } from "@code-proxy/api-client";
-import { Button, TextInput, ScrollFade, iconHueClass } from "@code-proxy/ui";
+import { Button, FormField, TextInput, ScrollFade, iconHueClass } from "@code-proxy/ui";
 import type { ProxyPoolSelect } from "@features/proxy-pool";
 import { useLoginProblemText } from "../../hooks/useLoginProblemText";
 import type { AddedAccount } from "../../model/addedAccount";
@@ -154,18 +154,18 @@ export function VertexImport({
             {error}
           </p>
         ) : null}
-        <label className="grid gap-1.5">
-          <span className="text-xs font-medium text-sn-label2">
-            {t("add_account.import.vertex_location")}
-          </span>
+        <FormField
+          label={t("add_account.import.vertex_location")}
+          optional
+          description={t("add_account.import.vertex_location_hint")}
+        >
           <TextInput
             value={location}
             onChange={(event) => setLocation(event.currentTarget.value)}
             placeholder="us-central1"
             aria-label={t("add_account.import.vertex_location")}
           />
-          <span className="text-xs text-sn-label3">{t("add_account.import.vertex_location_hint")}</span>
-        </label>
+        </FormField>
         <LoginOptions
           provider={provider}
           values={options}

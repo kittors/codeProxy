@@ -160,51 +160,53 @@ export function PermissionTree({
         aria-expanded={hasChildren ? isExpanded : undefined}
       >
         <div
-          className="flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 transition-colors hover:bg-sn-hover"
+          className="flex min-h-11 items-start gap-2 rounded-lg px-3 py-2 transition-colors hover:bg-sn-hover"
           style={{ paddingLeft: 12 + depth * 24 }}
         >
-          {hasChildren ? (
-            <Button
-              size="xs"
-              variant="ghost"
-              tooltip={isExpanded ? collapseLabel : expandLabel}
-              onClick={() => {
-                setExpanded((current) => {
-                  const next = new Set(current);
-                  if (isExpanded) next.delete(node.id);
-                  else next.add(node.id);
-                  return next;
-                });
+          <span className="inline-flex h-6 shrink-0 items-center gap-2">
+            {hasChildren ? (
+              <Button
+                size="xs"
+                variant="ghost"
+                tooltip={isExpanded ? collapseLabel : expandLabel}
+                onClick={() => {
+                  setExpanded((current) => {
+                    const next = new Set(current);
+                    if (isExpanded) next.delete(node.id);
+                    else next.add(node.id);
+                    return next;
+                  });
+                }}
+              >
+                <ChevronRight
+                  size={16}
+                  className={isExpanded ? "rotate-90 transition-transform" : "transition-transform"}
+                />
+              </Button>
+            ) : (
+              <span className="h-6 w-6" aria-hidden="true" />
+            )}
+            <Checkbox
+              checked={checked}
+              indeterminate={indeterminate}
+              disabled={disabled || codes.length === 0}
+              aria-label={node.label}
+              onCheckedChange={(nextChecked) => {
+                const next = new Set(selected);
+                for (const code of codes) {
+                  if (nextChecked) next.add(code);
+                  else next.delete(code);
+                }
+                onChange(next);
               }}
-            >
-              <ChevronRight
-                size={16}
-                className={isExpanded ? "rotate-90 transition-transform" : "transition-transform"}
-              />
-            </Button>
-          ) : (
-            <span className="h-7 w-7" aria-hidden="true" />
-          )}
-          <Checkbox
-            checked={checked}
-            indeterminate={indeterminate}
-            disabled={disabled || codes.length === 0}
-            aria-label={node.label}
-            onCheckedChange={(nextChecked) => {
-              const next = new Set(selected);
-              for (const code of codes) {
-                if (nextChecked) next.add(code);
-                else next.delete(code);
-              }
-              onChange(next);
-            }}
-          />
-          <Icon size={16} className={`shrink-0 text-sn-label3 ${iconHueClass(Icon)}`} aria-hidden="true" />
+            />
+            <Icon size={16} className={`shrink-0 text-sn-label3 ${iconHueClass(Icon)}`} aria-hidden="true" />
+          </span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-medium text-sn-label">
+            <span className="block truncate text-sm leading-6 font-medium text-sn-label">
               {node.label}
             </span>
-            <span className="block truncate font-mono text-xs text-sn-label3">{node.description}</span>
+            <span className="block truncate font-mono text-xs leading-4 text-sn-label3">{node.description}</span>
           </span>
         </div>
         {hasChildren && isExpanded ? (

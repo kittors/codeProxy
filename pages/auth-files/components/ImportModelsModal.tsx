@@ -80,7 +80,7 @@ export function ImportModelsModal({
       }
       footer={
         <>
-          <Button variant="ghost" onClick={() => setImportOpen(false)}>
+          <Button variant="secondary" onClick={() => setImportOpen(false)}>
             {t("auth_files.cancel")}
           </Button>
           <Button

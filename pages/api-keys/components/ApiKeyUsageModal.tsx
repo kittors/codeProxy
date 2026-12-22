@@ -131,7 +131,7 @@ export function ApiKeyUsageModal({
       <div className="flex h-full flex-col">
         {/* 筛选条：时间范围和四个筛选并排，右侧是更新时间与刷新。各段之间靠留白分开，不画分隔线。 */}
         <div className="flex flex-wrap items-center gap-2 pb-3">
-          <RequestLogsTimeRangeSelector value={usageTimeRange} onChange={setUsageTimeRange} />
+          <RequestLogsTimeRangeSelector value={usageTimeRange} onChange={setUsageTimeRange} size="sm" />
           <div className="grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
             <SearchableSelect
               value={usageKeyQuery}

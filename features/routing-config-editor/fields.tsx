@@ -13,13 +13,13 @@ export function Field({
   children: React.ReactNode;
 }) {
   return (
-    <div className="space-y-2">
+    <div className="space-y-1">
       <div className="flex items-center gap-2">
-        <div className="text-sm font-semibold text-sn-label">{label}</div>
+        <div className="text-sm font-medium text-sn-label">{label}</div>
         {tooltip ? <InfoTooltip content={tooltip} /> : null}
       </div>
-      {hint ? <div className="text-xs text-sn-label3">{hint}</div> : null}
       {children}
+      {hint ? <div className="text-xs leading-4 text-sn-label3">{hint}</div> : null}
     </div>
   );
 }
