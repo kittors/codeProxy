@@ -55,13 +55,14 @@
     "oxlint": "1.46.0",
     "tailwindcss": "4.1.18",
     "typescript": "5.9.3",
-    "vite": "7.3.7",
+    "vite": "7.3.8",
     "vitest": "^4.1.11"
   },
   "packageManager": "bun@1.2.2",
   "overrides": {
     "follow-redirects": "1.16.2",
-    "vite": "7.3.7",
+    "parse5": "8.1.1",
+    "vite": "7.3.8",
     "yaml": "^2.9.0",
     "postcss": "^8.5.23",
     "postcss-selector-parser": "^6.1.5",
