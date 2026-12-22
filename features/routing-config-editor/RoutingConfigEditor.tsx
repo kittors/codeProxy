@@ -125,7 +125,7 @@ export function RoutingConfigEditor({
         id: "description",
         header: t("channel_groups_page.description_label"),
         width: 180,
-        minWidth: 140,
+        minWidth: 120,
         grow: 0.4,
         cell: (group) => {
           const description = group.system
@@ -143,7 +143,7 @@ export function RoutingConfigEditor({
         header: t("channel_groups_page.table_channel_count"),
         align: "center",
         width: 126,
-        minWidth: 100,
+        minWidth: 92,
         cell: (group) => {
           if (group.system) {
             return (
@@ -164,7 +164,7 @@ export function RoutingConfigEditor({
         id: "status",
         header: t("channel_groups_page.table_status"),
         width: 106,
-        minWidth: 96,
+        minWidth: 92,
         cell: (group) => {
           const staleChannels = editor.staleChannelsByGroup.get(group.id) ?? [];
           if (staleChannels.length === 0) {
@@ -193,7 +193,7 @@ export function RoutingConfigEditor({
         header: t("channel_groups_page.table_default_scope"),
         headerHint: t("channel_groups_page.table_default_scope_tooltip"),
         width: 132,
-        minWidth: 112,
+        minWidth: 108,
         cell: (group) => {
           if (group.system) {
             return (
@@ -217,7 +217,7 @@ export function RoutingConfigEditor({
         id: "channels",
         header: t("channel_groups_page.table_channels"),
         width: 154,
-        minWidth: 120,
+        minWidth: 112,
         grow: 0.5,
         cell: (group) => {
           if (group.system) {
@@ -382,6 +382,7 @@ export function RoutingConfigEditor({
         {/* 行底色走 DataGrid 的 --grid-bg：悬停、选中色在它之上照常叠加，冻结列也跟着变色。 */}
         <DataGrid<RoutingChannelGroupEntry>
           fill
+          fitColumns
           id="routing-channel-groups"
           rows={editor.displayGroups}
           columns={groupColumns}

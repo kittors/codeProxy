@@ -301,7 +301,10 @@ export function ModelVendorTile({
       <span className="peer flex items-center justify-center empty:hidden">
         <VendorIcon modelId={vendorIconId(modelId)} size={compact ? 16 : 20} />
       </span>
-      <span className="hidden text-sm font-bold peer-empty:inline icon-hue:opacity-60" aria-hidden="true">
+      <span
+        className="hidden h-full w-full items-center justify-center rounded-md bg-sn-label/[0.06] text-xs font-semibold leading-none text-sn-label3 peer-empty:inline-flex dark:bg-white/[0.08] icon-hue:bg-transparent icon-hue:text-sm icon-hue:font-bold icon-hue:opacity-60"
+        aria-hidden="true"
+      >
         {modelId.trim().charAt(0).toUpperCase() || "M"}
       </span>
     </div>

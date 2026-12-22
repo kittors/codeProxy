@@ -175,8 +175,8 @@ export function RequestLogChannelCell({ row, masked }: { row: RequestLogsRow; ma
           secondary={
             auth || provider ? (
               <span className="flex min-w-0 items-center gap-1 text-2xs text-sn-label3">
-                {auth ? <span className="shrink-0">{auth}</span> : null}
-                {auth && provider ? <span aria-hidden="true">·</span> : null}
+                {auth ? <span className="min-w-0 truncate">{auth}</span> : null}
+                {auth && provider ? <span aria-hidden="true" className="shrink-0">·</span> : null}
                 {provider ? <span className="min-w-0 truncate">{provider}</span> : null}
               </span>
             ) : undefined

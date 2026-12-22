@@ -55,7 +55,11 @@ export function useModelColumns({
         cell: (row) => (
           <div className="flex min-w-0 items-center gap-2">
             <span
-              className="flex size-5 shrink-0 items-center justify-center text-xs font-semibold leading-none text-sn-label3"
+              className={
+                hasVendorIcon(row.id)
+                  ? "flex size-5 shrink-0 items-center justify-center"
+                  : "flex size-5 shrink-0 items-center justify-center rounded-md bg-sn-label/[0.06] text-2xs font-semibold leading-none text-sn-label3 dark:bg-white/[0.08]"
+              }
               aria-hidden="true"
             >
               {hasVendorIcon(row.id) ? (

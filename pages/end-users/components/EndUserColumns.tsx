@@ -239,7 +239,7 @@ export function getEndUserColumns({
       id: "status",
       header: t("end_users.status"),
       width: 96,
-      minWidth: 92,
+      minWidth: 84,
       cell: (row) => {
         const active = row.status === "active";
         const upstreamFreezes = accessFreezes?.get(row.id) ?? [];
@@ -250,7 +250,7 @@ export function getEndUserColumns({
         );
         const lastLogin = (
           <span
-            className="text-2xs text-sn-label3"
+            className="block w-full min-w-0 truncate text-2xs text-sn-label3"
             title={row.last_login_at ? new Date(row.last_login_at).toLocaleString() : undefined}
           >
             {row.last_login_at
@@ -274,7 +274,7 @@ export function getEndUserColumns({
       id: "source",
       header: t("access_policy.col_source"),
       width: 112,
-      minWidth: 96,
+      minWidth: 84,
       cell: (row) => <SourceCell row={row} profileById={profileById} t={t} />,
     },
     {
@@ -282,7 +282,7 @@ export function getEndUserColumns({
       header: t("access_policy.col_quota"),
       // 1470px 下恢复两列并排；1280px/390px 窄列由 adaptiveColumns 退为每行一条且进度条右侧对齐。
       width: 280,
-      minWidth: 172,
+      minWidth: 160,
       grow: 2,
       overflowTooltip: false,
       cell: (row) => (
@@ -313,7 +313,7 @@ export function getEndUserColumns({
       id: "spend",
       header: t("access_policy.col_spend"),
       width: 128,
-      minWidth: 120,
+      minWidth: 122,
       className: "whitespace-nowrap tabular-nums",
       cell: (row) => (
         <GridTwoLineCell
@@ -336,7 +336,7 @@ export function getEndUserColumns({
       id: "rate",
       header: t("access_policy.col_rate"),
       width: 104,
-      minWidth: 100,
+      minWidth: 96,
       cell: (row) => (
         <div className="flex min-w-0 items-center">
           <RateCell row={row} t={t} />
