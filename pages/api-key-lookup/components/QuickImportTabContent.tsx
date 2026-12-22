@@ -19,11 +19,7 @@ import {
   readTenantBucketMapEntry,
   updateTenantBucketMapEntry,
 } from "@code-proxy/domain";
-import { Button, Skeleton, surface } from "@code-proxy/ui";
-import { Card } from "@code-proxy/ui";
-import { EmptyState } from "@code-proxy/ui";
-import { copyTextToClipboard } from "@code-proxy/ui";
-import { useToast } from "@code-proxy/ui";
+import { Button, Callout, Card, EmptyState, Skeleton, Tag, copyTextToClipboard, surface, useToast } from "@code-proxy/ui";
 
 const CC_SWITCH_RELEASES_URL = "https://github.com/farion1231/cc-switch/releases";
 /** Placeholder groups shown while the presets load. */
@@ -130,25 +126,23 @@ function QuickImportCard({
   return (
     <div
       className={[
-        surface({ radius: "2xl" }),
+        surface({ radius: "xl" }),
         "sn-fade-up group/card grid min-h-[116px] w-full grid-cols-[minmax(0,1fr)_auto] transition-shadow hover:shadow-sn-lift",
       ].join(" ")}
     >
       <button
         type="button"
         onClick={() => onSelect(config)}
-        className="flex min-w-0 items-start gap-3 rounded-l-2xl p-4 text-left transition active:translate-y-px"
+        className="flex min-w-0 items-start gap-3 rounded-l-xl p-4 text-left transition active:translate-y-px"
       >
         {/* 客户端 logo 直接放在标题前，不再垫一块描边小方块（卡片角落里的框中框）。 */}
-        <CcSwitchClientIcon clientType={clientType} className="mt-0.5 h-5 w-5" />
+        <CcSwitchClientIcon clientType={clientType} className="h-5 w-5" />
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-2">
             <span className="truncate text-sm font-semibold text-sn-label">
               {config.providerName}
             </span>
-            <span className={`rounded-md px-1.5 py-0.5 text-2xs font-semibold ${NEUTRAL_TAG}`}>
-              {t(getCcSwitchClientConfig(clientType).labelKey)}
-            </span>
+            <Tag>{t(getCcSwitchClientConfig(clientType).labelKey)}</Tag>
           </span>
           {config.note ? (
             <span className="mt-1 block truncate text-xs text-sn-label3">
@@ -207,7 +201,7 @@ function QuickImportLoadingSkeleton() {
               {[0, 1].map((index) => (
                 <div
                   key={index}
-                  className={`${surface({ radius: "2xl" })} flex min-h-[116px] items-start gap-4 p-4`}
+                  className={`${surface({ radius: "xl" })} flex min-h-[116px] items-start gap-4 p-4`}
                 >
                   <Skeleton className="h-5 w-5 shrink-0" rounded="sm" />
                   <span className="min-w-0 flex-1 space-y-3 pt-0.5">
@@ -393,14 +387,14 @@ export function QuickImportTabContent({
       {showSkeleton ? <QuickImportLoadingSkeleton /> : null}
 
       {error ? (
-        <div className="rounded-xl bg-rose-500/10 px-5 py-2 text-sm text-rose-700 dark:bg-rose-400/15 dark:text-rose-300">
+        <Callout tone="danger" role="alert">
           {error}
-        </div>
+        </Callout>
       ) : null}
 
       {showEmpty ? (
         <EmptyState
-          icon={<Inbox size={28} className="opacity-50" />}
+          icon={<Inbox size={24} className="opacity-50" />}
           title={t("apikey_lookup.quick_import_empty_title")}
           description={t("apikey_lookup.quick_import_empty_desc")}
         />
@@ -422,12 +416,9 @@ export function QuickImportTabContent({
                   <div className="flex items-center gap-2">
                     <CcSwitchClientIcon clientType={clientType} />
                     <h3 className="text-sm font-semibold text-sn-label">{label}</h3>
-                    <span
-                      key={`${clientType}-${items.length}`}
-                      className={`rounded-full px-2 py-0.5 text-xs font-bold tabular-nums ${NEUTRAL_TAG}`}
-                    >
+                    <Tag key={`${clientType}-${items.length}`} className="font-semibold text-sn-label">
                       {items.length}
-                    </span>
+                    </Tag>
                   </div>
                   <div className="grid gap-3 md:grid-cols-2">
                     {items.map((config) => (

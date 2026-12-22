@@ -74,7 +74,7 @@ export function ProxyEgressCell({
         <StatusTag tone="bad" className="max-w-full">
           <span className="truncate">{t("proxies.egress_open", { reason })}</span>
         </StatusTag>
-        <p className="mt-1 truncate text-xs text-sn-label3">
+        <p className="truncate text-xs leading-4 text-sn-label3">
           {t("proxies.egress_since", { time: formatTime(status.since, locale) })} · {next}
         </p>
       </div>

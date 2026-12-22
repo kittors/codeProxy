@@ -6,6 +6,7 @@ import {
   GRID_WIDTH,
   DataGrid,
   Select,
+  StatusTag,
   GRID_ROW_ACTIONS_COLUMN,
   GridRowActions,
   type GridRowAction,
@@ -72,6 +73,7 @@ export function ThreatOverviewTab({
       {
         id: "failures",
         header: t("ip_access.col_failures"),
+        align: "end",
         width: GRID_WIDTH.numericWide,
         cell: (item) => (
           <span className="tabular-nums font-medium text-rose-600 dark:text-rose-300">
@@ -82,12 +84,14 @@ export function ThreatOverviewTab({
       {
         id: "attempts",
         header: t("ip_access.col_attempts"),
+        align: "end",
         width: GRID_WIDTH.numericWide,
         cell: (item) => <span className="tabular-nums">{item.attempts}</span>,
       },
       {
         id: "successes",
         header: t("ip_access.col_successes"),
+        align: "end",
         width: GRID_WIDTH.numericWide,
         // Failures followed by a success is the strongest signal on this page, so
         // it gets its own column instead of being folded into the attempt count.
@@ -103,6 +107,7 @@ export function ThreatOverviewTab({
       {
         id: "usernames",
         header: t("ip_access.col_usernames"),
+        align: "end",
         width: GRID_WIDTH.numericWide,
         cell: (item) => <span className="tabular-nums">{item.distinct_usernames}</span>,
       },
@@ -206,30 +211,13 @@ export function ThreatOverviewTab({
 function SourceState({ summary }: { summary: AuthSourceSummary }) {
   const { t } = useTranslation();
   if (summary.rule_effect === "deny") {
-    return <StateBadge tone="danger" label={t("ip_access.state_blocked")} />;
+    return <StatusTag tone="bad">{t("ip_access.state_blocked")}</StatusTag>;
   }
   if (summary.rule_effect === "allow") {
-    return <StateBadge tone="success" label={t("ip_access.state_allowed")} />;
+    return <StatusTag tone="ok">{t("ip_access.state_allowed")}</StatusTag>;
   }
   if (summary.throttled > 0) {
-    return <StateBadge tone="warning" label={t("ip_access.state_throttled")} />;
+    return <StatusTag tone="warn">{t("ip_access.state_throttled")}</StatusTag>;
   }
-  return <StateBadge tone="neutral" label={t("ip_access.state_none")} />;
-}
-
-const STATE_TONE = {
-  danger: "bg-rose-500/10 text-rose-700 dark:text-rose-300",
-  warning: "bg-amber-500/10 text-amber-700 dark:text-amber-300",
-  success: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
-  neutral: "bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]",
-} as const;
-
-function StateBadge({ tone, label }: { tone: keyof typeof STATE_TONE; label: string }) {
-  return (
-    <span
-      className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${STATE_TONE[tone]}`}
-    >
-      {label}
-    </span>
-  );
+  return <StatusTag tone="neutral">{t("ip_access.state_none")}</StatusTag>;
 }

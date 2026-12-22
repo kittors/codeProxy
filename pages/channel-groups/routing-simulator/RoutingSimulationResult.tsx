@@ -9,7 +9,7 @@ import type {
   RoutingSimulationStage,
 } from "@code-proxy/api-client/endpoints/routing-simulation";
 import { normalizeCooldownReason } from "@code-proxy/domain";
-import { Callout, DataGrid, ProviderTag, surface, type DataGridColumn } from "@code-proxy/ui";
+import { Callout, DataGrid, ProviderTag, Tag, surface, type DataGridColumn } from "@code-proxy/ui";
 import { distributionLabel } from "@features/routing-config-editor";
 import type { RoutingDistribution } from "@code-proxy/api-client/endpoints/routing-config";
 import {
@@ -103,7 +103,7 @@ function StageStrip({ stages }: { stages: RoutingSimulationStage[] }) {
         return (
           <li
             key={stage.name}
-            className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs ${tone}`}
+            className={`inline-flex h-5 items-center gap-1 rounded-full px-2 text-xs font-medium ${tone}`}
             title={outcome}
           >
             <Icon size={12} aria-hidden="true" />
@@ -269,9 +269,7 @@ function GroupSection({ group, nowMs }: { group: RoutingSimulationGroup; nowMs: 
             : t("channel_groups_page.simulator.group_any")}
         </span>
         {group.fallback ? (
-          <span className="rounded-md bg-sn-workspace px-1.5 py-0.5 text-2xs font-medium text-sn-label3">
-            {t("channel_groups_page.simulator.group_fallback")}
-          </span>
+          <Tag>{t("channel_groups_page.simulator.group_fallback")}</Tag>
         ) : null}
         <span className="text-xs font-normal text-sn-label3">
           {distribution}
@@ -357,9 +355,7 @@ function AccountCell({ credential }: { credential: RoutingSimulationCredential }
           {credential.provider}
         </ProviderTag>
         {credential.shared ? (
-          <span className="rounded-md bg-sn-workspace px-1.5 py-0.5 text-2xs text-sn-label3">
-            {t("channel_groups_page.simulator.shared")}
-          </span>
+          <Tag>{t("channel_groups_page.simulator.shared")}</Tag>
         ) : null}
       </div>
       {name !== credential["auth-id"] ? (

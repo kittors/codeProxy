@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Ban, CalendarClock, Eye, Pencil } from "@code-proxy/ui/icons";
+import { Ban, CalendarClock, Eye, Pencil, Plus } from "@code-proxy/ui/icons";
 import { identityApi, type TenantIdentity } from "@code-proxy/api-client";
 import {
   Button,
@@ -269,11 +269,12 @@ export function TenantsPage() {
       {/* 不再包一层卡片：外壳内容区就是这一页的面板，标题和表格直接落在上面（同请求日志页）。 */}
       <div className="flex min-h-0 flex-1 flex-col">
         <PageHeader
-          title={t("identity_admin.tenants_title")}
+          title={t("shell.nav_tenants")}
           description={t("identity_admin.tenants_description")}
           actions={
             <PermissionGate permission="platform.tenants.create">
               <Button variant="primary" onClick={() => setCreateOpen(true)}>
+                <Plus size={16} />
                 {t("identity_admin.new_tenant")}
               </Button>
             </PermissionGate>

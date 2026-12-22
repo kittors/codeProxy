@@ -159,9 +159,9 @@ export function ProtectionPolicyTab({ status, onPolicySaved }: ProtectionPolicyT
             proxies.map((proxy) => (
               <span
                 key={proxy}
-                className="inline-flex items-center gap-1 rounded-full bg-sn-label/[0.05] py-0.5 pr-1 pl-2 font-mono text-xs text-sn-label2 dark:bg-white/[0.07]"
+                className="inline-flex h-5 items-center gap-1 rounded-full bg-sn-subtle py-0 pr-1 pl-2 text-xs font-medium text-sn-label2"
               >
-                {proxy}
+                <span className="font-mono leading-none">{proxy}</span>
                 <PermissionGate permission="platform.ip_access.write">
                   <button
                     type="button"
@@ -172,7 +172,7 @@ export function ProtectionPolicyTab({ status, onPolicySaved }: ProtectionPolicyT
                       })
                     }
                     aria-label={t("ip_access.proxy_remove", { cidr: proxy })}
-                    className="inline-flex h-4 w-4 items-center justify-center rounded-full transition hover:bg-sn-hover hover:text-sn-label"
+                    className="inline-flex h-4 w-4 items-center justify-center rounded-full text-sn-label3 transition hover:bg-rose-500/10 hover:text-sn-danger"
                   >
                     <X size={12} aria-hidden="true" />
                   </button>
@@ -185,7 +185,7 @@ export function ProtectionPolicyTab({ status, onPolicySaved }: ProtectionPolicyT
           // Without this an operator is guessing which hops to declare, and a
           // chain declared one hop short resolves to loopback and silently
           // exempts everyone.
-          <div className="mt-3 rounded-inner border border-sn-line bg-sn-raised px-3 py-2">
+          <div className="mt-3 rounded-lg border border-sn-line bg-sn-raised px-3 py-2">
             <p className="text-xs font-medium text-sn-label2">{t("ip_access.chain_title")}</p>
             <p className="mt-1 font-mono text-xs text-sn-label2">
               {[...status.forwarded_chain, status.peer].filter(Boolean).join("  ←  ")}
@@ -249,7 +249,7 @@ export function ProtectionPolicyTab({ status, onPolicySaved }: ProtectionPolicyT
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <p className="text-sm font-medium text-sn-label2">{t("ip_access.lockdown_label")}</p>
-            <p className="mt-0.5 text-xs text-sn-label3">
+            <p className="mt-1 text-xs text-sn-label3">
               {lockdownBlocked && !policy.lockdown
                 ? t("ip_access.lockdown_blocked_hint", {
                     cidr: status?.suggested_self_rule ?? "",
@@ -401,7 +401,7 @@ export function ProtectionPolicyTab({ status, onPolicySaved }: ProtectionPolicyT
           <div className="flex items-start justify-between gap-4 sm:col-span-2">
             <div className="min-w-0">
               <p className="text-sm font-medium text-sn-label2">{t("ip_access.alert_notify_observe")}</p>
-              <p className="mt-0.5 text-xs text-sn-label3">
+              <p className="mt-1 text-xs text-sn-label3">
                 {t("ip_access.alert_notify_observe_hint")}
               </p>
             </div>
@@ -486,9 +486,9 @@ function Section({
 }) {
   return (
     // 外层大卡片去掉后，分区就是页面上唯一一层卡片：伪元素细边 + 投影，不画 border。
-    <div className={`p-4 [--sn-inner-radius:var(--radius-lg)] ${surface({ radius: "3xl" })}`}>
+    <div className={`p-4 [--sn-inner-radius:var(--radius-lg)] ${surface({ radius: "xl" })}`}>
       <h3 className="text-sm font-semibold text-sn-label">{title}</h3>
-      <p className="mt-0.5 mb-3 text-xs text-sn-label3">{description}</p>
+      <p className="mt-1 mb-3 text-xs text-sn-label3">{description}</p>
       {children}
     </div>
   );
@@ -504,7 +504,7 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <label className="block text-sm font-medium text-sn-label2">{label}</label>
       {children}
       {hint ? <p className="text-xs text-sn-label3">{hint}</p> : null}

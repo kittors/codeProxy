@@ -1,5 +1,5 @@
 import { CircleAlert } from "@code-proxy/ui/icons";
-import { HoverTooltip } from "@code-proxy/ui";
+import { HoverTooltip, Tag } from "@code-proxy/ui";
 
 export function Field({
   label,
@@ -52,12 +52,12 @@ export function renderChannelTags(tags: string[]) {
   return (
     <span aria-hidden="true" className="flex shrink-0 flex-wrap gap-1">
       {tags.map((tag) => (
-        <span
+        <Tag
           key={tag}
-          className="inline-flex items-center rounded-full px-2 py-0.5 text-2xs font-semibold bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07] colorful:bg-sky-50 colorful:text-sky-700 colorful:dark:bg-sky-500/15 colorful:dark:text-sky-200"
+          className="colorful:bg-sky-50 colorful:text-sky-700 colorful:dark:bg-sky-500/15 colorful:dark:text-sky-200"
         >
           {tag}
-        </span>
+        </Tag>
       ))}
     </span>
   );

@@ -87,7 +87,7 @@ function Notice({
   hints?: readonly string[];
   onClick?: () => void;
 }) {
-  const className = `inline-flex h-7 max-w-full min-w-0 items-center gap-1.5 rounded-full px-3 text-xs font-medium ${TONE_CLASS[tone].box}`;
+  const className = `inline-flex h-6 max-w-full min-w-0 items-center gap-1.5 rounded-full px-2 text-xs font-medium ${TONE_CLASS[tone].box}`;
   const body = (
     <>
       <span className={`shrink-0 ${TONE_CLASS[tone].icon}`}>{icon}</span>

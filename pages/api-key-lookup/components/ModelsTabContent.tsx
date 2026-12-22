@@ -3,12 +3,14 @@ import { useTranslation } from "react-i18next";
 import { Check, Copy, Layers, RefreshCw, Search, Store } from "@code-proxy/ui/icons";
 import { VendorIcon } from "@code-proxy/assets";
 import {
+  Callout,
   Card,
   EmptyState,
   NumberFlow,
   Tabs,
   TabsList,
   TabsTrigger,
+  Tag,
   TextInput,
   iconHueClass,
   useToast,
@@ -250,9 +252,9 @@ export function ModelsTabContent({
               {t("model_plaza.subtitle")}
             </p>
           </div>
-          <span className="inline-flex items-center rounded-full bg-sn-label/[0.05] px-2 py-0.5 text-xs font-bold tabular-nums text-sn-label dark:bg-white/[0.07]">
+          <Tag className="font-semibold text-sn-label">
             <NumberFlow effect="fade" value={filteredModels.length} format={(v) => String(Math.round(v))} />
-          </span>
+          </Tag>
           {isFilterActive && filteredModels.length !== models.length ? (
             <span className="inline-flex items-center gap-0.5 text-2xs tabular-nums text-sn-label3">
               <span>/</span>
@@ -311,9 +313,9 @@ export function ModelsTabContent({
 
       <div className="mt-4 flex min-w-0 flex-col gap-4">
         {error ? (
-          <div className="rounded-xl bg-rose-500/10 px-4 py-2 text-sm text-rose-700 dark:bg-rose-400/15 dark:text-rose-300">
+          <Callout tone="danger" role="alert">
             {error}
-          </div>
+          </Callout>
         ) : null}
 
         {loading && models.length === 0 ? (

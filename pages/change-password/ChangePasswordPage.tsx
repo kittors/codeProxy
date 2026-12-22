@@ -126,13 +126,13 @@ export function ChangePasswordPage() {
         <div className="sn-fade-up w-full max-w-md">
           <section
             ref={sectionRef}
-            className="border border-sn-line relative rounded-2xl bg-[var(--sn-raised)] p-7 shadow-sn-lift sm:p-9"
+            className="border border-sn-line relative rounded-2xl bg-[var(--sn-raised)] p-6 shadow-sn-lift sm:p-8"
           >
             {forced ? null : (
               <button
                 type="button"
                 onClick={goBack}
-                className="sn-btn sn-ghost sn-sm !absolute top-5 left-5 text-[var(--sn-label3)]"
+                className="sn-btn sn-ghost sn-sm !absolute top-4 left-4 text-[var(--sn-label3)]"
               >
                 <ArrowLeft size={14} aria-hidden="true" />
                 {t("common.back")}
@@ -168,7 +168,7 @@ export function ChangePasswordPage() {
               </p>
             </div>
 
-            <form className="space-y-5" onSubmit={submit}>
+            <form className="space-y-4" onSubmit={submit}>
               <label className="group block space-y-2">
                 <span className={FIELD_LABEL}>{t("identity_admin.current_password")}</span>
                 <TextInput
@@ -179,8 +179,6 @@ export function ChangePasswordPage() {
                   required
                 />
               </label>
-
-              <div className="h-1" aria-hidden="true" />
 
               <div>
                 <label className="group block space-y-2">

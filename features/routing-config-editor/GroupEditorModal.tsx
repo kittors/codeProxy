@@ -19,10 +19,12 @@ import {
   ScrollArea,
   SearchableCheckboxMultiSelect,
   Select,
+  StatusTag,
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
+  Tag,
   TextInput,
   gridRowActionsColumn,
   type DataGridColumn,
@@ -161,25 +163,21 @@ export function GroupEditorModal({
                 >
                   <span className="truncate">{channel.name}</span>
                   {isStale ? (
-                    <span className="inline-flex shrink-0 items-center rounded-full bg-rose-500/10 px-2 py-0.5 text-2xs font-semibold text-rose-700 dark:text-rose-300">
-                      {t("channel_groups_page.deleted_badge")}
-                    </span>
+                    <StatusTag tone="bad">{t("channel_groups_page.deleted_badge")}</StatusTag>
                   ) : null}
                   {!isStale && isDisabled ? (
-                    <span className="inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-2xs font-semibold bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]">
-                      {t("channel_groups_page.disabled_badge")}
-                    </span>
+                    <StatusTag tone="neutral">{t("channel_groups_page.disabled_badge")}</StatusTag>
                   ) : null}
                 </span>
                 {displayTags.length > 0 ? (
                   <span className="mt-1 flex flex-wrap gap-1">
                     {displayTags.map((tag) => (
-                      <span
+                      <Tag
                         key={tag}
-                        className="inline-flex items-center rounded-full px-2 py-0.5 text-2xs font-semibold bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07] colorful:bg-sky-50 colorful:text-sky-700 colorful:dark:bg-sky-500/15 colorful:dark:text-sky-200"
+                        className="colorful:bg-sky-50 colorful:text-sky-700 colorful:dark:bg-sky-500/15 colorful:dark:text-sky-200"
                       >
                         {tag}
-                      </span>
+                      </Tag>
                     ))}
                   </span>
                 ) : null}
@@ -270,7 +268,7 @@ export function GroupEditorModal({
       }
       footer={
         <>
-          <Button variant="ghost" onClick={onClose} disabled={disabled || groupSaving}>
+          <Button variant="secondary" onClick={onClose} disabled={disabled || groupSaving}>
             {t("common.cancel")}
           </Button>
           <Button
@@ -302,12 +300,12 @@ export function GroupEditorModal({
               {draftStaleChannels.map((channel) => (
                 <span
                   key={channel.id}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-sn-raised px-2 py-1 text-xs font-medium text-sn-label"
+                  className="inline-flex items-center gap-1 rounded-full bg-sn-raised px-2 py-1 text-xs font-medium text-sn-label"
                 >
                   {channel.name}
-                  <span className="rounded-full bg-rose-500/10 px-1.5 py-px text-2xs font-medium text-rose-700 dark:text-rose-300">
+                  <StatusTag tone="bad" dot={false}>
                     {t("channel_groups_page.deleted_badge")}
-                  </span>
+                  </StatusTag>
                 </span>
               ))}
             </span>
@@ -409,7 +407,6 @@ export function GroupEditorModal({
                       }
                       disabled={disabled}
                       aria-label={t("channel_groups_page.sticky_enabled_label")}
-                      className="mt-0.5"
                     />
                     <span className="min-w-0">
                       <span className="flex items-center gap-1.5 font-semibold text-sn-label">
@@ -463,7 +460,6 @@ export function GroupEditorModal({
                           }
                           disabled={disabled}
                           aria-label={t("channel_groups_page.exclude_from_default_label")}
-                          className="mt-0.5"
                         />
                         <span className="min-w-0">
                           <span className="flex items-center gap-1.5 font-semibold text-sn-label">

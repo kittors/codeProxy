@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { MenuIdentity } from "@code-proxy/api-client";
-import { Callout, ConfirmModal, resolveMenuIcon, iconHueClass } from "@code-proxy/ui";
+import { Callout, ConfirmModal, Tag, resolveMenuIcon, iconHueClass } from "@code-proxy/ui";
 
 /**
  * 删除菜单。服务端会拒绝删除还有下级（子菜单或按钮权限项）的菜单，所以知道下级数量时直接在确认框里
@@ -38,9 +38,7 @@ export function MenuDeleteConfirm({
               <span className="block truncate font-medium">{name}</span>
               <span className="block truncate font-mono text-xs text-sn-label3">{menu.code}</span>
             </span>
-            <span className="shrink-0 rounded-md bg-sn-active px-2 py-0.5 text-xs text-sn-label2">
-              {typeLabel}
-            </span>
+            <Tag>{typeLabel}</Tag>
           </span>
         ) : null
       }
