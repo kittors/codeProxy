@@ -303,7 +303,7 @@ function MetricTile({
 }) {
   return (
     <article
-      className={`${surface({ radius: "3xl" })} flex min-w-0 flex-col p-4`}
+      className={`${surface({ radius: "xl" })} flex min-w-0 flex-col p-4`}
       aria-label={tile.label}
     >
       <div className="flex items-center justify-between gap-2">

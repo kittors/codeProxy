@@ -141,13 +141,13 @@ export function FailureCard({
                     aria-pressed={selected}
                     title={t("monitor_center.click_to_filter")}
                     className={[
-                      "grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 rounded-xl px-2 py-2 text-left transition-colors",
+                      "-mx-2 grid w-[calc(100%+1rem)] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 rounded-xl px-2 py-2 text-left transition-colors",
                       selected ? "bg-sn-active" : "hover:bg-sn-hover",
                       "disabled:cursor-default disabled:hover:bg-transparent",
                     ].join(" ")}
                   >
                     <span className="truncate text-sm text-sn-label">{labelOf(row)}</span>
-                    <span className="inline-flex items-center text-xs tabular-nums text-sn-label2">
+                    <span className="inline-flex items-baseline text-xs tabular-nums text-sn-label2">
                       <span className="font-semibold text-rose-600 dark:text-rose-300">
                         <NumberFlow value={row.failed} format={formatMonitorCompact} />
                       </span>
@@ -175,7 +175,7 @@ export function FailureCard({
             {overview.recent_failures.length === 0 ? (
               <p className="py-2 text-xs text-sn-label3">{t("monitor_center.failures.recent_empty")}</p>
             ) : (
-              <ScrollArea viewportClassName="max-h-60" edgeFade scrollbarVisibility="hover">
+              <ScrollArea viewportClassName="max-h-72" edgeFade={false} scrollbarVisibility="hover">
                 <ul className="divide-y divide-sn-line">
                   {overview.recent_failures.map((failure) => (
                     <li key={failure.id} className="flex items-center gap-3 py-2 text-xs">

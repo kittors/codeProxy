@@ -7,7 +7,7 @@ import {
   type MonitorInFlightAccount,
   type MonitorInFlightRequest,
 } from "@code-proxy/api-client";
-import { Card, DataGrid, GridTwoLineCell, NumberFlowText, type DataGridColumn } from "@code-proxy/ui";
+import { Card, DataGrid, GridTwoLineCell, NumberFlowText, StatusTag, Tag, type DataGridColumn, type StatusTagTone } from "@code-proxy/ui";
 import { formatMonitorDuration } from "../model/monitorFormat";
 import { useLiveNow } from "../hooks/useLiveNow";
 import { usePageVisible } from "../hooks/usePageVisible";
@@ -23,15 +23,14 @@ const KNOWN_STAGES: ReadonlySet<string> = new Set(MONITOR_IN_FLIGHT_STAGES);
 
 // 阶段小标签：状态色淡底加同色圆点，深浅色由同一组类名覆盖（与请求详情的小标签同一套）。
 // 圆点是静止的：这张表每 5 秒刷新，任何闪烁、呼吸效果都会让整张表看起来在跳。
-const STAGE_TONE: Record<string, string> = {
-  preparing: "bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]",
-  queued: "bg-amber-500/10 text-amber-700 dark:text-amber-300",
-  waiting: "bg-amber-500/10 text-amber-700 dark:text-amber-300",
-  upstream: "bg-sky-500/10 text-sky-700 dark:text-sky-300",
-  first_token: "bg-sky-500/10 text-sky-700 dark:text-sky-300",
-  streaming: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+const STAGE_STATUS_TONE: Record<string, StatusTagTone> = {
+  preparing: "neutral",
+  queued: "warn",
+  waiting: "warn",
+  upstream: "run",
+  first_token: "run",
+  streaming: "ok",
 };
-const NEUTRAL_TONE = STAGE_TONE.preparing;
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
@@ -216,12 +215,9 @@ function useInFlightColumns(): DataGridColumn<MonitorInFlightRequest>[] {
             <GridTwoLineCell
               className="whitespace-nowrap"
               primary={
-                <span
-                  className={`inline-flex h-5 items-center gap-1.5 rounded-full px-2 text-xs font-medium leading-4 ${STAGE_TONE[request.stage] ?? NEUTRAL_TONE}`}
-                >
-                  <span aria-hidden="true" className="size-1.5 rounded-full bg-current opacity-80" />
+                <StatusTag tone={STAGE_STATUS_TONE[request.stage] ?? "neutral"}>
                   {known ? t(`monitor_center.in_flight.stage.${request.stage}`) : request.stage || "—"}
-                </span>
+                </StatusTag>
               }
               secondary={
                 <Running baseMs={request.stage_elapsed_ms}>
@@ -260,9 +256,9 @@ function useInFlightColumns(): DataGridColumn<MonitorInFlightRequest>[] {
                     {request.model || "—"}
                   </span>
                   {request.stream ? (
-                    <span className="inline-flex h-4 shrink-0 items-center rounded-md bg-sn-label/[0.05] px-1.5 text-2xs leading-4 text-sn-label2 dark:bg-white/[0.07]">
+                    <Tag tone="neutral" className="shrink-0">
                       {t("monitor_center.in_flight.stream")}
-                    </span>
+                    </Tag>
                   ) : null}
                 </span>
               }

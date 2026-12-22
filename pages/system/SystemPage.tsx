@@ -7,19 +7,18 @@ import {
   CalendarClock,
   MonitorSmartphone,
   KeyRound,
-  Server,
 } from "@code-proxy/ui/icons";
 import { Icon as SatinIcon } from "satin-ui/react";
 import { useAuth } from "@app/providers/AuthProvider";
 import {
+  Button,
   Card,
   GitHubIcon,
-  GitHubRepoLink,
   GITHUB_PANEL_SLUG,
   GITHUB_PANEL_URL,
   GITHUB_PROJECT_SLUG,
   GITHUB_PROJECT_URL,
-  iconHueClass,
+  PageHeader,
   surface,
   useToast,
 } from "@code-proxy/ui";
@@ -71,10 +70,11 @@ function InfoCard({
         .join(" ")}
     >
       {hasCopy ? (
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="xs"
           onClick={handleCopy}
-          className="sn-btn sn-ghost sn-xs sn-ibtn !absolute right-2.5 top-2.5 !text-sn-label3 opacity-100 transition hover:!text-sn-label sm:opacity-0 sm:group-hover:opacity-100"
+          className="sn-ibtn !absolute right-2 top-2 !text-sn-label3 opacity-100 transition hover:!text-sn-label sm:opacity-0 sm:group-hover:opacity-100"
           title={t("system_page.copy")}
           aria-label={t("system_page.copy")}
         >
@@ -89,30 +89,28 @@ function InfoCard({
               <SatinIcon name="check" size={14} />
             </span>
           </span>
-        </button>
+        </Button>
       ) : null}
 
-      <div className="flex items-center gap-2 mb-1.5">
-        <Icon size={14} className="hidden text-sn-label3 sm:block" />
-        <span className="text-2xs font-medium text-sn-label3">
+      <div className="mb-1 flex items-center gap-2">
+        <Icon size={14} className="hidden text-sn-label3 sm:block" aria-hidden="true" />
+        <span className="text-xs font-medium text-sn-label3">
           {label}
         </span>
       </div>
-      <div className="flex items-center gap-2 min-w-0 overflow-hidden">
+      <div className="flex min-w-0 items-center gap-2 overflow-hidden">
         {link ? (
           <a
             href={value}
             target="_blank"
             rel="noopener noreferrer"
-            className={`min-w-0 truncate text-sm font-medium text-sn-label underline decoration-sn-label-off underline-offset-2 hover:decoration-sn-label2 ${mono ? "font-mono text-xs" : ""}`}
+            className="min-w-0 truncate text-sm font-medium tabular-nums text-sn-label underline decoration-sn-label-off underline-offset-2 hover:decoration-sn-label2"
           >
-            {value}
+            {mono ? <span className="font-mono leading-none">{value}</span> : value}
           </a>
         ) : (
-          <span
-            className={`truncate text-sm font-medium text-sn-label ${mono ? "font-mono text-xs" : ""}`}
-          >
-            {value}
+          <span className="truncate text-sm font-medium tabular-nums text-sn-label">
+            {mono ? <span className="font-mono leading-none">{value}</span> : value}
           </span>
         )}
         {link ? (
@@ -134,23 +132,12 @@ export function SystemPage() {
   const apiKeyUsageUrl = `${window.location.origin}/manage/apikey-usage`;
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-4 overflow-x-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sn-active">
-            <Server size={16} className={`text-sn-label3 ${iconHueClass(Server)}`} />
-          </div>
-          <div>
-            <h2 className="text-lg font-semibold tracking-tight text-sn-label">
-              {t("system_page.title")}
-            </h2>
-            <p className="hidden text-xs text-sn-label3 sm:block">
-              {t("system_page.subtitle")}
-            </p>
-          </div>
-        </div>
-        <GitHubRepoLink variant="pill" size="sm" />
-      </div>
+    <div className="flex min-w-0 flex-1 flex-col overflow-x-hidden">
+      <PageHeader
+        title={t("shell.nav_system")}
+        description={t("system_page.subtitle")}
+      />
+      <div className="flex min-w-0 flex-col gap-4">
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         <InfoCard
@@ -245,6 +232,7 @@ export function SystemPage() {
       </section>
 
       <SystemUpdateCard className="shrink-0" />
+      </div>
     </div>
   );
 }

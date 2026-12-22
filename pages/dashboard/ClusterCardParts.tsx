@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { PanelRightOpen, type SatinIconComponent } from "@code-proxy/ui/icons";
-import { HoverTooltip, StatusTag, surface } from "@code-proxy/ui";
+import { Button, HoverTooltip, StatusTag, Tag as UiTag, surface } from "@code-proxy/ui";
 import {
   LevelPill,
   MetricIcon,
@@ -55,7 +55,7 @@ export function CardShell({
       aria-label={label}
       data-testid={testId}
       className={[
-        surface({ tone: "card", radius: "2xl" }),
+        surface({ tone: "card", radius: "xl" }),
         "row-span-5 grid min-w-0 grid-rows-subgrid gap-y-3 p-3 [--sn-inner-radius:var(--radius-lg)]",
       ].join(" ")}
     >
@@ -292,16 +292,17 @@ export function CardFooter({
     <div className="flex h-7 min-w-0 items-center justify-between gap-2 self-end" data-testid="card-footer">
       <p className="min-w-0 truncate text-2xs text-sn-label3">{meta}</p>
       {onOpenDetails ? (
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="xs"
           aria-haspopup="dialog"
           aria-label={detailsLabel}
           onClick={onOpenDetails}
-          className="sn-btn sn-ghost sn-xs shrink-0 text-[var(--sn-label2)]"
+          className="shrink-0 text-[var(--sn-label2)]"
         >
           {t("cluster_nodes.details")}
           <PanelRightOpen size={14} aria-hidden="true" />
-        </button>
+        </Button>
       ) : null}
     </div>
   );
@@ -344,11 +345,11 @@ export function CpuSplitBar({ cpu }: { cpu: NodeCpuView }) {
   );
 }
 
-/** 小标签：Leader、当前节点、主机名。使用 Satin 中性胶囊，不和状态抢颜色。 */
+/** 小标签：Leader、当前节点、主机名。使用 Satin 中性分类标签，不和状态抢颜色。 */
 export function Tag({ children }: { children: ReactNode }) {
   return (
-    <StatusTag tone="neutral" dot={false} className="shrink-0">
+    <UiTag tone="neutral" className="shrink-0">
       {children}
-    </StatusTag>
+    </UiTag>
   );
 }

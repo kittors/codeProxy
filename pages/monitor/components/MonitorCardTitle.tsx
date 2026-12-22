@@ -21,16 +21,16 @@ export function MonitorCardTitle({
   note?: ReactNode;
 }) {
   return (
-    <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-      <span className="flex items-center gap-2">
+    <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
+      <span className="inline-flex items-center gap-2">
         <Icon
           size={16}
           className={`shrink-0 text-sn-label3 ${hue ? HUE_GLYPH[hue] : iconHueClass(Icon)}`}
           aria-hidden="true"
         />
-        {label}
+        <span>{label}</span>
       </span>
-      {note ? <span className="text-xs font-normal text-sn-label3">{note}</span> : null}
+      {note ? <span className="text-xs leading-4 font-normal text-sn-label3">{note}</span> : null}
     </span>
   );
 }

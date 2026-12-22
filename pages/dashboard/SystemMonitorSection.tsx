@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  Activity,
   ArrowDownRight,
   ArrowUpRight,
   Clock,
@@ -9,6 +8,7 @@ import {
   Database,
   FileText,
   HardDrive,
+  HeartPulse,
   Layers,
   MemoryStick,
   Network,
@@ -16,7 +16,7 @@ import {
   Zap,
   type SatinIconComponent,
 } from "@code-proxy/ui/icons";
-import { Card, NumberFlow, StatusTag } from "@code-proxy/ui";
+import { Card, NumberFlow, Skeleton, StatusTag } from "@code-proxy/ui";
 import type { SystemStats } from "./useSystemStats";
 import { formatBytes, formatMs, formatRate, formatUptime } from "./systemFormat";
 import {
@@ -111,7 +111,7 @@ function HealthHeroCard({ score }: { score: number }) {
         aria-hidden="true"
         className={`pointer-events-none absolute inset-x-0 top-0 hidden h-40 opacity-70 colorful:block ${HEALTH_GLOW[tone.level]}`}
       />
-      <MetricHeader icon={Activity} hue={tone.hue} label={t("system_monitor.health_score")}>
+      <MetricHeader icon={HeartPulse} hue={tone.hue} label={t("system_monitor.health_score")}>
         <LevelPill level={tone.level}>{t(tone.key)}</LevelPill>
       </MetricHeader>
       <div className="relative flex flex-1 items-center justify-center pt-2">
@@ -277,10 +277,10 @@ function NetworkCard({ stats }: { stats: SystemStats }) {
       <MetricHeader icon={Wifi} hue="emerald" label={t("system_monitor.network_traffic")} />
       <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
         {rows.map((row) => (
-          <div key={row.key} className="flex min-w-0 items-start gap-2">
+          <div key={row.key} className="flex min-w-0 items-center gap-2">
             <row.icon
               size={14}
-              className={`mt-1 shrink-0 ${row.iconTone}`}
+              className={`shrink-0 ${row.iconTone}`}
               aria-hidden="true"
             />
             <div className="min-w-0">
@@ -345,10 +345,6 @@ function AverageLatencyCard({
 /* ═══════════════════════════════════════════════════════════
    Skeleton
    ═══════════════════════════════════════════════════════════ */
-
-function Skeleton({ className = "" }: { className?: string }) {
-  return <span aria-hidden className={`sn-sk block rounded-md ${className}`} />;
-}
 
 function SkeletonLayout() {
   return (

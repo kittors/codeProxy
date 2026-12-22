@@ -108,7 +108,7 @@ export function LivePulseCard({
     : [];
 
   return (
-    <Card title={title} className="h-full" bodyClassName="flex flex-col gap-4">
+    <Card title={title} className="flex h-full flex-col" bodyClassName="flex min-h-0 flex-1 flex-col gap-4">
       {realtime ? (
         <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3 lg:grid-cols-5">
           {stats

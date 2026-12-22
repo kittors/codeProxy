@@ -19,9 +19,9 @@ export function DeltaBadge({ delta, hint }: { delta: MonitorDelta; hint: string 
   return (
     <HoverTooltip content={hint}>
       <span
-        className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-2xs font-semibold tabular-nums ${TONE_CLASS[delta.tone]}`}
+        className={`inline-flex h-5 items-center gap-0.5 rounded-full px-2 text-2xs leading-4 font-semibold tabular-nums ${TONE_CLASS[delta.tone]}`}
       >
-        <Icon size={14} strokeWidth={2} aria-hidden="true" className="-my-0.5" />
+        <Icon size={12} strokeWidth={2} aria-hidden="true" />
         <NumberFlow effect="fade" value={numericValue} format={() => formatDelta(delta)} />
       </span>
     </HoverTooltip>

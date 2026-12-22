@@ -28,16 +28,18 @@ export const DASHBOARD_COST_COMPACT_OPTIONS = {
   threshold: 10_000,
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
-  standardMinimumFractionDigits: 4,
-  standardMaximumFractionDigits: 4,
+  standardMinimumFractionDigits: 2,
+  standardMaximumFractionDigits: 2,
 } satisfies CompactNumberOptions;
 
 export const formatDashboardNumber = (value: number) =>
   formatCompactNumber(value, DASHBOARD_COMPACT_OPTIONS);
 export const formatDashboardTooltipNumber = (value: number) =>
   formatFixedNumber(value, { fractionDigits: 2 });
-export const formatDashboardCost = (value: number) =>
-  formatCompactUsd(value, DASHBOARD_COST_COMPACT_OPTIONS);
+export const formatDashboardCost = (value: number) => {
+  if (!Number.isFinite(value) || value === 0) return "$0.00";
+  return formatCompactUsd(value, DASHBOARD_COST_COMPACT_OPTIONS);
+};
 export const formatDashboardTooltipCost = (value: number) =>
   formatUsd(value, { fractionDigits: 4 });
 
