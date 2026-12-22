@@ -1,36 +1,10 @@
 import type { InFlightUsage, QuotaMetric } from "@code-proxy/api-client";
-
-const usdFormatter = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 2,
-});
-
-const usdAmountFormatter = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
-
-const integerFormatter = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
-
-// 紧凑写法显式写 minimumFractionDigits: 0：旧版 ICU（Node 22 及更早、部分浏览器）会沿用货币的
-// 两位小数下限，把 4000 写成 "$4.0K"，新版写成 "$4K"，同一份数据在不同环境显示不一样。
-const compactFormatter = new Intl.NumberFormat("en-US", {
-  notation: "compact",
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 1,
-});
-
-const usdCompactFormatter = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  notation: "compact",
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 1,
-});
+import {
+  formatCompactNumber,
+  formatCompactUsd,
+  formatInteger,
+  formatUsd,
+} from "@code-proxy/domain";
 
 const safeAmount = (value: number | null | undefined): number =>
   Number.isFinite(value) ? Math.max(0, value ?? 0) : 0;
@@ -47,17 +21,29 @@ export const formatQuotaAmount = (
   const amount = safeAmount(value);
   if (metric === "cost") {
     // 列表格子很窄：一千美元以上缩写成 $1.2K，否则 "$612.4 / $1,000" 会被截断。
-    return options.compact && amount >= 1000 ? usdCompactFormatter.format(amount) : usdFormatter.format(amount);
+    if (options.compact && amount >= 1000) {
+      return formatCompactUsd(amount, {
+        threshold: 1000,
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 1,
+      });
+    }
+    return formatUsd(amount, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
   }
   if (metric === "tokens" || options.compact) {
-    return amount >= 10_000 ? compactFormatter.format(amount) : integerFormatter.format(amount);
+    return formatCompactNumber(amount, {
+      threshold: 10_000,
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 1,
+      standardMaximumFractionDigits: 0,
+    });
   }
-  return integerFormatter.format(amount);
+  return formatInteger(amount);
 };
 
 /** 消费事实（今日、累计花了多少）精确到分；额度上限是整美元，用 formatQuotaAmount。 */
 export const formatUsdAmount = (value: number | null | undefined): string =>
-  usdAmountFormatter.format(safeAmount(value));
+  formatUsd(safeAmount(value), { fractionDigits: 2 });
 
 export type UsageTone = "healthy" | "warning" | "danger";
 

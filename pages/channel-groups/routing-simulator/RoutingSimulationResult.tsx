@@ -8,7 +8,7 @@ import type {
   RoutingSimulationResult as SimulationResult,
   RoutingSimulationStage,
 } from "@code-proxy/api-client/endpoints/routing-simulation";
-import { normalizeCooldownReason } from "@code-proxy/domain";
+import { formatFixedNumber, normalizeCooldownReason } from "@code-proxy/domain";
 import { Callout, DataGrid, ProviderTag, Tag, surface, type DataGridColumn } from "@code-proxy/ui";
 import { distributionLabel } from "@features/routing-config-editor";
 import type { RoutingDistribution } from "@code-proxy/api-client/endpoints/routing-config";
@@ -250,7 +250,10 @@ function GroupSection({ group, nowMs }: { group: RoutingSimulationGroup; nowMs: 
               <span className="text-sn-label3">
                 {/* 后端在得分为 0 时省略这个字段。 */}
                 {t("channel_groups_page.simulator.score", {
-                  score: (credential.score ?? 0).toFixed(2),
+                  score: formatFixedNumber(credential.score ?? 0, {
+                    fractionDigits: 2,
+                    useGrouping: false,
+                  }),
                 })}
               </span>
             ) : null}

@@ -1,3 +1,4 @@
+import { formatUsd } from "@code-proxy/domain";
 import { mergeAvailabilityItemList } from "./modelAvailabilityMerge";
 
 export type ModelAvailabilityItem = {
@@ -537,11 +538,12 @@ export const hasModelPricing = (pricing: ModelPricing): boolean => {
 export const formatModelPriceAmount = (value: number): string => {
   if (!Number.isFinite(value) || value <= 0) return "0";
   const rounded = Math.round((value + Number.EPSILON) * 1_000_000) / 1_000_000;
-  return new Intl.NumberFormat("en-US", {
-    maximumFractionDigits: 6,
+  return formatUsd(rounded, {
     minimumFractionDigits: 0,
+    maximumFractionDigits: 6,
     useGrouping: false,
-  }).format(rounded);
+    symbol: false,
+  });
 };
 
 export const formatModelPrice = (

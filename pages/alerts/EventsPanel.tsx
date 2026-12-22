@@ -7,6 +7,7 @@ import type {
   AlertEventDelivery,
   AlertSeverity,
 } from "@code-proxy/api-client";
+import { formatInteger } from "@code-proxy/domain";
 import { Button, DataGrid, NumberFlowText, StatusTag, surface, type DataGridColumn, type StatusTagTone } from "@code-proxy/ui";
 import { formatEventTime } from "./eventFormat";
 
@@ -174,8 +175,8 @@ export function EventsPanel({
                   total: "{{total}}",
                 })}
                 tokens={{
-                  shown: { value: items.length, format: (v) => Math.round(v).toLocaleString() },
-                  total: { value: total, format: (v) => Math.round(v).toLocaleString() },
+                  shown: { value: items.length, format: (v) => formatInteger(v) },
+                  total: { value: total, format: (v) => formatInteger(v) },
                 }}
               />
             ) : (

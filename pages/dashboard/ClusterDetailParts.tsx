@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { formatPercent } from "@code-proxy/domain";
 import { StatusTag } from "@code-proxy/ui";
 import { MeterBar, meterTone, type MonitorHue, type UsageLevel } from "@features/monitor-widgets/monitorVisuals";
 import type { HealthIssue } from "./clusterHealth";
@@ -150,7 +151,7 @@ export function DiskRows({ disks, hue = "sky" }: { disks: DiskView[]; hue?: Moni
               <span className="tabular-nums">
                 {disk.inodePct === null
                   ? t("cluster_nodes.inodes_none")
-                  : t("cluster_nodes.inodes", { pct: `${disk.inodePct.toFixed(disk.inodePct < 10 ? 1 : 0)}%` })}
+                  : t("cluster_nodes.inodes", { pct: formatPercent(disk.inodePct, { digits: disk.inodePct < 10 ? 1 : 0 }) })}
               </span>
             </div>
             {growth ? (

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Activity, BarChart3, CalendarRange, FileStack, Gauge, LineChart, RefreshCw } from "@code-proxy/ui/icons";
 import { VendorIcon } from "@code-proxy/assets";
+import { formatInteger } from "@code-proxy/domain";
 import { Button, DialogIcon, NumberFlow, iconHueClass, type Hue } from "@code-proxy/ui";
 import { Modal } from "@code-proxy/ui";
 import { Tabs, TabsList, TabsTrigger } from "@code-proxy/ui";
@@ -151,7 +152,7 @@ export function GroupOverviewModal({
             value={
               <NumberFlow
                 value={activeGroupRows.length}
-                format={(v) => Math.round(v).toLocaleString()}
+                format={(v) => formatInteger(v)}
               />
             }
             help={t("auth_files.group_overview_file_count")}
@@ -163,7 +164,7 @@ export function GroupOverviewModal({
             value={
               <NumberFlow
                 value={activeGroupOverview.totalCalls}
-                format={(v) => Math.round(v).toLocaleString()}
+                format={(v) => formatInteger(v)}
               />
             }
             help={t("auth_files.group_overview_total_calls_help")}
@@ -225,7 +226,7 @@ export function GroupOverviewModal({
             value={
               <NumberFlow
                 value={activeGroupOverview.quotaSampleCount}
-                format={(v) => Math.round(v).toLocaleString()}
+                format={(v) => formatInteger(v)}
               />
             }
             help={

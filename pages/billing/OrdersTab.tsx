@@ -9,6 +9,7 @@ import {
   type BillingPlan,
   type BillingTargetKind,
 } from "@code-proxy/api-client";
+import { formatInteger } from "@code-proxy/domain";
 import {
   Button,
   DataGrid,
@@ -384,7 +385,7 @@ export function OrdersTab({
               {summary ? (
                 <NumberFlow
                   value={summary.paid_count}
-                  format={(v) => Math.round(v).toLocaleString()}
+                  format={(v) => formatInteger(v)}
                 />
               ) : (
                 <span className="text-sn-label3">—</span>
@@ -399,12 +400,12 @@ export function OrdersTab({
                 <>
                   <NumberFlow
                     value={summary.pending_count}
-                    format={(v) => Math.round(v).toLocaleString()}
+                    format={(v) => formatInteger(v)}
                   />
                   <span className="text-sn-label3">/</span>
                   <NumberFlow
                     value={summary.failed_count}
-                    format={(v) => Math.round(v).toLocaleString()}
+                    format={(v) => formatInteger(v)}
                   />
                 </>
               ) : (

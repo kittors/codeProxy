@@ -1,4 +1,5 @@
 import type { NodeDisk } from "@code-proxy/api-client";
+import { formatDuration } from "@code-proxy/domain";
 import type { UsageLevel } from "@features/monitor-widgets/monitorVisuals";
 import { worstLevel } from "./clusterNodeView";
 
@@ -134,7 +135,7 @@ export function sortDisks(disks: NodeDisk[] | undefined): DiskView[] {
 /** 写满时间的简短说法：45 分钟、18 小时、3 天；超过 90 天不再说。 */
 export function formatFillTime(seconds: number): string | null {
   if (!Number.isFinite(seconds) || seconds > 90 * DAY_SECONDS) return null;
-  if (seconds < 3600) return `${Math.max(1, Math.round(seconds / 60))}m`;
-  if (seconds < 2 * DAY_SECONDS) return `${Math.round(seconds / 3600)}h`;
-  return `${Math.round(seconds / DAY_SECONDS)}d`;
+  if (seconds < 3600) return formatDuration(seconds, { style: "short", unit: "m" });
+  if (seconds < 2 * DAY_SECONDS) return formatDuration(seconds, { style: "short", unit: "h" });
+  return formatDuration(seconds, { style: "short", unit: "d" });
 }

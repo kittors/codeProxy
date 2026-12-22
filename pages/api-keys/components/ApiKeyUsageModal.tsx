@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { formatPercent } from "@code-proxy/domain";
 import { RefreshCw, ScrollText } from "@code-proxy/ui/icons";
 import { useMemo } from "react";
 import {
@@ -243,7 +244,7 @@ export function ApiKeyUsageModal({
             <div className="mt-2 font-mono text-xl font-semibold tabular-nums text-sn-label colorful:text-emerald-700 colorful:dark:text-emerald-300">
               <NumberFlow
                 value={usageSummary.successRate}
-                format={(v) => `${v.toFixed(1)}%`}
+                format={(v) => formatPercent(v)}
               />
             </div>
             <div className={`mt-0.5 ${metricLabel}`}>{t("api_keys_page.usage_summary_filtered")}</div>

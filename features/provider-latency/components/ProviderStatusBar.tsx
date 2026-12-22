@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import type { StatusBarData } from "@code-proxy/domain";
+import { formatPercent, type StatusBarData } from "@code-proxy/domain";
 
 const blockClass = (state: StatusBarData["blocks"][number]) => {
   if (state === "success") return "bg-emerald-500";
@@ -19,7 +19,7 @@ export function ProviderStatusBar({
 }) {
   const { t } = useTranslation();
   const hasData = data.totalSuccess + data.totalFailure > 0;
-  const rateText = hasData ? `${data.successRate.toFixed(1)}%` : "--";
+  const rateText = hasData ? formatPercent(data.successRate) : "--";
 
   // 偏低变琥珀、很低变红——和卡片上的成功率同一套规则；达标（≥90%）简约风格是墨色，多彩风格是绿色。
   const rateClass = !hasData

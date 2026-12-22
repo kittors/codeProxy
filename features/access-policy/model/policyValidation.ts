@@ -1,3 +1,4 @@
+import { formatInteger } from "@code-proxy/domain";
 import {
   QUOTA_METRICS,
   QUOTA_WINDOWS,
@@ -53,7 +54,7 @@ const inputIssue = (metric: QuotaMetric, issue: QuotaInputIssue): PolicyIssue =>
     case "too_large":
       return {
         key: "access_policy.issue.too_large",
-        params: { max: metric === "requests" ? MAX_REQUEST_QUOTA.toLocaleString() : MAX_QUOTA.toLocaleString() },
+        params: { max: formatInteger(metric === "requests" ? MAX_REQUEST_QUOTA : MAX_QUOTA) },
       };
     case "not_integer":
       return { key: "access_policy.issue.not_integer" };

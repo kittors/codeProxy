@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 import { apiClient } from "@code-proxy/api-client";
+import { formatDurationMs } from "@code-proxy/domain";
 
 interface LatencyEntry {
   latencyMs: number | null;
@@ -14,10 +15,7 @@ const INITIAL_ENTRY: LatencyEntry = { latencyMs: null, loading: false, error: fa
  * <1000ms → "128ms", <60s → "1.2s", <60m → "2.5m", else "1.1h"
  */
 export function formatLatency(ms: number): string {
-  if (ms < 1000) return `${Math.round(ms)}ms`;
-  if (ms < 60_000) return `${(ms / 1000).toFixed(1)}s`;
-  if (ms < 3_600_000) return `${(ms / 60_000).toFixed(1)}m`;
-  return `${(ms / 3_600_000).toFixed(1)}h`;
+  return formatDurationMs(ms, { decimalMinutesAndHours: true });
 }
 
 export function useProviderLatency() {

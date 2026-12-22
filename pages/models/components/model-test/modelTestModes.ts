@@ -1,4 +1,5 @@
 import type { ModelTestMode, ModelTestModeInfo, ModelTestOptions } from "@code-proxy/api-client";
+import { formatBytes as formatDomainBytes } from "@code-proxy/domain";
 import { resolveModelCapabilities } from "@features/model-availability";
 import { DEFAULT_MODEL_TEST_PROMPT } from "../../modelsUtils";
 import type { ModelItem } from "../../types";
@@ -94,7 +95,5 @@ export function fileToDataURL(file: File): Promise<string> {
 
 export function formatBytes(bytes: number | undefined): string {
   if (!bytes || bytes <= 0) return "";
-  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  if (bytes >= 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${bytes} B`;
+  return formatDomainBytes(bytes);
 }

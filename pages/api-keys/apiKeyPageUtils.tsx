@@ -1,4 +1,5 @@
 import type { AuthFileItem } from "@code-proxy/api-client";
+import { formatInteger, formatUsd } from "@code-proxy/domain";
 import type { ApiKeyFormValues } from "./types";
 import { emptyPeriodSpendingDraft } from "@features/period-spending";
 
@@ -103,27 +104,20 @@ export const formatApiKeyDate = (iso: string | undefined) => {
 
 export const formatApiKeyLimit = (limit: number | undefined) => {
   if (!limit || limit <= 0) return null;
-  return limit.toLocaleString();
+  return formatInteger(limit);
 };
-
-const usdFormatter = new Intl.NumberFormat("en-US", {
-  currency: "USD",
-  maximumFractionDigits: 2,
-  minimumFractionDigits: 2,
-  style: "currency",
-});
 
 export const formatApiKeySpendingLimit = (limit: number | undefined) => {
   if (!limit || limit <= 0 || !Number.isFinite(limit)) return null;
-  return usdFormatter.format(limit);
+  return formatUsd(limit);
 };
 
 /** Format a USD amount for display, including $0.00. */
 export const formatApiKeySpendingAmount = (amount: number | undefined | null) => {
   if (amount == null || !Number.isFinite(amount)) {
-    return usdFormatter.format(0);
+    return formatUsd(0);
   }
-  return usdFormatter.format(Math.max(amount, 0));
+  return formatUsd(Math.max(amount, 0));
 };
 
 export const normalizeChannelKey = (value: string) => value.trim().toLowerCase();

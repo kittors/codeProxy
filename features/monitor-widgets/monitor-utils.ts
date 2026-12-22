@@ -1,4 +1,5 @@
 import type { UsageData, UsageDetail } from "@code-proxy/api-client";
+import { formatInteger, formatPercent } from "@code-proxy/domain";
 
 export interface KpiMetrics {
   requestCount: number;
@@ -119,10 +120,6 @@ export const computeKpiMetrics = (data: UsageData, apiFilter: string): KpiMetric
   };
 };
 
-export const formatNumber = (value: number): string => {
-  return new Intl.NumberFormat("zh-CN").format(Math.round(value));
-};
+export const formatNumber = (value: number): string => formatInteger(value);
 
-export const formatRate = (value: number): string => {
-  return `${value.toFixed(2)}%`;
-};
+export const formatRate = (value: number): string => formatPercent(value, { digits: 2 });

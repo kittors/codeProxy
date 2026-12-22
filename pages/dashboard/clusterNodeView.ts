@@ -1,4 +1,9 @@
 import type { ClusterNode, NodeSnapshot } from "@code-proxy/api-client";
+import {
+  formatDuration,
+  formatFixedNumber,
+  formatPercent as formatDomainPercent,
+} from "@code-proxy/domain";
 import { usageLevel, type UsageLevel } from "@features/monitor-widgets/monitorVisuals";
 
 /*
@@ -220,20 +225,14 @@ export function roundTripLevel(rtt: { rtt_ms?: number; error?: string } | undefi
 
 /** 核数显示两位小数：0.76、2.76 这类数要能和 top 对上。 */
 export function formatCores(cores: number): string {
-  return cores.toFixed(2);
+  return formatFixedNumber(cores, { fractionDigits: 2, useGrouping: false });
 }
 
 export function formatPercent(ratio: number): string {
-  return `${(ratio * 100).toFixed(ratio < 0.1 ? 1 : 0)}%`;
+  return formatDomainPercent(ratio, { ratio: true, digits: ratio < 0.1 ? 1 : 0 });
 }
 
 /** 简短的时长：45s、12m、3h 5m、2d 4h。 */
 export function formatAge(seconds: number): string {
-  if (seconds < 60) return `${Math.round(seconds)}s`;
-  const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes}m`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ${minutes % 60}m`;
-  const days = Math.floor(hours / 24);
-  return `${days}d ${hours % 24}h`;
+  return formatDuration(seconds, { style: "short", maxUnits: 2, keepZeroSubunit: true });
 }

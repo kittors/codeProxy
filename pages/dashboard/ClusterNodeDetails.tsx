@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { formatFixedNumber, formatInteger } from "@code-proxy/domain";
 import type { ClusterNode } from "@code-proxy/api-client";
 import type { UsageLevel } from "@features/monitor-widgets/monitorVisuals";
 import { formatBytes, formatRate } from "./systemFormat";
@@ -94,7 +95,7 @@ export function ClusterNodeDetails({ node, now }: { node: ClusterNode; now: numb
           <DetailItem
             wide
             label={t("cluster_nodes.load")}
-            value={load ? `${load.load1.toFixed(2)} / ${load.load5.toFixed(2)} / ${load.load15.toFixed(2)}` : EMPTY}
+            value={load ? `${formatFixedNumber(load.load1, { fractionDigits: 2, useGrouping: false })} / ${formatFixedNumber(load.load5, { fractionDigits: 2, useGrouping: false })} / ${formatFixedNumber(load.load15, { fractionDigits: 2, useGrouping: false })}` : EMPTY}
           />
           <DetailItem
             wide
@@ -123,7 +124,7 @@ export function ClusterNodeDetails({ node, now }: { node: ClusterNode; now: numb
               label={t("cluster_nodes.slot_throttled_time")}
               value={
                 snapshot.cgroup?.cpu?.window
-                  ? t("cluster_nodes.seconds", { value: snapshot.cgroup.cpu.window.throttled_seconds.toFixed(1) })
+                  ? t("cluster_nodes.seconds", { value: formatFixedNumber(snapshot.cgroup.cpu.window.throttled_seconds, { fractionDigits: 1, useGrouping: false }) })
                   : EMPTY
               }
             />
@@ -145,7 +146,7 @@ export function ClusterNodeDetails({ node, now }: { node: ClusterNode; now: numb
               value={snapshot.memory_limit_bytes ? formatBytes(snapshot.memory_limit_bytes) : t("cluster_nodes.unlimited")}
             />
             <DetailItem label="GOMAXPROCS" value={String(snapshot.gomaxprocs)} />
-            <DetailItem label={t("cluster_nodes.goroutines")} value={snapshot.goroutines.toLocaleString()} />
+            <DetailItem label={t("cluster_nodes.goroutines")} value={formatInteger(snapshot.goroutines)} />
           </DetailGrid>
         ) : (
           <p className="text-xs text-sn-label3">{t("cluster_nodes.slot_unavailable")}</p>
@@ -157,12 +158,12 @@ export function ClusterNodeDetails({ node, now }: { node: ClusterNode; now: numb
         aside={t("cluster_nodes.window_aside", { seconds: Math.round(snapshot.traffic.window_seconds) })}
       >
         <DetailGrid>
-          <DetailItem label={t("cluster_nodes.in_flight")} value={traffic ? traffic.inFlight.toLocaleString() : EMPTY} />
+          <DetailItem label={t("cluster_nodes.in_flight")} value={traffic ? formatInteger(traffic.inFlight) : EMPTY} />
           <DetailItem
             label={t("cluster_nodes.requests_per_minute")}
-            value={traffic?.requestsPerMinute == null ? EMPTY : Math.round(traffic.requestsPerMinute).toLocaleString()}
+            value={traffic?.requestsPerMinute == null ? EMPTY : formatInteger(traffic.requestsPerMinute)}
           />
-          <DetailItem wide label={t("cluster_nodes.requests")} value={snapshot.traffic.requests.toLocaleString()} />
+          <DetailItem wide label={t("cluster_nodes.requests")} value={formatInteger(snapshot.traffic.requests)} />
           <DetailItem
             label={t("cluster_nodes.bytes_in_rate")}
             value={traffic?.bytesInPerSecond == null ? EMPTY : formatRate(traffic.bytesInPerSecond)}

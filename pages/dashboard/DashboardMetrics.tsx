@@ -6,6 +6,8 @@ import {
   formatCompactNumber,
   formatCompactUsd,
   formatFixedNumber,
+  formatNumber,
+  formatPercent,
   formatUsd,
   getCompactNumberParts,
   type CompactNumberOptions,
@@ -28,18 +30,14 @@ export const DASHBOARD_COST_COMPACT_OPTIONS = {
   threshold: 10_000,
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
-  standardMinimumFractionDigits: 2,
-  standardMaximumFractionDigits: 2,
 } satisfies CompactNumberOptions;
 
 export const formatDashboardNumber = (value: number) =>
   formatCompactNumber(value, DASHBOARD_COMPACT_OPTIONS);
 export const formatDashboardTooltipNumber = (value: number) =>
   formatFixedNumber(value, { fractionDigits: 2 });
-export const formatDashboardCost = (value: number) => {
-  if (!Number.isFinite(value) || value === 0) return "$0.00";
-  return formatCompactUsd(value, DASHBOARD_COST_COMPACT_OPTIONS);
-};
+export const formatDashboardCost = (value: number) =>
+  formatCompactUsd(value, DASHBOARD_COST_COMPACT_OPTIONS);
 export const formatDashboardTooltipCost = (value: number) =>
   formatUsd(value, { fractionDigits: 4 });
 
@@ -90,12 +88,9 @@ export const renderDashboardHint = (
   return <Trans i18nKey={i18nKey} components={[first, second]} />;
 };
 
-export const throughputNumberFormatter = new Intl.NumberFormat(undefined, {
-  maximumFractionDigits: 2,
-});
 export const formatThroughputValue = (value: number) =>
-  throughputNumberFormatter.format(Number.isFinite(value) ? value : 0);
-export const formatRate = (rate: number) => `${rate.toFixed(2)}%`;
+  formatNumber(value, { maximumFractionDigits: 2 });
+export const formatRate = (rate: number) => formatPercent(rate, { digits: 2 });
 
 export const formatThroughputTooltip = (params: any) => {
   const items = Array.isArray(params) ? params : [params];

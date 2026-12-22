@@ -1,3 +1,4 @@
+import { formatUsd } from "@code-proxy/domain";
 import {
   Button,
   DataGrid,
@@ -153,7 +154,7 @@ export function ApiKeySelectionDemo({ switcher }: { switcher: ReactNode }) {
         sortValue: (row) => row.spentToday,
         cell: (row) =>
           row.spentToday > 0 ? (
-            <span className="tabular-nums text-sn-label">${row.spentToday.toFixed(2)}</span>
+            <span className="tabular-nums text-sn-label">{formatUsd(row.spentToday)}</span>
           ) : (
             <span className="text-sn-label-off">—</span>
           ),

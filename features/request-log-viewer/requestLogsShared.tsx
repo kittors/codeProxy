@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { formatInteger } from "@code-proxy/domain";
 import { Tabs, TabsList, TabsTrigger } from "@code-proxy/ui";
 import { isSystemRequestLogKey, maskRequestLogApiKey } from "./requestLogsRow";
 import {
@@ -33,11 +34,9 @@ export type RequestLogKeyOption = {
 };
 
 export function RequestLogFilterCount({ count }: { count: number }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const safeCount = Number.isFinite(count) ? Math.max(0, Math.floor(count)) : 0;
-  const formattedCount = new Intl.NumberFormat(i18n.resolvedLanguage || undefined).format(
-    safeCount,
-  );
+  const formattedCount = formatInteger(safeCount);
   const accessibleLabel = t("request_logs.calls_count", { count: safeCount, formattedCount });
 
   return (

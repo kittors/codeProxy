@@ -1,4 +1,5 @@
 import { type ReactNode } from "react";
+import { formatInteger } from "@code-proxy/domain";
 import { NumberFlow } from "@code-proxy/ui";
 
 /**
@@ -45,7 +46,7 @@ export function ProviderMetricChip({
       {value !== undefined ? (
         <span className="shrink-0 tabular-nums">
           {typeof value === "number" ? (
-            <NumberFlow effect="fade" value={value} format={(v) => Math.round(v).toLocaleString()} />
+            <NumberFlow effect="fade" value={value} format={(v) => formatInteger(v)} />
           ) : (
             value
           )}

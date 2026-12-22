@@ -1,4 +1,5 @@
 import type { ClusterNode } from "@code-proxy/api-client";
+import { formatInteger } from "@code-proxy/domain";
 import type { UsageLevel } from "@features/monitor-widgets/monitorVisuals";
 import { sortDisks, formatFillTime, type DiskView } from "./clusterDiskView";
 import {
@@ -142,7 +143,7 @@ export function nodeIssues(node: ClusterNode, now: number): HealthIssue[] {
       pushIssue(issues, "critical", `cluster_nodes.issue_${name}_${rtt.error === "timeout" ? "timeout" : "error"}`);
     } else if (rtt.rtt_ms !== undefined) {
       pushIssue(issues, roundTripLevel(rtt), `cluster_nodes.issue_${name}_slow`, {
-        ms: rtt.rtt_ms.toFixed(0),
+        ms: formatInteger(rtt.rtt_ms, { useGrouping: false }),
       });
     }
   }

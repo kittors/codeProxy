@@ -16,6 +16,7 @@ import {
   Zap,
   type SatinIconComponent,
 } from "@code-proxy/ui/icons";
+import { formatPercent } from "@code-proxy/domain";
 import { Card, NumberFlow, Skeleton, StatusTag } from "@code-proxy/ui";
 import type { SystemStats } from "./useSystemStats";
 import { formatBytes, formatMs, formatRate, formatUptime } from "./systemFormat";
@@ -141,7 +142,7 @@ function StatLine({ label, value, marker }: { label: string; value: ReactNode; m
   );
 }
 
-const formatFixedPercent = (value: number) => `${value.toFixed(1)}%`;
+const formatFixedPercent = (value: number) => formatPercent(value);
 const formatRoundedInt = (value: number) => String(Math.round(value));
 
 function DiskUsageRingCard({ stats }: { stats: SystemStats }) {

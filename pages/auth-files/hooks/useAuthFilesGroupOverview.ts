@@ -5,6 +5,7 @@ import { useTheme } from "@code-proxy/ui";
 import type { AuthFileItem } from "@code-proxy/api-client";
 import {
   buildLast7DayAxis,
+  formatPercent,
   normalizeProviderKey,
   resolveAuthFileDisplayName,
   resolveFileType,
@@ -73,7 +74,7 @@ export function useAuthFilesGroupOverview({
 
   const formatAveragePercent = useCallback((value: number | null) => {
     if (typeof value !== "number" || !Number.isFinite(value)) return "--";
-    return `${Math.round(Math.max(0, Math.min(100, value)))}%`;
+    return formatPercent(value, { clamp: true, digits: 0 });
   }, []);
 
   // Match by window length so claude (five_hour/seven_day), xai, etc. contribute

@@ -1,4 +1,5 @@
 import type { MonitorOverview } from "@code-proxy/api-client";
+import { formatPercent } from "@code-proxy/domain";
 import { formatMonitorDuration, formatMonitorPercent } from "./monitorFormat";
 
 /**
@@ -133,7 +134,7 @@ export function computeMonitorHealth(overview: MonitorOverview): MonitorHealthRe
       score: linearScore(change, 0.2, 1),
       weight: 0.25,
       values: {
-        change: `${change >= 0 ? "+" : "−"}${Math.abs(change * 100).toFixed(0)}%`,
+        change: formatPercent(change, { ratio: true, digits: 0, signed: true }),
         current: formatMonitorDuration(currentLatency),
         previous: formatMonitorDuration(previousLatency),
       },

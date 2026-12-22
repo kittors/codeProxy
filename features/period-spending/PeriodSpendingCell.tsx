@@ -1,4 +1,5 @@
 import { AlertCircle, AlertTriangle, Infinity as InfinityIcon } from "@code-proxy/ui/icons";
+import { formatUsd } from "@code-proxy/domain";
 import type {
   PeriodSpendingItem,
   PeriodSpendingLimits,
@@ -6,25 +7,14 @@ import type {
 } from "@code-proxy/api-client";
 import { PERIOD_SPENDING_PERIODS } from "@code-proxy/api-client";
 
-const usdFormatter = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 2,
-});
-
-const amountFormatter = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
-
 export const formatQuotaUsd = (value: number): string =>
-  usdFormatter.format(Number.isFinite(value) ? Math.max(0, value) : 0);
+  formatUsd(Number.isFinite(value) ? Math.max(0, value) : 0, {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  });
 
 export const formatQuotaUsdAmount = (value: number | null | undefined): string =>
-  amountFormatter.format(Number.isFinite(value) ? Math.max(0, value ?? 0) : 0);
+  formatUsd(Number.isFinite(value) ? Math.max(0, value ?? 0) : 0, { fractionDigits: 2 });
 
 /** Lifetime spend has no reset cycle, so an overspend must read as 0 left, never negative. */
 export const remainingQuotaUsd = (

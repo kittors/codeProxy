@@ -1,5 +1,14 @@
 import { VendorIcon } from "@code-proxy/assets";
-import { maskSensitiveIdentity } from "@code-proxy/domain";
+import {
+  formatCompactNumber,
+  formatDurationMs,
+  formatInteger,
+  formatNumber,
+  formatPercent,
+  formatRate,
+  formatUsd,
+  maskSensitiveIdentity,
+} from "@code-proxy/domain";
 import {
   Avatar,
   GridCellTooltip,
@@ -7,12 +16,8 @@ import {
   GridTwoLineCell,
   StatusTag,
   formatClock,
-  formatCompactNumber,
   formatDateTime,
-  formatDurationMs,
-  formatInteger,
   formatRelativeTime,
-  formatUsd,
   isSameLocalDay,
 } from "@code-proxy/ui";
 import { ArrowRight, CircleHelp, Globe, Package, SquareTerminal } from "@code-proxy/ui/icons";
@@ -290,7 +295,7 @@ export function RequestLogTokensCell({
   }
   rows.push([t("request_logs.col_output"), formatInteger(output)]);
   rows.push([t("request_logs.col_total_token"), formatInteger(row.totalTokens)]);
-  if (ratio !== null) rows.push([t("request_logs.cache_hit_rate"), `${(ratio * 100).toFixed(1)}%`]);
+  if (ratio !== null) rows.push([t("request_logs.cache_hit_rate"), formatPercent(ratio, { ratio: true })]);
   const unknownHint =
     use.kind === "unknown"
       ? use.legacyCachedTokens > 0
@@ -438,9 +443,7 @@ export function RequestLogLatencyCell({ row }: { row: RequestLogsRow }) {
 
 /** tok/s 的写法：一百以上取整，十以上一位小数，再小两位小数。 */
 export function formatTokensPerSecondValue(value: number): string {
-  if (value >= 100) return formatInteger(value);
-  if (value >= 10) return value.toFixed(1);
-  return value.toFixed(2);
+  return formatRate(value);
 }
 
 /** 吞吐列：输出 token ÷ 生成时间，提示里把算式摊开，读的人能自己验算。 */
@@ -459,7 +462,10 @@ export function RequestLogThroughputCell({ row }: { row: RequestLogsRow }) {
           rows={[
             [
               t("request_logs.formula"),
-              `${formatInteger(row.outputTokens)} token ÷ ${seconds >= 10 ? seconds.toFixed(1) : seconds.toFixed(2)} s`,
+              `${formatInteger(row.outputTokens)} token ÷ ${formatNumber(seconds, {
+                minimumFractionDigits: seconds >= 10 ? 1 : 2,
+                maximumFractionDigits: seconds >= 10 ? 1 : 2,
+              })} s`,
             ],
             [t("request_logs.col_duration"), formatDurationMs(row.latencyMs ?? 0)],
             [
@@ -486,7 +492,7 @@ export function RequestLogCostCell({ row }: { row: RequestLogsRow }) {
     <GridCellTooltip
       content={
         <GridTooltipRows
-          title={`${t("request_logs.col_cost")} $${row.cost.toFixed(6).replace(/0+$/, "").replace(/\.$/, "")}`}
+          title={`${t("request_logs.col_cost")} ${formatUsd(row.cost, { minimumFractionDigits: 2, maximumFractionDigits: 6 })}`}
           rows={[[t("request_logs.col_total_token"), formatInteger(row.totalTokens)]]}
           footnote={t("request_logs.cost_estimated")}
         />
