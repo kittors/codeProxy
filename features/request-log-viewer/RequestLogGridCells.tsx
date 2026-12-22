@@ -80,7 +80,7 @@ export function RequestLogIdentityCell({
   const { t } = useTranslation();
   if (row.isSystemCall) {
     return (
-      <StatusTag size="sm" tone="neutral" dot={false}>
+      <StatusTag tone="neutral" dot={false}>
         {t("request_logs.system_call")}
       </StatusTag>
     );
@@ -478,7 +478,7 @@ export function RequestLogStatusCell({
   const { t } = useTranslation();
   if (!row.failed) {
     return (
-      <StatusTag size="sm" tone="ok">
+      <StatusTag tone="ok">
         {t("request_logs.status_success")}
       </StatusTag>
     );
@@ -501,7 +501,7 @@ export function RequestLogStatusCell({
           {label}
         </button>
       ) : (
-        <StatusTag size="sm" tone={loop ? "warn" : "bad"}>
+        <StatusTag tone={loop ? "warn" : "bad"}>
           {label}
         </StatusTag>
       )}

@@ -69,7 +69,6 @@ function ExpiryTag({ expiresAt, t }: { expiresAt?: string | null; t: Translate }
   return (
     <HoverTooltip content={new Date(ms).toLocaleString()}>
       <StatusTag
-        size="sm"
         tone={expired ? "bad" : soon ? "warn" : "neutral"}
         dot={expired || soon}
         className="shrink-0 tabular-nums"
@@ -94,7 +93,7 @@ function AccountCell({ row, masked, t }: { row: EndUser; masked: boolean; t: Tra
       <div className="min-w-0">
         <div className="flex min-w-0 items-center gap-1.5">
           <span className="truncate font-medium text-sn-label">{displayName}</span>
-          <StatusTag size="sm" tone="neutral" dot={false} className="shrink-0 tabular-nums">
+          <StatusTag tone="neutral" dot={false} className="shrink-0 tabular-nums">
             {t("access_policy.key_count", { count: row.api_key_count ?? 0 })}
           </StatusTag>
         </div>
@@ -238,7 +237,7 @@ export function getEndUserColumns({
         const upstreamFreezes = accessFreezes?.get(row.id) ?? [];
         return (
           <div className="flex flex-col items-center gap-1">
-            <StatusTag size="sm" tone={active ? "ok" : "warn"}>
+            <StatusTag tone={active ? "ok" : "warn"}>
               {active ? t("end_users.status_active") : t("end_users.status_frozen")}
             </StatusTag>
             {onViewAccessFreezes ? (

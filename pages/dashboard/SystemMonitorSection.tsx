@@ -393,7 +393,7 @@ function SkeletonLayout() {
 function LiveIndicator({ connected }: { connected: boolean }) {
   const { t } = useTranslation();
   return (
-    <StatusTag size="sm" tone={connected ? "run" : "neutral"}>
+    <StatusTag tone={connected ? "run" : "neutral"}>
       {connected ? t("system_monitor.live") : t("system_monitor.polling")}
     </StatusTag>
   );
@@ -416,7 +416,7 @@ export function SystemMonitorSection({
         flat
         title={t("system_monitor.title")}
         actions={
-          <StatusTag size="sm" tone="run">
+          <StatusTag tone="run">
             {t("system_monitor.connecting")}
           </StatusTag>
         }

@@ -135,7 +135,6 @@ export function TenantsPage() {
         width: GRID_WIDTH.compact,
         cell: (item) => (
           <StatusTag
-            size="sm"
             tone={
               item.effective_status === "active"
                 ? "ok"

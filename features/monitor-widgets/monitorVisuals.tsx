@@ -164,7 +164,7 @@ const LEVEL_DOT: Record<UsageLevel, string> = {
 
 export function LevelPill({ level, children }: { level: UsageLevel; children: ReactNode }) {
   return (
-    <StatusTag size="sm" tone={LEVEL_TAG_TONE[level]} className={LEVEL_PILL[level]}>
+    <StatusTag tone={LEVEL_TAG_TONE[level]} className={LEVEL_PILL[level]}>
       {children}
     </StatusTag>
   );

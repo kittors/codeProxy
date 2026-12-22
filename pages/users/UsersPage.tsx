@@ -238,7 +238,7 @@ export function UsersPage() {
           return (
             <div className="flex flex-wrap gap-1.5">
               {(labels.length ? labels : (user.role_codes ?? [])).map((label) => (
-                <StatusTag key={label} size="sm" tone="neutral" dot={false}>
+                <StatusTag key={label} tone="neutral" dot={false}>
                   {label}
                 </StatusTag>
               ))}

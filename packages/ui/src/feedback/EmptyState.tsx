@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { EmptyArt } from "satin-ui/react";
+import { cn } from "../utils/selectStyles";
 
 export type EmptyStateScene = "projects" | "search" | "error" | "inbox" | "folder" | "lock";
 
@@ -44,23 +45,29 @@ export function EmptyState({
 
   return (
     <div
-      className={["sn-empty-state", compact ? "sn-sm" : ""].filter(Boolean).join(" ")}
+      className={cn("sn-empty-state", compact && "sn-sm")}
       data-empty-state=""
     >
       {showVisual ? (
         icon === undefined ? (
-          <div className="flex justify-center" data-empty-icon="">
+          <div
+            className={cn("flex justify-center [&_.sn-empty-art]:mb-0", compact ? "mb-3" : "mb-4")}
+            data-empty-icon=""
+          >
             <EmptyArt name={resolvedScene} />
           </div>
         ) : (
-          <div className="sn-art" data-empty-icon="">
+          <div
+            className={cn("sn-art", compact ? "mb-3 [&_svg]:size-4" : "mb-4 [&_svg]:size-5")}
+            data-empty-icon=""
+          >
             {icon}
           </div>
         )
       ) : null}
-      {title ? <h4>{title}</h4> : null}
-      {description ? <p>{description}</p> : null}
-      {action ? <div className="sn-acts">{action}</div> : null}
+      {title ? <h4 className="text-base font-semibold leading-6">{title}</h4> : null}
+      {description ? <p className="mt-1 text-sm leading-5">{description}</p> : null}
+      {action ? <div className={cn("sn-acts gap-2", compact ? "mt-4" : "mt-5")}>{action}</div> : null}
     </div>
   );
 }

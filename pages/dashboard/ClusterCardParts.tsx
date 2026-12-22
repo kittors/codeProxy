@@ -262,7 +262,6 @@ export function Chip({
   const tone = level === "critical" ? "bad" : level === "warn" ? "warn" : "ok";
   return (
     <StatusTag
-      size="sm"
       tone={tone}
       data-testid={testId}
       data-level={level}
@@ -348,7 +347,7 @@ export function CpuSplitBar({ cpu }: { cpu: NodeCpuView }) {
 /** 小标签：Leader、当前节点、主机名。使用 Satin 中性胶囊，不和状态抢颜色。 */
 export function Tag({ children }: { children: ReactNode }) {
   return (
-    <StatusTag size="sm" tone="neutral" dot={false} className="shrink-0">
+    <StatusTag tone="neutral" dot={false} className="shrink-0">
       {children}
     </StatusTag>
   );

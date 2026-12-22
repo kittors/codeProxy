@@ -785,12 +785,77 @@
     color: var(--sn-label3);
   }
 
-  /* Satin Banner 扩展 info 语义变体（sn-ok / sn-warn / sn-bad 由新版 feedback.css 提供）。 */
+  /* Satin Banner 提示条规范：neutral/info 用最浅中性底加 1px 边，语义变体用约 8% 底色加同色细边。 */
+  .sn-banner {
+    gap: 12px;
+    border: 1px solid var(--sn-line);
+    border-radius: var(--sn-r-lg);
+    background: color-mix(in srgb, var(--sn-label) 3%, transparent);
+  }
   .sn-banner.sn-info {
-    background: color-mix(in srgb, var(--sn-accent) 8%, var(--sn-fill-subtle));
+    border-color: var(--sn-line);
+    background: color-mix(in srgb, var(--sn-label) 3%, transparent);
   }
   .sn-banner.sn-info > .sn-ic {
     color: var(--sn-label);
+  }
+  .sn-banner.sn-ok {
+    border-color: color-mix(in srgb, var(--sn-success) 24%, transparent);
+    background: color-mix(in srgb, var(--sn-success) 8%, transparent);
+  }
+  .sn-banner.sn-warn {
+    border-color: color-mix(in srgb, var(--sn-warning) 24%, transparent);
+    background: color-mix(in srgb, var(--sn-warning) 8%, transparent);
+  }
+  .sn-banner.sn-bad {
+    border-color: color-mix(in srgb, var(--sn-danger) 24%, transparent);
+    background: color-mix(in srgb, var(--sn-danger) 8%, transparent);
+  }
+  [data-theme="dark"] .sn-banner.sn-ok,
+  .dark .sn-banner.sn-ok {
+    border-color: color-mix(in srgb, var(--sn-success) 28%, transparent);
+    background: color-mix(in srgb, var(--sn-success) 10%, transparent);
+  }
+  [data-theme="dark"] .sn-banner.sn-warn,
+  .dark .sn-banner.sn-warn {
+    border-color: color-mix(in srgb, var(--sn-warning) 28%, transparent);
+    background: color-mix(in srgb, var(--sn-warning) 10%, transparent);
+  }
+  [data-theme="dark"] .sn-banner.sn-bad,
+  .dark .sn-banner.sn-bad {
+    border-color: color-mix(in srgb, var(--sn-danger) 28%, transparent);
+    background: color-mix(in srgb, var(--sn-danger) 10%, transparent);
+  }
+
+  /* Satin Tag 状态徽标唯一尺寸与语义底色（排除可交互筛选芯片与输入模式标签）。 */
+  .sn-tag:not(.sn-chip):not(.sn-cm-mode),
+  .sn-tag.sn-sm:not(.sn-chip):not(.sn-cm-mode) {
+    height: 20px;
+    padding: 0 8px;
+    gap: 6px;
+    border-radius: var(--sn-r-full);
+    font: 500 calc(12px * var(--sn-font-scale, 1)) / calc(16px * var(--sn-font-scale, 1)) var(--sn-sans);
+  }
+  .sn-tag:not(.sn-chip):not(.sn-cm-mode) > i {
+    width: 6px;
+    height: 6px;
+    flex: none;
+  }
+  .sn-tag.sn-warn:not(.sn-chip):not(.sn-cm-mode) {
+    background: color-mix(in srgb, var(--sn-warning) 8%, transparent);
+    color: var(--sn-warning);
+  }
+  .sn-tag.sn-bad:not(.sn-chip):not(.sn-cm-mode) {
+    background: color-mix(in srgb, var(--sn-danger) 8%, transparent);
+    color: var(--sn-danger);
+  }
+  [data-theme="dark"] .sn-tag.sn-warn:not(.sn-chip):not(.sn-cm-mode),
+  .dark .sn-tag.sn-warn:not(.sn-chip):not(.sn-cm-mode) {
+    background: color-mix(in srgb, var(--sn-warning) 14%, transparent);
+  }
+  [data-theme="dark"] .sn-tag.sn-bad:not(.sn-chip):not(.sn-cm-mode),
+  .dark .sn-tag.sn-bad:not(.sn-chip):not(.sn-cm-mode) {
+    background: color-mix(in srgb, var(--sn-danger) 14%, transparent);
   }
 
   /* 空状态自定义图标容器：确保传入 Lucide 等任意图标节点都浮在 .sn-art::before 内层白卡之上。 */

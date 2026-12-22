@@ -415,7 +415,7 @@ export function StatusCell({ row, onOpenError }: { row: LabLogRow; onOpenError: 
   const tone =
     row.status === "success" ? "ok" : row.status === "retried" ? "warn" : "neutral";
   const label = (
-    <StatusTag size="sm" tone={tone}>
+    <StatusTag tone={tone}>
       {STATUS_LABEL[row.status]}
     </StatusTag>
   );
