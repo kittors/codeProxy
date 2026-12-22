@@ -19,7 +19,7 @@ import {
   Callout,
   ConfirmModal,
   DataGrid,
-  GRID_ROW_ACTIONS_COLUMN,
+  gridRowActionsColumn,
   GridRowActions,
   PageHeader,
   Tag,
@@ -382,7 +382,7 @@ export function ProxiesPage() {
       {
         id: "actions",
         header: t("proxies.actions"),
-        ...GRID_ROW_ACTIONS_COLUMN,
+        ...gridRowActionsColumn(sharingManageable ? 4 : 3),
         cell: (entry) => {
           const result = checkState[entry.id];
           return (

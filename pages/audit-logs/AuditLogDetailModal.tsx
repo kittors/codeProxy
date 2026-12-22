@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Code2, ScrollText, Workflow } from "@code-proxy/ui/icons";
 import type { AuditLogIdentity } from "@code-proxy/api-client";
-import { DetailList, FormSection, Modal, SkeletonLines, StatusTag } from "@code-proxy/ui";
+import { CountBadge, DetailList, FormSection, Modal, SkeletonLines, StatusTag } from "@code-proxy/ui";
 import { asCallChain, formatActor, formatWhatHappened, resultBadge } from "./auditLogFormat";
 
 /**
@@ -87,9 +87,9 @@ export function AuditLogDetailModal({
                     className="rounded-xl bg-sn-subtle px-3 py-2 text-sm"
                   >
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-sn-active px-1.5 text-2xs font-semibold text-sn-label2 tabular-nums">
+                      <CountBadge className="ml-0 h-5 min-w-5 bg-sn-active px-1.5">
                         {step.step ?? index + 1}
-                      </span>
+                      </CountBadge>
                       {step.layer ? (
                         <span className="inline-flex h-5 items-center rounded bg-sn-label/[0.05] px-1.5 text-2xs font-medium leading-4 text-sn-label2 dark:bg-white/[0.07]">
                           {step.layer}

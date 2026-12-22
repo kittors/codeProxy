@@ -6,11 +6,13 @@ import {
   GridTwoLineCell,
   OverflowTooltip,
   StatusTag,
+  Tag,
   gridRowActionsColumn,
   type DataGridColumn,
 } from "@code-proxy/ui";
+import { hasVendorIcon } from "@code-proxy/assets";
 import { formatModelPriceAmount, hasModelPricing } from "@features/model-availability";
-import { ModelOwnerTag } from "@features/model-tags";
+import { getModelVendorKey } from "@features/model-tags";
 import { ModelCapabilityBadges } from "../components/ModelCapabilityBadges";
 import { ModelVendorIcon as VendorIcon } from "../components/ModelVendorIcon";
 import type { ModelItem } from "../types";
@@ -51,9 +53,16 @@ export function useModelColumns({
         minWidth: 180,
         grow: true,
         cell: (row) => (
-          <div className={row.description ? "flex min-w-0 items-start gap-2" : "flex min-w-0 items-center gap-2"}>
-            <span className="flex h-5 shrink-0 items-center">
-              <VendorIcon modelId={row.id} size={16} />
+          <div className="flex min-w-0 items-center gap-2">
+            <span
+              className="flex size-5 shrink-0 items-center justify-center text-xs font-semibold leading-none text-sn-label3"
+              aria-hidden="true"
+            >
+              {hasVendorIcon(row.id) ? (
+                <VendorIcon modelId={row.id} size={16} />
+              ) : (
+                row.id.trim().charAt(0).toUpperCase() || "M"
+              )}
             </span>
             <GridTwoLineCell
               className="min-w-0 flex-1"
@@ -82,12 +91,27 @@ export function useModelColumns({
         header: t("models_page.col_owner"),
         width: 92,
         minWidth: 92,
-        // 归属标签 + 归属方 logo；标签配色（多彩风格下的品牌淡底）由 ModelOwnerTag 统一决定。
-        cell: (row) => (
-          <div className="flex items-center">
-            {row.owned_by ? <ModelOwnerTag owner={row.owned_by} withLogo /> : <span className="leading-5">-</span>}
-          </div>
-        ),
+        // 归属标签与能力标签统一使用 Tag（多彩风格保留品牌淡底）。
+        cell: (row) => {
+          const owner = row.owned_by;
+          if (!owner) {
+            return (
+              <div className="flex items-center">
+                <span className="leading-5">—</span>
+              </div>
+            );
+          }
+          const vendorKey = getModelVendorKey(owner);
+          const brandId = vendorKey === "other" ? owner : vendorKey;
+          return (
+            <div className="flex items-center">
+              <Tag tone="brand" vendor={brandId} className="max-w-full">
+                {hasVendorIcon(brandId) ? <VendorIcon modelId={brandId} size={12} /> : null}
+                <span className="min-w-0 truncate">{owner}</span>
+              </Tag>
+            </div>
+          );
+        },
       },
       {
         id: "capabilities",
@@ -158,9 +182,8 @@ export function useModelColumns({
         header: t("models_page.col_status"),
         width: 76,
         minWidth: 68,
-        align: "center",
         cell: (row) => (
-          <div className="flex items-center justify-center">
+          <div className="flex items-center">
             <StatusTag tone={row.enabled ? "ok" : "neutral"}>
               {row.enabled ? t("models_page.enabled") : t("models_page.disabled")}
             </StatusTag>

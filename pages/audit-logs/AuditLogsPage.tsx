@@ -8,7 +8,7 @@ import {
   ConfirmModal,
   DataGrid,
   DataGridPagination,
-  GRID_ROW_ACTIONS_COLUMN,
+  gridRowActionsColumn,
   GridRowActions,
   PageHeader,
   StatusTag,
@@ -223,7 +223,7 @@ export function AuditLogsPage() {
       {
         id: "actions",
         header: t("identity_admin.actions"),
-        ...GRID_ROW_ACTIONS_COLUMN,
+        ...gridRowActionsColumn(2),
         cell: (item) => {
           const view: GridRowAction = {
             key: "view",

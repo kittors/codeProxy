@@ -357,8 +357,10 @@ export async function measurePixelGrid(page: Page): Promise<PixelGridReport> {
     for (const numberFlow of root.querySelectorAll(".sn-nf")) {
       const digit = numberFlow.querySelector(".sn-nf-d");
       if (!digit || !isVisible(numberFlow)) continue;
+      // 用整个数字的矩形判定可见性与左右边界，避免首位被裁出容器时整条数字被跳过。
+      const flowRect = numberFlow.getBoundingClientRect();
+      if (flowRect.width < 1 || flowRect.height < 1 || !isRectShown(flowRect, getClipBounds(numberFlow))) continue;
       const digitRect = digit.getBoundingClientRect();
-      if (!isRectShown(digitRect, getClipBounds(numberFlow))) continue;
       const style = getStyle(digit);
       const font = getFontMetrics(style);
       const baseline = digitRect.top + (digitRect.height - font.ascent - font.descent) / 2 + font.ascent;
@@ -367,8 +369,8 @@ export async function measurePixelGrid(page: Page): Promise<PixelGridReport> {
         element: numberFlow,
         isNumberFlow: true,
         text: label,
-        left: digitRect.left,
-        right: numberFlow.getBoundingClientRect().right,
+        left: flowRect.left,
+        right: flowRect.right,
         top: baseline - font.ascent,
         bottom: baseline + font.descent,
         baseline,

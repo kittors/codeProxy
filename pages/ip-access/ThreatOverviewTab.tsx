@@ -7,7 +7,7 @@ import {
   DataGrid,
   Select,
   StatusTag,
-  GRID_ROW_ACTIONS_COLUMN,
+  gridRowActionsColumn,
   GridRowActions,
   type GridRowAction,
   type DataGridColumn,
@@ -128,7 +128,7 @@ export function ThreatOverviewTab({
       {
         id: "actions",
         header: t("ip_access.col_actions"),
-        ...GRID_ROW_ACTIONS_COLUMN,
+        ...gridRowActionsColumn(3),
         cell: (item) => {
           const inspect: GridRowAction = {
             key: "inspect",

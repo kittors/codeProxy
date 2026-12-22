@@ -32,18 +32,16 @@ function Stat({
   label,
   value,
   hint,
-  width = "min-w-[5ch]",
 }: {
   label: string;
   value: ReactNode;
   hint: ReactNode;
-  width?: string;
 }) {
   return (
     <HoverTooltip content={hint} placement="bottom">
       <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
         <span className="text-sn-label3">{label}</span>
-        <span className={`inline-flex items-center font-medium tabular-nums text-sn-label ${width}`}>
+        <span className="inline-flex items-center font-medium tabular-nums text-sn-label">
           {value}
         </span>
       </span>
@@ -72,10 +70,9 @@ export function RequestLogSummary({
   const hasCachePercent = stats.cache?.percent !== null && stats.cache?.percent !== undefined;
 
   return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs" aria-live="polite">
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-xs" aria-live="polite">
       <Stat
         label={t("request_logs.summary_requests")}
-        width="min-w-[6ch]"
         value={
           pending ? (
             <StatSkeleton widthClass="w-11" />
@@ -92,7 +89,6 @@ export function RequestLogSummary({
       {pending || stats.total > 0 ? (
         <Stat
           label={t("common.success_rate")}
-          width="min-w-[5.5ch]"
           value={
             pending ? (
               <StatSkeleton widthClass="w-10" />
@@ -120,7 +116,6 @@ export function RequestLogSummary({
       />
       <Stat
         label={t("request_logs.col_cost")}
-        width="min-w-[7ch]"
         value={
           pending ? (
             <StatSkeleton widthClass="w-12" />

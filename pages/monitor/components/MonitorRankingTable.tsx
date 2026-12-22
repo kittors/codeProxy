@@ -121,7 +121,7 @@ export function MonitorRankingTable({
           headerHint: column.headerHint,
           align: column.align === "right" ? "end" : "start",
           width,
-          minWidth: first ? Math.min(width ?? 144, 144) : Math.min(width ?? 76, 72),
+          minWidth: first ? Math.min(width ?? 128, 128) : (width ?? 76),
           grow: first,
           overflowTooltip: false,
           cell: (row, { rowIndex }) => {

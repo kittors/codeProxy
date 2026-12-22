@@ -182,10 +182,10 @@ describe("computeGridLayout", () => {
       expect(layout.widths).toMatchObject({ time: 100, user: 140, model: 170, cost: 80, status: 100 });
     });
 
-    test("压到最小宽度还放不下才横向滚动，冻结列和不可压的列不动", () => {
+    test("压到最小宽度仍放不下而必须横向滚动时，回退使用首选宽度（避免列被压得过窄）", () => {
       const layout = computeGridLayout(fit, 1, 500);
-      expect(layout.widths).toMatchObject({ time: 100, user: 120, model: 140, cost: 80, status: 100 });
-      expect(layout.totalWidth).toBe(540);
+      expect(layout.widths).toMatchObject({ time: 100, user: 160, model: 200, cost: 80, status: 100 });
+      expect(layout.totalWidth).toBe(640);
     });
 
     test("按实际根字号换算最小宽度", () => {

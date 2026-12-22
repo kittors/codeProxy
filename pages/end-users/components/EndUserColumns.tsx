@@ -20,10 +20,11 @@ import {
   HUE_GLYPH,
   HUE_SOFT,
   HoverTooltip,
-  GRID_ROW_ACTIONS_COLUMN,
+  gridRowActionsColumn,
   GridRowActions,
   GridTwoLineCell,
   StatusTag,
+  Tag,
   cn,
   type DataGridColumn,
 } from "@code-proxy/ui";
@@ -33,10 +34,6 @@ import { PolicyBadges, QuotaUsageCell, formatQuotaAmount, formatUsdAmount } from
 import { hasResettableQuota } from "../endUserForm";
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
-
-// 表格直接放在页面上（外壳内容区 canvas），冻结列的底色跟着它走；用 surface 的话深色下是一条亮一档的竖条。
-const CHIP = "inline-flex h-5 max-w-full items-center gap-1 rounded-full px-2 text-xs font-medium leading-4";
-const NEUTRAL = "bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]";
 
 const RELATIVE_UNITS: Array<[Intl.RelativeTimeFormatUnit, number]> = [
   ["year", 365 * 24 * 3600],
@@ -123,28 +120,28 @@ function SourceCell({
   const id = row["permission-profile-id"]?.trim() ?? "";
   if (!id) {
     return (
-      <span className={cn(CHIP, NEUTRAL)}>
-        <SlidersHorizontal size={12} aria-hidden="true" className={cn("text-sn-label3", HUE_GLYPH.indigo)} />
-        {t("access_policy.source_custom_short")}
-      </span>
+      <Tag className="max-w-full">
+        <SlidersHorizontal size={12} aria-hidden="true" className={cn("shrink-0 text-sn-label3", HUE_GLYPH.indigo)} />
+        <span className="truncate">{t("access_policy.source_custom_short")}</span>
+      </Tag>
     );
   }
   const profile = profileById.get(id);
   if (!profile) {
     return (
       <HoverTooltip content={id}>
-        <span className={cn(CHIP, "bg-amber-500/10 text-amber-700 dark:text-amber-300")}>
-          <ShieldAlert size={12} aria-hidden="true" />
-          {t("access_policy.profile_missing")}
-        </span>
+        <Tag tone="warn" className="max-w-full">
+          <ShieldAlert size={12} aria-hidden="true" className="shrink-0" />
+          <span className="truncate">{t("access_policy.profile_missing")}</span>
+        </Tag>
       </HoverTooltip>
     );
   }
   return (
-    <span className={cn(CHIP, NEUTRAL, HUE_SOFT.violet)} title={profile.name}>
+    <Tag className={cn("max-w-full", HUE_SOFT.violet)} title={profile.name}>
       <ShieldCheck size={12} aria-hidden="true" className={cn("shrink-0 text-sn-label3", HUE_GLYPH.violet)} />
       <span className="truncate">{profile.name}</span>
-    </span>
+    </Tag>
   );
 }
 
@@ -166,9 +163,9 @@ function RateCell({ row, t }: { row: EndUser; t: Translate }) {
   return (
     <div className="flex flex-wrap gap-1">
       {parts.map((part) => (
-        <span key={part} className={cn("inline-flex h-5 items-center rounded-full px-1.5 text-2xs font-medium leading-4 tabular-nums", NEUTRAL)}>
+        <Tag key={part} className="px-1.5 text-2xs">
           {part}
-        </span>
+        </Tag>
       ))}
     </div>
   );
@@ -232,8 +229,8 @@ export function getEndUserColumns({
     {
       id: "account",
       header: t("end_users.username"),
-      width: 212,
-      minWidth: 128,
+      width: 192,
+      minWidth: 148,
       maxWidth: 480,
       pin: "start",
       cell: (row) => <AccountCell row={row} masked={masked} t={t} />,
@@ -241,9 +238,8 @@ export function getEndUserColumns({
     {
       id: "status",
       header: t("end_users.status"),
-      width: 100,
+      width: 96,
       minWidth: 92,
-      align: "center",
       cell: (row) => {
         const active = row.status === "active";
         const upstreamFreezes = accessFreezes?.get(row.id) ?? [];
@@ -264,30 +260,30 @@ export function getEndUserColumns({
         );
         if (onViewAccessFreezes && upstreamFreezes.length > 0) {
           return (
-            <div className="flex flex-col items-center">
+            <div className="flex flex-col items-start">
               <span className="flex h-5 items-center leading-5">{statusTag}</span>
-              <AccessFreezeChips freezes={upstreamFreezes} onOpen={() => onViewAccessFreezes(row)} />
+              <AccessFreezeChips freezes={upstreamFreezes} onOpen={() => onViewAccessFreezes(row)} className="justify-start" />
               <span className="flex h-4 items-center leading-4">{lastLogin}</span>
             </div>
           );
         }
-        return <GridTwoLineCell align="center" primary={statusTag} secondary={lastLogin} />;
+        return <GridTwoLineCell primary={statusTag} secondary={lastLogin} />;
       },
     },
     {
       id: "source",
       header: t("access_policy.col_source"),
-      width: 160,
+      width: 112,
       minWidth: 96,
-      grow: 1.0,
       cell: (row) => <SourceCell row={row} profileById={profileById} t={t} />,
     },
     {
       id: "quota",
       header: t("access_policy.col_quota"),
-      // 宽屏两列并排显示；1280px 窄列下由 adaptiveColumns 退为单列堆叠，完整展示上限且无横向滚动。
-      width: 216,
-      minWidth: 144,
+      // 1470px 下恢复两列并排；1280px/390px 窄列由 adaptiveColumns 退为每行一条且进度条右侧对齐。
+      width: 280,
+      minWidth: 172,
+      grow: 2,
       overflowTooltip: false,
       cell: (row) => (
         <div className="flex w-full min-w-0 items-center">
@@ -304,7 +300,7 @@ export function getEndUserColumns({
     {
       id: "models",
       header: t("access_policy.col_model_policy"),
-      width: 88,
+      width: 76,
       minWidth: 76,
       overflowTooltip: false,
       cell: (row) => (
@@ -316,8 +312,8 @@ export function getEndUserColumns({
     {
       id: "spend",
       header: t("access_policy.col_spend"),
-      width: 136,
-      minWidth: 124,
+      width: 128,
+      minWidth: 120,
       className: "whitespace-nowrap tabular-nums",
       cell: (row) => (
         <GridTwoLineCell
@@ -339,8 +335,8 @@ export function getEndUserColumns({
     {
       id: "rate",
       header: t("access_policy.col_rate"),
-      width: 68,
-      minWidth: 60,
+      width: 104,
+      minWidth: 100,
       cell: (row) => (
         <div className="flex min-w-0 items-center">
           <RateCell row={row} t={t} />
@@ -350,7 +346,7 @@ export function getEndUserColumns({
     {
       id: "actions",
       header: t("common.action"),
-      ...GRID_ROW_ACTIONS_COLUMN,
+      ...gridRowActionsColumn(4),
       cell: (row) => {
         const resettable = hasResettableQuota(row);
         const resets = row["daily-spending-reset-count"] ?? 0;

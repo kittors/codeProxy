@@ -168,9 +168,15 @@ export function computeGridLayout(
     totalWidth += px;
   }
 
-  // 放不下：先把可压的列往最小宽度压（只有打开 fitColumns 的表才有 shrink 列），压到底还放不下才横向滚动。
+  // 放不下：尝试把可压的列往最小宽度压；只有确实能压到不横滚（≤ viewportWidth）才采纳压缩结果，
+  // 否则回退首选宽度——既然无论如何都要横向滚动，就不要把用户名等列压成只剩一个字。
   if (viewportWidth > 0 && totalWidth > Math.floor(viewportWidth)) {
-    totalWidth -= shrinkToFit(columns, widths, scale, totalWidth - Math.floor(viewportWidth));
+    const fitted = { ...widths };
+    const taken = shrinkToFit(columns, fitted, scale, totalWidth - Math.floor(viewportWidth));
+    if (totalWidth - taken <= Math.floor(viewportWidth)) {
+      Object.assign(widths, fitted);
+      totalWidth -= taken;
+    }
   }
 
   // 剩余宽度按权重分给 grow 列；取整的零头给权重最大的那列，总宽正好等于视口。

@@ -5,7 +5,7 @@ import { identityApi, type TenantIdentity } from "@code-proxy/api-client";
 import {
   Button,
   DataGrid,
-  GRID_ROW_ACTIONS_COLUMN,
+  gridRowActionsColumn,
   GRID_WIDTH,
   GridRowActions,
   PageHeader,
@@ -165,7 +165,7 @@ export function TenantsPage() {
       {
         id: "actions",
         header: t("identity_admin.actions"),
-        ...GRID_ROW_ACTIONS_COLUMN,
+        ...gridRowActionsColumn(can("platform.tenants.update") ? 4 : 1),
         cell: (item) => {
           // 没有权限：整列都没有这几个按钮（visible）。系统租户：只是这一行不能改，
           // 位置留空（unavailable），查看按钮和别的行对齐。

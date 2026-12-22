@@ -14,6 +14,7 @@ import {
   Tabs,
   TabsList,
   TabsTrigger,
+  Tag,
   TextInput,
   iconHueClass,
   useToast,
@@ -33,7 +34,6 @@ import {
 import {
   buildModelVendorStats,
   getModelVendorKey,
-  ModelOwnerTag,
   ModelVendorTile,
   type ModelVendorKey,
 } from "@features/model-tags";
@@ -211,7 +211,17 @@ function ModelPlazaCard({
                 </div>
                 {model.ownedBy ? (
                   <div className="mt-1 flex min-w-0 flex-wrap items-center gap-1">
-                    <ModelOwnerTag owner={model.ownedBy} className="shrink-0" />
+                    <Tag
+                      tone="brand"
+                      vendor={
+                        getModelVendorKey(model.ownedBy) === "other"
+                          ? model.ownedBy
+                          : getModelVendorKey(model.ownedBy)
+                      }
+                      className="shrink-0"
+                    >
+                      {model.ownedBy}
+                    </Tag>
                     <ModelCapabilityBadges
                       model={{
                         id: model.id,
@@ -477,41 +487,37 @@ export function ModelPlazaPage() {
             </Button>
           </>
         }
-      />
-
-      {vendorStats.length > 0 && !loading ? (
-        <div
-          data-testid="model-plaza-tabs-sticky"
-          className="sticky top-0 z-20 py-2"
-        >
-          <Tabs
-            value={tabValue}
-            onValueChange={(next) => setSelectedVendor(next as VendorFilter)}
-            size="sm"
-          >
-            <TabsList aria-label={t("model_plaza.vendor_tabs")} className="max-w-full">
-              <TabsTrigger value="all">
-                <Layers size={12} aria-hidden="true" />
-                {t("model_plaza.filter_all")}
-                <CountBadge surface="raised" className="ml-0">
-                  <NumberFlow effect="fade" value={models.length} format={(v) => String(Math.round(v))} />
-                </CountBadge>
-              </TabsTrigger>
-              {vendorStats.map((stat) => (
-                <TabsTrigger key={stat.key} value={stat.key}>
-                  <VendorIcon modelId={stat.key} size={12} />
-                  {stat.label}
+      >
+        {vendorStats.length > 0 && !loading ? (
+          <div data-testid="model-plaza-tabs-sticky" className="sticky top-0 z-20 flex">
+            <Tabs
+              value={tabValue}
+              onValueChange={(next) => setSelectedVendor(next as VendorFilter)}
+            >
+              <TabsList aria-label={t("model_plaza.vendor_tabs")} className="max-w-full">
+                <TabsTrigger value="all">
+                  <Layers size={12} aria-hidden="true" />
+                  {t("model_plaza.filter_all")}
                   <CountBadge surface="raised" className="ml-0">
-                    <NumberFlow effect="fade" value={stat.count} format={(v) => String(Math.round(v))} />
+                    <NumberFlow effect="fade" value={models.length} format={(v) => String(Math.round(v))} />
                   </CountBadge>
                 </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
-        </div>
-      ) : null}
+                {vendorStats.map((stat) => (
+                  <TabsTrigger key={stat.key} value={stat.key}>
+                    <VendorIcon modelId={stat.key} size={12} />
+                    {stat.label}
+                    <CountBadge surface="raised" className="ml-0">
+                      <NumberFlow effect="fade" value={stat.count} format={(v) => String(Math.round(v))} />
+                    </CountBadge>
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
+          </div>
+        ) : null}
+      </PageHeader>
 
-      <div className="mt-4 flex min-w-0 flex-col gap-4">
+      <div className="flex min-w-0 flex-col gap-4">
         {error ? (
           <Callout tone="danger" role="alert">
             {error}

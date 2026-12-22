@@ -8,7 +8,7 @@ import {
   GRID_WIDTH,
   DataGrid,
   SecretRevealModal,
-  GRID_ROW_ACTIONS_COLUMN,
+  gridRowActionsColumn,
   GridRowActions,
   PageHeader,
   Tag,
@@ -260,7 +260,9 @@ export function UsersPage() {
       {
         id: "actions",
         header: t("identity_admin.actions"),
-        ...GRID_ROW_ACTIONS_COLUMN,
+        ...gridRowActionsColumn(
+          Math.max(1, (canAssignRoles ? 1 : 0) + (canResetPassword ? 1 : 0) + (canDeleteUsers ? 1 : 0)),
+        ),
         cell: (user) => {
           const protectedUser = isProtected(user);
           const rolesDisabled = cannotAssignRoles(user);

@@ -17,7 +17,7 @@ import { Button, CountBadge, GRID_WIDTH, NumberFlowText, PageHeader, Tag } from 
 import { Card } from "@code-proxy/ui";
 import { ConfirmModal } from "@code-proxy/ui";
 import { useToast } from "@code-proxy/ui";
-import { DataGrid, GRID_ROW_ACTIONS_COLUMN, GridRowActions, type DataGridColumn } from "@code-proxy/ui";
+import { DataGrid, gridRowActionsColumn, GridRowActions, type DataGridColumn } from "@code-proxy/ui";
 import { HoverTooltip } from "@code-proxy/ui";
 import {
   CcSwitchClientIcon,
@@ -328,7 +328,7 @@ export function CcSwitchImportSettingsPage() {
       {
         id: "actions",
         header: t("ccswitch.config_table_actions"),
-        ...GRID_ROW_ACTIONS_COLUMN,
+        ...gridRowActionsColumn(2),
         cell: (row) => (
           <GridRowActions
             actions={[

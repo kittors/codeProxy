@@ -7,10 +7,12 @@ import {
 } from "@code-proxy/api-client";
 import {
   DataGrid,
-  GRID_ROW_ACTIONS_COLUMN,
   GRID_WIDTH,
   GridRowActions,
   OverflowTooltip,
+  StatusTag,
+  Tag,
+  gridRowActionsColumn,
   type DataGridColumn,
 } from "@code-proxy/ui";
 import { PeriodSpendingCell, formatQuotaUsdAmount } from "./PeriodSpendingCell";
@@ -86,16 +88,17 @@ const buildOwnedApiKeyColumns = ({
             </span>
           </OverflowTooltip>
           {row.is_default ? (
-            <span
-              className={`shrink-0 rounded-full px-1.5 py-0.5 text-2xs font-medium ${NEUTRAL_TAG} colorful:bg-emerald-50 colorful:text-emerald-700 colorful:dark:bg-emerald-500/15 colorful:dark:text-emerald-300`}
+            <Tag
+              size="compact"
+              className="colorful:bg-emerald-50 colorful:text-emerald-700 colorful:dark:bg-emerald-500/15 colorful:dark:text-emerald-300"
             >
               default
-            </span>
+            </Tag>
           ) : null}
           {compact && row.disabled ? (
-            <span className="shrink-0 rounded-full bg-sn-label/[0.05] px-1.5 py-0.5 text-2xs font-medium text-sn-label3 dark:bg-white/[0.07]">
+            <Tag size="compact" className="text-sn-label3">
               {t("common.disabled")}
-            </span>
+            </Tag>
           ) : null}
         </div>
         {compact ? (
@@ -122,14 +125,11 @@ const buildOwnedApiKeyColumns = ({
   {
     id: "status",
     header: t("api_keys_page.col_status"),
-    align: "center",
     width: GRID_WIDTH.badge,
     cell: (row) => (
-      <span
-        className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${row.disabled ? "bg-sn-label/[0.05] text-sn-label3 dark:bg-white/[0.07]" : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"}`}
-      >
+      <StatusTag tone={row.disabled ? "neutral" : "ok"}>
         {row.disabled ? t("common.disabled") : t("common.enabled")}
-      </span>
+      </StatusTag>
     ),
   },
   {
@@ -202,7 +202,7 @@ const buildOwnedApiKeyColumns = ({
     id: "actions",
     header: t("api_keys_page.col_actions"),
     // 冻结在右侧：横向滚动时操作一直在眼前（底色跟随所在的底，见 DataGrid 的 --grid-cell-bg）。
-    ...GRID_ROW_ACTIONS_COLUMN,
+    ...gridRowActionsColumn(4),
     cell: (row) => {
       const busy = busyAll || busyKeyId === row.id;
       const hasResettablePeriod = canResetQuota

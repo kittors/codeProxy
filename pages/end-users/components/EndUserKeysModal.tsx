@@ -16,6 +16,7 @@ import {
   ConfirmModal,
   Modal,
   SecretRevealModal,
+  Tag,
   copyTextToClipboard,
   useToast,
   type DataGridColumn,
@@ -117,19 +118,16 @@ export function EndUserKeysModal({
           return (
             <div className="flex flex-col items-start gap-0.5">
               {hasExpiry ? (
-                <span
-                  className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-2xs font-medium tabular-nums ${
-                    expired
-                      ? "bg-rose-500/12 text-rose-700 dark:text-rose-300"
-                      : "bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]"
-                  }`}
+                <Tag
+                  size="compact"
+                  tone={expired ? "bad" : "neutral"}
                   title={new Date(expMs).toLocaleString()}
                 >
-                  <CalendarClock size={12} />
+                  <CalendarClock size={12} aria-hidden="true" />
                   {expired
                     ? t("billing.expiry_expired")
                     : new Date(expMs).toLocaleDateString()}
-                </span>
+                </Tag>
               ) : null}
               <Button
                 size="xs"

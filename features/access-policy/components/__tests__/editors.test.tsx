@@ -152,18 +152,33 @@ describe("access policy editors", () => {
     expect(screen.queryByTestId("quota-bar-in-flight")).not.toBeInTheDocument();
   });
 
-  test("the list cell uses an adaptive container grid when requested so narrow columns stack cleanly", () => {
+  test("the list cell switches between two-column and single-column aligned bars based on container width", () => {
     const limits = emptyQuotaMatrix();
-    limits.cost.day = 100;
+    limits.cost.day = 150;
     limits.requests.day = 2000;
-    const { container, rerender } = render(<QuotaUsageCell limits={limits} />);
-    expect(container.firstElementChild).toHaveClass("grid-cols-2");
-    rerender(<QuotaUsageCell limits={limits} adaptiveColumns />);
-    expect(container.firstElementChild).toHaveClass("@container");
-    expect(container.firstElementChild?.firstElementChild).toHaveClass(
-      "grid-cols-1",
-      "@[236px]:grid-cols-2",
-    );
+    const usage = emptyQuotaMatrix();
+    usage.cost.day = 29.04;
+    usage.requests.day = 337;
+    const clientWidthSpy = vi.spyOn(HTMLElement.prototype, "clientWidth", "get");
+    try {
+      clientWidthSpy.mockReturnValue(300);
+      const { container, rerender } = render(<QuotaUsageCell limits={limits} usage={usage} />);
+      expect(container.firstElementChild).toHaveClass("grid-cols-2");
+
+      // 宽列（>= 264px）保持两列并排。
+      rerender(<QuotaUsageCell limits={limits} usage={usage} adaptiveColumns />);
+      expect(container.firstElementChild).toHaveClass("grid-cols-2");
+
+      // 窄列（< 264px）退为每行一条：文字在左、进度条在右侧同一列左缘对齐。
+      clientWidthSpy.mockReturnValue(200);
+      rerender(<QuotaUsageCell limits={limits} usage={usage} adaptiveColumns={false} />);
+      rerender(<QuotaUsageCell limits={limits} usage={usage} adaptiveColumns />);
+      expect(container.firstElementChild).toHaveClass("grid-cols-[max-content_minmax(20px,1fr)]");
+      expect(screen.getByText("$29.04 / $150")).toBeInTheDocument();
+      expect(screen.getByText("337 / 2,000")).toBeInTheDocument();
+    } finally {
+      clientWidthSpy.mockRestore();
+    }
   });
 
   test("the matrix tells what is used, what requests in flight hold and the limit apart", () => {

@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import { Asterisk, Plus, X } from "@code-proxy/ui/icons";
 import { VendorIcon } from "@code-proxy/assets";
 import {
+  CountBadge,
   HUE_GLYPH,
   HUE_SOFT,
   cn,
@@ -67,9 +68,9 @@ export function ModelPatternChip({
       )}
       <span className="min-w-0 truncate font-mono">{pattern}</span>
       {wildcard && typeof matchCount === "number" ? (
-        <span className="shrink-0 rounded-full bg-sn-label/[0.06] px-1 text-2xs tabular-nums dark:bg-white/[0.08]">
+        <CountBadge className="ml-0 bg-sn-label/[0.06] dark:bg-white/[0.08]">
           {matchCount}
-        </span>
+        </CountBadge>
       ) : null}
       {onRemove ? (
         <button

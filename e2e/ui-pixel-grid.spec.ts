@@ -3,6 +3,7 @@ import {
   DEFAULT_SCALE_METRICS,
   SCALED_METRICS,
   assertPixelGrid,
+  measurePixelGrid,
 } from "./fixtures/pixelGrid";
 import { PIXEL_GRID_VIEWPORT, setupPixelGridMocks } from "./fixtures/pixelGridMocks";
 
@@ -66,9 +67,31 @@ const GUARDED_PAGES: readonly GuardedPage[] = [
 ];
 
 const SCALE_PROFILES = [
-  { label: "缩放 1.0", uiScale: null, expectedRootPx: 16, expectedVar: "", metrics: DEFAULT_SCALE_METRICS },
-  { label: "缩放 0.9", uiScale: 0.9, expectedRootPx: 14.4, expectedVar: "0.9", metrics: SCALED_METRICS },
-  { label: "缩放 1.25", uiScale: 1.25, expectedRootPx: 20, expectedVar: "1.25", metrics: SCALED_METRICS },
+  {
+    label: "缩放 1.0",
+    uiScale: null,
+    expectedRootPx: 16,
+    expectedVar: "",
+    metrics: DEFAULT_SCALE_METRICS,
+    exemptHscrollRoutes: new Set<string>(),
+  },
+  {
+    label: "缩放 0.9",
+    uiScale: 0.9,
+    expectedRootPx: 14.4,
+    expectedVar: "0.9",
+    metrics: SCALED_METRICS,
+    exemptHscrollRoutes: new Set<string>(),
+  },
+  {
+    label: "缩放 1.25",
+    uiScale: 1.25,
+    expectedRootPx: 20,
+    expectedVar: "1.25",
+    metrics: SCALED_METRICS,
+    // 1.25 缩放档仅对列特别多的请求日志、门户账号豁免 hscroll，hardClip 与 vClip 绝不豁免。
+    exemptHscrollRoutes: new Set<string>(["/runtime/request-logs", "/access/end-users"]),
+  },
 ] as const;
 
 for (const profile of SCALE_PROFILES) {
@@ -87,8 +110,48 @@ for (const profile of SCALE_PROFILES) {
         expect(rootScale.fontSize).toBeCloseTo(profile.expectedRootPx, 1);
         expect(rootScale.scaleVar).toBe(profile.expectedVar);
 
-        await assertPixelGrid(page, profile.metrics, `${profile.label} ${target.route}`);
+        const activeMetrics = profile.exemptHscrollRoutes.has(target.route)
+          ? profile.metrics.filter((metric) => metric !== "hscroll")
+          : profile.metrics;
+        await assertPixelGrid(page, activeMetrics, `${profile.label} ${target.route}`);
       });
     }
   });
 }
+
+test("守卫自证：NumberFlow 首位数字被 overflow-hidden 裁掉时必定报出 hardClip", async ({ page }) => {
+  await page.setViewportSize(PIXEL_GRID_VIEWPORT);
+  await setupPixelGridMocks(page, null);
+  await page.goto("/#/runtime/monitor");
+  await expect(page.locator('.sn-nf[data-nf-style="roll"]').first()).toBeVisible({ timeout: 15_000 });
+
+  const geometry = await page.evaluate(() => {
+    const box = document.createElement("div");
+    box.id = "pixel-grid-self-test-clip";
+    box.style.cssText =
+      "position:fixed;top:16px;left:16px;width:30px;height:24px;overflow:hidden;display:flex;align-items:center;justify-content:flex-end;z-index:9999;";
+    const nf = document.createElement("span");
+    nf.className = "sn-nf";
+    nf.style.cssText = "display:inline-flex;align-items:center;font-size:13px;line-height:20px;white-space:nowrap;flex:none;";
+    const srEl = document.createElement("span");
+    srEl.className = "sn-nf-sr";
+    srEl.textContent = "99,999.46%";
+    nf.appendChild(srEl);
+    for (const ch of "99,999.46%") {
+      const d = document.createElement("span");
+      d.className = "sn-nf-d";
+      d.textContent = ch;
+      nf.appendChild(d);
+    }
+    box.appendChild(nf);
+    document.body.appendChild(box);
+    const boxRect = box.getBoundingClientRect();
+    const nfRect = nf.getBoundingClientRect();
+    return { boxLeft: boxRect.left, nfLeft: nfRect.left, nfWidth: nfRect.width };
+  });
+
+  expect(geometry.nfLeft).toBeLessThan(geometry.boxLeft - 4);
+  const report = await measurePixelGrid(page);
+  expect(report.counts.hardClip).toBeGreaterThan(0);
+  expect(report.samples.hardClip.some((item) => item.includes("左"))).toBe(true);
+});
