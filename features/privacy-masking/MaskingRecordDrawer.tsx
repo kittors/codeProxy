@@ -1,8 +1,8 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, ChevronDown, ChevronUp, ShieldAlert, ShieldCheck } from "@code-proxy/ui/icons";
+import { ArrowRight, ChevronDown, ChevronUp, ShieldCheck } from "@code-proxy/ui/icons";
 import { VendorIcon } from "@code-proxy/assets";
-import { Button, Drawer, SegmentedControl, SkeletonLines } from "@code-proxy/ui";
+import { Button, Callout, Drawer, SegmentedControl, SkeletonLines } from "@code-proxy/ui";
 import type { MaskRecord, MaskRecordDetail, MaskValueHit } from "@code-proxy/api-client";
 import { ACTION_CHIP, FINDER_KEYS, clientMeta, kindStyle, valueShape } from "./maskKinds";
 import { KindDot, useKindLabel } from "./KindChip";
@@ -154,17 +154,11 @@ export function MaskingRecordDrawer({
         </ol>
 
         {data.blocked ? (
-          <div className="flex gap-3 rounded-xl bg-rose-500/[0.07] p-3 dark:bg-rose-400/10">
-            <ShieldAlert size={20} className="mt-0.5 shrink-0 text-rose-600 dark:text-rose-300" aria-hidden="true" />
-            <div className="min-w-0 text-sm">
-              <p className="font-medium text-rose-700 dark:text-rose-200">{t("privacy_masking.detail.held_title")}</p>
-              <p className="mt-0.5 text-xs text-sn-label2">
-                {t("privacy_masking.detail.held_body", {
-                  kinds: [...new Set(data.values.filter((v) => v.action === "block").map((v) => kindLabel(v.kind)))].join("、"),
-                })}
-              </p>
-            </div>
-          </div>
+          <Callout tone="danger" title={t("privacy_masking.detail.held_title")}>
+            {t("privacy_masking.detail.held_body", {
+              kinds: [...new Set(data.values.filter((v) => v.action === "block").map((v) => kindLabel(v.kind)))].join("、"),
+            })}
+          </Callout>
         ) : null}
 
         <section>

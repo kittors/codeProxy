@@ -5,7 +5,9 @@ import {
   Button,
   Callout,
   EmptyState,
+  PageHeader,
   SkeletonSection,
+  StatusTag,
   Tabs,
   TabsContent,
   TabsList,
@@ -106,7 +108,7 @@ function AlertsWorkspace() {
         */}
         <div
           data-scroll-fade-pin="top"
-          className="sticky top-0 z-20 -mx-4 -mt-3 space-y-3 bg-sn-workspace px-4 pt-3 pb-1 sm:-mx-6 sm:-mt-4 sm:px-6 sm:pt-4"
+          className="sticky top-0 z-20 -mx-4 space-y-3 bg-sn-workspace px-4 pt-1 pb-1 sm:-mx-6 sm:px-6"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <TabsList aria-label={t("nav.alerts")} className="max-w-full">
@@ -117,13 +119,9 @@ function AlertsWorkspace() {
             {tab === "events" ? null : (
               <div className="flex flex-wrap items-center gap-2">
                 {dirty ? (
-                  <span
-                    role="status"
-                    className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-2 py-1 text-xs font-medium text-amber-800 dark:text-amber-200"
-                  >
-                    <span aria-hidden="true" className="size-1.5 rounded-full bg-amber-500" />
+                  <StatusTag tone="warn" role="status">
                     {t("alerts_page.unsaved")}
-                  </span>
+                  </StatusTag>
                 ) : null}
                 <Button
                   size="sm"
@@ -208,33 +206,33 @@ export function AlertsPage() {
   const { t } = useTranslation();
   const capabilities = useConfigCapabilities();
 
-  if (capabilities.status === "loading") {
-    return <SkeletonSection rows={4} label={t("common.loading")} />;
-  }
-  if (capabilities.status === "error") {
-    return (
-      <Callout
-        tone="danger"
-        role="alert"
-        title={t("alerts_page.capability_failed")}
-        actions={
-          <Button size="sm" variant="secondary" onClick={capabilities.reload}>
-            {t("common.retry")}
-          </Button>
-        }
-      >
-        {capabilities.message}
-      </Callout>
-    );
-  }
-  if (!capabilities.capabilities.alerts) {
-    return (
-      <EmptyState
-        icon={<BellOff size={20} aria-hidden="true" />}
-        title={t("alerts_page.unsupported_title")}
-        description={t("alerts_page.unsupported_desc")}
-      />
-    );
-  }
-  return <AlertsWorkspace />;
+  return (
+    <section className="flex flex-col">
+      <PageHeader title={t("shell.nav_alerts")} />
+      {capabilities.status === "loading" ? (
+        <SkeletonSection rows={4} label={t("common.loading")} />
+      ) : capabilities.status === "error" ? (
+        <Callout
+          tone="danger"
+          role="alert"
+          title={t("alerts_page.capability_failed")}
+          actions={
+            <Button size="sm" variant="secondary" onClick={capabilities.reload}>
+              {t("common.retry")}
+            </Button>
+          }
+        >
+          {capabilities.message}
+        </Callout>
+      ) : !capabilities.capabilities.alerts ? (
+        <EmptyState
+          icon={<BellOff size={20} aria-hidden="true" />}
+          title={t("alerts_page.unsupported_title")}
+          description={t("alerts_page.unsupported_desc")}
+        />
+      ) : (
+        <AlertsWorkspace />
+      )}
+    </section>
+  );
 }

@@ -218,7 +218,7 @@ describe("privacy masking in the portal", () => {
       await screen.findByText(/Masking is switched off on the server for now/),
     ).toBeInTheDocument();
     // 规则里开着密钥，但服务器没在遮：头卡不能写「脱敏中」
-    const card = screen.getByRole("heading", { name: "Kept from upstream" }).closest("section")!;
+    const card = screen.getByRole("heading", { name: "Intercepted sensitive content" }).closest("section")!;
     expect(within(card).getByText("Off")).toBeInTheDocument();
   });
 });

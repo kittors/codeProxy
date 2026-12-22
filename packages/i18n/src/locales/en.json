@@ -6374,6 +6374,7 @@
     "logs_routing": "Logs & Routing",
     "logs_routing_desc": "Log size limit and routing strategy.",
     "search_hint": "Supports search, prev/next match & keyboard shortcuts.",
+    "search_shortcuts_results": "Enter: next · Shift+Enter: prev · Results:",
     "empty": "Empty",
     "empty_desc": "Server may not have config.yaml or API returned empty.",
     "search_placeholder": "Search config content",
@@ -8962,7 +8963,7 @@
     "days_aria_other": "{{count}} values masked over {{days}} days",
     "day_tip": "{{day}} · {{places}} masked · {{requests}} requests",
     "summary": {
-      "title": "Kept from upstream",
+      "title": "Intercepted sensitive content",
       "subtitle_on": "Masked on the CliRelay server before each request leaves, and put back in each reply",
       "subtitle_off": "Masking is off: new requests go upstream as they are. Below is what was masked before",
       "places_one": "value masked",

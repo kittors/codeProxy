@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, Ban, Boxes, ChevronRight, ShieldAlert, TerminalSquare, X, type SatinIconComponent } from "@code-proxy/ui/icons";
 import { VendorIcon, hasVendorIcon } from "@code-proxy/assets";
-import { Button, NumberFlow, SegmentedControl, SkeletonLines, surface } from "@code-proxy/ui";
+import { Button, EmptyState, NumberFlow, SegmentedControl, SkeletonLines, StatusTag, surface } from "@code-proxy/ui";
 import type { MaskRecord, MaskSummary } from "@code-proxy/api-client";
 import { formatCompact } from "./format";
 import { ACTION_CHIP, clientMeta, maskCategory } from "./maskKinds";
@@ -92,8 +92,8 @@ export function MaskingFeed({
   }, [records, i18n.language, t]);
 
   return (
-    <section className={`${surface({ radius: "3xl" })} @container overflow-hidden`} aria-label={t("privacy_masking.feed.title")}>
-      <div className="flex flex-wrap items-center gap-3 px-5 pt-4">
+    <section className={`${surface({ radius: "xl" })} @container overflow-hidden`} aria-label={t("privacy_masking.feed.title")}>
+      <div className="flex flex-wrap items-center gap-3 px-4 pt-4">
         <SegmentedControl
           size="sm"
           ariaLabel={t("privacy_masking.feed.mode_aria")}
@@ -105,9 +105,9 @@ export function MaskingFeed({
           ]}
         />
         {live ? (
-          <span className="sn-tag sn-ok !h-6" title={t("privacy_masking.feed.live_hint")}>
+          <StatusTag tone="ok" title={t("privacy_masking.feed.live_hint")}>
             {t("privacy_masking.feed.live")}
-          </span>
+          </StatusTag>
         ) : null}
         <span className="flex-1" />
         {filters.map((filter) => (
@@ -115,7 +115,7 @@ export function MaskingFeed({
             key={filter.key}
             type="button"
             onClick={() => onClearFilter(filter.key)}
-            className="sn-btn !h-auto gap-1 !rounded-full !bg-violet-500/10 !py-1 !pr-1.5 !pl-2 !text-xs font-medium !text-violet-700 !shadow-none hover:!bg-violet-500/15 dark:!bg-violet-400/15 dark:!text-violet-200"
+            className="sn-btn !h-6 gap-1 !rounded-full !bg-violet-500/10 !py-0 !pr-1.5 !pl-2 !text-xs font-medium !text-violet-700 !shadow-none hover:!bg-violet-500/15 dark:!bg-violet-400/15 dark:!text-violet-200"
             title={t("privacy_masking.feed.clear_filter")}
           >
             {filter.label}
@@ -124,7 +124,7 @@ export function MaskingFeed({
         ))}
       </div>
 
-      <div className="flex flex-wrap gap-1.5 px-5 pt-3 pb-3" role="group" aria-label={t("privacy_masking.feed.facets_aria")}>
+      <div className="flex flex-wrap gap-1.5 px-4 pt-3 pb-3" role="group" aria-label={t("privacy_masking.feed.facets_aria")}>
         {facets
           .filter((f) => f === "" || counts[f] > 0 || facet === f)
           .map((f) => {
@@ -136,7 +136,7 @@ export function MaskingFeed({
                 aria-pressed={active}
                 onClick={() => onFacet(f)}
                 className={[
-                  "sn-btn !h-auto gap-1.5 !rounded-full !px-3 !py-1 !text-xs !shadow-none",
+                  "sn-btn !h-6 gap-1.5 !rounded-full !px-2 !py-0 !text-xs !shadow-none",
                   active
                     ? "!bg-violet-500/12 !text-violet-700 dark:!bg-violet-400/20 dark:!text-violet-100"
                     : "!bg-sn-label/[0.04] !text-sn-label2 hover:!bg-sn-label/[0.07] dark:!bg-white/[0.06] dark:hover:!bg-white/[0.09]",
@@ -159,14 +159,19 @@ export function MaskingFeed({
           <SkeletonLines rows={5} />
         </div>
       ) : records.length === 0 ? (
-        <p className="px-5 py-14 text-center text-sm text-sn-label3">
-          {filters.length > 0 || facet ? t("privacy_masking.feed.nothing_matches") : t("privacy_masking.feed.nothing_yet")}
-        </p>
+        <EmptyState
+          compact
+          title={
+            filters.length > 0 || facet
+              ? t("privacy_masking.feed.nothing_matches")
+              : t("privacy_masking.feed.nothing_yet")
+          }
+        />
       ) : (
         <div className="pb-2">
           {groups.map((group) => (
             <div key={group.day}>
-              <h3 className="sticky top-0 z-[1] bg-sn-raised/95 px-5 pt-3 pb-1.5 text-xs font-medium text-sn-label3 backdrop-blur-sm">
+              <h3 className="sticky top-0 z-[1] bg-sn-raised/95 px-4 pt-3 pb-1.5 text-xs font-medium text-sn-label3 backdrop-blur-sm">
                 {group.label}
               </h3>
               <ul>
@@ -180,7 +185,7 @@ export function MaskingFeed({
       )}
 
       {mode === "request" ? (
-        <footer className="flex flex-wrap items-center gap-3 px-5 pt-1 pb-4 text-xs text-sn-label3">
+        <footer className="flex flex-wrap items-center gap-3 px-4 pt-1 pb-4 text-xs text-sn-label3">
           <span>{t("privacy_masking.feed.kept_note")}</span>
           <span className="flex-1" />
           {hasMore ? (
@@ -240,7 +245,7 @@ function RecordRow({ record, onOpen }: { record: MaskRecord; onOpen: (record: Ma
       <button
         type="button"
         onClick={() => onOpen(record)}
-        className="group grid w-full grid-cols-[3.25rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-5 py-2 text-left transition-colors hover:bg-sn-label/[0.025] @min-[44rem]:grid-cols-[3.25rem_minmax(0,2fr)_minmax(6rem,1fr)_3rem_1rem] @min-[64rem]:grid-cols-[3.25rem_minmax(0,2fr)_minmax(0,1fr)_minmax(6rem,1.2fr)_3rem_1rem] dark:hover:bg-white/[0.04]"
+        className="group grid w-full grid-cols-[3.25rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-2 text-left transition-colors hover:bg-sn-label/[0.025] @min-[44rem]:grid-cols-[3.25rem_minmax(0,2fr)_minmax(6rem,1fr)_3rem_1rem] @min-[64rem]:grid-cols-[3.25rem_minmax(0,2fr)_minmax(0,1fr)_minmax(6rem,1.2fr)_3rem_1rem] dark:hover:bg-white/[0.04]"
       >
         <span className="text-xs whitespace-nowrap text-sn-label3 tabular-nums">{time}</span>
         <span className="flex min-w-0 items-center gap-1.5 text-sm text-sn-label">
@@ -267,7 +272,7 @@ function RecordRow({ record, onOpen }: { record: MaskRecord; onOpen: (record: Ma
         <span className="hidden min-w-0 truncate text-xs text-sn-label3 @min-[64rem]:block">{record.model}</span>
         <span className="col-span-2 col-start-2 flex min-w-0 flex-wrap items-center gap-1 @min-[44rem]:col-span-1 @min-[44rem]:col-start-auto @min-[44rem]:justify-end-safe">
           {record.blocked ? (
-            <span className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-2xs font-medium ${ACTION_CHIP.block}`}>
+            <span className={`inline-flex h-5 items-center gap-1 rounded px-1.5 text-2xs font-medium leading-4 ${ACTION_CHIP.block}`}>
               <ShieldAlert size={12} aria-hidden="true" />
               {t("privacy_masking.action.block")}
             </span>

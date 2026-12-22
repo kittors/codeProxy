@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Code2, ScrollText, Workflow } from "@code-proxy/ui/icons";
 import type { AuditLogIdentity } from "@code-proxy/api-client";
-import { DetailList, FormSection, Modal, SkeletonLines } from "@code-proxy/ui";
+import { DetailList, FormSection, Modal, SkeletonLines, StatusTag } from "@code-proxy/ui";
 import { asCallChain, formatActor, formatWhatHappened, resultBadge } from "./auditLogFormat";
 
 /**
@@ -47,11 +47,7 @@ export function AuditLogDetailModal({
               {
                 label: t("identity_admin.result"),
                 value: badge ? (
-                  <span
-                    className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${badge.className}`}
-                  >
-                    {t(badge.labelKey)}
-                  </span>
+                  <StatusTag tone={badge.tone}>{t(badge.labelKey)}</StatusTag>
                 ) : null,
               },
               { label: t("identity_admin.actor"), value: formatActor(detail) },
@@ -95,7 +91,7 @@ export function AuditLogDetailModal({
                         {step.step ?? index + 1}
                       </span>
                       {step.layer ? (
-                        <span className="rounded-md bg-sn-label/[0.05] px-1.5 py-0.5 text-2xs font-medium text-sn-label2 dark:bg-white/[0.07]">
+                        <span className="inline-flex h-5 items-center rounded bg-sn-label/[0.05] px-1.5 text-2xs font-medium leading-4 text-sn-label2 dark:bg-white/[0.07]">
                           {step.layer}
                         </span>
                       ) : null}

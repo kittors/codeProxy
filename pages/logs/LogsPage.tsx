@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { logsApi } from "@code-proxy/api-client";
-import { Callout, ConfirmModal } from "@code-proxy/ui";
+import { Callout, ConfirmModal, PageHeader } from "@code-proxy/ui";
 import { useToast } from "@code-proxy/ui";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@code-proxy/ui";
 import { ErrorLogsTab } from "./components/ErrorLogsTab";
@@ -303,12 +303,14 @@ export function LogsPage() {
   return (
     // 不加 overflow-hidden：两个页签的最后一张卡片贴着页面根的底边，裁掉的话卡片投影会被切掉。
     // 高度由整条 flex 链上的 min-h-0 约束，日志列表在卡片内部滚动，不会撑出页面根。
-    <div data-page-fill="md" className="space-y-6 md:flex md:min-h-0 md:flex-1 md:flex-col md:space-y-0 md:gap-4">
+    <div data-page-fill="md" className="md:flex md:min-h-0 md:flex-1 md:flex-col">
       <Tabs value={tab} onValueChange={(next) => setTab(next as typeof tab)}>
-        <TabsList>
-          <TabsTrigger value="content">{t("logs_page.log_content")}</TabsTrigger>
-          <TabsTrigger value="errors">{t("logs_page.error_logs")}</TabsTrigger>
-        </TabsList>
+        <PageHeader title={t("shell.nav_logs")}>
+          <TabsList>
+            <TabsTrigger value="content">{t("logs_page.log_content")}</TabsTrigger>
+            <TabsTrigger value="errors">{t("logs_page.error_logs")}</TabsTrigger>
+          </TabsList>
+        </PageHeader>
 
         <TabsContent value="content" className="md:flex md:min-h-0 md:flex-1">
           <LiveLogsTab

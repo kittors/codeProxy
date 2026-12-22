@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { ShieldOff } from "@code-proxy/ui/icons";
-import { Button, Callout, EmptyState, SkeletonSection } from "@code-proxy/ui";
+import { Button, Callout, EmptyState, PageHeader, SkeletonSection } from "@code-proxy/ui";
 import { useOptionalAuth } from "@app/providers/AuthProvider";
 import { useConfigCapabilities } from "@features/backend-capabilities";
 import { PrivacyMaskingWorkspace } from "@features/privacy-masking";
@@ -18,33 +18,33 @@ export function PrivacyMaskingPage() {
   const capabilities = useConfigCapabilities();
   const canWrite = auth?.can("content_moderation.write") ?? true;
 
-  if (capabilities.status === "loading") {
-    return <SkeletonSection rows={4} label={t("common.loading")} />;
-  }
-  if (capabilities.status === "error") {
-    return (
-      <Callout
-        tone="danger"
-        role="alert"
-        title={t("privacy_masking.capability_failed")}
-        actions={
-          <Button size="sm" variant="secondary" onClick={capabilities.reload}>
-            {t("common.retry")}
-          </Button>
-        }
-      >
-        {capabilities.message}
-      </Callout>
-    );
-  }
-  if (!capabilities.capabilities.privacyMasking) {
-    return (
-      <EmptyState
-        icon={<ShieldOff size={20} aria-hidden="true" />}
-        title={t("privacy_masking.unsupported_title")}
-        description={t("privacy_masking.unsupported_desc")}
-      />
-    );
-  }
-  return <PrivacyMaskingWorkspace scope="tenant" canWrite={canWrite} />;
+  return (
+    <section className="flex flex-col">
+      <PageHeader title={t("shell.nav_privacy_masking")} />
+      {capabilities.status === "loading" ? (
+        <SkeletonSection rows={4} label={t("common.loading")} />
+      ) : capabilities.status === "error" ? (
+        <Callout
+          tone="danger"
+          role="alert"
+          title={t("privacy_masking.capability_failed")}
+          actions={
+            <Button size="sm" variant="secondary" onClick={capabilities.reload}>
+              {t("common.retry")}
+            </Button>
+          }
+        >
+          {capabilities.message}
+        </Callout>
+      ) : !capabilities.capabilities.privacyMasking ? (
+        <EmptyState
+          icon={<ShieldOff size={20} aria-hidden="true" />}
+          title={t("privacy_masking.unsupported_title")}
+          description={t("privacy_masking.unsupported_desc")}
+        />
+      ) : (
+        <PrivacyMaskingWorkspace scope="tenant" canWrite={canWrite} />
+      )}
+    </section>
+  );
 }

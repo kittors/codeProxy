@@ -4918,6 +4918,7 @@
     "logs_routing": "日志与路由",
     "logs_routing_desc": "日志大小限制和路由策略。",
     "search_hint": "支持搜索、上/下匹配和快捷键。",
+    "search_shortcuts_results": "Enter：下一个 · Shift+Enter：上一个 · 结果：",
     "empty": "空",
     "empty_desc": "服务器可能没有 config.yaml 或 API 返回为空。",
     "search_placeholder": "搜索配置内容",
@@ -8902,7 +8903,7 @@
     "days_aria": "{{days}} 天内脱敏 {{count}} 处",
     "day_tip": "{{day}} · {{places}} 处 · {{requests}} 个请求",
     "summary": {
-      "title": "没让上游看到的",
+      "title": "已拦截的敏感内容",
       "subtitle_on": "每个请求离开 CliRelay 前在服务器上脱敏，回复里再换回原样",
       "subtitle_off": "脱敏已关闭，新请求原样发往上游；下面是之前的记录",
       "places": "处已脱敏",

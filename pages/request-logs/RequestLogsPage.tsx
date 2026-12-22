@@ -327,9 +327,8 @@ export function RequestLogsPage() {
 
   return (
     <section data-page-fill="always" className="flex min-h-0 flex-1 flex-col">
-      <h1 className="sr-only">{t("request_logs.title")}</h1>
       <PageHeader
-        title={t("request_logs.heading")}
+        title={t("shell.nav_request_logs")}
         description={
           <RequestLogSummary
             pending={statsPending}
@@ -357,6 +356,7 @@ export function RequestLogsPage() {
             <RequestLogsTimeRangeSelector value={timeRange} onChange={setTimeRange} />
             <MaskToggleButton
               size="md"
+              variant="ghost"
               masked={masked}
               onToggle={() => setMasked((prev) => !prev)}
             />

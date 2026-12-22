@@ -1,4 +1,5 @@
 import type { Dispatch, SetStateAction } from "react";
+import { Download, RefreshCw } from "@code-proxy/ui/icons";
 import type { ErrorLogItem } from "../logsHelpers";
 import { LOG_NEUTRAL_BADGE, getStatusStyles } from "../logsHelpers";
 import { Button, ScrollFade } from "@code-proxy/ui";
@@ -121,7 +122,7 @@ function DiagnosticLine({ label, value }: { label: string; value: string }) {
   return (
     <div className="grid gap-1 text-xs sm:grid-cols-[7rem_minmax(0,1fr)]">
       <span className="text-sn-label3">{label}</span>
-      <code className="min-w-0 break-all rounded-md bg-sn-label/[0.05] px-2 py-1 text-xs text-sn-label2 dark:bg-white/[0.07]">
+      <code className="min-w-0 break-all rounded bg-sn-label/[0.05] px-2 py-0.5 font-mono text-xs leading-4 text-sn-label2 dark:bg-white/[0.07]">
         {value}
       </code>
     </div>
@@ -164,6 +165,7 @@ export function ErrorLogsTab({
             onClick={() => void loadErrorLogs()}
             disabled={errorLogsLoading}
           >
+            <RefreshCw size={14} aria-hidden="true" />
             {t("logs_page.refresh_list")}
           </Button>
         </div>
@@ -182,13 +184,14 @@ export function ErrorLogsTab({
             </div>
             <div className="flex items-center gap-2">
               <TextInput
+                size="sm"
                 value={requestLogId}
                 onChange={(e) => setRequestLogId(e.currentTarget.value)}
                 placeholder={t("logs_page.request_id_placeholder")}
                 name="request_log_id"
                 autoComplete="off"
                 spellCheck={false}
-                className="h-9 w-44 rounded-xl px-3 py-2 text-xs"
+                className="w-44"
               />
               <Button
                 variant="secondary"
@@ -196,6 +199,7 @@ export function ErrorLogsTab({
                 onClick={() => void handleDownloadRequestLog()}
                 disabled={requestLogId.trim().length === 0}
               >
+                <Download size={14} aria-hidden="true" />
                 {t("logs_page.download")}
               </Button>
             </div>
@@ -249,7 +253,7 @@ export function ErrorLogsTab({
                             {badges.map((badge) => (
                               <span
                                 key={badge.key}
-                                className={`inline-flex max-w-full items-center gap-1 rounded-md px-2 py-1 text-xs ${badge.className}`}
+                                className={`inline-flex h-5 max-w-full items-center gap-1 rounded px-2 text-xs leading-4 ${badge.className}`}
                               >
                                 <span className="shrink-0 text-current opacity-65">
                                   {badge.label}
@@ -287,6 +291,7 @@ export function ErrorLogsTab({
                         className="shrink-0 self-start"
                         onClick={() => void downloadErrorLog(file)}
                       >
+                        <Download size={14} aria-hidden="true" />
                         {t("logs_page.download")}
                       </Button>
                     </div>

@@ -1,7 +1,16 @@
-import { useLayoutEffect, useMemo, useRef, type KeyboardEvent } from "react";
+import type { KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { initSeg } from "satin-ui";
-import { HUE_GLYPH, HUE_SOFT, HUE_SOLID, HUE_TILE, useScrollFade } from "@code-proxy/ui";
+import {
+  CountBadge,
+  HUE_GLYPH,
+  HUE_SOFT,
+  HUE_SOLID,
+  HUE_TILE,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  useScrollFade,
+} from "@code-proxy/ui";
 import type { ConfigGroupDef, ConfigNavGroupId, ConfigSectionDef, ConfigSectionId } from "./configSchema";
 
 const cn = (...classes: Array<string | false | null | undefined>) => classes.filter(Boolean).join(" ");
@@ -37,33 +46,6 @@ export function ConfigGroupTabs({
   onChange: (id: ConfigNavGroupId) => void;
 }) {
   const { t } = useTranslation();
-  const listRef = useRef<HTMLDivElement | null>(null);
-  const segRef = useRef<ReturnType<typeof initSeg> | null>(null);
-  const buttonsRef = useRef<Partial<Record<ConfigNavGroupId, HTMLButtonElement | null>>>({});
-  const tabSig = useMemo(() => tabs.map((tab) => tab.def.id).join("\u001f"), [tabs]);
-  const activeIdx = value === null ? -1 : tabs.findIndex((tab) => tab.def.id === value);
-  const activeIdxRef = useRef(activeIdx);
-  activeIdxRef.current = activeIdx;
-
-  useLayoutEffect(() => {
-    const el = listRef.current;
-    if (!el) return undefined;
-    const api = initSeg(el, undefined, activeIdxRef.current, {
-      role: "tab",
-      controlled: true,
-      fitScroll: false,
-      keyboard: false,
-    });
-    segRef.current = api;
-    return () => {
-      api.destroy();
-      if (segRef.current === api) segRef.current = null;
-    };
-  }, [tabSig]);
-
-  useLayoutEffect(() => {
-    segRef.current?.sync(activeIdx, false);
-  }, [activeIdx, tabSig]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const forward = event.key === "ArrowRight" || event.key === "ArrowDown";
@@ -77,75 +59,62 @@ export function ConfigGroupTabs({
     const next = tabs[(index + (forward ? 1 : -1) + tabs.length) % tabs.length];
     if (!next) return;
     onChange(next.def.id);
-    buttonsRef.current[next.def.id]?.focus();
+    event.currentTarget
+      .querySelector<HTMLButtonElement>(`button[data-tab-value="${next.def.id}"]`)
+      ?.focus();
   };
 
   return (
-    <div
-      ref={listRef}
-      role="tablist"
-      aria-label={t("config_ui.groups_label")}
-      onKeyDown={onKeyDown}
-      className="scrollbar-hidden relative flex h-8 max-w-full items-center gap-1 overflow-x-auto rounded-xl bg-sn-sunken p-1"
-    >
-      <span
-        aria-hidden="true"
-        className="sn-thumb pointer-events-none absolute top-1 bottom-1 left-1 z-0 origin-left rounded-[var(--sn-btn-r)] bg-sn-overlay opacity-0 border border-sn-line-control will-change-transform"
-      />
-      {tabs.map(({ def, modified, matches }) => {
-        const selected = def.id === value;
-        const Icon = def.icon;
-        const focusable = selected || (value === null && def.id === tabs[0]?.def.id);
-        return (
-          <button
-            key={def.id}
-            ref={(node) => {
-              buttonsRef.current[def.id] = node;
-            }}
-            type="button"
-            role="tab"
-            id={`${idPrefix}-tab-${def.id}`}
-            aria-selected={selected}
-            aria-controls={panelId}
-            tabIndex={focusable ? 0 : -1}
-            onClick={() => onChange(def.id)}
-            className={cn(
-              "relative z-[1] flex h-6 shrink-0 items-center gap-1.5 rounded-[var(--sn-btn-r)] pr-3 pl-1 text-sm font-medium transition-colors",
-              selected ? "text-sn-label" : "text-sn-label2 hover:text-sn-label",
-            )}
-          >
-            <span
-              aria-hidden="true"
-              className={cn(
-                "relative grid h-5 w-5 shrink-0 place-items-center rounded-md transition-colors [&_svg]:size-3.5",
-                selected
-                  ? cn("bg-sn-accent-soft text-sn-accent-ink icon-hue:shadow-xs", HUE_SOLID[def.hue])
-                  : cn("text-sn-label3", HUE_TILE[def.hue]),
-              )}
+    <Tabs value={value ?? ""} onValueChange={(next) => onChange(next as ConfigNavGroupId)}>
+      <TabsList aria-label={t("config_ui.groups_label")} onKeyDown={onKeyDown}>
+        {tabs.map(({ def, modified, matches }) => {
+          const selected = def.id === value;
+          const Icon = def.icon;
+          const focusable = selected || (value === null && def.id === tabs[0]?.def.id);
+          return (
+            <TabsTrigger
+              key={def.id}
+              value={def.id}
+              id={`${idPrefix}-tab-${def.id}`}
+              aria-controls={panelId}
+              tabIndex={focusable ? 0 : -1}
+              className="!pl-1 !pr-3"
             >
-              <Icon />
-            </span>
-            <span className="relative">{t(`config_ui.groups.${def.id}`)}</span>
-            {matches !== null ? (
               <span
+                aria-hidden="true"
                 className={cn(
-                  "relative min-w-5 rounded-full px-1.5 text-center text-2xs font-semibold tabular-nums",
-                  matches > 0 ? cn("bg-sn-accent-soft text-sn-accent-ink", HUE_SOFT[def.hue]) : "bg-sn-hover text-sn-label3",
+                  "grid h-5 w-5 shrink-0 place-items-center rounded-md transition-colors [&_svg]:size-3.5",
+                  selected
+                    ? cn("bg-sn-accent-soft text-sn-accent-ink icon-hue:shadow-xs", HUE_SOLID[def.hue])
+                    : cn("text-sn-label3", HUE_TILE[def.hue]),
                 )}
               >
-                {matches}
-                <span className="sr-only">{t("config_ui.group_matches", { count: matches })}</span>
+                <Icon />
               </span>
-            ) : modified > 0 ? (
-              <>
-                <span aria-hidden="true" className="relative h-1.5 w-1.5 shrink-0 rounded-full bg-sn-accent colorful:bg-sky-500" />
-                <span className="sr-only">{t("config_ui.section_modified")}</span>
-              </>
-            ) : null}
-          </button>
-        );
-      })}
-    </div>
+              <span>{t(`config_ui.groups.${def.id}`)}</span>
+              {matches !== null ? (
+                <CountBadge
+                  active={selected}
+                  surface="raised"
+                  className={cn(
+                    "ml-0",
+                    matches > 0 && !selected && cn("bg-sn-accent-soft text-sn-accent-ink", HUE_SOFT[def.hue]),
+                  )}
+                >
+                  {matches}
+                  <span className="sr-only">{t("config_ui.group_matches", { count: matches })}</span>
+                </CountBadge>
+              ) : modified > 0 ? (
+                <>
+                  <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-sn-accent colorful:bg-sky-500" />
+                  <span className="sr-only">{t("config_ui.section_modified")}</span>
+                </>
+              ) : null}
+            </TabsTrigger>
+          );
+        })}
+      </TabsList>
+    </Tabs>
   );
 }
 
@@ -191,9 +160,9 @@ export function ConfigSectionChips({
               aria-current={selected ? "true" : undefined}
               onClick={() => onSelect(section.id)}
               className={cn(
-                "sn-btn !h-auto shrink-0 gap-1.5 !rounded-full !border-0 !px-3 !py-1 !text-xs font-medium",
+                "sn-btn sn-sm shrink-0 gap-1.5 !rounded-full px-3 text-xs font-medium",
                 selected
-                  ? cn("!bg-sn-accent-soft !text-sn-accent-ink !shadow-none", HUE_SOFT[section.hue])
+                  ? cn("!bg-sn-accent-soft !text-sn-accent-ink !border-0 !shadow-none", HUE_SOFT[section.hue])
                   : "!bg-sn-raised !text-sn-label2 !border !border-sn-line-control hover:!text-sn-label hover:!border-sn-line-control-hover",
               )}
             >

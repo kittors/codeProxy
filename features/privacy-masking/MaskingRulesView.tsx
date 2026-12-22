@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Check } from "@code-proxy/ui/icons";
-import { SettingGroup, SettingRow } from "@code-proxy/ui";
+import { SettingGroup, SettingRow, StatusTag } from "@code-proxy/ui";
 import {
   privacyMaskingPortalApi,
   type MaskKindAction,
@@ -68,20 +68,9 @@ export function MaskingRulesView({ settings }: { settings: PortalPrivacyMaskSett
   });
 
   const state = (on: boolean) => (
-    <span
-      className={[
-        "inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-medium",
-        on
-          ? "bg-violet-500/10 text-violet-700 dark:bg-violet-400/15 dark:text-violet-200"
-          : "bg-sn-label/[0.05] text-sn-label3 dark:bg-white/[0.07]",
-      ].join(" ")}
-    >
-      <span
-        aria-hidden="true"
-        className={`size-1.5 rounded-full ${on ? "bg-violet-500" : "bg-sn-label3"}`}
-      />
+    <StatusTag tone={on ? "ok" : "neutral"}>
       {on ? t("privacy_masking.portal.state_on") : t("privacy_masking.portal.state_off")}
-    </span>
+    </StatusTag>
   );
   const kindActions = (kinds: string[]) => (
     <ul

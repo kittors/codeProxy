@@ -1,4 +1,5 @@
 import type { Dispatch, SetStateAction } from "react";
+import { Download, RefreshCw, Trash2 } from "@code-proxy/ui/icons";
 import type { ParsedLogLine } from "../logsHelpers";
 import {
   LOG_MUTED_BADGE,
@@ -17,7 +18,7 @@ function Badge({ children, className }: { children: React.ReactNode; className: 
   return (
     <span
       className={[
-        "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold",
+        "inline-flex h-5 shrink-0 items-center rounded-full px-2 text-xs font-medium leading-4",
         className,
       ].join(" ")}
     >
@@ -29,7 +30,7 @@ function Badge({ children, className }: { children: React.ReactNode; className: 
 function RequestPath({ children }: { children: string }) {
   return (
     <code
-      className={`inline-block max-w-full rounded-md px-2 py-0.5 font-mono text-xs font-medium leading-4 ${LOG_NEUTRAL_BADGE}`}
+      className={`inline-block max-w-full rounded-md px-2 py-0 font-mono text-xs font-medium leading-5 ${LOG_NEUTRAL_BADGE}`}
     >
       <span className="break-all">{children}</span>
     </code>
@@ -117,6 +118,7 @@ export function LiveLogsTab({
             onClick={handleRefresh}
             disabled={loading || refreshing}
           >
+            <RefreshCw size={14} aria-hidden="true" />
             {t("logs_page.refresh")}
           </Button>
           <Button
@@ -125,14 +127,16 @@ export function LiveLogsTab({
             onClick={handleDownloadLogs}
             disabled={loading || filteredLines.length === 0}
           >
+            <Download size={14} aria-hidden="true" />
             {t("logs_page.download")}
           </Button>
           <Button
-            variant="secondary-danger"
+            variant="secondary"
             size="sm"
             onClick={() => setConfirmClearOpen(true)}
             disabled={loading || refreshing}
           >
+            <Trash2 size={14} aria-hidden="true" />
             {t("logs_page.clear")}
           </Button>
         </div>
@@ -154,10 +158,9 @@ export function LiveLogsTab({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="text-xs text-sn-label2">{quotaSummary}</div>
             <Button
-              variant="ghost"
+              variant="secondary"
               size="sm"
               onClick={() => setOptionsOpen((prev) => !prev)}
-              className="h-8 px-2 text-xs"
             >
               {optionsOpen ? t("logs_page.collapse_options") : t("logs_page.expand_options")}
             </Button>
@@ -193,7 +196,7 @@ export function LiveLogsTab({
 
       <div
         className={[
-          surface({ radius: "3xl" }),
+          surface({ radius: "xl" }),
           "mt-4 overflow-hidden md:flex md:min-h-0 md:flex-1 md:flex-col",
         ].join(" ")}
       >
@@ -261,47 +264,65 @@ export function LiveLogsTab({
                     .filter(Boolean)
                     .join(" ");
 
+                  const hasMeta = Boolean(
+                    line.level ||
+                      line.source ||
+                      line.requestId ||
+                      typeof line.statusCode === "number" ||
+                      line.latency ||
+                      line.ip ||
+                      line.method ||
+                      line.path,
+                  );
+
                   return (
                     <div
                       key={`${filteredLines.length - visibleLines.length + index}`}
                       className={rowClassName}
                     >
                       <div className="flex items-start gap-3">
-                        <div className="w-36 shrink-0 tabular-nums text-xs text-sn-label3">
+                        <div className="inline-flex h-5 w-36 shrink-0 items-center tabular-nums text-xs leading-4 text-sn-label3">
                           {line.timestamp ?? ""}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            {line.level ? (
-                              <Badge className={levelStyles?.badge ?? ""}>
-                                {line.level.toUpperCase()}
-                              </Badge>
-                            ) : null}
-                            {line.source ? (
-                              <Badge className={LOG_MUTED_BADGE}>{line.source}</Badge>
-                            ) : null}
-                            {line.requestId ? (
-                              <Badge className={`font-mono ${LOG_NEUTRAL_BADGE}`}>
-                                {line.requestId}
-                              </Badge>
-                            ) : null}
-                            {typeof line.statusCode === "number" ? (
-                              <Badge className={getStatusStyles(line.statusCode)}>
-                                {line.statusCode}
-                              </Badge>
-                            ) : null}
-                            {line.latency ? (
-                              <Badge className={LOG_NEUTRAL_BADGE}>{line.latency}</Badge>
-                            ) : null}
-                            {line.ip ? (
-                              <Badge className={`font-mono ${LOG_NEUTRAL_BADGE}`}>{line.ip}</Badge>
-                            ) : null}
-                            {line.method ? (
-                              <Badge className={LOG_NEUTRAL_BADGE}>{line.method}</Badge>
-                            ) : null}
-                            {line.path ? <RequestPath>{line.path}</RequestPath> : null}
-                          </div>
-                          <div className="mt-1 whitespace-pre-wrap break-words font-mono text-xs leading-4 text-sn-label">
+                          {hasMeta ? (
+                            <div className="flex flex-wrap items-center gap-2">
+                              {line.level ? (
+                                <Badge className={levelStyles?.badge ?? ""}>
+                                  {line.level.toUpperCase()}
+                                </Badge>
+                              ) : null}
+                              {line.source ? (
+                                <Badge className={LOG_MUTED_BADGE}>{line.source}</Badge>
+                              ) : null}
+                              {line.requestId ? (
+                                <Badge className={`font-mono ${LOG_NEUTRAL_BADGE}`}>
+                                  {line.requestId}
+                                </Badge>
+                              ) : null}
+                              {typeof line.statusCode === "number" ? (
+                                <Badge className={getStatusStyles(line.statusCode)}>
+                                  {line.statusCode}
+                                </Badge>
+                              ) : null}
+                              {line.latency ? (
+                                <Badge className={LOG_NEUTRAL_BADGE}>{line.latency}</Badge>
+                              ) : null}
+                              {line.ip ? (
+                                <Badge className={`font-mono ${LOG_NEUTRAL_BADGE}`}>{line.ip}</Badge>
+                              ) : null}
+                              {line.method ? (
+                                <Badge className={LOG_NEUTRAL_BADGE}>{line.method}</Badge>
+                              ) : null}
+                              {line.path ? <RequestPath>{line.path}</RequestPath> : null}
+                            </div>
+                          ) : null}
+                          <div
+                            className={[
+                              hasMeta ? "mt-1" : "min-h-5",
+                              "whitespace-pre-wrap break-words font-mono text-xs leading-5 text-sn-label",
+                            ].join(" ")}
+                          >
                             {line.message}
                           </div>
                         </div>

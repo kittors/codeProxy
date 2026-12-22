@@ -10,7 +10,7 @@ import {
 import { Search, SearchX, X } from "@code-proxy/ui/icons";
 import { useTranslation } from "react-i18next";
 import { isDatabaseSetting, type VisualConfigValues } from "@features/visual-config-editor";
-import { Callout, DialogIcon, HUE_GLYPH, SettingGroup, TextInput, useScrollFade } from "@code-proxy/ui";
+import { Callout, DialogIcon, EmptyState, HUE_GLYPH, SettingGroup, surface, Tag, TextInput, useScrollFade } from "@code-proxy/ui";
 import { ConfigFieldRow } from "./ConfigFieldRow";
 import { ConfigGroupTabs, ConfigSectionChips, type ConfigGroupTab } from "./ConfigNavBar";
 import {
@@ -61,9 +61,9 @@ function ConfigSection({
               {t(`config_ui.sections.${section.id}.title`)}
             </h2>
             {modifiedCount > 0 ? (
-              <span className="rounded-full bg-sn-accent-soft px-2 py-px text-2xs font-medium text-sn-accent-ink colorful:bg-sky-500/10 colorful:text-sky-700 colorful:dark:text-sky-300">
+              <Tag tone="neutral">
                 {t("config_ui.modified_count", { count: modifiedCount })}
-              </span>
+              </Tag>
             ) : null}
           </div>
           <p className="mt-0.5 text-sm text-sn-label3">{t(`config_ui.sections.${section.id}.desc`)}</p>
@@ -324,12 +324,13 @@ export function VisualConfigEditor({
           <ResourceProfileBanner values={values} disabled={databaseLocked} onChange={onChange} />
         ) : null}
         {visibleSections.length === 0 ? (
-          <div className="grid place-items-center rounded-xl border border-sn-line bg-sn-raised px-6 py-16 text-center">
-            <SearchX size={20} className="text-sn-label3 icon-hue:text-sky-500" aria-hidden="true" />
-            <p className="mt-3 text-sm font-medium text-sn-label">
-              {t("config_ui.search_empty_title", { query: deferredQuery.trim() })}
-            </p>
-            <p className="mt-1 text-xs text-sn-label3">{t("config_ui.search_empty_desc")}</p>
+          <div className={surface({ radius: "xl" })}>
+            <EmptyState
+              compact
+              icon={<SearchX size={20} aria-hidden="true" />}
+              title={t("config_ui.search_empty_title", { query: deferredQuery.trim() })}
+              description={t("config_ui.search_empty_desc")}
+            />
           </div>
         ) : searching ? (
           // 搜索结果按分组排开，每组前一个小标题，知道命中的设置在哪一组里。
