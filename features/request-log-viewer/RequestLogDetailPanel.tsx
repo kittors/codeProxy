@@ -1,5 +1,5 @@
 import { VendorIcon } from "@code-proxy/assets";
-import { maskSensitiveIdentity } from "@code-proxy/domain";
+import { formatUsd, maskSensitiveIdentity } from "@code-proxy/domain";
 import {
   Button,
   Callout,
@@ -240,7 +240,7 @@ export function RequestLogDetailPanel({
           </Field>
           <Field label={t("request_logs.col_cost")}>
             <span className="tabular-nums">
-              {row.cost > 0 ? `$${row.cost.toFixed(6).replace(/0+$/, "").replace(/\.$/, "")}` : DASH}
+              {row.cost > 0 ? formatUsd(row.cost, { minimumFractionDigits: 2, maximumFractionDigits: 6 }) : DASH}
             </span>
           </Field>
           {row.hasContent && onOpenContent ? (

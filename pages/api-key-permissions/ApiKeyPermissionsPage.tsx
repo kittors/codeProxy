@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { formatInteger } from "@code-proxy/domain";
 import { Copy, MessageSquareText, Pencil, Plus, RefreshCw, Trash2, Users } from "@code-proxy/ui/icons";
 import { endUsersApi, type EndUser } from "@code-proxy/api-client/endpoints/end-users";
 import {
@@ -56,7 +57,7 @@ function ScopeLine({ profile }: { profile: ApiKeyPermissionProfile }) {
       ? t("access_policy.rate_short.concurrency", { value: profile["concurrency-limit"] })
       : null,
     profile["rpm-limit"] > 0
-      ? t("access_policy.rate_short.rpm", { value: profile["rpm-limit"].toLocaleString() })
+      ? t("access_policy.rate_short.rpm", { value: formatInteger(profile["rpm-limit"]) })
       : null,
     profile["tpm-limit"] > 0
       ? t("access_policy.rate_short.tpm", {

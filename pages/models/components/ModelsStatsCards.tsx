@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
+import { formatInteger, formatUsd } from "@code-proxy/domain";
 import { Check, Cpu, Wallet } from "@code-proxy/ui/icons";
-import { Card, DialogIcon, NumberFlow, NumberFlowText, formatUsd } from "@code-proxy/ui";
+import { Card, DialogIcon, NumberFlow, NumberFlowText } from "@code-proxy/ui";
 
 interface ModelsStatsCardsProps {
   stats: {
@@ -10,8 +11,6 @@ interface ModelsStatsCardsProps {
   };
   totalCost: number;
 }
-
-const formatQuotaCost = (value: number): string => (value === 0 ? "$0.00" : formatUsd(value));
 
 export function ModelsStatsCards({ stats, totalCost }: ModelsStatsCardsProps) {
   const { t } = useTranslation();
@@ -28,7 +27,7 @@ export function ModelsStatsCards({ stats, totalCost }: ModelsStatsCardsProps) {
           {t("models_page.available_models")}
         </div>
         <div className="mt-2 text-2xl leading-7 font-semibold tabular-nums text-sn-label">
-          <NumberFlow value={stats.modelCount} format={(v) => Math.round(v).toLocaleString()} />
+          <NumberFlow value={stats.modelCount} format={(v) => formatInteger(v)} />
         </div>
       </Card>
       <Card padding="compact" className="h-full" bodyClassName="mt-0 flex h-full flex-col">
@@ -40,7 +39,7 @@ export function ModelsStatsCards({ stats, totalCost }: ModelsStatsCardsProps) {
           {t("models_page.enabled_models")}
         </div>
         <div className="mt-2 text-2xl leading-7 font-semibold tabular-nums text-sn-label">
-          <NumberFlow value={stats.enabledCount} format={(v) => Math.round(v).toLocaleString()} />
+          <NumberFlow value={stats.enabledCount} format={(v) => formatInteger(v)} />
         </div>
         <div className="mt-1 text-xs leading-4 text-sn-label3">
           <NumberFlowText
@@ -49,7 +48,7 @@ export function ModelsStatsCards({ stats, totalCost }: ModelsStatsCardsProps) {
               count: stats.pricedCount,
               skipInterpolation: true,
             })}
-            tokens={{ count: { value: stats.pricedCount, format: (v) => Math.round(v).toLocaleString() } }}
+            tokens={{ count: { value: stats.pricedCount, format: (v) => formatInteger(v) } }}
           />
         </div>
       </Card>
@@ -63,7 +62,7 @@ export function ModelsStatsCards({ stats, totalCost }: ModelsStatsCardsProps) {
           {t("models_page.quota_cost")}
         </div>
         <div className="mt-2 text-2xl leading-7 font-semibold tabular-nums text-sn-label">
-          <NumberFlow value={totalCost} format={formatQuotaCost} />
+          <NumberFlow value={totalCost} format={(v) => formatUsd(v)} />
         </div>
         <div className="mt-1 text-xs leading-4 text-sn-label3">
           {t("models_page.total_cost")}

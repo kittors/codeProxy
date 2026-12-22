@@ -1,4 +1,5 @@
 import { memo, useMemo, type ReactNode } from "react";
+import { formatInteger, formatPercent, formatUsd } from "@code-proxy/domain";
 import { Activity, CalendarClock, Coins, MessagesSquare, ShieldCheck, Sigma } from "@code-proxy/ui/icons";
 import { AnimatedNumber, Button, Callout, ScrollFade, Skeleton, cn } from "@code-proxy/ui";
 import { Reveal } from "@code-proxy/ui";
@@ -42,8 +43,6 @@ const HEATMAP_LEVEL_CLASSES = [
   "bg-blue-500 dark:bg-blue-400",
 ] as const;
 
-const formatInteger = (value: number) => Math.round(value).toLocaleString();
-
 function localDateKey(date: Date): string {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -85,13 +84,13 @@ function HeatmapTooltip({
       {requests > 0 ? (
         <span className="grid grid-cols-[auto_auto] gap-x-3 gap-y-0.5 tabular-nums">
           <span>{t("apikey_lookup.requests")}</span>
-          <span className="text-right">{requests.toLocaleString()}</span>
+          <span className="text-right">{formatInteger(requests)}</span>
           <span>{t("apikey_lookup.total_sessions")}</span>
-          <span className="text-right">{(point?.sessions ?? 0).toLocaleString()}</span>
+          <span className="text-right">{formatInteger(point?.sessions ?? 0)}</span>
           <span>{t("apikey_lookup.token")}</span>
-          <span className="text-right">{(point?.tokens ?? 0).toLocaleString()}</span>
+          <span className="text-right">{formatInteger(point?.tokens ?? 0)}</span>
           <span>{t("apikey_lookup.total_cost")}</span>
-          <span className="text-right">${(point?.cost ?? 0).toFixed(4)}</span>
+          <span className="text-right">{formatUsd(point?.cost ?? 0)}</span>
         </span>
       ) : (
         <span className="block opacity-70">
@@ -322,7 +321,7 @@ export function UsageTabSection({
       value: (
         <AnimatedNumber
           value={chartStats?.success_rate ?? 0}
-          format={(value) => `${value.toFixed(1)}%`}
+          format={(value) => formatPercent(value)}
         />
       ),
     },

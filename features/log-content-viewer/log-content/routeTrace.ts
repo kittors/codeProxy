@@ -1,3 +1,5 @@
+import { formatDurationMs } from "@code-proxy/domain";
+
 /**
  * 路由轨迹：调度器为一个请求做过的每一步（CliRelay `sdk/cliproxy/routetrace`），写在请求详情的
  * `diagnostic.route_trace` 里——每次上游尝试和它的结果、因并发已满被跳过的账号、排队与等待、
@@ -384,14 +386,7 @@ export function msBetween(from: string, to: string): number | null {
  * 否则 999.6ms 会写成「1000ms」、59.96s 会写成「60.0s」。
  */
 export function formatStepDuration(ms: number): string {
-  const value = Math.max(0, Number.isFinite(ms) ? ms : 0);
-  if (value > 0 && value < 1) return "<1ms";
-  if (Math.round(value) < 1_000) return `${Math.round(value)}ms`;
-  const seconds = value / 1_000;
-  if (Math.round(seconds * 100) < 1_000) return `${seconds.toFixed(2)}s`;
-  if (Math.round(seconds * 10) < 600) return `${seconds.toFixed(1)}s`;
-  const total = Math.round(seconds);
-  return `${Math.floor(total / 60)}m ${String(total % 60).padStart(2, "0")}s`;
+  return formatDurationMs(ms, { subMs: true });
 }
 
 /**

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { formatFixedNumber } from "@code-proxy/domain";
 import { FlaskConical, ShieldCheck, ShieldX, TriangleAlert } from "@code-proxy/ui/icons";
 import {
   contentModerationApi,
@@ -89,7 +90,7 @@ export function ModerationTestModal({ profile, onClose }: ModerationTestModalPro
             <span
               className={`text-xs tabular-nums ${over ? "font-semibold text-rose-600 dark:text-rose-400" : "text-sn-label2"}`}
             >
-              {row.score.toFixed(4)}
+              {formatFixedNumber(row.score, { fractionDigits: 4, useGrouping: false })}
             </span>
           );
         },
@@ -100,7 +101,11 @@ export function ModerationTestModal({ profile, onClose }: ModerationTestModalPro
         align: "end",
         width: 112,
         cell: (row) => (
-          <span className="text-xs tabular-nums text-sn-label3">{row.threshold?.toFixed(4) ?? "--"}</span>
+          <span className="text-xs tabular-nums text-sn-label3">
+            {row.threshold !== undefined
+              ? formatFixedNumber(row.threshold, { fractionDigits: 4, useGrouping: false })
+              : "--"}
+          </span>
         ),
       },
     ],
@@ -243,7 +248,13 @@ export function ModerationTestModal({ profile, onClose }: ModerationTestModalPro
                   <p>
                     {t("content_moderation.highest_category", {
                       category: decision.highest_category,
-                      score: decision.highest_score?.toFixed(4) ?? "0",
+                      score:
+                        decision.highest_score !== undefined
+                          ? formatFixedNumber(decision.highest_score, {
+                              fractionDigits: 4,
+                              useGrouping: false,
+                            })
+                          : "0",
                     })}
                   </p>
                 ) : null}

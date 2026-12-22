@@ -1,21 +1,12 @@
-import { formatNumber } from "@features/monitor-widgets/monitor-utils";
+import { formatCompactNumber } from "@code-proxy/domain";
 
-export const formatCompact = (value: number): string => {
-  if (!Number.isFinite(value)) return "0";
-  const abs = Math.abs(value);
-
-  const compact = (divisor: number, suffix: string) => {
-    const raw = value / divisor;
-    const fixed = raw.toFixed(1);
-    const trimmed = fixed.endsWith(".0") ? fixed.slice(0, -2) : fixed;
-    return `${trimmed}${suffix}`;
-  };
-
-  if (abs >= 1_000_000_000) return compact(1_000_000_000, "b");
-  if (abs >= 1_000_000) return compact(1_000_000, "m");
-  if (abs >= 1_000) return compact(1_000, "k");
-  return formatNumber(value);
-};
+export const formatCompact = (value: number): string =>
+  formatCompactNumber(value, {
+    threshold: 1_000,
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 1,
+    standardMaximumFractionDigits: 0,
+  });
 
 export const formatLocalDateKey = (date: Date): string => {
   const year = date.getFullYear();

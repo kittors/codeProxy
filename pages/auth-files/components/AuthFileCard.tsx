@@ -7,6 +7,8 @@ import { VendorIcon } from "@code-proxy/assets";
 import { Button, EntityCard, HoverTooltip, ProviderTag, Tag, ToggleSwitch, iconHueClass } from "@code-proxy/ui";
 import {
   formatCompactNumber,
+  formatInteger,
+  formatPercent,
   isRuntimeOnlyAuthFile,
   maskSensitiveIdentity,
   normalizeAuthIndexValue,
@@ -119,7 +121,7 @@ export const AuthFileCard = memo(function AuthFileCard({
   openDetail,
   downloadAuthFile,
 }: AuthFileCardProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   const runtimeOnly = isRuntimeOnlyAuthFile(file);
   const fileDisabled = Boolean(file.disabled);
@@ -214,12 +216,12 @@ export const AuthFileCard = memo(function AuthFileCard({
   const actionIconSize = denseCards ? 14 : 16;
   // Chips render only with known data, so no unknown fallbacks here.
   const cycleCallsLabel = t("auth_files.cycle_calls_count", {
-    value: (cycleCalls ?? 0).toLocaleString(i18n.language),
+    value: formatInteger(cycleCalls ?? 0),
   });
   const cycleTokensKnown =
     typeof cycleTotalTokens === "number" && Number.isFinite(cycleTotalTokens);
   const cycleTokensCompact = cycleTokensKnown
-    ? formatCompactNumber(cycleTotalTokens, { locale: i18n.language })
+    ? formatCompactNumber(cycleTotalTokens)
     : "";
   const cycleTokensLabel = (
     <Trans
@@ -231,11 +233,11 @@ export const AuthFileCard = memo(function AuthFileCard({
     <Trans
       i18nKey="auth_files.cycle_tokens_count"
       values={{
-        value: Math.round(cycleTotalTokens ?? 0).toLocaleString(i18n.language),
+        value: formatInteger(cycleTotalTokens ?? 0),
       }}
     />
   );
-  const successRateLabel = `${(successRate ?? 0).toFixed(1)}%`;
+  const successRateLabel = formatPercent(successRate ?? 0);
   const visibleTags = denseCards ? displayTags.slice(0, 1) : displayTags;
   const hiddenTagCount = denseCards ? Math.max(0, displayTags.length - 1) : 0;
 

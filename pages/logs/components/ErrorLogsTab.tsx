@@ -1,5 +1,6 @@
 import type { Dispatch, SetStateAction } from "react";
 import { Download, RefreshCw } from "@code-proxy/ui/icons";
+import { formatInteger } from "@code-proxy/domain";
 import type { ErrorLogItem } from "../logsHelpers";
 import { LOG_NEUTRAL_BADGE, getStatusStyles } from "../logsHelpers";
 import { Button, ScrollFade } from "@code-proxy/ui";
@@ -242,7 +243,7 @@ export function ErrorLogsTab({
                           <p className="break-all font-mono text-xs text-sn-label">{file.name}</p>
                           <p className="mt-1 text-xs text-sn-label2">
                             {typeof file.size === "number"
-                              ? t("logs_page.bytes", { size: file.size.toLocaleString() })
+                              ? t("logs_page.bytes", { size: formatInteger(file.size) })
                               : "--"}{" "}
                             · {modified ?? "--"}
                           </p>

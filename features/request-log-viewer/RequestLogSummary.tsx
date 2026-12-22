@@ -1,11 +1,10 @@
 import {
-  HoverTooltip,
-  NumberFlow,
-  Skeleton,
   formatCompactNumber,
   formatInteger,
+  formatPercent,
   formatUsd,
-} from "@code-proxy/ui";
+} from "@code-proxy/domain";
+import { HoverTooltip, NumberFlow, Skeleton } from "@code-proxy/ui";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -17,7 +16,7 @@ import { useTranslation } from "react-i18next";
  * 真实无该指标（如 0 请求时的成功率、无缓存上报时的缓存命中率）按语义自然隐去，不留横线噪音。
  */
 
-const formatRate = (value: number) => `${value.toFixed(1)}%`;
+const formatRate = (value: number) => formatPercent(value);
 
 function StatSkeleton({ widthClass = "w-10" }: { widthClass?: string }) {
   return (

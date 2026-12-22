@@ -1,17 +1,21 @@
 import { VendorIcon } from "@code-proxy/assets";
 import {
+  formatCompactNumber,
+  formatDurationMs,
+  formatInteger,
+  formatNumber,
+  formatPercent,
+  formatRate,
+  formatUsd,
+} from "@code-proxy/domain";
+import {
   Avatar,
   GridCellTooltip,
   GridTooltipRows,
   StatusTag,
   formatClock,
-  formatCompactNumber,
   formatDateTime,
-  formatDurationMs,
-  formatInteger,
-  formatPercent,
   formatRelativeTime,
-  formatUsd,
   isSameLocalDay,
 } from "@code-proxy/ui";
 import { labCacheRatio, labThroughput, maskLabKey, type LabLogRow } from "./labData";
@@ -305,14 +309,15 @@ export function LatencyCell({ row }: { row: LabLogRow }) {
 
 /** tok/s 的写法：一百以上取整，十以上一位小数，再小两位小数。 */
 export function formatTokensPerSecondValue(value: number): string {
-  if (value >= 100) return formatInteger(value);
-  if (value >= 10) return value.toFixed(1);
-  return value.toFixed(2);
+  return formatRate(value);
 }
 
 const formatSeconds = (ms: number) => {
   const seconds = ms / 1000;
-  return `${seconds >= 10 ? seconds.toFixed(1) : seconds.toFixed(2)} s`;
+  return `${formatNumber(seconds, {
+    minimumFractionDigits: seconds >= 10 ? 1 : 2,
+    maximumFractionDigits: seconds >= 10 ? 1 : 2,
+  })} s`;
 };
 
 const THROUGHPUT_BASIS: Record<"generation" | "total" | "burst", string> = {

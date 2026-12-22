@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { formatFixedNumber, formatInteger } from "@code-proxy/domain";
 import { NumberFlow, NumberFlowText } from "@code-proxy/ui";
 import { Database } from "@code-proxy/ui/icons";
 import { MeterBar, meterTone, type UsageLevel } from "@features/monitor-widgets/monitorVisuals";
@@ -213,7 +214,7 @@ export function ClusterDatabaseCard({
           label={t("cluster_nodes.stat_tps")}
           value={
             view.commitsPerSecond === null ? null : (
-              <NumberFlow value={view.commitsPerSecond} format={(v) => v.toFixed(1)} />
+              <NumberFlow value={view.commitsPerSecond} format={(v) => formatFixedNumber(v, { fractionDigits: 1, useGrouping: false })} />
             )
           }
         />
@@ -221,15 +222,15 @@ export function ClusterDatabaseCard({
           label={t("cluster_nodes.stat_xid")}
           value={<NumberFlow value={db.xid_age} format={formatXid} />}
           level={view.xidLevel}
-          title={t("cluster_nodes.xid_title", { age: db.xid_age.toLocaleString() })}
+          title={t("cluster_nodes.xid_title", { age: formatInteger(db.xid_age) })}
         />
         <Stat
           label={t("cluster_nodes.stat_host_load")}
-          value={hostLoad ? <NumberFlow value={hostLoad.load1} format={(v) => v.toFixed(2)} /> : null}
+          value={hostLoad ? <NumberFlow value={hostLoad.load1} format={(v) => formatFixedNumber(v, { fractionDigits: 2, useGrouping: false })} /> : null}
           title={
             hostLoad
               ? t("cluster_nodes.load_title", {
-                  load: `${hostLoad.load1.toFixed(2)} / ${hostLoad.load5.toFixed(2)} / ${hostLoad.load15.toFixed(2)}`,
+                  load: `${formatFixedNumber(hostLoad.load1, { fractionDigits: 2, useGrouping: false })} / ${formatFixedNumber(hostLoad.load5, { fractionDigits: 2, useGrouping: false })} / ${formatFixedNumber(hostLoad.load15, { fractionDigits: 2, useGrouping: false })}`,
                 })
               : undefined
           }

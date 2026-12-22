@@ -1,4 +1,5 @@
 import type { Dispatch, SetStateAction } from "react";
+import { formatInteger } from "@code-proxy/domain";
 import { Download, RefreshCw, Search, Trash2 } from "@code-proxy/ui/icons";
 import type { ParsedLogLine } from "../logsHelpers";
 import {
@@ -107,7 +108,7 @@ export function LiveLogsTab({
             time: latestLabel,
             max: "{{max}}",
           })}
-          tokens={{ max: { value: filteredLines.length, format: (v) => Math.round(v).toLocaleString() } }}
+          tokens={{ max: { value: filteredLines.length, format: (v) => formatInteger(v) } }}
         />
       }
       actions={
@@ -211,8 +212,8 @@ export function LiveLogsTab({
                   total: "{{total}}",
                 })}
                 tokens={{
-                  visible: { value: visibleLines.length, format: (v) => Math.round(v).toLocaleString() },
-                  total: { value: filteredLines.length, format: (v) => Math.round(v).toLocaleString() },
+                  visible: { value: visibleLines.length, format: (v) => formatInteger(v) },
+                  total: { value: filteredLines.length, format: (v) => formatInteger(v) },
                 }}
               />
               {canLoadMore ? <span>{t("logs_page.scroll_up_hint")}</span> : null}

@@ -1,3 +1,4 @@
+import { formatRate } from "@code-proxy/domain";
 import type { RequestLogsRow } from "./requestLogsRow";
 
 const parseLatencyTextToSeconds = (text: string): number | null => {
@@ -57,7 +58,5 @@ export const computeOutputTokensPerSecond = (row: RequestLogsRow): number | null
 
 export const formatTokensPerSecond = (value: number | null): string => {
   if (!Number.isFinite(value ?? Number.NaN) || !value || value <= 0) return "--";
-  if (value >= 100) return `${Math.round(value)} t/s`;
-  if (value >= 10) return `${value.toFixed(1)} t/s`;
-  return `${value.toFixed(2)} t/s`;
+  return formatRate(value, { unit: " t/s" });
 };

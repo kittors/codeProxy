@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RefreshCw } from "@code-proxy/ui/icons";
+import { formatInteger } from "@code-proxy/domain";
 import { ipAccessApi, type IpAccessEffect, type IpAccessStatus } from "@code-proxy/api-client";
 import {
   Button,
@@ -97,7 +98,7 @@ export function IpAccessPage() {
                       <span className="font-mono leading-none tabular-nums text-sn-label">
                         <NumberFlow
                           value={status.active_rules}
-                          format={(v) => Math.round(v).toLocaleString()}
+                          format={(v) => formatInteger(v)}
                         />
                       </span>
                     </Tag>

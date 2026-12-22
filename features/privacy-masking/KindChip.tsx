@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { formatInteger } from "@code-proxy/domain";
 import { KNOWN_KINDS, kindStyle } from "./maskKinds";
 
 /** 内置类型的名字有译文；用户规则的类型名原样显示。 */
@@ -24,7 +25,7 @@ export function KindChip({ kind, count }: { kind: string; count?: number }) {
     >
       <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${style.dot}`} />
       <span className="truncate">{name}</span>
-      {count !== undefined ? <span className="shrink-0 tabular-nums opacity-80">×{count.toLocaleString()}</span> : null}
+      {count !== undefined ? <span className="shrink-0 tabular-nums opacity-80">×{formatInteger(count)}</span> : null}
     </span>
   );
 }

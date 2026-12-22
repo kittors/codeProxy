@@ -6,7 +6,7 @@ import {
   channelGroupsApi,
   type ChannelGroupChannelDetail,
 } from "@code-proxy/api-client/endpoints/channel-groups";
-import { normalizeProviderKey } from "@code-proxy/domain";
+import { formatInteger, normalizeProviderKey } from "@code-proxy/domain";
 import { useOptionalAuth } from "@app/providers/AuthProvider";
 import {
   ccSwitchImportConfigsApi,
@@ -372,7 +372,7 @@ export function CcSwitchImportSettingsPage() {
           <CountBadge>
             <NumberFlowText
               template="{{count}}"
-              tokens={{ count: { value: configs.length, format: (v) => Math.round(v).toLocaleString() } }}
+              tokens={{ count: { value: configs.length, format: (v) => formatInteger(v) } }}
             />
           </CountBadge>
         }

@@ -11,6 +11,7 @@ import {
   History,
 } from "@code-proxy/ui/icons";
 import type { AuthFileTrendResponse } from "@code-proxy/api-client/endpoints/usage";
+import { formatInteger } from "@code-proxy/domain";
 import { DialogIcon, NumberFlow, type Hue } from "@code-proxy/ui";
 import { QUOTA_HUE } from "../helpers/quotaSeriesColors";
 import { buildTrendQuotaSummary, formatCurrency, formatPercent } from "../hooks/trendQuotaSummary";
@@ -64,8 +65,7 @@ function TrendSummaryTile({
   );
 }
 
-const formatCount = (value: number) =>
-  Number.isFinite(value) ? Math.round(value).toLocaleString() : "0";
+const formatCount = (value: number) => formatInteger(value);
 
 /**
  * 账号详情「用量」页签顶部的统计格：周期请求、费用、Token、预测窗口额度、已消耗、周期开始。
@@ -89,7 +89,7 @@ export function TrendSummaryGrid({
   hideLast7DaysRequests: boolean;
   className: string;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   // Prefer cycle totals when the backend knows the weekly cycle start; otherwise fall back
   // so xAI cards do not show a misleading 0 before weekly_limit snapshots exist.
   const displayCycleRequestTotal =
@@ -163,7 +163,7 @@ export function TrendSummaryGrid({
           value={
             <NumberFlow
               value={displayCycleTotalTokens}
-              format={(v) => Math.round(v).toLocaleString(i18n.language)}
+              format={(v) => formatInteger(v)}
             />
           }
         />

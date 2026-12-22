@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Activity } from "@code-proxy/ui/icons";
 import { HoverTooltip } from "@code-proxy/ui";
-import type { StatusBarData } from "@code-proxy/domain";
+import { formatPercent, type StatusBarData } from "@code-proxy/domain";
 import { QuotaBar } from "@features/quota-preview/QuotaBar";
 
 /**
@@ -39,7 +39,7 @@ export function ProviderSuccessRateBar({ data }: { data: StatusBarData }) {
           label={t("common.success_rate")}
           percent={rate}
           tone={tone}
-          percentText={`${rate.toFixed(1)}%`}
+          percentText={formatPercent(rate)}
           detailText={t("providers.request_total", { count: total })}
           detailIcon={<Activity size={12} className="shrink-0" aria-hidden />}
           testId="provider-success-rate"

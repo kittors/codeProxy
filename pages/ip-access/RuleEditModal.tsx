@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ListChecks, Lock } from "@code-proxy/ui/icons";
+import { formatInteger } from "@code-proxy/domain";
 import { ipAccessApi, type IpAccessRule } from "@code-proxy/api-client";
 import {
   Button,
@@ -140,7 +141,7 @@ export function RuleEditModal({
                 { label: t("ip_access.col_rule_source"), value: t(`ip_access.source_${rule.source}`) },
                 {
                   label: t("ip_access.col_hits"),
-                  value: new Intl.NumberFormat(i18n.language).format(rule.hit_count),
+                  value: formatInteger(rule.hit_count),
                 },
               ]}
             />

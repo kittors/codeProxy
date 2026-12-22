@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import { estimateQuotaBudgetUsd } from "@code-proxy/domain";
+import { estimateQuotaBudgetUsd, formatUsd } from "@code-proxy/domain";
 import type { QuotaItem } from "./quota-types";
 
 /**
@@ -19,27 +19,15 @@ import type { QuotaItem } from "./quota-types";
  */
 export const QUOTA_WINDOW_SIZE_MIN_USED_PERCENT = 5;
 
-const usdCents = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
-// Whole dollars past $1,000, with the fraction digits set explicitly: older ICU
-// builds otherwise print "$1,234.0" for the same options (see the compact
-// currency drift between Node versions).
-const usdWhole = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 0,
-});
-
 export const formatQuotaSpendUsd = (value: number): string => {
-  if (!Number.isFinite(value) || value <= 0) return usdCents.format(0);
+  if (!Number.isFinite(value) || value <= 0) return formatUsd(0);
   // A few requests on a cheap model round to $0.00, which would read as unused.
-  if (value < 0.005) return "<$0.01";
-  return value >= 1000 ? usdWhole.format(value) : usdCents.format(value);
+  return formatUsd(value, {
+    floor: 0.005,
+    floorLabel: "$0.01",
+    wholeThreshold: 1000,
+    fractionDigits: value >= 1000 ? 0 : 2,
+  });
 };
 
 export type QuotaWindowSpend = {

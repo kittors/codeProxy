@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { formatInteger } from "@code-proxy/domain";
 import type { MaskDay } from "@code-proxy/api-client";
 
 /**
@@ -31,8 +32,8 @@ export function MaskingDayBars({ days }: { days: MaskDay[] }) {
           ? null
           : t("privacy_masking.day_tip", {
               day: dayName(shown),
-              places: days[shown].places.toLocaleString(i18n.language),
-              requests: days[shown].requests.toLocaleString(i18n.language),
+              places: formatInteger(days[shown].places),
+              requests: formatInteger(days[shown].requests),
             })}
       </div>
       <div className={`flex h-12 items-end ${days.length > 14 ? "gap-1" : "gap-1.5"}`}>

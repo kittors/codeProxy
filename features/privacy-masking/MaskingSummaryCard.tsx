@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { ShieldCheck, ShieldOff } from "@code-proxy/ui/icons";
 import { AnimatedNumber, Button, EmptyState, NumberFlow, SegmentedControl, Skeleton, StatusTag, surface } from "@code-proxy/ui";
 import type { MaskSummary } from "@code-proxy/api-client";
+import { formatInteger } from "@code-proxy/domain";
 import { formatCompact } from "./format";
 import { MaskingDayBars } from "./MaskingDayBars";
 import { MaskingFlow } from "./MaskingFlow";
@@ -35,7 +36,7 @@ export function MaskingSummaryCard({
   onOpenSettings: () => void;
   scope?: "tenant" | "portal";
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const card = `${surface({ radius: "xl" })} p-4`;
 
   if (summary && summary.requests === 0 && !enabled) {
@@ -101,7 +102,7 @@ export function MaskingSummaryCard({
               <div className="flex items-baseline gap-2">
                 <AnimatedNumber
                   value={summary.places}
-                  format={(v) => Math.round(v).toLocaleString(i18n.language)}
+                  format={(v) => formatInteger(v)}
                   className="text-4xl leading-10 font-semibold tracking-tight text-sn-label tabular-nums"
                 />
               </div>

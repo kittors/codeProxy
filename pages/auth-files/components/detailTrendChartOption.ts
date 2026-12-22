@@ -1,3 +1,4 @@
+import { formatUsd } from "@code-proxy/domain";
 import { chartAxisStyle, chartGradient, chartPalette, chartTooltipStyle } from "@code-proxy/ui";
 import { quotaSeriesColor } from "../helpers/quotaSeriesColors";
 import { formatTrendChartTooltip } from "./trendTooltipFormatter";
@@ -113,8 +114,10 @@ export function buildDetailTrendChartOption({
           ...valueAxisLabel,
           formatter: (value: number) => {
             if (!Number.isFinite(value)) return "$0";
-            if (Math.abs(value) < 1) return `$${value.toFixed(3)}`;
-            return `$${value.toFixed(1)}`;
+            return formatUsd(value, {
+              minimumFractionDigits: 0,
+              maximumFractionDigits: Math.abs(value) < 1 ? 3 : 1,
+            });
           },
         },
         splitLine: { show: false },

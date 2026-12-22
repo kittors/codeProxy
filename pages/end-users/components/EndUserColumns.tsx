@@ -27,7 +27,7 @@ import {
   cn,
   type DataGridColumn,
 } from "@code-proxy/ui";
-import { maskSensitiveIdentity } from "@code-proxy/domain";
+import { formatInteger, maskSensitiveIdentity } from "@code-proxy/domain";
 import { AccessFreezeChips } from "@features/access-freeze";
 import { PolicyBadges, QuotaUsageCell, formatQuotaAmount, formatUsdAmount } from "@features/access-policy";
 import { hasResettableQuota } from "../endUserForm";
@@ -151,7 +151,7 @@ function SourceCell({
 function RateCell({ row, t }: { row: EndUser; t: Translate }) {
   const parts = [
     row["concurrency-limit"] ? t("access_policy.rate_short.concurrency", { value: row["concurrency-limit"] }) : null,
-    row["rpm-limit"] ? t("access_policy.rate_short.rpm", { value: row["rpm-limit"].toLocaleString() }) : null,
+    row["rpm-limit"] ? t("access_policy.rate_short.rpm", { value: formatInteger(row["rpm-limit"]) }) : null,
     row["tpm-limit"]
       ? t("access_policy.rate_short.tpm", { value: formatQuotaAmount("tokens", row["tpm-limit"], { compact: true }) })
       : null,

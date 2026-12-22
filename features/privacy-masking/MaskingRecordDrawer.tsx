@@ -4,6 +4,7 @@ import { ArrowRight, ChevronDown, ChevronUp, ShieldCheck } from "@code-proxy/ui/
 import { VendorIcon } from "@code-proxy/assets";
 import { Button, Callout, Drawer, SegmentedControl, SkeletonLines } from "@code-proxy/ui";
 import type { MaskRecord, MaskRecordDetail, MaskValueHit } from "@code-proxy/api-client";
+import { formatNumber } from "@code-proxy/domain";
 import { ACTION_CHIP, FINDER_KEYS, clientMeta, kindStyle, valueShape } from "./maskKinds";
 import { KindDot, useKindLabel } from "./KindChip";
 
@@ -55,7 +56,11 @@ export function MaskingRecordDrawer({
     second: "2-digit",
   });
   const restored = data.restored ?? data.values.reduce((sum, v) => sum + (v.restored ?? 0), 0);
-  const took = data.took_us ? (data.took_us >= 1000 ? `${(data.took_us / 1000).toFixed(1)} ms` : `${data.took_us} µs`) : "";
+  const took = data.took_us
+    ? data.took_us >= 1000
+      ? `${formatNumber(data.took_us / 1000, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ms`
+      : `${data.took_us} µs`
+    : "";
 
   const steps: Array<{ title: string; sub: string; tone?: "held" | "muted" }> = [
     { title: t("privacy_masking.detail.step_received"), sub: t("privacy_masking.detail.from", { client: clientName }) },

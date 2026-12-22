@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "satin-ui/react";
+import { formatUsd } from "@code-proxy/domain";
 import {
   apiKeyBillingApi,
   type APIKeyBillingOverview,
@@ -279,11 +280,11 @@ export function KeyBillingPanel({
               <div className="font-mono font-semibold tabular-nums text-[var(--sn-label)]">
                 {target.lifetime_limit_usd > 0 ? (
                   <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                    <NumberFlow value={remainingUsd} format={(v) => `$${v.toFixed(2)}`} />
+                    <NumberFlow value={remainingUsd} format={(v) => formatUsd(v)} />
                     <span>/</span>
                     <NumberFlow
                       value={target.lifetime_limit_usd}
-                      format={(v) => `$${v.toFixed(2)}`}
+                      format={(v) => formatUsd(v)}
                     />
                   </span>
                 ) : (

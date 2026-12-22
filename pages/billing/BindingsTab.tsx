@@ -7,6 +7,7 @@ import {
   type BillingPlan,
   type BillingTargetKind,
 } from "@code-proxy/api-client";
+import { formatUsd } from "@code-proxy/domain";
 import {
   Button,
   Checkbox,
@@ -334,7 +335,7 @@ export function BindingsTab({
               <div className="truncate font-mono text-2xs text-sn-label3">
                 {b.lifetime_limit_usd > 0
                   ? t("billing_admin.lifetime_cap", {
-                      usd: b.lifetime_limit_usd.toFixed(2),
+                      usd: formatUsd(b.lifetime_limit_usd, { symbol: false, fractionDigits: 2 }),
                     })
                   : t("billing.unlimited_quota")}
               </div>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CalendarClock, Check, Coins, RotateCcw, Tag, Wallet } from "@code-proxy/ui/icons";
+import { formatUsd } from "@code-proxy/domain";
 import type { PortalBillingPlan, PortalBillingTarget } from "@code-proxy/api-client";
 import { Button, TextInput, cn, surface } from "@code-proxy/ui";
 import { describePlanBenefits, formatYuan, planKindLabel } from "./billingFormat";
@@ -86,7 +87,10 @@ export function PlanPickerPanel({
 
   const estimatedCustomUsd =
     selectedPlan?.kind === "custom_quota" && customAmountCents > 0
-      ? ((customAmountCents / 100) * selectedPlan.rate_usd_per_cny).toFixed(2)
+      ? formatUsd((customAmountCents / 100) * selectedPlan.rate_usd_per_cny, {
+          symbol: false,
+          fractionDigits: 2,
+        })
       : "0.00";
 
   if (target.plans.length === 0) {
