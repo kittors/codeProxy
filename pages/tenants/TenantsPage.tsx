@@ -173,6 +173,7 @@ export function TenantsPage() {
           const isSystemTenant = item.type === "system";
           return (
             <GridRowActions
+              maxInline={4}
               moreLabel={t("common.more_actions")}
               actions={[
                 {

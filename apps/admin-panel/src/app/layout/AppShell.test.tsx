@@ -508,7 +508,9 @@ describe("AppShell navigation layout", () => {
     expect(moderation).toHaveAttribute("href", "/access/content-moderation");
     expect(moderation).toHaveAttribute("aria-current", "page");
     expect(
-      screen.getByRole("heading", { name: /Content Moderation|内容审核|Модерация контента/i }),
+      within(screen.getByRole("banner")).getByText(
+        /Content Moderation|内容审核|Модерация контента/i,
+      ),
     ).toBeInTheDocument();
 
     // 展开的列表里子项只有文字；菜单配的图标出现在收起后的分区浮层里。
@@ -529,7 +531,9 @@ describe("AppShell navigation layout", () => {
     renderShell("/runtime/content-moderation");
 
     expect(
-      screen.getByRole("heading", { name: /Content Moderation|内容审核|Модерация контента/i }),
+      within(screen.getByRole("banner")).getByText(
+        /Content Moderation|内容审核|Модерация контента/i,
+      ),
     ).toBeInTheDocument();
   });
 

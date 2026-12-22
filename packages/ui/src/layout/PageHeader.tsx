@@ -33,7 +33,7 @@ export function PageHeader({
   const isTextDescription = typeof description === "string" || typeof description === "number";
 
   return (
-    <header
+    <div
       {...rest}
       data-page-header=""
       className={cn("mb-4 shrink-0 min-w-0", className)}
@@ -68,6 +68,6 @@ export function PageHeader({
       {children != null && children !== false ? (
         <div className="mt-3 min-w-0">{children}</div>
       ) : null}
-    </header>
+    </div>
   );
 }

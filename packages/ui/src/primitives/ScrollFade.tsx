@@ -17,9 +17,11 @@ export const ScrollFade = forwardRef<
     axis?: "x" | "y";
     /** 使用 Satin 悬浮细滚动条（0px 布局占位，不挤占右侧内容宽度）。 */
     overlayScrollbar?: boolean;
+    /** 纵向滚到边界的行为：none 会一直锁定 overscroll-behavior-y: none。 */
+    overscroll?: "auto" | "contain" | "chain" | "none";
   }
 >(function ScrollFade(
-  { fadeSize = 28, axis = "y", overlayScrollbar = false, className, ...rest },
+  { fadeSize = 28, axis = "y", overlayScrollbar = false, overscroll = "auto", className, ...rest },
   forwardedRef,
 ) {
   const fade = useScrollFade<HTMLDivElement>({ size: fadeSize, axis });
@@ -41,13 +43,14 @@ export const ScrollFade = forwardRef<
       fade: "none",
       bar: "auto",
       barInset: 2,
-      overscroll: "auto",
+      overscroll: overscroll === "none" ? "contain" : overscroll,
     });
+    if (overscroll === "none") el.style.overscrollBehaviorY = "none";
     api.box.classList.add("flex", "min-h-0", "flex-1", "flex-col");
     return () => {
       api.destroy();
     };
-  }, [overlayScrollbar]);
+  }, [overlayScrollbar, overscroll]);
 
   return (
     <div

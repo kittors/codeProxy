@@ -26,12 +26,8 @@ const CMDK_SHORTCUT =
  * 壳层顶栏（落在 --sn-shell 统一底座上，高 44px 与左侧 Sidebar 顶栏严格齐平同中轴）：
  * 左侧是「分区 / 页面」位置提示（手机上多一个打开抽屉的按钮），右侧是 ⌘K 命令面板入口、
  * 切换租户、语言、主题与外观（外观在侧边抽屉里调）。
- *
- * 页面标题仍是一个只给读屏的 h1：各页面自己的卡片里已经有可见标题，这里再放一个可见的
- * 大标题会重复，也会让「按名称找 heading」的测试多匹配一个。
  */
 export function ShellTopBar({
-  titleKey,
   sectionLabel,
   pageLabel,
   isMobile,
@@ -39,7 +35,6 @@ export function ShellTopBar({
   onToggleMobileNav,
   onOpenCommandPalette,
 }: {
-  titleKey: string;
   sectionLabel: string | null;
   pageLabel: string | null;
   isMobile: boolean;
@@ -51,7 +46,6 @@ export function ShellTopBar({
 
   return (
     <header className="z-20 flex h-11 shrink-0 items-center gap-2 px-4 md:border-l md:border-transparent lg:px-6">
-      <h1 className="sr-only">{t(titleKey)}</h1>
       {isMobile ? (
         <button
           type="button"

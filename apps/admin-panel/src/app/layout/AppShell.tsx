@@ -184,7 +184,6 @@ export function AppShell({ children, onLogout }: PropsWithChildren<{ onLogout?: 
         )}
         <div className="sn-app-shell flex min-w-0 flex-1 flex-col overflow-hidden">
           <ShellTopBar
-            titleKey={titleKey}
             sectionLabel={sectionLabel}
             pageLabel={pageLabel}
             isMobile={isMobile}
@@ -212,6 +211,7 @@ export function AppShell({ children, onLogout }: PropsWithChildren<{ onLogout?: 
              */}
             <ScrollFade
               overlayScrollbar
+              overscroll="none"
               className="flex-1 overflow-x-hidden overflow-y-auto pointer-fine:overscroll-y-none"
             >
               {/*

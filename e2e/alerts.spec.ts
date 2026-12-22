@@ -545,7 +545,7 @@ test("a read-only account can look but not change", async ({ page }) => {
 test("the pool capacity card stays away when the backend does not declare it", async ({ page }) => {
   const mock = await mockApis(page, { capabilities: { alerts: true } });
   await page.goto("/#/models/channel-groups");
-  await expect(page.getByRole("heading", { name: "渠道分组管理" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "渠道分组" })).toBeVisible();
   await expect(page.getByRole("region", { name: "池容量" })).toHaveCount(0);
   expect(mock.requests.filter((request) => request.path === "/ai-accounts/pool-capacity")).toEqual(
     [],
@@ -556,7 +556,7 @@ test("the pool capacity card stays away without auth_files.read", async ({ page 
   const mock = await mockApis(page, { permissions: ["routing.read", "api_keys.read"] });
   await page.goto("/#/models/channel-groups");
   // 页面照常打开（路由权限是 routing.read），只是没有池容量卡，也没有去请求那个接口。
-  await expect(page.getByRole("heading", { name: "渠道分组管理" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "渠道分组" })).toBeVisible();
   await expect(page.getByRole("region", { name: "池容量" })).toHaveCount(0);
   expect(mock.requests.filter((request) => request.path === "/ai-accounts/pool-capacity")).toEqual(
     [],

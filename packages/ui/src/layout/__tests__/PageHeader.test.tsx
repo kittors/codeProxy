@@ -22,7 +22,7 @@ describe("PageHeader", () => {
     expect(screen.getByRole("button", { name: "新建租户" })).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "tabs" })).toBeInTheDocument();
 
-    const header = heading.closest("header");
+    const header = heading.closest("[data-page-header]");
     expect(header).toHaveAttribute("data-page-header");
     expect(header).toHaveClass("mb-4");
   });
@@ -38,7 +38,7 @@ describe("PageHeader", () => {
 
   it("omits empty description and children slots", () => {
     const { container } = render(<PageHeader title="仅标题" />);
-    const header = container.querySelector("header");
+    const header = container.querySelector("[data-page-header]");
     expect(header?.children).toHaveLength(1);
   });
 });
