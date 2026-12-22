@@ -1011,8 +1011,8 @@ describe("ModelsPage", () => {
     expect(await screen.findByRole("option", { name: "OpenAI" })).toBeInTheDocument();
     expect(await screen.findByRole("option", { name: "Anthropic" })).toBeInTheDocument();
 
-    await userEvent.type(screen.getByPlaceholderText(/search or add owner/i), "new-owner");
-    await userEvent.click(await screen.findByRole("option", { name: /add "new-owner"/i }));
+    await userEvent.type(screen.getByPlaceholderText(/search or create owner/i), "new-owner");
+    await userEvent.click(await screen.findByRole("option", { name: /new "new-owner"/i }));
     await userEvent.click(within(dialog).getByRole("button", { name: /^save$/i }));
 
     await waitFor(() => {
@@ -1029,7 +1029,7 @@ describe("ModelsPage", () => {
     renderPage();
 
     await screen.findByText("gpt-image-2");
-    await userEvent.click(screen.getByRole("button", { name: /add model/i }));
+    await userEvent.click(screen.getByRole("button", { name: /new model/i }));
 
     const dialog = await screen.findByRole("dialog");
     await userEvent.type(within(dialog).getByLabelText(/model id/i), "claude-sonnet-4.5");
@@ -1110,9 +1110,9 @@ describe("ModelsPage", () => {
     const ownerSidebar = await screen.findByTestId("owner-sidebar-card");
     await userEvent.click(within(ownerSidebar).getByRole("button", { name: /^openai/i }));
     const libraryCard = await screen.findByTestId("model-library-card");
-    await userEvent.click(within(libraryCard).getByRole("button", { name: /add model/i }));
+    await userEvent.click(within(libraryCard).getByRole("button", { name: /new model/i }));
 
-    const dialog = await screen.findByRole("dialog", { name: /add model/i });
+    const dialog = await screen.findByRole("dialog", { name: /new model/i });
     const modelIdInput = within(dialog).getByRole("combobox", { name: /model id/i });
     await userEvent.click(modelIdInput);
 
@@ -1174,8 +1174,8 @@ describe("ModelsPage", () => {
     await userEvent.click(await screen.findByRole("tab", { name: /model library/i }));
     const libraryCard = await screen.findByTestId("model-library-card");
 
-    await userEvent.click(within(libraryCard).getByRole("button", { name: /add model/i }));
-    const dialog = await screen.findByRole("dialog", { name: /add model/i });
+    await userEvent.click(within(libraryCard).getByRole("button", { name: /new model/i }));
+    const dialog = await screen.findByRole("dialog", { name: /new model/i });
     await userEvent.type(within(dialog).getByLabelText(/model id/i), "custom-library-model");
     await userEvent.click(within(dialog).getByRole("combobox", { name: /owner/i }));
     await userEvent.click(await screen.findByRole("option", { name: "Anthropic" }));
@@ -1288,8 +1288,8 @@ describe("ModelsPage", () => {
     const ownerSidebar = await screen.findByTestId("owner-sidebar-card");
     expect(within(ownerSidebar).getByText("Acme AI")).toBeInTheDocument();
 
-    await userEvent.click(within(ownerSidebar).getByRole("button", { name: /add owner/i }));
-    const ownerDialog = await screen.findByRole("dialog", { name: /add owner/i });
+    await userEvent.click(within(ownerSidebar).getByRole("button", { name: /new owner/i }));
+    const ownerDialog = await screen.findByRole("dialog", { name: /new owner/i });
     await userEvent.type(within(ownerDialog).getByLabelText(/owner value/i), "new-lab");
     await userEvent.type(within(ownerDialog).getByLabelText(/owner label/i), "New Lab");
     await userEvent.click(within(ownerDialog).getByRole("button", { name: /^save$/i }));
@@ -1306,8 +1306,8 @@ describe("ModelsPage", () => {
     });
 
     await userEvent.click(screen.getByRole("tab", { name: /active models/i }));
-    await userEvent.click(screen.getByRole("button", { name: /add model/i }));
-    const modelDialog = await screen.findByRole("dialog", { name: /add model/i });
+    await userEvent.click(screen.getByRole("button", { name: /new model/i }));
+    const modelDialog = await screen.findByRole("dialog", { name: /new model/i });
     await userEvent.click(within(modelDialog).getByRole("combobox", { name: /owner/i }));
 
     expect(await screen.findByRole("option", { name: "Acme AI" })).toBeInTheDocument();

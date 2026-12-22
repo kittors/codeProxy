@@ -347,10 +347,10 @@ describe("AuthFileDetailModal", () => {
     expect(screen.getByRole("tab", { name: "Fields" })).toBeInTheDocument();
     expect(screen.queryByText("Last 7 days requests")).not.toBeInTheDocument();
     expectSummaryCard("Current weekly cycle", "2");
-    expectSummaryCard("Current cycle cost", "$1.2345");
+    expectSummaryCard("Current cycle cost", "$1.23");
     expectSummaryCard("Current cycle tokens", "1,234,567");
-    expectSummaryCard("Predicted 5-hour window quota", "$0.0500");
-    expectSummaryCard("Predicted weekly window quota", "$15.4312");
+    expectSummaryCard("Predicted 5-hour window quota", "$0.05");
+    expectSummaryCard("Predicted weekly window quota", "$15.43");
     expectSummaryCard("Weekly quota used", "8%");
     expect(screen.getByRole("dialog", { name: "Codex Primary" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Download" })).toBeEnabled();
@@ -395,7 +395,7 @@ describe("AuthFileDetailModal", () => {
       expect(hueTile?.className ?? "").not.toMatch(hueClass);
     }
     const costCard = screen.getByText("Current cycle cost").closest("div") as HTMLElement;
-    expect(within(costCard).getByText("$1.2345").closest("p")).toHaveClass("text-sn-label");
+    expect(within(costCard).getByText("$1.23").closest("p")).toHaveClass("text-sn-label");
   });
 
   test("hides zero and empty summary cards when Codex trend data is incomplete", () => {
@@ -450,7 +450,7 @@ describe("AuthFileDetailModal", () => {
     expect(screen.getByRole("dialog", { name: "pcamtu927@gmail.com" })).toBeInTheDocument();
     expect(screen.getByText("PLUS")).toBeInTheDocument();
     expect(screen.getByText("Current cycle cost")).toBeInTheDocument();
-    expect(screen.getByText("$1.2345")).toBeInTheDocument();
+    expect(screen.getByText("$1.23")).toBeInTheDocument();
   });
 
   test("keeps the usage cost card visible for codex files inferred from dotted email file names", () => {
@@ -463,7 +463,7 @@ describe("AuthFileDetailModal", () => {
 
     expect(screen.getByRole("tab", { name: "Usage" })).toBeInTheDocument();
     expect(screen.getByText("Current cycle cost")).toBeInTheDocument();
-    expect(screen.getByText("$1.2345")).toBeInTheDocument();
+    expect(screen.getByText("$1.23")).toBeInTheDocument();
   });
 
   test("keeps the rendered trend visible while a background refresh is running", () => {
@@ -619,10 +619,10 @@ describe("AuthFileDetailModal", () => {
       },
     });
 
-    expectSummaryCard("Current cycle cost", "$7.3520");
+    expectSummaryCard("Current cycle cost", "$7.35");
     expectSummaryCard("Weekly quota used", "6%");
     // $7.352 / 6% ≈ $122.5333 full weekly window budget.
-    expectSummaryCard("Predicted weekly window quota", "$122.5333");
+    expectSummaryCard("Predicted weekly window quota", "$122.53");
     expect(screen.queryByText("Predicted 5-hour window quota")).not.toBeInTheDocument();
     // Without an attributable figure the pool-wide percent is all there is, so
     // the derivation hint and the external-consumption card stay hidden.
@@ -671,8 +671,8 @@ describe("AuthFileDetailModal", () => {
     // Total consumption still reads 19% — that is what the account spent.
     expectSummaryCard("Weekly quota used", "19%");
     // $128.4874 / 16% = $803.0462, not the $676.2496 that 19% produced.
-    expectSummaryCard("Predicted weekly window quota", "$803.0462");
-    expect(screen.queryByText("$676.2496")).not.toBeInTheDocument();
+    expectSummaryCard("Predicted weekly window quota", "$803.05");
+    expect(screen.queryByText("$676.25")).not.toBeInTheDocument();
 
     // The two percentages differ on purpose, so the panel says which one the
     // projection used and how much of the pool went elsewhere.
@@ -713,7 +713,7 @@ describe("AuthFileDetailModal", () => {
       },
     });
 
-    expectSummaryCard("Predicted weekly window quota", "$122.5333");
+    expectSummaryCard("Predicted weekly window quota", "$122.53");
     // Nothing to attribute means nothing to explain or to call external.
     expect(
       screen.queryByText("Derived from the 6% this proxy consumed"),
@@ -766,8 +766,8 @@ describe("AuthFileDetailModal", () => {
     expectSummaryCard("Current weekly cycle", "42");
     expectSummaryCard("Weekly quota used", "8%");
     // $1.2 / 8% = $15.0000 weekly budget; 5h remaining 80% => used 20%, $0.05 / 20% = $0.2500.
-    expectSummaryCard("Predicted weekly window quota", "$15.0000");
-    expectSummaryCard("Predicted 5-hour window quota", "$0.2500");
+    expectSummaryCard("Predicted weekly window quota", "$15.00");
+    expectSummaryCard("Predicted 5-hour window quota", "$0.25");
   });
 
   test("hides empty identity fingerprint field rows", () => {
@@ -1236,8 +1236,10 @@ describe("AuthFileDetailModal", () => {
     expect(within(grid).queryByText("Disabled")).not.toBeInTheDocument();
     expect(within(grid).getByPlaceholderText("e.g. team-a")).toHaveValue("team-a");
     expect(within(grid).getByLabelText("proxy_id (proxy pool)")).toBeInTheDocument();
-    // 已有的代理地址拆成结构化的协议 / 主机 / 端口回填，标题统一为括号式可选标注。
-    expect(within(grid).getByText("Proxy address (optional)")).toBeInTheDocument();
+    // 已有的代理地址拆成结构化的协议 / 主机 / 端口回填，标题后跟独立的 Optional 标注。
+    const proxyHeading = within(grid).getByText("Proxy address");
+    expect(proxyHeading).toBeInTheDocument();
+    expect(proxyHeading).toHaveTextContent("Optional");
     expect(within(grid).getByRole("radio", { name: "HTTP" })).toHaveAttribute("aria-checked", "true");
     expect(within(grid).getByLabelText("Host")).toHaveValue("127.0.0.1");
     expect(within(grid).getByLabelText("Port")).toHaveValue("7890");

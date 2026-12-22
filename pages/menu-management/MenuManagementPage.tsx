@@ -222,9 +222,9 @@ export function MenuManagementPage() {
       {
         id: "menu",
         header: t("identity_admin.menu"),
-        width: 212,
-        minWidth: 168,
-        grow: 0.5,
+        width: 260,
+        minWidth: 212,
+        grow: 1.0,
         cell: (menu) => {
           const isExpanded = expanded.has(menu.code);
           const label = t(menu.label_key, { defaultValue: menu.title || menu.code });
@@ -291,9 +291,9 @@ export function MenuManagementPage() {
       {
         id: "permission",
         header: t("identity_admin.permission_code"),
-        width: 220,
+        width: 196,
         minWidth: 160,
-        grow: 1.4,
+        grow: 1.0,
         cell: (menu) => {
           const text = displayCell(menu.permission_code);
           return (
@@ -312,9 +312,9 @@ export function MenuManagementPage() {
       {
         id: "route",
         header: t("identity_admin.route_address"),
-        width: 236,
+        width: 212,
         minWidth: 176,
-        grow: 1.6,
+        grow: 1.1,
         cell: (menu) => {
           const pathText = displayCell(menu.path);
           return (
@@ -342,9 +342,9 @@ export function MenuManagementPage() {
       {
         id: "component",
         header: t("identity_admin.page_component"),
-        width: 152,
-        minWidth: 120,
-        grow: 0.4,
+        width: 132,
+        minWidth: 112,
+        grow: 0.3,
         cell: (menu) => {
           const text =
             menu.type === "directory"

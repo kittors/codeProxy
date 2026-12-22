@@ -221,7 +221,7 @@ describe("EndUserKeysModal", () => {
     await userEvent.type(within(editor).getByRole("textbox", { name: "Name" }), "worker");
     await userEvent.click(within(editor).getByRole("tab", { name: /Quota/ }));
     await userEvent.type(within(editor).getByRole("textbox", { name: "Tokens · Daily" }), "2M");
-    await userEvent.click(within(editor).getByRole("button", { name: "Create" }));
+    await userEvent.click(within(editor).getByRole("button", { name: "New" }));
 
     await waitFor(() =>
       expect(mocks.createKey).toHaveBeenCalledWith(

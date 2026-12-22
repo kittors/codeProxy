@@ -207,7 +207,7 @@ function useInFlightColumns(): DataGridColumn<MonitorInFlightRequest>[] {
       {
         id: "stage",
         header: t("monitor_center.in_flight.col_stage"),
-        width: 156,
+        width: 184,
         overflowTooltip: false,
         cell: (request) => {
           const known = KNOWN_STAGES.has(request.stage);

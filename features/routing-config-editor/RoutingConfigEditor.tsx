@@ -142,10 +142,14 @@ export function RoutingConfigEditor({
         id: "channelCount",
         header: t("channel_groups_page.table_channel_count"),
         align: "center",
-        width: 96,
+        width: 112,
         cell: (group) => {
           if (group.system) {
-            return <Tag>{t("channel_groups_page.default_pool_label")}</Tag>;
+            return (
+              <Tag className="max-w-full overflow-hidden">
+                <span className="min-w-0 truncate">{t("channel_groups_page.default_pool_label")}</span>
+              </Tag>
+            );
           }
           const channels = editor.resolveGroupChannels(group);
           return (
@@ -158,11 +162,15 @@ export function RoutingConfigEditor({
       {
         id: "status",
         header: t("channel_groups_page.table_status"),
-        width: 88,
+        width: 100,
         cell: (group) => {
           const staleChannels = editor.staleChannelsByGroup.get(group.id) ?? [];
           if (staleChannels.length === 0) {
-            return <StatusTag tone="ok">{t("channel_groups_page.status_normal")}</StatusTag>;
+            return (
+              <StatusTag tone="ok" className="max-w-full overflow-hidden">
+                <span className="min-w-0 truncate">{t("channel_groups_page.status_normal")}</span>
+              </StatusTag>
+            );
           }
           return (
             <button
@@ -182,28 +190,38 @@ export function RoutingConfigEditor({
         id: "defaultScope",
         header: t("channel_groups_page.table_default_scope"),
         headerHint: t("channel_groups_page.table_default_scope_tooltip"),
-        width: 96,
+        width: 112,
         cell: (group) => {
           if (group.system) {
-            return <Tag>{t("channel_groups_page.system_default_route")}</Tag>;
+            return (
+              <Tag className="max-w-full overflow-hidden">
+                <span className="min-w-0 truncate">{t("channel_groups_page.system_default_route")}</span>
+              </Tag>
+            );
           }
           return group.excludeFromDefault ? (
-            <StatusTag tone="warn" dot={false}>
-              {t("channel_groups_page.default_scope_isolated")}
+            <StatusTag tone="warn" dot={false} className="max-w-full overflow-hidden">
+              <span className="min-w-0 truncate">{t("channel_groups_page.default_scope_isolated")}</span>
             </StatusTag>
           ) : (
-            <Tag>{t("channel_groups_page.default_scope_included")}</Tag>
+            <Tag className="max-w-full overflow-hidden">
+              <span className="min-w-0 truncate">{t("channel_groups_page.default_scope_included")}</span>
+            </Tag>
           );
         },
       },
       {
         id: "channels",
         header: t("channel_groups_page.table_channels"),
-        width: 112,
-        minWidth: 88,
+        width: 120,
+        minWidth: 96,
         cell: (group) => {
           if (group.system) {
-            return <Tag>{t("channel_groups_page.default_pool_label")}</Tag>;
+            return (
+              <Tag className="max-w-full overflow-hidden">
+                <span className="min-w-0 truncate">{t("channel_groups_page.default_pool_label")}</span>
+              </Tag>
+            );
           }
           const channels = editor.resolveGroupChannels(group);
           const names = channels.map((channel) => channel.name.trim()).filter(Boolean);

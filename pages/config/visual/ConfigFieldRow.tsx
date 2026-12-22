@@ -127,7 +127,13 @@ export function ConfigFieldRow({
           spellCheck={false}
           autoComplete={field.secret ? "new-password" : "off"}
           invalid={Boolean(invalid)}
-          className={field.kind === "number" ? "tabular-nums" : undefined}
+          className={
+            field.kind === "number"
+              ? "w-[120px] tabular-nums"
+              : field.width === "auto" || field.width === "full"
+                ? undefined
+                : "w-full sm:w-64"
+          }
           endAdornment={
             field.secret ? (
               <button
@@ -182,15 +188,7 @@ export function ConfigFieldRow({
           </span>
         ) : null
       }
-      control={
-        field.width === "full" ? undefined : field.width === "auto" || field.kind === "switch" || field.kind === "choice" ? (
-          control
-        ) : (
-          <div className={field.kind === "number" ? "w-[120px]" : "w-full sm:w-64"}>
-            {control}
-          </div>
-        )
-      }
+      control={field.width === "full" ? undefined : control}
     >
       {field.width === "full" || field.warning ? (
         <div className="space-y-3">

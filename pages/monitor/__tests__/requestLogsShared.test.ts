@@ -315,7 +315,7 @@ describe("requestLogsShared", () => {
       ),
     ).toBeInTheDocument();
     // An older backend has one cached figure, which is not a hit rate: the count is shown.
-    expect(cell(older)).toHaveTextContent(/Cache\s*7,000/);
+    expect(cell(older)).toHaveTextContent(/Cache\s*7K/);
   });
 
   test("can omit the channel column for public api key lookup logs", () => {

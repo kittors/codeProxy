@@ -348,7 +348,7 @@ describe("ImageGenerationPage", () => {
     const sizeSelect = within(dialog).getByRole("combobox", { name: "分辨率" });
     await user.click(sizeSelect);
     await user.type(screen.getByPlaceholderText("搜索或输入分辨率"), "4096x2304");
-    await user.click(await screen.findByRole("option", { name: /新增 4096x2304.*确定/ }));
+    await user.click(await screen.findByRole("option", { name: /添加 4096x2304.*确定/ }));
 
     await waitFor(() => {
       expect(imageGenerationUpdateSizePresetsMock()).toHaveBeenCalledWith(savedSizes);
@@ -422,7 +422,7 @@ describe("ImageGenerationPage", () => {
     const sizeSelect = within(dialog).getByRole("combobox", { name: "分辨率" });
     await user.click(sizeSelect);
     await user.type(screen.getByPlaceholderText("搜索或输入分辨率"), "9000x9000");
-    await user.click(await screen.findByRole("option", { name: /新增 9000x9000.*确定/ }));
+    await user.click(await screen.findByRole("option", { name: /添加 9000x9000.*确定/ }));
 
     expect(imageGenerationUpdateSizePresetsMock()).not.toHaveBeenCalled();
     expect(

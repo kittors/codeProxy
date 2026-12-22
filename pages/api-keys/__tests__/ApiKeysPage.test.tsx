@@ -424,7 +424,7 @@ describe("ApiKeysPage", () => {
 
     await userEvent.click(screen.getByRole("button", { name: /new key/i }));
     await userEvent.type(screen.getAllByPlaceholderText(/team-a/i).at(-1)!, "New Key");
-    await userEvent.click(screen.getByRole("button", { name: /^Create$/i }));
+    await userEvent.click(screen.getByRole("button", { name: /^New$/i }));
 
     await waitFor(() => {
       expect(mocks.apiKeyEntriesReplace).toHaveBeenCalled();
@@ -472,7 +472,7 @@ describe("ApiKeysPage", () => {
     await userEvent.clear(keyInput);
     await userEvent.type(keyInput, "sk-team-a-manual-key");
 
-    await userEvent.click(screen.getByRole("button", { name: /^Create$/i }));
+    await userEvent.click(screen.getByRole("button", { name: /^New$/i }));
 
     await waitFor(() => {
       expect(mocks.apiKeyEntriesReplace).toHaveBeenCalled();
@@ -837,7 +837,7 @@ describe("ApiKeysPage", () => {
     expect(screen.queryByText(/System prompt/i)).not.toBeInTheDocument();
     expect(screen.queryByRole("spinbutton", { name: /daily spending limit/i })).toBeNull();
 
-    await userEvent.click(screen.getByRole("button", { name: /^Create$/i }));
+    await userEvent.click(screen.getByRole("button", { name: /^New$/i }));
 
     await waitFor(() => {
       expect(mocks.apiKeyEntriesReplace).toHaveBeenCalled();

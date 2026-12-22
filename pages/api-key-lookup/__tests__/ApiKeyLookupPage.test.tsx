@@ -566,7 +566,7 @@ describe("ApiKeyLookupPage", () => {
     expect(screen.queryByRole("button", { name: "6,789" })).not.toBeInTheDocument();
     // 格子里写短（12.3K），精确值在悬停提示里。
     expect(screen.getByText("12.3K")).toBeInTheDocument();
-    expect(screen.getByText("6,789")).toBeInTheDocument();
+    expect(screen.getByText("6.8K")).toBeInTheDocument();
   });
 
   test("loads public logs only after switching to the request logs tab", async () => {

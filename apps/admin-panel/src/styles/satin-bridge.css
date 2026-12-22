@@ -422,21 +422,21 @@
     gap: 8px 16px;
     padding: 12px 16px;
   }
-  :is(.sn-tbl-foot, [data-grid-pagination]) .sn-tbl-ps.sn-select {
+  :is(.sn-tbl-foot, [data-grid-pagination]) :is(.sn-tbl-ps.sn-select, .sn-tbl-ps .sn-select) {
     min-width: 0;
     width: auto;
   }
-  :is(.sn-tbl-foot, [data-grid-pagination]) .sn-tbl-ps.sn-select > .sn-trigger {
+  :is(.sn-tbl-foot, [data-grid-pagination]) :is(.sn-tbl-ps.sn-select, .sn-tbl-ps .sn-select) > .sn-trigger {
     width: auto;
     height: 2rem;
     padding: 0 8px 0 12px;
     gap: 4px;
     font-size: calc(0.75rem * var(--sn-font-scale, 1));
   }
-  :is(.sn-tbl-foot, [data-grid-pagination]) .sn-tbl-ps.sn-select > .sn-menu {
+  :is(.sn-tbl-foot, [data-grid-pagination]) :is(.sn-tbl-ps.sn-select, .sn-tbl-ps .sn-select) > .sn-menu {
     min-width: max(100%, 104px);
   }
-  :is(.sn-tbl-foot, [data-grid-pagination]) .sn-tbl-ps.sn-select > .sn-menu .sn-item {
+  :is(.sn-tbl-foot, [data-grid-pagination]) :is(.sn-tbl-ps.sn-select, .sn-tbl-ps .sn-select) > .sn-menu .sn-item {
     height: 2rem;
     padding: 0 8px 0 12px;
     font-size: calc(0.75rem * var(--sn-font-scale, 1));

@@ -46,7 +46,7 @@ describe("OwnedApiKeyQuotaModal", () => {
     render(<Harness onSubmit={onSubmit} />);
 
     const dialog = screen.getByRole("dialog", { name: "New key" });
-    const create = within(dialog).getByRole("button", { name: "Create" });
+    const create = within(dialog).getByRole("button", { name: "New" });
     expect(create).toBeEnabled();
     await userEvent.click(create);
 
@@ -72,7 +72,7 @@ describe("OwnedApiKeyQuotaModal", () => {
     await userEvent.tab();
     expect(within(dialog).getByText("Can't exceed the account limit of $300")).toBeInTheDocument();
 
-    await userEvent.click(within(dialog).getByRole("button", { name: "Create" }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "New" }));
     expect(within(dialog).getByText("That name is already taken")).toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
 
@@ -82,7 +82,7 @@ describe("OwnedApiKeyQuotaModal", () => {
     await userEvent.clear(name);
     await userEvent.type(name, "Laptop");
     // 提交按钮在尾部（form 属性关联），jsdom 的回车隐式提交找不到它，这里直接点按钮。
-    await userEvent.click(within(dialog).getByRole("button", { name: "Create" }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "New" }));
     expect(onSubmit).toHaveBeenCalledTimes(1);
   });
 

@@ -146,7 +146,7 @@ describe("structuredErrors", () => {
     });
     expect(proxyAuth.badge).toBe("代理认证失败");
     expect(proxyAuth.title).toContain("HK-Res-01");
-    expect(proxyAuth.suggestion).toContain("代理管理");
+    expect(proxyAuth.suggestion).toContain("出站代理");
     expect(proxyAuth.detail).toContain("socks5://***@203.0.113.9:1080");
     expect(proxyAuth.detail).not.toContain("super-secret");
     expect(proxyAuth.tooltip).toContain("排查建议");

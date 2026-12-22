@@ -2820,7 +2820,8 @@
     "cmdk_group_pages": "Страницы",
     "cmdk_group_actions": "Быстрые действия",
     "cmdk_enter": "Открыть",
-    "cmdk_empty": "Ничего не найдено"
+    "cmdk_empty": "Ничего не найдено",
+    "nav_billing": "Оплата и платежи"
   },
   "api_key_permissions_page": {
     "title": "Права аккаунтов портала",
@@ -3687,8 +3688,8 @@
     "exclude_from_default_hint": "Если включено, группа не попадает в общий пул распределения системного пути по умолчанию.",
     "exclude_from_default_tooltip": "Если включено, группа используется, только когда запрос попадает в её собственный путь, использует префикс модели или приходит с API-ключа, который явно разрешает эту группу.",
     "default_scope_isolated": "Изолирована",
-    "default_scope_included": "Доступна по умолчанию",
-    "default_pool_label": "Пул по умолчанию",
+    "default_scope_included": "Доступна",
+    "default_pool_label": "Основной пул",
     "select_channel_label": "Выбор канала",
     "select_channel_hint": "Каналы берутся из AI-провайдеров и файлов авторизации.",
     "select_channel_placeholder": "Найдите и выберите канал",
@@ -3768,7 +3769,7 @@
     "route_path_reserved": "Нельзя использовать зарезервированный системный путь.",
     "route_path_duplicate": "Такой путь уже существует. Укажите другой путь.",
     "route_group_required": "Укажите целевую группу.",
-    "system_default_route": "Системный путь по умолчанию",
+    "system_default_route": "По умолчанию",
     "system_default_route_description": "Группа по умолчанию для корневого пути",
     "system_route_readonly": "Встроенный, только для чтения",
     "route_fallback_label": "Резервный вариант",
