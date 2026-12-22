@@ -27,9 +27,9 @@ describe("LogContentModal", () => {
     expect(renderingSource).toContain("<Modal");
     expect(renderingSource).not.toContain("createPortal");
     expect(renderingSource).not.toContain('"Escape"');
-    // 宽度用编辑器档（与原来的 1040px 相当），面板高度固定，切换页签时不跳动。
+    // 宽度用编辑器档（与原来的 1040px 相当），面板高度固定为整数像素，切换页签时不跳动。
     expect(renderingSource).toContain('size="xl"');
-    expect(renderingSource).toContain("h-[min(82dvh,760px)]");
+    expect(renderingSource).toContain("h-[min(680px,calc(100dvh-64px))]");
     expect(modalSource).toContain("LOADING_EXIT_MS");
     expect(modalSource).toContain('contentPhase === "loading" ? "opacity-100" : "opacity-0"');
     expect(modalSource).toContain("sn-fade-up");

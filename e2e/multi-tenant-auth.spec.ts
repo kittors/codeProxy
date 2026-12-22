@@ -983,7 +983,7 @@ test("creates a tenant without selecting it on the login page", async ({ page })
   await page.getByLabel("Admin display name", { exact: true }).fill("Tenant Admin");
   await page.getByLabel("Admin password", { exact: true }).fill("Tenant-Password-123");
   await page.getByLabel("Description", { exact: true }).fill("Primary tenant");
-  await page.getByRole("button", { name: "Create tenant" }).click();
+  await page.getByRole("button", { name: "New tenant" }).click();
   await expect.poll(() => createBody).not.toBeNull();
   expect(createBody).not.toHaveProperty("slug");
   expect(createBody).toMatchObject({

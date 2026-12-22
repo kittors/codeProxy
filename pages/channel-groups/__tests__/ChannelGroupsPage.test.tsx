@@ -488,7 +488,7 @@ describe("ChannelGroupsPage", () => {
 
     renderPage();
 
-    await user.click(await screen.findByRole("button", { name: "新增分组" }));
+    await user.click(await screen.findByRole("button", { name: "新建分组" }));
     await user.type(screen.getByPlaceholderText("pro"), "team-claude");
     await user.type(screen.getByPlaceholderText("/pro"), "/team-claude");
     await user.click(screen.getByRole("combobox", { name: "选择渠道" }));
@@ -702,7 +702,7 @@ describe("ChannelGroupsPage", () => {
 
     renderPage();
 
-    await user.click(await screen.findByRole("button", { name: "新增分组" }));
+    await user.click(await screen.findByRole("button", { name: "新建分组" }));
     await user.type(screen.getByPlaceholderText("pro"), "kimi");
     await user.type(screen.getByPlaceholderText("/pro"), "/kimi");
     await user.click(screen.getByRole("combobox", { name: "选择渠道" }));
@@ -805,7 +805,7 @@ describe("ChannelGroupsPage", () => {
 
     renderPage();
 
-    await user.click(await screen.findByRole("button", { name: "新增分组" }));
+    await user.click(await screen.findByRole("button", { name: "新建分组" }));
     await user.type(screen.getByPlaceholderText("pro"), "opencodego+gpt");
     await user.type(screen.getByPlaceholderText("/pro"), "/codexdeepseek");
     await user.click(screen.getByRole("combobox", { name: "选择渠道" }));
@@ -882,7 +882,7 @@ describe("ChannelGroupsPage", () => {
 
     renderPage();
 
-    await user.click(await screen.findByRole("button", { name: "新增分组" }));
+    await user.click(await screen.findByRole("button", { name: "新建分组" }));
     await user.type(screen.getByPlaceholderText("pro"), "kimi");
     await user.type(screen.getByPlaceholderText("/pro"), "/kimi");
     await user.click(screen.getByRole("combobox", { name: "选择渠道" }));
@@ -946,7 +946,7 @@ describe("ChannelGroupsPage", () => {
     const user = userEvent.setup();
     renderPage();
 
-    await user.click(await screen.findByRole("button", { name: "新增分组" }));
+    await user.click(await screen.findByRole("button", { name: "新建分组" }));
     await user.click(screen.getByRole("combobox", { name: "选择渠道" }));
 
     const option = await screen.findByRole("option", { name: "A_GptPro" });
@@ -1062,7 +1062,7 @@ describe("ChannelGroupsPage", () => {
     const saveButton = screen.getByTestId("group-editor-save-button");
     expect(saveButton).toBeDisabled();
     expect(saveButton).toHaveAttribute("aria-busy", "true");
-    expect(saveButton).toHaveTextContent("保存中...");
+    expect(saveButton).toHaveTextContent("保存中…");
     expect(screen.getByTestId("group-editor-modal-body")).toBeInTheDocument();
 
     putDeferred.resolve({});
@@ -1111,7 +1111,7 @@ describe("ChannelGroupsPage", () => {
     const user = userEvent.setup();
     renderPage();
 
-    await user.click(await screen.findByRole("button", { name: "新增分组" }));
+    await user.click(await screen.findByRole("button", { name: "新建分组" }));
     await user.click(screen.getByRole("combobox", { name: "选择渠道" }));
 
     expect(await screen.findByRole("option", { name: "Fresh Claude" })).toBeInTheDocument();
@@ -1176,7 +1176,7 @@ describe("ChannelGroupsPage", () => {
     const user = userEvent.setup();
     renderPage();
 
-    await user.click(await screen.findByRole("button", { name: "新增分组" }));
+    await user.click(await screen.findByRole("button", { name: "新建分组" }));
     await user.type(screen.getByPlaceholderText("pro"), "tag-pool");
     await user.type(screen.getByPlaceholderText("/pro"), "/tag-pool");
     await user.click(screen.getByRole("combobox", { name: "匹配策略" }));
@@ -1222,7 +1222,7 @@ describe("ChannelGroupsPage", () => {
     const user = userEvent.setup();
     renderPage();
 
-    await user.click(await screen.findByRole("button", { name: "新增分组" }));
+    await user.click(await screen.findByRole("button", { name: "新建分组" }));
     await user.click(screen.getByRole("checkbox", { name: "从系统默认路径隔离" }));
     await user.type(screen.getByPlaceholderText("pro"), "kimi-code");
     await user.type(screen.getByPlaceholderText("/pro"), "/kimicode");
@@ -1523,7 +1523,7 @@ describe("ChannelGroupsPage", () => {
     };
 
     const waitForLoad = () =>
-      waitFor(() => expect(screen.getByRole("button", { name: "新增分组" })).toBeEnabled());
+      waitFor(() => expect(screen.getByRole("button", { name: "新建分组" })).toBeEnabled());
 
     afterEach(() => {
       authMocks.current = null;

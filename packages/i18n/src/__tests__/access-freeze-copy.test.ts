@@ -82,7 +82,7 @@ describe("access freeze copy", () => {
       }
     }
     expect(en.access_freeze.strikes).toBe("Refusals: {{count}}");
-    expect(zhCN.access_freeze.strikes).toBe("累计拒绝: {{count}}");
+    expect(zhCN.access_freeze.strikes).toBe("累计拒绝：{{count}}");
     expect(ru.access_freeze.strikes).toBe("Отказов: {{count}}");
   });
 });

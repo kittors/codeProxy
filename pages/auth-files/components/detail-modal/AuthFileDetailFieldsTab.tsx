@@ -475,7 +475,6 @@ export function AuthFileDetailFieldsTab({
                 <ProxyUrlInput
                   layout="inline"
                   collapsible
-                  hideOptionalSuffix
                   label={t("auth_files.proxy_url_label")}
                   description={t("auth_files.proxy_url_fallback_hint")}
                   value={prefixProxyEditor.proxyUrl}

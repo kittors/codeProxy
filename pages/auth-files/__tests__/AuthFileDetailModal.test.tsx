@@ -471,7 +471,7 @@ describe("AuthFileDetailModal", () => {
 
     expect(screen.getByText("Quota and request trends")).toBeInTheDocument();
     expect(screen.getByText("Predicted 5-hour window quota")).toBeInTheDocument();
-    expect(screen.queryByText("Loading...")).not.toBeInTheDocument();
+    expect(screen.queryByText("Loading…")).not.toBeInTheDocument();
   });
 
   test("keeps first trend loading quiet before the first payload arrives", () => {
@@ -479,7 +479,7 @@ describe("AuthFileDetailModal", () => {
 
     const loading = screen.getByTestId("auth-file-trend-loading");
     expect(loading.querySelectorAll(".sn-sk").length).toBeGreaterThanOrEqual(8);
-    expect(screen.queryByText("Loading...")).not.toBeInTheDocument();
+    expect(screen.queryByText("Loading…")).not.toBeInTheDocument();
     expect(screen.queryByTestId("auth-file-trend-chart")).not.toBeInTheDocument();
     expect(chartOptions).toHaveLength(0);
   });
@@ -1213,7 +1213,7 @@ describe("AuthFileDetailModal", () => {
 
     const skeleton = screen.getByTestId("auth-file-fields-loading");
     expect(skeleton.querySelectorAll(".sn-sk").length).toBeGreaterThanOrEqual(6);
-    expect(screen.queryByText("Loading...")).not.toBeInTheDocument();
+    expect(screen.queryByText("Loading…")).not.toBeInTheDocument();
     // 加载态底栏不突兀挂出禁用 Save 按钮。
     const footer = screen.getByTestId("auth-file-detail-footer");
     expect(within(footer).queryByRole("button", { name: "Save" })).not.toBeInTheDocument();

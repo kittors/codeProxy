@@ -72,7 +72,7 @@ export function EndUserCreateModal({
     <Modal
       open={open}
       onClose={onClose}
-      title={t("end_users.create", { defaultValue: "创建用户" })}
+      title={t("end_users.create", { defaultValue: "新建用户" })}
       description={t("end_users.create_desc")}
       icon={<UserPlus />}
       size="md"
@@ -82,7 +82,7 @@ export function EndUserCreateModal({
             {t("common.cancel")}
           </Button>
           <Button type="submit" form={FORM_ID} variant="primary" loading={busy}>
-            {t("end_users.create", { defaultValue: "创建用户" })}
+            {t("end_users.create", { defaultValue: "新建用户" })}
           </Button>
         </>
       }
