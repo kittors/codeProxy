@@ -440,7 +440,7 @@ export function ApiKeyUsagePage() {
                       type="button"
                       aria-label={displayName}
                       data-testid="apikey-usage-key-menu"
-                      className="group inline-flex h-8 max-w-[36vw] items-center gap-1.5 rounded-lg border border-sn-line bg-sn-raised px-2 text-xs font-medium text-sn-label2 transition-[background-color,border-color,color,transform] duration-150 hover:border-sn-line-control hover:bg-sn-hover hover:text-sn-label active:scale-[0.98] sm:max-w-56 sm:text-sm"
+                      className="group inline-flex h-7 max-w-[36vw] items-center gap-1.5 rounded-lg border border-sn-line bg-sn-raised px-2 text-xs font-medium text-sn-label2 transition-[background-color,border-color,color,transform] duration-150 hover:border-sn-line-control hover:bg-sn-hover hover:text-sn-label active:scale-[0.98] sm:max-w-56 sm:text-sm"
                     >
                       <KeyRound size={14} className="shrink-0 text-sn-label3 transition-colors group-hover:text-sn-label" />
                       <span className="min-w-0 truncate">{displayName}</span>

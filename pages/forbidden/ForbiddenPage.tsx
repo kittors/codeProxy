@@ -6,7 +6,7 @@ import { EmptyState, buttonClassName } from "@code-proxy/ui";
  */
 export function ForbiddenPage() {
   return (
-    <div className="mx-auto flex h-full min-h-[480px] max-w-xl items-center justify-center text-center">
+    <div className="mx-auto flex max-w-xl items-start justify-center pt-24 text-center">
       <EmptyState
         scene="lock"
         title="Access denied"

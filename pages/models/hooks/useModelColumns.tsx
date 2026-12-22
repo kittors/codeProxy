@@ -75,7 +75,8 @@ export function useModelColumns({
       {
         id: "owner",
         header: t("models_page.col_owner"),
-        width: 112,
+        width: 96,
+        className: "align-top",
         // 归属标签 + 归属方 logo；标签配色（多彩风格下的品牌淡底）由 ModelOwnerTag 统一决定。
         cell: (row) => (
           <div className={row.description ? "flex min-h-9 items-start" : "flex items-center"}>
@@ -86,7 +87,8 @@ export function useModelColumns({
       {
         id: "capabilities",
         header: t("models_page.col_capabilities"),
-        width: 116,
+        width: 148,
+        className: "align-top",
         cell: (row) => (
           <div className={row.description ? "flex min-h-9 items-start" : "flex items-center"}>
             <ModelCapabilityBadges model={row} />
@@ -96,7 +98,8 @@ export function useModelColumns({
       {
         id: "mode",
         header: t("models_page.col_pricing_mode"),
-        width: 116,
+        width: 112,
+        className: "align-top",
         cell: (row) => (
           <GridTwoLineCell
             className={row.description ? "h-9" : undefined}
@@ -109,9 +112,9 @@ export function useModelColumns({
       {
         id: "price",
         header: t("models_page.col_price"),
-        width: 212,
-        minWidth: 192,
-        className: "text-xs tabular-nums text-sn-label2",
+        width: 196,
+        minWidth: 184,
+        className: "align-top text-xs tabular-nums text-sn-label2",
         cell: (row) => (
           <div className={row.description ? "min-h-9 min-w-0 leading-5 whitespace-normal" : "min-w-0 leading-5 whitespace-normal"}>
             <span className="font-mono leading-5">
@@ -123,8 +126,9 @@ export function useModelColumns({
       {
         id: "status",
         header: t("models_page.col_status"),
-        width: 88,
+        width: 80,
         align: "center",
+        className: "align-top",
         cell: (row) => (
           <div className={row.description ? "flex min-h-9 items-start justify-center" : "flex items-center justify-center"}>
             <StatusTag tone={row.enabled ? "ok" : "neutral"}>

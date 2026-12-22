@@ -91,7 +91,7 @@ export function PlanPickerPanel({
 
   if (target.plans.length === 0) {
     return (
-      <div className={`${surface({ tone: "inset", radius: "2xl" })} p-5 text-sm text-sn-label3`}>
+      <div className={`${surface({ tone: "inset", radius: "xl" })} p-4 text-sm text-sn-label3`}>
         {t("billing.no_plans_for_target")}
       </div>
     );
@@ -125,12 +125,12 @@ export function PlanPickerPanel({
                 surface({ tone: "card", radius: "xl", bordered: !active }),
                 "group relative flex text-left transition-[background-color,box-shadow] duration-150",
                 isSinglePlan
-                  ? "flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
+                  ? "flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center"
                   : "flex-col justify-between gap-3 p-4",
                 // 深色模式下 --sn-accent 会反转为近纯白，外扩 ring-2 ring-sn-accent 会变成刺眼粗白框；
                 // 与 ChoiceCards 一致改用内嵌半透明强调描边 + 轻提亮底色，明暗双主题保持克制清晰。
                 active
-                  ? "bg-sn-hover-solid shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--sn-accent)_50%,transparent)]"
+                  ? "bg-sn-hover-solid shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--sn-accent)_50%,transparent)]"
                   : "hover:bg-sn-hover-solid",
               )}
             >
@@ -178,10 +178,10 @@ export function PlanPickerPanel({
                 ) : null}
 
                 {plan.description ? (
-                  <p className="text-xs leading-relaxed text-sn-label2">{plan.description}</p>
+                  <p className="text-xs leading-4 text-sn-label2">{plan.description}</p>
                 ) : null}
 
-                <ul className={cn("text-xs text-sn-label2", isSinglePlan ? "flex flex-wrap gap-x-4 gap-y-1.5" : "space-y-1")}>
+                <ul className={cn("text-xs leading-4 text-sn-label2", isSinglePlan ? "flex flex-wrap gap-x-4 gap-y-2" : "space-y-1")}>
                   {benefits.map((line) => (
                     <li key={line} className="flex items-center gap-1.5">
                       <Check size={14} className="shrink-0 text-sn-success" />

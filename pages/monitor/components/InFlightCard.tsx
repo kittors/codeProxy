@@ -319,9 +319,14 @@ function useInFlightColumns(): DataGridColumn<MonitorInFlightRequest>[] {
         width: 128,
         overflowTooltip: false,
         cell: (request) => (
-          <span className="truncate text-sn-label2" title={request.api_key_id || undefined}>
-            {request.api_key_name || request.api_key_id || "—"}
-          </span>
+          <GridTwoLineCell
+            className="h-9"
+            primary={
+              <span className="truncate text-sn-label2" title={request.api_key_id || undefined}>
+                {request.api_key_name || request.api_key_id || "—"}
+              </span>
+            }
+          />
         ),
       },
     ],

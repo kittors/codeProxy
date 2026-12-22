@@ -61,7 +61,9 @@ export function ThreatOverviewTab({
       {
         id: "source",
         header: t("ip_access.col_source"),
-        width: GRID_WIDTH.name,
+        width: 184,
+        minWidth: 160,
+        grow: 1,
         overflowTooltip: true,
         cell: (item) => (
           <span className="min-w-0 truncate text-sm text-sn-label">
@@ -74,7 +76,7 @@ export function ThreatOverviewTab({
         id: "failures",
         header: t("ip_access.col_failures"),
         align: "end",
-        width: GRID_WIDTH.numericWide,
+        width: 76,
         cell: (item) => (
           <span className="tabular-nums font-medium text-rose-600 dark:text-rose-300">
             {item.failures}
@@ -85,14 +87,14 @@ export function ThreatOverviewTab({
         id: "attempts",
         header: t("ip_access.col_attempts"),
         align: "end",
-        width: GRID_WIDTH.numericWide,
+        width: 80,
         cell: (item) => <span className="tabular-nums">{item.attempts}</span>,
       },
       {
         id: "successes",
         header: t("ip_access.col_successes"),
         align: "end",
-        width: GRID_WIDTH.numericWide,
+        width: 76,
         // Failures followed by a success is the strongest signal on this page, so
         // it gets its own column instead of being folded into the attempt count.
         cell: (item) =>
@@ -108,13 +110,13 @@ export function ThreatOverviewTab({
         id: "usernames",
         header: t("ip_access.col_usernames"),
         align: "end",
-        width: GRID_WIDTH.numericWide,
+        width: 88,
         cell: (item) => <span className="tabular-nums">{item.distinct_usernames}</span>,
       },
       {
         id: "last_seen",
         header: t("ip_access.col_last_seen"),
-        width: GRID_WIDTH.timestamp,
+        width: 160,
         cell: (item) => new Date(item.last_seen).toLocaleString(i18n.language),
       },
       {

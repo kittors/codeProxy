@@ -234,7 +234,7 @@ export function LiveLogsTab({
         <ScrollFade
           ref={containerRef}
           onScroll={onScroll}
-          className="max-h-[60vh] overflow-y-auto px-4 pb-3 text-sn-label md:max-h-none md:min-h-0 md:flex-1"
+          className="max-h-[480px] overflow-y-auto px-4 pb-3 text-sn-label md:max-h-none md:min-h-0 md:flex-1"
         >
           {visibleLines.length === 0 ? (
             <div className="px-1 py-4">

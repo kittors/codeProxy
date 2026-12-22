@@ -183,7 +183,7 @@ export function LandingHero({
               <button
                 type="button"
                 onClick={onBrowseModels}
-                className="sn-btn sn-ghost group !h-10 !px-3 !text-sm font-medium text-sn-label2"
+                className="sn-btn sn-ghost group !h-9 !px-3 !text-sm font-medium text-sn-label2"
               >
                 {copy.hero.secondaryCta}
                 <Icon

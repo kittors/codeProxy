@@ -24,7 +24,7 @@ export function LandingSectionHead({
         ].join(" ")}
       >
         <span className="font-mono tabular-nums text-sn-label2">{index}</span>
-        <span className="h-px w-5 bg-sn-line-control" aria-hidden />
+        <span className="h-[2px] w-5 bg-sn-line-control" aria-hidden />
         <span>{eyebrow}</span>
       </div>
 

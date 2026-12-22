@@ -276,8 +276,8 @@ export function getEndUserColumns({
     {
       id: "source",
       header: t("access_policy.col_source"),
-      width: 96,
-      minWidth: 84,
+      width: 112,
+      minWidth: 108,
       grow: 0.4,
       cell: (row) => (
         <GridTwoLineCell
@@ -290,8 +290,8 @@ export function getEndUserColumns({
       id: "quota",
       header: t("access_policy.col_quota"),
       // 预留充足宽度让「日 $8.81 / $10.00」在 1280–1470 视口完整显示且无横向滚动。
-      width: 320,
-      minWidth: 276,
+      width: 312,
+      minWidth: 244,
       grow: 2.2,
       overflowTooltip: false,
       cell: (row) => (
@@ -321,8 +321,8 @@ export function getEndUserColumns({
     {
       id: "spend",
       header: t("access_policy.col_spend"),
-      width: 120,
-      minWidth: 108,
+      width: 136,
+      minWidth: 128,
       className: "whitespace-nowrap tabular-nums",
       cell: (row) => (
         <GridTwoLineCell

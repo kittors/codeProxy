@@ -201,9 +201,9 @@ function ModelPlazaCard({
           <div className="min-w-0 flex-1">
             <div className="flex items-start gap-2">
               <div className="min-w-0 flex-1">
-                <div className="flex min-w-0 items-center gap-1.5">
+                <div className="flex h-6 min-w-0 items-center gap-1.5">
                   <h3
-                    className="truncate font-mono text-sm font-semibold text-sn-label"
+                    className="truncate font-mono text-sm leading-5 font-semibold text-sn-label"
                     title={model.id}
                   >
                     {model.id}
