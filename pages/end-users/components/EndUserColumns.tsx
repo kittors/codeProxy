@@ -242,7 +242,7 @@ export function getEndUserColumns({
       id: "status",
       header: t("end_users.status"),
       width: 104,
-      minWidth: 80,
+      minWidth: 96,
       align: "center",
       cell: (row) => {
         const active = row.status === "active";
@@ -290,17 +290,18 @@ export function getEndUserColumns({
     {
       id: "quota",
       header: t("access_policy.col_quota"),
-      // 预留充足宽度让「日 $8.81 / $10.00」在 1280–1470 视口完整显示且无横向滚动。
+      // 宽屏两列并排显示；1280px 窄列下由 adaptiveColumns 退为单列堆叠，完整展示上限且无横向滚动。
       width: 280,
-      minWidth: 184,
+      minWidth: 148,
       grow: 2.2,
       overflowTooltip: false,
       cell: (row) => (
-        <div className="flex min-h-9 min-w-0 items-start">
+        <div className="flex min-h-9 w-full min-w-0 items-start">
           <QuotaUsageCell
             limits={row["quota-limits"]}
             usage={row["quota-usage"]?.total}
             inFlight={row["quota-usage"]?.["in-flight"]}
+            adaptiveColumns
             className="w-full"
           />
         </div>
@@ -309,8 +310,8 @@ export function getEndUserColumns({
     {
       id: "models",
       header: t("access_policy.col_model_policy"),
-      width: 80,
-      minWidth: 64,
+      width: 88,
+      minWidth: 84,
       grow: 0.4,
       overflowTooltip: false,
       cell: (row) => (

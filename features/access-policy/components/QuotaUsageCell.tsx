@@ -58,14 +58,37 @@ export function UnlimitedChip({ label }: { label: string }) {
   );
 }
 
-function CellLine({ cell, withBar }: { cell: CellUsage; withBar: boolean }) {
+function CellLine({
+  cell,
+  withBar,
+  adaptive = false,
+  index = 0,
+}: {
+  cell: CellUsage;
+  withBar: boolean;
+  adaptive?: boolean;
+  index?: number;
+}) {
   const { t } = useTranslation();
   const tone = usageTone(cell.ratio);
   const hasUsage = typeof cell.used === "number";
   const label = `${t(`access_policy.window_short.${cell.window}`)}`;
+  // 自适应窄列（<216px）单列堆叠时与 GridTwoLineCell 对齐为 20px + 16px = 36px，进度条贴底边不撑高行。
+  const stackLineClass = adaptive
+    ? index === 0
+      ? "h-5 @[216px]:h-5"
+      : index === 1
+        ? "h-4 @[216px]:h-5"
+        : "mt-1 h-4 @[216px]:mt-0 @[216px]:h-5"
+    : "h-5";
+  const stackBarClass = adaptive
+    ? index === 0
+      ? "absolute inset-x-0 bottom-0 h-[2px] @[216px]:relative @[216px]:inset-auto @[216px]:h-1"
+      : "absolute inset-x-0 top-full h-[2px] @[216px]:relative @[216px]:inset-auto @[216px]:h-1"
+    : "relative h-1";
   return (
-    <div className="min-w-0">
-      <div className="flex h-5 min-w-0 items-center gap-1 text-xs leading-4">
+    <div className={cn("min-w-0", adaptive ? "relative" : null)}>
+      <div className={cn("flex min-w-0 items-center gap-1 text-xs leading-4", stackLineClass)}>
         {hasUsage && cell.metric === "cost" ? null : <MetricGlyph metric={cell.metric} size={12} />}
         <span className="shrink-0 font-semibold text-sn-label2">{label}</span>
         <span className={cn("min-w-0 truncate tabular-nums", hasUsage ? USAGE_TEXT[tone] : "text-sn-label2")}>
@@ -75,7 +98,7 @@ function CellLine({ cell, withBar }: { cell: CellUsage; withBar: boolean }) {
         </span>
       </div>
       {withBar && hasUsage ? (
-        <div className={cn("relative h-1 overflow-hidden rounded-full", USAGE_BAR_TRACK[tone])}>
+        <div className={cn("overflow-hidden rounded-full", stackBarClass, USAGE_BAR_TRACK[tone])}>
           {/* 在途预留画在已用后面、颜色更浅：条的总长就是准入检查看到的量。 */}
           {cell.held > 0 ? (
             <div
@@ -105,12 +128,15 @@ export function QuotaUsageCell({
   usage,
   inFlight,
   max = 4,
+  adaptiveColumns = false,
   className,
 }: {
   limits: QuotaMatrix;
   usage?: QuotaMatrix;
   inFlight?: InFlightUsage;
   max?: number;
+  /** 窄列下自动由两列收成单列上下堆叠，宽列保持两列并排。 */
+  adaptiveColumns?: boolean;
   className?: string;
 }) {
   const { t } = useTranslation();
@@ -135,11 +161,19 @@ export function QuotaUsageCell({
       ? t("access_policy.cell_usage_detail_in_flight", { ...values, held: formatQuotaAmount(cell.metric, cell.held) })
       : t("access_policy.cell_usage_detail", values);
   };
-  return (
-    <div className={cn("grid min-w-0 grid-cols-2 items-start gap-x-2 gap-y-1", className)}>
-      {visible.map((cell) => (
+  const grid = (
+    <div
+      className={cn(
+        "grid min-w-0 items-start",
+        adaptiveColumns
+          ? "w-full grid-cols-1 gap-y-0 @[216px]:grid-cols-2 @[216px]:gap-x-2 @[216px]:gap-y-1"
+          : "grid-cols-2 gap-x-2 gap-y-1",
+        adaptiveColumns ? undefined : className,
+      )}
+    >
+      {visible.map((cell, index) => (
         <div key={`${cell.metric}.${cell.window}`} className="min-w-0" title={describe(cell)}>
-          <CellLine cell={cell} withBar={withBar} />
+          <CellLine cell={cell} withBar={withBar} adaptive={adaptiveColumns} index={index} />
         </div>
       ))}
       {hidden > 0 ? (
@@ -164,4 +198,5 @@ export function QuotaUsageCell({
       ) : null}
     </div>
   );
+  return adaptiveColumns ? <div className={cn("@container min-w-0 w-full", className)}>{grid}</div> : grid;
 }

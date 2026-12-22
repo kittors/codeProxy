@@ -59,11 +59,13 @@ export function ModelCapabilityBadges({
   model,
   size = "md",
   showUnknown = true,
+  tagClassName,
 }: {
   model: ModelCapabilitySource;
   size?: "sm" | "md";
   /** When false, hide the "unknown" fallback (plaza prefers empty over noise). */
   showUnknown?: boolean;
+  tagClassName?: string;
 }) {
   const { t } = useTranslation();
   const keys = resolveModelCapabilities(model);
@@ -97,7 +99,7 @@ export function ModelCapabilityBadges({
         <Tag
           key={badge.key}
           title={badge.label}
-          className={[pad, badge.className].filter(Boolean).join(" ")}
+          className={[pad, tagClassName, badge.className].filter(Boolean).join(" ")}
         >
           {badge.icon}
           <span>{badge.label}</span>

@@ -2,11 +2,11 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Edit3, FlaskConical, Power, Trash2 } from "@code-proxy/ui/icons";
 import {
-  GRID_ROW_ACTIONS_COLUMN,
   GridRowActions,
   GridTwoLineCell,
   OverflowTooltip,
   StatusTag,
+  gridRowActionsColumn,
   type DataGridColumn,
 } from "@code-proxy/ui";
 import { ModelOwnerTag } from "@features/model-tags";
@@ -37,6 +37,9 @@ export function useModelColumns({
   togglingModelId = null,
 }: UseModelColumnsOptions): DataGridColumn<ModelItem>[] {
   const { t } = useTranslation();
+
+  const actionSlots =
+    (onToggleEnabled ? 1 : 0) + (onTestModel ? 1 : 0) + 1 + (canDeleteModels ? 1 : 0);
 
   return useMemo<DataGridColumn<ModelItem>[]>(
     () => [
@@ -78,8 +81,8 @@ export function useModelColumns({
       {
         id: "owner",
         header: t("models_page.col_owner"),
-        width: 84,
-        minWidth: 76,
+        width: 92,
+        minWidth: 92,
         className: "align-top",
         // 归属标签 + 归属方 logo；标签配色（多彩风格下的品牌淡底）由 ModelOwnerTag 统一决定。
         cell: (row) => (
@@ -91,19 +94,19 @@ export function useModelColumns({
       {
         id: "capabilities",
         header: t("models_page.col_capabilities"),
-        width: 148,
-        minWidth: 112,
+        width: 188,
+        minWidth: 188,
         className: "align-top",
         cell: (row) => (
           <div className={row.description ? "flex min-h-9 items-start" : "flex items-center"}>
-            <ModelCapabilityBadges model={row} />
+            <ModelCapabilityBadges model={row} tagClassName="!px-1.5" />
           </div>
         ),
       },
       {
         id: "mode",
         header: t("models_page.col_pricing_mode"),
-        width: 108,
+        width: 104,
         minWidth: 104,
         className: "align-top",
         cell: (row) => (
@@ -147,7 +150,7 @@ export function useModelColumns({
       {
         id: "actions",
         header: t("models_page.col_actions"),
-        ...GRID_ROW_ACTIONS_COLUMN,
+        ...gridRowActionsColumn(actionSlots),
         cell: (row) => {
           const toggleLabel = row.enabled
             ? t("models_page.click_disable")
@@ -202,6 +205,6 @@ export function useModelColumns({
         },
       },
     ],
-    [canDeleteModels, onDeleteModel, onEditModel, onTestModel, onToggleEnabled, t, togglingModelId],
+    [actionSlots, canDeleteModels, onDeleteModel, onEditModel, onTestModel, onToggleEnabled, t, togglingModelId],
   );
 }

@@ -152,6 +152,20 @@ describe("access policy editors", () => {
     expect(screen.queryByTestId("quota-bar-in-flight")).not.toBeInTheDocument();
   });
 
+  test("the list cell uses an adaptive container grid when requested so narrow columns stack cleanly", () => {
+    const limits = emptyQuotaMatrix();
+    limits.cost.day = 100;
+    limits.requests.day = 2000;
+    const { container, rerender } = render(<QuotaUsageCell limits={limits} />);
+    expect(container.firstElementChild).toHaveClass("grid-cols-2");
+    rerender(<QuotaUsageCell limits={limits} adaptiveColumns />);
+    expect(container.firstElementChild).toHaveClass("@container");
+    expect(container.firstElementChild?.firstElementChild).toHaveClass(
+      "grid-cols-1",
+      "@[216px]:grid-cols-2",
+    );
+  });
+
   test("the matrix tells what is used, what requests in flight hold and the limit apart", () => {
     const usage = emptyQuotaMatrix();
     usage.cost.day = 4;
