@@ -5,7 +5,7 @@ import type {
   ContentModerationChannelView,
   ContentModerationTagMode,
 } from "@code-proxy/api-client";
-import { ConfirmModal } from "@code-proxy/ui";
+import { ConfirmModal, Tag } from "@code-proxy/ui";
 
 export interface TagBindingPreview {
   tags: string[];
@@ -57,12 +57,7 @@ export function TagBindingConfirm({
           <span className="block min-w-0">
             <span className="flex flex-wrap gap-1.5">
               {preview.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="rounded-full bg-sn-label/[0.05] px-2 py-0.5 text-xs font-medium text-sn-label2 dark:bg-white/[0.07]"
-                >
-                  {tag}
-                </span>
+                <Tag key={tag}>{tag}</Tag>
               ))}
             </span>
             <span className="mt-1.5 block text-xs text-sn-label3">

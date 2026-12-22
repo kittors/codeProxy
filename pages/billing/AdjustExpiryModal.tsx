@@ -164,7 +164,7 @@ export function AdjustExpiryModal({
             if (mode === "set" || deltaValid) void submit(false);
           }}
         >
-          <div className="space-y-1 rounded-xl bg-sn-subtle px-3 py-2 text-xs">
+          <div className="space-y-1 rounded-lg bg-sn-subtle px-3 py-2 text-xs">
             <div className="font-semibold text-sn-label">
               {target.target_label}
               {target.key_masked ? (
@@ -255,7 +255,7 @@ export function AdjustExpiryModal({
             </FormField>
           )}
 
-          <div className="flex items-center justify-between gap-2 rounded-xl bg-sn-subtle px-3 py-2 text-xs">
+          <div className="flex items-center justify-between gap-2 rounded-lg bg-sn-subtle px-3 py-2 text-xs">
             <span className="text-sn-label3">{t("billing_admin.preview_new_expiry")}</span>
             <span className="font-mono font-semibold tabular-nums text-sn-label">
               {previewDate ? previewDate.toLocaleString() : t("billing.no_expiry_limit")}

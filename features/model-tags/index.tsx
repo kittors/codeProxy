@@ -158,7 +158,7 @@ const MODEL_VENDOR_DEFINITIONS: ModelVendorDefinition[] = [
 const MODEL_TAG_SIZE_CLASSES = {
   xs: {
     wrapper: "gap-1 rounded-md px-1.5 py-0.5 text-2xs",
-    icon: 11,
+    icon: 12,
   },
   sm: {
     wrapper: "gap-1.5 rounded-md px-2 py-0.5 text-xs",
@@ -324,7 +324,7 @@ export function ModelOwnerTag({
       style={brand.style}
       className={cn(
         brand.className,
-        "inline-flex max-w-full min-w-0 items-center gap-1 rounded-md px-1.5 py-px text-2xs font-medium",
+        "inline-flex h-5 max-w-full min-w-0 items-center gap-1 rounded-md px-2 text-2xs font-medium",
         className,
       )}
     >

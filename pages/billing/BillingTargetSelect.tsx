@@ -8,7 +8,7 @@ import {
   type EndUser,
   type EndUserAPIKey,
 } from "@code-proxy/api-client";
-import { SearchableSelect, type SearchableSelectOption } from "@code-proxy/ui";
+import { SearchableSelect, Tag, type SearchableSelectOption } from "@code-proxy/ui";
 
 const PAGE_SIZE = 50;
 const SEARCH_DEBOUNCE_MS = 220;
@@ -80,11 +80,7 @@ function toSelectOption(
               {item.subtitle}
             </span>
           ) : null}
-          {!item.active ? (
-            <span className="shrink-0 rounded bg-[var(--sn-fill-subtle)] px-1.5 py-0.5 text-2xs text-[var(--sn-label3)]">
-              {inactiveLabel}
-            </span>
-          ) : null}
+          {!item.active ? <Tag className="shrink-0">{inactiveLabel}</Tag> : null}
         </span>
         {metaText ? (
           <span className="truncate font-mono text-2xs text-[var(--sn-label3)]">{metaText}</span>

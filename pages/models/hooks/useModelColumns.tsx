@@ -1,11 +1,12 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Check, Edit3, FlaskConical, Power, Trash2 } from "@code-proxy/ui/icons";
+import { Edit3, FlaskConical, Power, Trash2 } from "@code-proxy/ui/icons";
 import {
   GRID_ROW_ACTIONS_COLUMN,
   GridRowActions,
   GridTwoLineCell,
   OverflowTooltip,
+  StatusTag,
   type DataGridColumn,
 } from "@code-proxy/ui";
 import { ModelOwnerTag } from "@features/model-tags";
@@ -42,9 +43,9 @@ export function useModelColumns({
       {
         id: "model",
         header: t("models_page.col_model"),
-        // 主文字列：吸收宽屏多出来的宽度，窄屏不小于 200。
-        width: 280,
-        minWidth: 200,
+        // 主文字列：吸收宽屏多出来的宽度，窄屏不小于 180。
+        width: 260,
+        minWidth: 180,
         grow: true,
         cell: (row) => (
           <div className="flex min-w-0 items-center gap-2">
@@ -74,20 +75,20 @@ export function useModelColumns({
       {
         id: "owner",
         header: t("models_page.col_owner"),
-        width: 96,
+        width: 88,
         // 归属标签 + 归属方 logo；标签配色（多彩风格下的品牌淡底）由 ModelOwnerTag 统一决定。
         cell: (row) => (row.owned_by ? <ModelOwnerTag owner={row.owned_by} withLogo /> : "-"),
       },
       {
         id: "capabilities",
         header: t("models_page.col_capabilities"),
-        width: 120,
+        width: 108,
         cell: (row) => <ModelCapabilityBadges model={row} />,
       },
       {
         id: "mode",
         header: t("models_page.col_pricing_mode"),
-        width: 104,
+        width: 96,
         cell: (row) => (
           <GridTwoLineCell
             className={row.description ? "h-9" : undefined}
@@ -100,31 +101,26 @@ export function useModelColumns({
       {
         id: "price",
         header: t("models_page.col_price"),
-        width: 148,
-        className: "font-mono text-xs tabular-nums text-sn-label2",
+        width: 240,
+        minWidth: 196,
+        className: "text-xs tabular-nums text-sn-label2",
         cell: (row) => (
           <div className={row.description ? "min-h-9 min-w-0 leading-5 whitespace-normal" : "min-w-0 leading-5 whitespace-normal"}>
-            {formatPrice(row, t("models_page.not_priced"))}
+            <span className="font-mono leading-none">
+              {formatPrice(row, t("models_page.not_priced"))}
+            </span>
           </div>
         ),
       },
       {
         id: "status",
         header: t("models_page.col_status"),
-        width: 96,
+        width: 88,
         align: "center",
         cell: (row) => (
-          <span
-            className={[
-              "inline-flex items-center gap-1 rounded-full px-2 py-1 text-2xs font-semibold",
-              row.enabled
-                ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                : "bg-sn-label/[0.05] text-sn-label3 dark:bg-white/[0.07]",
-            ].join(" ")}
-          >
-            {row.enabled ? <Check size={12} /> : null}
+          <StatusTag tone={row.enabled ? "ok" : "neutral"}>
             {row.enabled ? t("models_page.enabled") : t("models_page.disabled")}
-          </span>
+          </StatusTag>
         ),
       },
       {

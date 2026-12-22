@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CalendarClock, Coins, Pencil, Plus, RotateCcw, Tag, Trash2, Wallet } from "@code-proxy/ui/icons";
+import { CalendarClock, Coins, Pencil, Plus, RotateCcw, Tag as TagIcon, Trash2, Wallet } from "@code-proxy/ui/icons";
 import {
   billingAdminApi,
   type ApiKeyPermissionProfile,
@@ -16,6 +16,7 @@ import {
   FormField,
   Modal,
   Select,
+  Tag,
   TextInput,
   Textarea,
   ToggleSwitch,
@@ -231,10 +232,10 @@ export function PlansTab({
                 title={plan.name}
                 dimmed={!plan.enabled}
                 titleAdornment={
-                  <span className="inline-flex items-center gap-1 rounded-full bg-sn-label/[0.06] px-2 py-0.5 text-2xs font-medium text-sn-label2 dark:bg-white/[0.08]">
+                  <Tag>
                     <KindBadgeIcon kind={plan.kind} />
                     {planKindLabel(plan.kind, t)}
-                  </span>
+                  </Tag>
                 }
                 headerControls={
                   canWrite ? (
@@ -272,27 +273,22 @@ export function PlansTab({
                         : formatYuan(plan.price_cents)}
                     </span>
                     {plan.badge ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-sn-accent-soft px-2 py-0.5 text-2xs font-medium text-sn-accent-ink">
-                        <Tag size={12} aria-hidden="true" />
+                      <Tag tone="brand">
+                        <TagIcon size={12} aria-hidden="true" />
                         {plan.badge}
-                      </span>
+                      </Tag>
                     ) : null}
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {benefits.map((line) => (
-                      <span
-                        key={line}
-                        className="rounded-lg bg-sn-label/[0.05] px-2 py-0.5 text-2xs text-sn-label2 dark:bg-white/[0.07]"
-                      >
-                        {line}
-                      </span>
+                      <Tag key={line}>{line}</Tag>
                     ))}
                     {plan.permission_profile_id ? (
-                      <span className="rounded-lg border border-sn-line bg-sn-raised px-2 py-0.5 text-2xs text-sn-label2">
+                      <Tag>
                         {t("billing_admin.plan_profile_tag", {
                           name: profileName(plan.permission_profile_id),
                         })}
-                      </span>
+                      </Tag>
                     ) : null}
                   </div>
                 </div>
@@ -500,7 +496,7 @@ export function PlansTab({
               />
             </FormField>
             <FormField label={t("billing_admin.plan_enabled_label")}>
-              <div className="flex h-9 items-center">
+              <div className="flex h-8 items-center">
                 <ToggleSwitch
                   checked={form.enabled}
                   onCheckedChange={(checked) => setForm((p) => ({ ...p, enabled: checked }))}

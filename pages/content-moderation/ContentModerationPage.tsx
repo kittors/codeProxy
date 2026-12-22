@@ -31,9 +31,11 @@ import {
   SkeletonLines,
   GRID_ROW_ACTIONS_COLUMN,
   GridRowActions,
+  PageHeader,
   Tabs,
   TabsList,
   TabsTrigger,
+  Tag,
   ToggleSwitch,
   useToast,
   type DataGridColumn,
@@ -265,11 +267,7 @@ export function ContentModerationPage() {
         id: "backend",
         header: t("content_moderation.backend"),
         width: GRID_WIDTH.badgeGroup,
-        cell: (profile) => (
-          <span className="rounded-full bg-sn-label/[0.05] px-2 py-1 text-xs font-medium text-sn-label2 dark:bg-white/[0.07]">
-            {t(`content_moderation.backend_${profile.backend}`)}
-          </span>
-        ),
+        cell: (profile) => <Tag>{t(`content_moderation.backend_${profile.backend}`)}</Tag>,
       },
       {
         id: "endpoint",
@@ -385,7 +383,7 @@ export function ContentModerationPage() {
       flat
       className="md:flex md:min-h-0 md:flex-1 md:flex-col"
       bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
-      title={t("content_moderation.title")}
+      title={t("content_moderation.tab_profiles")}
       description={t("content_moderation.description")}
       actions={
         <div className="flex gap-2">
@@ -437,8 +435,8 @@ export function ContentModerationPage() {
   return (
     <div data-page-fill={pageFill} className="flex flex-1 flex-col">
       {wordsAvailable || capabilities.secretMasking ? (
-        <div className="mb-4 shrink-0">
-          <Tabs value={activeTab} size="sm" onValueChange={(next) => requestTab(next as PageTab)}>
+        <Tabs value={activeTab} size="sm" onValueChange={(next) => requestTab(next as PageTab)}>
+          <PageHeader title={t("shell.nav_content_moderation")}>
             <TabsList>
               {wordsAvailable ? (
                 <TabsTrigger value="words">{t("content_moderation.tab_words")}</TabsTrigger>
@@ -448,9 +446,11 @@ export function ContentModerationPage() {
                 <TabsTrigger value="masking">{t("content_moderation.tab_masking")}</TabsTrigger>
               ) : null}
             </TabsList>
-          </Tabs>
-        </div>
-      ) : null}
+          </PageHeader>
+        </Tabs>
+      ) : (
+        <PageHeader title={t("shell.nav_content_moderation")} />
+      )}
 
       {!loaded ? (
         <SkeletonLines rows={6} />

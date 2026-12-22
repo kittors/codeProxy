@@ -21,10 +21,12 @@ import {
   NumberFlow,
   SearchableSelect,
   Select,
+  StatusTag,
   TextInput,
   gridRowActionsColumn,
   useToast,
   type DataGridColumn,
+  type StatusTagTone,
 } from "@code-proxy/ui";
 import { formatYuan, orderStatusMeta } from "@features/portal-billing";
 import { BillingTargetSelect } from "./BillingTargetSelect";
@@ -36,6 +38,23 @@ function formatOrderTime(iso: string): string {
   if (Number.isNaN(date.getTime())) return iso;
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${date.getFullYear()}/${pad(date.getMonth() + 1)}/${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+}
+
+function toStatusTagTone(tagTone: string): StatusTagTone {
+  switch (tagTone) {
+    case "sn-ok":
+      return "ok";
+    case "sn-warn":
+      return "warn";
+    case "sn-bad":
+      return "bad";
+    case "sn-need":
+      return "need";
+    case "sn-run":
+      return "run";
+    default:
+      return "neutral";
+  }
 }
 
 export function OrdersTab({
@@ -273,12 +292,7 @@ export function OrdersTab({
         skeleton: "pill",
         cell: (o) => {
           const status = orderStatusMeta(o.status, t);
-          return (
-            <span className={`sn-tag sn-sm ${status.tagTone}`}>
-              <i />
-              {status.label}
-            </span>
-          );
+          return <StatusTag tone={toStatusTagTone(status.tagTone)}>{status.label}</StatusTag>;
         },
       },
       {

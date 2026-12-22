@@ -13,7 +13,7 @@ import {
   NO_CC_SWITCH_IMPORT_CAPABILITIES,
   type CcSwitchImportCapabilities,
 } from "@code-proxy/api-client/endpoints/ccswitch-import-configs";
-import { Button, GRID_WIDTH, NumberFlowText } from "@code-proxy/ui";
+import { Button, GRID_WIDTH, NumberFlowText, PageHeader, Tag } from "@code-proxy/ui";
 import { Card } from "@code-proxy/ui";
 import { ConfirmModal } from "@code-proxy/ui";
 import { useToast } from "@code-proxy/ui";
@@ -274,7 +274,7 @@ export function CcSwitchImportSettingsPage() {
           return (
             <span className="inline-flex max-w-full min-w-0 items-center gap-1.5">
               <span
-                className={`inline-flex min-w-0 overflow-hidden text-ellipsis whitespace-nowrap rounded-md px-2 py-1 font-mono text-xs ${NEUTRAL_TAG}`}
+                className={`inline-flex min-w-0 overflow-hidden text-ellipsis whitespace-nowrap rounded px-2 py-0.5 font-mono text-xs ${NEUTRAL_TAG}`}
               >
                 {primary}
               </span>
@@ -308,12 +308,7 @@ export function CcSwitchImportSettingsPage() {
           row.allowedChannelGroups.length > 0 ? (
             <div className="flex flex-wrap gap-1">
               {row.allowedChannelGroups.map((group) => (
-                <span
-                  key={group}
-                  className={`rounded-full px-2 py-1 text-xs font-medium ${NEUTRAL_TAG}`}
-                >
-                  {group}
-                </span>
+                <Tag key={group}>{group}</Tag>
               ))}
             </div>
           ) : (
@@ -362,29 +357,25 @@ export function CcSwitchImportSettingsPage() {
   const importBaseUrl = auth?.state.apiBase || detectApiBaseFromLocation();
 
   return (
-    <div data-page-fill="md" className="space-y-6 md:flex md:min-h-0 md:flex-1 md:flex-col">
-      <div className="flex flex-wrap items-start justify-between gap-3 md:shrink-0">
-        <div className="space-y-1">
-          <h2 className="text-lg font-semibold tracking-normal text-sn-label">
-            {t("ccswitch.settings_title")}
-          </h2>
-          <p className="max-w-3xl text-sm text-sn-label2">
-            {t("ccswitch.settings_description")}
-          </p>
-        </div>
-        <Button
-          variant="primary"
-          size="sm"
-          onClick={() => {
-            setModalMode("create");
-            setDraft(createConfigDraft(NEW_PRESET_CLIENT));
-            setModalOpen(true);
-          }}
-        >
-          <Plus size={14} />
-          {t("ccswitch.config_new")}
-        </Button>
-      </div>
+    <div data-page-fill="md" className="flex flex-1 flex-col md:min-h-0">
+      <PageHeader
+        title={t("shell.nav_ccswitch_import_settings")}
+        description={t("ccswitch.settings_description")}
+        actions={
+          <Button
+            variant="primary"
+            size="md"
+            onClick={() => {
+              setModalMode("create");
+              setDraft(createConfigDraft(NEW_PRESET_CLIENT));
+              setModalOpen(true);
+            }}
+          >
+            <Plus size={16} />
+            {t("ccswitch.config_new")}
+          </Button>
+        }
+      />
 
       {/* 外壳内容区就是页面面板：配置列表是页面里的一个分区（flat），不再包一张卡。 */}
       <Card
@@ -457,9 +448,9 @@ export function CcSwitchImportSettingsPage() {
           pendingDelete ? (
             <span className="flex min-w-0 items-center justify-between gap-3">
               <span className="truncate font-medium">{pendingDelete.providerName}</span>
-              <span className={`shrink-0 rounded-full px-2 py-0.5 text-2xs font-medium ${NEUTRAL_TAG}`}>
+              <Tag className="shrink-0">
                 {t(getCcSwitchClientConfig(pendingDelete.clientType).labelKey)}
-              </span>
+              </Tag>
             </span>
           ) : null
         }

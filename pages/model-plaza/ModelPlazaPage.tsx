@@ -4,9 +4,13 @@ import { Check, Copy, Layers, RefreshCw, Search, Store } from "@code-proxy/ui/ic
 import { VendorIcon } from "@code-proxy/assets";
 import {
   Button,
+  Callout,
   Card,
+  CountBadge,
   EmptyState,
   NumberFlow,
+  OverflowTooltip,
+  PageHeader,
   Tabs,
   TabsList,
   TabsTrigger,
@@ -213,19 +217,20 @@ function ModelPlazaCard({
                   </p>
                 )}
               </div>
-              <button
-                type="button"
+              <Button
+                size="xs"
+                variant="ghost"
                 onClick={handleCopy}
-                className="inline-flex shrink-0 items-center justify-center rounded-md p-1.5 text-sn-label3 opacity-100 transition hover:bg-sn-hover hover:text-sn-label sm:opacity-0 sm:group-hover:opacity-100"
+                className="shrink-0 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
                 title={t("model_plaza.copy_id")}
                 aria-label={t("model_plaza.copy_id")}
               >
                 {copied ? (
-                  <Check size={14} className="text-emerald-500" />
+                  <Check size={12} className="text-emerald-500" />
                 ) : (
-                  <Copy size={14} className={`text-sn-label3 ${iconHueClass(Copy)}`} />
+                  <Copy size={12} className={`text-sn-label3 ${iconHueClass(Copy)}`} />
                 )}
-              </button>
+              </Button>
             </div>
             <div className="mt-1.5">
               <ModelCapabilityBadges
@@ -255,13 +260,14 @@ function ModelPlazaCard({
 
         <div className="mt-2 min-h-4">
           {sourceSummary ? (
-            <p
-              className="truncate text-2xs text-sn-label3"
-              title={sourceSummary}
-              data-testid="model-plaza-source"
-            >
-              {sourceSummary}
-            </p>
+            <OverflowTooltip content={sourceSummary} className="block w-full min-w-0">
+              <p
+                className="truncate text-2xs text-sn-label3"
+                data-testid="model-plaza-source"
+              >
+                {sourceSummary}
+              </p>
+            </OverflowTooltip>
           ) : (
             <p className="truncate text-2xs text-transparent" aria-hidden="true">
               —
@@ -423,45 +429,43 @@ export function ModelPlazaPage() {
     // 不要在根节点加 overflow-x-hidden：会把 overflow-y 计算成 auto，
     // 从而切断相对 AppShell 滚动容器的 sticky 吸顶。
     <div className="flex min-w-0 flex-col">
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-center gap-2">
-          {/* 标题前是线性图标，不垫图标块（同请求日志页）；图标着色为多彩时按图标取色。 */}
-          <Store size={16} className={`shrink-0 text-sn-label3 ${iconHueClass(Store)}`} aria-hidden="true" />
-          <div>
-            <h2 className="text-lg font-semibold tracking-tight text-sn-label">{t("model_plaza.title")}</h2>
-            <p className="hidden text-xs text-sn-label3 sm:block">
-              {t("model_plaza.subtitle")}
-            </p>
-          </div>
-          <span className="inline-flex items-center rounded-full bg-sn-hover px-2 py-0.5 text-xs font-bold tabular-nums text-sn-label">
-            <NumberFlow effect="fade" value={filteredModels.length} format={(v) => String(Math.round(v))} />
+      <PageHeader
+        title={t("shell.nav_model_plaza")}
+        description={t("model_plaza.subtitle")}
+        meta={
+          <span className="inline-flex items-center gap-1">
+            <CountBadge className="ml-0">
+              <NumberFlow effect="fade" value={filteredModels.length} format={(v) => String(Math.round(v))} />
+            </CountBadge>
+            {filter || selectedVendor !== "all" ? (
+              <span className="inline-flex items-center gap-0.5 text-2xs tabular-nums text-sn-label3">
+                <span>/</span>
+                <NumberFlow effect="fade" value={models.length} format={(v) => String(Math.round(v))} />
+              </span>
+            ) : null}
           </span>
-          {filter || selectedVendor !== "all" ? (
-            <span className="inline-flex items-center gap-0.5 text-2xs tabular-nums text-sn-label3">
-              <span>/</span>
-              <NumberFlow effect="fade" value={models.length} format={(v) => String(Math.round(v))} />
-            </span>
-          ) : null}
-        </div>
-        <div className="flex items-center gap-2">
-          <TextInput
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-            placeholder={t("model_plaza.search")}
-            className="!w-40 sm:!w-56"
-            startAdornment={<Search size={14} className="text-sn-label3" />}
-          />
-          <Button
-            variant="secondary"
-            size="md"
-            onClick={() => void loadModels()}
-            disabled={loading}
-          >
-            <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
-            {t("model_plaza.refresh")}
-          </Button>
-        </div>
-      </div>
+        }
+        actions={
+          <>
+            <TextInput
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+              placeholder={t("model_plaza.search")}
+              className="!w-40 sm:!w-56"
+              startAdornment={<Search size={16} className="text-sn-label3" />}
+            />
+            <Button
+              variant="secondary"
+              size="md"
+              onClick={() => void loadModels()}
+              disabled={loading}
+            >
+              <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
+              {t("model_plaza.refresh")}
+            </Button>
+          </>
+        }
+      />
 
       {vendorStats.length > 0 && !loading ? (
         <div
@@ -476,18 +480,18 @@ export function ModelPlazaPage() {
             <TabsList aria-label={t("model_plaza.vendor_tabs")} className="max-w-full">
               <TabsTrigger value="all">
                 <Layers size={12} aria-hidden="true" />
-                {t("common.all", { defaultValue: "All" })}
-                <span className="tabular-nums text-sn-label3">
+                {t("model_plaza.filter_all")}
+                <CountBadge surface="raised" className="ml-0">
                   <NumberFlow effect="fade" value={models.length} format={(v) => String(Math.round(v))} />
-                </span>
+                </CountBadge>
               </TabsTrigger>
               {vendorStats.map((stat) => (
                 <TabsTrigger key={stat.key} value={stat.key}>
                   <VendorIcon modelId={stat.key} size={12} />
                   {stat.label}
-                  <span className="tabular-nums text-sn-label3">
+                  <CountBadge surface="raised" className="ml-0">
                     <NumberFlow effect="fade" value={stat.count} format={(v) => String(Math.round(v))} />
-                  </span>
+                  </CountBadge>
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -497,9 +501,9 @@ export function ModelPlazaPage() {
 
       <div className="mt-4 flex min-w-0 flex-col gap-4">
         {error ? (
-          <div className="rounded-xl bg-rose-500/[0.08] px-4 py-2 text-sm text-rose-700 dark:text-rose-300">
+          <Callout tone="danger" role="alert">
             {error}
-          </div>
+          </Callout>
         ) : null}
 
         {loading && models.length === 0 ? (
