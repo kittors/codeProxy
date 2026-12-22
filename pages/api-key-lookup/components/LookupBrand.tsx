@@ -10,7 +10,7 @@ export function LookupBrand({ showLanding, title }: { showLanding: boolean; titl
   if (showLanding) {
     return (
       <Wordmark
-        markSize={26}
+        markSize={24}
         className="shrink-0 text-base text-sn-label"
         textClassName="text-base"
       />
@@ -19,7 +19,7 @@ export function LookupBrand({ showLanding, title }: { showLanding: boolean; titl
 
   return (
     <div className="flex min-w-0 items-center gap-2">
-      <LogoMark size={26} className="shrink-0" />
+      <LogoMark size={24} className="shrink-0" />
       <span className="truncate whitespace-nowrap text-sm font-semibold tracking-tight text-sn-label sm:text-base">
         {title}
       </span>

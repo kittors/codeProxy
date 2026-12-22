@@ -81,7 +81,7 @@ function StaleRoutePage() {
   const { t } = useTranslation();
 
   return (
-    <div className="mx-auto grid min-h-[60vh] max-w-xl place-items-center text-center">
+    <div className="mx-auto flex h-full min-h-[480px] max-w-xl items-center justify-center text-center">
       <div>
         <Icon name="file" className="mx-auto mb-4 text-sn-label3 colorful:text-amber-500" size={48} />
         <h2 className="text-xl leading-6 font-semibold text-sn-label">{t("shell.stale_route_title")}</h2>

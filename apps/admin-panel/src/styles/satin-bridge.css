@@ -242,6 +242,12 @@
     --sn-icon: 16px;
   }
 
+  .sn-eye .sn-ic,
+  .sn-pk-trigger .sn-end .sn-ic {
+    width: 16px;
+    height: 16px;
+  }
+
   .sn-field {
     align-content: start;
     gap: 4px;

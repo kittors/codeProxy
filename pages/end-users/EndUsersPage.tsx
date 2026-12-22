@@ -463,7 +463,7 @@ export function EndUsersPage() {
           description={t("access_policy.page_subtitle")}
           actions={
             <>
-              <MaskToggleButton masked={masked} onToggle={() => setMasked((prev) => !prev)} />
+              <MaskToggleButton size="md" masked={masked} onToggle={() => setMasked((prev) => !prev)} />
               {freezeEnabled ? (
                 <Button variant="secondary" onClick={() => setFreezesOpen(true)}>
                   <Lock size={16} aria-hidden="true" />

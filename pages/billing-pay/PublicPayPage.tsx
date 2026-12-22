@@ -184,12 +184,12 @@ export function PublicPayPage() {
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-4 text-xs">
+                  <div className="flex flex-wrap items-start gap-4 text-xs">
                     <div className="space-y-1">
                       <div className="text-sn-label3">{t("billing.subscription_expiry_label")}</div>
                       <div
                         className={cn(
-                          "inline-flex items-center gap-1 font-medium",
+                          "inline-flex h-5 items-center gap-1 font-medium leading-4",
                           expiry?.expired
                             ? "text-rose-600 dark:text-rose-400"
                             : expiry?.soon
@@ -203,9 +203,9 @@ export function PublicPayPage() {
                     </div>
                     <div className="space-y-1">
                       <div className="text-sn-label3">{t("billing.lifetime_quota_label")}</div>
-                      <div className="font-semibold tabular-nums text-sn-label">
+                      <div className="flex h-5 items-center font-semibold leading-4 tabular-nums text-sn-label">
                         {target.lifetime_limit_usd > 0 ? (
-                          <span className="font-mono leading-none">
+                          <span className="font-mono">
                             {formatUsd(remainingUsd)} / {formatUsd(target.lifetime_limit_usd)}
                           </span>
                         ) : (

@@ -62,22 +62,22 @@ export function FailureCard({
           icon={OctagonAlert}
           hue="rose"
           label={t("monitor_center.failures.title")}
-          note={
-            current.failed > 0 ? (
-              <NumberFlowText
-                effect="fade"
-                template={t("monitor_center.failures.note", {
-                  failed: "{{failed}}",
-                  rate: "{{rate}}",
-                })}
-                tokens={{
-                  failed: { value: current.failed, format: formatMonitorCompact },
-                  rate: { value: failureRate, format: (v) => formatMonitorPercent(v) },
-                }}
-              />
-            ) : undefined
-          }
         />
+      }
+      description={
+        current.failed > 0 ? (
+          <NumberFlowText
+            effect="fade"
+            template={t("monitor_center.failures.note", {
+              failed: "{{failed}}",
+              rate: "{{rate}}",
+            })}
+            tokens={{
+              failed: { value: current.failed, format: formatMonitorCompact },
+              rate: { value: failureRate, format: (v) => formatMonitorPercent(v) },
+            }}
+          />
+        ) : undefined
       }
       actions={
         legacy || current.failed === 0 ? null : (

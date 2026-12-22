@@ -154,7 +154,7 @@ export function LandingHero({
             <div className="sn-fade-up inline-flex items-center gap-2 text-xs font-medium text-sn-label3">
               <span
                 aria-hidden="true"
-                className="inline-block h-1.5 w-1.5 rotate-45 bg-emerald-500"
+                className="inline-block h-2 w-2 rounded-full bg-emerald-500"
               />
               <span>{copy.hero.badge}</span>
             </div>

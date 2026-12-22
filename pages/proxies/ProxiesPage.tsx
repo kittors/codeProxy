@@ -316,8 +316,8 @@ export function ProxiesPage() {
         cell: (entry) => (
           <div className="flex min-w-0 items-center gap-2">
             <Tag>{proxyProtocol(entry.url)}</Tag>
-            <span className="min-w-0 truncate text-sm text-sn-label2">
-              <span className="font-mono text-xs leading-none">{proxyEndpoint(entry)}</span>
+            <span className="min-w-0 truncate text-xs leading-4 text-sn-label2">
+              <span className="font-mono leading-none">{proxyEndpoint(entry)}</span>
             </span>
           </div>
         ),

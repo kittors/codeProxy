@@ -75,20 +75,28 @@ export function useModelColumns({
       {
         id: "owner",
         header: t("models_page.col_owner"),
-        width: 88,
+        width: 112,
         // 归属标签 + 归属方 logo；标签配色（多彩风格下的品牌淡底）由 ModelOwnerTag 统一决定。
-        cell: (row) => (row.owned_by ? <ModelOwnerTag owner={row.owned_by} withLogo /> : "-"),
+        cell: (row) => (
+          <div className={row.description ? "flex min-h-9 items-start" : "flex items-center"}>
+            {row.owned_by ? <ModelOwnerTag owner={row.owned_by} withLogo /> : <span className="leading-5">-</span>}
+          </div>
+        ),
       },
       {
         id: "capabilities",
         header: t("models_page.col_capabilities"),
-        width: 108,
-        cell: (row) => <ModelCapabilityBadges model={row} />,
+        width: 116,
+        cell: (row) => (
+          <div className={row.description ? "flex min-h-9 items-start" : "flex items-center"}>
+            <ModelCapabilityBadges model={row} />
+          </div>
+        ),
       },
       {
         id: "mode",
         header: t("models_page.col_pricing_mode"),
-        width: 96,
+        width: 116,
         cell: (row) => (
           <GridTwoLineCell
             className={row.description ? "h-9" : undefined}
@@ -101,12 +109,12 @@ export function useModelColumns({
       {
         id: "price",
         header: t("models_page.col_price"),
-        width: 240,
-        minWidth: 196,
+        width: 212,
+        minWidth: 192,
         className: "text-xs tabular-nums text-sn-label2",
         cell: (row) => (
           <div className={row.description ? "min-h-9 min-w-0 leading-5 whitespace-normal" : "min-w-0 leading-5 whitespace-normal"}>
-            <span className="font-mono leading-none">
+            <span className="font-mono leading-5">
               {formatPrice(row, t("models_page.not_priced"))}
             </span>
           </div>
@@ -118,9 +126,11 @@ export function useModelColumns({
         width: 88,
         align: "center",
         cell: (row) => (
-          <StatusTag tone={row.enabled ? "ok" : "neutral"}>
-            {row.enabled ? t("models_page.enabled") : t("models_page.disabled")}
-          </StatusTag>
+          <div className={row.description ? "flex min-h-9 items-start justify-center" : "flex items-center justify-center"}>
+            <StatusTag tone={row.enabled ? "ok" : "neutral"}>
+              {row.enabled ? t("models_page.enabled") : t("models_page.disabled")}
+            </StatusTag>
+          </div>
         ),
       },
       {

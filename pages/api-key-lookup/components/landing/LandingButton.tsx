@@ -39,7 +39,7 @@ export function LandingButton({
       aria-label={ariaLabel}
       className={[
         "sn-btn shrink-0 font-medium",
-        size === "sm" ? "!h-8 !px-3 !text-xs sm:!text-sm" : "!h-10 !px-5 !text-sm",
+        size === "sm" ? "!h-7 !px-3 !text-xs" : "!h-9 !px-5 !text-sm",
         TONE_CLASS[tone],
         className,
       ]
