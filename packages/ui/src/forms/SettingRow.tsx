@@ -120,7 +120,7 @@ export function SettingRow({
             ) : null}
             <LabelTag
               {...(htmlFor ? { htmlFor } : {})}
-              className="text-sm font-medium text-[var(--sn-label)]"
+              className="text-sm leading-5 font-medium text-[var(--sn-label)]"
             >
               {label}
             </LabelTag>

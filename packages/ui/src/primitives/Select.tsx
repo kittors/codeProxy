@@ -212,7 +212,13 @@ export function Select({
           className,
         )}
       >
-        <span className="inline-flex min-w-0 flex-1 items-center text-left leading-4">
+        <span
+          className={cn(
+            "inline-flex min-w-0 flex-1 items-center text-left",
+            size === "sm" || variant === "chip" ? "leading-4" : "leading-5",
+            !selectedOption ? "text-[var(--sn-label3)]" : null,
+          )}
+        >
           {typeof (selectedLabel ?? placeholder) === "string" ? (
             <span className="min-w-0 truncate">{selectedLabel ?? placeholder}</span>
           ) : (
@@ -221,7 +227,7 @@ export function Select({
         </span>
         <Icon
           name="chevron-down"
-          size={14}
+          size={16}
           className={cn(selectChevron, isOpen && "rotate-180")}
         />
       </button>

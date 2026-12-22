@@ -51,7 +51,7 @@ describe("FormField", () => {
   });
 
   test("keeps description when error is present", () => {
-    render(
+    const { container } = render(
       <FormField
         label="密码"
         description="至少 12 位"
@@ -61,8 +61,25 @@ describe("FormField", () => {
         <TextInput type="password" />
       </FormField>,
     );
+    const info = container.querySelector("[data-slot='form-field-info']");
+    const errorSlot = container.querySelector("[data-slot='form-field-error-slot']");
     expect(screen.getByText("至少 12 位")).toBeInTheDocument();
+    expect(info).toHaveClass("col-start-1", "row-start-1", "invisible", "leading-4");
+    expect(errorSlot).toHaveClass("col-start-1", "row-start-1");
     expect(screen.getByRole("alert")).toHaveTextContent("缺少大写");
+    expect(screen.getByRole("alert")).toHaveClass("text-xs", "leading-4");
+  });
+
+  test("renders required asterisk without extra margin offset and keeps label height aligned", () => {
+    render(
+      <FormField label="名称" required htmlFor="req-field">
+        <TextInput />
+      </FormField>,
+    );
+    const label = screen.getByText("名称").closest("label")!;
+    expect(label).toHaveClass("min-h-5", "leading-5");
+    const asterisk = screen.getByText("*");
+    expect(asterisk).not.toHaveClass("ml-0.5");
   });
 
   test("shows character count in meta", () => {

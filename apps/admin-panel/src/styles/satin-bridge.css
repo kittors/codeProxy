@@ -244,6 +244,33 @@
 
   .sn-field {
     align-content: start;
+    gap: 4px;
+  }
+  .sn-field > .sn-lbl {
+    align-items: center;
+    gap: 4px;
+    min-height: 1.25rem;
+    font: 500 calc(0.8125rem * var(--sn-font-scale, 1)) / calc(1.25rem * var(--sn-font-scale, 1))
+      var(--sn-sans);
+  }
+  .sn-field > .sn-lbl .sn-opt {
+    font-size: calc(0.75rem * var(--sn-font-scale, 1));
+    line-height: calc(1rem * var(--sn-font-scale, 1));
+    font-weight: 400;
+    color: var(--sn-label3);
+  }
+  .sn-field .sn-help {
+    font: 400 calc(0.75rem * var(--sn-font-scale, 1)) / calc(1rem * var(--sn-font-scale, 1))
+      var(--sn-sans);
+    color: var(--sn-label3);
+  }
+  .sn-field .sn-err {
+    margin-top: -4px;
+  }
+  .sn-field .sn-err > span,
+  .sn-field .sn-err:not(:has(> span)) {
+    font: 400 calc(0.75rem * var(--sn-font-scale, 1)) / calc(1rem * var(--sn-font-scale, 1))
+      var(--sn-sans);
   }
   .sn-input {
     --sn-h: 2rem;
@@ -287,6 +314,25 @@
   }
   :is([data-radius="pill"], :root:not([data-radius])) .sn-input.sn-xl:not(textarea) {
     --sn-px: 20px;
+  }
+  /* 四种下拉触发器与 .sn-input 共用完全一致的水平内边距（普通圆角与胶囊圆角自动同步）。 */
+  .sn-select-trigger {
+    padding-inline: 12px;
+  }
+  .sn-select-trigger.sn-sm {
+    padding-inline: 8px;
+  }
+  .sn-select-trigger.sn-lg {
+    padding-inline: 16px;
+  }
+  :is([data-radius="pill"], :root:not([data-radius])) .sn-select-trigger {
+    padding-inline: 16px;
+  }
+  :is([data-radius="pill"], :root:not([data-radius])) .sn-select-trigger.sn-sm {
+    padding-inline: 12px;
+  }
+  :is([data-radius="pill"], :root:not([data-radius])) .sn-select-trigger.sn-lg {
+    padding-inline: 20px;
   }
   :is([data-radius="pill"], :root:not([data-radius])) .sn-btn:not(.sn-ibtn) {
     --sn-px: 1rem;
@@ -544,7 +590,7 @@
   /* Satin 原生弹窗（dialog.sn-dlg）业务宽度与移动端贴底适配 */
   dialog.sn-dlg.cp-modal-panel {
     width: calc(100vw - 2rem);
-    max-height: calc(100dvh - 2rem);
+    max-height: calc(100dvh - 4rem);
     padding: 0;
     border: 0;
     border-radius: var(--sn-r-xl);
@@ -570,7 +616,7 @@
     display: block;
   }
   dialog.sn-dlg.cp-modal-panel .sn-hd {
-    padding: 1.25rem 1rem 0.25rem 1.25rem;
+    padding: 1.25rem 1.25rem 0;
   }
   @media (max-width: 639px) {
     dialog.sn-dlg.cp-modal-panel {

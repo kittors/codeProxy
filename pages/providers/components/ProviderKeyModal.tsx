@@ -664,7 +664,7 @@ export function ProviderKeyModal({
       onClose={closeKeyEditor}
       // 图标用这家供应商的 logo，一眼知道在配哪家。
       icon={<VendorIcon modelId={editKeyType} size={20} />}
-      maxWidth="max-w-4xl"
+      size="xl"
       bodyHeightClassName="max-h-[74vh]"
       bodyClassName="!px-0 !py-0"
       footerStart={

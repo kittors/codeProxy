@@ -478,7 +478,7 @@ export function ModerationChannelPickerModal({
       }
       icon={<Link2 />}
       // 表格最小宽 980px，xl 档放不下，沿用原来的 6xl 宽度。
-      size="2xl"
+      size="xl"
       bodyHeightClassName="h-[78vh] max-h-[78vh]"
       bodyOverflowClassName="overflow-hidden"
       bodyClassName="flex min-h-0 flex-col"

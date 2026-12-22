@@ -330,7 +330,7 @@ export function AuthFileDetailModal({
           <span className="font-mono text-xs text-sn-label3">{detailFile.name}</span>
         ) : undefined
       }
-      size="2xl"
+      size="xl"
       panelClassName="dark:!bg-[var(--sn-raised)] dark:[--sn-backdrop:var(--sn-raised)]"
       bodyHeightClassName="h-[72vh]"
       bodyClassName="flex flex-col !overflow-hidden !pt-1"

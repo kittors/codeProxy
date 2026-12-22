@@ -292,7 +292,7 @@ export function EndUserKeysModal({
         onClose={onClose}
         title={user ? t("end_users.manage_keys_title_for", { name: endUserLabel(user) }) : t("end_users.manage_keys")}
         description={t("access_policy.keys_ceiling_hint")}
-        size="2xl"
+        size="xl"
         bodyHeightClassName="h-[min(42rem,calc(100dvh-12rem))]"
         bodyOverflowClassName="overflow-hidden"
         bodyClassName="!p-0"

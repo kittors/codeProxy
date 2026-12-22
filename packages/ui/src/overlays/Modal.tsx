@@ -1,6 +1,7 @@
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import {
+  isValidElement,
   useCallback,
   useEffect,
   useId,
@@ -25,6 +26,7 @@ import {
   OVERLAY_TRANSFORM_ENTER_MS,
 } from "../utils/motion";
 import type { DialogTone } from "./DialogIcon";
+import { OverlayFooter } from "./OverlayFooter";
 import { useOverlayPresence } from "./overlayMotion";
 import {
   hideTopLayerPopover,
@@ -44,19 +46,57 @@ const CLOSE_BUTTON_CLASS = "sn-btn sn-ghost sn-sm sn-ibtn sn-round shrink-0";
 const DLG_NO_DRAG =
   "button, a, input, textarea, select, [role='button'], [data-x], [data-cancel], [data-no-drag]";
 
-export type ModalSize = "sm" | "md" | "lg" | "xl" | "2xl";
+export type ModalSize = "sm" | "md" | "lg" | "xl";
 
 /**
- * 宽度档位按内容类型选：sm 确认框与单个输入；md 常规表单（一到两列）；lg 带分区的长表单、
- * 详情；xl 双栏（左导航 + 右内容）与表格类；2xl 编辑器类。
+ * 宽度档位按内容类型选：sm 400（确认框与单个输入）；md 560（简单表单）；
+ * lg 720（表单、详情）；xl 960（工作台、双栏、列表）。
  */
 const SIZE_CLASS: Record<ModalSize, string> = {
-  sm: "max-w-md",
-  md: "max-w-xl",
-  lg: "max-w-3xl",
-  xl: "max-w-5xl",
-  "2xl": "max-w-6xl",
+  sm: "max-w-[400px]",
+  md: "max-w-[560px]",
+  lg: "max-w-[720px]",
+  xl: "max-w-[960px]",
 };
+
+/**
+ * 弹窗/抽屉标题栏只保留危险/警告确认语义标与品牌图标（如 VendorIcon），
+ * 隐藏 `@code-proxy/ui/icons` 与 Satin `<Icon name="..." />` 这类纯装饰图标。
+ */
+export function isDecorativeHeaderIcon(icon: ReactNode): boolean {
+  if (!isValidElement(icon) || typeof icon.type === "string") return false;
+  const typed = icon.type as { displayName?: unknown; satinName?: unknown };
+  if (typeof typed.satinName === "string" && typed.satinName.length > 0) return true;
+  if (
+    typeof typed.displayName === "string" &&
+    typed.displayName.length > 0 &&
+    typed.displayName !== "VendorIcon"
+  ) {
+    return true;
+  }
+  const iconName = (icon.props as { name?: unknown } | null)?.name;
+  return typeof iconName === "string" && iconName.trim().length > 0;
+}
+
+/** 桌面端按整数像素居中，消除原生 `margin: auto` 在奇数视口差下产生的 0.5px 偏移。 */
+function snapDialogCenter(dialog: HTMLDialogElement) {
+  if (isMobileSheetViewport() || !dialog.open) {
+    dialog.style.removeProperty("top");
+    dialog.style.removeProperty("left");
+    dialog.style.removeProperty("right");
+    dialog.style.removeProperty("bottom");
+    dialog.style.removeProperty("margin");
+    return;
+  }
+  const width = dialog.offsetWidth;
+  const height = dialog.offsetHeight;
+  if (width <= 0 && height <= 0) return;
+  dialog.style.margin = "0px";
+  dialog.style.right = "auto";
+  dialog.style.bottom = "auto";
+  dialog.style.left = `${Math.round(Math.max(0, (window.innerWidth - width) / 2))}px`;
+  dialog.style.top = `${Math.round(Math.max(0, (window.innerHeight - height) / 2))}px`;
+}
 
 function safeHideTip() {
   try {
@@ -98,7 +138,6 @@ export function Modal({
   footer,
   footerStart,
   footerClassName,
-  maxWidth,
   panelClassName,
   bodyHeightClassName,
   bodyOverflowClassName,
@@ -121,14 +160,13 @@ export function Modal({
   icon?: ReactNode;
   /** 图标块色调；红色只给删除这类不可恢复的操作。 */
   tone?: DialogTone;
-  /** 宽度档位；显式传 maxWidth 时以 maxWidth 为准（兼容旧调用）。 */
+  /** 宽度档位：sm 400 / md 560 / lg 720 / xl 960。 */
   size?: ModalSize;
   footer?: ReactNode;
   /** 尾部左侧的辅助信息（例如「已选 3 项」「保存后立即生效」），按钮仍在右侧。 */
   footerStart?: ReactNode;
   /** 可选自定义底栏容器样式（例如通栏 1px 顶部分割线）。 */
   footerClassName?: string;
-  maxWidth?: string;
   panelClassName?: string;
   bodyHeightClassName?: string;
   bodyOverflowClassName?: string;
@@ -296,6 +334,7 @@ export function Modal({
         // 退场中途再次打开：确保浮层宿主重新处于 Top Layer 之上。
         showTopLayerPopover(portalHostRef.current);
       }
+      snapDialogCenter(dialog);
       return;
     }
 
@@ -375,6 +414,11 @@ export function Modal({
       if (dialog) {
         dragOffsetRef.current = { x: 0, y: 0 };
         dialog.style.translate = "";
+        dialog.style.removeProperty("top");
+        dialog.style.removeProperty("left");
+        dialog.style.removeProperty("right");
+        dialog.style.removeProperty("bottom");
+        dialog.style.removeProperty("margin");
         dialog.classList.remove("sn-shown", "sn-dragging");
         if (dialog.open && typeof dialog.close === "function") {
           try {
@@ -508,6 +552,21 @@ export function Modal({
     };
   }, [hideHeader, mounted]);
 
+  // 视口变化或弹窗内容高度变化时，重新按整数像素居中。
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!mounted || !open || !dialog) return;
+    const sync = () => snapDialogCenter(dialog);
+    sync();
+    window.addEventListener("resize", sync);
+    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(sync) : null;
+    observer?.observe(dialog);
+    return () => {
+      window.removeEventListener("resize", sync);
+      observer?.disconnect();
+    };
+  }, [mounted, open]);
+
   // 内容溢出时上下渐隐，代替以前滚动后浮出的头尾分隔线：没有硬边，也看得出「还能往下滚」。
   const fade = useScrollFade<HTMLDivElement>({ enabled: mounted });
 
@@ -515,8 +574,12 @@ export function Modal({
 
   const bodyHeightCls = bodyHeightClassName ?? "max-h-[70vh]";
   const bodyOverflowCls = bodyOverflowClassName ?? "overflow-y-auto";
-  const widthCls = maxWidth ?? SIZE_CLASS[size ?? "lg"];
+  const widthCls = SIZE_CLASS[size ?? "lg"];
   const hasDescription = Boolean(snapshot.description) && !hideHeader;
+  const showSemanticIcon = Boolean(snapshot.icon && (tone === "danger" || tone === "warning"));
+  const showInlineIcon = Boolean(
+    snapshot.icon && !showSemanticIcon && !isDecorativeHeaderIcon(snapshot.icon),
+  );
 
   return createPortal(
     <dialog
@@ -578,25 +641,24 @@ export function Modal({
           ) : null
         ) : (
           // 头部使用 Satin `.sn-hd`（支持按住拖拽与双击复位），头尾不画硬分隔线。
-          // 遵循 Satin 去 AI 规范 `no-icon-box`：不再套 40×40 灰底圆角小方盒；仅 danger / warning 确认语义
-          // 使用 Satin 原生圆形语义标 `.sn-dlg-icon`，其余图标以干净裸矢量方式轻盈呈现。
-          <div className="sn-hd flex shrink-0 items-start justify-between gap-3">
-            <div className="flex min-w-0 flex-1 items-start gap-2">
-              {snapshot.icon && (tone === "danger" || tone === "warning") ? (
-                <span
-                  aria-hidden="true"
-                  className={
-                    tone === "danger"
-                      ? "sn-dlg-icon mt-0.5 shrink-0"
-                      : "mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-amber-500/12 text-amber-600 dark:bg-amber-400/15 dark:text-amber-300 [&_svg:is(.lucide,.sn-ic)]:size-5"
-                  }
-                >
-                  {snapshot.icon}
-                </span>
-              ) : null}
-              <div className="min-w-0 flex-1 pt-0.5">
-                <h2 className="flex min-w-0 items-center gap-2 text-base font-semibold tracking-tight text-sn-label">
-                  {snapshot.icon && tone !== "danger" && tone !== "warning" ? (
+          // 标题 15/24 与 28px 关闭按钮严格同一中线；仅保留危险/警告语义标与品牌图标。
+          <div className="sn-hd flex shrink-0 items-start gap-3">
+            {showSemanticIcon ? (
+              <span
+                aria-hidden="true"
+                className={
+                  tone === "danger"
+                    ? "sn-dlg-icon shrink-0"
+                    : "grid h-9 w-9 shrink-0 place-items-center rounded-full bg-amber-500/12 text-amber-600 dark:bg-amber-400/15 dark:text-amber-300 [&_svg:is(.lucide,.sn-ic)]:size-5"
+                }
+              >
+                {snapshot.icon}
+              </span>
+            ) : null}
+            <div className="min-w-0 flex-1">
+              <div className="flex min-w-0 items-center justify-between gap-3">
+                <h2 className="flex min-w-0 flex-1 items-center gap-2 text-base leading-6 font-semibold tracking-tight text-sn-label">
+                  {showInlineIcon ? (
                     <span
                       aria-hidden="true"
                       className="inline-flex shrink-0 items-center justify-center text-sn-label2 [&_svg:is(.lucide,.sn-ic)]:size-5"
@@ -613,26 +675,26 @@ export function Modal({
                     </span>
                   ) : null}
                 </h2>
-                {snapshot.description ? (
-                  <div id={descriptionId} className="mt-1 text-sm leading-5 text-sn-label2">
-                    {snapshot.description}
-                  </div>
+                {closable ? (
+                  <button
+                    type="button"
+                    data-modal-close=""
+                    onClick={onClose}
+                    disabled={!open}
+                    data-kbd="Esc"
+                    className={CLOSE_BUTTON_CLASS}
+                    aria-label={t("common.close")}
+                  >
+                    <Icon name="x" size={16} />
+                  </button>
                 ) : null}
               </div>
+              {snapshot.description ? (
+                <div id={descriptionId} className="mt-1 text-sm leading-5 text-sn-label2">
+                  {snapshot.description}
+                </div>
+              ) : null}
             </div>
-            {closable ? (
-              <button
-                type="button"
-                data-modal-close=""
-                onClick={onClose}
-                disabled={!open}
-                data-kbd="Esc"
-                className={CLOSE_BUTTON_CLASS}
-                aria-label={t("common.close")}
-              >
-                <Icon name="x" size={16} />
-              </button>
-            ) : null}
           </div>
         )}
 
@@ -652,31 +714,9 @@ export function Modal({
           {snapshot.children}
         </div>
 
-        {snapshot.footer ? (
-          <div
-            className={[
-              "flex shrink-0 flex-wrap items-center gap-x-4 gap-y-3 px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-5",
-              snapshot.footerStart ? "justify-between" : "justify-end",
-              footerClassName ?? "",
-            ]
-              .filter(Boolean)
-              .join(" ")}
-          >
-            {snapshot.footerStart ? (
-              <div className="min-w-0 flex-1 text-xs text-sn-label3">{snapshot.footerStart}</div>
-            ) : null}
-            {/* 手机上按钮平分一整行，拇指好按；桌面恢复按内容宽度靠右。没有左侧辅助信息时
-                占满整行，调用方自己写的「左删除、右保存」两端布局也能撑开。 */}
-            <div
-              className={[
-                "flex flex-wrap items-center justify-end gap-2 max-sm:w-full max-sm:[&>button]:flex-1",
-                snapshot.footerStart ? "ml-auto" : "w-full",
-              ].join(" ")}
-            >
-              {snapshot.footer}
-            </div>
-          </div>
-        ) : null}
+        <OverlayFooter start={snapshot.footerStart} className={footerClassName}>
+          {snapshot.footer}
+        </OverlayFooter>
       </div>
 
       {/* Top Layer 浮层专属宿主：供弹窗内所有 Select / Dropdown / DatePicker / Tooltip 安全挂载 */}

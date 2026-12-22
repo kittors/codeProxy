@@ -248,7 +248,7 @@ export function UpdateModal({
       description={description}
       icon={completed ? <CheckCircle2 /> : failed ? <TriangleAlert /> : <ArrowUpCircle />}
       tone={completed ? "success" : failed ? "danger" : "neutral"}
-      maxWidth="max-w-lg"
+      size="md"
       bodyTestId="update-details-modal-body"
       // Closing mid-update would hide a running operation the user cannot cancel:
       // no close button, Esc / backdrop only nudge while it runs.

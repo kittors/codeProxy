@@ -421,7 +421,12 @@ export function MultiSelect({
       >
         <div className="flex min-w-0 flex-1 flex-wrap gap-1">
           {value.length === 0 ? (
-            <span className="inline-flex items-center gap-1 text-[var(--sn-label)]">
+            <span
+              className={cn(
+                "inline-flex items-center gap-1 text-[var(--sn-label3)]",
+                size === "sm" ? "leading-4" : "leading-5",
+              )}
+            >
               {resolvedEmptyLabel}
             </span>
           ) : (

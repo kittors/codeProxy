@@ -236,8 +236,36 @@ describe("SearchableSelect", () => {
     expect(screen.getAllByRole("option")).toHaveLength(2);
 
     const loadMoreBtn = screen.getByRole("button", { name: /Load|加载更多/i });
+    expect(loadMoreBtn).toBeInTheDocument();
     fireEvent.click(loadMoreBtn);
     expect(onLoadMore).toHaveBeenCalledTimes(1);
+  });
+
+  test("stretches default SearchableSelect to full width while keeping ghost compact", () => {
+    const { unmount } = render(
+      <SearchableSelect
+        value=""
+        onChange={() => undefined}
+        placeholder="Pick one"
+        aria-label="Default searchable"
+        options={options}
+      />,
+    );
+    const trigger = screen.getByRole("combobox", { name: "Default searchable" });
+    expect(trigger).toHaveClass("w-full", "font-normal", "sn-select-trigger");
+    expect(screen.getByText("Pick one")).toHaveClass("text-[var(--sn-label3)]");
+    unmount();
+
+    render(
+      <SearchableSelect
+        value="off"
+        onChange={() => undefined}
+        variant="ghost"
+        aria-label="Ghost searchable"
+        options={options}
+      />,
+    );
+    expect(screen.getByRole("combobox", { name: "Ghost searchable" })).not.toHaveClass("w-full");
   });
 });
 
