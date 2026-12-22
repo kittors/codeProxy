@@ -328,7 +328,7 @@ export function AuthFileDetailModal({
       }
       size="xl"
       panelClassName="dark:!bg-[var(--sn-raised)] dark:[--sn-backdrop:var(--sn-raised)]"
-      bodyHeightClassName="h-[72vh]"
+      bodyHeightClassName="h-[76vh]"
       bodyClassName="flex flex-col !overflow-hidden !pt-1"
       bodyTestId="auth-file-detail-body"
       onClose={closeModal}
@@ -389,7 +389,7 @@ export function AuthFileDetailModal({
             // 左右各留 4px（再用负边距拉回对齐）：输入框聚焦轮廓画在框外，贴滚动边会被裁掉。
             fadeSize={10}
             className={[
-              "-mx-1 mt-4 min-h-0 flex-1 px-1",
+              "-mx-1 mt-3 min-h-0 flex-1 px-1",
               detailTab === "identity"
                 ? "overflow-x-hidden overflow-y-auto overscroll-contain lg:overflow-hidden"
                 : "overflow-y-auto overscroll-contain",

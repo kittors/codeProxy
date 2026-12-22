@@ -406,7 +406,7 @@ export function BindingsTab({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-sn-label3">{t("billing_admin.bindings_intro")}</p>
         {canWrite ? (
-          <Button size="sm" variant="primary" onClick={openCreate} disabled={plans.length === 0}>
+          <Button size="md" variant="primary" onClick={openCreate} disabled={plans.length === 0}>
             <Icon name="plus" size={14} />
             {t("billing_admin.create_binding")}
           </Button>

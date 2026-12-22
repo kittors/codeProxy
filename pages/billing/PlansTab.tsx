@@ -200,7 +200,7 @@ export function PlansTab({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-sn-label3">{t("billing_admin.plans_intro")}</p>
         {canWrite ? (
-          <Button size="sm" variant="primary" onClick={openCreate}>
+          <Button size="md" variant="primary" onClick={openCreate}>
             <Plus size={14} />
             {t("billing_admin.create_plan")}
           </Button>

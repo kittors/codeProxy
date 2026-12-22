@@ -340,8 +340,8 @@ export function OrdersTab({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-sn-label3">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-sn-label3">
           <span className="inline-flex items-center gap-1.5">
             <span>{t("billing_admin.kpi_today_revenue")}</span>
             <span className="font-mono text-sm font-semibold tabular-nums text-sn-label">
@@ -402,7 +402,7 @@ export function OrdersTab({
 
         <div className="flex flex-wrap items-center gap-2">
           <GridSearchInput
-            className="w-60"
+            className="w-48"
             value={search}
             placeholder={t("billing_admin.order_search_placeholder")}
             onChange={(value) => {
@@ -410,9 +410,9 @@ export function OrdersTab({
               setPage(1);
             }}
           />
-          <div className="w-32">
+          <div className="w-28">
             <Select
-              size="sm"
+              size="default"
               value={statusFilter}
               onChange={(v) => {
                 setStatusFilter(v);
@@ -427,13 +427,13 @@ export function OrdersTab({
               ]}
             />
           </div>
-          <Button size="sm" variant="secondary" onClick={() => void loadOrders()} disabled={loading}>
+          <Button size="md" variant="secondary" onClick={() => void loadOrders()} disabled={loading}>
             <Icon name="refresh-cw" size={14} className={loading ? "animate-spin" : ""} />
             {t("common.refresh")}
           </Button>
           {canWrite ? (
             <Button
-              size="sm"
+              size="md"
               variant="primary"
               onClick={openManualModal}
               disabled={plans.length === 0}
