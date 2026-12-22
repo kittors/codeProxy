@@ -2,10 +2,10 @@ import { useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, ChevronDown, ChevronUp, ShieldCheck } from "@code-proxy/ui/icons";
 import { VendorIcon } from "@code-proxy/assets";
-import { Button, Callout, Drawer, SegmentedControl, SkeletonLines } from "@code-proxy/ui";
+import { Button, Callout, Drawer, SegmentedControl, SkeletonLines, Tag } from "@code-proxy/ui";
 import type { MaskRecord, MaskRecordDetail, MaskValueHit } from "@code-proxy/api-client";
 import { formatNumber } from "@code-proxy/domain";
-import { ACTION_CHIP, FINDER_KEYS, clientMeta, kindStyle, valueShape } from "./maskKinds";
+import { FINDER_KEYS, clientMeta, kindStyle, valueShape } from "./maskKinds";
 import { KindDot, useKindLabel } from "./KindChip";
 
 const PLACEHOLDER = /\{\{[A-Z][A-Z0-9_]*_[a-z2-7]{8}(?:[a-z2-7]{8})?\}\}/g;
@@ -189,7 +189,7 @@ export function MaskingRecordDrawer({
               {detail.snippets.map((snippet, index) => (
                 <li key={index} className="rounded-xl bg-sn-subtle px-3 py-3">
                   <p className="mb-1.5 flex items-center gap-2 text-2xs text-sn-label3">
-                    {snippet.role ? <span className="rounded bg-sn-label/[0.06] px-1.5 py-px font-medium text-sn-label2 dark:bg-white/[0.08]">{snippet.role}</span> : null}
+                    {snippet.role ? <Tag size="compact">{snippet.role}</Tag> : null}
                     <span className="truncate font-mono">{snippet.field}</span>
                   </p>
                   <p className="font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-sn-label2">{ink(snippet.text)}</p>
@@ -226,9 +226,9 @@ export function MaskingRecordDrawer({
                       <KindDot kind={value.kind} />
                       <span className="font-medium text-sn-label">{kindLabel(value.kind)}</span>
                       {value.action ? (
-                        <span className={`rounded px-1.5 py-px text-2xs font-medium ${ACTION_CHIP[value.action]}`}>
+                        <Tag size="compact" tone={value.action === "block" ? "bad" : "warn"}>
                           {t(`privacy_masking.action.${value.action}`)}
-                        </span>
+                        </Tag>
                       ) : null}
                       <span className="flex-1" />
                       <span className="text-sn-label3 tabular-nums">×{value.n}</span>

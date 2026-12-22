@@ -53,9 +53,9 @@ export function AuthFilesAliasTab({
       {showHeading ? (
         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div>
-            <h2 className="text-lg font-bold text-sn-label">
+            <h3 className="text-base font-semibold text-sn-label">
               {t("auth_files_page.alias_title")}
-            </h2>
+            </h3>
             <p className="mt-1 text-sm text-sn-label3">
               {t("auth_files.model_alias_desc")}
             </p>
@@ -86,7 +86,7 @@ export function AuthFilesAliasTab({
               className="min-w-0 flex-1"
             />
             <Button
-              variant="primary"
+              variant="secondary"
               size="sm"
               onClick={addAliasChannel}
               disabled={isPending || aliasUnsupported}

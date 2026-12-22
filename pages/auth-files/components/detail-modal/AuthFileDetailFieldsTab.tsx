@@ -363,16 +363,18 @@ export function AuthFileDetailFieldsTab({
                             key={preset.id}
                             className="-mx-2 grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-start gap-2 rounded-lg px-2 py-2 transition-colors hover:bg-sn-hover"
                           >
-                            <Checkbox
-                              checked={codexOAuthAdmissionEditor.allowedClients.includes(preset.id)}
-                              disabled={codexOAuthAdmissionEditor.saving}
-                              onCheckedChange={(checked) =>
-                                updateCodexAllowedClient(preset.id, checked)
-                              }
-                              data-testid={`codex-oauth-admission-preset-${preset.id}`}
-                            />
+                            <span className="flex h-5 shrink-0 items-center">
+                              <Checkbox
+                                checked={codexOAuthAdmissionEditor.allowedClients.includes(preset.id)}
+                                disabled={codexOAuthAdmissionEditor.saving}
+                                onCheckedChange={(checked) =>
+                                  updateCodexAllowedClient(preset.id, checked)
+                                }
+                                data-testid={`codex-oauth-admission-preset-${preset.id}`}
+                              />
+                            </span>
                             <span className="min-w-0">
-                              <span className="block text-sm font-medium text-sn-label">
+                              <span className="block text-sm leading-5 font-medium text-sn-label">
                                 {preset.label}
                               </span>
                               {preset.description ? (

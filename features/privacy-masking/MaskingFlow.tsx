@@ -175,7 +175,7 @@ export function MaskingFlow({
 
   return (
     <figure className="m-0 flex min-w-0 flex-col gap-2">
-      <div className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)_minmax(0,10rem)] items-center gap-1">
+      <div className="grid grid-cols-[minmax(0,1fr)_3.5rem_minmax(0,1fr)] items-center gap-2 sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)_minmax(0,10rem)] sm:gap-1">
         <div className="flex flex-col justify-center gap-1" style={{ minHeight: height }}>
           {left.map((node) => nodeButton(node, "client", !!selectedClient && selectedClient === node.id))}
         </div>

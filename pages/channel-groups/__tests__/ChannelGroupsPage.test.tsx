@@ -1199,7 +1199,7 @@ describe("ChannelGroupsPage", () => {
     const priorityInput = within(teamCodexRow).getByPlaceholderText("1");
     await user.type(priorityInput, "80");
 
-    await user.click(screen.getByRole("button", { name: "添加" }));
+    await user.click(screen.getByRole("button", { name: "新建" }));
 
     await waitFor(() => expect(mockedApiPut).toHaveBeenCalled());
     expect(mockedApiPut).toHaveBeenCalledWith(
@@ -1229,7 +1229,7 @@ describe("ChannelGroupsPage", () => {
     await user.click(screen.getByRole("combobox", { name: "选择渠道" }));
     await user.click(await screen.findByRole("option", { name: "Team A Claude" }));
     await user.click(screen.getByRole("combobox", { name: "选择渠道" }));
-    await user.click(screen.getByRole("button", { name: "添加" }));
+    await user.click(screen.getByRole("button", { name: "新建" }));
 
     await waitFor(() => expect(mockedApiPut).toHaveBeenCalled());
     expect(mockedApiPut).toHaveBeenCalledWith(

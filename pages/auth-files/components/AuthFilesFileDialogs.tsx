@@ -11,6 +11,7 @@ import {
   SettingGroup,
   SettingRow,
   Skeleton,
+  Tag,
   Textarea,
   ToggleSwitch,
   type SearchableSelectOption,
@@ -107,12 +108,9 @@ export function UploadProgressDialog({
         {progress.activeFileNames.length > 0 ? (
           <div className="flex flex-wrap gap-1.5">
             {progress.activeFileNames.map((name) => (
-              <span
-                key={name}
-                className="inline-flex max-w-full items-center rounded-full bg-sn-subtle px-2 py-1 font-mono text-2xs text-sn-label2"
-              >
+              <Tag key={name} className="max-w-full font-mono">
                 <span className="truncate">{name}</span>
-              </span>
+              </Tag>
             ))}
           </div>
         ) : null}

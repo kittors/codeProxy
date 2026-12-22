@@ -1,6 +1,6 @@
 import { FileDown } from "@code-proxy/ui/icons";
 import { useTranslation } from "react-i18next";
-import { Button, Callout, ConfirmModal, Modal } from "@code-proxy/ui";
+import { Button, Callout, ConfirmModal, Modal, Tag, type TagTone } from "@code-proxy/ui";
 import type { ProviderImportDiff } from "../provider-import-export";
 
 /**
@@ -74,10 +74,10 @@ const TILE_LABEL: Record<(typeof TILES)[number]["key"], string> = {
   duplicateEntriesRemoved: "providers.diff_tile_duplicates",
 };
 
-const CHIP: Record<"added" | "changed" | "removed", string> = {
-  added: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
-  changed: "bg-sky-500/10 text-sky-700 dark:text-sky-300",
-  removed: "bg-rose-500/10 text-rose-700 line-through decoration-rose-400/60 dark:text-rose-300",
+const CHIP_TONE: Record<"added" | "changed" | "removed", TagTone> = {
+  added: "ok",
+  changed: "info",
+  removed: "bad",
 };
 
 /**
@@ -172,12 +172,13 @@ export function ProviderImportPreviewModal({
                 <h3 className="text-xs font-medium text-sn-label2">{t(titleKey)}</h3>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {labels.map((label) => (
-                    <span
+                    <Tag
                       key={`${kind}-${label}`}
-                      className={["inline-flex h-5 items-center rounded-full px-2 text-xs font-medium", CHIP[kind]].join(" ")}
+                      tone={CHIP_TONE[kind]}
+                      className={kind === "removed" ? "line-through decoration-rose-400/60" : undefined}
                     >
                       {label}
-                    </span>
+                    </Tag>
                   ))}
                 </div>
               </section>

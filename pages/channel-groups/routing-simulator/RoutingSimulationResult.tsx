@@ -90,25 +90,26 @@ function StageStrip({ stages }: { stages: RoutingSimulationStage[] }) {
       aria-label={t("channel_groups_page.simulator.stages_title")}
     >
       {stages.map((stage) => {
-        const tone =
+        const tagTone =
           stage.outcome === "passed"
-            ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+            ? "ok"
             : stage.outcome === "rejected"
-              ? "bg-rose-500/10 text-rose-700 dark:text-rose-300"
-              : "bg-sn-subtle text-sn-label3";
+              ? "bad"
+              : "neutral";
         const Icon = stage.outcome === "passed" ? Check : stage.outcome === "rejected" ? X : Minus;
         const outcome = ["passed", "rejected", "skipped", "not-run"].includes(stage.outcome)
           ? t(`channel_groups_page.simulator.stage_outcome.${stage.outcome}`)
           : stage.outcome;
         return (
-          <li
-            key={stage.name}
-            className={`inline-flex h-5 items-center gap-1 rounded-full px-2 text-xs font-medium ${tone}`}
-            title={outcome}
-          >
-            <Icon size={12} aria-hidden="true" />
-            <span>{stageLabel(t, stage.name)}</span>
-            <span className="sr-only">{outcome}</span>
+          <li key={stage.name} title={outcome}>
+            <Tag
+              tone={tagTone}
+              className={tagTone === "neutral" ? "text-sn-label3" : undefined}
+            >
+              <Icon size={12} aria-hidden="true" />
+              <span>{stageLabel(t, stage.name)}</span>
+              <span className="sr-only">{outcome}</span>
+            </Tag>
           </li>
         );
       })}

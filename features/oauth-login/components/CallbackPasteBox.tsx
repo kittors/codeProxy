@@ -1,7 +1,7 @@
 import { AlertTriangle, Check, Circle, ClipboardPaste, CornerDownLeft, X } from "@code-proxy/ui/icons";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@code-proxy/ui";
+import { Button, Tag } from "@code-proxy/ui";
 import { useClipboardOnReturn } from "../hooks/useClipboardOnReturn";
 import type { CallbackSubmitResult } from "../hooks/useOAuthLogin";
 import { checkCallbackInput, type CallbackCheck } from "../model/callbackInput";
@@ -10,6 +10,13 @@ import type { LoginProblem } from "../model/loginErrors";
 import { useLoginProblemText } from "../hooks/useLoginProblemText";
 
 type Chip = { key: string; tone: "ok" | "pending" | "bad" | "warn"; label: string };
+
+const CHIP_RING: Record<Chip["tone"], string> = {
+  ok: "ring-emerald-500/20 dark:ring-emerald-400/25",
+  bad: "ring-rose-500/20 dark:ring-rose-400/25",
+  warn: "ring-amber-500/20 dark:ring-amber-400/25",
+  pending: "text-[var(--sn-label3)] ring-[var(--sn-line)]",
+};
 
 function CheckChip({ tone, label }: Omit<Chip, "key">) {
   const icon =
@@ -23,21 +30,13 @@ function CheckChip({ tone, label }: Omit<Chip, "key">) {
       <Circle size={12} />
     );
   return (
-    <span
-      className={[
-        "sn-pop-in inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset",
-        tone === "ok"
-          ? "bg-emerald-500/12 text-emerald-700 ring-emerald-500/20 dark:bg-emerald-500/18 dark:text-emerald-300 dark:ring-emerald-400/25"
-          : tone === "bad"
-            ? "bg-rose-500/12 text-rose-700 ring-rose-500/20 dark:bg-rose-500/18 dark:text-rose-300 dark:ring-rose-400/25"
-            : tone === "warn"
-              ? "bg-amber-500/14 text-amber-800 ring-amber-500/20 dark:bg-amber-500/18 dark:text-amber-300 dark:ring-amber-400/25"
-              : "bg-[var(--sn-fill-subtle)] text-[var(--sn-label3)] ring-[var(--sn-line)]",
-      ].join(" ")}
+    <Tag
+      tone={tone === "pending" ? "neutral" : tone}
+      className={`sn-pop-in ring-1 ring-inset ${CHIP_RING[tone]}`}
     >
       <span aria-hidden="true">{icon}</span>
       {label}
-    </span>
+    </Tag>
   );
 }
 

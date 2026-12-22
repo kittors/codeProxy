@@ -9,6 +9,7 @@ import {
   FormField,
   Modal,
   SearchableCheckboxMultiSelect,
+  Tag,
   type ChoiceCardOption,
   type SearchableCheckboxMultiSelectOption,
 } from "@code-proxy/ui";
@@ -88,11 +89,11 @@ export function ResourceSharingModal({
         searchText: tenant.name,
         title: tenant.name,
         trailing: inactive ? (
-          <span className="rounded-full bg-sn-label/[0.05] px-1.5 py-0.5 text-2xs font-medium text-sn-label3 dark:bg-white/[0.07]">
+          <Tag size="compact" className="text-sn-label3">
             {t(`resource_sharing.tenant_status_${tenant.status}`, {
               defaultValue: t("resource_sharing.tenant_status_inactive"),
             })}
-          </span>
+          </Tag>
         ) : undefined,
       };
     });
@@ -104,9 +105,9 @@ export function ResourceSharingModal({
         label: id,
         searchText: id,
         trailing: (
-          <span className="rounded-full bg-amber-500/12 px-1.5 py-0.5 text-2xs font-medium text-amber-800 dark:bg-amber-400/15 dark:text-amber-200">
+          <Tag size="compact" tone="warn">
             {t("resource_sharing.tenant_unknown")}
-          </span>
+          </Tag>
         ),
       });
     }

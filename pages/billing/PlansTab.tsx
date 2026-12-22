@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CalendarClock, Coins, Pencil, Plus, RotateCcw, Tag as TagIcon, Trash2, Wallet } from "@code-proxy/ui/icons";
+import { formatCentsInput } from "@code-proxy/domain";
 import {
   billingAdminApi,
   type ApiKeyPermissionProfile,
@@ -67,14 +68,14 @@ const planToForm = (p: BillingPlan): PlanFormState => ({
   name: p.name,
   description: p.description,
   kind: p.kind,
-  priceYuan: (p.price_cents / 100).toFixed(2),
+  priceYuan: formatCentsInput(p.price_cents),
   durationDays: String(p.duration_days || 30),
   quotaUsd: String(p.quota_amount_usd || 0),
   quotaRequests: String(p.quota_requests || 0),
   quotaTokens: String(p.quota_tokens || 0),
   rateUsdPerCny: String(p.rate_usd_per_cny || 0.5),
-  minYuan: ((p.min_amount_cents || 100) / 100).toFixed(2),
-  maxYuan: ((p.max_amount_cents || 100000) / 100).toFixed(2),
+  minYuan: formatCentsInput(p.min_amount_cents || 100),
+  maxYuan: formatCentsInput(p.max_amount_cents || 100000),
   permissionProfileId: p.permission_profile_id || "",
   badge: p.badge || "",
   sortOrder: String(p.sort_order || 0),
