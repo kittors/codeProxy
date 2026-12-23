@@ -208,7 +208,7 @@ test("1280×720：自动收起吞吐列，渠道与 Agent 可读、模型与用�
 
   // 用户在「视图」里自己勾回「吞吐」后，尊重用户选择并持久化。
   await page.getByRole("button", { name: /视图/ }).click();
-  await page.getByRole("menuitemcheckbox", { name: "吞吐" }).click();
+  await page.getByRole("checkbox", { name: "吞吐" }).click();
   await expect(page.locator('.sn-tbl-wrap thead th[data-col="throughput"]')).toBeVisible();
 });
 

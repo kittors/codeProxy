@@ -230,7 +230,7 @@ export function getEndUserColumns({
     {
       id: "account",
       header: t("end_users.username"),
-      width: 178,
+      width: 174,
       minWidth: 148,
       maxWidth: 480,
       pin: "start",
@@ -281,9 +281,9 @@ export function getEndUserColumns({
     {
       id: "quota",
       header: t("access_policy.col_quota"),
-      // 1470px 与 1280px 下均保留足够空间给固定 148px 额度文字与对齐进度条。
+      // 1470px 与 1280px 下均保留足够空间给固定 144px 额度文字与对齐进度条，并确保 1280px 不横滚。
       width: 280,
-      minWidth: 216,
+      minWidth: 196,
       grow: 2,
       overflowTooltip: false,
       cell: (row) => (
@@ -302,7 +302,7 @@ export function getEndUserColumns({
       id: "models",
       header: t("access_policy.col_model_policy"),
       width: 84,
-      minWidth: 84,
+      minWidth: 72,
       overflowTooltip: false,
       cell: (row) => (
         <div className="flex min-w-0 items-center">
@@ -314,7 +314,7 @@ export function getEndUserColumns({
       id: "spend",
       header: t("access_policy.col_spend"),
       width: 136,
-      minWidth: 120,
+      minWidth: 116,
       className: "whitespace-nowrap tabular-nums",
       cell: (row) => (
         <GridTwoLineCell
@@ -337,7 +337,7 @@ export function getEndUserColumns({
       id: "rate",
       header: t("access_policy.col_rate"),
       width: 96,
-      minWidth: 64,
+      minWidth: 48,
       cell: (row) => (
         <div className="flex min-w-0 items-center">
           <RateCell row={row} t={t} />

@@ -226,7 +226,7 @@ export function QuotaUsageCell({
         ref={containerRef}
         className={cn(
           "grid w-full min-w-0 items-center gap-x-2 gap-y-0",
-          withBar ? "grid-cols-[148px_minmax(24px,1fr)]" : "grid-cols-1",
+          withBar ? "grid-cols-[144px_minmax(20px,1fr)]" : "grid-cols-1",
           className,
         )}
       >

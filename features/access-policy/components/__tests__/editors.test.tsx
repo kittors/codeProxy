@@ -173,7 +173,7 @@ describe("access policy editors", () => {
       clientWidthSpy.mockReturnValue(200);
       rerender(<QuotaUsageCell limits={limits} usage={usage} adaptiveColumns={false} />);
       rerender(<QuotaUsageCell limits={limits} usage={usage} adaptiveColumns />);
-      expect(container.firstElementChild).toHaveClass("grid-cols-[148px_minmax(24px,1fr)]");
+      expect(container.firstElementChild).toHaveClass("grid-cols-[144px_minmax(20px,1fr)]");
       expect(screen.getByText("$29.04 / $150")).toBeInTheDocument();
       expect(screen.getByText("337 / 2,000")).toBeInTheDocument();
     } finally {
