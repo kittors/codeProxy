@@ -179,4 +179,60 @@ describe("DataGrid Satin incremental row motion", () => {
     expect(rowEl("a")).toBe(a);
     expect(rowEl("b")).toBe(b);
   });
+
+  test("live 表离开途中再以相同行集合刷新不抛错，离开行留在原位并正常移除", () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<Grid live rows={[row("a"), row("b"), row("c")]} />);
+    rerender(<Grid live rows={[row("a"), row("c")]} />);
+    expect(rowEl("b")).toHaveAttribute("data-leaving", "true");
+
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+    expect(() => {
+      rerender(<Grid live rows={[row("a"), row("c")]} />);
+    }).not.toThrow();
+
+    expect(keys()).toEqual(["a", "b", "c"]);
+    expect(rowEl("b")).toHaveAttribute("data-leaving", "true");
+
+    act(() => {
+      vi.advanceTimersByTime(460);
+    });
+    expect(keys()).toEqual(["a", "c"]);
+    for (const id of ["a", "c"]) {
+      const tr = rowEl(id)!;
+      expect(tr).not.toHaveAttribute("data-leaving");
+      expect(tr).not.toHaveAttribute("data-entering");
+      expect(tr).not.toHaveAttribute("style");
+    }
+  });
+
+  test("live 表进场途中再新增一行不搬动既有行节点", () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<Grid live rows={[row("a"), row("c")]} />);
+    rerender(<Grid live rows={[row("x"), row("a"), row("c")]} />);
+
+    const x = rowEl("x")!;
+    const a = rowEl("a")!;
+    const c = rowEl("c")!;
+    const removed: Node[] = [];
+    const observer = new MutationObserver((records) => {
+      for (const rec of records) removed.push(...rec.removedNodes);
+    });
+    observer.observe(body(), { childList: true });
+
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+    rerender(<Grid live rows={[row("y"), row("x"), row("a"), row("c")]} />);
+    const pending = observer.takeRecords();
+    for (const rec of pending) removed.push(...rec.removedNodes);
+    observer.disconnect();
+
+    expect(keys()).toEqual(["y", "x", "a", "c"]);
+    expect(removed).not.toContain(x);
+    expect(removed).not.toContain(a);
+    expect(removed).not.toContain(c);
+  });
 });
