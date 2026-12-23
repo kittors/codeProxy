@@ -12,6 +12,7 @@ import {
   TabsTrigger,
   Tag,
   TextInput,
+  copyTextToClipboard,
   iconHueClass,
   useToast,
 } from "@code-proxy/ui";
@@ -61,17 +62,19 @@ function formatPriceCell(amount: number, notPriced: string): string {
   return `$${formatModelPriceAmount(amount)}`;
 }
 
-function ModelPlazaCard({ model, onCopied }: { model: PublicModelItem; onCopied: () => void }) {
+function ModelPlazaCard({ model, onCopied }: { model: PublicModelItem; onCopied: (ok: boolean) => void }) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   const priced = hasModelPricing(model.pricing);
   const notPriced = t("model_plaza.not_priced");
 
   const handleCopy = () => {
-    void navigator.clipboard.writeText(model.id);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1500);
-    onCopied();
+    void copyTextToClipboard(model.id).then((ok) => {
+      onCopied(ok);
+      if (!ok) return;
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1500);
+    });
   };
 
   const priceGrid =
@@ -231,9 +234,16 @@ export function ModelsTabContent({
     });
   }, [models, searchFilter, selectedVendor]);
 
-  const handleCopied = useCallback(() => {
-    notify({ type: "success", message: t("model_plaza.copied"), duration: 1200 });
-  }, [notify, t]);
+  const handleCopied = useCallback(
+    (ok: boolean) => {
+      notify(
+        ok
+          ? { type: "success", message: t("model_plaza.copied"), duration: 1200 }
+          : { type: "error", message: t("notification.copy_failed") },
+      );
+    },
+    [notify, t],
+  );
 
   const isFilterActive = Boolean(searchFilter.trim()) || selectedVendor !== "all";
 

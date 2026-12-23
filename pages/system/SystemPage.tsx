@@ -20,6 +20,7 @@ import {
   GITHUB_PROJECT_URL,
   PageHeader,
   surface,
+  copyTextToClipboard,
   useToast,
 } from "@code-proxy/ui";
 import { SystemUpdateCard } from "@features/online-update";
@@ -48,10 +49,15 @@ function InfoCard({
   const [copied, setCopied] = useState(false);
 
   const handleCopy = () => {
-    void navigator.clipboard.writeText(value);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
-    notify({ type: "success", message: t("system_page.copied"), duration: 1200 });
+    void copyTextToClipboard(value).then((ok) => {
+      if (!ok) {
+        notify({ type: "error", message: t("notification.copy_failed") });
+        return;
+      }
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+      notify({ type: "success", message: t("system_page.copied"), duration: 1200 });
+    });
   };
 
   const hasCopy = copyable && value && value !== "—";

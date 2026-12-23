@@ -8,12 +8,12 @@ import {
   Steps,
   type StepState,
   ScrollFade,
+  copyTextToClipboard,
   usePrefersReducedMotion,
 } from "@code-proxy/ui";
 import type { ProxyPoolSelect } from "@features/proxy-pool";
 import { useOAuthLogin } from "../hooks/useOAuthLogin";
 import type { AccountProvider } from "../model/catalog";
-import { copyText } from "../model/clipboard";
 import { navigatePendingWindow, openInNewTab, openPendingWindow } from "../model/loginWindow";
 import type { StartedLogin } from "../model/startedLogin";
 import { LoginOptions, type LoginOptionValues } from "./LoginOptions";
@@ -53,7 +53,7 @@ function UserCode({ code }: { code: string }) {
         size="sm"
         variant="ghost"
         onClick={async () => {
-          const ok = await copyText(code);
+          const ok = await copyTextToClipboard(code);
           setCopied(ok);
           if (ok) window.setTimeout(() => setCopied(false), 1600);
         }}

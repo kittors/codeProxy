@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from "react";
 import { Check } from "@code-proxy/ui/icons";
 import { VendorIcon } from "@code-proxy/assets";
-import { brandVars, cn } from "@code-proxy/ui";
+import { brandVars, cn, copyTextToClipboard } from "@code-proxy/ui";
 
 export type ModelVendorKey =
   | "amp"
@@ -391,10 +391,12 @@ export function CopyableModelTag({
   const brand = modelVendorBrand(id);
 
   const handleClick = () => {
-    void navigator.clipboard.writeText(id);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1500);
-    onCopied?.(id);
+    void copyTextToClipboard(id).then((ok) => {
+      if (!ok) return;
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1500);
+      onCopied?.(id);
+    });
   };
 
   return (

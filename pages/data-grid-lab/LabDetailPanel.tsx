@@ -1,5 +1,6 @@
 import { VendorIcon } from "@code-proxy/assets";
 import {
+  copyTextToClipboard,
   formatDateTime,
   formatDurationMs,
   formatInteger,
@@ -27,8 +28,7 @@ function CopyValue({ value, label }: { value: string; label: string }) {
     <button
       type="button"
       onClick={() => {
-        void navigator.clipboard?.writeText(value).catch(() => undefined);
-        setCopied(true);
+        void copyTextToClipboard(value).then(setCopied);
       }}
       aria-label={copied ? `已复制${label}` : `复制${label}`}
       className="group/copy inline-flex min-w-0 items-center gap-1.5 rounded-md font-mono text-xs text-sn-label transition-colors hover:text-sn-label2"
