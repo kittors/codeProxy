@@ -324,7 +324,7 @@ export function getEndUserColumns({
       id: "spend",
       header: t("access_policy.col_spend"),
       width: 136,
-      minWidth: 116,
+      minWidth: 120,
       className: "whitespace-nowrap tabular-nums",
       cell: (row) => (
         <GridTwoLineCell
