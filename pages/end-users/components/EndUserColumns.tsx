@@ -281,9 +281,9 @@ export function getEndUserColumns({
     {
       id: "quota",
       header: t("access_policy.col_quota"),
-      // 1470px 下恢复两列并排；1280px/390px 窄列由 adaptiveColumns 退为每行一条且进度条右侧对齐。
+      // 1470px 与 1280px 下均保留足够空间给固定 148px 额度文字与对齐进度条。
       width: 280,
-      minWidth: 176,
+      minWidth: 216,
       grow: 2,
       overflowTooltip: false,
       cell: (row) => (
@@ -301,8 +301,8 @@ export function getEndUserColumns({
     {
       id: "models",
       header: t("access_policy.col_model_policy"),
-      width: 72,
-      minWidth: 72,
+      width: 84,
+      minWidth: 84,
       overflowTooltip: false,
       cell: (row) => (
         <div className="flex min-w-0 items-center">

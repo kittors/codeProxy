@@ -10,7 +10,8 @@ export type PixelGridMetric =
   | "hardClip"
   | "vClip"
   | "overlap"
-  | "hscroll";
+  | "hscroll"
+  | "barAlign";
 
 export const DEFAULT_SCALE_METRICS: readonly PixelGridMetric[] = [
   "fracBox",
@@ -23,6 +24,7 @@ export const DEFAULT_SCALE_METRICS: readonly PixelGridMetric[] = [
   "vClip",
   "overlap",
   "hscroll",
+  "barAlign",
 ];
 
 /** 非 1.0 缩放允许小数像素，只守卫裁字与横向滚动。 */
@@ -125,7 +127,8 @@ export async function measurePixelGrid(page: Page): Promise<PixelGridReport> {
       | "hardClip"
       | "vClip"
       | "overlap"
-      | "hscroll";
+      | "hscroll"
+      | "barAlign";
 
     const CTRL_SELECTOR = [
       "button",
@@ -157,6 +160,7 @@ export async function measurePixelGrid(page: Page): Promise<PixelGridReport> {
       vClip: 0,
       overlap: 0,
       hscroll: 0,
+      barAlign: 0,
       text: 0,
       boxes: 0,
     };
@@ -172,9 +176,14 @@ export async function measurePixelGrid(page: Page): Promise<PixelGridReport> {
       vClip: [],
       overlap: [],
       hscroll: [],
+      barAlign: [],
     };
 
     const seenByMetric = new Map<MetricKey, Set<string>>();
+    const progressBarsByCol = new Map<
+      Element,
+      Map<string, Map<Element, Array<{ left: number; right: number }>>>
+    >();
 
     const round2 = (value: number): number => Math.round(value * 100) / 100;
     const isFractional = (value: number): boolean => Math.abs(value - Math.round(value)) > 0.02;
@@ -513,6 +522,27 @@ export async function measurePixelGrid(page: Page): Promise<PixelGridReport> {
             `barclip|${element.className}|${clipAncestor.className}`,
           );
         }
+        const cell = element.closest("td[data-col]");
+        const table = cell?.closest("table");
+        const colId = cell?.getAttribute("data-col");
+        if (cell && table && colId && isRectShown(rect, getClipBounds(element.parentElement), 0.05)) {
+          let tableMap = progressBarsByCol.get(table);
+          if (!tableMap) {
+            tableMap = new Map();
+            progressBarsByCol.set(table, tableMap);
+          }
+          let colMap = tableMap.get(colId);
+          if (!colMap) {
+            colMap = new Map();
+            tableMap.set(colId, colMap);
+          }
+          let bars = colMap.get(cell);
+          if (!bars) {
+            bars = [];
+            colMap.set(cell, bars);
+          }
+          bars.push({ left: rect.left, right: rect.right });
+        }
       }
       if (!isRectShown(rect, getClipBounds(element.parentElement), 0.05)) {
         continue;
@@ -679,6 +709,44 @@ export async function measurePixelGrid(page: Page): Promise<PixelGridReport> {
               `Δ${round2(centerDelta)} ${describeElement(controls[0]).slice(0, 60)} ↔ ${describeElement(controls[i]).slice(0, 60)}`,
               `c|${controls[0].className}|${controls[i].className}`,
             );
+          }
+        }
+      }
+    }
+
+    // 5) 检查表格同一列内进度条的左缘与右缘对齐（容差 1px；双列并排时按槽位分别对齐）。
+    for (const tableMap of progressBarsByCol.values()) {
+      for (const [colId, colMap] of tableMap.entries()) {
+        const slotEntries = new Map<number, Array<{ left: number; right: number; cell: Element }>>();
+        for (const [cell, rawBars] of colMap.entries()) {
+          const sorted = [...rawBars].sort((a, b) => a.left - b.left);
+          const distinctLefts: number[] = [];
+          for (const bar of sorted) {
+            let slot = distinctLefts.findIndex((left) => Math.abs(left - bar.left) <= 20);
+            if (slot === -1) {
+              slot = distinctLefts.length;
+              distinctLefts.push(bar.left);
+            }
+            const list = slotEntries.get(slot) ?? [];
+            list.push({ left: bar.left, right: bar.right, cell });
+            slotEntries.set(slot, list);
+          }
+        }
+        for (const [slot, entries] of slotEntries.entries()) {
+          if (entries.length < 2) continue;
+          const ref = entries[0];
+          for (let i = 1; i < entries.length; i += 1) {
+            const cur = entries[i];
+            if (cur.cell === ref.cell) continue;
+            const dLeft = Math.abs(cur.left - ref.left);
+            const dRight = Math.abs(cur.right - ref.right);
+            if (dLeft > 1 || dRight > 1) {
+              recordIssue(
+                "barAlign",
+                `列 ${colId}[${slot}] 进度条未对齐 left=${round2(ref.left)}↔${round2(cur.left)} right=${round2(ref.right)}↔${round2(cur.right)}`,
+                `baralign|${colId}|${slot}|${Math.round(cur.left)}|${Math.round(cur.right)}`,
+              );
+            }
           }
         }
       }
