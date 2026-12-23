@@ -323,14 +323,14 @@ test.describe("sensitive words in the admin panel", () => {
     await expect.poll(() => backend.portalDefault).toBe(true);
 
     // Bob 单独禁止：默认开放也不行。
-    await page.getByRole("combobox", { name: "Bob 的自定义权限" }).click();
+    await page.getByRole("combobox", { name: "「Bob」的自定义权限" }).click();
     await page.getByRole("option", { name: "禁止" }).click();
     await expect.poll(() => backend.overrides.get("u-bob")).toBe(false);
     await shot(page, "admin-portal-open");
 
     // 打开 Alice 自己的词：管理员能看到、也能代为修改。
     await page.getByRole("row", { name: /Alice 工作室/ }).getByRole("button", { name: "查看敏感词" }).click();
-    await expect(page.getByRole("heading", { name: "Alice 工作室 的敏感词" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "「Alice 工作室」的敏感词" })).toBeVisible();
     await expect(page.getByRole("cell", { name: "竞品", exact: true })).toBeVisible();
     await shot(page, "admin-portal-user");
     await page.getByRole("button", { name: "返回门户账号列表" }).click();
