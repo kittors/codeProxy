@@ -85,10 +85,10 @@ export function PolicyEditorLayout({
   return (
     <div className="flex h-full min-h-0 flex-col sm:flex-row">
       <aside className="flex shrink-0 flex-col border-sn-line max-sm:border-b sm:w-60 sm:border-r">
-        <div className="flex items-center gap-3 px-5 pb-2 pt-5 pr-14 sm:pr-5">
+        <div className="flex items-start gap-3 px-5 pb-2 pt-5 pr-14 sm:pr-5">
           <DialogIcon>{icon}</DialogIcon>
           <div className="min-w-0">
-            <h2 className="truncate text-base font-semibold tracking-tight text-sn-label">{title}</h2>
+            <h2 className="truncate text-base leading-6 font-semibold tracking-tight text-sn-label">{title}</h2>
             {subtitle ? <p className="truncate text-xs text-sn-label3">{subtitle}</p> : null}
           </div>
         </div>
@@ -134,12 +134,12 @@ function SectionPane({ section }: { section: PolicyEditorSection }) {
   return (
     <div
       ref={fade.ref}
-      className="sn-fade-up min-h-0 flex-1 overflow-y-auto px-6 pb-6 pt-5 sm:pt-6"
+      className="sn-fade-up min-h-0 flex-1 overflow-y-auto px-6 pb-6 pt-5"
       onAnimationEnd={fade.measure}
     >
       {/* 右上角是弹窗的关闭按钮，标题区让出位置。 */}
       <header className="mb-5 sm:pr-10">
-        <h3 className="text-base font-semibold text-sn-label">{section.title}</h3>
+        <h3 className="text-base leading-6 font-semibold text-sn-label">{section.title}</h3>
         {section.description ? (
           <p className="mt-1 text-xs leading-5 text-sn-label3">{section.description}</p>
         ) : null}

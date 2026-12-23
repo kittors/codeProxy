@@ -38,8 +38,8 @@ export function PageHeader({
       data-page-header=""
       className={cn("mb-4 shrink-0 min-w-0", className)}
     >
-      <div className="flex min-w-0 flex-col gap-2 sm:min-h-8 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
+      <div className="grid min-w-0 sm:min-h-8 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-x-3">
+        <div className="order-1 flex min-w-0 flex-wrap items-center gap-2">
           <h2 className="min-w-0 truncate text-xl leading-6 font-semibold tracking-tight text-[var(--sn-label)]">
             {title}
           </h2>
@@ -47,23 +47,22 @@ export function PageHeader({
             <div className="flex shrink-0 items-center gap-2">{meta}</div>
           ) : null}
         </div>
+        {description != null && description !== false ? (
+          isTextDescription ? (
+            <p className="order-2 mt-1 text-sm leading-5 text-[var(--sn-label3)] sm:order-3 sm:col-span-2">{description}</p>
+          ) : (
+            <div className="order-2 mt-1 text-sm leading-5 text-[var(--sn-label3)] sm:order-3 sm:col-span-2">{description}</div>
+          )
+        ) : null}
         {actions != null && actions !== false ? (
           <div
             data-page-header-actions=""
-            className="flex flex-wrap items-center justify-start gap-2 sm:shrink-0 sm:justify-end"
+            className="order-3 mt-2 flex flex-wrap items-center justify-start gap-2 sm:order-2 sm:mt-0 sm:shrink-0 sm:justify-end"
           >
             {actions}
           </div>
         ) : null}
       </div>
-
-      {description != null && description !== false ? (
-        isTextDescription ? (
-          <p className="mt-1 text-sm leading-5 text-[var(--sn-label3)]">{description}</p>
-        ) : (
-          <div className="mt-1 text-sm leading-5 text-[var(--sn-label3)]">{description}</div>
-        )
-      ) : null}
 
       {children != null && children !== false ? (
         <div className="mt-3 min-w-0">{children}</div>

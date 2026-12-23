@@ -82,7 +82,7 @@ function PoolRowView({ row, nowMs, locale }: { row: PoolRow; nowMs: number; loca
     <li
       data-testid="pool-capacity-row"
       data-tone={row.tone}
-      className="grid grid-cols-[1rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1.5 py-2 first:pt-0 last:pb-0 sm:grid-cols-[1rem_minmax(0,1fr)_9rem]"
+      className="grid grid-cols-[1rem_minmax(0,1fr)] items-center gap-x-2 gap-y-1.5 py-2 first:pt-0 last:pb-0 sm:grid-cols-[1rem_minmax(0,1fr)_9rem]"
     >
       <span aria-hidden="true" className="flex size-4 items-center justify-center">
         <VendorIcon modelId={row.provider} size={16} />
@@ -171,9 +171,11 @@ export function PoolCapacityCard() {
     >
       <header className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-2">
-          <Gauge size={16} className="mt-0.5 shrink-0 text-sn-label3" aria-hidden="true" />
+          <span className="flex h-5 shrink-0 items-center" aria-hidden="true">
+            <Gauge size={16} className="text-sn-label3" />
+          </span>
           <div className="min-w-0">
-            <h3 className="text-sm font-semibold text-sn-label">{t("pool_capacity.title")}</h3>
+            <h3 className="text-sm leading-5 font-semibold text-sn-label">{t("pool_capacity.title")}</h3>
             <p className="mt-0.5 text-xs text-sn-label3">{t("pool_capacity.description")}</p>
           </div>
         </div>

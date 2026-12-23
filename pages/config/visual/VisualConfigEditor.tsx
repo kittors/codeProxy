@@ -269,7 +269,7 @@ export function VisualConfigEditor({
             idPrefix={idPrefix}
             onChange={selectGroup}
           />
-          <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:ml-auto sm:w-auto sm:flex-nowrap sm:gap-3">
+          <div className="flex w-full flex-wrap items-center justify-start gap-2 sm:ml-auto sm:w-auto sm:flex-nowrap sm:justify-end sm:gap-3">
             <TextInput
               value={query}
               onChange={(event) => setQuery(event.currentTarget.value)}
