@@ -255,8 +255,8 @@ describe("ProxiesPage", () => {
   test("adds a proxy and persists through the proxy pool API", async () => {
     renderPage();
 
-    await userEvent.click(await screen.findByRole("button", { name: /add proxy/i }));
-    const dialog = await screen.findByRole("dialog", { name: /add proxy/i });
+    await userEvent.click(await screen.findByRole("button", { name: /new proxy/i }));
+    const dialog = await screen.findByRole("dialog", { name: /new proxy/i });
 
     await userEvent.type(within(dialog).getByLabelText(/^name/i), "US Proxy");
     // 把整串地址粘进「主机」框，会自动拆成协议 / 主机 / 端口。
@@ -265,7 +265,7 @@ describe("ProxiesPage", () => {
     expect(within(dialog).getByRole("radio", { name: "HTTP" })).toHaveAttribute("aria-checked", "true");
     expect(within(dialog).getByLabelText("Port")).toHaveValue("7890");
     await userEvent.type(within(dialog).getByLabelText(/remark/i), "OpenAI egress");
-    await userEvent.click(within(dialog).getByRole("button", { name: /^save$/i }));
+    await userEvent.click(within(dialog).getByRole("button", { name: /^create$/i }));
 
     await waitFor(() => {
       expect(mocks.apiPut).toHaveBeenCalledWith(
@@ -299,12 +299,12 @@ describe("ProxiesPage", () => {
     renderPage();
     await screen.findByText("住宅 ip");
 
-    await userEvent.click(await screen.findByRole("button", { name: /add proxy/i }));
-    const dialog = await screen.findByRole("dialog", { name: /add proxy/i });
+    await userEvent.click(await screen.findByRole("button", { name: /new proxy/i }));
+    const dialog = await screen.findByRole("dialog", { name: /new proxy/i });
     await userEvent.type(within(dialog).getByLabelText(/^name/i), "洛杉矶 ip");
     await userEvent.click(within(dialog).getByLabelText("Host"));
     await userEvent.paste("socks5://user:pass@1.2.3.4:1080");
-    await userEvent.click(within(dialog).getByRole("button", { name: /^save$/i }));
+    await userEvent.click(within(dialog).getByRole("button", { name: /^create$/i }));
 
     await waitFor(() => {
       expect(mocks.apiPut).toHaveBeenCalled();
@@ -405,11 +405,11 @@ describe("ProxiesPage", () => {
   test("validates the structured address before saving", async () => {
     renderPage();
 
-    await userEvent.click(await screen.findByRole("button", { name: /add proxy/i }));
-    const dialog = await screen.findByRole("dialog", { name: /add proxy/i });
+    await userEvent.click(await screen.findByRole("button", { name: /new proxy/i }));
+    const dialog = await screen.findByRole("dialog", { name: /new proxy/i });
 
     // 什么都没填就保存：名称与主机就地报错，焦点落到第一处，不发请求。
-    await userEvent.click(within(dialog).getByRole("button", { name: /^save$/i }));
+    await userEvent.click(within(dialog).getByRole("button", { name: /^create$/i }));
     expect(await within(dialog).findAllByText("Required")).toHaveLength(2);
     // 焦点在错误渲染出来的下一帧才移动。
     await waitFor(() => expect(within(dialog).getByLabelText(/^name/i)).toHaveFocus());
@@ -418,7 +418,7 @@ describe("ProxiesPage", () => {
     await userEvent.type(within(dialog).getByLabelText(/^name/i), "Tokyo");
     await userEvent.type(within(dialog).getByLabelText("Host"), "198.51.100.9");
     await userEvent.type(within(dialog).getByLabelText(/^password/i), "p@ss:word/1");
-    await userEvent.click(within(dialog).getByRole("button", { name: /^save$/i }));
+    await userEvent.click(within(dialog).getByRole("button", { name: /^create$/i }));
     // SOCKS5/SOCKS5H 必须有端口；有密码就得有用户名。
     expect(within(dialog).getByText("Port is required for SOCKS5 / SOCKS5H proxies")).toBeInTheDocument();
     expect(within(dialog).getByText("A password needs a username too")).toBeInTheDocument();
@@ -426,7 +426,7 @@ describe("ProxiesPage", () => {
 
     await userEvent.type(within(dialog).getByLabelText("Port"), "1080");
     await userEvent.type(within(dialog).getByLabelText(/^username/i), "me@corp");
-    await userEvent.click(within(dialog).getByRole("button", { name: /^save$/i }));
+    await userEvent.click(within(dialog).getByRole("button", { name: /^create$/i }));
 
     await waitFor(() => expect(mocks.apiPut).toHaveBeenCalled());
     const putBody = mocks.apiPut.mock.calls.at(-1)?.[1] as { items: Array<{ url: string }> };
@@ -436,8 +436,8 @@ describe("ProxiesPage", () => {
 
   test("an address with an unsupported protocol is not split into the fields", async () => {
     renderPage();
-    await userEvent.click(await screen.findByRole("button", { name: /add proxy/i }));
-    const dialog = await screen.findByRole("dialog", { name: /add proxy/i });
+    await userEvent.click(await screen.findByRole("button", { name: /new proxy/i }));
+    const dialog = await screen.findByRole("dialog", { name: /new proxy/i });
     await userEvent.click(within(dialog).getByRole("button", { name: /paste full address/i }));
     await userEvent.type(
       within(dialog).getByRole("textbox", { name: /paste proxy address/i }),
@@ -449,8 +449,8 @@ describe("ProxiesPage", () => {
 
   test("a pasted address with an invalid port shows the exact port validation error", async () => {
     renderPage();
-    await userEvent.click(await screen.findByRole("button", { name: /add proxy/i }));
-    const dialog = await screen.findByRole("dialog", { name: /add proxy/i });
+    await userEvent.click(await screen.findByRole("button", { name: /new proxy/i }));
+    const dialog = await screen.findByRole("dialog", { name: /new proxy/i });
     await userEvent.click(within(dialog).getByRole("button", { name: /paste full address/i }));
     await userEvent.type(
       within(dialog).getByRole("textbox", { name: /paste proxy address/i }),

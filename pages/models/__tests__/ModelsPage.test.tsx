@@ -975,7 +975,7 @@ describe("ModelsPage", () => {
     const recompute = () => within(dialog).queryByRole("checkbox", { name: /recompute the costs of the last 7 days/i });
     expect(recompute()).not.toBeInTheDocument();
 
-    const input = within(dialog).getByLabelText(/input token price/i);
+    const input = within(dialog).getByLabelText(/input price/i);
     await userEvent.clear(input);
     await userEvent.type(input, "2");
     expect(recompute()).toBeInTheDocument();
@@ -1035,7 +1035,7 @@ describe("ModelsPage", () => {
     await userEvent.type(within(dialog).getByLabelText(/model id/i), "claude-sonnet-4.5");
     await userEvent.click(within(dialog).getByRole("combobox", { name: /owner/i }));
     await userEvent.click(await screen.findByRole("option", { name: "Anthropic" }));
-    await userEvent.click(within(dialog).getByRole("button", { name: /^save$/i }));
+    await userEvent.click(within(dialog).getByRole("button", { name: /^create$/i }));
 
     await waitFor(() => {
       expect(mocks.apiPost).toHaveBeenCalledWith(
@@ -1124,9 +1124,9 @@ describe("ModelsPage", () => {
     expect(within(dialog).getByRole("combobox", { name: /owner/i })).toHaveTextContent("OpenAI");
     expect(within(dialog).getByLabelText(/description/i)).toHaveValue("Reusable Claude model");
     // 价格框改成带小数键盘的文本框（滚轮不会误改数值），值是字符串。
-    expect(within(dialog).getByLabelText(/input token/i)).toHaveValue("3");
-    expect(within(dialog).getByLabelText(/output token/i)).toHaveValue("15");
-    expect(within(dialog).getByLabelText(/cache token/i)).toHaveValue("0.3");
+    expect(within(dialog).getByLabelText(/input price/i)).toHaveValue("3");
+    expect(within(dialog).getByLabelText(/output price/i)).toHaveValue("15");
+    expect(within(dialog).getByLabelText(/cache price/i)).toHaveValue("0.3");
   });
 
   test("keeps a model added from the model library after refreshing that tab", async () => {
@@ -1179,7 +1179,7 @@ describe("ModelsPage", () => {
     await userEvent.type(within(dialog).getByLabelText(/model id/i), "custom-library-model");
     await userEvent.click(within(dialog).getByRole("combobox", { name: /owner/i }));
     await userEvent.click(await screen.findByRole("option", { name: "Anthropic" }));
-    await userEvent.click(within(dialog).getByRole("button", { name: /^save$/i }));
+    await userEvent.click(within(dialog).getByRole("button", { name: /^create$/i }));
 
     await waitFor(() => {
       expect(mocks.apiPost).toHaveBeenCalledWith(

@@ -439,7 +439,7 @@ describe("ProvidersPage OpenCode Go tab", () => {
 
     await user.type(within(dialog).getByPlaceholderText("e.g. Gemini Primary"), "OpenCode Go");
     await user.type(within(dialog).getByPlaceholderText(/Paste API Key/i), "sk-opencode-go");
-    await user.click(within(dialog).getByRole("button", { name: /Save/ }));
+    await user.click(within(dialog).getByRole("button", { name: /Create/ }));
 
     await waitFor(() => {
       expect(mocks.saveOpenCodeGoConfigs).toHaveBeenCalledWith([
@@ -481,7 +481,7 @@ describe("ProvidersPage OpenCode Go tab", () => {
 
     await user.type(within(dialog).getByPlaceholderText("e.g. Gemini Primary"), "New OpenCode Go");
     await user.type(within(dialog).getByPlaceholderText(/Paste API Key/i), "sk-new-opencode-go");
-    await user.click(within(dialog).getByRole("button", { name: /Save/ }));
+    await user.click(within(dialog).getByRole("button", { name: /Create/ }));
 
     await waitFor(() => {
       expect(mocks.saveOpenCodeGoConfigs).toHaveBeenCalledWith([
@@ -707,7 +707,7 @@ describe("ProvidersPage OpenCode Go tab", () => {
     await user.click(within(dialog).getByRole("tab", { name: /Basic/i }));
     await user.type(within(dialog).getByPlaceholderText("e.g. Gemini Primary"), "OpenCode Go");
     await user.type(within(dialog).getByPlaceholderText(/Paste API Key/i), "sk-opencode-go");
-    await user.click(within(dialog).getByRole("button", { name: /Save/ }));
+    await user.click(within(dialog).getByRole("button", { name: /Create/ }));
 
     await waitFor(() => {
       expect(mocks.saveOpenCodeGoConfigs).toHaveBeenCalledWith([
@@ -865,7 +865,7 @@ describe("ProvidersPage Cline tab", () => {
     await user.click(within(dialog).getByRole("tab", { name: /Basic/i }));
     await user.type(within(dialog).getByPlaceholderText("e.g. Gemini Primary"), "Cline");
     await user.type(within(dialog).getByPlaceholderText(/Paste API Key/i), "sk-cline");
-    await user.click(within(dialog).getByRole("button", { name: /Save/ }));
+    await user.click(within(dialog).getByRole("button", { name: /Create/ }));
 
     await waitFor(() => {
       expect(mocks.saveClineConfigs).toHaveBeenCalledWith([
