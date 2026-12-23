@@ -150,6 +150,8 @@ export interface UseGridPreferencesResult {
   setLines: (lines: GridLines) => void;
   hiddenColumnIds: ReadonlySet<string>;
   setHiddenColumnIds: (ids: ReadonlySet<string>) => void;
+  /** 用户是否显式保存过列显隐（localStorage 中存在 hidden 字段）。 */
+  hasStoredHidden?: boolean;
   /** 清掉这张表的全部偏好（列宽、列顺序、隐藏列、密度、线型）。 */
   resetView: () => void;
 }
@@ -168,6 +170,7 @@ export function useGridPreferences(
       density: prefs.density ?? defaultDensity,
       lines: prefs.lines ?? defaultLines,
       hidden: new Set(prefs.hidden ?? (defaultHiddenKey ? defaultHiddenKey.split("\u0000") : [])),
+      hasStoredHidden: prefs.hidden !== undefined,
     };
   }, [defaultDensity, defaultHiddenKey, defaultLines, id]);
 
@@ -191,7 +194,7 @@ export function useGridPreferences(
   );
   const setHiddenColumnIds = useCallback(
     (ids: ReadonlySet<string>) => {
-      setState((prev) => ({ ...prev, hidden: new Set(ids) }));
+      setState((prev) => ({ ...prev, hidden: new Set(ids), hasStoredHidden: true }));
       writeGridPreferences(id, { hidden: [...ids] });
     },
     [id],
@@ -202,6 +205,7 @@ export function useGridPreferences(
       density: defaultDensity,
       lines: defaultLines,
       hidden: new Set(defaultHiddenKey ? defaultHiddenKey.split("\u0000") : []),
+      hasStoredHidden: false,
     });
   }, [defaultDensity, defaultHiddenKey, defaultLines, id]);
 
@@ -212,6 +216,7 @@ export function useGridPreferences(
     setLines,
     hiddenColumnIds: state.hidden,
     setHiddenColumnIds,
+    hasStoredHidden: state.hasStoredHidden,
     resetView,
   };
 }

@@ -132,7 +132,6 @@ for (const [width, height] of [
   [1470, 800],
   [1440, 900],
   [1366, 768],
-  [1280, 720],
 ]) {
   test(`${width}×${height}：请求日志默认列一屏放下，吞吐、费用、Agent、Token 都直接可见`, async ({ page }) => {
     await page.setViewportSize({ width, height });
@@ -151,6 +150,67 @@ for (const [width, height] of [
     expect(shadow).toBe("0");
   });
 }
+
+test("1280×720：自动收起吞吐列，渠道与 Agent 可读、模型与用户名完整、无横滚，且视图勾选可恢复", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await openRequestLogs(page);
+  const state = await measure(page);
+  expect(state.overflowX).toBeLessThanOrEqual(1);
+  expect(state.columns.throughput, "默认 1280 下吞吐列应自动收起").toBeNull();
+  for (const id of ["agent", "tokens", "latency", "cost"]) {
+    expect(state.columns[id]?.insideViewport, `${id} 列表头整个在可视区里`).toBe(true);
+    expect(state.columns[id]?.clearOfPinned, `${id} 列没被右侧冻结列压住`).toBe(true);
+  }
+
+  const read = await page.evaluate(() => {
+    const firstRow = document.querySelector("tr[data-row-key]");
+    if (!firstRow) throw new Error("row missing");
+    const cellBox = (col: string) => {
+      const td = firstRow.querySelector(`td[data-col="${col}"]`);
+      if (!td) return null;
+      const lines = [...td.querySelectorAll("span.truncate")].map((el) => ({
+        text: (el.textContent || "").trim(),
+        clipped: el.scrollWidth > el.clientWidth + 0.5,
+      }));
+      const width = td.getBoundingClientRect().width;
+      const textAreaWidth = width - 16 - 16 - 8;
+      return { width: Math.round(width), textAreaWidth: Math.round(textAreaWidth), lines };
+    };
+    const codexRow = [...document.querySelectorAll("tr[data-row-key]")].find((tr) =>
+      tr.querySelector('td[data-col="agent"]')?.textContent?.includes("Codex App"),
+    );
+    const codexSpan = codexRow
+      ? [...codexRow.querySelectorAll('td[data-col="agent"] span.truncate')].find((el) =>
+          el.textContent?.includes("Codex App"),
+        )
+      : null;
+    const channelSubLines = [...document.querySelectorAll('td[data-col="channel"] span.truncate')].map(
+      (el) => (el.textContent || "").trim(),
+    );
+    return {
+      identity: cellBox("identity"),
+      model: cellBox("model"),
+      channel: cellBox("channel"),
+      agent: cellBox("agent"),
+      codexComplete: Boolean(codexSpan && codexSpan.scrollWidth <= codexSpan.clientWidth + 0.5),
+      hasSingleLetterAbbrev: channelSubLines.some((text) => /^[A-Z]\.$/.test(text) || /^[a-z]\.$/.test(text)),
+    };
+  });
+  expect(read.identity?.lines[0]?.clipped, "用户名完整显示").toBe(false);
+  expect(read.model?.lines[0]?.clipped, "模型名完整显示").toBe(false);
+  expect(read.channel?.textAreaWidth ?? 0, "渠道文字区宽度足以容纳至少 8 个字符").toBeGreaterThanOrEqual(64);
+  expect(read.hasSingleLetterAbbrev, "渠道第二行不应出现单字母缩写").toBe(false);
+  expect(read.codexComplete, "Codex App 完整显示").toBe(true);
+
+  // 展开行里仍能看到完整的吞吐指标。
+  await page.locator("tr[data-row-key]").first().locator("button.sn-tbl-exp-btn, td.sn-tbl-exp button").first().click();
+  await expect(page.locator("tr.sn-tbl-exp-row, .sn-tbl-wrap").getByText(/tok\/s/).first()).toBeVisible();
+
+  // 用户在「视图」里自己勾回「吞吐」后，尊重用户选择并持久化。
+  await page.getByRole("button", { name: /视图/ }).click();
+  await page.getByRole("menuitemcheckbox", { name: "吞吐" }).click();
+  await expect(page.locator('.sn-tbl-wrap thead th[data-col="throughput"]')).toBeVisible();
+});
 
 test("旧表格存下的列宽不会把新默认布局撑宽", async ({ page }) => {
   await page.setViewportSize({ width: 1470, height: 800 });

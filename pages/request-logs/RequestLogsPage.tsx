@@ -21,6 +21,7 @@ import {
 import { ErrorDetailModal, LogContentModal } from "@features/log-content-viewer";
 import {
   REQUEST_LOG_GRID_IDS,
+  useRequestLogResponsivePrefs,
   DEFAULT_REQUEST_LOG_PAGE_SIZE,
   EMPTY_REQUEST_LOG_KEY_FACET,
   RequestLogFilterBar,
@@ -192,6 +193,8 @@ export function RequestLogsPage() {
     [columns],
   );
   const prefs = useGridPreferences(REQUEST_LOG_GRID_IDS.page, { hidden: defaultHidden });
+  const { containerRef: responsiveGridRef, prefs: responsivePrefs } =
+    useRequestLogResponsivePrefs(prefs);
 
   const facets = useMemo<RequestLogFacet[]>(
     () => [
@@ -395,13 +398,13 @@ export function RequestLogsPage() {
         }
       />
 
-      <div className="flex min-h-0 flex-1 flex-col gap-3">
+      <div ref={responsiveGridRef} className="flex min-h-0 flex-1 flex-col gap-3">
       <RequestLogFilterBar
         columns={columns}
         filters={filters}
         onFiltersChange={setFilters}
         facets={facets}
-        prefs={prefs}
+        prefs={responsivePrefs}
         guard={
           guardVisible
             ? { value: guardFilter, kinds: guardFacet.kinds, onChange: setGuardFilter }
@@ -431,7 +434,7 @@ export function RequestLogsPage() {
               : []
           }
           onClearFilters={clearFilters}
-          prefs={prefs}
+          prefs={responsivePrefs}
           masked={masked}
           onOpenContent={openContent}
           onOpenError={openError}
