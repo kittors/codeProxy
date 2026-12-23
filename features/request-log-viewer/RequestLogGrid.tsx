@@ -8,51 +8,12 @@ import {
   type GridFilters,
   type UseGridPreferencesResult,
 } from "@code-proxy/ui";
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { RequestLogDetailPanel } from "./RequestLogDetailPanel";
 import type { RequestLogsRow } from "./requestLogsRow";
 
 export const REQUEST_LOG_PAGE_SIZES = [20, 50, 100] as const;
-
-/** 容器宽度窄于该值时默认自动收起「吞吐」列（1280 宽容器 ≈1005px，1366 宽 ≈1091px，1470 宽 ≈1195px）。 */
-const AUTO_HIDE_THROUGHPUT_MAX_CONTAINER_WIDTH = 1076;
-
-/**
- * 窄容器下（且用户从未在「视图」里显式保存过列显隐时）临时收起「吞吐」列，把宽度让给渠道与 Agent；
- * 不写回 localStorage、不改存储结构，拉宽或用户在「视图」里手动勾选后立即按用户选择展示。
- */
-export function useRequestLogResponsivePrefs(prefs: UseGridPreferencesResult) {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const [narrow, setNarrow] = useState(
-    () => typeof window !== "undefined" && window.innerWidth < 1360,
-  );
-
-  useLayoutEffect(() => {
-    const node = containerRef.current;
-    if (!node) return undefined;
-    const sync = () => {
-      const width = node.clientWidth;
-      if (width > 0) setNarrow(width < AUTO_HIDE_THROUGHPUT_MAX_CONTAINER_WIDTH);
-    };
-    sync();
-    if (typeof ResizeObserver === "undefined") return undefined;
-    const ro = new ResizeObserver(sync);
-    ro.observe(node);
-    return () => ro.disconnect();
-  }, []);
-
-  const effectivePrefs = useMemo<UseGridPreferencesResult>(() => {
-    if (!narrow || prefs.hasStoredHidden || prefs.hiddenColumnIds.has("throughput")) {
-      return prefs;
-    }
-    const hiddenColumnIds = new Set(prefs.hiddenColumnIds);
-    hiddenColumnIds.add("throughput");
-    return { ...prefs, hiddenColumnIds };
-  }, [narrow, prefs]);
-
-  return { containerRef, prefs: effectivePrefs };
-}
 
 /**
  * 请求日志三处表格的偏好 id（列宽、列顺序、显隐、密度都按它存）。

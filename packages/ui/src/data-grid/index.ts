@@ -19,14 +19,17 @@ export { moveGridRow } from "./gridOrder";
 export { getPaginationItems } from "./gridPagination";
 export { describeGridFilter, listGridFilterChips } from "./gridFilterText";
 export {
+  EXPAND_COLUMN_WIDTH,
   applyGridFilters,
   countActiveGridFilters,
   getPageCount,
   isGridFilterActive,
+  minFitWidth,
   paginateRows,
   setGridFilter,
   sortGridRows,
 } from "./gridModel";
+export { readRootScale } from "./useGridViewport";
 export {
   formatClock,
   formatCompactNumber,

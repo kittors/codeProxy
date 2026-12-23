@@ -13,7 +13,6 @@ import {
   Button,
   MaskToggleButton,
   PageHeader,
-  useGridPreferences,
   useSensitiveDataMasking,
   useToast,
   type GridFilters,
@@ -21,7 +20,7 @@ import {
 import { ErrorDetailModal, LogContentModal } from "@features/log-content-viewer";
 import {
   REQUEST_LOG_GRID_IDS,
-  useRequestLogResponsivePrefs,
+  useRequestLogGridPrefs,
   DEFAULT_REQUEST_LOG_PAGE_SIZE,
   EMPTY_REQUEST_LOG_KEY_FACET,
   RequestLogFilterBar,
@@ -188,13 +187,10 @@ export function RequestLogsPage() {
       }),
     [clients, facetOptions, loadedAt, masked, openContent, openError, t],
   );
-  const defaultHidden = useMemo(
-    () => columns.filter((column) => column.defaultHidden).map((column) => column.id),
-    [columns],
+  const { containerRef: responsiveGridRef, prefs: responsivePrefs } = useRequestLogGridPrefs(
+    REQUEST_LOG_GRID_IDS.page,
+    columns,
   );
-  const prefs = useGridPreferences(REQUEST_LOG_GRID_IDS.page, { hidden: defaultHidden });
-  const { containerRef: responsiveGridRef, prefs: responsivePrefs } =
-    useRequestLogResponsivePrefs(prefs);
 
   const facets = useMemo<RequestLogFacet[]>(
     () => [

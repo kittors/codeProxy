@@ -12,7 +12,7 @@ export {
   RequestLogGrid,
   REQUEST_LOG_GRID_IDS,
   REQUEST_LOG_PAGE_SIZES,
-  useRequestLogResponsivePrefs,
 } from "./RequestLogGrid";
+export { useRequestLogGridPrefs } from "./useRequestLogGridPrefs";
 export { RequestLogSummary, type RequestLogSummaryStats } from "./RequestLogSummary";
 export { RequestLogDetailPanel } from "./RequestLogDetailPanel";

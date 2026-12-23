@@ -55,6 +55,30 @@ export function baseColumnWidth<T>(
   );
 }
 
+/**
+ * 计算一组列在 fitColumns 下压到最窄所需的总宽度（像素），口径与 DataGrid 的 shrink + computeGridLayout 一致：
+ * - 冻结列按声明宽（clamp 后），不压缩；
+ * - 可压缩的非冻结列（grow 或声明了 minWidth < width）按 minWidth；
+ * - 逐列乘 scale 取整后相加，再加上 leadingWidth（如展开列、复选框列）。
+ */
+export function minFitWidth<T>(
+  columns: readonly DataGridColumn<T>[],
+  scale = 1,
+  leadingWidth = 0,
+): number {
+  let total = leadingWidth > 0 ? Math.max(1, Math.round(leadingWidth * scale)) : 0;
+  for (const column of columns) {
+    const width = clampColumnWidth(column, column.width ?? DEFAULT_COLUMN_WIDTH);
+    const minWidth = column.minWidth ?? DEFAULT_MIN_COLUMN_WIDTH;
+    const canShrink =
+      !column.pin &&
+      (Boolean(column.grow) || (column.minWidth !== undefined && column.minWidth < width));
+    const target = canShrink ? Math.min(width, minWidth) : width;
+    total += Math.max(1, Math.round(target * scale));
+  }
+  return total;
+}
+
 export interface GridColumnLayout {
   /** 每列的实际像素宽度（已乘根字号比例、已把剩余宽度分给 grow 列）。 */
   widths: Record<string, number>;

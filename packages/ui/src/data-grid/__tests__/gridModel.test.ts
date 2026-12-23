@@ -1,11 +1,13 @@
 import { describe, expect, test } from "vitest";
 import {
+  EXPAND_COLUMN_WIDTH,
   applyGridFilters,
   computeGridLayout,
   firstSortDirection,
   getGridSelectionState,
   getPageCount,
   isGridFilterActive,
+  minFitWidth,
   nextGridSort,
   orderGridColumns,
   paginateRows,
@@ -373,5 +375,28 @@ describe("sort cycle and paging", () => {
     expect(getPageCount(101, 50)).toBe(3);
     expect(paginateRows(rows, 9, 3).map((row) => row.id)).toEqual(["d"]);
     expect(paginateRows(rows, 0, 3).map((row) => row.id)).toEqual(["a", "b", "c"]);
+  });
+});
+
+describe("minFitWidth", () => {
+  const sample: DataGridColumn<Row>[] = [
+    { id: "time", header: "时间", pin: "start", width: 78, minWidth: 72, cell: () => null },
+    { id: "model", header: "模型", width: 184, minWidth: 168, grow: 2, cell: () => null },
+    { id: "plain", header: "普通", width: 120, cell: () => null },
+    { id: "growDefault", header: "弹性", width: 140, grow: true, cell: () => null },
+    { id: "shrinkable", header: "可压", width: 124, minWidth: 108, cell: () => null },
+    { id: "status", header: "状态", pin: "end", width: 96, minWidth: 88, cell: () => null },
+  ];
+
+  test("冻结列与未声明 minWidth 的非 grow 列按 width 计，grow 与可压列按 minWidth 计", () => {
+    // 28(展开) + 78(冻结) + 168(grow) + 120(普通未声明minWidth) + 56(grow默认下限) + 108(minWidth<width) + 96(冻结)
+    expect(minFitWidth(sample, 1, EXPAND_COLUMN_WIDTH)).toBe(28 + 78 + 168 + 120 + 56 + 108 + 96);
+  });
+
+  test("按 1.25 缩放逐列取整后再相加，与 computeGridLayout 一致", () => {
+    const px = (value: number) => Math.round(value * 1.25);
+    expect(minFitWidth(sample, 1.25, EXPAND_COLUMN_WIDTH)).toBe(
+      px(EXPAND_COLUMN_WIDTH) + px(78) + px(168) + px(120) + px(56) + px(108) + px(96),
+    );
   });
 });
