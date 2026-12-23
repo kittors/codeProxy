@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Copy, Eye, EyeOff, Plus, Upload, X } from "@code-proxy/ui/icons";
-import { Button, Textarea, TextInput } from "@code-proxy/ui";
+import { Button, Textarea, TextInput, copyTextToClipboard } from "@code-proxy/ui";
 
 /** 一次粘贴进来的多个词：按行或逗号（中英文）分开，去掉空的。 */
 export const splitWords = (text: string) =>
@@ -65,7 +65,7 @@ export function WordListEditor({
           size="xs"
           variant="ghost"
           disabled={values.length === 0}
-          onClick={() => void navigator.clipboard?.writeText(values.join("\n"))}
+          onClick={() => void copyTextToClipboard(values.join("\n"))}
         >
           <Copy size={13} aria-hidden="true" />
           {t("privacy_masking.words.copy")}

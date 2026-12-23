@@ -8,12 +8,12 @@ import {
   Steps,
   type StepState,
   ScrollFade,
+  copyTextToClipboard,
   usePrefersReducedMotion,
 } from "@code-proxy/ui";
 import type { ProxyPoolSelect } from "@features/proxy-pool";
 import { useOAuthLogin } from "../hooks/useOAuthLogin";
 import type { AccountProvider } from "../model/catalog";
-import { copyText } from "../model/clipboard";
 import { navigatePendingWindow, openInNewTab, openPendingWindow } from "../model/loginWindow";
 import type { StartedLogin } from "../model/startedLogin";
 import { BrowserMock, displayCallbackAddress } from "./BrowserMock";
@@ -26,7 +26,7 @@ function CopyLinkButton({ url }: { url: string }) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   const copy = async () => {
-    const ok = await copyText(url);
+    const ok = await copyTextToClipboard(url);
     setCopied(ok);
     if (ok) window.setTimeout(() => setCopied(false), 1600);
   };
