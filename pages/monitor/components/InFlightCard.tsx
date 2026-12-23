@@ -104,7 +104,14 @@ function ViewSwap({ view, children }: { view: string; children: ReactNode }) {
   const lastRef = useRef<SwapItem>({ view, node: children });
   const outerRef = useRef<HTMLDivElement>(null);
   const refs = useRef<Record<string, HTMLDivElement | null>>({});
-  const animRef = useRef({ active: false });
+  const animRef = useRef<{ active: boolean; anims: Animation[] }>({ active: false, anims: [] });
+
+  const stopAnims = () => {
+    for (const anim of animRef.current.anims) anim.cancel();
+    animRef.current.anims = [];
+  };
+
+  useLayoutEffect(() => () => stopAnims(), []);
 
   if (swap.view !== view) {
     setSwap({ view, prev: reduced ? null : lastRef.current });
@@ -119,6 +126,7 @@ function ViewSwap({ view, children }: { view: string; children: ReactNode }) {
     const prevItem = swap.prev;
     const curEl = refs.current[swap.view] ?? null;
     if (!prevItem || reduced) {
+      stopAnims();
       animRef.current.active = false;
       clearSwapStyles(outer);
       clearSwapStyles(curEl);
@@ -127,39 +135,44 @@ function ViewSwap({ view, children }: { view: string; children: ReactNode }) {
     }
     const prevEl = refs.current[prevItem.view] ?? null;
     if (!outer || !prevEl || !curEl) {
+      stopAnims();
       animRef.current.active = false;
       setSwap({ view: swap.view, prev: null });
       return undefined;
     }
-    // Batch Read：先读当前容器高度（打断时沿用画面高度）、退场层当前透明度与新层自然高度
+    // Batch Read：在取消上一轮动画前先读当前容器高度与退场层透明度，再测新层自然高度
     const fromH = animRef.current.active ? outer.getBoundingClientRect().height : prevEl.getBoundingClientRect().height;
     const parsedOp = Number.parseFloat(getComputedStyle(prevEl).opacity);
     const prevOp = Number.isFinite(parsedOp) ? parsedOp : 1;
+    stopAnims();
     const toH = curEl.getBoundingClientRect().height;
 
-    outer.style.transition = "none";
     outer.style.overflow = "hidden";
     outer.style.height = `${fromH}px`;
-    prevEl.style.transition = "none";
     prevEl.style.position = "absolute";
     prevEl.style.inset = "0 0 auto 0";
     prevEl.style.pointerEvents = "none";
     prevEl.style.opacity = `${prevOp}`;
-    curEl.style.transition = "none";
     curEl.style.position = "relative";
     curEl.style.opacity = "0";
     animRef.current.active = true;
 
-    const endAt = performance.now() + SWAP_MS + 40;
-    let raf = 0;
+    const timing: KeyframeAnimationOptions = { duration: SWAP_MS, easing: SWAP_EASE, fill: "forwards" };
+    const aOuter = outer.animate?.([{ height: `${fromH}px` }, { height: `${toH}px` }], timing);
+    const aPrev = prevEl.animate?.([{ opacity: prevOp }, { opacity: 0 }], timing);
+    const aCur = curEl.animate?.([{ opacity: 0 }, { opacity: 1 }], timing);
+    const anims = [aOuter, aPrev, aCur].filter((a): a is Animation => Boolean(a));
+    animRef.current.anims = anims;
+
+    const endAt = performance.now() + SWAP_MS + 160;
     let timer = 0;
     let done = false;
     const finish = () => {
       if (done) return;
       done = true;
-      if (raf) cancelAnimationFrame(raf);
       if (timer) clearTimeout(timer);
       document.removeEventListener("visibilitychange", onVis);
+      stopAnims();
       animRef.current.active = false;
       clearSwapStyles(outer);
       clearSwapStyles(curEl);
@@ -168,22 +181,24 @@ function ViewSwap({ view, children }: { view: string; children: ReactNode }) {
     const onVis = () => {
       if (document.visibilityState === "visible" && performance.now() >= endAt) finish();
     };
+    if (!aOuter || !aPrev || !aCur) {
+      finish();
+      return undefined;
+    }
     document.addEventListener("visibilitychange", onVis);
-    raf = requestAnimationFrame(() => {
-      raf = 0;
-      const tr = `${SWAP_MS}ms ${SWAP_EASE}`;
-      outer.style.transition = `height ${tr}`;
-      outer.style.height = `${toH}px`;
-      prevEl.style.transition = `opacity ${tr}`;
-      prevEl.style.opacity = "0";
-      curEl.style.transition = `opacity ${tr}`;
-      curEl.style.opacity = "1";
-    });
-    timer = window.setTimeout(finish, SWAP_MS + 40);
+    // 等真实动画 finished 再卸载退场层，避免主线程卡顿时兜底定时器提前切断交叉淡入淡出
+    aOuter.finished?.then(finish, finish);
+    timer = window.setTimeout(() => {
+      if (done) return;
+      if (document.visibilityState === "visible" && aOuter.playState === "running") {
+        timer = window.setTimeout(finish, 1000);
+        return;
+      }
+      finish();
+    }, SWAP_MS + 160);
 
     return () => {
       done = true;
-      if (raf) cancelAnimationFrame(raf);
       if (timer) clearTimeout(timer);
       document.removeEventListener("visibilitychange", onVis);
     };
