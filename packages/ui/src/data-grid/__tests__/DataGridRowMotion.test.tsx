@@ -93,7 +93,10 @@ describe("DataGrid Satin incremental row motion", () => {
     expect(rowEl("b")).toBeInTheDocument();
 
     act(() => {
-      vi.advanceTimersByTime(280);
+      const cell = rowEl("b")!.querySelector("td")!;
+      const ev = new Event("animationend", { bubbles: true });
+      Object.defineProperty(ev, "animationName", { value: "sn-tbl-live-collapse" });
+      cell.dispatchEvent(ev);
     });
     expect(keys()).toEqual(["x", "a", "c"]);
   });
@@ -109,17 +112,17 @@ describe("DataGrid Satin incremental row motion", () => {
     expect(rowEl("x")?.style.getPropertyValue("--sn-enter-h")).not.toBe("");
 
     act(() => {
-      vi.advanceTimersByTime(350);
+      vi.advanceTimersByTime(400);
     });
     expect(rowEl("b")).toBeInTheDocument();
 
     act(() => {
-      vi.advanceTimersByTime(50);
+      vi.advanceTimersByTime(160);
     });
     expect(keys()).toEqual(["x", "a", "c"]);
 
     act(() => {
-      vi.advanceTimersByTime(140);
+      vi.advanceTimersByTime(100);
     });
     for (const id of ["x", "a", "c"]) {
       const tr = rowEl(id)!;
