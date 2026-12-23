@@ -491,6 +491,8 @@ export async function measurePixelGrid(page: Page): Promise<PixelGridReport> {
         let ancestor = element.parentElement;
         while (ancestor && ancestor !== document.body) {
           const ancestorStyle = getStyle(ancestor);
+          // 遇到纵向滚动容器说明该进度条位于可滚动视口内，而非被非滚动容器硬裁切。
+          if (ancestorStyle.overflowY === "auto" || ancestorStyle.overflowY === "scroll") break;
           if (ancestorStyle.overflowY === "hidden" || ancestorStyle.overflowY === "clip" || ancestorStyle.clipPath !== "none") {
             const ancestorRect = ancestor.getBoundingClientRect();
             const nextTop = Math.max(visTop, ancestorRect.top);
