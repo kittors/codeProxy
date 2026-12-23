@@ -11,6 +11,7 @@ import {
   TabsList,
   TabsTrigger,
   TextInput,
+  copyTextToClipboard,
   iconHueClass,
   useToast,
 } from "@code-proxy/ui";
@@ -123,7 +124,7 @@ function ModelPlazaCard({
   onCopied,
 }: {
   model: PlazaModel;
-  onCopied: () => void;
+  onCopied: (ok: boolean) => void;
 }) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
@@ -140,10 +141,12 @@ function ModelPlazaCard({
     .join(" · ");
 
   const handleCopy = () => {
-    void navigator.clipboard.writeText(model.id);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1500);
-    onCopied();
+    void copyTextToClipboard(model.id).then((ok) => {
+      onCopied(ok);
+      if (!ok) return;
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1500);
+    });
   };
 
   // 价格条与卡片正文用 1px 极细线分隔，保持卡片通透底色。
@@ -413,9 +416,16 @@ export function ModelPlazaPage() {
     });
   }, [filter, models, selectedVendor]);
 
-  const handleCopied = useCallback(() => {
-    notify({ type: "success", message: t("model_plaza.copied"), duration: 1200 });
-  }, [notify, t]);
+  const handleCopied = useCallback(
+    (ok: boolean) => {
+      notify(
+        ok
+          ? { type: "success", message: t("model_plaza.copied"), duration: 1200 }
+          : { type: "error", message: t("notification.copy_failed") },
+      );
+    },
+    [notify, t],
+  );
 
   const tabValue = selectedVendor;
 

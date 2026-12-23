@@ -18,8 +18,7 @@ import type {
   OpenAIProvider,
   ProviderSimpleConfig,
 } from "@code-proxy/api-client";
-import { Tabs, TabsContent } from "@code-proxy/ui";
-import { useToast } from "@code-proxy/ui";
+import { Tabs, TabsContent, copyTextToClipboard, useToast } from "@code-proxy/ui";
 import { downloadTextAsFile } from "@code-proxy/domain";
 import { AmpcodePanel } from "./AmpcodePanel";
 import { OpenAIProviderModal } from "./OpenAIProviderModal";
@@ -853,14 +852,14 @@ export function ProvidersPage() {
 
   const copyText = useCallback(
     async (value: string) => {
-      try {
-        await navigator.clipboard.writeText(value);
-        notify({ type: "success", message: t("providers.copied") });
-      } catch {
-        notify({ type: "error", message: t("providers.copy_failed") });
-      }
+      const ok = await copyTextToClipboard(value);
+      notify(
+        ok
+          ? { type: "success", message: t("providers.copied") }
+          : { type: "error", message: t("providers.copy_failed") },
+      );
     },
-    [notify],
+    [notify, t],
   );
 
   const getImportKind = useCallback((): ProviderImportKind | null => {
