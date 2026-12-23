@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, type ReactNode } from "react";
+import { createContext, useContext, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { CircleCheck, LoaderCircle } from "@code-proxy/ui/icons";
 import {
@@ -7,7 +7,17 @@ import {
   type MonitorInFlightAccount,
   type MonitorInFlightRequest,
 } from "@code-proxy/api-client";
-import { Card, DataGrid, GridTwoLineCell, NumberFlowText, StatusTag, Tag, type DataGridColumn, type StatusTagTone } from "@code-proxy/ui";
+import {
+  Card,
+  DataGrid,
+  GridTwoLineCell,
+  NumberFlowText,
+  StatusTag,
+  Tag,
+  usePrefersReducedMotion,
+  type DataGridColumn,
+  type StatusTagTone,
+} from "@code-proxy/ui";
 import { formatMonitorDuration } from "../model/monitorFormat";
 import { useLiveNow } from "../hooks/useLiveNow";
 import { usePageVisible } from "../hooks/usePageVisible";
@@ -69,6 +79,139 @@ function newestFirst(requests: readonly MonitorInFlightRequest[], receivedAt: nu
   };
   return [...requests].sort(
     (a, b) => startedAt(b) - startedAt(a) || b.request_id.localeCompare(a.request_id),
+  );
+}
+
+const SWAP_MS = 280;
+const SWAP_EASE = "cubic-bezier(0.37, 0, 0.63, 1)";
+type SwapItem = { view: string; node: ReactNode };
+
+function clearSwapStyles(el: HTMLDivElement | null) {
+  if (!el) return;
+  for (const prop of ["height", "overflow", "transition", "position", "inset", "opacity", "pointerEvents"] as const) {
+    el.style[prop] = "";
+  }
+  if (!el.getAttribute("style")) el.removeAttribute("style");
+}
+
+/**
+ * 空状态、错误态与表格互换时交叉淡入淡出，同时外层高度按与表格行一致的 280ms 曲线平滑过渡；
+ * 退场层标 aria-hidden 与 inert，读屏只读当前视图。减弱动态时直接切换。
+ */
+function ViewSwap({ view, children }: { view: string; children: ReactNode }) {
+  const reduced = usePrefersReducedMotion();
+  const [swap, setSwap] = useState<{ view: string; prev: SwapItem | null }>({ view, prev: null });
+  const lastRef = useRef<SwapItem>({ view, node: children });
+  const outerRef = useRef<HTMLDivElement>(null);
+  const refs = useRef<Record<string, HTMLDivElement | null>>({});
+  const animRef = useRef({ active: false });
+
+  if (swap.view !== view) {
+    setSwap({ view, prev: reduced ? null : lastRef.current });
+  }
+
+  useLayoutEffect(() => {
+    lastRef.current = { view, node: children };
+  });
+
+  useLayoutEffect(() => {
+    const outer = outerRef.current;
+    const prevItem = swap.prev;
+    const curEl = refs.current[swap.view] ?? null;
+    if (!prevItem || reduced) {
+      animRef.current.active = false;
+      clearSwapStyles(outer);
+      clearSwapStyles(curEl);
+      if (prevItem) setSwap({ view: swap.view, prev: null });
+      return undefined;
+    }
+    const prevEl = refs.current[prevItem.view] ?? null;
+    if (!outer || !prevEl || !curEl) {
+      animRef.current.active = false;
+      setSwap({ view: swap.view, prev: null });
+      return undefined;
+    }
+    // Batch Read：先读当前容器高度（打断时沿用画面高度）、退场层当前透明度与新层自然高度
+    const fromH = animRef.current.active ? outer.getBoundingClientRect().height : prevEl.getBoundingClientRect().height;
+    const parsedOp = Number.parseFloat(getComputedStyle(prevEl).opacity);
+    const prevOp = Number.isFinite(parsedOp) ? parsedOp : 1;
+    const toH = curEl.getBoundingClientRect().height;
+
+    outer.style.transition = "none";
+    outer.style.overflow = "hidden";
+    outer.style.height = `${fromH}px`;
+    prevEl.style.transition = "none";
+    prevEl.style.position = "absolute";
+    prevEl.style.inset = "0 0 auto 0";
+    prevEl.style.pointerEvents = "none";
+    prevEl.style.opacity = `${prevOp}`;
+    curEl.style.transition = "none";
+    curEl.style.position = "relative";
+    curEl.style.opacity = "0";
+    animRef.current.active = true;
+
+    const endAt = performance.now() + SWAP_MS + 40;
+    let raf = 0;
+    let timer = 0;
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      if (raf) cancelAnimationFrame(raf);
+      if (timer) clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVis);
+      animRef.current.active = false;
+      clearSwapStyles(outer);
+      clearSwapStyles(curEl);
+      setSwap((s) => (s.view === swap.view && s.prev ? { view: s.view, prev: null } : s));
+    };
+    const onVis = () => {
+      if (document.visibilityState === "visible" && performance.now() >= endAt) finish();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      const tr = `${SWAP_MS}ms ${SWAP_EASE}`;
+      outer.style.transition = `height ${tr}`;
+      outer.style.height = `${toH}px`;
+      prevEl.style.transition = `opacity ${tr}`;
+      prevEl.style.opacity = "0";
+      curEl.style.transition = `opacity ${tr}`;
+      curEl.style.opacity = "1";
+    });
+    timer = window.setTimeout(finish, SWAP_MS + 40);
+
+    return () => {
+      done = true;
+      if (raf) cancelAnimationFrame(raf);
+      if (timer) clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, [swap.view, swap.prev, reduced]);
+
+  const activePrev = swap.view === view && !reduced ? swap.prev : null;
+  const items: Array<{ item: SwapItem; leaving: boolean }> = activePrev
+    ? [
+        { item: activePrev, leaving: true },
+        { item: { view, node: children }, leaving: false },
+      ]
+    : [{ item: { view, node: children }, leaving: false }];
+
+  return (
+    <div ref={outerRef} className="relative">
+      {items.map(({ item, leaving }) => (
+        <div
+          key={item.view}
+          ref={(el) => {
+            refs.current[item.view] = el;
+          }}
+          aria-hidden={leaving || undefined}
+          inert={leaving || undefined}
+        >
+          {item.node}
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -143,35 +286,35 @@ export function InFlightCard({
       }
       loading={!inFlight && !error}
     >
-      <div key={view} className="sn-fade-up">
-          {view === "error" ? (
-            <MonitorInlineNotice
-              icon={LoaderCircle}
-              title={t("monitor_center.in_flight.load_failed")}
-              className="py-6"
+      <ViewSwap view={view}>
+        {view === "error" ? (
+          <MonitorInlineNotice
+            icon={LoaderCircle}
+            title={t("monitor_center.in_flight.load_failed")}
+            className="py-6"
+          />
+        ) : view === "empty" ? (
+          <MonitorInlineNotice
+            icon={CircleCheck}
+            title={t("monitor_center.in_flight.empty")}
+            description={t("monitor_center.in_flight.empty_hint")}
+            className="py-6"
+          />
+        ) : (
+          // 卡片里的小表：不再套外框，按行收高、最高 24rem 后表内滚动；放不下时横向在表格里滚。
+          <InFlightClock.Provider value={clock}>
+            <DataGrid<MonitorInFlightRequest>
+              frame={false}
+              label={t("monitor_center.in_flight.title")}
+              columns={columns}
+              rows={rows}
+              rowKey={(request) => request.request_id || `${request.started_at}-${request.path}`}
+              maxHeight="24rem"
+              rowMotion="live"
             />
-          ) : view === "empty" ? (
-            <MonitorInlineNotice
-              icon={CircleCheck}
-              title={t("monitor_center.in_flight.empty")}
-              description={t("monitor_center.in_flight.empty_hint")}
-              className="py-6"
-            />
-          ) : (
-            // 卡片里的小表：不再套外框，按行收高、最高 24rem 后表内滚动；放不下时横向在表格里滚。
-            <InFlightClock.Provider value={clock}>
-              <DataGrid<MonitorInFlightRequest>
-                frame={false}
-                label={t("monitor_center.in_flight.title")}
-                columns={columns}
-                rows={rows}
-                rowKey={(request) => request.request_id || `${request.started_at}-${request.path}`}
-                maxHeight="24rem"
-                rowMotion="live"
-              />
-            </InFlightClock.Provider>
-          )}
-      </div>
+          </InFlightClock.Provider>
+        )}
+      </ViewSwap>
     </Card>
   );
 }
