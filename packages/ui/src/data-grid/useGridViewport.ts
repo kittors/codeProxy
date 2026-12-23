@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 export function readRootScale(): number {
   if (typeof window === "undefined") return 1;
   const fs = Number.parseFloat(window.getComputedStyle(document.documentElement).fontSize);
-  return Number.isFinite(fs) && fs > 0 ? fs / 16 : 1;
+  return Number.isFinite(fs) && fs > 0 ? Math.max(1, fs / 16) : 1;
 }
 
 export function useNarrowViewport(query = "(max-width: 639px)"): boolean {

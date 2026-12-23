@@ -268,36 +268,56 @@ export function QuotaUsageCell({
     );
   }
 
+  // 宽列且开启 adaptiveColumns 时固定一行两列（超过 2 条收进右侧 +N）：
+  // 每格严格为流内 36px（第一行 h-5 文字，第二行 h-4 放 4px 进度条），避免绝对定位被 overflow-hidden 裁掉且与两行单元格基线对齐。
+  if (adaptiveColumns) {
+    const visible = ordered.length > 2 ? ordered.slice(0, 2) : ordered;
+    const hidden = ordered.length - visible.length;
+    return (
+      <div
+        ref={containerRef}
+        className={cn(
+          "grid w-full min-w-0 items-center gap-x-3 gap-y-0",
+          hidden > 0 ? "grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]" : "grid-cols-2",
+          className,
+        )}
+      >
+        {visible.map((cell) => {
+          const hasUsage = typeof cell.used === "number";
+          return (
+            <div key={`${cell.metric}.${cell.window}`} className="flex min-w-0 flex-col" title={describe(cell)}>
+              <div className="flex h-5 min-w-0 items-center gap-1 text-xs leading-4">
+                <QuotaText cell={cell} />
+              </div>
+              {withBar ? (
+                <div className="flex h-4 min-w-0 items-center">
+                  {hasUsage ? <QuotaBar cell={cell} className="w-full" /> : null}
+                </div>
+              ) : null}
+            </div>
+          );
+        })}
+        {hidden > 0 ? (
+          <div className={cn("flex items-center", withBar ? "h-5 self-start" : "h-5")}>
+            <MoreCellsTag ordered={ordered} hidden={hidden} describe={describe} />
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+
   // 超出时最后一格让给「+N」，总格数仍是 max。
   const visible = ordered.length > max ? ordered.slice(0, max - 1) : ordered;
   const hidden = ordered.length - visible.length;
-  const hasTwoRows = visible.length + (hidden > 0 ? 1 : 0) > 2;
   const grid = (
     <div
-      ref={adaptiveColumns ? containerRef : undefined}
       className={cn(
-        "grid min-w-0 items-center grid-cols-2",
-        adaptiveColumns ? "w-full gap-x-3 gap-y-0" : "gap-x-2 gap-y-1",
+        "grid min-w-0 items-center grid-cols-2 gap-x-2 gap-y-1",
         className,
       )}
     >
-      {visible.map((cell, index) => {
+      {visible.map((cell) => {
         const hasUsage = typeof cell.used === "number";
-        const isFirstRow = index < 2;
-        if (adaptiveColumns) {
-          // 宽列对齐 GridTwoLineCell（单行 h-5=20px；两行 h-5+h-4=36px），进度条绝对定位在槽位边沿，
-          // 避免把文字顶高 2–4px 破坏同行基线（baseSame）。
-          const lineClass = isFirstRow ? "h-5" : "h-4";
-          const barClass = !hasTwoRows || !isFirstRow ? "absolute inset-x-0 top-full h-1" : "absolute inset-x-0 bottom-0 h-1";
-          return (
-            <div key={`${cell.metric}.${cell.window}`} className="relative min-w-0" title={describe(cell)}>
-              <div className={cn("flex min-w-0 items-center gap-1 text-xs leading-4", lineClass)}>
-                <QuotaText cell={cell} />
-              </div>
-              {withBar && hasUsage ? <QuotaBar cell={cell} positioned className={barClass} /> : null}
-            </div>
-          );
-        }
         return (
           <div key={`${cell.metric}.${cell.window}`} className="min-w-0" title={describe(cell)}>
             <div className="flex h-4 min-w-0 items-center gap-1 text-xs leading-4">

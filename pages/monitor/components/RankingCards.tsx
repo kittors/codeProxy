@@ -60,7 +60,7 @@ const formatSuccessPercent = (value: number) => formatMonitorPercent(value, valu
 function useCommonColumns(totalRequests: number, legacy: boolean, compact = false) {
   const { t } = useTranslation();
   return useMemo(() => {
-    const width = compact ? 72 : 96;
+    const width = compact ? 76 : 96;
     const requests: RankingColumn = {
       key: "requests",
       header: t("monitor_center.ranking.requests"),
@@ -87,7 +87,7 @@ function useCommonColumns(totalRequests: number, legacy: boolean, compact = fals
       key: "success",
       header: t("monitor_center.ranking.success_rate"),
       align: "right",
-      width: compact ? 72 : width,
+      width: compact ? 80 : width,
       render: (row) =>
         legacy ? null : (
           <GridTwoLineCell
@@ -108,7 +108,7 @@ function useCommonColumns(totalRequests: number, legacy: boolean, compact = fals
       key: "latency",
       header: t("monitor_center.ranking.latency_avg"),
       align: "right",
-      width: compact ? 72 : width,
+      width: compact ? 84 : width,
       render: (row) =>
         row.latency_avg_ms > 0 ? (
           <GridTwoLineCell
@@ -126,7 +126,7 @@ function useCommonColumns(totalRequests: number, legacy: boolean, compact = fals
       key: "tokens",
       header: t("monitor_center.ranking.tokens"),
       align: "right",
-      width,
+      width: compact ? 80 : width,
       render: (row) => (
         <GridTwoLineCell
           align="end"
@@ -143,7 +143,7 @@ function useCommonColumns(totalRequests: number, legacy: boolean, compact = fals
       key: "cost",
       header: t("monitor_center.ranking.cost"),
       align: "right",
-      width: compact ? 92 : 104,
+      width: compact ? 96 : 104,
       render: (row) =>
         legacy ? null : (
           <GridTwoLineCell
