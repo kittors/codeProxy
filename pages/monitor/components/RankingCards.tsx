@@ -60,7 +60,7 @@ const formatSuccessPercent = (value: number) => formatMonitorPercent(value, valu
 function useCommonColumns(totalRequests: number, legacy: boolean, compact = false) {
   const { t } = useTranslation();
   return useMemo(() => {
-    const width = compact ? 76 : 96;
+    const width = compact ? 80 : 96;
     const requests: RankingColumn = {
       key: "requests",
       header: t("monitor_center.ranking.requests"),

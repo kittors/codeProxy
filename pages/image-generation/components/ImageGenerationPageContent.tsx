@@ -184,8 +184,8 @@ function SpecTable({ tableId, title, rows }: { tableId: string; title: string; r
       {
         id: "required",
         header: t("image_generation.table_required"),
-        width: 56,
-        minWidth: 48,
+        width: 104,
+        minWidth: 96,
         cell: (row) => (
           <span className="text-xs text-sn-label2">{row.required ? t("common.yes") : t("common.no")}</span>
         ),

@@ -219,7 +219,7 @@ describe("EndUsersPage", () => {
     renderPage();
     expect(await screen.findByText("Alice")).toBeInTheDocument();
 
-    for (const header of ["Permission source", "Quota usage", "Model policy", "Spend", "Rate limits"]) {
+    for (const header of ["Source", "Quota usage", "Policy", "Spend", "Rate limits"]) {
       expect(screen.getByRole("columnheader", { name: header })).toBeInTheDocument();
     }
 

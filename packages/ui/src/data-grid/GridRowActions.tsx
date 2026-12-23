@@ -34,11 +34,11 @@ const SLOT_WIDTH = 28;
 const SLOT_GAP = 4;
 const CELL_PADDING_X = 24;
 /** 只有 1 个按钮时也要放得下表头文字（俄语「Действия」最长，左侧与图标左缘对齐多留 6px）。 */
-const MIN_ACTIONS_WIDTH = 84;
+const MIN_ACTIONS_WIDTH = 96;
 
 /**
  * 行操作列：冻结在右侧、左对齐、固定宽度、不能拖宽 / 隐藏 / 换位置，按钮组用 GridRowActions。
- * slots 是这一列最多同时显示几个按钮（含「更多」）：2 个 84、3 个 116、4 个 148，右侧留 12px；
+ * slots 是这一列最多同时显示几个按钮（含「更多」）：1-2 个 96、3 个 116、4 个 148，右侧留 12px；
  * 表头文字加 pl-1.5（6px）与 28px 图标按钮里的 16px 图标左缘对齐（都在 18px 处）。
  */
 export function gridRowActionsColumn(slots: number = MAX_INLINE_SLOTS) {

@@ -108,7 +108,7 @@ export function useModelPerformanceColumns() {
       header: t("monitor_center.ranking.first_token"),
       headerHint: t("monitor_center.ranking.first_token_hint"),
       align: "right",
-      width: 108,
+      width: 116,
       minBreakpoint: "xl",
       render: (row) => {
         const view = modelFirstTokenView(row);

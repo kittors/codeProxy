@@ -200,8 +200,8 @@ function SpecTable({
       {
         id: "required",
         header: t("video_generation.table_required"),
-        width: 56,
-        minWidth: 48,
+        width: 104,
+        minWidth: 96,
         cell: (row) => (
           <span className="text-xs text-sn-label2">
             {row.required ? t("common.yes") : t("common.no")}

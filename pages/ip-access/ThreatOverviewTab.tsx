@@ -94,7 +94,7 @@ export function ThreatOverviewTab({
         id: "successes",
         header: t("ip_access.col_successes"),
         align: "end",
-        width: 76,
+        width: 84,
         // Failures followed by a success is the strongest signal on this page, so
         // it gets its own column instead of being folded into the attempt count.
         cell: (item) =>
@@ -110,7 +110,7 @@ export function ThreatOverviewTab({
         id: "usernames",
         header: t("ip_access.col_usernames"),
         align: "end",
-        width: 88,
+        width: 112,
         cell: (item) => <span className="tabular-nums">{item.distinct_usernames}</span>,
       },
       {

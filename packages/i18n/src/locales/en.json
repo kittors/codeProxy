@@ -2469,7 +2469,7 @@
       "cache_write": "Cache write",
       "reasoning": "Reasoning",
       "cache_rate": "Cache hit rate",
-      "latency_avg": "Avg latency",
+      "latency_avg": "Latency",
       "first_token_avg": "Avg time to first token",
       "cost": "Cost",
       "cumulative_cost": "Cumulative cost"
@@ -2539,7 +2539,7 @@
     "ranking": {
       "requests": "Requests",
       "success_rate": "Success",
-      "latency_avg": "Avg latency",
+      "latency_avg": "Latency",
       "first_token": "First token",
       "speed": "Speed",
       "speed_value": "{{value}} tok/s",
@@ -8549,9 +8549,9 @@
       "rpm": "{{value}} RPM",
       "tpm": "{{value}} TPM"
     },
-    "col_source": "Permission source",
+    "col_source": "Source",
     "col_quota": "Quota usage",
-    "col_model_policy": "Model policy",
+    "col_model_policy": "Policy",
     "col_spend": "Spend",
     "col_rate": "Rate limits",
     "spend_today": "Today",
