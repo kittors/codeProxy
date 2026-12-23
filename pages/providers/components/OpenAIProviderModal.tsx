@@ -1,6 +1,6 @@
 import { useEffect, type Dispatch, type SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
-import { AlertCircle, Check, Plug } from "@code-proxy/ui/icons";
+import { AlertCircle, Plug } from "@code-proxy/ui/icons";
 import type { OpenAIDraft } from "../providers-helpers";
 import { Button } from "@code-proxy/ui";
 import { Modal } from "@code-proxy/ui";
@@ -82,8 +82,7 @@ export function OpenAIProviderModal({
             {t("providers.cancel")}
           </Button>
           <Button variant="primary" onClick={() => void saveOpenAIDraft()}>
-            <Check size={14} />
-            {t("providers.save")}
+            {editOpenAIIndex === null ? t("common.create") : t("providers.save")}
           </Button>
         </>
       }

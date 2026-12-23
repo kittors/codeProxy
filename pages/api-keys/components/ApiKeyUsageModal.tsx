@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { formatPercent } from "@code-proxy/domain";
+import { formatInteger, formatPercent } from "@code-proxy/domain";
 import { RefreshCw, ScrollText } from "@code-proxy/ui/icons";
 import { useMemo } from "react";
 import {
@@ -84,7 +84,7 @@ export function ApiKeyUsageModal({
 }) {
   const { t } = useTranslation();
   const metricLabel = "text-2xs text-sn-label3";
-  const metricValue = "mt-0.5 font-mono text-base font-semibold tabular-nums text-sn-label";
+  const metricValue = "mt-0.5 text-base font-semibold tabular-nums text-sn-label";
   const summaryCard = "rounded-xl border border-sn-line bg-sn-raised px-4 py-3";
   const defaultHidden = useMemo(
     () => usageLogColumns.filter((column) => column.defaultHidden).map((column) => column.id),
@@ -116,7 +116,7 @@ export function ApiKeyUsageModal({
         open
           ? t("api_keys_page.usage_desc", {
               key: maskedKey,
-              count: usageTotalCount,
+              count: formatInteger(usageTotalCount),
             })
           : ""
       }
@@ -229,7 +229,7 @@ export function ApiKeyUsageModal({
               value={usageSummary.requestCount}
               compact
               animated
-              className="mt-2 font-mono text-xl font-semibold tabular-nums text-sn-label"
+              className="mt-2 text-xl font-semibold tabular-nums text-sn-label"
             />
             <div className={`mt-0.5 ${metricLabel}`}>{t("api_keys_page.usage_summary_filtered")}</div>
           </section>
@@ -241,7 +241,7 @@ export function ApiKeyUsageModal({
             <div className="text-xs font-medium text-sn-label2">
               {t("api_keys_page.usage_summary_success_rate")}
             </div>
-            <div className="mt-2 font-mono text-xl font-semibold tabular-nums text-sn-label colorful:text-emerald-700 colorful:dark:text-emerald-300">
+            <div className="mt-2 text-xl font-semibold tabular-nums text-sn-label colorful:text-emerald-700 colorful:dark:text-emerald-300">
               <NumberFlow
                 value={usageSummary.successRate}
                 format={(v) => formatPercent(v)}

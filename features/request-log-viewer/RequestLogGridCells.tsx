@@ -323,7 +323,7 @@ export function RequestLogTokensCell({
         primary={
           <span className="inline-flex items-center gap-1 whitespace-nowrap text-sn-label">
             {number("input", input)}
-            <ArrowRight size={12} aria-hidden="true" className="shrink-0 text-sn-label-off" />
+            <ArrowRight size={12} aria-hidden="true" className="shrink-0 text-sn-label3" />
             {output > 0 ? number("output", output) : <span className="text-sn-label-off">{DASH}</span>}
           </span>
         }
@@ -353,7 +353,7 @@ function CacheMeter({
   unknownHint?: string;
 }) {
   const { t } = useTranslation();
-  const label = <span className="text-sn-label-off">{t("request_logs.cache_short")}</span>;
+  const label = <span className="text-sn-label3">{t("request_logs.cache_short")}</span>;
   if (ratio === null) {
     return (
       <span className="inline-flex h-4 items-center gap-1.5 text-2xs leading-4">

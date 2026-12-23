@@ -209,7 +209,7 @@ describe("ApiKeyPermissionsPage", () => {
 
     await openSection(dialog, /速率与提示词/);
     await userEvent.type(within(dialog).getByRole("textbox", { name: "系统提示词" }), "专业系统提示词");
-    await userEvent.click(within(dialog).getByRole("button", { name: "保存模板" }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "新建模板" }));
 
     await waitFor(() => expect(mocks.replace).toHaveBeenCalled());
     const created = savedItems().find((item) => item.name === "专业配置")!;
@@ -236,7 +236,7 @@ describe("ApiKeyPermissionsPage", () => {
     const weekly = within(dialog).getByRole("textbox", { name: "请求次数 · 每周" });
     await userEvent.clear(weekly);
     await userEvent.type(weekly, "300");
-    await userEvent.click(within(dialog).getByRole("button", { name: "保存模板" }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "保存" }));
 
     await waitFor(() => expect(mocks.replace).toHaveBeenCalled());
     const [standard] = savedItems();
@@ -253,7 +253,7 @@ describe("ApiKeyPermissionsPage", () => {
     await userEvent.click(screen.getByRole("button", { name: "复制「标准配置」" }));
     const dialog = await screen.findByRole("dialog", { name: "新建权限模板" });
     expect(within(dialog).getByRole("textbox", { name: "模板名称" })).toHaveValue("标准配置 副本");
-    await userEvent.click(within(dialog).getByRole("button", { name: "保存模板" }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "新建模板" }));
 
     await waitFor(() => expect(mocks.replace).toHaveBeenCalled());
     const items = savedItems();
@@ -271,7 +271,7 @@ describe("ApiKeyPermissionsPage", () => {
 
     await userEvent.click(screen.getAllByRole("button", { name: "新建模板" })[0]!);
     const dialog = await screen.findByRole("dialog", { name: "新建权限模板" });
-    await userEvent.click(within(dialog).getByRole("button", { name: "保存模板" }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "新建模板" }));
     expect(within(dialog).getByText("这一项必填")).toBeInTheDocument();
     expect(mocks.replace).not.toHaveBeenCalled();
     await userEvent.click(within(dialog).getByRole("button", { name: "取消" }));

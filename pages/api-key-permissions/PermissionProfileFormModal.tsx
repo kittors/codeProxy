@@ -350,7 +350,7 @@ export function PermissionProfileFormModal({
               {t("common.cancel")}
             </Button>
             <Button variant="primary" loading={saving} onClick={submit}>
-              {t("api_key_permissions_page.save_config")}
+              {draft.id ? t("common.save") : t("api_key_permissions_page.create_template_submit")}
             </Button>
           </>
         }

@@ -78,6 +78,9 @@ export function buildGroupOverviewChartOption({
       top: 0,
       left: 0,
       type: "scroll",
+      icon: "circle",
+      itemWidth: 8,
+      itemHeight: 8,
       textStyle: { color: palette.ink2, fontSize: 12 },
     },
     xAxis: {

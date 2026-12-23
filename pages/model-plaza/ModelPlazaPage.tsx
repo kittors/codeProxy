@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Check, Copy, Layers, RefreshCw, Search, Store } from "@code-proxy/ui/icons";
-import { VendorIcon } from "@code-proxy/assets";
+import { hasVendorIcon, VendorIcon } from "@code-proxy/assets";
 import {
   Button,
   Callout,
@@ -211,17 +211,16 @@ function ModelPlazaCard({
                 </div>
                 {model.ownedBy ? (
                   <div className="mt-1 flex min-w-0 flex-wrap items-center gap-1">
-                    <Tag
-                      tone="brand"
-                      vendor={
-                        getModelVendorKey(model.ownedBy) === "other"
-                          ? model.ownedBy
-                          : getModelVendorKey(model.ownedBy)
-                      }
-                      className="shrink-0"
-                    >
-                      {model.ownedBy}
-                    </Tag>
+                    {(() => {
+                      const vendorKey = getModelVendorKey(model.ownedBy);
+                      const brandId = vendorKey === "other" ? model.ownedBy : vendorKey;
+                      return (
+                        <Tag tone="brand" vendor={brandId} className="shrink-0">
+                          {hasVendorIcon(brandId) ? <VendorIcon modelId={brandId} size={12} /> : null}
+                          <span>{model.ownedBy}</span>
+                        </Tag>
+                      );
+                    })()}
                     <ModelCapabilityBadges
                       model={{
                         id: model.id,

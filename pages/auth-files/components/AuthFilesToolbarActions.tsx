@@ -61,7 +61,7 @@ export function AuthFilesToolbarActions({
 }: AuthFilesToolbarActionsProps) {
   return (
     <div className="flex shrink-0 flex-wrap items-center gap-1">
-      <MaskToggleButton masked={masked} onToggle={onToggleMask} />
+      <MaskToggleButton masked={masked} variant="ghost" onToggle={onToggleMask} />
       <HoverTooltip content={t("auth_files.group_overview_button")}>
         <Button
           variant="ghost"

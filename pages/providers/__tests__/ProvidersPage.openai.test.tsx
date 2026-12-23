@@ -572,7 +572,7 @@ describe("ProvidersPage openai tab", () => {
     mocks.getOpenAIProviders.mockImplementation(
       () => new Promise<OpenAIProvider[]>(() => {}),
     );
-    await user.click(within(dialog).getByRole("button", { name: /Save/ }));
+    await user.click(within(dialog).getByRole("button", { name: /Create/ }));
 
     await waitFor(() => {
       expect(mocks.saveOpenAIProviders).toHaveBeenCalledWith([

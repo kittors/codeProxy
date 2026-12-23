@@ -111,8 +111,9 @@ export function ModelFormModal({
     id: string,
     labelKey: string,
     placeholder: string,
+    description?: string,
   ) => (
-    <FormField label={t(labelKey)} htmlFor={id} error={validation.error(key)}>
+    <FormField label={t(labelKey)} htmlFor={id} description={description} error={validation.error(key)}>
       <TextInput
         inputMode="decimal"
         value={form?.[key] ?? ""}
@@ -139,7 +140,7 @@ export function ModelFormModal({
             {t("models_page.cancel")}
           </Button>
           <Button type="submit" form={FORM_ID} variant="primary" loading={saving}>
-            {t("models_page.save")}
+            {form?.originalId ? t("models_page.save") : t("common.create")}
           </Button>
         </>
       }
@@ -328,7 +329,8 @@ export function ModelFormModal({
                   "cachedPrice",
                   "model-config-cache-price",
                   "models_page.cache_token_price",
-                  t("models_page.input_price_hint"),
+                  t("models_page.cache_price_placeholder"),
+                  t("models_page.cache_price_hint"),
                 )}
               </div>
             )}

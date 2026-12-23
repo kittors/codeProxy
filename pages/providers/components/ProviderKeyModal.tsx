@@ -7,7 +7,7 @@ import {
   type SetStateAction,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { AlertCircle, Check } from "@code-proxy/ui/icons";
+import { AlertCircle } from "@code-proxy/ui/icons";
 import { VendorIcon } from "@code-proxy/assets";
 import {
   apiCallApi,
@@ -681,8 +681,7 @@ export function ProviderKeyModal({
             {t("providers.cancel")}
           </Button>
           <Button variant="primary" onClick={() => void saveKeyDraft()}>
-            <Check size={14} />
-            {t("providers.save")}
+            {editKeyIndex === null ? t("common.create") : t("providers.save")}
           </Button>
         </>
       }
