@@ -165,9 +165,9 @@ describe("access policy editors", () => {
       const { container, rerender } = render(<QuotaUsageCell limits={limits} usage={usage} />);
       expect(container.firstElementChild).toHaveClass("grid-cols-2");
 
-      // 宽列（>= 264px）保持两列并排。
+      // 宽列（>= 264px）保持两列并排，并预留右侧 +N 轨道让进度条跨行对齐。
       rerender(<QuotaUsageCell limits={limits} usage={usage} adaptiveColumns />);
-      expect(container.firstElementChild).toHaveClass("grid-cols-2");
+      expect(container.firstElementChild).toHaveClass("grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2rem]");
 
       // 窄列（< 264px）退为每行一条：文字在左、进度条在右侧同一列左缘对齐。
       clientWidthSpy.mockReturnValue(200);
