@@ -1823,17 +1823,30 @@ export function mountTable(wrap, o0 = {}, emit) {
     leaving.forEach((k, i) => delays.set(k, Math.round(start + i * turn)));
     return delays;
   };
-  const syncLiveOrder = () => {
-    if (!liveLeaving.size) return;
-    const active = tbody.contains(document.activeElement) ? document.activeElement : null;
-    for (const lv of liveLeaving.values()) {
-      let anchor = null;
+  const placeLiveOrder = () => {
+    const placed = T.top.map((nd) => nd.key);
+    for (const [k, lv] of liveLeaving) {
+      let pos = 0;
       for (let i = lv.before.length - 1; i >= 0; i--) {
-        const bk = lv.before[i], el = TR.get(bk) ?? liveLeaving.get(bk)?.tr;
-        if (el && el !== lv.tr && el.parentElement === tbody) { anchor = el; break; }
+        const idx = placed.indexOf(lv.before[i]);
+        if (idx >= 0) { pos = idx + 1; break; }
       }
-      const ref = anchor ? anchor.nextSibling : tbody.firstChild;
-      if (lv.tr !== ref && lv.tr.previousSibling !== anchor) tbody.insertBefore(lv.tr, ref);
+      placed.splice(pos, 0, k);
+    }
+    const nodes = [];
+    for (const k of placed) {
+      const tr = TR.get(k) ?? liveLeaving.get(k)?.tr;
+      if (!tr) continue;
+      nodes.push(tr);
+      const dtr = TR.has(k) ? DTR.get(k) : null;
+      if (dtr) nodes.push(dtr);
+    }
+    const active = tbody.contains(document.activeElement) ? document.activeElement : null;
+    let ref = emptyRow;
+    for (let i = nodes.length - 1; i >= 0; i--) {
+      const el = nodes[i];
+      if (el.nextSibling !== ref) tbody.insertBefore(el, ref);
+      ref = el;
     }
     if (active && active.isConnected && document.activeElement !== active) active.focus({ preventScroll: true });
   };
@@ -1884,13 +1897,13 @@ export function mountTable(wrap, o0 = {}, emit) {
         const tmp = document.createElement("tbody");
         tmp.innerHTML = rowHTML(M, nd, i, vis, merged, PINS, navKey);
         const nodes = [...tmp.children]; tr = nodes[0];
-        TR.set(nd.key, tr); tbody.insertBefore(tr, emptyRow);
-        if (nodes[1] && nodes[1].dataset.detailFor === nd.key) { DTR.set(nd.key, nodes[1]); tbody.insertBefore(nodes[1], emptyRow); }
+        TR.set(nd.key, tr);
+        if (nodes[1] && nodes[1].dataset.detailFor === nd.key) DTR.set(nd.key, nodes[1]);
         paintRowCells(tr, nd, i); added.push(nd.key);
       }
       SIG.set(nd.key, sigOf(nd, i));
     });
-    placeTree(); syncLiveOrder(); applyVis();
+    placeLiveOrder(); applyVis();
     if (!liveLeaving.size) syncEmpty(); else if (emptyRow) emptyRow.hidden = true;
     // Batch Read 2a：在挂上 live 动画属性前，一次读完新行与复活行的自然高度
     const naturalH = new Map();
@@ -2017,6 +2030,17 @@ export function mountTable(wrap, o0 = {}, emit) {
     if (o.selected === undefined) { for (const k of [...picked]) if (!T.nodes.has(k)) picked.delete(k); }
     M = modelOf(o, cur());
     if (isSkNow || o.error || (!sameTree && !flatReconcile)) { renderBody(); return; }
+    // live 动画途中（含行集合相同的刷新或减弱动态刚开启）先走 reconcileLive 或清掉离开行，避免 relayout 访问已移出 T.nodes 的行抛错
+    const live = o.rowMotion === "live";
+    const hasLiveMotion = liveLeaving.size > 0 || liveEnterTimers.size > 0;
+    if (live && !reduced() && flatReconcile && (hasLiveMotion || !sameTree)) {
+      const PINS = M.hasPin ? pinOffsets(M, CW, MINW) : null;
+      const vis = visOf(M.T.top, open, q, qOpen);
+      const merged = mergedOf(M, M.T.top.filter((nd) => vis.get(nd.key).vis));
+      reconcileLive(prevKeys, vis, merged, PINS);
+      return;
+    }
+    if (liveLeaving.size) { for (const lv of liveLeaving.values()) lv.tr.remove(); clearLeaveTimers(); }
     if (sameTree) {
       refreshAll();
       relayout(() => { placeTree(); applyVis(); syncEmpty(); });
@@ -2024,12 +2048,9 @@ export function mountTable(wrap, o0 = {}, emit) {
       return;
     }
     // 扁平表增量调和
-    const live = o.rowMotion === "live";
     const PINS = M.hasPin ? pinOffsets(M, CW, MINW) : null;
     const vis = visOf(M.T.top, open, q, qOpen);
     const merged = mergedOf(M, M.T.top.filter((nd) => vis.get(nd.key).vis));
-    if (live && !reduced()) { reconcileLive(prevKeys, vis, merged, PINS); return; }
-    if (liveLeaving.size) { for (const lv of liveLeaving.values()) lv.tr.remove(); clearLeaveTimers(); }
     const nextKeys = new Set(T.nodes.keys());
     for (const [k, oldTr] of [...TR]) {
       if (nextKeys.has(k)) continue;

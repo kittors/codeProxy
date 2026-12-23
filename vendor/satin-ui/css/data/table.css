@@ -98,7 +98,7 @@
 @keyframes sn-tbl-live-inner-grow { from { max-height: var(--sn-enter-from-h, 0px); } to { max-height: var(--sn-enter-h); } }
 .sn-tbl tbody tr[data-entering="true"] { animation: sn-tbl-row-in 240ms var(--sn-ease-out-strong) backwards; animation-delay: calc(min(var(--sn-enter-i, 0), 14) * 14ms); }
 .sn-tbl tbody tr[data-leaving="true"] { animation: sn-tbl-live-fade-out 160ms cubic-bezier(0.33, 1, 0.68, 1) forwards; pointer-events: none; }
-.sn-tbl tbody tr[data-leaving="true"] > td { transition-property: background-color; animation: sn-tbl-live-collapse 280ms cubic-bezier(0.37, 0, 0.63, 1) var(--sn-motion-delay, 120ms) forwards; }
+.sn-tbl tbody tr[data-leaving="true"] > td { transition-property: background-color; animation: sn-tbl-live-collapse 280ms cubic-bezier(0.37, 0, 0.63, 1) var(--sn-motion-delay, 120ms) both; }
 .sn-tbl tbody tr[data-leaving="true"] [data-cell-inner] { overflow: hidden; animation: sn-tbl-live-inner-collapse 280ms cubic-bezier(0.37, 0, 0.63, 1) var(--sn-motion-delay, 120ms) both; }
 .sn-tbl tbody tr[data-entering="live"] { animation: sn-tbl-live-fade-in 240ms cubic-bezier(0.33, 1, 0.68, 1) var(--sn-enter-fade-delay, calc(var(--sn-motion-delay, 0ms) + 140ms)) backwards; }
 .sn-tbl tbody tr[data-entering="live"] > td { transition-property: background-color; animation: sn-tbl-live-grow 280ms cubic-bezier(0.37, 0, 0.63, 1) var(--sn-motion-delay, 0ms) backwards; }
