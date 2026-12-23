@@ -161,21 +161,55 @@ describe("access policy editors", () => {
     usage.requests.day = 337;
     const clientWidthSpy = vi.spyOn(HTMLElement.prototype, "clientWidth", "get");
     try {
-      clientWidthSpy.mockReturnValue(300);
+      clientWidthSpy.mockReturnValue(360);
       const { container, rerender } = render(<QuotaUsageCell limits={limits} usage={usage} />);
       expect(container.firstElementChild).toHaveClass("grid-cols-2");
 
-      // 宽列（>= 264px）保持两列并排，并预留右侧 +N 轨道让进度条跨行对齐。
+      // 宽列（两格放得下文字与至少 48px 进度条）保持两列并排，并预留右侧 +N 轨道让进度条跨行对齐。
       rerender(<QuotaUsageCell limits={limits} usage={usage} adaptiveColumns />);
       expect(container.firstElementChild).toHaveClass("grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2rem]");
+      expect(container.firstElementChild).toHaveAttribute("data-quota-layout", "double");
 
-      // 窄列（< 264px）退为每行一条：文字在左、进度条在右侧同一列左缘对齐。
-      clientWidthSpy.mockReturnValue(200);
+      // 默认文字上限 144px 时双列门槛为 344px，300px 宽列也必须退为单列防止裁字。
+      clientWidthSpy.mockReturnValue(300);
       rerender(<QuotaUsageCell limits={limits} usage={usage} adaptiveColumns={false} />);
       rerender(<QuotaUsageCell limits={limits} usage={usage} adaptiveColumns />);
-      expect(container.firstElementChild).toHaveClass("grid-cols-[144px_minmax(20px,1fr)]");
+      expect(container.firstElementChild).toHaveAttribute("data-quota-layout", "single");
+      expect(container.firstElementChild).toHaveStyle({ gridTemplateColumns: "144px minmax(20px, 1fr)" });
+
+      // 传入当前页测得文字宽度后，单列文字轨道收紧并把宽度让给进度条；282px 时 113px 文字仍可切双列。
+      clientWidthSpy.mockReturnValue(200);
+      rerender(
+        <QuotaUsageCell
+          limits={limits}
+          usage={usage}
+          adaptiveColumns={false}
+        />,
+      );
+      rerender(
+        <QuotaUsageCell
+          limits={limits}
+          usage={usage}
+          adaptiveColumns
+          columnSizing={{ textWidth: 113, twoColMinWidth: 282 }}
+        />,
+      );
+      expect(container.firstElementChild).toHaveAttribute("data-quota-layout", "single");
+      expect(container.firstElementChild).toHaveStyle({ gridTemplateColumns: "113px minmax(20px, 1fr)" });
       expect(screen.getByText("$29.04 / $150")).toBeInTheDocument();
       expect(screen.getByText("337 / 2,000")).toBeInTheDocument();
+
+      clientWidthSpy.mockReturnValue(290);
+      rerender(<QuotaUsageCell limits={limits} usage={usage} adaptiveColumns={false} />);
+      rerender(
+        <QuotaUsageCell
+          limits={limits}
+          usage={usage}
+          adaptiveColumns
+          columnSizing={{ textWidth: 113, twoColMinWidth: 282 }}
+        />,
+      );
+      expect(container.firstElementChild).toHaveAttribute("data-quota-layout", "double");
     } finally {
       clientWidthSpy.mockRestore();
     }

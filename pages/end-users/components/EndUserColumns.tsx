@@ -31,7 +31,13 @@ import {
 } from "@code-proxy/ui";
 import { formatInteger, maskSensitiveIdentity } from "@code-proxy/domain";
 import { AccessFreezeChips } from "@features/access-freeze";
-import { PolicyBadges, QuotaUsageCell, formatQuotaAmount, formatUsdAmount } from "@features/access-policy";
+import {
+  PolicyBadges,
+  QuotaUsageCell,
+  formatQuotaAmount,
+  formatUsdAmount,
+  type QuotaColumnSizing,
+} from "@features/access-policy";
 import { hasResettableQuota } from "../endUserForm";
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
@@ -181,6 +187,8 @@ export interface EndUserColumnsParams {
   busy: boolean;
   masked: boolean;
   profileById: ReadonlyMap<string, ApiKeyPermissionProfile>;
+  /** 当前页预计算好的额度文字宽度与双列门槛，同一页所有行保持对齐。 */
+  quotaColumnSizing?: QuotaColumnSizing;
   /** 传入时显示多选列（批量绑定模板）。 */
   /**
    * 门户账号 id → 它名下生效中的上游冻结（后端声明 access-freezes 能力时才传）。账号状态的「已冻结」
@@ -213,6 +221,7 @@ export function getEndUserColumns({
   busy,
   masked,
   profileById,
+  quotaColumnSizing,
   accessFreezes,
   onViewAccessFreezes,
   onConfigureBilling,
@@ -281,7 +290,7 @@ export function getEndUserColumns({
     {
       id: "quota",
       header: t("access_policy.col_quota"),
-      // 1470px 与 1280px 下均保留足够空间给固定 144px 额度文字与对齐进度条，并确保 1280px 不横滚。
+      // 按当前页最长额度文字动态定宽（上限 144px），在 1280px 与 1470px 下留足进度条宽度且不横滚。
       width: 280,
       minWidth: 196,
       grow: 2,
@@ -293,6 +302,7 @@ export function getEndUserColumns({
             usage={row["quota-usage"]?.total}
             inFlight={row["quota-usage"]?.["in-flight"]}
             adaptiveColumns
+            columnSizing={quotaColumnSizing}
             className="w-full"
           />
         </div>

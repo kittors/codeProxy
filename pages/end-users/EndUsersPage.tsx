@@ -37,7 +37,12 @@ import {
   useAccessFreezeOverview,
   type AccessFreezeSubjectRef,
 } from "@features/access-freeze";
-import { describeWindowParts, formatAccessPolicyError, resettableWindows } from "@features/access-policy";
+import {
+  describeWindowParts,
+  formatAccessPolicyError,
+  measureQuotaColumnWidths,
+  resettableWindows,
+} from "@features/access-policy";
 import { useApiKeyPermissionOptions } from "@features/api-key-restrictions";
 import { resolvePasswordApiError } from "@features/password-policy";
 import { PeriodQuotaResetModal, formatQuotaValidationError } from "@features/period-spending";
@@ -305,6 +310,21 @@ export function EndUsersPage() {
     [capabilities.ownedKeyAdmin, notify, t, usageView],
   );
 
+  const quotaColumnSizing = useMemo(
+    () =>
+      measureQuotaColumnWidths(
+        pageUsers.map((user) => ({
+          limits: user["quota-limits"],
+          usage: user["quota-usage"]?.total,
+          inFlight: user["quota-usage"]?.["in-flight"],
+        })),
+        t,
+      ),
+    // 语言切换会改变「日」/「День」等标签长度，必须重算额度文字宽度。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [i18n.resolvedLanguage, pageUsers, t],
+  );
+
   const columns = useMemo(
     () =>
       getEndUserColumns({
@@ -315,6 +335,7 @@ export function EndUsersPage() {
         busy,
         masked,
         profileById,
+        quotaColumnSizing,
         accessFreezes: freezeEnabled ? accessFreezes.byEndUser : undefined,
         onViewAccessFreezes: freezeEnabled
           ? (user) => setFreezeSubject({ kind: "end_user", id: user.id, name: endUserLabel(user) })
@@ -341,7 +362,7 @@ export function EndUsersPage() {
         onDelete: setDeleteUser,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [accessFreezes.byEndUser, busy, can, canWrite, ensurePolicyOptions, freezeEnabled, i18n.resolvedLanguage, masked, openEdit, openHistory, profileById, t, toggleFrozen, viewUsage],
+    [accessFreezes.byEndUser, busy, can, canWrite, ensurePolicyOptions, freezeEnabled, i18n.resolvedLanguage, masked, openEdit, openHistory, profileById, quotaColumnSizing, t, toggleFrozen, viewUsage],
   );
 
   const onCreate = async (event: FormEvent) => {

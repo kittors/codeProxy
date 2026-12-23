@@ -184,3 +184,26 @@ test("守卫自证：进度条被 overflow-hidden 单元格垂直裁掉时必定
   expect(report.counts.vClip).toBeGreaterThan(0);
   expect(report.samples.vClip.some((item) => item.includes("进度条"))).toBe(true);
 });
+
+test("门户账号 1280×720：额度进度条不短于 45px 且左右缘对齐", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await setupPixelGridMocks(page, null);
+  await page.goto("/#/access/end-users");
+  await expect(page.locator("tr[data-row-key]").first()).toBeVisible({ timeout: 15_000 });
+
+  const bars = await page.evaluate(() => {
+    const els = [...document.querySelectorAll<HTMLElement>('[data-quota-layout] .h-1.rounded-full')];
+    return els.map((el) => {
+      const r = el.getBoundingClientRect();
+      return { left: r.left, right: r.right, width: r.width };
+    });
+  });
+
+  expect(bars.length).toBeGreaterThan(0);
+  const minWidth = Math.min(...bars.map((b) => b.width));
+  const leftSpread = Math.max(...bars.map((b) => b.left)) - Math.min(...bars.map((b) => b.left));
+  const rightSpread = Math.max(...bars.map((b) => b.right)) - Math.min(...bars.map((b) => b.right));
+  expect(minWidth).toBeGreaterThanOrEqual(45);
+  expect(leftSpread).toBeLessThanOrEqual(0.5);
+  expect(rightSpread).toBeLessThanOrEqual(0.5);
+});

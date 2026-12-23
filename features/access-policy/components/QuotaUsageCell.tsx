@@ -22,8 +22,99 @@ import {
 } from "../model/quotaFormat";
 import { MetricGlyph } from "./metricMeta";
 
-/** 窄于该容器像素宽度时退为「每行一条、进度条在同一行右侧」；宽列两列并排。 */
-const WIDE_TWO_COL_MIN_WIDTH = 264;
+/** 窄列额度文字默认上限（按最长如「日 $1,234.56 / $2,000」估算，px @ 1x）。 */
+const DEFAULT_MAX_TEXT_WIDTH = 144;
+/** 切双列时每格最小进度条宽度下限（px @ 1x）。 */
+const WIDE_MIN_BAR_WIDTH = 48;
+/** 双列网格固定开销：gap-x-3 × 2 (24px) + 右侧 +N 轨道 2rem (32px)。 */
+const WIDE_TWO_COL_FIXED_WIDTH = 56;
+
+export interface QuotaColumnSizing {
+  /** 窄列单行模式下文字轨道宽度（px，已按当前根字号缩放，上限 144px * scale）。 */
+  textWidth: number;
+  /** 允许切到双列并排的最小容器宽度（px，已按当前根字号缩放）。 */
+  twoColMinWidth: number;
+}
+
+const readRootScale = (): number => {
+  if (typeof document === "undefined") return 1;
+  const fontSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+  return Number.isFinite(fontSize) && fontSize > 0 ? fontSize / 16 : 1;
+};
+
+const defaultQuotaColumnSizing = (scale = readRootScale()): QuotaColumnSizing => {
+  const maxTextWidth = Math.ceil(DEFAULT_MAX_TEXT_WIDTH * scale);
+  return {
+    textWidth: maxTextWidth,
+    twoColMinWidth: 2 * Math.max(maxTextWidth, Math.ceil(WIDE_MIN_BAR_WIDTH * scale)) + Math.ceil(WIDE_TWO_COL_FIXED_WIDTH * scale),
+  };
+};
+
+let measureContext: CanvasRenderingContext2D | null | undefined;
+const getMeasureContext = (): CanvasRenderingContext2D | null => {
+  if (measureContext !== undefined) return measureContext;
+  if (typeof document === "undefined" || (typeof navigator !== "undefined" && /jsdom/i.test(navigator.userAgent))) {
+    measureContext = null;
+    return null;
+  }
+  try {
+    measureContext = document.createElement("canvas").getContext("2d");
+  } catch {
+    measureContext = null;
+  }
+  return measureContext;
+};
+
+const formatQuotaCellValue = (cell: CellUsage): string =>
+  typeof cell.used === "number"
+    ? `${formatQuotaAmount(cell.metric, cell.used, { compact: true })} / ${formatQuotaAmount(cell.metric, cell.limit, { compact: true })}`
+    : formatQuotaAmount(cell.metric, cell.limit, { compact: true });
+
+/** 按当前页实际显示的额度文字测出统一轨道宽度与双列门槛，避免首帧固定占满 144px 或俄文在双列裁字。 */
+export function measureQuotaColumnWidths(
+  rows: ReadonlyArray<{ limits: QuotaMatrix; usage?: QuotaMatrix; inFlight?: InFlightUsage }>,
+  t: (key: string, options?: Record<string, unknown>) => string,
+): QuotaColumnSizing {
+  const scale = readRootScale();
+  const maxTextWidth = Math.ceil(DEFAULT_MAX_TEXT_WIDTH * scale);
+  const ctx = getMeasureContext();
+  if (!ctx) return defaultQuotaColumnSizing(scale);
+
+  const fontFamily = getComputedStyle(document.body).fontFamily || "sans-serif";
+  const fontSizePx = 12 * scale;
+  let narrowMax = 0;
+  let wideMax = 0;
+
+  const measureCell = (cell: CellUsage): number => {
+    const label = t(`access_policy.window_short.${cell.window}`);
+    const value = formatQuotaCellValue(cell);
+    // 等宽数字场景下 '0' 比窄数字宽，同时测原串和等宽样本取较大值，防止亚像素截断。
+    const tabularSample = value.replace(/\d/g, "0");
+    ctx.font = `600 ${fontSizePx}px ${fontFamily}`;
+    const labelWidth = ctx.measureText(label).width;
+    ctx.font = `400 ${fontSizePx}px ${fontFamily}`;
+    const valueWidth = Math.max(ctx.measureText(value).width, ctx.measureText(tabularSample).width);
+    return Math.ceil(12 + 8 * scale + labelWidth + valueWidth + 2 * scale);
+  };
+
+  for (const row of rows) {
+    if (!row.usage) continue;
+    const cells = collectCells(row.limits, row.usage, row.inFlight);
+    if (cells.length === 0) continue;
+    const ordered = [...cells].sort((a, b) => b.ratio - a.ratio);
+    const narrowVisible = ordered.slice(0, ordered.length > 2 ? 1 : 2);
+    const wideVisible = ordered.slice(0, 2);
+    for (const cell of narrowVisible) narrowMax = Math.max(narrowMax, measureCell(cell));
+    for (const cell of wideVisible) wideMax = Math.max(wideMax, measureCell(cell));
+  }
+
+  const textWidth = narrowMax > 0 ? Math.min(maxTextWidth, narrowMax) : maxTextWidth;
+  const wideTextWidth = wideMax > 0 ? Math.min(maxTextWidth, wideMax) : textWidth;
+  const twoColMinWidth =
+    2 * Math.max(wideTextWidth, Math.ceil(WIDE_MIN_BAR_WIDTH * scale)) +
+    Math.ceil(WIDE_TWO_COL_FIXED_WIDTH * scale);
+  return { textWidth, twoColMinWidth };
+}
 
 interface CellUsage {
   metric: QuotaMetric;
@@ -108,9 +199,7 @@ function QuotaText({ cell }: { cell: CellUsage }) {
       <MetricGlyph metric={cell.metric} size={12} />
       <span className="shrink-0 font-semibold text-sn-label2">{label}</span>
       <span className={cn("min-w-0 truncate tabular-nums", hasUsage ? USAGE_TEXT[tone] : "text-sn-label2")}>
-        {hasUsage
-          ? `${formatQuotaAmount(cell.metric, cell.used, { compact: true })} / ${formatQuotaAmount(cell.metric, cell.limit, { compact: true })}`
-          : formatQuotaAmount(cell.metric, cell.limit, { compact: true })}
+        {formatQuotaCellValue(cell)}
       </span>
     </>
   );
@@ -161,6 +250,7 @@ export function QuotaUsageCell({
   inFlight,
   max = 4,
   adaptiveColumns = false,
+  columnSizing,
   plainUnlimited = false,
   className,
 }: {
@@ -170,6 +260,8 @@ export function QuotaUsageCell({
   max?: number;
   /** 窄列下自动由两列收成「每行一条、右侧对齐进度条」，宽列保持两列并排。 */
   adaptiveColumns?: boolean;
+  /** 当前页预计算好的文字轨道宽度与双列门槛，使同一列首帧即对齐且无宽度跳变。 */
+  columnSizing?: QuotaColumnSizing;
   /** 「不限制」以纯文字展示（与模板卡片里其余纯文字额度对齐）。 */
   plainUnlimited?: boolean;
   className?: string;
@@ -177,6 +269,8 @@ export function QuotaUsageCell({
   const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [compactSingle, setCompactSingle] = useState(false);
+  const resolvedSizing = columnSizing ?? defaultQuotaColumnSizing();
+  const { textWidth, twoColMinWidth } = resolvedSizing;
 
   useLayoutEffect(() => {
     if (!adaptiveColumns) {
@@ -188,14 +282,14 @@ export function QuotaUsageCell({
     const sync = () => {
       const width = node.clientWidth;
       if (width <= 0) return;
-      setCompactSingle(width < WIDE_TWO_COL_MIN_WIDTH);
+      setCompactSingle(width < twoColMinWidth);
     };
     sync();
     if (typeof ResizeObserver === "undefined") return undefined;
     const ro = new ResizeObserver(sync);
     ro.observe(node);
     return () => ro.disconnect();
-  }, [adaptiveColumns]);
+  }, [adaptiveColumns, twoColMinWidth]);
 
   const cells = collectCells(limits, usage, inFlight);
   if (cells.length === 0) return <UnlimitedChip label={t("access_policy.unlimited")} plain={plainUnlimited} />;
@@ -224,11 +318,13 @@ export function QuotaUsageCell({
     return (
       <div
         ref={containerRef}
+        data-quota-layout="single"
         className={cn(
           "grid w-full min-w-0 items-center gap-x-2 gap-y-0",
-          withBar ? "grid-cols-[144px_minmax(20px,1fr)]" : "grid-cols-1",
+          withBar ? undefined : "grid-cols-1",
           className,
         )}
+        style={withBar ? { gridTemplateColumns: `${textWidth}px minmax(20px, 1fr)` } : undefined}
       >
         {visible.map((cell, index) => {
           const rowHeight = index === 0 ? "h-5" : "h-4";
@@ -276,6 +372,7 @@ export function QuotaUsageCell({
     return (
       <div
         ref={containerRef}
+        data-quota-layout="double"
         className={cn(
           "grid w-full min-w-0 items-center gap-x-3 gap-y-0",
           "grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2rem]",
