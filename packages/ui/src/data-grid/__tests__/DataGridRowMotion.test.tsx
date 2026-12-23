@@ -40,6 +40,8 @@ const keys = () =>
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.unstubAllGlobals();
+  document.documentElement.classList.remove("sn-reduce-motion");
 });
 
 describe("DataGrid Satin incremental row motion", () => {
@@ -86,9 +88,83 @@ describe("DataGrid Satin incremental row motion", () => {
     expect(rowEl("x")).toHaveAttribute("data-entering", "live");
 
     act(() => {
-      vi.advanceTimersByTime(300);
+      vi.advanceTimersByTime(120);
+    });
+    expect(rowEl("b")).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(280);
     });
     expect(keys()).toEqual(["x", "a", "c"]);
+  });
+
+  test("live 表离开的行先收拢再移除，结束后没有残留样式", () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<Grid live rows={[row("a"), row("b"), row("c")]} />);
+    rerender(<Grid live rows={[row("x"), row("a"), row("c")]} />);
+
+    const leaving = rowEl("b")!;
+    expect(leaving.style.getPropertyValue("--sn-leave-h")).not.toBe("");
+    expect(leaving.style.getPropertyValue("--sn-motion-delay")).toBe("120ms");
+    expect(rowEl("x")?.style.getPropertyValue("--sn-enter-h")).not.toBe("");
+
+    act(() => {
+      vi.advanceTimersByTime(350);
+    });
+    expect(rowEl("b")).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(50);
+    });
+    expect(keys()).toEqual(["x", "a", "c"]);
+
+    act(() => {
+      vi.advanceTimersByTime(140);
+    });
+    for (const id of ["x", "a", "c"]) {
+      const tr = rowEl(id)!;
+      expect(tr).not.toHaveAttribute("data-entering");
+      expect(tr).not.toHaveAttribute("data-leaving");
+      expect(tr).not.toHaveAttribute("style");
+    }
+  });
+
+  test("普通表不走新分支", () => {
+    const { rerender } = render(<Grid rows={[row("a"), row("b"), row("c")]} />);
+    rerender(<Grid rows={[row("x"), row("a"), row("c")]} />);
+
+    expect(keys()).toEqual(["x", "a", "c"]);
+    expect(rowEl("b")).toBeNull();
+    const entered = rowEl("x")!;
+    expect(entered).toHaveAttribute("data-entering", "true");
+    expect(entered.style.getPropertyValue("--sn-enter-h")).toBe("");
+    expect(entered.style.getPropertyValue("--sn-leave-h")).toBe("");
+    expect(entered.style.getPropertyValue("--sn-motion-delay")).toBe("");
+  });
+
+  test("减弱动态时立即移除", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query.includes("prefers-reduced-motion"),
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    }));
+    const { rerender } = render(<Grid live rows={[row("a"), row("b"), row("c")]} />);
+    rerender(<Grid live rows={[row("x"), row("a"), row("c")]} />);
+
+    expect(keys()).toEqual(["x", "a", "c"]);
+    expect(rowEl("b")).toBeNull();
+    for (const id of ["x", "a", "c"]) {
+      const tr = rowEl(id)!;
+      expect(tr).not.toHaveAttribute("data-leaving");
+      expect(tr).not.toHaveAttribute("data-entering");
+      expect(tr).not.toHaveAttribute("inert");
+      expect(tr).not.toHaveAttribute("style");
+    }
   });
 
   test("顺序重排保留原 DOM 节点并按新顺序排列", () => {
