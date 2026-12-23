@@ -165,7 +165,7 @@ The panel checks layout geometry using twelve metrics across desktop (`1470×830
 - **Alignment:** `baseSame` (same-size inline/row text baseline delta `>= 0.75px`), `ctrlHeights` (mismatched control heights in a row), `ctrlCenter` (mismatched control midlines in a row), `iconText` (icon-to-text center offset `> 1px`).
 - **Clipping & overflow:** `hardClip` (horizontal text clipping by a non-scrolling ancestor, including left overflow), `vClip` (vertical clipping), `overlap` (horizontal text overlap `> 2px`), `hscroll` (horizontal scroll inside `#main-content` or `[role=dialog]`).
 
-At the default `1.0` scale, all 12 metrics must be `0`. At `0.9` and `1.25` UI scales, clipping and horizontal overflow must remain `0`. Density (vertical distance between corresponding text elements relative to baseline) should stay compact (`<= 1.04`), and no previously untruncated labels should become truncated.
+At the default `1.0` scale, all 12 metrics must be `0`. At `0.9` UI scale, clipping and horizontal overflow must remain `0`. At `1.25` UI scale, tables may scroll horizontally inside their containers, while clipping must remain `0`. Density (vertical distance between corresponding text elements relative to baseline) should stay compact (`<= 1.04`), and no previously untruncated labels should become truncated.
 
 ## 15. Automated Guards
 

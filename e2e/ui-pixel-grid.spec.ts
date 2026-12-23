@@ -155,3 +155,32 @@ test("守卫自证：NumberFlow 首位数字被 overflow-hidden 裁掉时必定�
   expect(report.counts.hardClip).toBeGreaterThan(0);
   expect(report.samples.hardClip.some((item) => item.includes("左"))).toBe(true);
 });
+
+test("守卫自证：进度条被 overflow-hidden 单元格垂直裁掉时必定报出 vClip", async ({ page }) => {
+  await page.setViewportSize(PIXEL_GRID_VIEWPORT);
+  await setupPixelGridMocks(page, null);
+  await page.goto("/#/runtime/monitor");
+  await expect(page.locator('.sn-nf[data-nf-style="roll"]').first()).toBeVisible({ timeout: 15_000 });
+
+  await page.evaluate(() => {
+    const cell = document.createElement("div");
+    cell.id = "pixel-grid-self-test-bar-clip";
+    cell.style.cssText =
+      "position:fixed;top:64px;left:16px;width:160px;height:36px;overflow:hidden;z-index:9999;";
+    const inner = document.createElement("div");
+    inner.style.cssText = "position:relative;height:36px;";
+    const bar = document.createElement("div");
+    bar.style.cssText =
+      "position:absolute;top:100%;left:0;right:0;height:4px;overflow:hidden;border-radius:9999px;background:rgba(0,0,0,0.1);";
+    const fill = document.createElement("div");
+    fill.style.cssText = "height:100%;width:40%;border-radius:9999px;background:rgb(16,185,129);";
+    bar.appendChild(fill);
+    inner.appendChild(bar);
+    cell.appendChild(inner);
+    document.body.appendChild(cell);
+  });
+
+  const report = await measurePixelGrid(page);
+  expect(report.counts.vClip).toBeGreaterThan(0);
+  expect(report.samples.vClip.some((item) => item.includes("进度条"))).toBe(true);
+});

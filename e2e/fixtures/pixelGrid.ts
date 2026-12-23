@@ -400,7 +400,7 @@ export async function measurePixelGrid(page: Page): Promise<PixelGridReport> {
       }
 
       let ancestor: Element | null = fragment.element;
-      const tolerance = fragment.isNumberFlow ? 2 : 1;
+      const tolerance = 1;
       while (ancestor && ancestor !== document.body) {
         const style = getStyle(ancestor);
         if (style.overflowX !== "visible" || style.clipPath !== "none") {
@@ -465,15 +465,56 @@ export async function measurePixelGrid(page: Page): Promise<PixelGridReport> {
       return matched;
     };
 
-    // 4) 逐元素检查盒子像素网格、横向滚动、自身裁切及行容器对齐。
+    // 4) 逐元素检查盒子像素网格、横向滚动、进度条裁切、自身裁切及行容器对齐。
+    const isProgressBar = (element: Element, rect: DOMRect, style: CSSStyleDeclaration): boolean => {
+      if (element.matches('[role="progressbar"]')) return true;
+      if (element.tagName.toLowerCase() !== "div") return false;
+      if (rect.height < 2 || rect.height > 8 || rect.width < 20) return false;
+      if (style.overflowX !== "hidden" || style.overflowY !== "hidden") return false;
+      if (Number.parseFloat(style.borderTopLeftRadius) < rect.height / 2 - 0.5) return false;
+      if (style.backgroundColor === "rgba(0, 0, 0, 0)" || style.backgroundColor === "transparent") return false;
+      return element.querySelector(":scope > div") !== null;
+    };
+
     for (const element of allElements) {
       const rect = element.getBoundingClientRect();
-      if (rect.width < 1 || rect.height < 1 || !isVisible(element) || !isRectShown(rect, getClipBounds(element.parentElement), 0.05)) {
+      if (rect.width < 1 || rect.height < 1 || !isVisible(element)) {
         continue;
       }
       const style = getStyle(element);
       const tag = element.tagName.toLowerCase();
       const insideSvg = element instanceof SVGElement && element.ownerSVGElement !== null;
+      if (!insideSvg && !element.closest(".sn-nf") && isProgressBar(element, rect, style)) {
+        let visTop = rect.top;
+        let visBottom = rect.bottom;
+        let clipAncestor: Element | null = null;
+        let ancestor = element.parentElement;
+        while (ancestor && ancestor !== document.body) {
+          const ancestorStyle = getStyle(ancestor);
+          if (ancestorStyle.overflowY === "hidden" || ancestorStyle.overflowY === "clip" || ancestorStyle.clipPath !== "none") {
+            const ancestorRect = ancestor.getBoundingClientRect();
+            const nextTop = Math.max(visTop, ancestorRect.top);
+            const nextBottom = Math.min(visBottom, ancestorRect.bottom);
+            if (nextBottom - nextTop < visBottom - visTop - 0.1) {
+              visTop = nextTop;
+              visBottom = nextBottom;
+              clipAncestor = ancestor;
+            }
+          }
+          ancestor = ancestor.parentElement;
+        }
+        const visibleHeight = Math.max(0, visBottom - visTop);
+        if (clipAncestor && rect.height - visibleHeight > 1) {
+          recordIssue(
+            "vClip",
+            `进度条被 ${describeElement(clipAncestor).slice(0, 60)} 垂直裁掉 可见${round2(visibleHeight)}/${round2(rect.height)}`,
+            `barclip|${element.className}|${clipAncestor.className}`,
+          );
+        }
+      }
+      if (!isRectShown(rect, getClipBounds(element.parentElement), 0.05)) {
+        continue;
+      }
       if (insideSvg || element.closest(".sn-nf")) continue;
 
       if (tag === "svg" || tag === "img" || tag === "canvas" || element.matches(CTRL_SELECTOR) || isBoxyElement(element)) {
