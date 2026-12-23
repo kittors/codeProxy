@@ -72,7 +72,7 @@ export function OwnerFormModal({
             {t("models_page.cancel")}
           </Button>
           <Button type="submit" form={FORM_ID} variant="primary" loading={saving}>
-            {t("models_page.save")}
+            {ownerForm?.originalValue ? t("models_page.save") : t("common.create")}
           </Button>
         </>
       }

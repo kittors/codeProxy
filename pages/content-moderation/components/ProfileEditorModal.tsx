@@ -312,7 +312,7 @@ export function ProfileEditorModal({
             variant="primary"
             loading={saving}
           >
-            {saving ? t("common.saving") : t("common.save")}
+            {saving ? t("common.saving") : profile ? t("common.save") : t("common.create")}
           </Button>
         </>
       }

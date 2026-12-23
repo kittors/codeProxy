@@ -1292,7 +1292,7 @@ describe("ModelsPage", () => {
     const ownerDialog = await screen.findByRole("dialog", { name: /new owner/i });
     await userEvent.type(within(ownerDialog).getByLabelText(/owner value/i), "new-lab");
     await userEvent.type(within(ownerDialog).getByLabelText(/owner label/i), "New Lab");
-    await userEvent.click(within(ownerDialog).getByRole("button", { name: /^save$/i }));
+    await userEvent.click(within(ownerDialog).getByRole("button", { name: /^create$/i }));
 
     await waitFor(() => {
       expect(mocks.apiPut).toHaveBeenCalledWith(

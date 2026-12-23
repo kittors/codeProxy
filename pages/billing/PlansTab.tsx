@@ -322,7 +322,7 @@ export function PlansTab({
               loading={saving}
               disabled={!form.name.trim()}
             >
-              {t("common.save")}
+              {editing === "new" ? t("common.create") : t("common.save")}
             </Button>
           </>
         }

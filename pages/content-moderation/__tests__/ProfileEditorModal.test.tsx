@@ -159,7 +159,7 @@ describe("ProfileEditorModal", () => {
     fireEvent.change(screen.getByLabelText(/Moderation API key/), {
       target: { value: "sk-test" },
     });
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(screen.getByRole("button", { name: "Create" }));
 
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     expect(onSave).toHaveBeenCalledWith(
@@ -194,7 +194,7 @@ describe("ProfileEditorModal", () => {
       });
       const field = screen.getByLabelText(new RegExp(fieldLabel));
       fireEvent.change(field, { target: { value: " " } });
-      await user.click(screen.getByRole("button", { name: "Save" }));
+      await user.click(screen.getByRole("button", { name: "Create" }));
 
       // 错误就地显示在对应字段下（并挂在 aria-describedby 上），底部给出还剩几处要改。
       await waitFor(() => expect(field).toHaveAttribute("aria-invalid", "true"));
@@ -216,7 +216,7 @@ describe("ProfileEditorModal", () => {
     fireEvent.change(screen.getByLabelText(/Blocked keywords/), {
       target: { value: " blocked \nBLOCKED\nsecond" },
     });
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(screen.getByRole("button", { name: "Create" }));
 
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     expect(onSave.mock.calls[0]?.[0]).toEqual(
@@ -271,7 +271,7 @@ describe("ProfileEditorModal", () => {
     });
     const harassment = screen.getByRole("spinbutton", { name: "Harassment" });
     fireEvent.change(harassment, { target: { value: "1.1" } });
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(screen.getByRole("button", { name: "Create" }));
 
     await waitFor(() => expect(harassment).toHaveAttribute("aria-invalid", "true"));
     expect(harassment).toHaveAccessibleDescription(/Enter a number from 0 to 1/);
@@ -339,7 +339,7 @@ describe("ProfileEditorModal qwen3guard backend", () => {
       target: { value: "Qwen/Qwen3Guard-Gen-0.6B" },
     });
     await user.click(screen.getByRole("checkbox", { name: "Jailbreak" }));
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(screen.getByRole("button", { name: "Create" }));
 
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     expect(onSave).toHaveBeenCalledWith(
@@ -393,7 +393,7 @@ describe("ProfileEditorModal qwen3guard backend", () => {
       target: { value: "qwen3guard" },
     });
     fireEvent.change(screen.getByLabelText(new RegExp(label)), { target: { value } });
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(screen.getByRole("button", { name: "Create" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(message);
     expect(onSave).not.toHaveBeenCalled();
@@ -453,7 +453,7 @@ describe("ProfileEditorModal text coverage options", () => {
     fireEvent.change(screen.getByLabelText(/Moderation API key/), {
       target: { value: "sk-test" },
     });
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(screen.getByRole("button", { name: "Create" }));
 
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     expect(onSave.mock.calls[0]?.[0]).not.toHaveProperty("keyword_fold_traditional_chinese");
@@ -494,7 +494,7 @@ describe("ProfileEditorModal text coverage options", () => {
     });
     await user.click(screen.getByRole("switch", { name: FOLD }));
     await user.click(screen.getByRole("switch", { name: TOOL_OUTPUT }));
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(screen.getByRole("button", { name: "Create" }));
 
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     expect(onSave).toHaveBeenCalledWith(
@@ -517,7 +517,7 @@ describe("ProfileEditorModal text coverage options", () => {
     fireEvent.change(screen.getByLabelText(/Moderation API key/), {
       target: { value: "sk-test" },
     });
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(screen.getByRole("button", { name: "Create" }));
 
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     expect(onSave).toHaveBeenCalledWith(

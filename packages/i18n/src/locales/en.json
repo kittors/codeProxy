@@ -6131,7 +6131,7 @@
     "output_price": "Output",
     "cache_price": "Cache",
     "price_per_call": "Per call",
-    "per_million": "/ per million tokens",
+    "per_million": "Per million tokens",
     "not_priced": "—",
     "copy_id": "Copy model ID",
     "copied": "Copied",

@@ -454,7 +454,7 @@ export function BindingsTab({
               loading={saving}
               disabled={!draft.targetId || draft.planIds.length === 0}
             >
-              {t("common.save")}
+              {isEditingExisting ? t("common.save") : t("common.create")}
             </Button>
           </>
         }

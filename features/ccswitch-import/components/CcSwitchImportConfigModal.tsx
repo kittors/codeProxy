@@ -223,7 +223,7 @@ export function CcSwitchImportConfigModal({
             {t("common.cancel")}
           </Button>
           <Button type="submit" form={FORM_ID} variant="primary">
-            {t("common.save")}
+            {t(mode === "create" ? "common.create" : "common.save")}
           </Button>
         </>
       }

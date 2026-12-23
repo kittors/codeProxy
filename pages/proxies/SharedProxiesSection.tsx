@@ -90,7 +90,7 @@ export function SharedProxiesSection({
       {
         id: "enabled",
         header: t("proxies.shared_status_label"),
-        width: GRID_WIDTH.badge,
+        width: GRID_WIDTH.status,
         cell: (entry) =>
           entry.enabled ? (
             <StatusTag tone="ok">{t("proxies.shared_status_enabled")}</StatusTag>

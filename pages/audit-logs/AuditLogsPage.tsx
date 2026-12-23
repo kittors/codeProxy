@@ -214,7 +214,7 @@ export function AuditLogsPage() {
       {
         id: "result",
         header: t("identity_admin.result"),
-        width: GRID_WIDTH.badge,
+        width: GRID_WIDTH.status,
         cell: (item) => {
           const badge = resultBadge(item.result);
           return <StatusTag tone={badge.tone}>{t(badge.labelKey)}</StatusTag>;

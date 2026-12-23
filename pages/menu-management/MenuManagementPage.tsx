@@ -224,7 +224,7 @@ export function MenuManagementPage() {
         id: "menu",
         header: t("identity_admin.menu"),
         width: 260,
-        minWidth: 212,
+        minWidth: 200,
         grow: 1.0,
         cell: (menu) => {
           const isExpanded = expanded.has(menu.code);
@@ -283,8 +283,8 @@ export function MenuManagementPage() {
       {
         id: "type",
         header: t("identity_admin.menu_type"),
-        width: 92,
-        minWidth: 80,
+        width: 104,
+        minWidth: 96,
         cell: (menu) => (
           <Tag className={TYPE_TAG_HUE[menu.type]}>{typeLabel(menu.type)}</Tag>
         ),
@@ -314,7 +314,7 @@ export function MenuManagementPage() {
         id: "route",
         header: t("identity_admin.route_address"),
         width: 212,
-        minWidth: 176,
+        minWidth: 172,
         grow: 1.1,
         cell: (menu) => {
           const pathText = displayCell(menu.path);

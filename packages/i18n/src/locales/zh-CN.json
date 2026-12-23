@@ -6326,7 +6326,7 @@
     "output_price": "输出",
     "cache_price": "缓存",
     "price_per_call": "按次",
-    "per_million": "/ 每百万 Token",
+    "per_million": "每百万 Token",
     "not_priced": "—",
     "copy_id": "复制模型 ID",
     "copied": "已复制",
