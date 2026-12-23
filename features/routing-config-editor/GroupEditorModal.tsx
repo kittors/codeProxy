@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
-import { Loader2, Route, X } from "@code-proxy/ui/icons";
+import { Route, X } from "@code-proxy/ui/icons";
 import { useTranslation } from "react-i18next";
 import type { ChannelGroupChannelDetail } from "@code-proxy/api-client/endpoints/channel-groups";
 import type { RoutingConfigSupport } from "@code-proxy/api-client/endpoints/routing-config";
@@ -316,20 +316,11 @@ export function GroupEditorModal({
           <Button
             variant="primary"
             onClick={handleSaveClick}
+            loading={groupSaving}
             disabled={disabled || Boolean(visibleDraftError) || groupSaving}
-            aria-busy={groupSaving || undefined}
             data-testid="group-editor-save-button"
           >
-            {groupSaving ? (
-              <>
-                <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-                {t("common.saving")}
-              </>
-            ) : groupEditorId ? (
-              t("common.save")
-            ) : (
-              t("api_keys_page.create_btn")
-            )}
+            {groupEditorId ? t("common.save") : t("api_keys_page.create_btn")}
           </Button>
         </>
       }

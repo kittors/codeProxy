@@ -1119,8 +1119,9 @@ describe("RoutingConfigEditor", () => {
     const saveButton = screen.getByTestId("group-editor-save-button");
     expect(saveButton).toBeDisabled();
     expect(saveButton).toHaveAttribute("aria-busy", "true");
-    expect(saveButton).toHaveTextContent("保存中…");
-    expect(saveButton.querySelector("svg")).toHaveClass("animate-spin");
+    expect(saveButton).toHaveTextContent("保存");
+    expect(saveButton.querySelector(".sn-spin")).toBeInTheDocument();
+    await waitFor(() => expect(saveButton).toHaveClass("sn-busy"));
     // Spinner+label are Fragment-wrapped; Button must keep text sizing (not icon-only square).
     expect(saveButton.className).toMatch(/\bsn-btn\b/);
     expect(saveButton.className).not.toMatch(/\bsn-ibtn\b/);

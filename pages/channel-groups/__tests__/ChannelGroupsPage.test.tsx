@@ -1062,7 +1062,7 @@ describe("ChannelGroupsPage", () => {
     const saveButton = screen.getByTestId("group-editor-save-button");
     expect(saveButton).toBeDisabled();
     expect(saveButton).toHaveAttribute("aria-busy", "true");
-    expect(saveButton).toHaveTextContent("保存中…");
+    expect(saveButton).toHaveTextContent("保存");
     expect(screen.getByTestId("group-editor-modal-body")).toBeInTheDocument();
 
     putDeferred.resolve({});
