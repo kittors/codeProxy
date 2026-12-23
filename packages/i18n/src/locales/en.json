@@ -2469,7 +2469,7 @@
       "cache_write": "Cache write",
       "reasoning": "Reasoning",
       "cache_rate": "Cache hit rate",
-      "latency_avg": "Latency",
+      "latency_avg": "Avg latency",
       "first_token_avg": "Avg time to first token",
       "cost": "Cost",
       "cumulative_cost": "Cumulative cost"
