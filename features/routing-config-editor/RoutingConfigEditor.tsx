@@ -125,9 +125,9 @@ export function RoutingConfigEditor({
       {
         id: "description",
         header: t("channel_groups_page.description_label"),
-        width: 172,
+        width: 168,
         minWidth: 120,
-        grow: 0.4,
+        grow: 0.2,
         cell: (group) => {
           const description = group.system
             ? t("channel_groups_page.system_default_route_description")
@@ -143,7 +143,7 @@ export function RoutingConfigEditor({
         id: "channelCount",
         header: t("channel_groups_page.table_channel_count"),
         align: "start",
-        width: 126,
+        width: 110,
         minWidth: 92,
         cell: (group) => {
           if (group.system) {
@@ -193,7 +193,7 @@ export function RoutingConfigEditor({
         id: "defaultScope",
         header: t("channel_groups_page.table_default_scope"),
         headerHint: t("channel_groups_page.table_default_scope_tooltip"),
-        width: 132,
+        width: 120,
         minWidth: 108,
         cell: (group) => {
           if (group.system) {
@@ -219,7 +219,7 @@ export function RoutingConfigEditor({
         header: t("channel_groups_page.table_channels"),
         width: 116,
         minWidth: 96,
-        grow: 0.5,
+        grow: 0.2,
         cell: (group) => {
           if (group.system) {
             return (
@@ -261,9 +261,9 @@ export function RoutingConfigEditor({
       {
         id: "priorityMode",
         header: t("channel_groups_page.table_priority_mode"),
-        width: 148,
+        width: 172,
         minWidth: 100,
-        grow: 0,
+        grow: 0.6,
         cell: (group) => {
           // The distribution and the weights are independent facts, so both are
           // shown. The old column hid weights entirely for sticky/fill-first
@@ -287,7 +287,7 @@ export function RoutingConfigEditor({
       {
         id: "routes",
         header: t("channel_groups_page.table_routes"),
-        width: 94,
+        width: 90,
         minWidth: 88,
         cell: (group) => {
           if (group.system) {

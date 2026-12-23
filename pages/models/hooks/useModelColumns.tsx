@@ -49,9 +49,9 @@ export function useModelColumns({
       {
         id: "model",
         header: t("models_page.col_model"),
-        // 主文字列：吸收宽屏多出来的宽度，窄屏不小于 180。
-        width: 288,
-        minWidth: 180,
+        // 主文字列：吸收宽屏多出来的宽度，窄屏不小于 204。
+        width: 312,
+        minWidth: 204,
         grow: true,
         cell: (row) => (
           <div className="flex min-w-0 items-center gap-2">
@@ -121,8 +121,8 @@ export function useModelColumns({
       {
         id: "capabilities",
         header: t("models_page.col_capabilities"),
-        width: 188,
-        minWidth: 188,
+        width: 164,
+        minWidth: 164,
         cell: (row) => (
           <div className="flex items-center">
             <ModelCapabilityBadges model={row} tagClassName="!px-1.5" />
