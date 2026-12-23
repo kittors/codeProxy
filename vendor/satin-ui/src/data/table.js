@@ -442,6 +442,16 @@ export function tableHTML(o = {}) {
 // 列"长什么样"（拆掉纯宽度字段，避免窗口缩窄/拖宽触发整表重建销毁 DOM 与 React Portal）
 const colSig = (cols = []) => cols.map((c) => [c.key, c.title, c.ariaLabel, c.type, c.align, c.sortable, c.sortFirst, c.resizable, c.reorderable, c.fixed, c.primary, c.editable, c.num, c.className, "merge" in c, !!c.format, !!c.html, !!c.render, !!c.headerRender].join("\u0001")).join("\u0002");
 const widthSig = (cols = []) => cols.map((c) => [c.key, c.width, c.minWidth, c.maxWidth, c.designWidth, c.minDesignWidth, c.maxDesignWidth, c.resizeLabel].join("\u0001")).join("\u0002");
+const sameHeaderRenderers = (prev = [], next = []) => {
+  if (prev === next) return true;
+  if (!Array.isArray(prev) || !Array.isArray(next) || prev.length !== next.length) return false;
+  for (let i = 0; i < prev.length; i++) {
+    const a = prev[i], b = next[i];
+    if (!a || !b) return false;
+    if ((a._snOrigHeaderRender ?? a.headerRender) !== (b._snOrigHeaderRender ?? b.headerRender)) return false;
+  }
+  return true;
+};
 // 判断列的单元格/表头渲染函数是否真正变化：纯列宽变化不重画所有单元格，避免 50×10 单元格逐帧全量重绘
 const sameColRenderers = (prev = [], next = []) => {
   if (prev === next) return true;
@@ -2227,6 +2237,7 @@ export function mountTable(wrap, o0 = {}, emit) {
         wrap.classList.toggle("sn-has-foot", !!(pgCfg || o.hasFooter));
         wrap.classList.toggle("sn-has-bulk", !!o.hasBulk);
         renderBody();
+        if (next.columns !== prev.columns && !sameHeaderRenderers(prev.columns, o.columns)) paintHeaders();
         if (sortChanged) headSync();
         return;
       }

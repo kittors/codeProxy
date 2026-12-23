@@ -251,6 +251,30 @@ describe("DataGrid states", () => {
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
   });
 
+  test("骨架屏切到数据时：列定义变了会重画表头，没变就不重画", () => {
+    const plainColumns: DataGridColumn<Row>[] = COLUMNS.map((column) =>
+      column.id === "status" ? { ...column, filter: undefined } : column,
+    );
+    const { rerender } = render(<Harness rows={[]} columns={plainColumns} loading />);
+    expect(
+      screen.queryByRole("button", { name: tr("data_grid.filter_column", { column: "Status" }) }),
+    ).not.toBeInTheDocument();
+
+    const headerSpy = vi.fn();
+    const observedColumns: DataGridColumn<Row>[] = COLUMNS.map((column) =>
+      column.id === "status" ? { ...column, headerAccessory: <span ref={() => headerSpy()} /> } : column,
+    );
+    rerender(<Harness rows={ROWS} columns={observedColumns} loading={false} />);
+    expect(bodyRows()).toHaveLength(4);
+    expect(
+      screen.getByRole("button", { name: tr("data_grid.filter_column", { column: "Status" }) }),
+    ).toBeInTheDocument();
+
+    const callsAfterData = headerSpy.mock.calls.length;
+    rerender(<Harness rows={[]} columns={observedColumns} loading />);
+    expect(headerSpy.mock.calls.length).toBe(callsAfterData);
+  });
+
   test("已有数据时刷新：保留行，表头下沿出现进度条", () => {
     render(<Harness loading />);
     expect(bodyRows()).toHaveLength(4);

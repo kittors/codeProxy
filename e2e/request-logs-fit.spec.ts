@@ -367,27 +367,25 @@ test("1280×720：视图菜单隐藏「费用」不把吞吐写入存储，切�
   await expect(page.locator('.sn-tbl-wrap thead th[data-col="cost"]')).toHaveCount(0);
 });
 
-test("1280×720：表头菜单隐藏「渠道」不把吞吐写入存储，切到 1470 后吞吐仍可见", async ({ page }) => {
+test("1280×720：表头菜单隐藏「Agent」不把吞吐写入存储，切到 1470 后吞吐仍可见", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await openRequestLogs(page);
   await expect(page.locator('.sn-tbl-wrap thead th[data-col="throughput"]')).toHaveCount(0);
 
-  // 注：Agent 列首帧 pending 无 filter，SatinTable 在 bodyModeChanged 早退未重跑 headerRender，
-  // 因此这里改用与 Agent 走同一条 DataGrid.tsx 隐藏入口的「渠道」列做验证。
-  const channelHeader = page.locator('.sn-tbl-wrap thead th[data-col="channel"]');
-  await channelHeader.hover();
-  await channelHeader.getByRole("button", { name: "筛选「渠道」" }).click();
+  const agentHeader = page.locator('.sn-tbl-wrap thead th[data-col="agent"]');
+  await agentHeader.hover();
+  await agentHeader.getByRole("button", { name: "筛选「Agent」" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "隐藏此列" }).click();
-  await expect(channelHeader).toHaveCount(0);
+  await expect(agentHeader).toHaveCount(0);
 
   const stored = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "{}"), PREFS_KEY);
-  expect(stored.hidden).toContain("channel");
+  expect(stored.hidden).toContain("agent");
   expect(stored.hidden).not.toContain("throughput");
   expect(await page.evaluate((key) => localStorage.getItem(key), KEEP_KEY)).toBeNull();
 
   await page.setViewportSize({ width: 1470, height: 800 });
   await expect(page.locator('.sn-tbl-wrap thead th[data-col="throughput"]')).toBeVisible();
-  await expect(page.locator('.sn-tbl-wrap thead th[data-col="channel"]')).toHaveCount(0);
+  await expect(page.locator('.sn-tbl-wrap thead th[data-col="agent"]')).toHaveCount(0);
 });
 
 test("预置 hidden=[total] 打开 1280：仍自动收起吞吐且无横滚", async ({ page }) => {
