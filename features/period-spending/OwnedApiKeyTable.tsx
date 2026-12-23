@@ -125,7 +125,7 @@ const buildOwnedApiKeyColumns = ({
   {
     id: "status",
     header: t("api_keys_page.col_status"),
-    width: GRID_WIDTH.badge,
+    width: GRID_WIDTH.status,
     cell: (row) => (
       <StatusTag tone={row.disabled ? "neutral" : "ok"}>
         {row.disabled ? t("common.disabled") : t("common.enabled")}

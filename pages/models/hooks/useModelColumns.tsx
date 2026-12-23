@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Edit3, FlaskConical, Power, Trash2 } from "@code-proxy/ui/icons";
 import {
+  GRID_WIDTH,
   GridRowActions,
   GridTwoLineCell,
   OverflowTooltip,
@@ -131,7 +132,7 @@ export function useModelColumns({
       {
         id: "mode",
         header: t("models_page.col_pricing_mode"),
-        width: 104,
+        width: 136,
         minWidth: 104,
         cell: (row) => (
           <span className="whitespace-nowrap leading-5">
@@ -184,8 +185,8 @@ export function useModelColumns({
       {
         id: "status",
         header: t("models_page.col_status"),
-        width: 76,
-        minWidth: 68,
+        width: GRID_WIDTH.status,
+        minWidth: 84,
         cell: (row) => (
           <div className="flex items-center">
             <StatusTag tone={row.enabled ? "ok" : "neutral"}>

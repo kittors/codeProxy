@@ -1,5 +1,6 @@
 import {
   DropdownMenu,
+  GRID_WIDTH,
   GridCellTooltip,
   copyTextToClipboard,
   formatCompactNumber,
@@ -244,7 +245,7 @@ export function buildRequestLogGridColumns(
       id: "status",
       header: t("request_logs.col_status"),
       pin: "end",
-      width: 96,
+      width: GRID_WIDTH.status - 24,
       minWidth: 92,
       filter: options(opts.facets?.status),
       skeleton: "pill",

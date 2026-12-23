@@ -188,7 +188,7 @@ export function UsersPage() {
       {
         id: "status",
         header: t("identity_admin.status"),
-        width: GRID_WIDTH.toggle,
+        width: GRID_WIDTH.status,
         cell: (user) => {
           const protectedUser = isProtected(user);
           const checked = user.status === "active";

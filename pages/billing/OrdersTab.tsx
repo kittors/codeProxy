@@ -16,6 +16,7 @@ import {
   DataGridPagination,
   DateTimePicker,
   FormField,
+  GRID_WIDTH,
   GridRowActions,
   GridSearchInput,
   Modal,
@@ -288,7 +289,7 @@ export function OrdersTab({
         id: "status",
         header: t("billing.col_status"),
         align: "center",
-        width: 92,
+        width: GRID_WIDTH.status,
         minWidth: 80,
         skeleton: "pill",
         cell: (o) => {

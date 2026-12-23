@@ -122,7 +122,7 @@ export function ThreatOverviewTab({
       {
         id: "state",
         header: t("ip_access.col_state"),
-        width: GRID_WIDTH.compact,
+        width: GRID_WIDTH.status,
         cell: (item) => <SourceState summary={item} />,
       },
       {

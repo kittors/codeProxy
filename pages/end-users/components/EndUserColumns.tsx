@@ -17,6 +17,7 @@ import {
 import type { AccessFreeze, ApiKeyPermissionProfile, EndUser } from "@code-proxy/api-client";
 import {
   Avatar,
+  GRID_WIDTH,
   HUE_GLYPH,
   HUE_SOFT,
   HoverTooltip,
@@ -229,7 +230,7 @@ export function getEndUserColumns({
     {
       id: "account",
       header: t("end_users.username"),
-      width: 192,
+      width: 178,
       minWidth: 148,
       maxWidth: 480,
       pin: "start",
@@ -238,8 +239,8 @@ export function getEndUserColumns({
     {
       id: "status",
       header: t("end_users.status"),
-      width: 96,
-      minWidth: 84,
+      width: GRID_WIDTH.status,
+      minWidth: 96,
       cell: (row) => {
         const active = row.status === "active";
         const upstreamFreezes = accessFreezes?.get(row.id) ?? [];
@@ -274,7 +275,7 @@ export function getEndUserColumns({
       id: "source",
       header: t("access_policy.col_source"),
       width: 112,
-      minWidth: 84,
+      minWidth: 108,
       cell: (row) => <SourceCell row={row} profileById={profileById} t={t} />,
     },
     {
@@ -282,7 +283,7 @@ export function getEndUserColumns({
       header: t("access_policy.col_quota"),
       // 1470px 下恢复两列并排；1280px/390px 窄列由 adaptiveColumns 退为每行一条且进度条右侧对齐。
       width: 280,
-      minWidth: 160,
+      minWidth: 158,
       grow: 2,
       overflowTooltip: false,
       cell: (row) => (
@@ -301,7 +302,7 @@ export function getEndUserColumns({
       id: "models",
       header: t("access_policy.col_model_policy"),
       width: 76,
-      minWidth: 76,
+      minWidth: 72,
       overflowTooltip: false,
       cell: (row) => (
         <div className="flex min-w-0 items-center">
@@ -312,8 +313,8 @@ export function getEndUserColumns({
     {
       id: "spend",
       header: t("access_policy.col_spend"),
-      width: 128,
-      minWidth: 122,
+      width: 136,
+      minWidth: 126,
       className: "whitespace-nowrap tabular-nums",
       cell: (row) => (
         <GridTwoLineCell
@@ -336,7 +337,7 @@ export function getEndUserColumns({
       id: "rate",
       header: t("access_policy.col_rate"),
       width: 104,
-      minWidth: 96,
+      minWidth: 76,
       cell: (row) => (
         <div className="flex min-w-0 items-center">
           <RateCell row={row} t={t} />

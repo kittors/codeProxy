@@ -132,7 +132,7 @@ export function TenantsPage() {
       {
         id: "status",
         header: t("identity_admin.status"),
-        width: GRID_WIDTH.compact,
+        width: GRID_WIDTH.status,
         cell: (item) => (
           <StatusTag
             tone={

@@ -14,6 +14,7 @@ import {
   Card,
   DataGrid,
   EmptyState,
+  GRID_WIDTH,
   GridRowActions,
   NumberFlow,
   SearchableSelect,
@@ -174,7 +175,7 @@ export function PortalBillingTab({
         id: "status",
         header: t("billing.col_status"),
         align: "center",
-        width: 96,
+        width: GRID_WIDTH.status,
         minWidth: 80,
         cell: (order) => {
           const status = orderStatusMeta(order.status, t);

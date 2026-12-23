@@ -10,6 +10,7 @@ import {
 import {
   Button,
   DataGrid,
+  GRID_WIDTH,
   gridRowActionsColumn,
   GridRowActions,
   OverflowTooltip,
@@ -362,8 +363,8 @@ export function MenuManagementPage() {
       {
         id: "status",
         header: t("identity_admin.status"),
-        width: 88,
-        minWidth: 76,
+        width: GRID_WIDTH.status,
+        minWidth: 96,
         cell: (menu) => (
           <StatusTag tone={menu.enabled ? "ok" : "neutral"}>
             {menu.enabled

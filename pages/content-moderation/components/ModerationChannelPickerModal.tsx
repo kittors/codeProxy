@@ -437,7 +437,7 @@ export function ModerationChannelPickerModal({
       {
         id: "status",
         header: t("content_moderation.status"),
-        width: GRID_WIDTH.badge,
+        width: GRID_WIDTH.status,
         cell: (row) =>
           row.disabled ? (
             <StatusTag tone="warn">{t("content_moderation.channel_disabled")}</StatusTag>

@@ -15,6 +15,7 @@ import {
   Button,
   ConfirmModal,
   DataGrid,
+  GRID_WIDTH,
   GridRowActions,
   HoverTooltip,
   OverflowTooltip,
@@ -124,7 +125,7 @@ export function RoutingConfigEditor({
       {
         id: "description",
         header: t("channel_groups_page.description_label"),
-        width: 180,
+        width: 172,
         minWidth: 120,
         grow: 0.4,
         cell: (group) => {
@@ -141,7 +142,7 @@ export function RoutingConfigEditor({
       {
         id: "channelCount",
         header: t("channel_groups_page.table_channel_count"),
-        align: "center",
+        align: "start",
         width: 126,
         minWidth: 92,
         cell: (group) => {
@@ -163,7 +164,7 @@ export function RoutingConfigEditor({
       {
         id: "status",
         header: t("channel_groups_page.table_status"),
-        width: 106,
+        width: GRID_WIDTH.status,
         minWidth: 92,
         cell: (group) => {
           const staleChannels = editor.staleChannelsByGroup.get(group.id) ?? [];
@@ -216,8 +217,8 @@ export function RoutingConfigEditor({
       {
         id: "channels",
         header: t("channel_groups_page.table_channels"),
-        width: 154,
-        minWidth: 112,
+        width: 116,
+        minWidth: 96,
         grow: 0.5,
         cell: (group) => {
           if (group.system) {
@@ -260,7 +261,7 @@ export function RoutingConfigEditor({
       {
         id: "priorityMode",
         header: t("channel_groups_page.table_priority_mode"),
-        width: 106,
+        width: 148,
         minWidth: 100,
         grow: 0,
         cell: (group) => {
