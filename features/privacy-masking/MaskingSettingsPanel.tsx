@@ -97,9 +97,9 @@ export function MaskingSettingsPanel({
                 <Undo2 size={14} aria-hidden="true" />
                 {t("privacy_masking.settings.discard")}
               </Button>
-              <Button size="xs" variant="primary" disabled={locked} onClick={() => onSave(draft)}>
+              <Button size="xs" variant="primary" loading={saving} disabled={locked} onClick={() => onSave(draft)}>
                 <Save size={14} aria-hidden="true" />
-                {saving ? t("common.saving") : t("common.save")}
+                {t("common.save")}
               </Button>
             </>,
             actionsSlot,

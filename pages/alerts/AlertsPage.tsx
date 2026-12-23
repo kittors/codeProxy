@@ -124,13 +124,13 @@ function AlertsWorkspace() {
                 <Button
                   size="md"
                   variant="primary"
+                  loading={saving}
                   disabled={!dirty || hasIssues || saving || locked}
-                  aria-busy={saving}
                   title={hasIssues ? t("alerts_page.fix_errors") : undefined}
                   onClick={() => void handleSave()}
                 >
                   <Save size={16} aria-hidden="true" />
-                  {saving ? t("common.saving") : t("common.save")}
+                  {t("common.save")}
                 </Button>
               </div>
             )

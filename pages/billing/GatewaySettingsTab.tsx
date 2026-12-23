@@ -246,11 +246,12 @@ export function GatewaySettingsTab({
             <Button
               size="sm"
               variant="primary"
+              loading={saving}
               disabled={disabled || !dirty}
               onClick={() => void handleSave()}
             >
               <Save size={14} />
-              {saving ? t("common.saving") : t("common.save")}
+              {t("common.save")}
             </Button>
           </div>
         }

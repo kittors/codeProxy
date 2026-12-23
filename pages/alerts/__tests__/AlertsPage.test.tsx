@@ -182,6 +182,9 @@ describe("AlertsPage", () => {
       await user.click(screen.getByRole("button", SAVE));
 
       await waitFor(() => expect(mocks.updateSettings).toHaveBeenCalledTimes(1));
+      const saveButton = screen.getByRole("button", SAVE);
+      expect(saveButton).toBeDisabled();
+      expect(saveButton).toHaveAttribute("aria-busy", "true");
       expect(screen.getByRole("switch", { name: "Send alerts" })).toBeDisabled();
       expect(screen.getByLabelText("Repeat cooldown")).toBeDisabled();
       expect(screen.getByRole("button", { name: "New channel" })).toBeDisabled();
