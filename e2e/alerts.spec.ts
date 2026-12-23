@@ -538,7 +538,7 @@ test("a read-only account can look but not change", async ({ page }) => {
 
   await expect(page.getByText("你只有查看权限，不能修改告警设置")).toBeVisible();
   await expect(page.getByRole("switch", { name: "启用告警" })).toBeDisabled();
-  await expect(page.getByRole("button", { name: "添加通道" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "新建通道" })).toBeDisabled();
   await expect(page.getByRole("button", { name: "保存", exact: true })).toBeDisabled();
 });
 
