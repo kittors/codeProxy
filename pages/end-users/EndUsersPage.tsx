@@ -8,6 +8,7 @@ import {
   apiKeyPermissionProfilesApi,
   endUsersApi,
   type AccessPolicyCapabilities,
+  type ApiKeyEntry,
   type ApiKeyPermissionProfile,
   type CreateEndUserResult,
   type EndUser,
@@ -24,6 +25,7 @@ import {
   MaskToggleButton,
   NumberFlow,
   PageHeader,
+  SegmentedControl,
   buttonClassName,
   useAppearance,
   useSensitiveDataMasking,
@@ -66,6 +68,10 @@ import {
   type EndUserSourceFilter,
   type EndUserStatusFilter,
 } from "./components/EndUserToolbar";
+import {
+  UnassignedApiKeysSection,
+  collectUnassignedApiKeys,
+} from "./components/UnassignedApiKeysSection";
 import { emptyForm, endUserLabel, type EndUserForm } from "./endUserForm";
 
 const DEFAULT_PAGE_SIZE = 20;
@@ -81,6 +87,8 @@ export function EndUsersPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [masked, setMasked] = useSensitiveDataMasking();
   const [users, setUsers] = useState<EndUser[]>([]);
+  const [keyEntries, setKeyEntries] = useState<ApiKeyEntry[]>([]);
+  const [activeView, setActiveView] = useState<"accounts" | "unassigned">("accounts");
   const [capabilities, setCapabilities] = useState<AccessPolicyCapabilities>(NO_ACCESS_POLICY_CAPABILITIES);
   const [profiles, setProfiles] = useState<ApiKeyPermissionProfile[]>([]);
   const [loading, setLoading] = useState(true);
@@ -117,6 +125,8 @@ export function EndUsersPage() {
   const [freezesOpen, setFreezesOpen] = useState(false);
   const [freezeSubject, setFreezeSubject] = useState<AccessFreezeSubjectRef | null>(null);
   const canWrite = can("end_users.write");
+  const canReadApiKeys = can("api_keys.read");
+  const canWriteApiKeys = can("api_keys.write");
   // 按上游的冻结要后端声明能力（面板会自动更新到旧后端），读它们要 end_users.read；后端没有数据库
   // （503）时整块界面不出现。它和账号状态的「已冻结」（status: locked，整个账号停用）不是一回事。
   const accessFreezes = useAccessFreezeOverview(capabilities.accessFreezes && can("end_users.read"));
@@ -128,19 +138,21 @@ export function EndUsersPage() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [list, profileList] = await Promise.all([
+      const [list, profileList, entries] = await Promise.all([
         endUsersApi.list(),
         apiKeyPermissionProfilesApi.listDetailed().catch(() => null),
+        canReadApiKeys ? apiKeyEntriesApi.list().catch(() => null) : Promise.resolve(null),
       ]);
       setUsers(list.items);
       setCapabilities(list.capabilities);
       if (profileList) setProfiles(profileList.items);
+      if (entries !== null) setKeyEntries(entries);
     } catch (err) {
       notify({ type: "error", message: errorMessage(err, t("end_users.load_failed")) });
     } finally {
       setLoading(false);
     }
-  }, [notify, t]);
+  }, [canReadApiKeys, notify, t]);
 
   useEffect(() => {
     void load();
@@ -182,6 +194,16 @@ export function EndUsersPage() {
   );
 
   const profileById = useMemo(() => new Map(profiles.map((profile) => [profile.id, profile])), [profiles]);
+  const unassignedKeys = useMemo(
+    () => (canReadApiKeys ? collectUnassignedApiKeys(keyEntries) : []),
+    [canReadApiKeys, keyEntries],
+  );
+  const showingUnassigned = unassignedKeys.length > 0 && activeView === "unassigned";
+  useEffect(() => {
+    if (unassignedKeys.length === 0 && activeView === "unassigned") {
+      setActiveView("accounts");
+    }
+  }, [activeView, unassignedKeys.length]);
   const boundCounts = useMemo(() => {
     const counts = new Map<string, number>();
     for (const user of users) {
@@ -523,7 +545,38 @@ export function EndUsersPage() {
           bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
           // 加载由表格自己表示：首次是骨架，刷新是表头下沿的进度条，框都不动。
         >
-          <EndUserToolbar
+          {unassignedKeys.length > 0 ? (
+            <div className="mb-3 flex flex-wrap items-center">
+              <SegmentedControl
+                size="sm"
+                ariaLabel={t("shell.nav_end_users")}
+                value={showingUnassigned ? "unassigned" : "accounts"}
+                onChange={setActiveView}
+                options={[
+                  { value: "accounts", label: t("end_users.title") },
+                  {
+                    value: "unassigned",
+                    label: (
+                      <span className="inline-flex items-center gap-1.5">
+                        {t("end_users.unassigned_keys_tab")}
+                        <CountBadge>{unassignedKeys.length}</CountBadge>
+                      </span>
+                    ),
+                  },
+                ]}
+              />
+            </div>
+          ) : null}
+          {showingUnassigned ? (
+            <UnassignedApiKeysSection
+              rows={unassignedKeys}
+              loading={loading}
+              canWrite={canWriteApiKeys}
+              onReload={load}
+            />
+          ) : (
+            <>
+              <EndUserToolbar
             search={search}
             onSearchChange={(value) => {
               setSearch(value);
@@ -591,6 +644,8 @@ export function EndUsersPage() {
               />
             }
           />
+            </>
+          )}
 
         </Card>
       </div>

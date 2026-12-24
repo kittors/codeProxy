@@ -4390,7 +4390,25 @@
     "usage_keys_summary": "All keys of this account",
     "unnamed": "Unnamed user",
     "no_keys_for_usage": "This user has no API keys yet, so there is no usage to show",
-    "load_failed": "Failed to load portal accounts"
+    "load_failed": "Failed to load portal accounts",
+    "unassigned_keys_tab": "Unassigned API keys",
+    "unassigned_keys_hint": "These API keys are not assigned to any portal account. Remove any you no longer need.",
+    "unassigned_keys_col_name": "Name",
+    "unassigned_keys_col_key": "API key",
+    "unassigned_keys_col_created": "Created",
+    "unassigned_keys_col_last_used": "Last used",
+    "unassigned_keys_status_enabled": "Enabled",
+    "unassigned_keys_status_disabled": "Disabled",
+    "unassigned_keys_delete_aria": "Delete {{name}}",
+    "unassigned_keys_delete_title": "Delete unassigned API key",
+    "unassigned_keys_delete_desc": "This cannot be undone. Make sure this key is no longer needed.",
+    "unassigned_keys_consequence_immediate": "Any client using this key stops working immediately.",
+    "unassigned_keys_consequence_irreversible": "The key cannot be recovered after deletion.",
+    "unassigned_keys_delete_logs_label": "Also delete request logs",
+    "unassigned_keys_delete_logs_hint": "Clear this to keep historical usage logs and delete only the key.",
+    "unassigned_keys_delete_confirm": "Delete key",
+    "unassigned_keys_deleted": "Unassigned API key deleted",
+    "unassigned_keys_delete_failed": "Failed to delete unassigned API key"
   },
   "apikey_lookup": {
     "route_trace": {
