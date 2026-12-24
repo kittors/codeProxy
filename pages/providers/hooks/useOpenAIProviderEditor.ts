@@ -136,7 +136,7 @@ export function useOpenAIProviderEditor({
         index === null
           ? [...openaiProviders, value]
           : openaiProviders.map((provider, providerIndex) =>
-              // 表单交出的是新对象，后端原始记录（含 codex-tool-bridge 等没建模的字段）在旧项上。
+              // 表单交出的是新对象，后端原始记录（含未建模的字段）在旧项上。
               providerIndex === index ? carryRawRecord(value, provider) : provider,
             );
       setOpenaiProviders(next);
