@@ -104,6 +104,8 @@ export { useScrollFade } from "./hooks/useScrollFade";
 export { ScrollFade } from "./primitives/ScrollFade";
 export { PlanBadge, ProviderTag, brandVars } from "./brand/BrandBadges";
 export type { PlanBadgeTier, PlanBadgeVariant } from "./brand/BrandBadges";
+export { ModelIcon } from "./brand/ModelIcon";
+export type { ModelIconProps, ModelIconSize } from "./brand/ModelIcon";
 export {
   GitHubIcon,
   GitHubRepoLink,

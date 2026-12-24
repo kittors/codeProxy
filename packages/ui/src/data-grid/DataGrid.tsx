@@ -497,6 +497,8 @@ export function DataGrid<T>({
   );
 
   // ---------- 展开 ----------
+  const expandedKeysRef = useRef(expandedKeys);
+  expandedKeysRef.current = expandedKeys;
   const expandedArray = useMemo(
     () => (expandedKeys ? [...expandedKeys] : undefined),
     [expandedKeys],
@@ -573,7 +575,7 @@ export function DataGrid<T>({
         idBase,
         rowKey,
         selectedKeys,
-        expandedKeys,
+        expandedKeysRef,
         onSortClick,
         onColumnGripKeyDown: handleColumnGripKeyDown,
         onToggleFilterMenu: handleToggleFilterMenu,
@@ -584,7 +586,6 @@ export function DataGrid<T>({
       canSort,
       definitionVisibleColumns,
       designWidths,
-      expandedKeys,
       filters,
       handleColumnGripKeyDown,
       handleToggleFilterMenu,

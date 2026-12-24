@@ -85,7 +85,7 @@ export interface BuildSatinColumnsOptions<T> {
   idBase: string;
   rowKey: (row: T) => string;
   selectedKeys?: ReadonlySet<string>;
-  expandedKeys?: ReadonlySet<string>;
+  expandedKeysRef?: { readonly current: ReadonlySet<string> | undefined };
   onSortClick: (column: DataGridColumn<T>) => void;
   onColumnGripKeyDown: (column: DataGridColumn<T>, event: KeyboardEvent<HTMLElement>) => void;
   onToggleFilterMenu: (columnId: string, anchor: HTMLElement) => void;
@@ -112,7 +112,7 @@ export function buildSatinColumns<T>({
   idBase,
   rowKey,
   selectedKeys,
-  expandedKeys,
+  expandedKeysRef,
   onSortClick,
   onColumnGripKeyDown,
   onToggleFilterMenu,
@@ -246,7 +246,7 @@ export function buildSatinColumns<T>({
       render: (_value, row, ctx) => {
         const key = rowKey(row);
         const selected = selectedKeys?.has(key) ?? false;
-        const expanded = expandedKeys?.has(key) ?? false;
+        const expanded = expandedKeysRef?.current?.has(key) ?? false;
         const content = column.cell(row, { rowIndex: ctx.index, selected, expanded });
         return (
           <div

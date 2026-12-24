@@ -168,6 +168,13 @@ const readCoolingOverride = (value: Record<string, unknown>): { disableCooling?:
   return typeof raw === "boolean" ? { disableCooling: raw } : {};
 };
 
+const readCodexToolBridgeOverride = (
+  value: Record<string, unknown>,
+): { codexToolBridge?: boolean } => {
+  const raw = value["codex-tool-bridge"] ?? value.codexToolBridge;
+  return typeof raw === "boolean" ? { codexToolBridge: raw } : {};
+};
+
 const normalizeSimpleItem = (
   kind: Exclude<ProviderImportKind, "bedrock" | "openai">,
   value: unknown,
@@ -228,6 +235,7 @@ const normalizeSimpleItem = (
         ? { skipAnthropicProcessing: true }
         : {}),
       ...readCoolingOverride(value),
+      ...(kind === "opencode-go" ? readCodexToolBridgeOverride(value) : {}),
     },
     duplicateCount,
   };
@@ -319,6 +327,7 @@ const normalizeOpenAIItem = (
         ? { testModel: normalizeString(value["test-model"] ?? value.testModel)! }
         : {}),
       ...readCoolingOverride(value),
+      ...readCodexToolBridgeOverride(value),
     },
     duplicateCount: modelDuplicates + entryDuplicates,
   };

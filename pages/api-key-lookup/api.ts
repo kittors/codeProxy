@@ -1,4 +1,5 @@
 import {
+  ApiError,
   MANAGEMENT_API_PREFIX,
   detectApiBaseFromLocation,
   portalClient,
@@ -181,6 +182,82 @@ export async function fetchPublicLogContent(params: {
     },
     signal: params.signal,
   });
+}
+
+export interface PortalRouteAttempt {
+  n: number;
+  provider: string;
+  account: number;
+  change: string;
+  at: string;
+  durationMs: number;
+  outcome: string;
+  status: number;
+  reason: string;
+}
+
+export interface PortalRouteTrace {
+  attempts: PortalRouteAttempt[];
+  stopped: string;
+  omitted: number;
+}
+
+const toPositiveInt = (value: unknown): number => {
+  const num = typeof value === "number" ? value : Number(value);
+  return Number.isFinite(num) && num > 0 ? Math.floor(num) : 0;
+};
+
+const toNonNegativeMs = (value: unknown): number => {
+  const num = typeof value === "number" ? value : Number(value);
+  return Number.isFinite(num) && num > 0 ? num : 0;
+};
+
+const toTrimmedString = (value: unknown): string =>
+  typeof value === "string" ? value.trim() : "";
+
+/** 只提取白名单字段，绝不保留账号名、渠道名、分组名或错误原文。 */
+export function normalizePortalRouteTrace(raw: unknown): PortalRouteTrace | null {
+  if (!isRecord(raw) || !Array.isArray(raw.attempts)) return null;
+  const attempts: PortalRouteAttempt[] = [];
+  raw.attempts.forEach((item, index) => {
+    if (!isRecord(item)) return;
+    const n = toPositiveInt(item.n) || index + 1;
+    attempts.push({
+      n,
+      provider: toTrimmedString(item.provider),
+      account: toPositiveInt(item.account),
+      change: toTrimmedString(item.change) || (index === 0 ? "first" : "unknown"),
+      at: toTrimmedString(item.at),
+      durationMs: toNonNegativeMs(item.duration_ms),
+      outcome: toTrimmedString(item.outcome) || "unknown",
+      status: toPositiveInt(item.status),
+      reason: toTrimmedString(item.reason),
+    });
+  });
+  if (attempts.length === 0) return null;
+  return {
+    attempts,
+    stopped: toTrimmedString(raw.stopped) || "unknown",
+    omitted: toPositiveInt(raw.omitted),
+  };
+}
+
+export async function fetchPortalLogRoute(params: {
+  id: number;
+  signal?: AbortSignal;
+}): Promise<PortalRouteTrace | null> {
+  if (!Number.isInteger(params.id) || params.id <= 0) return null;
+  try {
+    const raw = await portalClient.get<unknown>(
+      `${MANAGEMENT_API_PREFIX}/public/usage/logs/${params.id}/content?part=route`,
+      { signal: params.signal },
+    );
+    return normalizePortalRouteTrace(raw);
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") throw error;
+    if (error instanceof ApiError && [400, 403, 404].includes(error.status)) return null;
+    return null;
+  }
 }
 
 export async function fetchAvailableModels(apiKey: string): Promise<PublicModelItem[]> {

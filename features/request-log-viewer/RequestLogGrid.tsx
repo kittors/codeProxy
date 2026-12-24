@@ -15,6 +15,8 @@ import type { RequestLogsRow } from "./requestLogsRow";
 
 export const REQUEST_LOG_PAGE_SIZES = [20, 50, 100] as const;
 
+const getRequestLogRowKey = (row: RequestLogsRow) => row.id;
+
 /**
  * 请求日志三处表格的偏好 id（列宽、列顺序、显隐、密度都按它存）。
  * 带「.v3」：升级至完整 Satin 原生表格布局与默认一屏零横滚列宽；旧版缓存的列宽若带入，会把
@@ -50,6 +52,7 @@ export function RequestLogGrid({
   hideChannel,
   onOpenContent,
   onOpenError,
+  renderDetailFooter,
   page,
   pageSize,
   total,
@@ -79,6 +82,7 @@ export function RequestLogGrid({
   hideChannel?: boolean;
   onOpenContent?: (row: RequestLogsRow, side: "input" | "output") => void;
   onOpenError?: (row: RequestLogsRow) => void;
+  renderDetailFooter?: (row: RequestLogsRow) => ReactNode;
   page: number;
   pageSize: number;
   total: number;
@@ -150,7 +154,7 @@ export function RequestLogGrid({
       className="[&_.sn-tbl>thead>tr>th:not(.sn-tbl-exp):not([colspan])]:!px-2 [&_.sn-tbl>tbody>tr>td:not(.sn-tbl-exp):not([colspan])]:!px-2"
       columns={columns}
       rows={rows}
-      rowKey={(row) => row.id}
+      rowKey={getRequestLogRowKey}
       loading={loading}
       error={error}
       onRetry={onRetry}
@@ -168,6 +172,7 @@ export function RequestLogGrid({
           hideChannel={hideChannel}
           onOpenContent={onOpenContent}
           onOpenError={onOpenError}
+          renderDetailFooter={renderDetailFooter}
         />
       )}
       expandedKeys={expandedKeys}

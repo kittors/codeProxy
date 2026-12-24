@@ -4,6 +4,11 @@ import {
   rememberChannelCoolingSupport,
   withDisableCoolingPatch,
 } from "./channel-cooling";
+import {
+  readCodexToolBridge,
+  rememberCodexToolBridgeSupport,
+  withCodexToolBridgePatch,
+} from "./codex-tool-bridge";
 import type {
   BedrockAuthMode,
   BedrockProviderConfig,
@@ -169,6 +174,7 @@ export const providersApi = {
   async getOpenCodeGoConfigs(): Promise<ProviderSimpleConfig[]> {
     const data = await apiClient.get("/opencode-go-api-key");
     rememberChannelCoolingSupport(data);
+    rememberCodexToolBridgeSupport("opencode-go-api-key", data);
     const list = extractArrayPayload(data, "opencode-go-api-key");
     return list
       .map((item) => {
@@ -205,6 +211,7 @@ export const providersApi = {
           ...(excludedModels ? { excludedModels } : {}),
           ...(visionFallbackModel ? { visionFallbackModel } : {}),
           ...readDisableCooling(item),
+          ...readCodexToolBridge(item),
         });
       })
       .filter(Boolean) as ProviderSimpleConfig[];
@@ -216,15 +223,22 @@ export const providersApi = {
       configs.map((item) => serializeOpenCodeGoKey(item)),
     ),
 
-  patchOpenCodeGoConfig: (index: number, config: ProviderSimpleConfig) =>
+  patchOpenCodeGoConfig: (
+    index: number,
+    config: ProviderSimpleConfig,
+    options?: { codexToolBridge?: boolean },
+  ) =>
     apiClient.patch("/opencode-go-api-key", {
       index,
-      value: withDisableCoolingPatch(
-        serializeOpenCodeGoKey(config, {
-          includeApiKey: Boolean(config.apiKey.trim()),
-          keepUnmodeled: false,
-        }),
-        config.disableCooling,
+      value: withCodexToolBridgePatch(
+        withDisableCoolingPatch(
+          serializeOpenCodeGoKey(config, {
+            includeApiKey: Boolean(config.apiKey.trim()),
+            keepUnmodeled: false,
+          }),
+          config.disableCooling,
+        ),
+        options?.codexToolBridge,
       ),
     }),
 
@@ -711,6 +725,7 @@ export const providersApi = {
   async getOpenAIProviders(): Promise<OpenAIProvider[]> {
     const data = await apiClient.get("/openai-compatibility");
     rememberChannelCoolingSupport(data);
+    rememberCodexToolBridgeSupport("openai-compatibility", data);
     const list = extractArrayPayload(data, "openai-compatibility");
     return list
       .map((item) => {
@@ -747,6 +762,7 @@ export const providersApi = {
           ...(priority !== undefined ? { priority } : {}),
           ...(testModel ? { testModel } : {}),
           ...readDisableCooling(item),
+          ...readCodexToolBridge(item),
         });
       })
       .filter(Boolean) as OpenAIProvider[];

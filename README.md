@@ -27,6 +27,7 @@
 ## Contents
 
 - [What it is](#what-it-is)
+- [User portal](#user-portal)
 - [Highlights](#highlights)
 - [Screenshots](#screenshots)
 - [How the panel reaches your server](#how-the-panel-reaches-your-server)
@@ -44,6 +45,17 @@
 codeProxy is the official management panel for **[CliRelay](https://github.com/kittors/CliRelay)**, a self-hosted gateway that puts AI coding subscriptions (Claude, Codex, Gemini CLI, Antigravity, Grok, Qwen, Kimi…) and provider API keys behind one OpenAI / Anthropic / Gemini-compatible endpoint.
 
 The panel is a single-page React application. CliRelay serves it at **`/manage`** and keeps it up to date on its own, so most people never build it: install CliRelay, open `http://your-host:8317/manage`, and sign in. This repository is for changing the panel itself.
+
+## User portal
+
+CliRelay serves the end-user portal from the same panel bundle at **`/manage/apikey-lookup`** (open `http://your-host:8317/manage/apikey-lookup`).
+
+| Entry | URL | Who uses it | Purpose |
+| :-- | :-- | :-- | :-- |
+| **Management panel** | `http://your-host:8317/manage` | Administrators | Manage AI accounts, channel groups, gateway config, tenants, roles, and portal accounts (`/manage/access/end-users`). |
+| **User portal** | `http://your-host:8317/manage/apikey-lookup` | End users | Sign in with a portal account username and password (no admin login) to track usage, quotas, costs, and request logs. |
+
+To sign in, create a portal account under **Portal Accounts** (`/manage/access/end-users`) in the management panel and share the portal URL, username, and password with the user (accounts marked for a first-time reset are prompted to change their password after sign-in). Signed-in users can view **usage** (requests, success rate, tokens, sessions, heatmap, distributions, and daily trends), **quotas**, **costs**, and **request logs** (with internal channel identities hidden), plus self-service tabs such as API key management when granted.
 
 ## Highlights
 
@@ -114,6 +126,8 @@ cd codeProxy
 bun install
 bun run dev        # http://localhost:5173/manage/
 ```
+
+The user portal route lives in [`pages/api-key-lookup/route.tsx`](pages/api-key-lookup/route.tsx) (mounted under the `/manage` basename in [`apps/admin-panel/src/manage-entry.tsx`](apps/admin-panel/src/manage-entry.tsx)); local `bun run dev` uses `HashRouter` (`apps/admin-panel/src/main.tsx`) at `http://localhost:5173/manage/#/apikey-lookup`.
 
 ```bash
 bun run build      # type-check (tsc --noEmit) and build into dist/

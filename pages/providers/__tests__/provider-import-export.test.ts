@@ -333,7 +333,7 @@ describe("provider import/export keeps the fields the panel does not model", () 
         priority: 3,
         "codex-tool-bridge": true,
       },
-      { apiKey: "go-key" },
+      { apiKey: "go-key", codexToolBridge: true },
     );
 
     const [imported] = prepareProviderImport("opencode-go", text, []).nextItems;
@@ -358,6 +358,7 @@ describe("provider import/export keeps the fields the panel does not model", () 
       name: "Relay",
       baseUrl: "https://relay.example/v1",
       apiKeyEntries: [{ apiKey: "sk-relay" }],
+      codexToolBridge: true,
     });
 
     const text = createProviderExportText("openai", [loaded]);

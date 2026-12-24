@@ -88,7 +88,11 @@ export function OpenAIProviderModal({
       }
     >
       <div className="space-y-6">
-        <OpenAIProviderBasicSection openaiDraft={openaiDraft} setOpenaiDraft={setOpenaiDraft} />
+        <OpenAIProviderBasicSection
+          key={editOpenAIIndex === null ? "new" : String(editOpenAIIndex)}
+          openaiDraft={openaiDraft}
+          setOpenaiDraft={setOpenaiDraft}
+        />
 
         <div>
           <ModerationProfileSelect
