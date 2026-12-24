@@ -390,6 +390,8 @@ export interface OpenAIProvider {
   testModel?: string;
   /** 覆盖全局 disable-cooling，对这个供应商的所有 Key 生效；undefined 表示跟随全局。 */
   disableCooling?: boolean;
+  /** Codex 工具桥开关（`codex-tool-bridge`）；默认关闭。 */
+  codexToolBridge?: boolean;
 }
 
 export interface ProviderSimpleConfig {
@@ -411,6 +413,8 @@ export interface ProviderSimpleConfig {
   skipAnthropicProcessing?: boolean;
   /** 覆盖全局 disable-cooling；undefined 表示跟随全局。 */
   disableCooling?: boolean;
+  /** Codex 工具桥开关（`codex-tool-bridge`），仅 OpenCode Go 使用；默认关闭。 */
+  codexToolBridge?: boolean;
 }
 
 export interface OpenCodeGoUsageItem {

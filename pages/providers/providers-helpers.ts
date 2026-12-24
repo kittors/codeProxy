@@ -177,6 +177,8 @@ export type ProviderKeyDraft = {
   modelEntries: ModelEntryDraft[];
   skipAnthropicProcessing: boolean;
   coolingMode: CoolingMode;
+  codexToolBridge: boolean;
+  codexToolBridgePresent: boolean;
 };
 
 export const buildModelEntries = (
@@ -264,6 +266,8 @@ export const buildProviderKeyDraft = (
     modelEntries: buildModelEntries(input?.models),
     skipAnthropicProcessing: input?.skipAnthropicProcessing ?? false,
     coolingMode: coolingModeFromOverride(input?.disableCooling),
+    codexToolBridge: input?.codexToolBridge === true,
+    codexToolBridgePresent: typeof input?.codexToolBridge === "boolean",
   };
 };
 
@@ -288,6 +292,8 @@ export type OpenAIDraft = {
   }[];
   modelEntries: ModelEntryDraft[];
   coolingMode: CoolingMode;
+  codexToolBridge: boolean;
+  codexToolBridgePresent: boolean;
 };
 
 export const buildOpenAIDraft = (
@@ -324,6 +330,8 @@ export const buildOpenAIDraft = (
         ],
   modelEntries: buildModelEntries(input?.models),
   coolingMode: coolingModeFromOverride(input?.disableCooling),
+  codexToolBridge: input?.codexToolBridge === true,
+  codexToolBridgePresent: typeof input?.codexToolBridge === "boolean",
 });
 
 export type AmpMappingEntry = { id: string; from: string; to: string };

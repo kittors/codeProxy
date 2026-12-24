@@ -293,6 +293,9 @@ export function useProviderKeyEditor({
         ? { skipAnthropicProcessing: true }
         : {}),
       ...coolingOverrideField(keyDraft.coolingMode),
+      ...(editKeyType === "opencode-go" && keyDraft.codexToolBridge
+        ? { codexToolBridge: true }
+        : {}),
       ...(editKeyType === "bedrock"
         ? {
             authMode: keyDraft.authMode,
@@ -375,7 +378,15 @@ export function useProviderKeyEditor({
         if (index === null) {
           await providersApi.saveOpenCodeGoConfigs(next);
         } else {
-          await providersApi.patchOpenCodeGoConfig(index, value);
+          const previousBridge = openCodeGoKeys[index]?.codexToolBridge === true;
+          const nextBridge = value.codexToolBridge === true;
+          if (nextBridge !== previousBridge) {
+            await providersApi.patchOpenCodeGoConfig(index, value, {
+              codexToolBridge: nextBridge,
+            });
+          } else {
+            await providersApi.patchOpenCodeGoConfig(index, value);
+          }
         }
         setOpenCodeGoKeys(next);
         setCachedData("opencode-go", next);

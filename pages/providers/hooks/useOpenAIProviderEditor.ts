@@ -122,6 +122,7 @@ export function useOpenAIProviderEditor({
       ...(modelCommit.models ? { models: modelCommit.models } : {}),
       ...(apiKeyEntries?.length ? { apiKeyEntries } : {}),
       ...coolingOverrideField(openaiDraft.coolingMode),
+      ...(openaiDraft.codexToolBridge ? { codexToolBridge: true } : {}),
     };
   }, [openaiDraft, t]);
 

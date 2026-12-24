@@ -73,6 +73,7 @@ const SIMPLE: Required<ProviderSimpleConfig> = {
   authCookie: "session=1",
   skipAnthropicProcessing: true,
   disableCooling: true,
+  codexToolBridge: true,
 };
 
 const BEDROCK_API_KEY: Required<BedrockProviderConfig> = {
@@ -98,6 +99,7 @@ const OPENAI: Required<OpenAIProvider> = {
   priority: 3,
   testModel: "probe-model",
   disableCooling: false,
+  codexToolBridge: true,
 };
 
 const keysOf = (...records: Record<string, unknown>[]) =>

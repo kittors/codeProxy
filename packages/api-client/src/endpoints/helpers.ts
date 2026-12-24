@@ -7,6 +7,7 @@ import type {
   ProviderSimpleConfig,
 } from "../dto/types";
 import { writeDisableCooling } from "./channel-cooling";
+import { writeCodexToolBridge } from "./codex-tool-bridge";
 import {
   BEDROCK_KEY_WIRE_KEYS,
   CLINE_KEY_WIRE_KEYS,
@@ -136,6 +137,8 @@ type SerializeProviderKeyOptions = {
    * PATCH 由后端对没写的键保留原值，body 只能写要改的建模字段，传 false。
    */
   keepUnmodeled?: boolean;
+  /** 是否写出 `codex-tool-bridge`；默认跟随整表 PUT（`keepUnmodeled !== false`）。 */
+  includeCodexToolBridge?: boolean;
 };
 
 // 序列化的最后一步：没建模的字段原样带上。owned 是该 serializer 负责的键，见 provider-fields.ts。
@@ -216,6 +219,9 @@ export const serializeOpenCodeGoKey = (
   if (visionFallbackModel)
     payload["vision-fallback-model"] = visionFallbackModel;
   writeDisableCooling(payload, config.disableCooling);
+  if (options.includeCodexToolBridge ?? options.keepUnmodeled !== false) {
+    writeCodexToolBridge(payload, config.codexToolBridge);
+  }
   return keepUnmodeled(payload, config, OPENCODE_GO_KEY_WIRE_KEYS, options);
 };
 
@@ -440,6 +446,7 @@ export const serializeOpenAIProvider = (provider: OpenAIProvider) => {
   }
 
   writeDisableCooling(payload, provider.disableCooling);
+  writeCodexToolBridge(payload, provider.codexToolBridge);
   return keepUnmodeled(payload, provider, OPENAI_PROVIDER_WIRE_KEYS);
 };
 

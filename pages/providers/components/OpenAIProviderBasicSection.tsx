@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { diagnoseUrl } from "@code-proxy/domain";
 import { FormField, TextInput } from "@code-proxy/ui";
 import { ChannelCoolingField, useChannelCoolingSupported } from "@features/channel-cooling";
+import { CodexToolBridgeSection } from "./CodexToolBridgeSection";
 import { KeyValueInputList } from "../KeyValueInputList";
 import { buildModelsEndpoint } from "../providers-helpers";
 import type { OpenAIDraft } from "../providers-helpers";
@@ -136,6 +137,15 @@ export function OpenAIProviderBasicSection({
           />
         </FieldGroup>
       ) : null}
+
+      <CodexToolBridgeSection
+        provider="openai-compatibility"
+        checked={openaiDraft.codexToolBridge}
+        present={openaiDraft.codexToolBridgePresent}
+        onCheckedChange={(codexToolBridge) =>
+          setOpenaiDraft((prev) => ({ ...prev, codexToolBridge }))
+        }
+      />
     </div>
   );
 }
