@@ -7,12 +7,9 @@ import {
   type ModelRule,
   type QuotaUsageView,
 } from "@code-proxy/api-client";
-import { HUE_GLYPH, HUE_SOFT, HoverTooltip, cn } from "@code-proxy/ui";
+import { HUE_GLYPH, HUE_SOFT, HoverTooltip, Tag, cn } from "@code-proxy/ui";
 import { ruleLabel } from "../model/resettableWindows";
 import { formatQuotaAmount } from "../model/quotaFormat";
-
-const CHIP = "inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium";
-const NEUTRAL = "bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]";
 
 /** 规则里已经用满（≥100%）的格子数：列表上用琥珀色提醒「这个账号的某个模型已触顶」。 */
 const exhaustedRules = (rules: readonly ModelRule[], usage?: QuotaUsageView): Set<string> => {
@@ -48,7 +45,11 @@ export function PolicyBadges({
 }) {
   const { t } = useTranslation();
   if (rules.length === 0 && routes.length === 0) {
-    return <span className="text-xs text-sn-label-off">{t("access_policy.no_model_policy")}</span>;
+    return (
+      <span className="inline-flex h-5 items-center text-xs leading-4 text-sn-label-off">
+        {t("access_policy.no_model_policy")}
+      </span>
+    );
   }
   const exhausted = exhaustedRules(rules, usage);
   return (
@@ -85,14 +86,10 @@ export function PolicyBadges({
             </ul>
           }
         >
-          <button
-            type="button"
-            className={cn(
-              CHIP,
-              exhausted.size > 0
-                ? "bg-amber-500/10 text-amber-700 dark:text-amber-300"
-                : cn(NEUTRAL, HUE_SOFT.indigo),
-            )}
+          <Tag
+            tone={exhausted.size > 0 ? "warn" : "neutral"}
+            onClick={() => undefined}
+            className={exhausted.size > 0 ? undefined : cn(HUE_SOFT.indigo)}
           >
             {exhausted.size > 0 ? (
               <AlertTriangle size={12} aria-hidden="true" />
@@ -103,7 +100,7 @@ export function PolicyBadges({
             {exhausted.size > 0 ? (
               <span className="sr-only">{t("access_policy.rules_exhausted_sr", { count: exhausted.size })}</span>
             ) : null}
-          </button>
+          </Tag>
         </HoverTooltip>
       ) : null}
       {routes.length > 0 ? (
@@ -113,17 +110,17 @@ export function PolicyBadges({
               {routes.map((route) => (
                 <li key={route.id || `${route.from.join(",")}->${route.to}`} className="flex items-center gap-1">
                   <span className="font-mono">{route.from.join(", ")}</span>
-                  <ArrowRight size={11} aria-hidden="true" />
+                  <ArrowRight size={12} aria-hidden="true" />
                   <span className="font-mono">{route.to}</span>
                 </li>
               ))}
             </ul>
           }
         >
-          <button type="button" className={cn(CHIP, NEUTRAL, HUE_SOFT.teal)}>
+          <Tag onClick={() => undefined} className={cn(HUE_SOFT.teal)}>
             <Route size={12} aria-hidden="true" className={cn("text-sn-label3", HUE_GLYPH.teal)} />
             {t("access_policy.routes_badge", { count: routes.length })}
-          </button>
+          </Tag>
         </HoverTooltip>
       ) : null}
     </div>

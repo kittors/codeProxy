@@ -16,7 +16,9 @@ import {
   DataGrid,
   DataGridPagination,
   Select,
-  GRID_ROW_ACTIONS_COLUMN,
+  StatusTag,
+  Tag,
+  gridRowActionsColumn,
   GridRowActions,
   TextInput,
   ToggleSwitch,
@@ -255,7 +257,9 @@ export function AccessRulesTab({
         width: GRID_WIDTH.name,
         overflowTooltip: true,
         cell: (item) => (
-          <span className="font-mono text-sm text-sn-label">{item.cidr}</span>
+          <span className="min-w-0 truncate text-sm text-sn-label">
+            <span className="font-mono leading-none">{item.cidr}</span>
+          </span>
         ),
       },
       {
@@ -263,15 +267,9 @@ export function AccessRulesTab({
         header: t("ip_access.col_effect"),
         width: GRID_WIDTH.compact,
         cell: (item) => (
-          <span
-            className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
-              item.effect === "deny"
-                ? "bg-rose-500/10 text-rose-700 dark:text-rose-300"
-                : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-            }`}
-          >
+          <StatusTag tone={item.effect === "deny" ? "bad" : "ok"}>
             {t(`ip_access.effect_${item.effect}`)}
-          </span>
+          </StatusTag>
         ),
       },
       {
@@ -298,6 +296,7 @@ export function AccessRulesTab({
       {
         id: "hits",
         header: t("ip_access.col_hits"),
+        align: "end",
         width: GRID_WIDTH.numericWide,
         cell: (item) => <span className="tabular-nums">{item.hit_count}</span>,
       },
@@ -333,7 +332,7 @@ export function AccessRulesTab({
       {
         id: "actions",
         header: t("ip_access.col_actions"),
-        ...GRID_ROW_ACTIONS_COLUMN,
+        ...gridRowActionsColumn(3),
         cell: (item) => (
           <PermissionGate permission="platform.ip_access.write">
             <GridRowActions
@@ -414,12 +413,13 @@ export function AccessRulesTab({
           <PermissionGate permission="platform.ip_access.write">
             <Button
               variant="primary"
+              size="sm"
               className="ml-auto"
               onClick={() => setFormOpen(true)}
               aria-label={t("ip_access.add_rule")}
               title={t("ip_access.add_rule")}
             >
-              <Plus size={15} aria-hidden="true" />
+              <Plus size={14} aria-hidden="true" />
             </Button>
           </PermissionGate>
         </div>
@@ -493,13 +493,9 @@ export function AccessRulesTab({
               {t("ip_access.protected_title")}
             </span>
             {protectedEntries.map((entry) => (
-              <span
-                key={entry.cidr}
-                title={t(`ip_access.protected_${entry.reason}`)}
-                className="inline-flex items-center gap-1 rounded-full bg-sn-label/[0.05] px-2 py-0.5 font-mono text-xs text-sn-label2 dark:bg-white/[0.07]"
-              >
-                {entry.cidr}
-              </span>
+              <Tag key={entry.cidr} title={t(`ip_access.protected_${entry.reason}`)}>
+                <span className="font-mono leading-none">{entry.cidr}</span>
+              </Tag>
             ))}
             <span className="text-xs text-sn-label3">
               {t("ip_access.protected_hint")}
@@ -544,15 +540,9 @@ export function AccessRulesTab({
             <span className="flex min-w-0 items-center justify-between gap-3">
               <span className="truncate font-mono">{deleteTarget.cidr}</span>
               <span className="flex shrink-0 items-center gap-2 text-xs text-sn-label3">
-                <span
-                  className={`rounded-full px-2 py-0.5 font-medium ${
-                    deleteTarget.effect === "deny"
-                      ? "bg-rose-500/10 text-rose-700 dark:text-rose-300"
-                      : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                  }`}
-                >
+                <StatusTag tone={deleteTarget.effect === "deny" ? "bad" : "ok"}>
                   {t(`ip_access.effect_${deleteTarget.effect}`)}
-                </span>
+                </StatusTag>
                 {t(`ip_access.source_${deleteTarget.source}`)}
               </span>
             </span>

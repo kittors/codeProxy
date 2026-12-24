@@ -41,7 +41,7 @@ function renderPage() {
 
 async function openDialog(user: ReturnType<typeof userEvent.setup>) {
   renderPage();
-  await screen.findByRole("tab", { name: "图片生成" });
+  await screen.findByRole("heading", { name: "生图模型" });
   await waitFor(() => expect(screen.getByRole("button", { name: "测试生成" })).toBeEnabled());
   await user.click(screen.getByRole("button", { name: "测试生成" }));
   return screen.findByRole("dialog", { name: "测试生成" });

@@ -154,13 +154,13 @@ export function LandingHero({
             <div className="sn-fade-up inline-flex items-center gap-2 text-xs font-medium text-sn-label3">
               <span
                 aria-hidden="true"
-                className="inline-block h-1.5 w-1.5 rotate-45 bg-emerald-500"
+                className="inline-block h-2 w-2 rounded-full bg-emerald-500"
               />
               <span>{copy.hero.badge}</span>
             </div>
 
             <h1
-              className="sn-fade-up mt-5 font-sans text-4xl font-semibold leading-[1.12] tracking-[-0.03em] text-sn-label sm:text-5xl"
+              className="sn-fade-up mt-5 font-sans text-4xl font-semibold leading-[44px] tracking-[-0.03em] text-sn-label sm:text-5xl sm:leading-[56px]"
               style={{ animationDelay: "50ms" }}
             >
               <span className="block">{copy.hero.titleLine1}</span>
@@ -175,7 +175,7 @@ export function LandingHero({
             </p>
 
             <div
-              className="sn-fade-up mt-7 flex flex-wrap items-center gap-2.5"
+              className="sn-fade-up mt-7 flex flex-wrap items-center gap-2"
               style={{ animationDelay: "140ms" }}
             >
               <LandingButton onClick={onLogin}>{copy.hero.primaryCta}</LandingButton>
@@ -183,12 +183,12 @@ export function LandingHero({
               <button
                 type="button"
                 onClick={onBrowseModels}
-                className="sn-btn sn-ghost group !h-10 !px-3.5 !text-sm font-medium text-sn-label2"
+                className="sn-btn sn-ghost group !h-9 !px-3 !text-sm font-medium text-sn-label2"
               >
                 {copy.hero.secondaryCta}
                 <Icon
                   name="arrow-right"
-                  size={15}
+                  size={16}
                   className="transition-transform duration-200 ease-[var(--sn-ease-out-strong)] group-hover:translate-x-1"
                 />
               </button>
@@ -198,7 +198,7 @@ export function LandingHero({
               className="sn-fade-up mt-7 max-w-lg"
               style={{ animationDelay: "180ms" }}
             >
-              <div className="flex h-10 items-center justify-between gap-2 rounded-lg border border-sn-line bg-sn-raised pl-3.5 pr-1.5">
+              <div className="flex h-10 items-center justify-between gap-2 rounded-lg border border-sn-line bg-sn-raised pl-3 pr-1.5">
                 <code className="min-w-0 truncate font-mono text-xs text-sn-label2">
                   <span className="select-none text-sn-label3">$ </span>
                   {command}
@@ -253,14 +253,14 @@ export function LandingHero({
               <button
                 type="button"
                 onClick={handleCopyCode}
-                className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium text-white/60 transition-[background-color,color,transform] duration-150 hover:bg-white/[0.08] hover:text-white active:scale-95"
+                className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-white/60 transition-[background-color,color,transform] duration-150 hover:bg-white/[0.08] hover:text-white active:scale-95"
               >
                 <span className={codeCopied ? "sn-swap sn-on" : "sn-swap"} aria-hidden="true">
                   <span className="sn-a">
-                    <Icon name="copy" size={13} />
+                    <Icon name="copy" size={14} />
                   </span>
                   <span className="sn-b text-emerald-400">
-                    <Icon name="check" size={13} />
+                    <Icon name="check" size={14} />
                   </span>
                 </span>
                 <span>{codeCopied ? copy.workflow.copied : copy.workflow.copy}</span>
@@ -285,18 +285,18 @@ export function LandingHero({
               </code>
             </pre>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] bg-white/[0.02] px-5 py-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] bg-white/[0.02] px-5 py-2">
               <span className="font-mono text-2xs text-white/45">
                 OpenAI Compatible · /v1/chat/completions
               </span>
-              <div className="flex items-center gap-2.5" aria-label={copy.hero.railTitle}>
+              <div className="flex items-center gap-2" aria-label={copy.hero.railTitle}>
                 {FEATURED_VENDORS.map((vendor) => (
                   <span
                     key={vendor.id}
                     title={vendor.label}
                     className="inline-flex opacity-80 transition-opacity duration-150 hover:opacity-100"
                   >
-                    <VendorIcon modelId={vendor.id} size={15} surface="dark" />
+                    <VendorIcon modelId={vendor.id} size={16} surface="dark" />
                   </span>
                 ))}
               </div>

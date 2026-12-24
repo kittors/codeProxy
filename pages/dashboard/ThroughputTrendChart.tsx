@@ -302,7 +302,6 @@ export function ThroughputTrendChart({
           ) : null}
           {/* Satin 原生状态胶囊：实时活跃用 .sn-run 呼吸脉冲点，空闲连接用 .sn-ok，轮询用中性灰。 */}
           <StatusTag
-            size="sm"
             tone={connected ? (active ? "run" : "ok") : "neutral"}
           >
             {connected ? t("system_monitor.live") : t("system_monitor.polling")}

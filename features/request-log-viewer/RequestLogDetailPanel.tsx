@@ -1,13 +1,14 @@
 import { VendorIcon } from "@code-proxy/assets";
-import { maskSensitiveIdentity } from "@code-proxy/domain";
+import { formatUsd, maskSensitiveIdentity } from "@code-proxy/domain";
 import {
   Button,
+  Callout,
   copyTextToClipboard,
   formatDateTime,
   formatDurationMs,
   formatInteger,
 } from "@code-proxy/ui";
-import { AlertTriangle, ArrowRight, Check, Copy, FileInput, FileOutput } from "@code-proxy/ui/icons";
+import { ArrowRight, Check, Copy, FileInput, FileOutput } from "@code-proxy/ui/icons";
 import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { formatTokensPerSecondValue } from "./RequestLogGridCells";
@@ -48,7 +49,7 @@ function CopyValue({ value, label }: { value: string; label: string }) {
             <Copy size={12} aria-hidden="true" />
           </span>
           <span className="sn-b text-emerald-600 dark:text-emerald-400">
-            <Check size={13} aria-hidden="true" />
+            <Check size={14} aria-hidden="true" />
           </span>
         </span>
       </span>
@@ -109,25 +110,21 @@ export function RequestLogDetailPanel({
   return (
     <div className="flex flex-col gap-4 px-5 pb-5 pt-3">
       {row.failed ? (
-        <div
-          className={`flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl px-3.5 py-2.5 text-xs ${
-            row.guardKind
-              ? "bg-amber-500/[0.08] text-amber-800 dark:bg-amber-400/10 dark:text-amber-200"
-              : "bg-rose-500/[0.07] text-rose-700 dark:bg-rose-400/10 dark:text-rose-300"
-          }`}
+        <Callout
+          tone={row.guardKind ? "warning" : "danger"}
+          className="text-xs"
+          actions={
+            onOpenError ? (
+              <Button size="xs" onClick={() => onOpenError(row)}>
+                {t("request_logs.view_error_details")}
+              </Button>
+            ) : undefined
+          }
         >
-          <AlertTriangle size={14} className="shrink-0" aria-hidden="true" />
-          <span className="min-w-0 flex-1">
-            {row.guardKind
-              ? loopStoppedExplanation(t, row.guardKind)
-              : t("request_logs.detail_failed")}
-          </span>
-          {onOpenError ? (
-            <Button size="xs" onClick={() => onOpenError(row)}>
-              {t("request_logs.view_error_details")}
-            </Button>
-          ) : null}
-        </div>
+          {row.guardKind
+            ? loopStoppedExplanation(t, row.guardKind)
+            : t("request_logs.detail_failed")}
+        </Callout>
       ) : null}
       <div className="grid gap-x-8 gap-y-4 md:grid-cols-2 xl:grid-cols-[1fr_1fr_1.15fr]">
         <Section title={t("request_logs.detail_request")}>
@@ -168,7 +165,7 @@ export function RequestLogDetailPanel({
         <Section title={t("request_logs.detail_routing")}>
           <Field label={t("request_logs.col_model")}>
             <span className="flex min-w-0 items-center gap-1.5">
-              <VendorIcon modelId={row.model} size={13} />
+              <VendorIcon modelId={row.model} size={14} />
               <span className="break-all">{row.displayModel || row.model || DASH}</span>
             </span>
           </Field>
@@ -243,7 +240,7 @@ export function RequestLogDetailPanel({
           </Field>
           <Field label={t("request_logs.col_cost")}>
             <span className="tabular-nums">
-              {row.cost > 0 ? `$${row.cost.toFixed(6).replace(/0+$/, "").replace(/\.$/, "")}` : DASH}
+              {row.cost > 0 ? formatUsd(row.cost, { minimumFractionDigits: 2, maximumFractionDigits: 6 }) : DASH}
             </span>
           </Field>
           {row.hasContent && onOpenContent ? (

@@ -437,7 +437,7 @@ export function MenuFormDrawer({
               }
             />
           </SettingGroup>
-          <div className="grid gap-2.5">
+          <div className="grid gap-2">
             <CheckboxField
               checked={form.hide_menu}
               onCheckedChange={(hide_menu) => update({ hide_menu })}

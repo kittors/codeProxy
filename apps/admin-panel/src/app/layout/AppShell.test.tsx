@@ -461,7 +461,7 @@ describe("AppShell navigation layout", () => {
     expect(list).not.toHaveAttribute("inert");
     const requestLogs = within(list).getByRole("link", { name: /Request Logs|请求日志/i });
     expect(requestLogs).toHaveAttribute("aria-current", "page");
-    expect(requestLogs).toHaveClass("bg-sn-raised", "text-sm", "h-8");
+    expect(requestLogs).toHaveClass("bg-sn-raised", "text-sm", "h-7");
     expect(requestLogs.className).not.toContain("from-blue-600");
     // 列表展开时选中外观在页面上，分区标题不再重复一份。
     expect(runtimeHeader).not.toHaveClass("bg-sn-raised");
@@ -508,7 +508,9 @@ describe("AppShell navigation layout", () => {
     expect(moderation).toHaveAttribute("href", "/access/content-moderation");
     expect(moderation).toHaveAttribute("aria-current", "page");
     expect(
-      screen.getByRole("heading", { name: /Content Moderation|内容审核|Модерация контента/i }),
+      within(screen.getByRole("banner")).getByText(
+        /Content Moderation|内容审核|Модерация контента/i,
+      ),
     ).toBeInTheDocument();
 
     // 展开的列表里子项只有文字；菜单配的图标出现在收起后的分区浮层里。
@@ -529,7 +531,9 @@ describe("AppShell navigation layout", () => {
     renderShell("/runtime/content-moderation");
 
     expect(
-      screen.getByRole("heading", { name: /Content Moderation|内容审核|Модерация контента/i }),
+      within(screen.getByRole("banner")).getByText(
+        /Content Moderation|内容审核|Модерация контента/i,
+      ),
     ).toBeInTheDocument();
   });
 

@@ -44,7 +44,7 @@ export function ImageParameterFields({
   const { t } = useTranslation();
 
   return (
-    <div className="grid grid-cols-3 gap-2.5" data-testid="image-generation-parameters">
+    <div className="grid grid-cols-3 gap-2" data-testid="image-generation-parameters">
       {shape ? (
         <>
           <FormField label={t("image_generation.aspect_ratio_label")} reserveMeta={false} className="min-w-0">

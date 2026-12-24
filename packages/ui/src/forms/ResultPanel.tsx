@@ -78,7 +78,7 @@ export function ResultPanel({
 
         {actions ? (
           <div
-            className="sn-fade-up mt-7 flex flex-wrap items-center justify-center gap-2.5"
+            className="sn-fade-up mt-7 flex flex-wrap items-center justify-center gap-2"
             style={{ animationDelay: "280ms" }}
           >
             {actions}

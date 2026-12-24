@@ -39,7 +39,7 @@ export function ProxyEgressCell({
   }
   if (!status) {
     return (
-      <StatusTag size="sm" tone="ok">
+      <StatusTag tone="ok">
         {t("proxies.egress_ok")}
       </StatusTag>
     );
@@ -71,10 +71,10 @@ export function ProxyEgressCell({
   return (
     <HoverTooltip content={tooltip} className="max-w-full">
       <div className="min-w-0" data-testid="proxy-egress-open">
-        <StatusTag size="sm" tone="bad" className="max-w-full">
+        <StatusTag tone="bad" className="max-w-full">
           <span className="truncate">{t("proxies.egress_open", { reason })}</span>
         </StatusTag>
-        <p className="mt-1 truncate text-xs text-sn-label3">
+        <p className="truncate text-xs leading-4 text-sn-label3">
           {t("proxies.egress_since", { time: formatTime(status.since, locale) })} · {next}
         </p>
       </div>

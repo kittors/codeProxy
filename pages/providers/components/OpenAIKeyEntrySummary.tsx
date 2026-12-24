@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { OpenAIProvider } from "@code-proxy/api-client";
-import { ToggleSwitch } from "@code-proxy/ui";
+import { StatusTag, Tag, ToggleSwitch } from "@code-proxy/ui";
 
 interface OpenAIKeyEntrySummaryProps {
   entries: NonNullable<OpenAIProvider["apiKeyEntries"]>;
@@ -55,28 +55,22 @@ export function OpenAIKeyEntrySummary({
               </div>
               <div className="flex flex-wrap items-center gap-2 tabular-nums sm:justify-end">
                 {!onToggleKeyEntryEnabled ? (
-                  <span
-                    className={
-                      entryEnabled
-                        ? "px-1 font-medium text-sn-label3 colorful:rounded-full colorful:bg-emerald-600/10 colorful:px-2 colorful:py-0.5 colorful:font-semibold colorful:text-emerald-700 colorful:dark:bg-emerald-500/15 colorful:dark:text-emerald-200"
-                        : "rounded-full bg-amber-500/10 px-2 py-0.5 font-semibold text-amber-700 dark:text-amber-300"
-                    }
-                  >
+                  <StatusTag tone={entryEnabled ? "ok" : "warn"}>
                     {entryEnabled ? t("providers.enabled") : t("providers.disabled")}
-                  </span>
+                  </StatusTag>
                 ) : null}
-                <span className="rounded-full bg-sn-label/[0.05] px-2 py-0.5 text-sn-label2 dark:bg-white/[0.07] colorful:bg-emerald-600/10 colorful:text-emerald-700 colorful:dark:bg-emerald-500/15 colorful:dark:text-emerald-200">
+                <Tag className="colorful:bg-emerald-600/10 colorful:text-emerald-700 colorful:dark:bg-emerald-500/15 colorful:dark:text-emerald-200">
                   {t("providers.success_stats", { count: entryStats.success })}
-                </span>
-                <span
-                  className={
-                    entryStats.failure > 0
-                      ? "rounded-full bg-rose-500/10 px-2 py-0.5 text-rose-700 dark:text-rose-300"
-                      : "rounded-full bg-sn-label/[0.05] px-2 py-0.5 text-sn-label2 dark:bg-white/[0.07] colorful:bg-rose-600/10 colorful:text-rose-700 colorful:dark:bg-rose-500/15 colorful:dark:text-rose-200"
-                  }
-                >
-                  {t("providers.failed_stats", { count: entryStats.failure })}
-                </span>
+                </Tag>
+                {entryStats.failure > 0 ? (
+                  <StatusTag tone="bad" dot={false} className="tabular-nums">
+                    {t("providers.failed_stats", { count: entryStats.failure })}
+                  </StatusTag>
+                ) : (
+                  <Tag className="colorful:bg-rose-600/10 colorful:text-rose-700 colorful:dark:bg-rose-500/15 colorful:dark:text-rose-200">
+                    {t("providers.failed_stats", { count: entryStats.failure })}
+                  </Tag>
+                )}
                 {onToggleKeyEntryEnabled ? (
                   <ToggleSwitch
                     checked={entryEnabled}

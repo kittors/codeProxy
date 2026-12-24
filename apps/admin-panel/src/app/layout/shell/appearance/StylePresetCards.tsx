@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "satin-ui/react";
-import { cn, type StylePresetId } from "@code-proxy/ui";
+import { cn, Tag, type StylePresetId } from "@code-proxy/ui";
 
 /*
  * 两套风格的选择卡。卡片里的缩略图是写死的示意（不挂外观变体），不管当前是什么风格，
@@ -99,7 +99,7 @@ export function StylePresetCards({
             aria-checked={selected}
             onClick={() => onSelect(preset)}
             className={cn(
-              "flex min-w-0 flex-col gap-3 rounded-xl border bg-sn-raised p-3.5 text-left transition-[background-color,border-color,box-shadow] duration-150",
+              "flex min-w-0 flex-col gap-3 rounded-xl border bg-sn-raised p-3 text-left transition-[background-color,border-color,box-shadow] duration-150",
               selected
                 ? "border-sn-accent shadow-[0_0_0_1px_var(--sn-accent)]"
                 : "border-sn-line hover:border-sn-line-control-hover hover:bg-sn-hover-solid",
@@ -113,10 +113,10 @@ export function StylePresetCards({
                   {t(`appearance.preset_${preset}`)}
                 </span>
                 {selected ? (
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-sn-accent px-2 py-0.5 text-2xs font-semibold text-sn-on-primary">
-                    <Icon name="check" size={11} />
+                  <Tag tone="neutral" className="!bg-sn-accent !text-sn-on-primary">
+                    <Icon name="check" size={12} />
                     {t("appearance.preset_current")}
-                  </span>
+                  </Tag>
                 ) : null}
               </span>
               <span className="mt-1 block text-xs text-sn-label3">

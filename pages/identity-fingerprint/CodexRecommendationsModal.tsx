@@ -16,6 +16,7 @@ import {
   Modal,
   Skeleton,
   SkeletonLines,
+  Tag,
   type DataGridColumn,
 } from "@code-proxy/ui";
 import { codexFromRecommendation } from "./codexRecommendation";
@@ -256,13 +257,13 @@ export function CodexRecommendationsModal({
             onClick={() => void loadRecommendations()}
             disabled={loading}
           >
-            <RefreshCw size={15} className={loading ? "motion-safe:animate-spin" : ""} />
+            <RefreshCw size={16} className={loading ? "motion-safe:animate-spin" : ""} />
             {t("common.refresh")}
           </Button>
         }
         footer={
           <>
-            <Button variant="ghost" onClick={onClose}>
+            <Button variant="secondary" onClick={onClose}>
               {t("common.cancel")}
             </Button>
             <Button
@@ -270,7 +271,7 @@ export function CodexRecommendationsModal({
               onClick={() => setConfirmApplyOpen(true)}
               disabled={!selected || (loading && items.length === 0) || applying}
             >
-              <Check size={15} />
+              <Check size={16} />
               {t("identity_fingerprint.recommend_apply_selected")}
             </Button>
           </>
@@ -340,7 +341,7 @@ export function CodexRecommendationsModal({
 }
 
 // 详情区是一层无边淡底；里面的差异、样本、请求头只是一行行文字，不再各垫一块白底（弹窗里叠三层）。
-const DETAIL_BOX = "min-w-0 rounded-2xl bg-sn-subtle p-4";
+const DETAIL_BOX = "min-w-0 rounded-xl bg-sn-subtle p-4";
 
 function RecommendationDetail({
   item,
@@ -387,9 +388,9 @@ function RecommendationDetail({
             })}
           </p>
         </div>
-        <span className="shrink-0 rounded-full bg-sn-active px-2 py-0.5 text-xs font-semibold text-sn-label2 tabular-nums">
+        <Tag className="!bg-sn-active">
           {t("identity_fingerprint.recommend_count", { count: item.count })}
-        </span>
+        </Tag>
       </div>
 
       {/* 先看「和现在有什么不同」，再看完整的将写入值。 */}

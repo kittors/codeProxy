@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Ban, CalendarClock, Eye, Pencil } from "@code-proxy/ui/icons";
+import { Ban, CalendarClock, Eye, Pencil, Plus } from "@code-proxy/ui/icons";
 import { identityApi, type TenantIdentity } from "@code-proxy/api-client";
 import {
   Button,
   DataGrid,
-  GRID_ROW_ACTIONS_COLUMN,
+  gridRowActionsColumn,
   GRID_WIDTH,
   GridRowActions,
+  PageHeader,
   StatusTag,
   useToast,
   type DataGridColumn,
@@ -131,10 +132,9 @@ export function TenantsPage() {
       {
         id: "status",
         header: t("identity_admin.status"),
-        width: GRID_WIDTH.compact,
+        width: GRID_WIDTH.status,
         cell: (item) => (
           <StatusTag
-            size="sm"
             tone={
               item.effective_status === "active"
                 ? "ok"
@@ -165,7 +165,7 @@ export function TenantsPage() {
       {
         id: "actions",
         header: t("identity_admin.actions"),
-        ...GRID_ROW_ACTIONS_COLUMN,
+        ...gridRowActionsColumn(can("platform.tenants.update") ? 4 : 1),
         cell: (item) => {
           // 没有权限：整列都没有这几个按钮（visible）。系统租户：只是这一行不能改，
           // 位置留空（unavailable），查看按钮和别的行对齐。
@@ -173,6 +173,7 @@ export function TenantsPage() {
           const isSystemTenant = item.type === "system";
           return (
             <GridRowActions
+              maxInline={4}
               moreLabel={t("common.more_actions")}
               actions={[
                 {
@@ -268,17 +269,18 @@ export function TenantsPage() {
     <section data-page-fill="always" className="flex flex-1 flex-col">
       {/* 不再包一层卡片：外壳内容区就是这一页的面板，标题和表格直接落在上面（同请求日志页）。 */}
       <div className="flex min-h-0 flex-1 flex-col">
-        <div className="flex flex-wrap items-start justify-between gap-3 pb-3">
-          <div>
-            <h2 className="text-base font-semibold text-sn-label">{t("identity_admin.tenants_title")}</h2>
-            <p className="text-sm text-sn-label3">{t("identity_admin.tenants_description")}</p>
-          </div>
-          <PermissionGate permission="platform.tenants.create">
-            <Button variant="primary" onClick={() => setCreateOpen(true)}>
-              {t("identity_admin.new_tenant")}
-            </Button>
-          </PermissionGate>
-        </div>
+        <PageHeader
+          title={t("shell.nav_tenants")}
+          description={t("identity_admin.tenants_description")}
+          actions={
+            <PermissionGate permission="platform.tenants.create">
+              <Button variant="primary" onClick={() => setCreateOpen(true)}>
+                <Plus size={16} />
+                {t("identity_admin.new_tenant")}
+              </Button>
+            </PermissionGate>
+          }
+        />
 
         {/* 表格 fill 铺满页面剩余高度、再多就内部滚动：加载、空、行少、行多都是同一个框，分页条和横向滚动条不随行数移动；不设最小高度保底——页面高度被窗口钉死，保底只会在矮窗口下把表格挤出页面（见请求日志页）。 */}
         <div className="flex min-h-0 flex-1 flex-col">

@@ -146,7 +146,7 @@ export function useAuthFilesSharing({
             tenants={copies}
             label={t("auth_files.tenant_copies_badge", { count: copies.length })}
             lead={t("auth_files.tenant_copies_lead")}
-            icon={<Copy size={11} aria-hidden="true" />}
+            icon={<Copy size={12} aria-hidden="true" />}
             testId="auth-file-tenant-copies"
           />
           {duplicate ? (
@@ -154,7 +154,7 @@ export function useAuthFilesSharing({
               tone="warning"
               label={t("auth_files.duplicates_shared_badge")}
               tooltip={t("auth_files.duplicates_shared_tooltip")}
-              icon={<Copy size={11} aria-hidden="true" />}
+              icon={<Copy size={12} aria-hidden="true" />}
               testId="auth-file-duplicates-shared"
             />
           ) : null}
@@ -163,7 +163,7 @@ export function useAuthFilesSharing({
               tenants={elsewhereTenants}
               label={t("auth_files.copies_elsewhere_badge", { count: elsewhereTenants.length })}
               lead={t("auth_files.copies_elsewhere_lead")}
-              icon={<Copy size={11} aria-hidden="true" />}
+              icon={<Copy size={12} aria-hidden="true" />}
               testId="auth-file-copies-elsewhere"
             />
           ) : elsewhere > 0 ? (
@@ -171,7 +171,7 @@ export function useAuthFilesSharing({
               tone="warning"
               label={t("auth_files.copies_elsewhere_badge", { count: elsewhere })}
               tooltip={t("auth_files.copies_elsewhere_tooltip")}
-              icon={<Copy size={11} aria-hidden="true" />}
+              icon={<Copy size={12} aria-hidden="true" />}
               testId="auth-file-copies-elsewhere"
             />
           ) : null}

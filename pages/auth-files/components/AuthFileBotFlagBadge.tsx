@@ -35,7 +35,7 @@ export function AuthFileBotFlagBadge({ flagged, source, dense }: AuthFileBotFlag
           dense ? "h-5 px-1.5" : "h-5 px-2",
         ].join(" ")}
       >
-        <AlertTriangle size={11} className="shrink-0" />
+        <AlertTriangle size={12} className="shrink-0" />
         <span>{label}</span>
       </span>
     </HoverTooltip>

@@ -151,13 +151,13 @@ export function ModelTargetInput({
                   role="option"
                   aria-selected={index === active}
                   className={cn(
-                    "flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs",
+                    "flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-xs",
                     index === active ? "bg-sn-hover text-sn-label" : "text-sn-label2",
                   )}
                   onMouseEnter={() => setActive(index)}
                   onClick={() => choose(option.value)}
                 >
-                  {option.icon ?? <VendorIcon modelId={option.value} size={13} />}
+                  {option.icon ?? <VendorIcon modelId={option.value} size={14} />}
                   <span className="min-w-0 flex-1 truncate font-mono">{option.value}</span>
                 </div>
               ))}

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../primitives/Button";
 import { Checkbox } from "../primitives/Checkbox";
+import { CountBadge } from "../feedback/CountBadge";
 import { NumberFlowText } from "../feedback/NumberFlow";
 import { SegmentedControl } from "../forms/SegmentedControl";
 import { GridPopover } from "./GridPopover";
@@ -69,16 +70,15 @@ export function GridViewMenu<T>({
   return (
     <>
       <Button
-        size="sm"
+        size="md"
         aria-haspopup="dialog"
         aria-expanded={Boolean(anchor)}
         onClick={(event) => setAnchor(anchor ? null : event.currentTarget)}
-        className="h-8 px-3 text-xs"
       >
-        <Icon name="sliders-horizontal" size={13} />
+        <Icon name="sliders-horizontal" size={14} />
         {t("data_grid.view")}
         {hiddenCount > 0 ? (
-          <span className="sn-badge sn-soft ml-0.5 tabular-nums">
+          <CountBadge className="ml-0.5 inline-flex items-center">
             <NumberFlowText
               effect="fade"
               template={t("data_grid.hidden_count", { count: hiddenCount, skipInterpolation: true })}
@@ -86,7 +86,7 @@ export function GridViewMenu<T>({
                 count: { value: hiddenCount, format: (v) => String(Math.round(v)) },
               }}
             />
-          </span>
+          </CountBadge>
         ) : null}
       </Button>
       <GridPopover
@@ -96,7 +96,7 @@ export function GridViewMenu<T>({
         align="end"
         label={t("data_grid.view")}
       >
-        <div className="flex w-64 flex-col p-2.5">
+        <div className="flex w-64 flex-col p-2">
           <p className="px-1.5 pb-1.5 pt-0.5 text-xs font-semibold text-[var(--sn-label)]">
             {t("data_grid.density")}
           </p>
@@ -132,7 +132,7 @@ export function GridViewMenu<T>({
                   value: item,
                   label: (
                     <>
-                      <Icon name={item === "grid" ? "layout-grid" : "rows-3"} size={13} />
+                      <Icon name={item === "grid" ? "layout-grid" : "rows-3"} size={14} />
                       {t(`data_grid.lines_${item}`)}
                     </>
                   ),
@@ -156,7 +156,7 @@ export function GridViewMenu<T>({
                 <label
                   key={column.id}
                   className={[
-                    "flex h-8 items-center gap-2.5 rounded-lg px-2 text-sm transition-colors",
+                    "flex h-8 items-center gap-2 rounded-lg px-2 text-sm transition-colors",
                     locked
                       ? "cursor-default text-sn-label3"
                       : "cursor-pointer text-sn-label2 hover:bg-sn-hover hover:text-sn-label",
@@ -191,7 +191,7 @@ export function GridViewMenu<T>({
               }}
               className="inline-flex h-8 w-full items-center gap-2 rounded-lg px-2 text-xs font-medium text-sn-label2 transition-colors hover:bg-sn-hover hover:text-sn-label"
             >
-              <Icon name="rotate-ccw" size={13} />
+              <Icon name="rotate-ccw" size={14} />
               {t("data_grid.reset_view")}
             </button>
           </div>

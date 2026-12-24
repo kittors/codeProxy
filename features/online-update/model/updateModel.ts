@@ -2,6 +2,7 @@ import type {
   UpdateCheckResponse,
   UpdateProgressResponse,
 } from "@code-proxy/api-client/endpoints/update";
+import { formatBytes as formatDomainBytes } from "@code-proxy/domain";
 
 /** Pure helpers describing an update. No transport, no React. */
 
@@ -74,16 +75,14 @@ export const progressPercent = (progress?: UpdateProgressResponse | null) => {
 
 export const formatBytes = (bytes?: number) => {
   if (typeof bytes !== "number" || !Number.isFinite(bytes) || bytes <= 0) return "";
-  const units = ["B", "kB", "MB", "GB"];
-  let value = bytes;
-  let unit = 0;
-  while (value >= 1000 && unit < units.length - 1) {
-    value /= 1000;
-    unit += 1;
-  }
   // One decimal above bytes, matching how docker itself prints layer sizes, so the
   // panel and `docker pull` output read the same.
-  return `${unit === 0 ? Math.round(value) : value.toFixed(1)}${units[unit]}`;
+  return formatDomainBytes(bytes, {
+    base: 1000,
+    units: ["B", "kB", "MB", "GB"],
+    space: false,
+    fractionDigits: 1,
+  });
 };
 
 export const updateDisplayVersion = (info: UpdateCheckResponse) => {

@@ -75,7 +75,7 @@ describe("MenuFormDrawer", () => {
       /embedded page's address stops working/,
     );
 
-    await user.click(within(drawer).getByRole("button", { name: "Create menu" }));
+    await user.click(within(drawer).getByRole("button", { name: "New menu" }));
     expect(onSubmit).not.toHaveBeenCalled();
     const code = within(drawer).getByLabelText(/^Menu code/);
     await waitFor(() => expect(code).toHaveAttribute("aria-invalid", "true"));
@@ -92,7 +92,7 @@ describe("MenuFormDrawer", () => {
     await user.type(path, "/runtime/page");
     await user.type(code, "custom.page");
     await user.type(within(drawer).getByRole("textbox", { name: "Label key" }), "custom.page");
-    await user.click(within(drawer).getByRole("button", { name: "Create menu" }));
+    await user.click(within(drawer).getByRole("button", { name: "New menu" }));
     expect(onSubmit).toHaveBeenCalledWith(
       expect.objectContaining({ code: "custom.page", path: "/runtime/page", type: "menu" }),
     );

@@ -78,7 +78,7 @@ export function ClusterDetailsDrawer({
       open={open}
       title={title}
       description={description}
-      icon={node || !showDatabase ? <Server size={18} aria-hidden="true" /> : <Database size={18} aria-hidden="true" />}
+      icon={node || !showDatabase ? <Server size={20} aria-hidden="true" /> : <Database size={20} aria-hidden="true" />}
       widthClassName="w-[min(640px,100vw)]"
       onClose={onClose}
     >

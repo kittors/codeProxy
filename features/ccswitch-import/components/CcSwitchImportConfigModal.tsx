@@ -214,23 +214,23 @@ export function CcSwitchImportConfigModal({
       }
       icon={<CcSwitchClientIcon clientType={draft.clientType} className="h-5 w-5" />}
       size="xl"
-      bodyHeightClassName="max-h-[78vh]"
+      bodyHeightClassName="max-h-[min(640px,calc(100dvh-140px))]"
       onClose={onClose}
       onSubmitShortcut={submit}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="secondary" onClick={onClose}>
             {t("common.cancel")}
           </Button>
           <Button type="submit" form={FORM_ID} variant="primary">
-            {t("common.save")}
+            {t(mode === "create" ? "common.create" : "common.save")}
           </Button>
         </>
       }
     >
       <div className="space-y-6">
         {mode === "create" ? (
-          <div className="space-y-2.5">
+          <div className="space-y-2">
             <div id={appLabelId} className="text-sm font-medium text-sn-label">
               {t("ccswitch.config_app")}
             </div>

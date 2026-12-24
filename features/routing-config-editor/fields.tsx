@@ -1,26 +1,42 @@
 import { CircleAlert } from "@code-proxy/ui/icons";
-import { HoverTooltip } from "@code-proxy/ui";
+import { FormField, HoverTooltip, Tag } from "@code-proxy/ui";
 
 export function Field({
   label,
   hint,
   tooltip,
+  required = false,
+  optional = false,
+  error,
   children,
 }: {
   label: string;
   hint?: string;
   tooltip?: string;
+  required?: boolean;
+  optional?: boolean;
+  error?: string;
   children: React.ReactNode;
 }) {
   return (
-    <div className="space-y-2">
-      <div className="flex items-center gap-2">
-        <div className="text-sm font-semibold text-sn-label">{label}</div>
-        {tooltip ? <InfoTooltip content={tooltip} /> : null}
-      </div>
-      {hint ? <div className="text-xs text-sn-label3">{hint}</div> : null}
+    <FormField
+      label={
+        tooltip ? (
+          <span className="inline-flex items-center gap-1.5">
+            <span>{label}</span>
+            <InfoTooltip content={tooltip} />
+          </span>
+        ) : (
+          label
+        )
+      }
+      required={required}
+      optional={optional}
+      description={hint}
+      error={error}
+    >
       {children}
-    </div>
+    </FormField>
   );
 }
 
@@ -52,12 +68,12 @@ export function renderChannelTags(tags: string[]) {
   return (
     <span aria-hidden="true" className="flex shrink-0 flex-wrap gap-1">
       {tags.map((tag) => (
-        <span
+        <Tag
           key={tag}
-          className="inline-flex items-center rounded-full px-2 py-0.5 text-2xs font-semibold bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07] colorful:bg-sky-50 colorful:text-sky-700 colorful:dark:bg-sky-500/15 colorful:dark:text-sky-200"
+          className="colorful:bg-sky-50 colorful:text-sky-700 colorful:dark:bg-sky-500/15 colorful:dark:text-sky-200"
         >
           {tag}
-        </span>
+        </Tag>
       ))}
     </span>
   );

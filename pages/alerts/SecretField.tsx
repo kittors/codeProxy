@@ -104,7 +104,7 @@ export function SecretField({
       {stored && !value.clear ? (
         <p className="break-all text-xs leading-5 text-sn-label3">
           {t("alerts_page.secret.current")}
-          <code className="ml-1 rounded-md bg-sn-subtle px-1.5 py-px font-mono text-2xs text-sn-label2">
+          <code className="ml-1 rounded bg-sn-subtle px-1.5 py-0.5 font-mono text-2xs text-sn-label2">
             {value.masked}
           </code>
         </p>

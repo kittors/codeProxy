@@ -1,13 +1,23 @@
-import { createContext, useContext, useMemo, type ReactNode } from "react";
+import { createContext, useContext, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { CircleCheck, Hourglass } from "@code-proxy/ui/icons";
+import { CircleCheck, LoaderCircle } from "@code-proxy/ui/icons";
 import {
   MONITOR_IN_FLIGHT_STAGES,
   type MonitorInFlight,
   type MonitorInFlightAccount,
   type MonitorInFlightRequest,
 } from "@code-proxy/api-client";
-import { Card, DataGrid, NumberFlowText, type DataGridColumn } from "@code-proxy/ui";
+import {
+  Card,
+  DataGrid,
+  GridTwoLineCell,
+  NumberFlowText,
+  StatusTag,
+  Tag,
+  usePrefersReducedMotion,
+  type DataGridColumn,
+  type StatusTagTone,
+} from "@code-proxy/ui";
 import { formatMonitorDuration } from "../model/monitorFormat";
 import { useLiveNow } from "../hooks/useLiveNow";
 import { usePageVisible } from "../hooks/usePageVisible";
@@ -23,15 +33,14 @@ const KNOWN_STAGES: ReadonlySet<string> = new Set(MONITOR_IN_FLIGHT_STAGES);
 
 // 阶段小标签：状态色淡底加同色圆点，深浅色由同一组类名覆盖（与请求详情的小标签同一套）。
 // 圆点是静止的：这张表每 5 秒刷新，任何闪烁、呼吸效果都会让整张表看起来在跳。
-const STAGE_TONE: Record<string, string> = {
-  preparing: "bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]",
-  queued: "bg-amber-500/10 text-amber-700 dark:text-amber-300",
-  waiting: "bg-amber-500/10 text-amber-700 dark:text-amber-300",
-  upstream: "bg-sky-500/10 text-sky-700 dark:text-sky-300",
-  first_token: "bg-sky-500/10 text-sky-700 dark:text-sky-300",
-  streaming: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+const STAGE_STATUS_TONE: Record<string, StatusTagTone> = {
+  preparing: "neutral",
+  queued: "warn",
+  waiting: "warn",
+  upstream: "run",
+  first_token: "run",
+  streaming: "ok",
 };
-const NEUTRAL_TONE = STAGE_TONE.preparing;
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
@@ -73,6 +82,154 @@ function newestFirst(requests: readonly MonitorInFlightRequest[], receivedAt: nu
   );
 }
 
+const SWAP_MS = 280;
+const SWAP_EASE = "cubic-bezier(0.37, 0, 0.63, 1)";
+type SwapItem = { view: string; node: ReactNode };
+
+function clearSwapStyles(el: HTMLDivElement | null) {
+  if (!el) return;
+  for (const prop of ["height", "overflow", "transition", "position", "inset", "opacity", "pointerEvents"] as const) {
+    el.style[prop] = "";
+  }
+  if (!el.getAttribute("style")) el.removeAttribute("style");
+}
+
+/**
+ * 空状态、错误态与表格互换时交叉淡入淡出，同时外层高度按与表格行一致的 280ms 曲线平滑过渡；
+ * 退场层标 aria-hidden 与 inert，读屏只读当前视图。减弱动态时直接切换。
+ */
+function ViewSwap({ view, children }: { view: string; children: ReactNode }) {
+  const reduced = usePrefersReducedMotion();
+  const [swap, setSwap] = useState<{ view: string; prev: SwapItem | null }>({ view, prev: null });
+  const lastRef = useRef<SwapItem>({ view, node: children });
+  const outerRef = useRef<HTMLDivElement>(null);
+  const refs = useRef<Record<string, HTMLDivElement | null>>({});
+  const animRef = useRef<{ active: boolean; anims: Animation[] }>({ active: false, anims: [] });
+
+  const stopAnims = () => {
+    for (const anim of animRef.current.anims) anim.cancel();
+    animRef.current.anims = [];
+  };
+
+  useLayoutEffect(() => () => stopAnims(), []);
+
+  if (swap.view !== view) {
+    setSwap({ view, prev: reduced ? null : lastRef.current });
+  }
+
+  useLayoutEffect(() => {
+    lastRef.current = { view, node: children };
+  });
+
+  useLayoutEffect(() => {
+    const outer = outerRef.current;
+    const prevItem = swap.prev;
+    const curEl = refs.current[swap.view] ?? null;
+    if (!prevItem || reduced) {
+      stopAnims();
+      animRef.current.active = false;
+      clearSwapStyles(outer);
+      clearSwapStyles(curEl);
+      if (prevItem) setSwap({ view: swap.view, prev: null });
+      return undefined;
+    }
+    const prevEl = refs.current[prevItem.view] ?? null;
+    if (!outer || !prevEl || !curEl) {
+      stopAnims();
+      animRef.current.active = false;
+      setSwap({ view: swap.view, prev: null });
+      return undefined;
+    }
+    // Batch Read：在取消上一轮动画前先读当前容器高度与退场层透明度，再测新层自然高度
+    const fromH = animRef.current.active ? outer.getBoundingClientRect().height : prevEl.getBoundingClientRect().height;
+    const parsedOp = Number.parseFloat(getComputedStyle(prevEl).opacity);
+    const prevOp = Number.isFinite(parsedOp) ? parsedOp : 1;
+    stopAnims();
+    const toH = curEl.getBoundingClientRect().height;
+
+    outer.style.overflow = "hidden";
+    outer.style.height = `${fromH}px`;
+    prevEl.style.position = "absolute";
+    prevEl.style.inset = "0 0 auto 0";
+    prevEl.style.pointerEvents = "none";
+    prevEl.style.opacity = `${prevOp}`;
+    curEl.style.position = "relative";
+    curEl.style.opacity = "0";
+    animRef.current.active = true;
+
+    const timing: KeyframeAnimationOptions = { duration: SWAP_MS, easing: SWAP_EASE, fill: "forwards" };
+    const aOuter = outer.animate?.([{ height: `${fromH}px` }, { height: `${toH}px` }], timing);
+    const aPrev = prevEl.animate?.([{ opacity: prevOp }, { opacity: 0 }], timing);
+    const aCur = curEl.animate?.([{ opacity: 0 }, { opacity: 1 }], timing);
+    const anims = [aOuter, aPrev, aCur].filter((a): a is Animation => Boolean(a));
+    animRef.current.anims = anims;
+
+    const endAt = performance.now() + SWAP_MS + 160;
+    let timer = 0;
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      if (timer) clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVis);
+      stopAnims();
+      animRef.current.active = false;
+      clearSwapStyles(outer);
+      clearSwapStyles(curEl);
+      setSwap((s) => (s.view === swap.view && s.prev ? { view: s.view, prev: null } : s));
+    };
+    const onVis = () => {
+      if (document.visibilityState === "visible" && performance.now() >= endAt) finish();
+    };
+    if (!aOuter || !aPrev || !aCur) {
+      finish();
+      return undefined;
+    }
+    document.addEventListener("visibilitychange", onVis);
+    // 等真实动画 finished 再卸载退场层，避免主线程卡顿时兜底定时器提前切断交叉淡入淡出
+    aOuter.finished?.then(finish, finish);
+    timer = window.setTimeout(() => {
+      if (done) return;
+      if (document.visibilityState === "visible" && aOuter.playState === "running") {
+        timer = window.setTimeout(finish, 1000);
+        return;
+      }
+      finish();
+    }, SWAP_MS + 160);
+
+    return () => {
+      done = true;
+      if (timer) clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, [swap.view, swap.prev, reduced]);
+
+  const activePrev = swap.view === view && !reduced ? swap.prev : null;
+  const items: Array<{ item: SwapItem; leaving: boolean }> = activePrev
+    ? [
+        { item: activePrev, leaving: true },
+        { item: { view, node: children }, leaving: false },
+      ]
+    : [{ item: { view, node: children }, leaving: false }];
+
+  return (
+    <div ref={outerRef} className="relative">
+      {items.map(({ item, leaving }) => (
+        <div
+          key={item.view}
+          ref={(el) => {
+            refs.current[item.view] = el;
+          }}
+          aria-hidden={leaving || undefined}
+          inert={leaving || undefined}
+        >
+          {item.node}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /** 距上次拉取过了多久由共享时钟算（useLiveNow），只有耗时文字每秒更新，表格本身不重渲染。 */
 const InFlightClock = createContext<{ receivedAt: number; running: boolean }>({ receivedAt: 0, running: false });
 
@@ -110,7 +267,7 @@ export function InFlightCard({
     <Card
       title={
         <MonitorCardTitle
-          icon={Hourglass}
+          icon={LoaderCircle}
           label={t("monitor_center.in_flight.title")}
           note={
             inFlight
@@ -144,35 +301,35 @@ export function InFlightCard({
       }
       loading={!inFlight && !error}
     >
-      <div key={view} className="sn-fade-up">
-          {view === "error" ? (
-            <MonitorInlineNotice
-              icon={Hourglass}
-              title={t("monitor_center.in_flight.load_failed")}
-              className="py-6"
+      <ViewSwap view={view}>
+        {view === "error" ? (
+          <MonitorInlineNotice
+            icon={LoaderCircle}
+            title={t("monitor_center.in_flight.load_failed")}
+            className="py-6"
+          />
+        ) : view === "empty" ? (
+          <MonitorInlineNotice
+            icon={CircleCheck}
+            title={t("monitor_center.in_flight.empty")}
+            description={t("monitor_center.in_flight.empty_hint")}
+            className="py-6"
+          />
+        ) : (
+          // 卡片里的小表：不再套外框，按行收高、最高 24rem 后表内滚动；放不下时横向在表格里滚。
+          <InFlightClock.Provider value={clock}>
+            <DataGrid<MonitorInFlightRequest>
+              frame={false}
+              label={t("monitor_center.in_flight.title")}
+              columns={columns}
+              rows={rows}
+              rowKey={(request) => request.request_id || `${request.started_at}-${request.path}`}
+              maxHeight="24rem"
+              rowMotion="live"
             />
-          ) : view === "empty" ? (
-            <MonitorInlineNotice
-              icon={CircleCheck}
-              title={t("monitor_center.in_flight.empty")}
-              description={t("monitor_center.in_flight.empty_hint")}
-              className="py-6"
-            />
-          ) : (
-            // 卡片里的小表：不再套外框，按行收高、最高 24rem 后表内滚动；放不下时横向在表格里滚。
-            <InFlightClock.Provider value={clock}>
-              <DataGrid<MonitorInFlightRequest>
-                frame={false}
-                label={t("monitor_center.in_flight.title")}
-                columns={columns}
-                rows={rows}
-                rowKey={(request) => request.request_id || `${request.started_at}-${request.path}`}
-                maxHeight="24rem"
-                rowMotion="live"
-              />
-            </InFlightClock.Provider>
-          )}
-      </div>
+          </InFlightClock.Provider>
+        )}
+      </ViewSwap>
     </Card>
   );
 }
@@ -191,46 +348,52 @@ function useInFlightColumns(): DataGridColumn<MonitorInFlightRequest>[] {
         width: 120,
         overflowTooltip: false,
         cell: (request) => (
-          <span className="flex flex-col whitespace-nowrap" title={request.request_id || undefined}>
-            <span className="tabular-nums text-sn-label">{clockOf(request.started_at)}</span>
-            <span className="text-xs tabular-nums text-sn-label3">
-              <Running baseMs={request.elapsed_ms}>
-                {(ms) => t("monitor_center.in_flight.elapsed", { duration: formatMonitorDuration(ms) })}
-              </Running>
-            </span>
-          </span>
+          <GridTwoLineCell
+            className="whitespace-nowrap"
+            title={request.request_id || undefined}
+            primary={<span className="tabular-nums text-sn-label">{clockOf(request.started_at)}</span>}
+            secondary={
+              <span className="text-xs tabular-nums text-sn-label3">
+                <Running baseMs={request.elapsed_ms}>
+                  {(ms) => t("monitor_center.in_flight.elapsed", { duration: formatMonitorDuration(ms) })}
+                </Running>
+              </span>
+            }
+          />
         ),
       },
       {
         id: "stage",
         header: t("monitor_center.in_flight.col_stage"),
-        width: 156,
+        width: 184,
         overflowTooltip: false,
         cell: (request) => {
           const known = KNOWN_STAGES.has(request.stage);
           return (
-            <span className="flex flex-col items-start whitespace-nowrap">
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium ${STAGE_TONE[request.stage] ?? NEUTRAL_TONE}`}
-              >
-                <span aria-hidden="true" className="size-1.5 rounded-full bg-current opacity-80" />
-                {known ? t(`monitor_center.in_flight.stage.${request.stage}`) : request.stage || "—"}
-              </span>
-              <Running baseMs={request.stage_elapsed_ms}>
-                {(inStage) => {
-                  const slow = known && request.stage !== "streaming" && inStage >= IN_FLIGHT_SLOW_STAGE_MS;
-                  return (
-                    <span
-                      data-slow={slow ? "true" : undefined}
-                      className={`mt-1 text-xs tabular-nums transition-colors duration-300 ${slow ? "font-medium text-amber-700 dark:text-amber-300" : "text-sn-label3"}`}
-                      title={slow ? t("monitor_center.in_flight.slow_hint") : undefined}
-                    >
-                      {t("monitor_center.in_flight.in_stage", { duration: formatMonitorDuration(inStage) })}
-                    </span>
-                  );
-                }}
-              </Running>
-            </span>
+            <GridTwoLineCell
+              className="whitespace-nowrap"
+              primary={
+                <StatusTag tone={STAGE_STATUS_TONE[request.stage] ?? "neutral"}>
+                  {known ? t(`monitor_center.in_flight.stage.${request.stage}`) : request.stage || "—"}
+                </StatusTag>
+              }
+              secondary={
+                <Running baseMs={request.stage_elapsed_ms}>
+                  {(inStage) => {
+                    const slow = known && request.stage !== "streaming" && inStage >= IN_FLIGHT_SLOW_STAGE_MS;
+                    return (
+                      <span
+                        data-slow={slow ? "true" : undefined}
+                        className={`text-xs tabular-nums transition-colors duration-300 ${slow ? "font-medium text-amber-700 dark:text-amber-300" : "text-sn-label3"}`}
+                        title={slow ? t("monitor_center.in_flight.slow_hint") : undefined}
+                      >
+                        {t("monitor_center.in_flight.in_stage", { duration: formatMonitorDuration(inStage) })}
+                      </span>
+                    );
+                  }}
+                </Running>
+              }
+            />
           );
         },
       },
@@ -244,21 +407,25 @@ function useInFlightColumns(): DataGridColumn<MonitorInFlightRequest>[] {
           const route = [request.method, request.path].filter(Boolean).join(" ");
           const endpoint = endpointOf(request.path);
           return (
-            <span className="flex min-w-0 flex-col">
-              <span className="flex min-w-0 items-center gap-1.5">
-                <span className="truncate text-sn-label" title={request.model || undefined}>
-                  {request.model || "—"}
-                </span>
-                {request.stream ? (
-                  <span className="shrink-0 rounded-md bg-sn-label/[0.05] px-1.5 text-2xs leading-5 text-sn-label2 dark:bg-white/[0.07]">
-                    {t("monitor_center.in_flight.stream")}
+            <GridTwoLineCell
+              primary={
+                <span className="flex min-w-0 items-center gap-1.5">
+                  <span className="truncate text-sn-label" title={request.model || undefined}>
+                    {request.model || "—"}
                   </span>
-                ) : null}
-              </span>
-              <span className="mt-0.5 truncate text-xs text-sn-label3" title={route || undefined}>
-                {endpoint || route || "—"}
-              </span>
-            </span>
+                  {request.stream ? (
+                    <Tag tone="neutral" className="shrink-0">
+                      {t("monitor_center.in_flight.stream")}
+                    </Tag>
+                  ) : null}
+                </span>
+              }
+              secondary={
+                <span className="min-w-0 truncate text-xs text-sn-label3" title={route || undefined}>
+                  {endpoint || route || "—"}
+                </span>
+              }
+            />
           );
         },
       },
@@ -280,23 +447,27 @@ function useInFlightColumns(): DataGridColumn<MonitorInFlightRequest>[] {
             account.model && account.model !== request.model ? account.model : "",
           ].filter(Boolean);
           return (
-            <span className="flex min-w-0 flex-col">
-              <span className="truncate text-sn-label" title={accountTitle(account)}>
-                {account.label || account.auth_id}
-                {account.provider ? <span className="text-sn-label3"> · {account.provider}</span> : null}
-              </span>
-              {retried || details.length > 0 ? (
-                <span className="mt-0.5 truncate text-xs text-sn-label3">
-                  {retried ? (
-                    <span className="font-medium text-amber-700 dark:text-amber-300">
-                      {t("monitor_center.in_flight.attempt", { attempt: request.attempt })}
-                    </span>
-                  ) : null}
-                  {retried && details.length > 0 ? " · " : null}
-                  {details.join(" · ")}
+            <GridTwoLineCell
+              primary={
+                <span className="min-w-0 truncate text-sn-label" title={accountTitle(account)}>
+                  {account.label || account.auth_id}
+                  {account.provider ? <span className="text-sn-label3"> · {account.provider}</span> : null}
                 </span>
-              ) : null}
-            </span>
+              }
+              secondary={
+                retried || details.length > 0 ? (
+                  <span className="min-w-0 truncate text-xs text-sn-label3">
+                    {retried ? (
+                      <span className="font-medium text-amber-700 dark:text-amber-300">
+                        {t("monitor_center.in_flight.attempt", { attempt: request.attempt })}
+                      </span>
+                    ) : null}
+                    {retried && details.length > 0 ? " · " : null}
+                    {details.join(" · ")}
+                  </span>
+                ) : undefined
+              }
+            />
           );
         },
       },
@@ -306,9 +477,14 @@ function useInFlightColumns(): DataGridColumn<MonitorInFlightRequest>[] {
         width: 128,
         overflowTooltip: false,
         cell: (request) => (
-          <span className="truncate text-sn-label2" title={request.api_key_id || undefined}>
-            {request.api_key_name || request.api_key_id || "—"}
-          </span>
+          <GridTwoLineCell
+            className="h-9"
+            primary={
+              <span className="truncate text-sn-label2" title={request.api_key_id || undefined}>
+                {request.api_key_name || request.api_key_id || "—"}
+              </span>
+            }
+          />
         ),
       },
     ],

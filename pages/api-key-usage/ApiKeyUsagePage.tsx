@@ -7,7 +7,18 @@ import {
   isApiClientError,
   type APIKeyBillingOverview,
 } from "@code-proxy/api-client";
-import { Button, DropdownMenu, LanguageSelector, PageBackground, Reveal, SkeletonSection, ThemeToggleButton, cn } from "@code-proxy/ui";
+import {
+  Button,
+  Callout,
+  DropdownMenu,
+  EmptyState,
+  LanguageSelector,
+  PageBackground,
+  Reveal,
+  SkeletonSection,
+  ThemeToggleButton,
+  cn,
+} from "@code-proxy/ui";
 import type { TimeRange } from "@features/monitor-widgets/monitor-constants";
 import { fetchPublicLogs, fetchPublicUsageSummary } from "../api-key-lookup/api";
 import {
@@ -415,13 +426,13 @@ export function ApiKeyUsagePage() {
           className="fixed inset-x-0 top-0 z-30 border-b border-sn-line bg-sn-workspace"
         >
           <div className="mx-auto flex h-14 max-w-screen-xl items-center justify-between gap-3 px-4 sm:px-6">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <LogoMark size={26} className="shrink-0" />
+            <div className="flex min-w-0 items-center gap-2">
+              <LogoMark size={24} className="shrink-0" />
               <span className="truncate whitespace-nowrap text-sm font-semibold tracking-tight text-sn-label sm:text-base">
                 {t("apikey_usage.title")}
               </span>
             </div>
-            <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+            <div className="flex shrink-0 items-center gap-1 sm:gap-2">
               {queriedKey ? (
                 <DropdownMenu.Root>
                   <DropdownMenu.Trigger asChild>
@@ -429,11 +440,11 @@ export function ApiKeyUsagePage() {
                       type="button"
                       aria-label={displayName}
                       data-testid="apikey-usage-key-menu"
-                      className="group inline-flex h-8 max-w-[36vw] items-center gap-1.5 rounded-lg border border-sn-line bg-sn-raised px-2.5 text-xs font-medium text-sn-label2 transition-[background-color,border-color,color,transform] duration-150 hover:border-sn-line-control hover:bg-sn-hover hover:text-sn-label active:scale-[0.98] sm:max-w-56 sm:text-sm"
+                      className="group inline-flex h-7 max-w-[36vw] items-center gap-1.5 rounded-lg border border-sn-line bg-sn-raised px-2 text-xs font-medium text-sn-label2 transition-[background-color,border-color,color,transform] duration-150 hover:border-sn-line-control hover:bg-sn-hover hover:text-sn-label active:scale-[0.98] sm:max-w-56 sm:text-sm"
                     >
-                      <KeyRound size={13} className="shrink-0 text-sn-label3 transition-colors group-hover:text-sn-label" />
+                      <KeyRound size={14} className="shrink-0 text-sn-label3 transition-colors group-hover:text-sn-label" />
                       <span className="min-w-0 truncate">{displayName}</span>
-                      <ChevronRight size={13} className="shrink-0 rotate-90 text-sn-label3 transition-transform duration-150 group-data-[state=open]:-rotate-90" />
+                      <ChevronRight size={14} className="shrink-0 rotate-90 text-sn-label3 transition-transform duration-150 group-data-[state=open]:-rotate-90" />
                     </button>
                   </DropdownMenu.Trigger>
                   <DropdownMenu.Portal>
@@ -480,9 +491,9 @@ export function ApiKeyUsagePage() {
           )}
         >
           {error && queriedKey ? (
-            <div className="shrink-0 rounded-xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:bg-rose-400/15 dark:text-rose-300">
+            <Callout tone="danger" role="alert" className="shrink-0">
               {error}
-            </div>
+            </Callout>
           ) : null}
 
           {queriedKey ? (
@@ -509,51 +520,34 @@ export function ApiKeyUsagePage() {
               />
 
               {activeTab !== "billing" && (expiryMeta || billingOverview?.enabled) ? (
-                <div
-                  data-testid="apikey-usage-billing-banner"
-                  className={cn(
-                    "shrink-0 flex flex-wrap items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-xs",
-                    expiryMeta?.expired
-                      ? "border-rose-500/20 bg-rose-500/8 text-rose-700 dark:text-rose-300"
-                      : expiryMeta?.soon
-                        ? "border-amber-500/20 bg-amber-500/8 text-amber-800 dark:text-amber-300"
-                        : "border-sn-line bg-sn-raised text-sn-label2",
-                  )}
-                >
-                  <div className="flex flex-wrap items-center gap-2">
-                    {expiryMeta ? (
-                      <>
-                        <CalendarClock size={14} className="shrink-0" />
-                        <span>
-                          {expiryMeta.expired
-                            ? t("billing.expiry_banner_expired", { date: expiryMeta.formatted })
-                            : t("billing.expiry_banner_active", {
-                                date: expiryMeta.formatted,
-                                days: expiryMeta.days,
-                              })}
-                        </span>
-                      </>
-                    ) : (
-                      <>
-                        <Wallet size={14} className="shrink-0 text-sn-accent-ink" />
-                        <span>
-                          {t("billing.key_banner_plans_available", {
-                            count: billingOverview?.target.plans.length ?? 0,
-                          })}
-                        </span>
-                      </>
-                    )}
-                  </div>
-                  {showBillingTab ? (
-                    <Button
-                      size="sm"
-                      variant={expiryMeta?.expired ? "primary" : "secondary"}
-                      onClick={() => setActiveTab("billing")}
-                    >
-                      <Wallet size={14} />
-                      {t("billing.view_plans_and_renew")}
-                    </Button>
-                  ) : null}
+                <div data-testid="apikey-usage-billing-banner" className="shrink-0">
+                  <Callout
+                    tone={expiryMeta?.expired ? "danger" : expiryMeta?.soon ? "warning" : "neutral"}
+                    icon={expiryMeta ? <CalendarClock size={16} /> : <Wallet size={16} />}
+                    actions={
+                      showBillingTab ? (
+                        <Button
+                          size="xs"
+                          variant={expiryMeta?.expired ? "primary" : "secondary"}
+                          onClick={() => setActiveTab("billing")}
+                        >
+                          <Wallet size={12} />
+                          {t("billing.view_plans_and_renew")}
+                        </Button>
+                      ) : undefined
+                    }
+                  >
+                    {expiryMeta
+                      ? expiryMeta.expired
+                        ? t("billing.expiry_banner_expired", { date: expiryMeta.formatted })
+                        : t("billing.expiry_banner_active", {
+                            date: expiryMeta.formatted,
+                            days: expiryMeta.days,
+                          })
+                      : t("billing.key_banner_plans_available", {
+                          count: billingOverview?.target.plans.length ?? 0,
+                        })}
+                  </Callout>
                 </div>
               ) : null}
 
@@ -600,20 +594,18 @@ export function ApiKeyUsagePage() {
           ) : (
             <div
               data-testid="apikey-usage-empty"
-              className="sn-fade-up mx-auto flex min-h-[calc(100dvh-10rem)] max-w-md flex-col items-center justify-center px-4 text-center"
+              className="sn-fade-up mx-auto flex min-h-[calc(100dvh-10rem)] max-w-md items-center justify-center"
             >
-              <LogoMark size={44} className="shrink-0" />
-              <h2 className="mt-6 text-xl font-semibold tracking-tight text-sn-label">
-                {t("apikey_usage.empty_title")}
-              </h2>
-              <p className="mt-2.5 text-sm leading-6 text-sn-label3">
-                {t("apikey_usage.empty_desc")}
-              </p>
-              <div className="mt-7">
-                <Button variant="primary" onClick={() => setKeyModalOpen(true)}>
-                  {t("apikey_lookup.query")}
-                </Button>
-              </div>
+              <EmptyState
+                icon={<LogoMark size={32} className="shrink-0" />}
+                title={t("apikey_usage.empty_title")}
+                description={t("apikey_usage.empty_desc")}
+                action={
+                  <Button variant="primary" onClick={() => setKeyModalOpen(true)}>
+                    {t("apikey_lookup.query")}
+                  </Button>
+                }
+              />
             </div>
           )}
         </main>

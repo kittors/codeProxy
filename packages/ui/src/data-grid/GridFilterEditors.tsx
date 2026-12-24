@@ -118,7 +118,7 @@ export function OptionsFilterEditor({
             return (
               <label
                 key={option.value}
-                className="group/option relative flex h-8 cursor-pointer items-center gap-2.5 rounded-lg px-2 text-sm text-sn-label2 transition-colors hover:bg-sn-hover hover:text-sn-label has-[:checked]:text-sn-label"
+                className="group/option relative flex h-8 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm text-sn-label2 transition-colors hover:bg-sn-hover hover:text-sn-label has-[:checked]:text-sn-label"
               >
                 {/* 占比条：一眼看出哪个取值占大头，筛之前就知道会剩多少行。 */}
                 {share > 0 ? (
@@ -211,7 +211,7 @@ export function RangeFilterEditor({
                   )
                 }
                 className={[
-                  "h-7 rounded-[var(--sn-btn-r)] px-2.5 text-xs font-medium tabular-nums transition-[background-color,color,box-shadow,scale] duration-150 ease-sn-out active:scale-[0.96]",
+                  "h-7 rounded-[var(--sn-btn-r)] px-2 text-xs font-medium tabular-nums transition-[background-color,color,box-shadow,scale] duration-150 ease-sn-out active:scale-[0.96]",
                   active
                     ? "bg-sn-accent text-sn-on-primary"
                     : "bg-sn-label/[0.05] text-sn-label2 hover:bg-sn-label/[0.08] hover:text-sn-label dark:bg-white/[0.07] dark:hover:bg-white/[0.1]",

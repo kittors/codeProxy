@@ -1,4 +1,4 @@
-import type { AuthFileModelItem } from "@code-proxy/domain";
+import { formatPercent, type AuthFileModelItem } from "@code-proxy/domain";
 
 /** 去掉大小写、连字符、下划线与空白，用于判断两个名称是否只是格式差异、没有额外信息。 */
 export function normalizeComparableToken(value: string): string {
@@ -105,5 +105,5 @@ export function formatOptionalDateText(value: unknown): string | null {
 /** 将 0..1 浮点利用率转为百分比字符串，无效值返回 null。 */
 export function formatOptionalPercent(value: unknown): string | null {
   if (typeof value !== "number" || !Number.isFinite(value)) return null;
-  return `${Math.round(value * 100)}%`;
+  return formatPercent(value, { ratio: true, digits: 0 });
 }

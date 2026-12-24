@@ -37,7 +37,7 @@ export function LoopGuardSummary({ guard }: { guard: MonitorLoopGuard }) {
   return (
     <section aria-label={t("monitor_center.loop_guard.title")} className="space-y-1">
       <h4 className="text-xs font-medium text-sn-label3">{t("monitor_center.loop_guard.title")}</h4>
-      <dl className="space-y-1 px-2.5 text-xs">
+      <dl className="space-y-1 px-2 text-xs">
         {rows.map((row) => (
           <div key={row.key} className="flex items-center justify-between gap-3">
             <dt className="min-w-0 text-sn-label2">{row.label}</dt>
@@ -55,7 +55,7 @@ export function LoopGuardSummary({ guard }: { guard: MonitorLoopGuard }) {
           </div>
         ) : null}
       </dl>
-      <p className="px-2.5 text-xs text-sn-label3">{t("monitor_center.loop_guard.hint")}</p>
+      <p className="px-2 text-xs text-sn-label3">{t("monitor_center.loop_guard.hint")}</p>
     </section>
   );
 }

@@ -1,9 +1,15 @@
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { CalendarCheck, CalendarClock } from "@code-proxy/ui/icons";
-import { HoverTooltip } from "@code-proxy/ui";
+import { HoverTooltip, Tag, type TagTone } from "@code-proxy/ui";
 import type { AuthFileSubscriptionStatus } from "@code-proxy/domain";
-import { SUBSCRIPTION_TONE_CLASSES } from "../hooks/presentationStyles";
+
+const SUBSCRIPTION_TAG_TONE: Record<AuthFileSubscriptionStatus["tone"], TagTone> = {
+  active: "neutral",
+  warning: "warn",
+  urgent: "bad",
+  expired: "bad",
+};
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -78,16 +84,14 @@ export function AuthFileSubscriptionBadge({ status, nowMs }: AuthFileSubscriptio
 
   return (
     <HoverTooltip content={describeAuthFileSubscription(status, t)}>
-      <span
+      <Tag
+        tone={SUBSCRIPTION_TAG_TONE[status.tone]}
         data-subscription-source={status.source}
-        className={[
-          "inline-flex max-w-full items-center gap-1 rounded-md px-1.5 py-0.5 text-2xs font-semibold tabular-nums",
-          SUBSCRIPTION_TONE_CLASSES[status.tone],
-        ].join(" ")}
+        className="max-w-full tabular-nums"
       >
-        <Icon size={11} className="shrink-0" />
+        <Icon size={12} className="shrink-0" />
         <span className="min-w-0 truncate">{label}</span>
-      </span>
+      </Tag>
     </HoverTooltip>
   );
 }

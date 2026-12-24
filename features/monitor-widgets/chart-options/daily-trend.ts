@@ -1,3 +1,4 @@
+import { formatCompactNumber } from "@code-proxy/domain";
 import { chartPalette, chartTooltipStyle } from "@code-proxy/ui";
 import { formatNumber } from "../monitor-utils";
 import type { DailySeriesPoint } from "./types";
@@ -81,12 +82,13 @@ export const createDailyTrendOption = (input: {
   const outputY = visiblePoints.map((item) => item.outputTokens);
   const tokenTotals = visiblePoints.map((item) => item.inputTokens + item.outputTokens);
 
-  const formatTokenCompact = (value: number) => {
-    const abs = Math.abs(value);
-    if (abs >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
-    if (abs >= 1_000) return `${(value / 1_000).toFixed(1)}K`;
-    return String(Math.round(value));
-  };
+  const formatTokenCompact = (value: number) =>
+    formatCompactNumber(value, {
+      threshold: 1_000,
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 1,
+      standardMaximumFractionDigits: 0,
+    });
 
   const visibleCount = visiblePoints.length;
   const barMaxWidth =

@@ -445,16 +445,16 @@ export function LogContentModal({
       >
         <TabsList>
           <TabsTrigger value="input">
-            <FileInput size={15} />
+            <FileInput size={16} />
             {t("log_content.input_messages")}
           </TabsTrigger>
           <TabsTrigger value="output">
-            <FileOutput size={15} />
+            <FileOutput size={16} />
             {t("log_content.output")}
           </TabsTrigger>
           {showRequestDetails ? (
             <TabsTrigger value="details">
-              <Info size={15} />
+              <Info size={16} />
               {t("log_content.request_details")}
             </TabsTrigger>
           ) : null}
@@ -486,7 +486,7 @@ export function LogContentModal({
           disabled={!currentContent}
           title={t("log_content.download")}
         >
-          <Download size={15} />
+          <Download size={16} />
         </Button>
       </div>
     </div>

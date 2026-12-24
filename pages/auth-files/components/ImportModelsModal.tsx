@@ -80,7 +80,7 @@ export function ImportModelsModal({
       }
       footer={
         <>
-          <Button variant="ghost" onClick={() => setImportOpen(false)}>
+          <Button variant="secondary" onClick={() => setImportOpen(false)}>
             {t("auth_files.cancel")}
           </Button>
           <Button
@@ -88,7 +88,7 @@ export function ImportModelsModal({
             onClick={applyImport}
             disabled={importLoading || importSelected.size === 0}
           >
-            <Check size={15} aria-hidden="true" />
+            <Check size={16} aria-hidden="true" />
             {t("auth_files.import_selected")}
           </Button>
         </>
@@ -112,13 +112,13 @@ export function ImportModelsModal({
             value={importSearch}
             onChange={(e) => setImportSearch(e.currentTarget.value)}
             placeholder={t("auth_files.search_models_placeholder")}
-            startAdornment={<Search size={15} className="text-sn-label3" aria-hidden="true" />}
+            startAdornment={<Search size={16} className="text-sn-label3" aria-hidden="true" />}
             data-dismiss-safe=""
           />
 
           <div className="overflow-hidden rounded-xl bg-sn-subtle">
-            <div className="flex items-center justify-between gap-3 px-3 py-2.5">
-              <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-sn-label2">
+            <div className="flex items-center justify-between gap-3 px-3 py-2">
+              <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-sn-label2">
                 <Checkbox
                   checked={allVisibleSelected}
                   indeterminate={
@@ -151,7 +151,7 @@ export function ImportModelsModal({
                     <label
                       key={model.id}
                       className={[
-                        "flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-colors",
+                        "flex cursor-pointer items-center gap-2 rounded-lg px-2 py-2 text-sm transition-colors",
                         checked ? "bg-sn-active text-sn-label" : "text-sn-label2 hover:bg-sn-hover hover:text-sn-label",
                       ].join(" ")}
                     >

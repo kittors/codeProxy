@@ -121,6 +121,7 @@ export function MonitorRankingTable({
           headerHint: column.headerHint,
           align: column.align === "right" ? "end" : "start",
           width,
+          minWidth: first ? Math.min(width ?? 128, 128) : (width ?? 76),
           grow: first,
           overflowTooltip: false,
           cell: (row, { rowIndex }) => {
@@ -157,6 +158,7 @@ export function MonitorRankingTable({
   return (
     <DataGrid<MonitorBreakdownRow>
       frame={false}
+      fitColumns
       label={columns[0]?.header ?? ""}
       columns={gridColumns}
       rows={visible}
@@ -201,7 +203,7 @@ export function MonitorRankingTable({
 export function ShareBar({ share, color }: { share: number; color: string }) {
   const ratio = Math.max(0, Math.min(1, share / 100));
   return (
-    <span className="mt-1.5 block h-1 w-full overflow-hidden rounded-full bg-sn-sunken">
+    <span className="block h-1 w-full overflow-hidden rounded-full bg-sn-sunken">
       <span
         data-share-bar-fill="true"
         data-share-ratio={ratio.toFixed(4)}

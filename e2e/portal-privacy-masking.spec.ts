@@ -345,7 +345,7 @@ for (const scheme of ["light", "dark"] as const) {
       const seen = await mockPortal(page, MASKING_ON);
       await openPrivacyTab(page);
 
-      await expect(page.getByRole("heading", { name: "没让上游看到的" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "已拦截的敏感内容" })).toBeVisible();
       await expect(page.getByText("1,284")).toBeVisible();
       // 流向图右边是上游厂商：四个渠道合成 OpenAI、Claude 和「其他上游」，只显示、不能点
       const flow = page.locator("figure").filter({ hasText: "CliRelay 在服务器上把值换成占位符" });

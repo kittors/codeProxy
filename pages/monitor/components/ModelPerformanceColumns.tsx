@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { NumberFlow } from "@code-proxy/ui";
+import { GridTwoLineCell, NumberFlow } from "@code-proxy/ui";
 import {
   formatMonitorCompact,
   formatMonitorCount,
@@ -37,21 +37,28 @@ function MetricCell({
   }
   const primaryValue = view.kind === "quantiles" ? view.p50 : view.value;
   return (
-    <span className="flex flex-col items-end leading-snug tabular-nums" title={title}>
-      <span className="text-sn-label2">
-        <NumberFlow value={primaryValue} format={format} />
-      </span>
-      <span className="inline-flex items-center gap-1 text-2xs text-sn-label3">
-        {view.kind === "quantiles" ? (
-          <>
-            <span>P90</span>
-            <NumberFlow value={view.p90} format={format} />
-          </>
-        ) : (
-          averageLabel
-        )}
-      </span>
-    </span>
+    <GridTwoLineCell
+      align="end"
+      className="tabular-nums"
+      title={title}
+      primary={
+        <span className="text-sn-label2">
+          <NumberFlow value={primaryValue} format={format} />
+        </span>
+      }
+      secondary={
+        <span className="inline-flex items-baseline gap-1 text-2xs text-sn-label3">
+          {view.kind === "quantiles" ? (
+            <>
+              <span>P90</span>
+              <NumberFlow value={view.p90} format={format} />
+            </>
+          ) : (
+            averageLabel
+          )}
+        </span>
+      }
+    />
   );
 }
 
@@ -101,7 +108,7 @@ export function useModelPerformanceColumns() {
       header: t("monitor_center.ranking.first_token"),
       headerHint: t("monitor_center.ranking.first_token_hint"),
       align: "right",
-      width: 96,
+      width: 116,
       minBreakpoint: "xl",
       render: (row) => {
         const view = modelFirstTokenView(row);
@@ -126,7 +133,7 @@ export function useModelPerformanceColumns() {
       header: t("monitor_center.ranking.speed"),
       headerHint: t("monitor_center.ranking.speed_hint"),
       align: "right",
-      width: 96,
+      width: 112,
       minBreakpoint: "xl",
       render: (row) => {
         const view = modelSpeedView(row);
@@ -152,7 +159,7 @@ export function useModelPerformanceColumns() {
       header: t("monitor_center.ranking.first_token_per_1k"),
       headerHint: t("monitor_center.ranking.first_token_per_1k_hint"),
       align: "right",
-      width: 96,
+      width: 108,
       minBreakpoint: "2xl",
       render: (row) => {
         const value = row.performance?.first_token_ms_per_1k_input ?? null;

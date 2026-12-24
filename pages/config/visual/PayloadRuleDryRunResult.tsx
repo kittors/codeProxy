@@ -5,7 +5,7 @@ import type {
   PayloadRulesDryRunResult,
 } from "@code-proxy/api-client";
 import type { PayloadDraftSection } from "@features/visual-config-editor";
-import { Callout, DataGrid, type DataGridColumn } from "@code-proxy/ui";
+import { Callout, DataGrid, StatusTag, type DataGridColumn } from "@code-proxy/ui";
 
 /** 后端按草稿里的序号回报；草稿去掉了没填模型的规则，要对回页面上的「规则 N」。 */
 function ruleNumber(
@@ -153,16 +153,16 @@ export function PayloadRuleDryRunResult({
                     })}
                   </span>
                   {rule.matched ? (
-                    <span className="rounded-full bg-sn-accent-soft px-2 py-px text-2xs font-medium text-sn-accent-ink colorful:bg-emerald-500/10 colorful:text-emerald-700 colorful:dark:text-emerald-300">
+                    <StatusTag tone="ok">
                       {t("config_ui.payload.dry_run.matched", {
                         pattern: rule.pattern,
                         model: rule.model,
                       })}
-                    </span>
+                    </StatusTag>
                   ) : (
-                    <span className="rounded-full bg-sn-active px-2 py-px text-2xs font-medium text-sn-label3">
+                    <StatusTag tone="neutral">
                       {t(`config_ui.payload.dry_run.miss.${rule.miss ?? "model"}`)}
-                    </span>
+                    </StatusTag>
                   )}
                 </div>
                 {rule.matched && rule.params && rule.params.length > 0 ? (

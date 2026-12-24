@@ -5,7 +5,7 @@ import {
   type CodexOAuthAllowedClientPresetInfo,
   type CodexOAuthAdmissionResponse,
 } from "@code-proxy/api-client";
-import { Checkbox, ConfirmModal, Skeleton, surface, useToast } from "@code-proxy/ui";
+import { Checkbox, ConfirmModal, EmptyState, Skeleton, surface, Tag, useToast } from "@code-proxy/ui";
 
 const emptyAdmission: CodexOAuthAdmissionResponse = {
   allowed_clients: [],
@@ -83,12 +83,12 @@ export function CodexOAuthAdmissionPanel() {
         data-testid="codex-oauth-global-admission-panel"
         aria-busy={loading}
         // 分区标题下面的唯一一层卡片（和设置组同一种外观）；客户端选项是卡片里的无边淡底块。
-        className={`space-y-3 p-5 ${surface({ radius: "2xl" })}`}
+        className={`space-y-3 p-4 ${surface({ radius: "xl" })}`}
       >
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex rounded-full bg-sky-500/10 px-2.5 py-1 text-2xs font-medium text-sky-700 dark:text-sky-300">
+          <Tag tone="neutral">
             {t("config_page.tenant_override_badge")}
-          </span>
+          </Tag>
           <span className="text-xs text-sn-label3">{t("config_page.codex_oauth_admission_source_desc")}</span>
         </div>
         {loading ? (
@@ -104,7 +104,7 @@ export function CodexOAuthAdmissionPanel() {
                 <label
                   key={preset.id}
                   className={[
-                    "grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-xl border px-3.5 py-3 transition-colors",
+                    "grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-xl border px-3 py-3 transition-colors",
                     checked
                       ? "border-sn-line-control bg-sn-hover"
                       : "border-sn-line bg-sn-raised hover:bg-sn-hover",
@@ -131,9 +131,7 @@ export function CodexOAuthAdmissionPanel() {
             })}
           </div>
         ) : (
-          <p className="rounded-xl border border-sn-line bg-sn-raised px-4 py-6 text-center text-sm text-sn-label3">
-            {t("config_page.codex_oauth_admission_empty")}
-          </p>
+          <EmptyState compact title={t("config_page.codex_oauth_admission_empty")} />
         )}
         <p className="text-xs leading-5 text-sn-label3">
           {t("config_page.codex_oauth_admission_trace_hint")}

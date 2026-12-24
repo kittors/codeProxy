@@ -1,10 +1,11 @@
 import i18n from "@code-proxy/i18n";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { DataGrid } from "../DataGrid";
 import type { DataGridColumn, DataGridProps, GridFilters, GridSort } from "../types";
+import { readRootScale } from "../useGridViewport";
 
 type Row = { id: string; name: string; tokens: number; status: "ok" | "failed" };
 
@@ -84,6 +85,8 @@ const bodyRows = () => screen.getAllByRole("row").filter((row) => row.hasAttribu
 
 afterEach(() => {
   window.localStorage.clear();
+  document.documentElement.style.removeProperty("font-size");
+  document.documentElement.style.removeProperty("--sn-pref-text-scale");
 });
 
 describe("DataGrid header", () => {
@@ -120,6 +123,29 @@ describe("DataGrid header", () => {
     expect(status.style.getPropertyValue("--sn-pin-x")).toBe("0px");
   });
 
+  test("窄屏（<640）取消右侧固定操作列，避免盖住内容", () => {
+    const origMatchMedia = window.matchMedia;
+    window.matchMedia = ((query: string) =>
+      ({
+        matches: /max-width:\s*639px/.test(query),
+        media: query,
+        onchange: null,
+        addListener: () => undefined,
+        removeListener: () => undefined,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+        dispatchEvent: () => false,
+      }) as unknown as MediaQueryList) as typeof window.matchMedia;
+    try {
+      render(<Harness />);
+      const status = screen.getByRole("columnheader", { name: /Status/ });
+      expect(status).not.toHaveAttribute("data-pin");
+      expect(status).not.toHaveClass("sn-pin-r");
+    } finally {
+      window.matchMedia = origMatchMedia;
+    }
+  });
+
   test("列宽把手可以用方向键调整并持久化，回车按内容自适应", async () => {
     render(<Harness id="grid-test" />);
     const handle = screen.getByRole("separator", {
@@ -136,6 +162,54 @@ describe("DataGrid header", () => {
     // 没有被截断的内容时，回车恢复默认宽度
     fireEvent.keyDown(handle, { key: "Enter" });
     expect(handle).toHaveAttribute("aria-valuenow", "90");
+  });
+
+  test("列宽缩放系数含文字大小且下限为 1，同时乘上根字号比例", () => {
+    expect(readRootScale()).toBe(1);
+    document.documentElement.style.setProperty("--sn-pref-text-scale", "0.9");
+    expect(readRootScale()).toBe(1);
+    document.documentElement.style.setProperty("--sn-pref-text-scale", "1.2");
+    expect(readRootScale()).toBeCloseTo(1.2, 5);
+    document.documentElement.style.fontSize = "20px";
+    expect(readRootScale()).toBeCloseTo(1.5, 5);
+    document.documentElement.style.setProperty("--sn-pref-text-scale", "0.9");
+    expect(readRootScale()).toBeCloseTo(1.25, 5);
+  });
+
+  test("用户拖过的列宽在文字大小 1 → 1.2 → 1 来回切时不漂移且存储值不变", async () => {
+    render(<Harness id="grid-scale-test" />);
+    const handle = screen.getByRole("separator", {
+      name: tr("data_grid.resize_column", { column: "Tokens" }),
+    });
+    const tokensColWidth = () =>
+      document.querySelectorAll<HTMLElement>("colgroup col")[3]?.style.width;
+    const selectColWidth = () =>
+      document.querySelectorAll<HTMLElement>("colgroup col")[0]?.style.width;
+
+    // 拖宽到 122px（缩放 1），落盘应为设计宽 122。
+    handle.focus();
+    fireEvent.keyDown(handle, { key: "ArrowRight", shiftKey: true });
+    expect(handle).toHaveAttribute("aria-valuenow", "122");
+    const saved = window.localStorage.getItem("cp-grid:grid-scale-test:v1");
+    expect(JSON.parse(saved ?? "{}").widths).toEqual({ tokens: 122 });
+    expect(selectColWidth()).toBe("40px");
+    expect(tokensColWidth()).toBe("122px");
+
+    await act(async () => {
+      document.documentElement.style.setProperty("--sn-pref-text-scale", "1.2");
+      await Promise.resolve();
+    });
+    expect(selectColWidth()).toBe(`${Math.round(40 * 1.2)}px`);
+    expect(tokensColWidth()).toBe(`${Math.round(122 * 1.2)}px`);
+    expect(window.localStorage.getItem("cp-grid:grid-scale-test:v1")).toBe(saved);
+
+    await act(async () => {
+      document.documentElement.style.setProperty("--sn-pref-text-scale", "1");
+      await Promise.resolve();
+    });
+    expect(selectColWidth()).toBe("40px");
+    expect(tokensColWidth()).toBe("122px");
+    expect(window.localStorage.getItem("cp-grid:grid-scale-test:v1")).toBe(saved);
   });
 
   test("表头筛选：勾选后点应用才生效，表头出现激活标记", async () => {
@@ -226,6 +300,30 @@ describe("DataGrid states", () => {
     expect(screen.getByRole("grid", { name: "Test grid" })).toHaveAttribute("aria-busy", "true");
     expect(bodyRows()).toHaveLength(0);
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+  });
+
+  test("骨架屏切到数据时：列定义变了会重画表头，没变就不重画", () => {
+    const plainColumns: DataGridColumn<Row>[] = COLUMNS.map((column) =>
+      column.id === "status" ? { ...column, filter: undefined } : column,
+    );
+    const { rerender } = render(<Harness rows={[]} columns={plainColumns} loading />);
+    expect(
+      screen.queryByRole("button", { name: tr("data_grid.filter_column", { column: "Status" }) }),
+    ).not.toBeInTheDocument();
+
+    const headerSpy = vi.fn();
+    const observedColumns: DataGridColumn<Row>[] = COLUMNS.map((column) =>
+      column.id === "status" ? { ...column, headerAccessory: <span ref={() => headerSpy()} /> } : column,
+    );
+    rerender(<Harness rows={ROWS} columns={observedColumns} loading={false} />);
+    expect(bodyRows()).toHaveLength(4);
+    expect(
+      screen.getByRole("button", { name: tr("data_grid.filter_column", { column: "Status" }) }),
+    ).toBeInTheDocument();
+
+    const callsAfterData = headerSpy.mock.calls.length;
+    rerender(<Harness rows={[]} columns={observedColumns} loading />);
+    expect(headerSpy.mock.calls.length).toBe(callsAfterData);
   });
 
   test("已有数据时刷新：保留行，表头下沿出现进度条", () => {

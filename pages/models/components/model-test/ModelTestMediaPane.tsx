@@ -165,7 +165,7 @@ function ImageCaption({ image, durationBadge }: { image: ModelTestImage; duratio
               className="sn-btn sn-ghost sn-xs sn-ibtn sn-round"
               aria-label={t("models_page.test_download_image")}
             >
-              <Download size={13} aria-hidden />
+              <Download size={14} aria-hidden />
             </a>
           ) : null}
         </span>

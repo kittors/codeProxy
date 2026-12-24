@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { ImagePlus, X } from "@code-proxy/ui/icons";
-import { Select, TextInput, Textarea } from "@code-proxy/ui";
+import { SegmentedControl, Select, TextInput, Textarea } from "@code-proxy/ui";
 import type { ModelTestMode, ModelTestModeInfo, ModelTestOptions } from "@code-proxy/api-client";
 import {
   MODE_HINT_KEY,
@@ -75,33 +75,18 @@ export function ModelTestForm({
           <span className="mb-1.5 block text-sm font-medium text-sn-label2">
             {t("models_page.test_mode")}
           </span>
-          <div
-            role="tablist"
-            aria-label={t("models_page.test_mode")}
-            className="flex flex-wrap gap-1.5"
-            data-testid="model-test-modes"
-          >
-            {modes.map((mode) => {
-              const active = mode.mode === state.mode;
-              return (
-                <button
-                  key={mode.mode}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  disabled={disabled}
-                  onClick={() => onModeChange(mode.mode)}
-                  className={[
-                    "rounded-full px-3 py-1.5 text-xs font-semibold transition-colors disabled:opacity-50",
-                    active
-                      ? "bg-sn-accent text-sn-on-primary"
-                      : "bg-sn-hover text-sn-label2 hover:bg-sn-active hover:text-sn-label",
-                  ].join(" ")}
-                >
-                  {t(MODE_LABEL_KEY[mode.mode])}
-                </button>
-              );
-            })}
+          <div data-testid="model-test-modes">
+            <SegmentedControl
+              size="sm"
+              ariaLabel={t("models_page.test_mode")}
+              value={state.mode}
+              disabled={disabled}
+              onChange={onModeChange}
+              options={modes.map((mode) => ({
+                value: mode.mode,
+                label: t(MODE_LABEL_KEY[mode.mode]),
+              }))}
+            />
           </div>
           <p className="mt-1.5 text-xs text-sn-label3">
             {t(MODE_HINT_KEY[state.mode])}
@@ -151,7 +136,7 @@ export function ModelTestForm({
                   onClick={() => onChange({ images: state.images.filter((_, i) => i !== index) })}
                   className="absolute right-0.5 top-0.5 rounded-full bg-slate-900/70 p-0.5 text-white opacity-0 transition-opacity group-hover:opacity-100"
                 >
-                  <X size={11} aria-hidden />
+                  <X size={12} aria-hidden />
                 </button>
               </div>
             ))}

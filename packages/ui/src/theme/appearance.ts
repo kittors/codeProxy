@@ -49,7 +49,7 @@ export interface AppearanceSettings {
   controlRadius: ControlRadius;
   /** 进度条粗细，按 100% 缩放计的像素。 */
   barThickness: number;
-  /** 整体缩放（间距、控件、文字一起）；null 表示按平台自动：Windows 100%，其它 90%。 */
+  /** 整体缩放（间距、控件、文字一起）；null 表示按平台自动：全平台 100%。 */
   uiScale: number | null;
   /** 只缩放文字，不动间距与控件。 */
   textScale: number;

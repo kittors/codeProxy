@@ -168,7 +168,7 @@ describe("RoutingConfigEditor", () => {
 
     render(<Harness />);
 
-    await user.click(screen.getByRole("button", { name: "新增分组" }));
+    await user.click(screen.getByRole("button", { name: "新建分组" }));
     await user.type(screen.getByPlaceholderText("pro"), "team-a");
     await user.type(screen.getByPlaceholderText("/pro"), "/team-a");
     await user.click(screen.getByRole("combobox", { name: "选择渠道" }));
@@ -177,7 +177,7 @@ describe("RoutingConfigEditor", () => {
 
     const priorityInput = screen.getByPlaceholderText("1");
     await user.type(priorityInput, "80");
-    await user.click(screen.getByRole("button", { name: "添加" }));
+    await user.click(screen.getByRole("button", { name: "新建" }));
 
     expect(screen.getByTestId("group-count")).toHaveTextContent("1");
     expect(screen.getByTestId("group-name")).toHaveTextContent("team-a");
@@ -191,7 +191,7 @@ describe("RoutingConfigEditor", () => {
 
     render(<Harness />);
 
-    await user.click(screen.getByRole("button", { name: "新增分组" }));
+    await user.click(screen.getByRole("button", { name: "新建分组" }));
     await user.click(screen.getByRole("combobox", { name: "分配方式" }));
     await user.click(screen.getByRole("option", { name: "填满一个再换下一个" }));
     await user.type(screen.getByPlaceholderText("pro"), "team-fill-first");
@@ -199,7 +199,7 @@ describe("RoutingConfigEditor", () => {
     await user.click(screen.getByRole("combobox", { name: "选择渠道" }));
     await user.click(screen.getByRole("option", { name: "Main Codex" }));
     await user.click(screen.getByRole("combobox", { name: "选择渠道" }));
-    await user.click(screen.getByRole("button", { name: "添加" }));
+    await user.click(screen.getByRole("button", { name: "新建" }));
 
     expect(screen.getByTestId("group-strategy")).toHaveTextContent("fill-first");
   });
@@ -210,14 +210,14 @@ describe("RoutingConfigEditor", () => {
 
     render(<Harness />);
 
-    await user.click(screen.getByRole("button", { name: "新增分组" }));
+    await user.click(screen.getByRole("button", { name: "新建分组" }));
     await user.click(screen.getByRole("checkbox", { name: "启用会话粘性" }));
     await user.type(screen.getByPlaceholderText("pro"), "team-session");
     await user.type(screen.getByPlaceholderText("/pro"), "/team-session");
     await user.click(screen.getByRole("combobox", { name: "选择渠道" }));
     await user.click(screen.getByRole("option", { name: "Main Codex" }));
     await user.click(screen.getByRole("combobox", { name: "选择渠道" }));
-    await user.click(screen.getByRole("button", { name: "添加" }));
+    await user.click(screen.getByRole("button", { name: "新建" }));
 
     expect(screen.getByTestId("group-strategy")).toHaveTextContent("session-sticky");
   });
@@ -322,7 +322,7 @@ describe("RoutingConfigEditor", () => {
 
     render(<Harness loadModelsForChannels={loadModelsForChannels} />);
 
-    await user.click(screen.getByRole("button", { name: "新增分组" }));
+    await user.click(screen.getByRole("button", { name: "新建分组" }));
     await user.type(screen.getByPlaceholderText("pro"), "team-models");
     await user.type(screen.getByPlaceholderText("/pro"), "/team-models");
     await user.click(screen.getByRole("combobox", { name: "选择渠道" }));
@@ -337,7 +337,7 @@ describe("RoutingConfigEditor", () => {
     expect(screen.getByLabelText("claude-opus-4-5")).toBeChecked();
     expect(screen.getByLabelText("claude-sonnet-4-5")).toBeChecked();
 
-    await user.click(screen.getByRole("button", { name: "添加" }));
+    await user.click(screen.getByRole("button", { name: "新建" }));
 
     // Empty allowed-models means "no restriction" - no explicit list saved
     expect(screen.getByTestId("allowed-models")).not.toHaveTextContent(/claude/);
@@ -864,7 +864,7 @@ describe("RoutingConfigEditor", () => {
 
     render(<Harness loadModelsForChannels={loadModelsForChannels} />);
 
-    await user.click(screen.getByRole("button", { name: "新增分组" }));
+    await user.click(screen.getByRole("button", { name: "新建分组" }));
     await user.click(screen.getByRole("combobox", { name: "选择渠道" }));
     await user.click(screen.getByRole("option", { name: "Team A Claude" }));
     await user.click(screen.getByRole("combobox", { name: "选择渠道" }));
@@ -887,7 +887,7 @@ describe("RoutingConfigEditor", () => {
 
     render(<Harness loadModelsForChannels={loadModelsForChannels} />);
 
-    await user.click(screen.getByRole("button", { name: "新增分组" }));
+    await user.click(screen.getByRole("button", { name: "新建分组" }));
     await user.click(screen.getByRole("combobox", { name: "选择渠道" }));
     await user.click(screen.getByRole("option", { name: "Team A Claude" }));
     await user.click(screen.getByRole("combobox", { name: "选择渠道" }));
@@ -934,7 +934,7 @@ describe("RoutingConfigEditor", () => {
 
     render(<Harness />);
 
-    await user.click(screen.getByRole("button", { name: "新增分组" }));
+    await user.click(screen.getByRole("button", { name: "新建分组" }));
     await user.click(screen.getByRole("combobox", { name: "选择渠道" }));
     await user.click(screen.getByRole("option", { name: "Team A Claude" }));
     await user.click(screen.getByRole("option", { name: "Main Codex" }));
@@ -959,7 +959,7 @@ describe("RoutingConfigEditor", () => {
 
     render(<Harness loadModelsForChannels={loadModelsForChannels} />);
 
-    await user.click(screen.getByRole("button", { name: "新增分组" }));
+    await user.click(screen.getByRole("button", { name: "新建分组" }));
     await user.click(screen.getByRole("combobox", { name: "选择渠道" }));
     await user.click(screen.getByRole("option", { name: "Team A Claude" }));
     await user.click(screen.getByRole("combobox", { name: "选择渠道" }));
@@ -977,13 +977,13 @@ describe("RoutingConfigEditor", () => {
 
     render(<Harness />);
 
-    await user.click(screen.getByRole("button", { name: "新增分组" }));
+    await user.click(screen.getByRole("button", { name: "新建分组" }));
     await user.type(screen.getByPlaceholderText("pro"), "team-a");
     await user.type(screen.getByPlaceholderText("/pro"), "/team-a");
     await user.click(screen.getByRole("combobox", { name: "选择渠道" }));
     await user.click(screen.getByRole("option", { name: "Main Codex" }));
     await user.click(screen.getByRole("combobox", { name: "选择渠道" }));
-    await user.click(screen.getByRole("button", { name: "添加" }));
+    await user.click(screen.getByRole("button", { name: "新建" }));
 
     expect(screen.getByTestId("route-count")).toHaveTextContent("1");
     expect(screen.getByTestId("route-path")).toHaveTextContent("/team-a");
@@ -995,7 +995,7 @@ describe("RoutingConfigEditor", () => {
 
     render(<Harness />);
 
-    await user.click(screen.getByRole("button", { name: "新增分组" }));
+    await user.click(screen.getByRole("button", { name: "新建分组" }));
     await user.type(screen.getByPlaceholderText("pro"), "team-url");
     await user.type(
       screen.getByPlaceholderText("/pro"),
@@ -1004,7 +1004,7 @@ describe("RoutingConfigEditor", () => {
     await user.click(screen.getByRole("combobox", { name: "选择渠道" }));
     await user.click(screen.getByRole("option", { name: "Main Codex" }));
     await user.click(screen.getByRole("combobox", { name: "选择渠道" }));
-    await user.click(screen.getByRole("button", { name: "添加" }));
+    await user.click(screen.getByRole("button", { name: "新建" }));
 
     expect(screen.getByTestId("route-count")).toHaveTextContent("1");
     expect(screen.getByTestId("route-path")).toHaveTextContent("/openai/team-url");
@@ -1016,7 +1016,7 @@ describe("RoutingConfigEditor", () => {
 
     render(<Harness />);
 
-    await user.click(screen.getByRole("button", { name: "新增分组" }));
+    await user.click(screen.getByRole("button", { name: "新建分组" }));
     await user.type(screen.getByPlaceholderText("pro"), "team-b");
     await user.type(screen.getByPlaceholderText("/pro"), "/team-b");
     await user.click(screen.getByRole("combobox", { name: "选择渠道" }));
@@ -1038,14 +1038,14 @@ describe("RoutingConfigEditor", () => {
 
     render(<Harness />);
 
-    await user.click(screen.getByRole("button", { name: "新增分组" }));
+    await user.click(screen.getByRole("button", { name: "新建分组" }));
     await user.type(screen.getByPlaceholderText("pro"), "team-c");
     await user.click(screen.getByRole("combobox", { name: "选择渠道" }));
     await user.click(screen.getByRole("option", { name: "Main Codex" }));
     await user.click(screen.getByRole("combobox", { name: "选择渠道" }));
 
     expect(screen.getByText("请填写路径。")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "添加" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "新建" })).toBeDisabled();
   });
 
   test("shows the system root route capabilities instead of model counts", async () => {
@@ -1119,8 +1119,9 @@ describe("RoutingConfigEditor", () => {
     const saveButton = screen.getByTestId("group-editor-save-button");
     expect(saveButton).toBeDisabled();
     expect(saveButton).toHaveAttribute("aria-busy", "true");
-    expect(saveButton).toHaveTextContent("保存中...");
-    expect(saveButton.querySelector("svg")).toHaveClass("animate-spin");
+    expect(saveButton).toHaveTextContent("保存");
+    expect(saveButton.querySelector(".sn-spin")).toBeInTheDocument();
+    await waitFor(() => expect(saveButton).toHaveClass("sn-busy"));
     // Spinner+label are Fragment-wrapped; Button must keep text sizing (not icon-only square).
     expect(saveButton.className).toMatch(/\bsn-btn\b/);
     expect(saveButton.className).not.toMatch(/\bsn-ibtn\b/);
@@ -1178,7 +1179,7 @@ describe("RoutingConfigEditor", () => {
     );
     await user.unhover(scopeHeader);
 
-    await user.click(screen.getByRole("button", { name: "新增分组" }));
+    await user.click(screen.getByRole("button", { name: "新建分组" }));
     await user.hover(screen.getByLabelText(/开启后，这个分组只会在请求命中自己的分组路径/));
     expect(await screen.findByRole("tooltip")).toHaveTextContent(
       "API Key 显式允许该分组时被使用",
@@ -1218,7 +1219,7 @@ describe("RoutingConfigEditor", () => {
 
     render(<Harness />);
 
-    await user.click(screen.getByRole("button", { name: "新增分组" }));
+    await user.click(screen.getByRole("button", { name: "新建分组" }));
     await user.type(screen.getByPlaceholderText("pro"), "team-root");
     await user.type(screen.getByPlaceholderText("/pro"), "/");
     await user.click(screen.getByRole("combobox", { name: "选择渠道" }));
@@ -1226,7 +1227,7 @@ describe("RoutingConfigEditor", () => {
     await user.click(screen.getByRole("combobox", { name: "选择渠道" }));
 
     expect(screen.getByText("访问路径不能使用系统默认根路径 /。")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "添加" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "新建" })).toBeDisabled();
   });
 
   test("rejects invalid paths that contain empty segments", async () => {
@@ -1235,7 +1236,7 @@ describe("RoutingConfigEditor", () => {
 
     render(<Harness />);
 
-    await user.click(screen.getByRole("button", { name: "新增分组" }));
+    await user.click(screen.getByRole("button", { name: "新建分组" }));
     await user.type(screen.getByPlaceholderText("pro"), "team-invalid");
     await user.type(screen.getByPlaceholderText("/pro"), "https://relay.example.test/openai//pro");
     await user.click(screen.getByRole("combobox", { name: "选择渠道" }));
@@ -1245,7 +1246,7 @@ describe("RoutingConfigEditor", () => {
     expect(
       screen.getByText("路径格式不正确，请填写域名后的路径，例如 /pro 或 /openai/pro。"),
     ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "添加" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "新建" })).toBeDisabled();
   });
 
   test("requires confirmation before deleting a channel group and its routes", async () => {
@@ -1503,7 +1504,7 @@ describe("RoutingConfigEditor scheduling", () => {
 
     render(<Harness />);
 
-    await user.click(screen.getByRole("button", { name: "新增分组" }));
+    await user.click(screen.getByRole("button", { name: "新建分组" }));
     await user.click(screen.getByRole("combobox", { name: "分配方式" }));
     await user.click(screen.getByRole("option", { name: "最少负载优先" }));
     await user.click(screen.getByRole("checkbox", { name: "启用会话粘性" }));
@@ -1512,7 +1513,7 @@ describe("RoutingConfigEditor scheduling", () => {
     await user.click(screen.getByRole("combobox", { name: "选择渠道" }));
     await user.click(screen.getByRole("option", { name: "Main Codex" }));
     await user.click(screen.getByRole("combobox", { name: "选择渠道" }));
-    await user.click(screen.getByRole("button", { name: "添加" }));
+    await user.click(screen.getByRole("button", { name: "新建" }));
 
     expect(screen.getByTestId("group-distribution")).toHaveTextContent("least-load");
     expect(screen.getByTestId("group-sticky")).toHaveTextContent("on");
@@ -1526,7 +1527,7 @@ describe("RoutingConfigEditor scheduling", () => {
 
     render(<Harness />);
 
-    await user.click(screen.getByRole("button", { name: "新增分组" }));
+    await user.click(screen.getByRole("button", { name: "新建分组" }));
     await user.click(screen.getByRole("checkbox", { name: "启用会话粘性" }));
     await user.type(screen.getByRole("textbox", { name: "单会话请求上限" }), "50");
     await user.type(screen.getByPlaceholderText("pro"), "team-bounded");
@@ -1534,7 +1535,7 @@ describe("RoutingConfigEditor scheduling", () => {
     await user.click(screen.getByRole("combobox", { name: "选择渠道" }));
     await user.click(screen.getByRole("option", { name: "Main Codex" }));
     await user.click(screen.getByRole("combobox", { name: "选择渠道" }));
-    await user.click(screen.getByRole("button", { name: "添加" }));
+    await user.click(screen.getByRole("button", { name: "新建" }));
 
     expect(screen.getByTestId("group-sticky-max")).toHaveTextContent("50");
   });
@@ -1571,13 +1572,13 @@ describe("RoutingConfigEditor scheduling", () => {
     const user = userEvent.setup();
 
     const { unmount } = render(<Harness />);
-    await user.click(screen.getByRole("button", { name: "新增分组" }));
+    await user.click(screen.getByRole("button", { name: "新建分组" }));
     await user.click(screen.getByRole("combobox", { name: "分配方式" }));
     expect(screen.queryByRole("option", { name: /按重置时间/ })).not.toBeInTheDocument();
     unmount();
 
     render(<Harness resetAwareSupported />);
-    await user.click(screen.getByRole("button", { name: "新增分组" }));
+    await user.click(screen.getByRole("button", { name: "新建分组" }));
     await user.click(screen.getByRole("combobox", { name: "分配方式" }));
     await user.click(screen.getByRole("option", { name: /按重置时间/ }));
     expect(screen.getByText(/优先消耗最早重置额度的账号/)).toBeInTheDocument();
@@ -1586,7 +1587,7 @@ describe("RoutingConfigEditor scheduling", () => {
     await user.click(screen.getByRole("combobox", { name: "选择渠道" }));
     await user.click(screen.getByRole("option", { name: "Main Codex" }));
     await user.click(screen.getByRole("combobox", { name: "选择渠道" }));
-    await user.click(screen.getByRole("button", { name: "添加" }));
+    await user.click(screen.getByRole("button", { name: "新建" }));
 
     expect(screen.getByTestId("group-distribution")).toHaveTextContent("reset-aware");
     // The legacy mirror matches the backend's: one account answers until spent.

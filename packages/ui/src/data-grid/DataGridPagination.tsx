@@ -82,11 +82,12 @@ export function DataGridPagination({
   return (
     <nav
       aria-label={t("data_grid.pagination")}
+      data-grid-pagination=""
       className={["min-w-0", className ?? ""].join(" ")}
     >
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div className="sn-tbl-foot-l min-w-0 text-xs text-[var(--sn-label3)]">
-          <span className="inline-flex items-center whitespace-nowrap leading-snug tabular-nums" aria-live="polite">
+          <span className="inline-flex items-center whitespace-nowrap leading-4 tabular-nums" aria-live="polite">
             {pending ? (
               <Skeleton
                 data-testid="pagination-pending-skeleton"
@@ -109,7 +110,7 @@ export function DataGridPagination({
           {onPageSizeChange ? (
             <SatinSelect
               className="sn-tbl-ps"
-              size="sm"
+              size="md"
               up
               value={String(pageSize)}
               items={pageSizeItems}

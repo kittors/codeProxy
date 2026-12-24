@@ -135,7 +135,7 @@ export function AuthFileDetailModelsTab({
       </div>
 
       {usesMappedModelOwner ? (
-        <p className="border-b border-sn-line pb-2.5 text-xs text-sn-label2">
+        <p className="border-b border-sn-line pb-2 text-xs text-sn-label2">
           {mappedModelOwnerGroup
             ? t("auth_files.model_owner_group_source_desc", {
                 owner: mappedModelOwnerGroup.label,
@@ -222,7 +222,7 @@ export function AuthFileDetailModelsTab({
                           : `${model.id} · ${t("auth_files.detail_copy_model")}`
                       }
                       data-model-id={model.id}
-                      className="sn-textbtn group flex min-w-0 w-full items-center justify-between gap-2 rounded-lg border border-transparent px-2.5 py-2 text-left transition-colors hover:border-sn-line hover:bg-sn-hover active:scale-[0.99]"
+                      className="sn-textbtn group flex min-w-0 w-full items-center justify-between gap-2 rounded-lg border border-transparent px-2 py-2 text-left transition-colors hover:border-sn-line hover:bg-sn-hover active:scale-[0.99]"
                     >
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-mono text-xs font-medium text-sn-label">
@@ -254,7 +254,7 @@ export function AuthFileDetailModelsTab({
                               : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100",
                           ].join(" ")}
                         >
-                          {isCopied ? <Check size={13} /> : <Copy size={13} />}
+                          {isCopied ? <Check size={14} /> : <Copy size={14} />}
                         </span>
                       </span>
                     </button>

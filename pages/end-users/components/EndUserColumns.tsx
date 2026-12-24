@@ -21,22 +21,26 @@ import {
   HUE_GLYPH,
   HUE_SOFT,
   HoverTooltip,
-  GRID_ROW_ACTIONS_COLUMN,
+  gridRowActionsColumn,
   GridRowActions,
+  GridTwoLineCell,
   StatusTag,
+  Tag,
   cn,
   type DataGridColumn,
 } from "@code-proxy/ui";
-import { maskSensitiveIdentity } from "@code-proxy/domain";
+import { formatInteger, maskSensitiveIdentity } from "@code-proxy/domain";
 import { AccessFreezeChips } from "@features/access-freeze";
-import { PolicyBadges, QuotaUsageCell, formatQuotaAmount, formatUsdAmount } from "@features/access-policy";
+import {
+  PolicyBadges,
+  QuotaUsageCell,
+  formatQuotaAmount,
+  formatUsdAmount,
+  type QuotaColumnSizing,
+} from "@features/access-policy";
 import { hasResettableQuota } from "../endUserForm";
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
-
-// 表格直接放在页面上（外壳内容区 canvas），冻结列的底色跟着它走；用 surface 的话深色下是一条亮一档的竖条。
-const CHIP = "inline-flex max-w-full items-center gap-1 rounded-full px-2 py-1 text-xs font-medium";
-const NEUTRAL = "bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]";
 
 const RELATIVE_UNITS: Array<[Intl.RelativeTimeFormatUnit, number]> = [
   ["year", 365 * 24 * 3600],
@@ -70,7 +74,6 @@ function ExpiryTag({ expiresAt, t }: { expiresAt?: string | null; t: Translate }
   return (
     <HoverTooltip content={new Date(ms).toLocaleString()}>
       <StatusTag
-        size="sm"
         tone={expired ? "bad" : soon ? "warn" : "neutral"}
         dot={expired || soon}
         className="shrink-0 tabular-nums"
@@ -88,22 +91,26 @@ function AccountCell({ row, masked, t }: { row: EndUser; masked: boolean; t: Tra
   const username = masked ? maskSensitiveIdentity(row.username) : row.username;
   const avatarSeed = masked ? "masked-account" : (row.display_name || row.username || row.id);
   return (
-    <div className="flex min-w-0 items-center gap-2.5">
+    <div className="flex min-w-0 items-center gap-2">
       <span aria-hidden="true" className="inline-flex shrink-0">
         <Avatar name={avatarSeed} size={32} decorative />
       </span>
-      <div className="min-w-0">
-        <div className="flex min-w-0 items-center gap-1.5">
-          <span className="truncate font-medium text-sn-label">{displayName}</span>
-          <StatusTag size="sm" tone="neutral" dot={false} className="shrink-0 tabular-nums">
-            {t("access_policy.key_count", { count: row.api_key_count ?? 0 })}
-          </StatusTag>
-        </div>
-        <div className="flex min-w-0 items-center gap-1.5">
-          <span className="truncate text-xs text-sn-label3">{username}</span>
-          <ExpiryTag expiresAt={row.expires_at} t={t} />
-        </div>
-      </div>
+      <GridTwoLineCell
+        primary={
+          <span className="flex min-w-0 items-center gap-1.5">
+            <span className="truncate font-medium text-sn-label">{displayName}</span>
+            <StatusTag tone="neutral" dot={false} className="shrink-0 tabular-nums">
+              {t("access_policy.key_count", { count: row.api_key_count ?? 0 })}
+            </StatusTag>
+          </span>
+        }
+        secondary={
+          <span className="flex min-w-0 items-center gap-1.5">
+            <span className="truncate text-xs text-sn-label3">{username}</span>
+            <ExpiryTag expiresAt={row.expires_at} t={t} />
+          </span>
+        }
+      />
     </div>
   );
 }
@@ -120,46 +127,52 @@ function SourceCell({
   const id = row["permission-profile-id"]?.trim() ?? "";
   if (!id) {
     return (
-      <span className={cn(CHIP, NEUTRAL)}>
-        <SlidersHorizontal size={12} aria-hidden="true" className={cn("text-sn-label3", HUE_GLYPH.indigo)} />
-        {t("access_policy.source_custom_short")}
-      </span>
+      <Tag className="max-w-full">
+        <SlidersHorizontal size={12} aria-hidden="true" className={cn("shrink-0 text-sn-label3", HUE_GLYPH.indigo)} />
+        <span className="truncate">{t("access_policy.source_custom_short")}</span>
+      </Tag>
     );
   }
   const profile = profileById.get(id);
   if (!profile) {
     return (
       <HoverTooltip content={id}>
-        <span className={cn(CHIP, "bg-amber-500/10 text-amber-700 dark:text-amber-300")}>
-          <ShieldAlert size={12} aria-hidden="true" />
-          {t("access_policy.profile_missing")}
-        </span>
+        <Tag tone="warn" className="max-w-full">
+          <ShieldAlert size={12} aria-hidden="true" className="shrink-0" />
+          <span className="truncate">{t("access_policy.profile_missing")}</span>
+        </Tag>
       </HoverTooltip>
     );
   }
   return (
-    <span className={cn(CHIP, NEUTRAL, HUE_SOFT.violet)} title={profile.name}>
+    <Tag className={cn("max-w-full", HUE_SOFT.violet)} title={profile.name}>
       <ShieldCheck size={12} aria-hidden="true" className={cn("shrink-0 text-sn-label3", HUE_GLYPH.violet)} />
       <span className="truncate">{profile.name}</span>
-    </span>
+    </Tag>
   );
 }
 
 function RateCell({ row, t }: { row: EndUser; t: Translate }) {
   const parts = [
     row["concurrency-limit"] ? t("access_policy.rate_short.concurrency", { value: row["concurrency-limit"] }) : null,
-    row["rpm-limit"] ? t("access_policy.rate_short.rpm", { value: row["rpm-limit"].toLocaleString() }) : null,
+    row["rpm-limit"] ? t("access_policy.rate_short.rpm", { value: formatInteger(row["rpm-limit"]) }) : null,
     row["tpm-limit"]
       ? t("access_policy.rate_short.tpm", { value: formatQuotaAmount("tokens", row["tpm-limit"], { compact: true }) })
       : null,
   ].filter(Boolean);
-  if (parts.length === 0) return <span className="text-xs text-sn-label-off">{t("access_policy.unlimited_short")}</span>;
+  if (parts.length === 0) {
+    return (
+      <span className="inline-flex h-5 items-center text-xs leading-4 text-sn-label-off">
+        {t("access_policy.unlimited_short")}
+      </span>
+    );
+  }
   return (
     <div className="flex flex-wrap gap-1">
       {parts.map((part) => (
-        <span key={part} className={cn("rounded-full px-1.5 py-0.5 text-2xs font-medium tabular-nums", NEUTRAL)}>
+        <Tag key={part} className="px-1.5 text-2xs">
           {part}
-        </span>
+        </Tag>
       ))}
     </div>
   );
@@ -174,6 +187,8 @@ export interface EndUserColumnsParams {
   busy: boolean;
   masked: boolean;
   profileById: ReadonlyMap<string, ApiKeyPermissionProfile>;
+  /** 当前页预计算好的额度文字宽度与双列门槛，同一页所有行保持对齐。 */
+  quotaColumnSizing?: QuotaColumnSizing;
   /** 传入时显示多选列（批量绑定模板）。 */
   /**
    * 门户账号 id → 它名下生效中的上游冻结（后端声明 access-freezes 能力时才传）。账号状态的「已冻结」
@@ -206,6 +221,7 @@ export function getEndUserColumns({
   busy,
   masked,
   profileById,
+  quotaColumnSizing,
   accessFreezes,
   onViewAccessFreezes,
   onConfigureBilling,
@@ -223,8 +239,8 @@ export function getEndUserColumns({
     {
       id: "account",
       header: t("end_users.username"),
-      width: 240,
-      minWidth: 180,
+      width: 174,
+      minWidth: 148,
       maxWidth: 480,
       pin: "start",
       cell: (row) => <AccountCell row={row} masked={masked} t={t} />,
@@ -232,97 +248,116 @@ export function getEndUserColumns({
     {
       id: "status",
       header: t("end_users.status"),
-      width: GRID_WIDTH.badgeStacked,
-      align: "center",
+      width: GRID_WIDTH.status,
+      minWidth: 96,
       cell: (row) => {
         const active = row.status === "active";
         const upstreamFreezes = accessFreezes?.get(row.id) ?? [];
-        return (
-          <div className="flex flex-col items-center gap-1">
-            <StatusTag size="sm" tone={active ? "ok" : "warn"}>
-              {active ? t("end_users.status_active") : t("end_users.status_frozen")}
-            </StatusTag>
-            {onViewAccessFreezes ? (
-              <AccessFreezeChips freezes={upstreamFreezes} onOpen={() => onViewAccessFreezes(row)} />
-            ) : null}
-            <span
-              className="text-2xs text-sn-label3"
-              title={row.last_login_at ? new Date(row.last_login_at).toLocaleString() : undefined}
-            >
-              {row.last_login_at
-                ? t("access_policy.last_login_at", { time: formatRelativeTime(row.last_login_at, locale) })
-                : t("access_policy.never_logged_in")}
-            </span>
-          </div>
+        const statusTag = (
+          <StatusTag tone={active ? "ok" : "warn"}>
+            {active ? t("end_users.status_active") : t("end_users.status_frozen")}
+          </StatusTag>
         );
+        const lastLogin = (
+          <span
+            className="block w-full min-w-0 truncate text-2xs text-sn-label3"
+            title={row.last_login_at ? new Date(row.last_login_at).toLocaleString() : undefined}
+          >
+            {row.last_login_at
+              ? t("access_policy.last_login_at", { time: formatRelativeTime(row.last_login_at, locale) })
+              : t("access_policy.never_logged_in")}
+          </span>
+        );
+        if (onViewAccessFreezes && upstreamFreezes.length > 0) {
+          return (
+            <div className="flex flex-col items-start">
+              <span className="flex h-5 items-center leading-5">{statusTag}</span>
+              <AccessFreezeChips freezes={upstreamFreezes} onOpen={() => onViewAccessFreezes(row)} className="justify-start" />
+              <span className="flex h-4 items-center leading-4">{lastLogin}</span>
+            </div>
+          );
+        }
+        return <GridTwoLineCell primary={statusTag} secondary={lastLogin} />;
       },
     },
     {
       id: "source",
       header: t("access_policy.col_source"),
-      width: 144,
-      minWidth: 112,
-      grow: 0.6,
+      width: 124,
+      minWidth: 108,
       cell: (row) => <SourceCell row={row} profileById={profileById} t={t} />,
     },
     {
       id: "quota",
       header: t("access_policy.col_quota"),
-      // 对齐 Satin 工作台紧凑比例：宽屏自适应舒展，1280px 视口完整放下不压截右侧模型列。
+      // 按当前页最长额度文字动态定宽（上限 144px），在 1280px 与 1470px 下留足进度条宽度且不横滚。
       width: 280,
-      minWidth: 216,
-      grow: 1.5,
+      minWidth: 196,
+      grow: 2,
       overflowTooltip: false,
       cell: (row) => (
-        <QuotaUsageCell
-          limits={row["quota-limits"]}
-          usage={row["quota-usage"]?.total}
-          inFlight={row["quota-usage"]?.["in-flight"]}
-        />
+        <div className="flex w-full min-w-0 items-center">
+          <QuotaUsageCell
+            limits={row["quota-limits"]}
+            usage={row["quota-usage"]?.total}
+            inFlight={row["quota-usage"]?.["in-flight"]}
+            adaptiveColumns
+            columnSizing={quotaColumnSizing}
+            className="w-full"
+          />
+        </div>
       ),
     },
     {
       id: "models",
       header: t("access_policy.col_model_policy"),
-      width: 148,
-      minWidth: 112,
-      grow: 0.8,
+      width: 84,
+      minWidth: 72,
       overflowTooltip: false,
       cell: (row) => (
-        <PolicyBadges rules={row["model-rules"]} routes={row["model-routes"]} usage={row["quota-usage"]} />
+        <div className="flex min-w-0 items-center">
+          <PolicyBadges rules={row["model-rules"]} routes={row["model-routes"]} usage={row["quota-usage"]} />
+        </div>
       ),
     },
     {
       id: "spend",
       header: t("access_policy.col_spend"),
-      width: GRID_WIDTH.numericWide,
-      minWidth: 100,
+      width: 136,
+      minWidth: 120,
       className: "whitespace-nowrap tabular-nums",
       cell: (row) => (
-        <div className="leading-tight">
-          <div className="text-xs text-sn-label2">
-            <span className="mr-1 text-sn-label3">{t("access_policy.spend_today")}</span>
-            {formatUsdAmount(row["daily-spending-used"])}
-          </div>
-          <div className="mt-0.5 text-xs text-sn-label2">
-            <span className="mr-1 text-sn-label3">{t("access_policy.spend_lifetime")}</span>
-            {formatUsdAmount(row["lifetime-spending-used"])}
-          </div>
-        </div>
+        <GridTwoLineCell
+          primary={
+            <span className="text-xs text-sn-label2">
+              <span className="mr-1 text-sn-label3">{t("access_policy.spend_today")}</span>
+              {formatUsdAmount(row["daily-spending-used"])}
+            </span>
+          }
+          secondary={
+            <span className="text-xs text-sn-label2">
+              <span className="mr-1 text-sn-label3">{t("access_policy.spend_lifetime")}</span>
+              {formatUsdAmount(row["lifetime-spending-used"])}
+            </span>
+          }
+        />
       ),
     },
     {
       id: "rate",
       header: t("access_policy.col_rate"),
-      width: 136,
-      minWidth: 104,
-      grow: 0.5,
-      cell: (row) => <RateCell row={row} t={t} />,
+      width: 96,
+      minWidth: 48,
+      cell: (row) => (
+        <div className="flex min-w-0 items-center">
+          <RateCell row={row} t={t} />
+        </div>
+      ),
     },
     {
       id: "actions",
       header: t("common.action"),
-      ...GRID_ROW_ACTIONS_COLUMN,
+      ...gridRowActionsColumn(4),
       cell: (row) => {
         const resettable = hasResettableQuota(row);
         const resets = row["daily-spending-reset-count"] ?? 0;

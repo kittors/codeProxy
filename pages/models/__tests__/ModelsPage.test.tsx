@@ -685,7 +685,8 @@ describe("ModelsPage", () => {
     await userEvent.click(await screen.findByRole("tab", { name: /model library/i }));
 
     expect(await screen.findByText("kimi-latest")).toBeInTheDocument();
-    expect(screen.getByText("$0.2 / $4.655 / $0.1463")).toBeInTheDocument();
+    expect(screen.getByText("$0.2 / $4.655")).toBeInTheDocument();
+    expect(screen.getByText("Cache $0.1463")).toBeInTheDocument();
     expect(screen.getAllByText("moonshotai").length).toBeGreaterThan(0);
     expect(screen.queryByText("~moonshotai")).not.toBeInTheDocument();
     expect(screen.queryByText("~moonshotai/kimi-latest")).not.toBeInTheDocument();
@@ -974,7 +975,7 @@ describe("ModelsPage", () => {
     const recompute = () => within(dialog).queryByRole("checkbox", { name: /recompute the costs of the last 7 days/i });
     expect(recompute()).not.toBeInTheDocument();
 
-    const input = within(dialog).getByLabelText(/input token price/i);
+    const input = within(dialog).getByLabelText(/input price/i);
     await userEvent.clear(input);
     await userEvent.type(input, "2");
     expect(recompute()).toBeInTheDocument();
@@ -1010,8 +1011,8 @@ describe("ModelsPage", () => {
     expect(await screen.findByRole("option", { name: "OpenAI" })).toBeInTheDocument();
     expect(await screen.findByRole("option", { name: "Anthropic" })).toBeInTheDocument();
 
-    await userEvent.type(screen.getByPlaceholderText(/search or add owner/i), "new-owner");
-    await userEvent.click(await screen.findByRole("option", { name: /add "new-owner"/i }));
+    await userEvent.type(screen.getByPlaceholderText(/search or create owner/i), "new-owner");
+    await userEvent.click(await screen.findByRole("option", { name: /create "new-owner"/i }));
     await userEvent.click(within(dialog).getByRole("button", { name: /^save$/i }));
 
     await waitFor(() => {
@@ -1028,13 +1029,13 @@ describe("ModelsPage", () => {
     renderPage();
 
     await screen.findByText("gpt-image-2");
-    await userEvent.click(screen.getByRole("button", { name: /add model/i }));
+    await userEvent.click(screen.getByRole("button", { name: /new model/i }));
 
     const dialog = await screen.findByRole("dialog");
     await userEvent.type(within(dialog).getByLabelText(/model id/i), "claude-sonnet-4.5");
     await userEvent.click(within(dialog).getByRole("combobox", { name: /owner/i }));
     await userEvent.click(await screen.findByRole("option", { name: "Anthropic" }));
-    await userEvent.click(within(dialog).getByRole("button", { name: /^save$/i }));
+    await userEvent.click(within(dialog).getByRole("button", { name: /^create$/i }));
 
     await waitFor(() => {
       expect(mocks.apiPost).toHaveBeenCalledWith(
@@ -1109,9 +1110,9 @@ describe("ModelsPage", () => {
     const ownerSidebar = await screen.findByTestId("owner-sidebar-card");
     await userEvent.click(within(ownerSidebar).getByRole("button", { name: /^openai/i }));
     const libraryCard = await screen.findByTestId("model-library-card");
-    await userEvent.click(within(libraryCard).getByRole("button", { name: /add model/i }));
+    await userEvent.click(within(libraryCard).getByRole("button", { name: /new model/i }));
 
-    const dialog = await screen.findByRole("dialog", { name: /add model/i });
+    const dialog = await screen.findByRole("dialog", { name: /new model/i });
     const modelIdInput = within(dialog).getByRole("combobox", { name: /model id/i });
     await userEvent.click(modelIdInput);
 
@@ -1123,9 +1124,9 @@ describe("ModelsPage", () => {
     expect(within(dialog).getByRole("combobox", { name: /owner/i })).toHaveTextContent("OpenAI");
     expect(within(dialog).getByLabelText(/description/i)).toHaveValue("Reusable Claude model");
     // 价格框改成带小数键盘的文本框（滚轮不会误改数值），值是字符串。
-    expect(within(dialog).getByLabelText(/input token/i)).toHaveValue("3");
-    expect(within(dialog).getByLabelText(/output token/i)).toHaveValue("15");
-    expect(within(dialog).getByLabelText(/cache token/i)).toHaveValue("0.3");
+    expect(within(dialog).getByLabelText(/input price/i)).toHaveValue("3");
+    expect(within(dialog).getByLabelText(/output price/i)).toHaveValue("15");
+    expect(within(dialog).getByLabelText(/cache price/i)).toHaveValue("0.3");
   });
 
   test("keeps a model added from the model library after refreshing that tab", async () => {
@@ -1173,12 +1174,12 @@ describe("ModelsPage", () => {
     await userEvent.click(await screen.findByRole("tab", { name: /model library/i }));
     const libraryCard = await screen.findByTestId("model-library-card");
 
-    await userEvent.click(within(libraryCard).getByRole("button", { name: /add model/i }));
-    const dialog = await screen.findByRole("dialog", { name: /add model/i });
+    await userEvent.click(within(libraryCard).getByRole("button", { name: /new model/i }));
+    const dialog = await screen.findByRole("dialog", { name: /new model/i });
     await userEvent.type(within(dialog).getByLabelText(/model id/i), "custom-library-model");
     await userEvent.click(within(dialog).getByRole("combobox", { name: /owner/i }));
     await userEvent.click(await screen.findByRole("option", { name: "Anthropic" }));
-    await userEvent.click(within(dialog).getByRole("button", { name: /^save$/i }));
+    await userEvent.click(within(dialog).getByRole("button", { name: /^create$/i }));
 
     await waitFor(() => {
       expect(mocks.apiPost).toHaveBeenCalledWith(
@@ -1287,11 +1288,11 @@ describe("ModelsPage", () => {
     const ownerSidebar = await screen.findByTestId("owner-sidebar-card");
     expect(within(ownerSidebar).getByText("Acme AI")).toBeInTheDocument();
 
-    await userEvent.click(within(ownerSidebar).getByRole("button", { name: /add owner/i }));
-    const ownerDialog = await screen.findByRole("dialog", { name: /add owner/i });
+    await userEvent.click(within(ownerSidebar).getByRole("button", { name: /new owner/i }));
+    const ownerDialog = await screen.findByRole("dialog", { name: /new owner/i });
     await userEvent.type(within(ownerDialog).getByLabelText(/owner value/i), "new-lab");
     await userEvent.type(within(ownerDialog).getByLabelText(/owner label/i), "New Lab");
-    await userEvent.click(within(ownerDialog).getByRole("button", { name: /^save$/i }));
+    await userEvent.click(within(ownerDialog).getByRole("button", { name: /^create$/i }));
 
     await waitFor(() => {
       expect(mocks.apiPut).toHaveBeenCalledWith(
@@ -1305,8 +1306,8 @@ describe("ModelsPage", () => {
     });
 
     await userEvent.click(screen.getByRole("tab", { name: /active models/i }));
-    await userEvent.click(screen.getByRole("button", { name: /add model/i }));
-    const modelDialog = await screen.findByRole("dialog", { name: /add model/i });
+    await userEvent.click(screen.getByRole("button", { name: /new model/i }));
+    const modelDialog = await screen.findByRole("dialog", { name: /new model/i });
     await userEvent.click(within(modelDialog).getByRole("combobox", { name: /owner/i }));
 
     expect(await screen.findByRole("option", { name: "Acme AI" })).toBeInTheDocument();

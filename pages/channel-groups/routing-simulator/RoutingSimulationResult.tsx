@@ -8,8 +8,8 @@ import type {
   RoutingSimulationResult as SimulationResult,
   RoutingSimulationStage,
 } from "@code-proxy/api-client/endpoints/routing-simulation";
-import { normalizeCooldownReason } from "@code-proxy/domain";
-import { Callout, DataGrid, ProviderTag, surface, type DataGridColumn } from "@code-proxy/ui";
+import { formatFixedNumber, normalizeCooldownReason } from "@code-proxy/domain";
+import { Callout, DataGrid, ProviderTag, Tag, surface, type DataGridColumn } from "@code-proxy/ui";
 import { distributionLabel } from "@features/routing-config-editor";
 import type { RoutingDistribution } from "@code-proxy/api-client/endpoints/routing-config";
 import {
@@ -90,25 +90,26 @@ function StageStrip({ stages }: { stages: RoutingSimulationStage[] }) {
       aria-label={t("channel_groups_page.simulator.stages_title")}
     >
       {stages.map((stage) => {
-        const tone =
+        const tagTone =
           stage.outcome === "passed"
-            ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+            ? "ok"
             : stage.outcome === "rejected"
-              ? "bg-rose-500/10 text-rose-700 dark:text-rose-300"
-              : "bg-sn-subtle text-sn-label3";
+              ? "bad"
+              : "neutral";
         const Icon = stage.outcome === "passed" ? Check : stage.outcome === "rejected" ? X : Minus;
         const outcome = ["passed", "rejected", "skipped", "not-run"].includes(stage.outcome)
           ? t(`channel_groups_page.simulator.stage_outcome.${stage.outcome}`)
           : stage.outcome;
         return (
-          <li
-            key={stage.name}
-            className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs ${tone}`}
-            title={outcome}
-          >
-            <Icon size={12} aria-hidden="true" />
-            <span>{stageLabel(t, stage.name)}</span>
-            <span className="sr-only">{outcome}</span>
+          <li key={stage.name} title={outcome}>
+            <Tag
+              tone={tagTone}
+              className={tagTone === "neutral" ? "text-sn-label3" : undefined}
+            >
+              <Icon size={12} aria-hidden="true" />
+              <span>{stageLabel(t, stage.name)}</span>
+              <span className="sr-only">{outcome}</span>
+            </Tag>
           </li>
         );
       })}
@@ -250,7 +251,10 @@ function GroupSection({ group, nowMs }: { group: RoutingSimulationGroup; nowMs: 
               <span className="text-sn-label3">
                 {/* 后端在得分为 0 时省略这个字段。 */}
                 {t("channel_groups_page.simulator.score", {
-                  score: (credential.score ?? 0).toFixed(2),
+                  score: formatFixedNumber(credential.score ?? 0, {
+                    fractionDigits: 2,
+                    useGrouping: false,
+                  }),
                 })}
               </span>
             ) : null}
@@ -269,9 +273,7 @@ function GroupSection({ group, nowMs }: { group: RoutingSimulationGroup; nowMs: 
             : t("channel_groups_page.simulator.group_any")}
         </span>
         {group.fallback ? (
-          <span className="rounded-md bg-sn-workspace px-1.5 py-0.5 text-2xs font-medium text-sn-label3">
-            {t("channel_groups_page.simulator.group_fallback")}
-          </span>
+          <Tag>{t("channel_groups_page.simulator.group_fallback")}</Tag>
         ) : null}
         <span className="text-xs font-normal text-sn-label3">
           {distribution}
@@ -357,9 +359,7 @@ function AccountCell({ credential }: { credential: RoutingSimulationCredential }
           {credential.provider}
         </ProviderTag>
         {credential.shared ? (
-          <span className="rounded-md bg-sn-workspace px-1.5 py-0.5 text-2xs text-sn-label3">
-            {t("channel_groups_page.simulator.shared")}
-          </span>
+          <Tag>{t("channel_groups_page.simulator.shared")}</Tag>
         ) : null}
       </div>
       {name !== credential["auth-id"] ? (

@@ -1,3 +1,4 @@
+import { formatPercent } from "@code-proxy/domain";
 import { escapeChartHtml } from "@code-proxy/ui";
 
 export interface TrendChartTooltipItem {
@@ -40,7 +41,7 @@ export const formatTrendChartTooltip = (
     } else if (item?.seriesIndex === 1) {
       displayVal = formatCurrency(Number(val));
     } else if (typeof val === "number" && Number.isFinite(val)) {
-      displayVal = `${val.toFixed(1)}%`;
+      displayVal = formatPercent(val);
     }
     return `<div style="display:flex;align-items:center;justify-content:space-between;gap:16px;"><span style="display:flex;align-items:center;">${marker}${name}</span><b>${escapeChartHtml(displayVal)}</b></div>`;
   });

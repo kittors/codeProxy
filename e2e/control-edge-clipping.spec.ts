@@ -122,10 +122,13 @@ test.describe("控件描边不被裁剪", () => {
         await page.setViewportSize(viewport);
         await openEmptyAdminPage(page, route);
         // 入场动画（Reveal 的位移）结束后再量：动画中途的位置不是页面真正的版面。
+        // CSS scroll-driven 动画（如滚动条滑块）的 timeline 不是 DocumentTimeline、endTime 是百分比，不会自己结束。
         await page.waitForFunction(() =>
           document.getAnimations().every((animation) => {
+            if (animation.playState !== "running") return true;
+            if (animation.timeline && !(animation.timeline instanceof DocumentTimeline)) return true;
             const end = animation.effect?.getComputedTiming().endTime;
-            return animation.playState !== "running" || end === Infinity;
+            return end === Infinity || typeof end !== "number";
           }),
         );
         expect(

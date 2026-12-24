@@ -1,15 +1,20 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Check, Copy, Layers, RefreshCw, Search, Store } from "@code-proxy/ui/icons";
-import { VendorIcon } from "@code-proxy/assets";
+import { hasVendorIcon, VendorIcon } from "@code-proxy/assets";
 import {
   Button,
+  Callout,
   Card,
+  CountBadge,
   EmptyState,
   NumberFlow,
+  OverflowTooltip,
+  PageHeader,
   Tabs,
   TabsList,
   TabsTrigger,
+  Tag,
   TextInput,
   copyTextToClipboard,
   iconHueClass,
@@ -30,7 +35,6 @@ import {
 import {
   buildModelVendorStats,
   getModelVendorKey,
-  ModelOwnerTag,
   ModelVendorTile,
   type ModelVendorKey,
 } from "@features/model-tags";
@@ -152,7 +156,7 @@ function ModelPlazaCard({
   // 价格条与卡片正文用 1px 极细线分隔，保持卡片通透底色。
   const priceGrid =
     model.pricing.mode === "call" ? (
-      <div className="grid grid-cols-1 gap-2 border-t border-sn-line pt-2.5">
+      <div className="grid grid-cols-1 gap-2 border-t border-sn-line pt-2">
         <PriceChip
           label={t("model_plaza.price_per_call")}
           value={formatPriceCell(model.pricing.pricePerCall, notPriced)}
@@ -160,7 +164,7 @@ function ModelPlazaCard({
         />
       </div>
     ) : (
-      <div className="grid grid-cols-3 gap-2 border-t border-sn-line pt-2.5">
+      <div className="grid grid-cols-3 gap-2 border-t border-sn-line pt-2">
         <PriceChip
           label={t("model_plaza.input_price")}
           value={formatPriceCell(model.pricing.inputPricePerMillion, notPriced)}
@@ -189,10 +193,10 @@ function ModelPlazaCard({
 
 
   return (
-    <div data-testid="model-plaza-card" className="h-full min-h-[220px]">
+    <div data-testid="model-plaza-card" className="h-full min-h-[180px]">
       <Card
         padding="compact"
-        bodyClassName="mt-0 flex h-full min-h-[196px] flex-col"
+        bodyClassName="mt-0 flex h-full min-h-[156px] flex-col"
         className="group h-full transition-shadow hover:shadow-sn-lift"
       >
         <div className="flex items-start gap-3">
@@ -200,54 +204,76 @@ function ModelPlazaCard({
           <div className="min-w-0 flex-1">
             <div className="flex items-start gap-2">
               <div className="min-w-0 flex-1">
-                <div className="flex min-w-0 items-center gap-1.5">
+                <div className="flex h-6 min-w-0 items-center gap-1.5">
                   <h3
-                    className="truncate font-mono text-sm font-semibold text-sn-label"
+                    className="truncate text-sm leading-5 font-semibold text-sn-label"
                     title={model.id}
                   >
-                    {model.id}
+                    <span className="font-mono leading-none">{model.id}</span>
                   </h3>
                 </div>
                 {model.ownedBy ? (
-                  <ModelOwnerTag owner={model.ownedBy} className="mt-1" />
+                  <div className="mt-1 flex min-w-0 flex-wrap items-center gap-1">
+                    {(() => {
+                      const vendorKey = getModelVendorKey(model.ownedBy);
+                      const brandId = vendorKey === "other" ? model.ownedBy : vendorKey;
+                      return (
+                        <Tag tone="brand" vendor={brandId} className="shrink-0">
+                          {hasVendorIcon(brandId) ? <VendorIcon modelId={brandId} size={12} /> : null}
+                          <span>{model.ownedBy}</span>
+                        </Tag>
+                      );
+                    })()}
+                    <ModelCapabilityBadges
+                      model={{
+                        id: model.id,
+                        inputModalities: model.inputModalities,
+                        outputModalities: model.outputModalities,
+                        supportsVision: model.supportsVision,
+                      }}
+                      size="sm"
+                      showUnknown={false}
+                    />
+                  </div>
                 ) : (
-                  <p className="mt-0.5 truncate text-2xs text-sn-label3">
-                    {t("model_plaza.no_owner")}
-                  </p>
+                  <div className="mt-1 flex min-w-0 flex-wrap items-center gap-1">
+                    <p className="truncate text-2xs text-sn-label3">
+                      {t("model_plaza.no_owner")}
+                    </p>
+                    <ModelCapabilityBadges
+                      model={{
+                        id: model.id,
+                        inputModalities: model.inputModalities,
+                        outputModalities: model.outputModalities,
+                        supportsVision: model.supportsVision,
+                      }}
+                      size="sm"
+                      showUnknown={false}
+                    />
+                  </div>
                 )}
               </div>
-              <button
-                type="button"
+              <Button
+                size="xs"
+                variant="ghost"
                 onClick={handleCopy}
-                className="inline-flex shrink-0 items-center justify-center rounded-md p-1.5 text-sn-label3 opacity-100 transition hover:bg-sn-hover hover:text-sn-label sm:opacity-0 sm:group-hover:opacity-100"
+                className="shrink-0 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
                 title={t("model_plaza.copy_id")}
                 aria-label={t("model_plaza.copy_id")}
               >
                 {copied ? (
-                  <Check size={14} className="text-emerald-500" />
+                  <Check size={12} className="text-emerald-500" />
                 ) : (
-                  <Copy size={14} className={`text-sn-label3 ${iconHueClass(Copy)}`} />
+                  <Copy size={12} className={`text-sn-label3 ${iconHueClass(Copy)}`} />
                 )}
-              </button>
-            </div>
-            <div className="mt-1.5">
-              <ModelCapabilityBadges
-                model={{
-                  id: model.id,
-                  inputModalities: model.inputModalities,
-                  outputModalities: model.outputModalities,
-                  supportsVision: model.supportsVision,
-                }}
-                size="sm"
-                showUnknown={false}
-              />
+              </Button>
             </div>
           </div>
         </div>
 
-        <div className="mt-3 min-h-10 min-w-0 flex-1" data-testid="model-description-space">
+        <div className="mt-2 min-h-8 min-w-0 flex-1" data-testid="model-description-space">
           <p
-            className="line-clamp-2 break-words text-xs leading-5 text-sn-label3"
+            className="line-clamp-2 break-words text-xs leading-4 text-sn-label3"
             data-testid="model-description-clamp"
           >
             {model.description?.trim()
@@ -258,13 +284,14 @@ function ModelPlazaCard({
 
         <div className="mt-2 min-h-4">
           {sourceSummary ? (
-            <p
-              className="truncate text-2xs text-sn-label3"
-              title={sourceSummary}
-              data-testid="model-plaza-source"
-            >
-              {sourceSummary}
-            </p>
+            <OverflowTooltip content={sourceSummary} className="block w-full min-w-0">
+              <p
+                className="truncate text-2xs text-sn-label3"
+                data-testid="model-plaza-source"
+              >
+                {sourceSummary}
+              </p>
+            </OverflowTooltip>
           ) : (
             <p className="truncate text-2xs text-transparent" aria-hidden="true">
               —
@@ -273,7 +300,7 @@ function ModelPlazaCard({
         </div>
 
         <div className="mt-auto pt-2">
-          <div className="mb-1.5 flex items-center justify-between gap-2">
+          <div className="mb-1 flex items-center justify-between gap-2">
             <span className="text-2xs font-medium text-sn-label3">
               {t("model_plaza.pricing")}
             </span>
@@ -433,83 +460,77 @@ export function ModelPlazaPage() {
     // 不要在根节点加 overflow-x-hidden：会把 overflow-y 计算成 auto，
     // 从而切断相对 AppShell 滚动容器的 sticky 吸顶。
     <div className="flex min-w-0 flex-col">
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          {/* 标题前是线性图标，不垫图标块（同请求日志页）；图标着色为多彩时按图标取色。 */}
-          <Store size={18} className={`shrink-0 text-sn-label3 ${iconHueClass(Store)}`} aria-hidden="true" />
-          <div>
-            <h2 className="text-lg font-semibold tracking-tight text-sn-label">{t("model_plaza.title")}</h2>
-            <p className="hidden text-xs text-sn-label3 sm:block">
-              {t("model_plaza.subtitle")}
-            </p>
-          </div>
-          <span className="inline-flex items-center rounded-full bg-sn-hover px-2 py-0.5 text-xs font-bold tabular-nums text-sn-label">
-            <NumberFlow effect="fade" value={filteredModels.length} format={(v) => String(Math.round(v))} />
+      <PageHeader
+        title={t("shell.nav_model_plaza")}
+        description={t("model_plaza.subtitle")}
+        meta={
+          <span className="inline-flex items-center gap-1">
+            <CountBadge className="ml-0">
+              <NumberFlow effect="fade" value={filteredModels.length} format={(v) => String(Math.round(v))} />
+            </CountBadge>
+            {filter || selectedVendor !== "all" ? (
+              <span className="inline-flex items-center gap-0.5 text-2xs tabular-nums text-sn-label3">
+                <span>/</span>
+                <NumberFlow effect="fade" value={models.length} format={(v) => String(Math.round(v))} />
+              </span>
+            ) : null}
           </span>
-          {filter || selectedVendor !== "all" ? (
-            <span className="inline-flex items-center gap-0.5 text-2xs tabular-nums text-sn-label3">
-              <span>/</span>
-              <NumberFlow effect="fade" value={models.length} format={(v) => String(Math.round(v))} />
-            </span>
-          ) : null}
-        </div>
-        <div className="flex items-center gap-2">
-          <TextInput
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-            placeholder={t("model_plaza.search")}
-            className="!w-40 sm:!w-56"
-            startAdornment={<Search size={14} className="text-sn-label3" />}
-          />
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => void loadModels()}
-            disabled={loading}
-          >
-            <RefreshCw size={13} className={loading ? "animate-spin" : ""} />
-            {t("model_plaza.refresh")}
-          </Button>
-        </div>
-      </div>
-
-      {vendorStats.length > 0 && !loading ? (
-        <div
-          data-testid="model-plaza-tabs-sticky"
-          className="sticky top-0 z-20 py-2.5"
-        >
-          <Tabs
-            value={tabValue}
-            onValueChange={(next) => setSelectedVendor(next as VendorFilter)}
-            size="sm"
-          >
-            <TabsList aria-label={t("model_plaza.vendor_tabs")} className="max-w-full">
-              <TabsTrigger value="all">
-                <Layers size={12} aria-hidden="true" />
-                {t("common.all", { defaultValue: "All" })}
-                <span className="tabular-nums text-sn-label3">
-                  <NumberFlow effect="fade" value={models.length} format={(v) => String(Math.round(v))} />
-                </span>
-              </TabsTrigger>
-              {vendorStats.map((stat) => (
-                <TabsTrigger key={stat.key} value={stat.key}>
-                  <VendorIcon modelId={stat.key} size={12} />
-                  {stat.label}
-                  <span className="tabular-nums text-sn-label3">
-                    <NumberFlow effect="fade" value={stat.count} format={(v) => String(Math.round(v))} />
-                  </span>
+        }
+        actions={
+          <>
+            <TextInput
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+              placeholder={t("model_plaza.search")}
+              className="!w-40 sm:!w-56"
+              startAdornment={<Search size={16} className="text-sn-label3" />}
+            />
+            <Button
+              variant="secondary"
+              size="md"
+              onClick={() => void loadModels()}
+              disabled={loading}
+            >
+              <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
+              {t("model_plaza.refresh")}
+            </Button>
+          </>
+        }
+      >
+        {vendorStats.length > 0 && !loading ? (
+          <div data-testid="model-plaza-tabs-sticky" className="sticky top-0 z-20 flex">
+            <Tabs
+              value={tabValue}
+              onValueChange={(next) => setSelectedVendor(next as VendorFilter)}
+            >
+              <TabsList aria-label={t("model_plaza.vendor_tabs")} className="max-w-full">
+                <TabsTrigger value="all">
+                  <Layers size={12} aria-hidden="true" />
+                  {t("model_plaza.filter_all")}
+                  <CountBadge surface="raised" className="ml-0">
+                    <NumberFlow effect="fade" value={models.length} format={(v) => String(Math.round(v))} />
+                  </CountBadge>
                 </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
-        </div>
-      ) : null}
-
-      <div className="mt-4 flex min-w-0 flex-col gap-4">
-        {error ? (
-          <div className="rounded-xl bg-rose-500/[0.08] px-4 py-2.5 text-sm text-rose-700 dark:text-rose-300">
-            {error}
+                {vendorStats.map((stat) => (
+                  <TabsTrigger key={stat.key} value={stat.key}>
+                    <VendorIcon modelId={stat.key} size={12} />
+                    {stat.label}
+                    <CountBadge surface="raised" className="ml-0">
+                      <NumberFlow effect="fade" value={stat.count} format={(v) => String(Math.round(v))} />
+                    </CountBadge>
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
           </div>
+        ) : null}
+      </PageHeader>
+
+      <div className="flex min-w-0 flex-col gap-4">
+        {error ? (
+          <Callout tone="danger" role="alert">
+            {error}
+          </Callout>
         ) : null}
 
         {loading && models.length === 0 ? (

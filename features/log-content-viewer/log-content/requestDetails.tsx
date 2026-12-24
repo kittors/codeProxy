@@ -342,7 +342,7 @@ function RequestDetailRows({ rows }: { rows: RequestDetailRow[] }) {
       {rows.map((row) => (
         <div
           key={`${row.label}:${row.value}`}
-          className="grid min-w-0 gap-1.5 py-2.5 sm:grid-cols-[minmax(8rem,13rem)_minmax(0,1fr)] sm:gap-3"
+          className="grid min-w-0 gap-1.5 py-2 sm:grid-cols-[minmax(8rem,13rem)_minmax(0,1fr)] sm:gap-3"
         >
           <span className="min-w-0 font-mono text-xs leading-5 break-all text-sn-label3">
             {row.label}
@@ -421,7 +421,7 @@ function RequestDetailSection({
         aria-expanded={open}
         aria-controls={contentId}
         onClick={() => setOpen((prev) => !prev)}
-        className="flex w-full touch-manipulation items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-sn-hover focus-visible:outline-offset-[-2px]"
+        className="flex w-full touch-manipulation items-center justify-between gap-3 px-3 py-2 text-left transition-colors hover:bg-sn-hover focus-visible:outline-offset-[-2px]"
       >
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
           <h3 className="min-w-0 truncate text-sm font-medium text-sn-label">
@@ -441,7 +441,7 @@ function RequestDetailSection({
       </button>
       {open ? (
         <div id={contentId} className="sn-fade-up overflow-hidden">
-          <div className="space-y-4 px-3.5 pb-3">
+          <div className="space-y-4 px-3 pb-3">
             {children ? (
               children
             ) : visibleAttempts.length > 0 ? (

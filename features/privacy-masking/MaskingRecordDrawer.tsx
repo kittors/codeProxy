@@ -1,10 +1,11 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, ChevronDown, ChevronUp, ShieldAlert, ShieldCheck } from "@code-proxy/ui/icons";
+import { ArrowRight, ChevronDown, ChevronUp, ShieldCheck } from "@code-proxy/ui/icons";
 import { VendorIcon } from "@code-proxy/assets";
-import { Button, Drawer, SegmentedControl, SkeletonLines } from "@code-proxy/ui";
+import { Button, Callout, Drawer, SegmentedControl, SkeletonLines, Tag } from "@code-proxy/ui";
 import type { MaskRecord, MaskRecordDetail, MaskValueHit } from "@code-proxy/api-client";
-import { ACTION_CHIP, FINDER_KEYS, clientMeta, kindStyle, valueShape } from "./maskKinds";
+import { formatNumber } from "@code-proxy/domain";
+import { FINDER_KEYS, clientMeta, kindStyle, valueShape } from "./maskKinds";
 import { KindDot, useKindLabel } from "./KindChip";
 
 const PLACEHOLDER = /\{\{[A-Z][A-Z0-9_]*_[a-z2-7]{8}(?:[a-z2-7]{8})?\}\}/g;
@@ -55,7 +56,11 @@ export function MaskingRecordDrawer({
     second: "2-digit",
   });
   const restored = data.restored ?? data.values.reduce((sum, v) => sum + (v.restored ?? 0), 0);
-  const took = data.took_us ? (data.took_us >= 1000 ? `${(data.took_us / 1000).toFixed(1)} ms` : `${data.took_us} µs`) : "";
+  const took = data.took_us
+    ? data.took_us >= 1000
+      ? `${formatNumber(data.took_us / 1000, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ms`
+      : `${data.took_us} µs`
+    : "";
 
   const steps: Array<{ title: string; sub: string; tone?: "held" | "muted" }> = [
     { title: t("privacy_masking.detail.step_received"), sub: t("privacy_masking.detail.from", { client: clientName }) },
@@ -105,21 +110,21 @@ export function MaskingRecordDrawer({
       title={t("privacy_masking.detail.title", { when })}
       description={
         <span className="inline-flex flex-wrap items-center gap-1.5">
-          {client.vendor ? <VendorIcon modelId={client.vendor} size={13} /> : null}
+          {client.vendor ? <VendorIcon modelId={client.vendor} size={14} /> : null}
           {clientName}
           <ArrowRight size={12} aria-hidden="true" />
           {data.blocked ? (
             <span className="text-rose-600 dark:text-rose-300">{t("privacy_masking.feed.not_sent")}</span>
           ) : (
             <>
-              {data.provider ? <VendorIcon modelId={data.provider} size={13} /> : null}
+              {data.provider ? <VendorIcon modelId={data.provider} size={14} /> : null}
               {data.channel}
             </>
           )}
           {data.model ? <span className="text-sn-label3">· {data.model}</span> : null}
         </span>
       }
-      icon={<ShieldCheck size={18} aria-hidden="true" />}
+      icon={<ShieldCheck size={20} aria-hidden="true" />}
       widthClassName="sm:max-w-2xl"
       footer={
         <div className="flex w-full items-center gap-2">
@@ -154,17 +159,11 @@ export function MaskingRecordDrawer({
         </ol>
 
         {data.blocked ? (
-          <div className="flex gap-3 rounded-xl bg-rose-500/[0.07] p-3.5 dark:bg-rose-400/10">
-            <ShieldAlert size={18} className="mt-0.5 shrink-0 text-rose-600 dark:text-rose-300" aria-hidden="true" />
-            <div className="min-w-0 text-sm">
-              <p className="font-medium text-rose-700 dark:text-rose-200">{t("privacy_masking.detail.held_title")}</p>
-              <p className="mt-0.5 text-xs text-sn-label2">
-                {t("privacy_masking.detail.held_body", {
-                  kinds: [...new Set(data.values.filter((v) => v.action === "block").map((v) => kindLabel(v.kind)))].join("、"),
-                })}
-              </p>
-            </div>
-          </div>
+          <Callout tone="danger" title={t("privacy_masking.detail.held_title")}>
+            {t("privacy_masking.detail.held_body", {
+              kinds: [...new Set(data.values.filter((v) => v.action === "block").map((v) => kindLabel(v.kind)))].join("、"),
+            })}
+          </Callout>
         ) : null}
 
         <section>
@@ -188,9 +187,9 @@ export function MaskingRecordDrawer({
           ) : detail?.snippets && detail.snippets.length > 0 ? (
             <ul className="space-y-2">
               {detail.snippets.map((snippet, index) => (
-                <li key={index} className="rounded-xl bg-sn-subtle px-3.5 py-3">
+                <li key={index} className="rounded-xl bg-sn-subtle px-3 py-3">
                   <p className="mb-1.5 flex items-center gap-2 text-2xs text-sn-label3">
-                    {snippet.role ? <span className="rounded bg-sn-label/[0.06] px-1.5 py-px font-medium text-sn-label2 dark:bg-white/[0.08]">{snippet.role}</span> : null}
+                    {snippet.role ? <Tag size="compact">{snippet.role}</Tag> : null}
                     <span className="truncate font-mono">{snippet.field}</span>
                   </p>
                   <p className="font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-sn-label2">{ink(snippet.text)}</p>
@@ -217,7 +216,7 @@ export function MaskingRecordDrawer({
                     onClick={() => setPicked(active || !value.placeholder ? "" : value.placeholder)}
                     aria-pressed={active}
                     className={[
-                      "w-full rounded-xl px-3.5 py-3 text-left transition-colors",
+                      "w-full rounded-xl px-3 py-3 text-left transition-colors",
                       active
                         ? "bg-sn-active shadow-[inset_0_0_0_1px_var(--sn-line-control)]"
                         : "bg-sn-subtle hover:bg-sn-hover",
@@ -227,9 +226,9 @@ export function MaskingRecordDrawer({
                       <KindDot kind={value.kind} />
                       <span className="font-medium text-sn-label">{kindLabel(value.kind)}</span>
                       {value.action ? (
-                        <span className={`rounded px-1.5 py-px text-2xs font-medium ${ACTION_CHIP[value.action]}`}>
+                        <Tag size="compact" tone={value.action === "block" ? "bad" : "warn"}>
                           {t(`privacy_masking.action.${value.action}`)}
-                        </span>
+                        </Tag>
                       ) : null}
                       <span className="flex-1" />
                       <span className="text-sn-label3 tabular-nums">×{value.n}</span>
@@ -237,7 +236,7 @@ export function MaskingRecordDrawer({
                     <span className="mt-2 flex min-w-0 items-center gap-1.5 font-mono text-xs">
                       <span className="text-sn-label">{valueShape(value.head)}</span>
                       <span className="text-2xs text-sn-label3">{t("privacy_masking.values.length", { count: value.len })}</span>
-                      <ArrowRight size={11} aria-hidden="true" className="shrink-0 text-sn-label3" />
+                      <ArrowRight size={12} aria-hidden="true" className="shrink-0 text-sn-label3" />
                       <span className="truncate text-violet-700 dark:text-violet-300">
                         {value.action === "warn" ? t("privacy_masking.detail.as_written") : (value.placeholder ?? "{{…}}")}
                       </span>

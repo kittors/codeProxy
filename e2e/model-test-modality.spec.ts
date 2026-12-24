@@ -242,10 +242,10 @@ test("an image model opens on image generation, not on a chat prompt", async ({ 
   const dialog = await openProbe(page);
 
   // Both directions of the image modality are offered.
-  await expect(dialog.getByRole("tab", { name: "文生图" })).toBeVisible();
-  await expect(dialog.getByRole("tab", { name: "图生图" })).toBeVisible();
-  await expect(dialog.getByRole("tab", { name: "文生图" })).toHaveAttribute(
-    "aria-selected",
+  await expect(dialog.getByRole("radio", { name: "文生图" })).toBeVisible();
+  await expect(dialog.getByRole("radio", { name: "图生图" })).toBeVisible();
+  await expect(dialog.getByRole("radio", { name: "文生图" })).toHaveAttribute(
+    "aria-checked",
     "true",
   );
 
@@ -262,7 +262,7 @@ test("an image model opens on image generation, not on a chat prompt", async ({ 
 
 test("switching to image-to-image asks for a reference frame", async ({ page }) => {
   const dialog = await openProbe(page);
-  await dialog.getByRole("tab", { name: "图生图" }).click();
+  await dialog.getByRole("radio", { name: "图生图" }).click();
 
   await expect(dialog.getByText("参考图", { exact: true })).toBeVisible();
   await expect(dialog.getByText("该测试类型至少需要一张参考图。")).toBeVisible();

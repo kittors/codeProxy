@@ -207,7 +207,7 @@ function SatinRichTooltip({
       id={id}
       role="tooltip"
       className={[
-        "sn-tip sn-wrap !z-[10050] !px-2.5 !py-1.5",
+        "sn-tip sn-wrap !z-[10050] !px-2 !py-1.5",
         interactive ? "!pointer-events-auto select-text" : "",
         pos.below ? "sn-below" : "",
         pos.right ? "sn-right" : "",

@@ -23,6 +23,7 @@ import {
   selectSearchRow,
   selectTextAction,
   selectTriggerState,
+  Tag,
   useSatinFloatingLayer,
   type MultiSelectOption,
   ScrollFade,
@@ -215,18 +216,16 @@ export function RestrictionMultiSelect({
     if (selectedValues.length === 0) {
       return (
         // 「不限制」：简约风格是中性淡底；多彩风格是绿色胶囊，勾跟随胶囊的字色。
-        <span className="inline-flex items-center gap-1 rounded-full bg-sn-label/[0.05] px-2 py-0.5 text-xs font-medium text-sn-label2 dark:bg-white/[0.07] colorful:bg-emerald-50 colorful:text-emerald-700 colorful:dark:bg-emerald-500/15 colorful:dark:text-emerald-300">
+        <Tag className="colorful:bg-emerald-50 colorful:text-emerald-700 colorful:dark:bg-emerald-500/15 colorful:dark:text-emerald-300">
           <Check size={12} className="text-sn-label3 colorful:text-current" />
           {unrestrictedLabel}
-        </span>
+        </Tag>
       );
     }
 
     return (
       <div className="flex min-w-0 items-center gap-2">
-        <span className="inline-flex rounded-full bg-sn-label/[0.05] px-2 py-0.5 text-xs font-medium text-sn-label dark:bg-white/[0.07]">
-          {selectedCountLabel(selectedValues.length)}
-        </span>
+        <Tag className="text-sn-label">{selectedCountLabel(selectedValues.length)}</Tag>
         <span className="min-w-0 truncate text-xs font-normal text-sn-label3">
           {selectedValues
             .slice(0, 2)
@@ -274,7 +273,7 @@ export function RestrictionMultiSelect({
               spellCheck={false}
             />
           </div>
-          <div className="flex items-center justify-between gap-2 border-b border-[var(--sn-line)] py-2 pr-2 pl-3.5">
+          <div className="flex items-center justify-between gap-2 border-b border-[var(--sn-line)] py-2 pr-2 pl-3">
             <span
               className={`text-xs font-medium text-[var(--sn-label3)] ${
                 selectedValues.length === 0 ? "colorful:text-emerald-600 colorful:dark:text-emerald-300" : ""

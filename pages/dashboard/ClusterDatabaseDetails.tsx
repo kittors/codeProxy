@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { formatFixedNumber, formatInteger } from "@code-proxy/domain";
 import { MeterBar, meterTone } from "@features/monitor-widgets/monitorVisuals";
 import { formatBytes } from "./systemFormat";
 import { databaseHostMachine, formatHitRatio, type DatabaseView } from "./clusterDatabaseView";
@@ -83,18 +84,18 @@ export function ClusterDatabaseDetails({ view, now }: { view: DatabaseView; now:
           <DetailGrid>
             <DetailItem
               label={t("cluster_nodes.commits")}
-              value={view.commitsPerSecond === null ? EMPTY : t("cluster_nodes.tps", { value: view.commitsPerSecond.toFixed(1) })}
+              value={view.commitsPerSecond === null ? EMPTY : t("cluster_nodes.tps", { value: formatFixedNumber(view.commitsPerSecond, { fractionDigits: 1, useGrouping: false }) })}
             />
             <DetailItem
               label={t("cluster_nodes.rollbacks")}
-              value={view.rollbackRatio === null ? db.window.rollbacks.toLocaleString() : formatPercent(view.rollbackRatio)}
+              value={view.rollbackRatio === null ? formatInteger(db.window.rollbacks) : formatPercent(view.rollbackRatio)}
             />
             <DetailItem
               label={t("cluster_nodes.cache_hit")}
               value={view.cacheHitRatio === null ? EMPTY : formatHitRatio(view.cacheHitRatio)}
               level={view.cacheLevel}
             />
-            <DetailItem label={t("cluster_nodes.blocks_read")} value={db.window.blocks_read.toLocaleString()} />
+            <DetailItem label={t("cluster_nodes.blocks_read")} value={formatInteger(db.window.blocks_read)} />
             <DetailItem
               label={t("cluster_nodes.deadlocks")}
               value={String(db.window.deadlocks)}
@@ -124,7 +125,7 @@ export function ClusterDatabaseDetails({ view, now }: { view: DatabaseView; now:
             label={t("cluster_nodes.max_slot_keep")}
             value={maxSlotKeep === undefined ? EMPTY : maxSlotKeep < 0 ? t("cluster_nodes.unlimited") : formatBytes(maxSlotKeep)}
           />
-          <DetailItem wide label={t("cluster_nodes.xid_age")} value={`${db.xid_age.toLocaleString()} (${formatXid(db.xid_age)})`} level={view.xidLevel} />
+          <DetailItem wide label={t("cluster_nodes.xid_age")} value={`${formatInteger(db.xid_age)} (${formatXid(db.xid_age)})`} level={view.xidLevel} />
         </DetailGrid>
       </DetailSection>
 
@@ -226,7 +227,7 @@ export function ClusterDatabaseDetails({ view, now }: { view: DatabaseView; now:
               />
               <DetailItem
                 label={t("cluster_nodes.load_label")}
-                value={hostLoad ? `${hostLoad.load1.toFixed(2)} / ${hostLoad.load5.toFixed(2)} / ${hostLoad.load15.toFixed(2)}` : EMPTY}
+                value={hostLoad ? `${formatFixedNumber(hostLoad.load1, { fractionDigits: 2, useGrouping: false })} / ${formatFixedNumber(hostLoad.load5, { fractionDigits: 2, useGrouping: false })} / ${formatFixedNumber(hostLoad.load15, { fractionDigits: 2, useGrouping: false })}` : EMPTY}
               />
             </DetailGrid>
             <DiskRows disks={host.disks} />

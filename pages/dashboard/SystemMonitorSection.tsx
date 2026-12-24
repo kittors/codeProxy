@@ -1,7 +1,6 @@
-import type { ReactNode } from "react";
+import { useCallback, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  Activity,
   ArrowDownRight,
   ArrowUpRight,
   Clock,
@@ -9,6 +8,7 @@ import {
   Database,
   FileText,
   HardDrive,
+  HeartPulse,
   Layers,
   MemoryStick,
   Network,
@@ -16,7 +16,8 @@ import {
   Zap,
   type SatinIconComponent,
 } from "@code-proxy/ui/icons";
-import { Card, NumberFlow, StatusTag } from "@code-proxy/ui";
+import { formatPercent } from "@code-proxy/domain";
+import { Card, NumberFlow, Skeleton, StatusTag } from "@code-proxy/ui";
 import type { SystemStats } from "./useSystemStats";
 import { formatBytes, formatMs, formatRate, formatUptime } from "./systemFormat";
 import {
@@ -87,8 +88,8 @@ function MetricHeader({
   children?: ReactNode;
 }) {
   return (
-    <div className="relative flex items-center justify-between gap-3">
-      <span className="flex min-w-0 items-center gap-2 text-xs font-medium text-sn-label2">
+    <div className="relative flex min-h-6 items-center justify-between gap-3 icon-hue:min-h-8">
+      <span className="flex min-w-0 items-center gap-2 text-xs leading-4 font-medium text-sn-label2">
         <MetricIcon icon={icon} hue={hue} />
         <span className="truncate">{label}</span>
       </span>
@@ -111,7 +112,7 @@ function HealthHeroCard({ score }: { score: number }) {
         aria-hidden="true"
         className={`pointer-events-none absolute inset-x-0 top-0 hidden h-40 opacity-70 colorful:block ${HEALTH_GLOW[tone.level]}`}
       />
-      <MetricHeader icon={Activity} hue={tone.hue} label={t("system_monitor.health_score")}>
+      <MetricHeader icon={HeartPulse} hue={tone.hue} label={t("system_monitor.health_score")}>
         <LevelPill level={tone.level}>{t(tone.key)}</LevelPill>
       </MetricHeader>
       <div className="relative flex flex-1 items-center justify-center pt-2">
@@ -141,7 +142,7 @@ function StatLine({ label, value, marker }: { label: string; value: ReactNode; m
   );
 }
 
-const formatFixedPercent = (value: number) => `${value.toFixed(1)}%`;
+const formatFixedPercent = (value: number) => formatPercent(value);
 const formatRoundedInt = (value: number) => String(Math.round(value));
 
 function DiskUsageRingCard({ stats }: { stats: SystemStats }) {
@@ -277,10 +278,10 @@ function NetworkCard({ stats }: { stats: SystemStats }) {
       <MetricHeader icon={Wifi} hue="emerald" label={t("system_monitor.network_traffic")} />
       <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
         {rows.map((row) => (
-          <div key={row.key} className="flex min-w-0 items-start gap-2">
+          <div key={row.key} className="flex min-w-0 items-center gap-2">
             <row.icon
               size={14}
-              className={`mt-1 shrink-0 ${row.iconTone}`}
+              className={`shrink-0 ${row.iconTone}`}
               aria-hidden="true"
             />
             <div className="min-w-0">
@@ -346,15 +347,11 @@ function AverageLatencyCard({
    Skeleton
    ═══════════════════════════════════════════════════════════ */
 
-function Skeleton({ className = "" }: { className?: string }) {
-  return <span aria-hidden className={`sn-sk block rounded-md ${className}`} />;
-}
-
 function SkeletonLayout() {
   return (
     <div className="space-y-4">
       <div className="grid gap-3 xl:grid-cols-[260px_minmax(0,1fr)_280px]">
-        <Card bodyClassName="mt-0 flex h-full items-center justify-center p-2.5" className="min-h-[246px]">
+        <Card bodyClassName="mt-0 flex h-full items-center justify-center p-2" className="min-h-[246px]">
           <Skeleton className="h-32 w-32 rounded-full" />
         </Card>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -393,7 +390,7 @@ function SkeletonLayout() {
 function LiveIndicator({ connected }: { connected: boolean }) {
   const { t } = useTranslation();
   return (
-    <StatusTag size="sm" tone={connected ? "run" : "neutral"}>
+    <StatusTag tone={connected ? "run" : "neutral"}>
       {connected ? t("system_monitor.live") : t("system_monitor.polling")}
     </StatusTag>
   );
@@ -408,7 +405,11 @@ export function SystemMonitorSection({
   connected?: boolean;
   apiKeyCount?: number;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const formatLocalizedUptime = useCallback(
+    (seconds: number) => formatUptime(seconds, i18n.language),
+    [i18n.language],
+  );
 
   if (!stats) {
     return (
@@ -416,7 +417,7 @@ export function SystemMonitorSection({
         flat
         title={t("system_monitor.title")}
         actions={
-          <StatusTag size="sm" tone="run">
+          <StatusTag tone="run">
             {t("system_monitor.connecting")}
           </StatusTag>
         }
@@ -455,7 +456,7 @@ export function SystemMonitorSection({
           <div className="grid gap-3 sm:grid-cols-2">
             <MiniKpi
               label={t("system_monitor.uptime")}
-              value={<NumberFlow value={stats.uptime_seconds} format={formatUptime} />}
+              value={<NumberFlow value={stats.uptime_seconds} format={formatLocalizedUptime} />}
               icon={Clock}
               hue="emerald"
               sublabel={t("system_monitor.started", {

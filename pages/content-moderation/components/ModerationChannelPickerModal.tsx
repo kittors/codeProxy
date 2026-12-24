@@ -18,9 +18,11 @@ import {
   DataGridPagination,
   GRID_WIDTH,
   Modal,
+  StatusTag,
   Tabs,
   TabsList,
   TabsTrigger,
+  Tag,
   useToast,
   type DataGridColumn,
 } from "@code-proxy/ui";
@@ -397,17 +399,10 @@ export function ModerationChannelPickerModal({
           row.tags.length ? (
             <div className="flex flex-wrap gap-1">
               {row.tags.slice(0, 3).map((tag) => (
-                <span
-                  key={tag}
-                  className="rounded-full bg-sn-label/[0.05] px-2 py-0.5 text-xs text-sn-label2 dark:bg-white/[0.07]"
-                >
-                  {tag}
-                </span>
+                <Tag key={tag}>{tag}</Tag>
               ))}
               {row.tags.length > 3 ? (
-                <span className="rounded-full bg-sn-label/[0.05] px-2 py-0.5 text-xs text-sn-label3 dark:bg-white/[0.07]">
-                  +{row.tags.length - 3}
-                </span>
+                <Tag className="text-sn-label3">+{row.tags.length - 3}</Tag>
               ) : null}
             </div>
           ) : (
@@ -427,32 +422,27 @@ export function ModerationChannelPickerModal({
           }
           const isCurrentProfile = row.profile_id === profile?.id;
           return (
-            <span
-              className={[
-                "inline-flex max-w-full rounded-full px-2.5 py-1 text-xs font-semibold",
+            <Tag
+              className={
                 isCurrentProfile
-                  ? "bg-sn-accent-soft text-sn-accent-ink colorful:bg-sky-500/10 colorful:text-sky-700 colorful:dark:text-sky-300"
-                  : "bg-amber-500/10 text-amber-700 dark:text-amber-300",
-              ].join(" ")}
+                  ? "max-w-full bg-sn-accent-soft text-sn-accent-ink colorful:bg-sky-500/10 colorful:text-sky-700 colorful:dark:text-sky-300"
+                  : "max-w-full bg-amber-500/10 text-amber-700 dark:text-amber-300"
+              }
             >
               <span className="truncate">{profileNames.get(row.profile_id) ?? row.profile_id}</span>
-            </span>
+            </Tag>
           );
         },
       },
       {
         id: "status",
         header: t("content_moderation.status"),
-        width: GRID_WIDTH.badge,
+        width: GRID_WIDTH.status,
         cell: (row) =>
           row.disabled ? (
-            <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-xs font-semibold text-amber-700 dark:text-amber-300">
-              {t("content_moderation.channel_disabled")}
-            </span>
+            <StatusTag tone="warn">{t("content_moderation.channel_disabled")}</StatusTag>
           ) : (
-            <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-              {t("content_moderation.channel_enabled")}
-            </span>
+            <StatusTag tone="ok">{t("content_moderation.channel_enabled")}</StatusTag>
           ),
       },
     ],
@@ -478,7 +468,7 @@ export function ModerationChannelPickerModal({
       }
       icon={<Link2 />}
       // 表格最小宽 980px，xl 档放不下，沿用原来的 6xl 宽度。
-      size="2xl"
+      size="xl"
       bodyHeightClassName="h-[78vh] max-h-[78vh]"
       bodyOverflowClassName="overflow-hidden"
       bodyClassName="flex min-h-0 flex-col"
@@ -492,12 +482,12 @@ export function ModerationChannelPickerModal({
       }
       footer={
         <>
-          <Button variant="ghost" onClick={onClose} disabled={saving || tagScanning}>
+          <Button variant="secondary" onClick={onClose} disabled={saving || tagScanning}>
             {t("common.close")}
           </Button>
           {selectedUnbindableCount > 0 ? (
             <Button
-              variant="ghost"
+              variant="secondary"
               onClick={unbindSelected}
               disabled={loading || saving || tagScanning}
             >

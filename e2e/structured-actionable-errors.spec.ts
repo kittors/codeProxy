@@ -310,10 +310,10 @@ test.describe("structured actionable errors across AI accounts, proxies, and URL
     await routeMocks(page);
 
     await page.goto("/#/models/proxies");
-    await expect(page.getByRole("button", { name: "添加代理" })).toBeVisible();
-    await page.getByRole("button", { name: "添加代理" }).click();
+    await expect(page.getByRole("button", { name: "新建代理" })).toBeVisible();
+    await page.getByRole("button", { name: "新建代理" }).click();
 
-    const dialog = page.getByRole("dialog", { name: "添加代理" });
+    const dialog = page.getByRole("dialog", { name: "新建代理" });
     await expect(dialog).toBeVisible();
     await dialog.getByRole("button", { name: "粘贴完整地址" }).click();
 

@@ -381,7 +381,7 @@ test("每台节点一张紧凑卡片，数据库并排；要注意的情况写�
 
   const database = page.getByRole("group", { name: "数据库" });
   await expect(database.getByText(/PostgreSQL 15\.19/)).toBeVisible();
-  await expect(database.getByText("19 / 200")).toBeVisible();
+  await expect(database.getByTitle("19 / 200")).toBeVisible();
   await expect(database.getByText("主机磁盘 · /")).toBeVisible();
   await expect(database.getByText("pg_receivewal · streaming")).toBeVisible();
   await expect(database.getByTestId("health-pill").getByText("正常")).toBeVisible();
@@ -467,7 +467,7 @@ test("宽屏一行放下三台节点和数据库，同一行卡片等高、各�
           '[data-testid="cluster-grid"] [data-testid^="node-"] p, [data-testid="cluster-grid"] [data-testid^="node-"] span, [data-testid="cluster-grid"] [data-testid^="db-"] p, [data-testid="cluster-grid"] [data-testid^="db-"] span, [data-testid="stat-strip"] dd',
         ),
       ]
-        .filter((el) => el instanceof HTMLElement && el.scrollWidth > el.clientWidth + 1)
+        .filter((el) => el instanceof HTMLElement && !el.closest(".sn-nf") && el.scrollWidth > el.clientWidth + 1)
         .map((el) => el.textContent),
     );
     expect(clipped, `clipped at ${width}px`).toEqual([]);

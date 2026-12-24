@@ -182,9 +182,12 @@ describe("AlertsPage", () => {
       await user.click(screen.getByRole("button", SAVE));
 
       await waitFor(() => expect(mocks.updateSettings).toHaveBeenCalledTimes(1));
+      const saveButton = screen.getByRole("button", SAVE);
+      expect(saveButton).toBeDisabled();
+      expect(saveButton).toHaveAttribute("aria-busy", "true");
       expect(screen.getByRole("switch", { name: "Send alerts" })).toBeDisabled();
       expect(screen.getByLabelText("Repeat cooldown")).toBeDisabled();
-      expect(screen.getByRole("button", { name: "Add channel" })).toBeDisabled();
+      expect(screen.getByRole("button", { name: "New channel" })).toBeDisabled();
 
       finish(settings({ enabled: false }));
       await waitFor(() =>
@@ -438,9 +441,9 @@ describe("AlertsPage", () => {
       const user = userEvent.setup();
       mocks.updateSettings.mockResolvedValue(settings());
       renderPage();
-      await user.click(await screen.findByRole("button", { name: "Add channel" }));
+      await user.click(await screen.findByRole("button", { name: "New channel" }));
 
-      const dialog = await screen.findByRole("dialog", { name: "Add channel" });
+      const dialog = await screen.findByRole("dialog", { name: "New channel" });
       await user.click(within(dialog).getByRole("combobox", { name: /Type/ }));
       await user.click(await screen.findByRole("option", { name: "Telegram" }));
       await user.type(within(dialog).getByLabelText(/^Name/), "Pager");
@@ -486,8 +489,8 @@ describe("AlertsPage", () => {
     test("will not accept a channel that has nowhere to send to", async () => {
       const user = userEvent.setup();
       renderPage();
-      await user.click(await screen.findByRole("button", { name: "Add channel" }));
-      const dialog = await screen.findByRole("dialog", { name: "Add channel" });
+      await user.click(await screen.findByRole("button", { name: "New channel" }));
+      const dialog = await screen.findByRole("dialog", { name: "New channel" });
       await user.click(within(dialog).getByRole("button", { name: "Done" }));
 
       expect(within(dialog).getByText("Enter a name")).toBeInTheDocument();
@@ -580,7 +583,7 @@ describe("AlertsPage", () => {
     test("stops adding at the limit the backend reports", async () => {
       mocks.getSettings.mockResolvedValue(settings({ limits: { max_channels: 3 } }));
       renderPage();
-      const add = await screen.findByRole("button", { name: "Add channel" });
+      const add = await screen.findByRole("button", { name: "New channel" });
       expect(add).toBeDisabled();
       expect(screen.getByText("3 / 3")).toBeInTheDocument();
     });
@@ -596,7 +599,7 @@ describe("AlertsPage", () => {
         await screen.findByText(/You can view the alert settings but not change them/),
       ).toBeInTheDocument();
       expect(screen.getByRole("switch", { name: "Send alerts" })).toBeDisabled();
-      expect(screen.getByRole("button", { name: "Add channel" })).toBeDisabled();
+      expect(screen.getByRole("button", { name: "New channel" })).toBeDisabled();
       expect(screen.getByRole("button", { name: "Send a test message to Ops" })).toBeDisabled();
       expect(screen.getByRole("button", SAVE)).toBeDisabled();
     });

@@ -51,7 +51,7 @@ export function PortalAccessFreezes({
               key={`${index}:${item.provider}:${item.frozen_at}`}
               className="py-3 first:pt-0 last:pb-0"
             >
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <ProviderTag vendor={item.provider} withLogo>
                   {freezeProviderName(t, item)}
                 </ProviderTag>

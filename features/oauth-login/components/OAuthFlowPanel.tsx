@@ -190,7 +190,7 @@ export function OAuthFlowPanel({
                 ) : null}
                 <div>
                   <Button variant="primary" loading={starting} onClick={() => void launch()}>
-                    {starting ? null : <ExternalLink size={15} aria-hidden="true" />}
+                    {starting ? null : <ExternalLink size={16} aria-hidden="true" />}
                     {t("add_account.steps.open_button", { provider: providerName })}
                   </Button>
                 </div>
@@ -222,7 +222,7 @@ export function OAuthFlowPanel({
                 description={
                   live ? (
                     <span className="inline-flex items-center gap-1.5">
-                      <Loader2 size={13} className="animate-spin" aria-hidden="true" />
+                      <Loader2 size={14} className="animate-spin" aria-hidden="true" />
                       {t("add_account.steps.finish_waiting_local")}
                     </span>
                   ) : (
@@ -242,7 +242,7 @@ export function OAuthFlowPanel({
                       <span
                         className={`inline-flex transition-transform duration-200 ${manualPaste ? "rotate-180" : ""}`}
                       >
-                        <ChevronDown size={13} aria-hidden="true" />
+                        <ChevronDown size={14} aria-hidden="true" />
                       </span>
                     </button>
                     {manualPaste ? (

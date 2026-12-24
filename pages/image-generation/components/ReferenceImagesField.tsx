@@ -28,7 +28,7 @@ export function ReferenceImagesField({
   const full = images.length >= max;
 
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-2">
       {/* 一行就够：按钮本身说清是什么，旁边一句说明它会把请求变成图生图。
           以前单独占一个带标题的字段，弹窗一屏放不下，要滚动才看得到这个入口。 */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -39,7 +39,7 @@ export function ReferenceImagesField({
           onClick={() => inputRef.current?.click()}
           disabled={full}
         >
-          <ImagePlus size={15} aria-hidden="true" />
+          <ImagePlus size={16} aria-hidden="true" />
           {t("image_generation.upload_label")}
         </Button>
         <p className="min-w-0 flex-1 text-xs leading-5 text-sn-label3">
@@ -78,7 +78,7 @@ export function ReferenceImagesField({
                 className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-sn-label3 transition hover:bg-rose-500/10 hover:text-rose-600 focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 dark:hover:text-rose-400"
                 aria-label={t("image_generation.remove_upload_label", { name: item.file.name })}
               >
-                <X size={13} aria-hidden="true" />
+                <X size={14} aria-hidden="true" />
               </button>
             </div>
           ))}

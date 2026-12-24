@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { describe, expect, test, vi } from "vitest";
 import { Card } from "../primitives/Card";
 import { FormField } from "../primitives/Form";
@@ -20,7 +20,8 @@ describe("Satin anti-AI shared primitives", () => {
     }
   });
 
-  test("Card loading renders an unobtrusive top progress bar instead of a centered loading pill", () => {
+  test("Card loading renders an unobtrusive top progress bar after 300ms instead of a centered loading pill", () => {
+    vi.useFakeTimers();
     const { container } = render(
       <Card title="Demo" loading>
         <p>Body content</p>
@@ -29,7 +30,12 @@ describe("Satin anti-AI shared primitives", () => {
     expect(screen.getByText("Body content")).toBeVisible();
     expect(container.textContent).not.toContain("加载中");
     expect(container.textContent).not.toContain("Loading");
+    expect(container.querySelector(".sn-progress, [role='progressbar']")).toBeNull();
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
     expect(container.querySelector(".sn-progress, [role='progressbar']")).not.toBeNull();
+    vi.useRealTimers();
   });
 
   test("SkeletonSection renders structured Satin skeletons without bare loading text", () => {
@@ -55,7 +61,7 @@ describe("Satin anti-AI shared primitives", () => {
     }
   });
 
-  test("ConfirmModal uses restrained Satin ghost cancel button and borderless subject block", () => {
+  test("ConfirmModal uses Satin secondary cancel button and borderless subject block", () => {
     render(
       <ConfirmModal
         open
@@ -69,8 +75,8 @@ describe("Satin anti-AI shared primitives", () => {
       />,
     );
     const cancelBtn = screen.getByRole("button", { name: "Cancel" });
-    expect(cancelBtn.className).toContain("sn-ghost");
-    expect(cancelBtn.className).not.toContain("sn-secondary");
+    expect(cancelBtn.className).toContain("sn-secondary");
+    expect(cancelBtn.className).not.toContain("sn-ghost");
     const subjectEl = screen.getByText("Sample target").parentElement!;
     expect(subjectEl.className).toContain("bg-sn-subtle");
     expect(subjectEl.className).not.toContain("border-sn-line");

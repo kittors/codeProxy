@@ -12,7 +12,7 @@ import { cacheRatePercent, readCacheRate } from "@code-proxy/domain";
 import {
   Button,
   MaskToggleButton,
-  useGridPreferences,
+  PageHeader,
   useSensitiveDataMasking,
   useToast,
   type GridFilters,
@@ -20,6 +20,7 @@ import {
 import { ErrorDetailModal, LogContentModal } from "@features/log-content-viewer";
 import {
   REQUEST_LOG_GRID_IDS,
+  useRequestLogGridPrefs,
   DEFAULT_REQUEST_LOG_PAGE_SIZE,
   EMPTY_REQUEST_LOG_KEY_FACET,
   RequestLogFilterBar,
@@ -186,11 +187,10 @@ export function RequestLogsPage() {
       }),
     [clients, facetOptions, loadedAt, masked, openContent, openError, t],
   );
-  const defaultHidden = useMemo(
-    () => columns.filter((column) => column.defaultHidden).map((column) => column.id),
-    [columns],
+  const { containerRef: responsiveGridRef, prefs: responsivePrefs } = useRequestLogGridPrefs(
+    REQUEST_LOG_GRID_IDS.page,
+    columns,
   );
-  const prefs = useGridPreferences(REQUEST_LOG_GRID_IDS.page, { hidden: defaultHidden });
 
   const facets = useMemo<RequestLogFacet[]>(
     () => [
@@ -325,13 +325,10 @@ export function RequestLogsPage() {
   const guardVisible = guardFilterVisible(guardFacet.supported, guardFacet.kinds, guardFilter);
 
   return (
-    <section data-page-fill="always" className="flex min-h-0 flex-1 flex-col gap-3.5">
-      <h1 className="sr-only">{t("request_logs.title")}</h1>
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0 space-y-1">
-          <h2 className="text-xl leading-7 font-semibold tracking-tight text-[var(--sn-label)]">
-            {t("request_logs.heading")}
-          </h2>
+    <section data-page-fill="always" className="flex min-h-0 flex-1 flex-col">
+      <PageHeader
+        title={t("shell.nav_request_logs")}
+        description={
           <RequestLogSummary
             pending={statsPending}
             stats={{
@@ -352,55 +349,58 @@ export function RequestLogsPage() {
               },
             }}
           />
-        </div>
-        <div className="-m-1 flex flex-wrap items-center gap-1.5 p-1">
-          <RequestLogsTimeRangeSelector value={timeRange} onChange={setTimeRange} />
-          <MaskToggleButton
-            masked={masked}
-            onToggle={() => setMasked((prev) => !prev)}
-            className="h-8 w-8"
-          />
-          <Button
-            variant="ghost-danger"
-            size="sm"
-            onClick={() => {
-              setClearOptions(DEFAULT_CLEAR_OPTIONS);
-              setConfirmClearOpen(true);
-            }}
-            disabled={loading || clearingLogs}
-            aria-label={t("request_logs.clear_database_logs")}
-            title={t("request_logs.clear_database_logs")}
-            className="h-8 w-8"
-          >
-            <Trash2 size={15} aria-hidden="true" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            // 刷新回到第一页：日志按时间倒序，新请求都在第一页。
-            onClick={() => void fetchLogs(1, pageSize)}
-            disabled={loading}
-            aria-busy={loading}
-            aria-label={t("request_logs.refresh")}
-            title={t("request_logs.refresh")}
-            // 加载中刷新按钮禁用但图标在转，别淡到看不清。
-            className="h-8 w-8 disabled:opacity-70"
-          >
-            <RefreshCw
-              size={15}
-              className={loading ? "motion-reduce:animate-none motion-safe:animate-spin" : ""}
-              aria-hidden="true"
+        }
+        actions={
+          <>
+            <RequestLogsTimeRangeSelector value={timeRange} onChange={setTimeRange} />
+            <MaskToggleButton
+              size="md"
+              variant="ghost"
+              masked={masked}
+              onToggle={() => setMasked((prev) => !prev)}
             />
-          </Button>
-        </div>
-      </header>
+            <Button
+              variant="ghost-danger"
+              size="md"
+              onClick={() => {
+                setClearOptions(DEFAULT_CLEAR_OPTIONS);
+                setConfirmClearOpen(true);
+              }}
+              disabled={loading || clearingLogs}
+              aria-label={t("request_logs.clear_database_logs")}
+              title={t("request_logs.clear_database_logs")}
+            >
+              <Trash2 size={16} aria-hidden="true" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="md"
+              // 刷新回到第一页：日志按时间倒序，新请求都在第一页。
+              onClick={() => void fetchLogs(1, pageSize)}
+              disabled={loading}
+              aria-busy={loading}
+              aria-label={t("request_logs.refresh")}
+              title={t("request_logs.refresh")}
+              // 加载中刷新按钮禁用但图标在转，别淡到看不清。
+              className="disabled:opacity-70"
+            >
+              <RefreshCw
+                size={16}
+                className={loading ? "motion-reduce:animate-none motion-safe:animate-spin" : ""}
+                aria-hidden="true"
+              />
+            </Button>
+          </>
+        }
+      />
 
+      <div ref={responsiveGridRef} className="flex min-h-0 flex-1 flex-col gap-3">
       <RequestLogFilterBar
         columns={columns}
         filters={filters}
         onFiltersChange={setFilters}
         facets={facets}
-        prefs={prefs}
+        prefs={responsivePrefs}
         guard={
           guardVisible
             ? { value: guardFilter, kinds: guardFacet.kinds, onChange: setGuardFilter }
@@ -430,7 +430,7 @@ export function RequestLogsPage() {
               : []
           }
           onClearFilters={clearFilters}
-          prefs={prefs}
+          prefs={responsivePrefs}
           masked={masked}
           onOpenContent={openContent}
           onOpenError={openError}
@@ -445,6 +445,7 @@ export function RequestLogsPage() {
           }}
           resetScrollKey={`${currentPage}|${pageSize}|${timeRange}|${JSON.stringify(filters)}|${guardFilter}`}
         />
+      </div>
       </div>
 
       <LogContentModal

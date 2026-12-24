@@ -301,6 +301,7 @@ describe("GridRowActions", () => {
       />,
     );
     expect(screen.getByRole("button", { name: "View" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "View" })).toHaveClass("sn-sm");
     expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Hidden" })).toBeNull();
     expect(

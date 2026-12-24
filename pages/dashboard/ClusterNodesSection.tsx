@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Card } from "@code-proxy/ui";
+import { Card, Callout } from "@code-proxy/ui";
 import { useConfigCapabilities } from "@features/backend-capabilities";
 import { LevelPill } from "@features/monitor-widgets/monitorVisuals";
 import { useClusterNodes } from "./useClusterNodes";
@@ -81,19 +81,19 @@ function ClusterNodesView({ enabled }: { enabled: boolean }) {
     >
       <div className="space-y-3">
         {status.nodes_error ? (
-          <p role="status" className="text-xs text-amber-700 dark:text-amber-300">
+          <Callout tone="warning">
             {t("cluster_nodes.nodes_error", { message: status.nodes_error })}
-          </p>
+          </Callout>
         ) : null}
         {status.hosts_error ? (
-          <p role="status" className="text-xs text-amber-700 dark:text-amber-300">
+          <Callout tone="warning">
             {t("cluster_nodes.hosts_error", { message: status.hosts_error })}
-          </p>
+          </Callout>
         ) : null}
         {stale ? (
-          <p role="status" className="text-xs text-amber-700 dark:text-amber-300">
+          <Callout tone="warning">
             {t("cluster_nodes.refresh_failed")}
-          </p>
+          </Callout>
         ) : null}
         {/*
          * 每张卡至少 24rem 宽：2×2 的指标格和四格数字条在这个宽度下不截断。auto-fit 让卡片按区块宽度

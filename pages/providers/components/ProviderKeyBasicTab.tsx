@@ -1,9 +1,7 @@
 import { type Dispatch, type SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
 import { Copy } from "@code-proxy/ui/icons";
-import { TextInput } from "@code-proxy/ui";
-import { Select } from "@code-proxy/ui";
-import { ToggleSwitch } from "@code-proxy/ui";
+import { FormField, Select, TextInput, ToggleSwitch } from "@code-proxy/ui";
 import type { ProviderKeyDraft } from "../providers-helpers";
 import { isModelAccessProvider } from "../provider-model-access";
 
@@ -62,10 +60,11 @@ export function ProviderKeyBasicTab({
       ) : null}
 
       <FieldGroup>
-        <p className="text-sm font-semibold text-sn-label">
-          {t("providers.channel_name_label")}
-        </p>
-        <div className="mt-2">
+        <FormField
+          label={t("providers.channel_name_label")}
+          required
+          description={t("providers.channel_name_hint")}
+        >
           <TextInput
             value={keyDraft.name}
             onChange={(e) => {
@@ -74,10 +73,7 @@ export function ProviderKeyBasicTab({
             }}
             placeholder={t("providers.channel_placeholder")}
           />
-        </div>
-        <p className="mt-2 text-xs text-sn-label3">
-          {t("providers.channel_name_hint")}
-        </p>
+        </FormField>
       </FieldGroup>
 
       <FieldGroup>
@@ -221,10 +217,11 @@ export function ProviderKeyBasicTab({
       ) : null}
 
       <FieldGroup>
-        <p className="text-sm font-semibold text-sn-label">
-          {t("providers.prefix_label")}
-        </p>
-        <div className="mt-2">
+        <FormField
+          label={t("providers.prefix_label")}
+          optional
+          description={t("providers.prefix_hint")}
+        >
           <TextInput
             value={keyDraft.prefix}
             onChange={(e) => {
@@ -233,10 +230,7 @@ export function ProviderKeyBasicTab({
             }}
             placeholder={t("providers.prefix_placeholder")}
           />
-        </div>
-        <p className="mt-2 text-xs text-sn-label3">
-          {t("providers.prefix_hint")}
-        </p>
+        </FormField>
       </FieldGroup>
     </div>
   );

@@ -302,7 +302,8 @@ describe("requestLogsShared", () => {
         createElement("div", null, tokens.cell(row, { rowIndex: 0, selected: false, expanded: false })),
       ).container;
     const readCell = cell(read);
-    expect(readCell).toHaveTextContent(/80K\s*→\s*5/);
+    expect(readCell).toHaveTextContent(/80K\s*5/);
+    expect(readCell.querySelector("svg")).not.toBeNull();
     expect(readCell).toHaveTextContent(/Cache\s*75%/);
     expect(cell(writeOnly)).toHaveTextContent(/Cache\s*0%/);
     const unknownCell = cell(unknown);
@@ -314,7 +315,7 @@ describe("requestLogsShared", () => {
       ),
     ).toBeInTheDocument();
     // An older backend has one cached figure, which is not a hit rate: the count is shown.
-    expect(cell(older)).toHaveTextContent(/Cache\s*7,000/);
+    expect(cell(older)).toHaveTextContent(/Cache\s*7K/);
   });
 
   test("can omit the channel column for public api key lookup logs", () => {

@@ -12,11 +12,13 @@ export interface MenuIconProps {
 
 export type MenuIconComponent = ComponentType<MenuIconProps> & {
   displayName?: string;
+  satinName?: SatinIconName;
 };
 
 /**
- * 将 Satin Solar 图标封装为与原菜单组件签名一致的轻组件，并显式写入 `displayName`：
- * 这样 `hueForIconName`、`iconHueClass` 与侧边栏多色方案继续按语义名稳定取色，不因构建压缩失效。
+ * 将 Satin Solar 图标封装为与原菜单组件签名一致的轻组件，并显式写入 `displayName` 与 `satinName`：
+ * 这样 `hueForIconName`、`iconHueClass` 与侧边栏多色方案继续按语义名稳定取色，
+ * ⌘K 命令面板也可直接复用同一原生 Satin 图标，避免侧栏与搜索面板图标不一致。
  */
 function makeSatinMenuIcon(name: SatinIconName, displayName: string): MenuIconComponent {
   const SatinMenuIcon: MenuIconComponent = ({ size = 16, className }) =>
@@ -26,6 +28,7 @@ function makeSatinMenuIcon(name: SatinIconName, displayName: string): MenuIconCo
       className,
     });
   SatinMenuIcon.displayName = displayName;
+  SatinMenuIcon.satinName = name;
   return SatinMenuIcon;
 }
 

@@ -1,4 +1,5 @@
-import { forwardRef, useCallback, type HTMLAttributes } from "react";
+import { forwardRef, useCallback, useLayoutEffect, useRef, type HTMLAttributes } from "react";
+import { createScrollArea } from "satin-ui";
 import { useScrollFade } from "../hooks/useScrollFade";
 
 /**
@@ -14,16 +15,48 @@ export const ScrollFade = forwardRef<
     /** 渐隐长度上限（px）。 */
     fadeSize?: number;
     axis?: "x" | "y";
+    /** 使用 Satin 悬浮细滚动条（0px 布局占位，不挤占右侧内容宽度）。 */
+    overlayScrollbar?: boolean;
+    /** 纵向滚到边界的行为：none 会一直锁定 overscroll-behavior-y: none。 */
+    overscroll?: "auto" | "contain" | "chain" | "none";
   }
->(function ScrollFade({ fadeSize = 28, axis = "y", ...rest }, forwardedRef) {
+>(function ScrollFade(
+  { fadeSize = 28, axis = "y", overlayScrollbar = false, overscroll = "auto", className, ...rest },
+  forwardedRef,
+) {
   const fade = useScrollFade<HTMLDivElement>({ size: fadeSize, axis });
+  const localRef = useRef<HTMLDivElement | null>(null);
   const setRef = useCallback(
     (node: HTMLDivElement | null) => {
+      localRef.current = node;
       fade.ref.current = node;
       if (typeof forwardedRef === "function") forwardedRef(node);
       else if (forwardedRef) forwardedRef.current = node;
     },
     [fade.ref, forwardedRef],
   );
-  return <div {...rest} ref={setRef} />;
+
+  useLayoutEffect(() => {
+    const el = localRef.current;
+    if (!overlayScrollbar || !el || !el.parentElement) return undefined;
+    const api = createScrollArea(el, {
+      fade: "none",
+      bar: "auto",
+      barInset: 2,
+      overscroll: overscroll === "none" ? "contain" : overscroll,
+    });
+    if (overscroll === "none") el.style.overscrollBehaviorY = "none";
+    api.box.classList.add("flex", "min-h-0", "flex-1", "flex-col");
+    return () => {
+      api.destroy();
+    };
+  }, [overlayScrollbar, overscroll]);
+
+  return (
+    <div
+      {...rest}
+      ref={setRef}
+      className={[overlayScrollbar ? "table-scrollbar" : null, className].filter(Boolean).join(" ")}
+    />
+  );
 });

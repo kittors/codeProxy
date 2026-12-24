@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "satin-ui/react";
+import { formatUsd } from "@code-proxy/domain";
 import {
   portalBillingApi,
   type BillingOrder,
@@ -13,6 +14,7 @@ import {
   Card,
   DataGrid,
   EmptyState,
+  GRID_WIDTH,
   GridRowActions,
   NumberFlow,
   SearchableSelect,
@@ -173,7 +175,7 @@ export function PortalBillingTab({
         id: "status",
         header: t("billing.col_status"),
         align: "center",
-        width: 96,
+        width: GRID_WIDTH.status,
         minWidth: 80,
         cell: (order) => {
           const status = orderStatusMeta(order.status, t);
@@ -297,7 +299,7 @@ export function PortalBillingTab({
                         : "text-[var(--sn-label)]",
                   )}
                 >
-                  <Icon name="calendar" size={13} />
+                  <Icon name="calendar" size={14} />
                   <span>{expiry ? expiry.text : t("billing.no_expiry_limit")}</span>
                 </div>
               </div>
@@ -306,11 +308,11 @@ export function PortalBillingTab({
                 <div className="font-mono font-semibold tabular-nums text-[var(--sn-label)]">
                   {currentTarget.lifetime_limit_usd > 0 ? (
                     <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                      <NumberFlow value={remainingUsd} format={(v) => `$${v.toFixed(2)}`} />
+                      <NumberFlow value={remainingUsd} format={(v) => formatUsd(v)} />
                       <span>/</span>
                       <NumberFlow
                         value={currentTarget.lifetime_limit_usd}
-                        format={(v) => `$${v.toFixed(2)}`}
+                        format={(v) => formatUsd(v)}
                       />
                     </span>
                   ) : (

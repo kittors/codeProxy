@@ -16,6 +16,7 @@ import {
   ConfirmModal,
   DataGrid,
   GridRowActions,
+  Tag,
   TextInput,
   gridRowActionsColumn,
   useToast,
@@ -37,9 +38,6 @@ const isVersionConflict = (err: unknown) =>
   isApiClientError(err) &&
   err.status === 409 &&
   extractApiErrorCode(err.payload) === "config_version_conflict";
-
-const PILL =
-  "inline-flex max-w-full items-center gap-1 rounded-full bg-sn-label/[0.05] px-2 py-0.5 text-xs text-sn-label2 dark:bg-white/[0.07] colorful:bg-sky-50 colorful:text-sky-700 colorful:dark:bg-sky-500/15 colorful:dark:text-sky-200";
 
 /**
  * 模型页「虚拟模型」标签：一个模型名由几个真实模型轮流承接，请求按成员顺序尝试，前一个接不了
@@ -183,14 +181,14 @@ export function VirtualModelsPanel() {
                     →
                   </span>
                 ) : null}
-                <span className={PILL}>
-                  <span className="truncate font-mono">
+                <Tag className="max-w-full colorful:bg-sky-50 colorful:text-sky-700 colorful:dark:bg-sky-500/15 colorful:dark:text-sky-200">
+                  <span className="truncate font-mono leading-none">
                     {member.group ? memberRoute(member) : member.model}
                   </span>
                   {vm.strategy === "weighted" ? (
                     <span className="tabular-nums text-sn-label3">· {member.weight ?? 0}</span>
                   ) : null}
-                </span>
+                </Tag>
               </li>
             ))}
           </ol>
@@ -219,13 +217,13 @@ export function VirtualModelsPanel() {
                     {
                       key: "edit",
                       label: t("models_page.virtual.edit", { name: vm.name }),
-                      icon: <Edit3 size={15} />,
+                      icon: <Edit3 size={16} />,
                       onClick: () => setDraft(toDraft(vm)),
                     },
                     {
                       key: "delete",
                       label: t("models_page.virtual.delete", { name: vm.name }),
-                      icon: <Trash2 size={15} />,
+                      icon: <Trash2 size={16} />,
                       destructive: true,
                       onClick: () => setDeleteTarget(vm),
                     },
@@ -252,6 +250,7 @@ export function VirtualModelsPanel() {
         actions={
           <div className="flex flex-wrap items-center justify-end gap-2">
             <TextInput
+              size="sm"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder={t("models_page.virtual.search")}
@@ -305,9 +304,7 @@ export function VirtualModelsPanel() {
                   title: t("models_page.virtual.no_results"),
                   description: t("common.grid_filters_in_effect"),
                   details: (
-                    <span className="rounded-full bg-sn-label/[0.05] px-2.5 py-1 text-xs text-sn-label2 dark:bg-white/[0.07]">
-                      {t("common.grid_search_chip", { query: search.trim() })}
-                    </span>
+                    <Tag>{t("common.grid_search_chip", { query: search.trim() })}</Tag>
                   ),
                   action: (
                     <Button size="sm" onClick={() => setSearch("")}>

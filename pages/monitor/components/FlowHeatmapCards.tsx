@@ -183,7 +183,7 @@ export function ActivityHeatmapCard({ overview, legacy, loading, isDark }: CardP
             role="img"
             aria-label={t("monitor_center.heatmap.aria", { days: overview.heatmap.days })}
           >
-            <div className="grid grid-cols-[auto_repeat(24,minmax(0,1fr))] gap-[3px]">
+            <div className="grid grid-cols-[auto_repeat(24,minmax(0,1fr))] gap-1">
               {WEEKDAY_ORDER.map((weekday) => (
                 <HeatmapRow
                   key={weekday}
@@ -217,9 +217,9 @@ export function ActivityHeatmapCard({ overview, legacy, loading, isDark }: CardP
                   title={`${String(hour).padStart(2, "0")}:00 · ${formatMonitorCompact(value)}`}
                 >
                   <span
-                    className="h-full w-full origin-bottom rounded-sm bg-sn-sunken transition-transform duration-200 ease-[var(--sn-ease-out-strong)] motion-reduce:transition-none"
+                    className="w-full rounded-sm bg-sn-sunken transition-[height] duration-200 ease-[var(--sn-ease-out-strong)] motion-reduce:transition-none"
                     style={{
-                      transform: `scaleY(${Math.max(value > 0 ? 0.06 : 0.04, value / maxHour)})`,
+                      height: `${Math.max(value > 0 ? 3 : 2, Math.round((48 * value) / maxHour))}px`,
                       backgroundColor: value > 0 ? withAlpha(base, 0.55) : undefined,
                     }}
                   />
@@ -298,7 +298,7 @@ function HeatmapRow({
           key={`${weekday}-${hour}`}
           onMouseEnter={(event) => onHover(hour, event.currentTarget)}
           className={[
-            "aspect-square rounded-sm bg-sn-sunken transition-[box-shadow] duration-150",
+            "h-3.5 rounded-sm bg-sn-sunken transition-[box-shadow] duration-150",
             active === hour ? "shadow-[0_0_0_1.5px_var(--sn-label)]" : "",
           ].join(" ")}
           style={cell.requests > 0 ? { backgroundColor: colorFor(cell.requests) } : undefined}

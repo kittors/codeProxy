@@ -10,7 +10,7 @@ import {
   type SatinIconComponent,
 } from "@code-proxy/ui/icons";
 import type { AlertChannelKind } from "@code-proxy/api-client";
-import { Button, EmptyState, ToggleSwitch, surface } from "@code-proxy/ui";
+import { Button, CountBadge, EmptyState, StatusTag, ToggleSwitch, surface } from "@code-proxy/ui";
 import { ChannelEditorModal } from "./ChannelEditorModal";
 import { channelHasDestination, newChannelDraft, type ChannelDraft } from "./model";
 import { TestResultLine } from "./TestResultLine";
@@ -77,7 +77,7 @@ export function ChannelSection({
   return (
     <section
       aria-labelledby="alerts-channels-title"
-      className={`p-4 [--sn-inner-radius:var(--radius-lg)] ${surface({ radius: "3xl" })}`}
+      className={`p-4 [--sn-inner-radius:var(--radius-lg)] ${surface({ radius: "xl" })}`}
     >
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
@@ -86,9 +86,7 @@ export function ChannelSection({
             className="flex items-center gap-2 text-sm font-semibold text-sn-label"
           >
             {t("alerts_page.channels.title")}
-            <span className="text-xs font-normal tabular-nums text-sn-label3">
-              {channels.length} / {maxChannels}
-            </span>
+            <CountBadge className="ml-0">{`${channels.length} / ${maxChannels}`}</CountBadge>
           </h3>
           <p className="mt-0.5 text-xs text-sn-label3">
             {t("alerts_page.channels.desc", { max: maxChannels })}
@@ -132,9 +130,9 @@ export function ChannelSection({
                     <p className="flex min-w-0 items-center gap-2 text-sm font-medium text-sn-label">
                       <span className="truncate">{name}</span>
                       {changedKeys.has(channel.key) ? (
-                        <span className="shrink-0 rounded-full bg-amber-500/10 px-2 py-px text-2xs font-medium text-amber-800 dark:text-amber-200">
+                        <StatusTag tone="warn">
                           {t("alerts_page.channel.unsaved")}
-                        </span>
+                        </StatusTag>
                       ) : null}
                     </p>
                     <p className="mt-0.5 break-all text-xs leading-5 text-sn-label3">

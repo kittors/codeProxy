@@ -46,7 +46,7 @@ export function CcSwitchImportCardList({
       {configs.length === 0 ? (
         <EmptyState title={t("ccswitch.import_no_compatible_configs")} icon={<Import size={20} />} />
       ) : (
-        <ul className="space-y-2.5">
+        <ul className="space-y-2">
           {configs.map((config) => {
             const isCopied = copiedConfigId === config.id;
             const copyLabel = isCopied
@@ -61,7 +61,7 @@ export function CcSwitchImportCardList({
                 <button
                   type="button"
                   onClick={() => onSelect(config)}
-                  className="flex min-w-0 items-start gap-3.5 rounded-l-2xl p-4 text-left transition active:translate-y-px"
+                  className="flex min-w-0 items-start gap-3 rounded-l-xl p-4 text-left transition active:translate-y-px"
                 >
                   <CcSwitchClientIcon clientType={config.clientType} className="mt-0.5 h-5 w-5" />
                   <span className="min-w-0 flex-1">

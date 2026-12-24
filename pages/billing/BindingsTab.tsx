@@ -7,6 +7,7 @@ import {
   type BillingPlan,
   type BillingTargetKind,
 } from "@code-proxy/api-client";
+import { formatCentsInput, formatUsd } from "@code-proxy/domain";
 import {
   Button,
   Checkbox,
@@ -17,7 +18,10 @@ import {
   FormField,
   GridRowActions,
   Modal,
+  OverflowTooltip,
   Select,
+  StatusTag,
+  Tag,
   TextInput,
   Textarea,
   ToggleSwitch,
@@ -104,7 +108,7 @@ export function BindingsTab({
   const openEditBinding = useCallback((b: BillingBinding) => {
     const overrides: Record<string, string> = {};
     for (const [pid, cents] of Object.entries(b.price_overrides ?? {})) {
-      if (cents > 0) overrides[pid] = (cents / 100).toFixed(2);
+      if (cents > 0) overrides[pid] = formatCentsInput(cents);
     }
     setSelectedHint({
       target_kind: b.target_kind,
@@ -261,7 +265,7 @@ export function BindingsTab({
         grow: 1.4,
         skeleton: "two-line",
         cell: (b) => (
-          <div className="flex min-w-0 items-center gap-2.5 py-1">
+          <div className="flex min-w-0 items-center gap-2 py-1">
             <span className="inline-flex shrink-0 items-center text-sn-label3">
               <Icon name={b.target_kind === "api_key" ? "key-round" : "user"} size={16} />
             </span>
@@ -269,10 +273,9 @@ export function BindingsTab({
               <div className="flex items-center gap-1.5 font-medium text-sn-label">
                 <span className="truncate">{b.target_label || b.target_id}</span>
                 {!b.enabled ? (
-                  <span className="sn-tag sn-sm shrink-0">
-                    <i />
+                  <StatusTag tone="neutral" className="shrink-0">
                     {t("common.disabled")}
-                  </span>
+                  </StatusTag>
                 ) : null}
               </div>
               <div className="truncate font-mono text-2xs text-sn-label3">
@@ -296,10 +299,10 @@ export function BindingsTab({
               const p = planById.get(pid);
               const override = b.price_overrides?.[pid];
               return (
-                <span key={pid} className="sn-tag sn-sm">
+                <Tag key={pid}>
                   {p ? p.name : pid}
                   {override ? ` (${formatYuan(override)})` : ""}
-                </span>
+                </Tag>
               );
             })}
           </div>
@@ -326,13 +329,13 @@ export function BindingsTab({
                       : "text-sn-label2",
                 )}
               >
-                <Icon name="calendar" size={13} className="shrink-0" />
+                <Icon name="calendar" size={14} className="shrink-0" />
                 <span className="truncate">{exp ? exp.text : t("billing.no_expiry_limit")}</span>
               </div>
               <div className="truncate font-mono text-2xs text-sn-label3">
                 {b.lifetime_limit_usd > 0
                   ? t("billing_admin.lifetime_cap", {
-                      usd: b.lifetime_limit_usd.toFixed(2),
+                      usd: formatUsd(b.lifetime_limit_usd, { symbol: false, fractionDigits: 2 }),
                     })
                   : t("billing.unlimited_quota")}
               </div>
@@ -348,10 +351,7 @@ export function BindingsTab({
         minWidth: 100,
         cell: (b) =>
           b.allow_public_pay && b.public_code ? (
-            <span className="sn-tag sn-sm sn-ok">
-              <i />
-              {t("common.enabled")}
-            </span>
+            <StatusTag tone="ok">{t("common.enabled")}</StatusTag>
           ) : (
             <span className="text-xs text-sn-label3">{t("billing_admin.portal_only")}</span>
           ),
@@ -406,7 +406,7 @@ export function BindingsTab({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-sn-label3">{t("billing_admin.bindings_intro")}</p>
         {canWrite ? (
-          <Button size="sm" variant="primary" onClick={openCreate} disabled={plans.length === 0}>
+          <Button size="md" variant="primary" onClick={openCreate} disabled={plans.length === 0}>
             <Icon name="plus" size={14} />
             {t("billing_admin.create_binding")}
           </Button>
@@ -444,7 +444,7 @@ export function BindingsTab({
         onSubmitShortcut={() => void handleSave()}
         footer={
           <>
-            <Button variant="ghost" onClick={() => setModalOpen(false)} disabled={saving}>
+            <Button variant="secondary" onClick={() => setModalOpen(false)} disabled={saving}>
               {t("common.cancel")}
             </Button>
             <Button
@@ -454,7 +454,7 @@ export function BindingsTab({
               loading={saving}
               disabled={!draft.targetId || draft.planIds.length === 0}
             >
-              {t("common.save")}
+              {isEditingExisting ? t("common.save") : t("common.create")}
             </Button>
           </>
         }
@@ -506,7 +506,7 @@ export function BindingsTab({
                 return (
                   <div
                     key={plan.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-sn-subtle px-3 py-2"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-sn-subtle px-3 py-2"
                   >
                     <label className="flex cursor-pointer items-center gap-2 text-xs text-sn-label">
                       <Checkbox checked={checked} onCheckedChange={() => togglePlan(plan.id)} />
@@ -528,7 +528,7 @@ export function BindingsTab({
                           step="0.01"
                           min="0.01"
                           className="w-24"
-                          placeholder={(plan.price_cents / 100).toFixed(2)}
+                          placeholder={formatCentsInput(plan.price_cents)}
                           value={draft.priceOverridesYuan[plan.id] ?? ""}
                           onChange={(e) =>
                             setDraft((p) => ({
@@ -587,7 +587,7 @@ export function BindingsTab({
             />
           </FormField>
 
-          <div className="space-y-3 rounded-xl bg-sn-subtle p-3">
+          <div className="space-y-3 rounded-lg bg-sn-subtle p-3">
             <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-sn-label">
               <Checkbox
                 checked={draft.setExpiresAt}
@@ -676,8 +676,12 @@ export function BindingsTab({
                 label={qrTarget.target_label}
               />
             </div>
-            <div className="flex w-full items-center justify-between gap-2 rounded-xl bg-sn-subtle px-3 py-2 text-left text-xs">
-              <span className="truncate font-mono text-sn-label2">{resolvePublicUrl(qrTarget)}</span>
+            <div className="flex w-full items-center justify-between gap-2 rounded-lg bg-sn-subtle px-3 py-2 text-left text-xs">
+              <OverflowTooltip content={resolvePublicUrl(qrTarget)} className="block min-w-0 flex-1">
+                <span className="block truncate font-mono leading-4 text-sn-label2">
+                  {resolvePublicUrl(qrTarget)}
+                </span>
+              </OverflowTooltip>
               <CopyButton value={resolvePublicUrl(qrTarget)} label={t("common.copy")} />
             </div>
           </div>

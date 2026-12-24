@@ -7,20 +7,20 @@ import {
   CalendarClock,
   MonitorSmartphone,
   KeyRound,
-  Server,
 } from "@code-proxy/ui/icons";
 import { Icon as SatinIcon } from "satin-ui/react";
 import { useAuth } from "@app/providers/AuthProvider";
 import {
+  Button,
   Card,
   GitHubIcon,
-  GitHubRepoLink,
   GITHUB_PANEL_SLUG,
   GITHUB_PANEL_URL,
   GITHUB_PROJECT_SLUG,
   GITHUB_PROJECT_URL,
+  PageHeader,
+  surface,
   copyTextToClipboard,
-  iconHueClass,
   useToast,
 } from "@code-proxy/ui";
 import { SystemUpdateCard } from "@features/online-update";
@@ -60,8 +60,8 @@ function InfoCard({
     });
   };
 
-  const hasCopy = copyable && value && value !== "--";
-  const hasExternal = link && value && value !== "--";
+  const hasCopy = copyable && value && value !== "—";
+  const hasExternal = link && value && value !== "—";
 
   return (
     <Card
@@ -76,10 +76,11 @@ function InfoCard({
         .join(" ")}
     >
       {hasCopy ? (
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="xs"
           onClick={handleCopy}
-          className="sn-btn sn-ghost sn-xs sn-ibtn !absolute right-2.5 top-2.5 !text-sn-label3 opacity-100 transition hover:!text-sn-label sm:opacity-0 sm:group-hover:opacity-100"
+          className="sn-ibtn !absolute right-2 top-2 !text-sn-label3 opacity-100 transition hover:!text-sn-label sm:opacity-0 sm:group-hover:opacity-100"
           title={t("system_page.copy")}
           aria-label={t("system_page.copy")}
         >
@@ -88,40 +89,38 @@ function InfoCard({
             aria-hidden="true"
           >
             <span className="sn-a">
-              <SatinIcon name="copy" size={13} />
+              <SatinIcon name="copy" size={14} />
             </span>
             <span className="sn-b text-emerald-500">
-              <SatinIcon name="check" size={13} />
+              <SatinIcon name="check" size={14} />
             </span>
           </span>
-        </button>
+        </Button>
       ) : null}
 
-      <div className="flex items-center gap-2 mb-1.5">
-        <Icon size={13} className="hidden text-sn-label3 sm:block" />
-        <span className="text-2xs font-medium text-sn-label3">
+      <div className="mb-1 flex items-center gap-2">
+        <Icon size={14} className="hidden text-sn-label3 sm:block" aria-hidden="true" />
+        <span className="text-xs font-medium text-sn-label3">
           {label}
         </span>
       </div>
-      <div className="flex items-center gap-2 min-w-0 overflow-hidden">
+      <div className="flex min-w-0 items-center gap-2 overflow-hidden">
         {link ? (
           <a
             href={value}
             target="_blank"
             rel="noopener noreferrer"
-            className={`min-w-0 truncate text-sm font-medium text-sn-label underline decoration-sn-label-off underline-offset-2 hover:decoration-sn-label2 ${mono ? "font-mono text-xs" : ""}`}
+            className="min-w-0 truncate text-sm font-medium tabular-nums text-sn-label underline decoration-sn-label-off underline-offset-2 hover:decoration-sn-label2"
           >
-            {value}
+            {mono ? <span className="font-mono leading-none">{value}</span> : value}
           </a>
         ) : (
-          <span
-            className={`truncate text-sm font-medium text-sn-label ${mono ? "font-mono text-xs" : ""}`}
-          >
-            {value}
+          <span className="truncate text-sm font-medium tabular-nums text-sn-label">
+            {mono ? <span className="font-mono leading-none">{value}</span> : value}
           </span>
         )}
         {link ? (
-          <ExternalLink size={11} className="hidden shrink-0 text-sn-label-off sm:inline" />
+          <ExternalLink size={12} className="hidden shrink-0 text-sn-label-off sm:inline" />
         ) : null}
       </div>
     </Card>
@@ -139,54 +138,43 @@ export function SystemPage() {
   const apiKeyUsageUrl = `${window.location.origin}/manage/apikey-usage`;
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-6 overflow-x-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sn-active">
-            <Server size={16} className={`text-sn-label3 ${iconHueClass(Server)}`} />
-          </div>
-          <div>
-            <h2 className="text-lg font-semibold tracking-tight text-sn-label">
-              {t("system_page.title")}
-            </h2>
-            <p className="hidden text-xs text-sn-label3 sm:block">
-              {t("system_page.subtitle")}
-            </p>
-          </div>
-        </div>
-        <GitHubRepoLink variant="pill" size="sm" />
-      </div>
+    <div className="flex min-w-0 flex-1 flex-col overflow-x-hidden">
+      <PageHeader
+        title={t("shell.nav_system")}
+        description={t("system_page.subtitle")}
+      />
+      <div className="flex min-w-0 flex-col gap-4">
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         <InfoCard
           icon={Globe}
           label={t("system_page.api_base")}
-          value={auth.state.apiBase || "--"}
+          value={auth.state.apiBase || "—"}
           mono
           copyable
         />
         <InfoCard
           icon={Globe}
           label={t("system_page.mgmt_endpoint")}
-          value={auth.meta.managementEndpoint || "--"}
+          value={auth.meta.managementEndpoint || "—"}
           mono
           copyable
         />
         <InfoCard
           icon={GitBranch}
           label={t("system_page.version")}
-          value={auth.state.serverVersion ?? "--"}
+          value={auth.state.serverVersion ?? "—"}
         />
         <InfoCard
           icon={CalendarClock}
           label={t("system_page.build_time")}
-          value={auth.state.serverBuildDate ?? "--"}
+          value={auth.state.serverBuildDate ?? "—"}
           mono
         />
         <InfoCard
           icon={MonitorSmartphone}
           label={t("system_page.ui_version")}
-          value={__APP_VERSION__ || "--"}
+          value={__APP_VERSION__ || "—"}
         />
         <InfoCard
           icon={KeyRound}
@@ -202,7 +190,7 @@ export function SystemPage() {
         />
       </div>
 
-      <section aria-label={t("system_page.github_section")} className="flex flex-col gap-2.5">
+      <section aria-label={t("system_page.github_section")} className="flex flex-col gap-2">
         <div className="flex items-center gap-2 text-xs font-medium text-sn-label3">
           <GitHubIcon size={14} className="text-sn-label2" />
           <span>{t("system_page.github_section")}</span>
@@ -227,7 +215,7 @@ export function SystemPage() {
               href={repo.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="border border-sn-line group flex items-center gap-3.5 rounded-2xl bg-[var(--sn-raised)] px-4 py-3.5 text-left no-underline transition-[box-shadow,background-color,transform] duration-150 ease-[var(--sn-ease-out)] hover:bg-[var(--sn-fill-hover)] hover:shadow-sn-lift active:scale-[0.99]"
+              className={`group flex items-center gap-3 px-4 py-3 text-left no-underline transition-[box-shadow,background-color,transform] duration-150 ease-[var(--sn-ease-out)] hover:bg-[var(--sn-fill-hover)] hover:shadow-sn-lift active:scale-[0.99] ${surface({ radius: "xl" })}`}
             >
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--sn-accent)] text-[var(--sn-on-primary)]">
                 <GitHubIcon size={20} />
@@ -250,6 +238,7 @@ export function SystemPage() {
       </section>
 
       <SystemUpdateCard className="shrink-0" />
+      </div>
     </div>
   );
 }

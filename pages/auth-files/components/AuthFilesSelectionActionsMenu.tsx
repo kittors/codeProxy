@@ -40,7 +40,7 @@ export function AuthFilesSelectionActionsMenu({
           title={t("auth_files.selection_actions")}
           data-tooltip-placement="top"
         >
-          <ListChecks size={15} />
+          <ListChecks size={16} />
         </button>
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
@@ -49,7 +49,7 @@ export function AuthFilesSelectionActionsMenu({
             disabled={selectablePageNamesLength === 0}
             onSelect={() => selectCurrentPage(!allPageSelected)}
           >
-            <ListChecks size={15} />
+            <ListChecks size={16} />
             <span>
               {allPageSelected
                 ? t("auth_files.batch_deselect_page")
@@ -60,7 +60,7 @@ export function AuthFilesSelectionActionsMenu({
             disabled={selectableFilteredFilesLength === 0}
             onSelect={() => selectFilteredFiles(!allFilteredSelected)}
           >
-            <ListChecks size={15} />
+            <ListChecks size={16} />
             <span>
               {allFilteredSelected
                 ? t("auth_files.batch_deselect_filtered")

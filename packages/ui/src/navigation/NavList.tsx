@@ -34,12 +34,12 @@ const LAYOUT = {
   sm: {
     root: "relative flex gap-1 overflow-x-auto px-3 pb-3 sm:grid sm:gap-0 sm:overflow-visible sm:px-3 sm:pb-4",
     group: "flex shrink-0 gap-1 sm:grid sm:gap-0.5",
-    label: "hidden px-2.5 pt-4 pb-1.5 text-2xs font-semibold tracking-wide text-sn-label3 uppercase sm:block",
+    label: "hidden px-2 pt-4 pb-1.5 text-2xs font-semibold tracking-wide text-sn-label3 uppercase sm:block",
   },
   lg: {
     root: "relative flex gap-1 overflow-x-auto pb-1 lg:grid lg:gap-0 lg:overflow-visible lg:pb-0",
     group: "flex shrink-0 gap-1 lg:grid lg:gap-0.5",
-    label: "hidden px-2.5 pt-4 pb-1.5 text-2xs font-semibold tracking-wide text-sn-label3 uppercase lg:block",
+    label: "hidden px-2 pt-4 pb-1.5 text-2xs font-semibold tracking-wide text-sn-label3 uppercase lg:block",
   },
 } as const;
 
@@ -124,14 +124,26 @@ export function NavList({
     const root = rootRef.current;
     const button = buttonsRef.current[value];
     if (!root || !button) return null;
-    const rootRect = root.getBoundingClientRect();
-    const btnRect = button.getBoundingClientRect();
-    if (btnRect.width <= 0 || btnRect.height <= 0) return null;
+    if (button.offsetWidth <= 0 || button.offsetHeight <= 0) return null;
+    let left = 0;
+    let top = 0;
+    let node: HTMLElement | null = button;
+    while (node && node !== root) {
+      left += node.offsetLeft;
+      top += node.offsetTop;
+      node = node.offsetParent as HTMLElement | null;
+    }
+    if (node !== root) {
+      const rootRect = root.getBoundingClientRect();
+      const btnRect = button.getBoundingClientRect();
+      left = btnRect.left - rootRect.left + root.scrollLeft;
+      top = btnRect.top - rootRect.top + root.scrollTop;
+    }
     return {
-      left: btnRect.left - rootRect.left + root.scrollLeft,
-      top: btnRect.top - rootRect.top + root.scrollTop,
-      width: btnRect.width,
-      height: btnRect.height,
+      left: Math.round(left),
+      top: Math.round(top),
+      width: Math.round(button.offsetWidth),
+      height: Math.round(button.offsetHeight),
     };
   }, [value]);
 
@@ -291,7 +303,7 @@ export function NavList({
                     : { "aria-current": selected ? ("true" as const) : undefined })}
                   onClick={() => onChange(item.id)}
                   className={cn(
-                    "relative z-[1] flex shrink-0 items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm transition-colors duration-150 ease-[var(--sn-ease-out)]",
+                    "relative z-[1] flex shrink-0 items-center gap-2 rounded-xl px-2 py-2 text-left text-sm transition-colors duration-150 ease-[var(--sn-ease-out)]",
                     selected
                       ? thumbReady
                         ? "text-sn-label"

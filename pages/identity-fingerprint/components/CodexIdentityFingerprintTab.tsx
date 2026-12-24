@@ -55,7 +55,7 @@ export function CodexIdentityFingerprintTab({
               onClick={onOpenRecommendations}
               disabled={loading || saving}
             >
-              <SlidersHorizontal size={15} />
+              <SlidersHorizontal size={16} />
               {t("identity_fingerprint.recommend_open")}
             </Button>
             <Button

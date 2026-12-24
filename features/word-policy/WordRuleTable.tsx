@@ -9,7 +9,9 @@ import {
   GRID_ROW_ACTIONS_COLUMN,
   GRID_WIDTH,
   Select,
+  StatusTag,
   GridRowActions,
+  Tag,
   TextInput,
   ToggleSwitch,
   type DataGridColumn,
@@ -34,16 +36,15 @@ export interface WordRuleTableProps {
 function KindBadge({ kind }: { kind: WordRuleKind }) {
   const { t } = useTranslation();
   return (
-    <span
-      className={[
-        "rounded-full px-2.5 py-1 text-xs font-medium",
+    <Tag
+      className={
         kind === "regex"
           ? "bg-sn-accent-soft text-sn-accent-ink colorful:bg-sky-500/10 colorful:text-sky-700 colorful:dark:text-sky-300"
-          : "bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]",
-      ].join(" ")}
+          : undefined
+      }
     >
       {t(`content_moderation.words.kind_${kind}`)}
-    </span>
+    </Tag>
   );
 }
 
@@ -57,19 +58,14 @@ function RuleTag({
   title?: string;
   warning?: boolean;
 }) {
-  return (
-    <span
-      title={title}
-      className={[
-        "rounded-full px-2 py-0.5 text-2xs font-medium",
-        warning
-          ? "bg-amber-500/10 text-amber-700 dark:text-amber-300"
-          : "bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]",
-      ].join(" ")}
-    >
-      {children}
-    </span>
-  );
+  if (warning) {
+    return (
+      <StatusTag tone="warn" dot={false} title={title}>
+        {children}
+      </StatusTag>
+    );
+  }
+  return <Tag title={title}>{children}</Tag>;
 }
 
 /**
@@ -110,6 +106,8 @@ export function WordRuleTable({
         id: "pattern",
         header: t("content_moderation.words.col_pattern"),
         width: GRID_WIDTH.composite,
+        minWidth: 200,
+        grow: 1.5,
         cell: (rule) => {
           const problem = problems.get(rule.key);
           // 绝大多数规则是关键词：只给正则挂类型标签，免得每一行都重复「关键词」三个字。
@@ -155,6 +153,8 @@ export function WordRuleTable({
         id: "note",
         header: t("content_moderation.words.col_note"),
         width: GRID_WIDTH.name,
+        minWidth: 120,
+        grow: 1,
         className: "text-xs text-sn-label2",
         cell: (rule) => rule.note ?? "",
       },
@@ -162,6 +162,7 @@ export function WordRuleTable({
         id: "enabled",
         header: t("content_moderation.words.col_enabled"),
         width: GRID_WIDTH.toggle,
+        minWidth: 80,
         cell: (rule) => (
           <ToggleSwitch
             checked={rule.enabled}
@@ -185,13 +186,13 @@ export function WordRuleTable({
                     {
                       key: "edit",
                       label: t("content_moderation.words.edit_rule"),
-                      icon: <Pencil size={15} />,
+                      icon: <Pencil size={16} />,
                       onClick: () => onEdit(rule),
                     },
                     {
                       key: "delete",
                       label: t("content_moderation.words.delete_rule"),
-                      icon: <Trash2 size={15} />,
+                      icon: <Trash2 size={16} />,
                       onClick: () => onDelete(rule),
                       destructive: true,
                     },
@@ -212,7 +213,7 @@ export function WordRuleTable({
         <div className="w-full min-w-48 sm:w-72">
           <TextInput
             value={query}
-            startAdornment={<Search size={15} className="text-sn-label3" aria-hidden="true" />}
+            startAdornment={<Search size={16} className="text-sn-label3" aria-hidden="true" />}
             placeholder={t("content_moderation.words.search_placeholder")}
             aria-label={t("content_moderation.words.search_placeholder")}
             onChange={(event) => {
@@ -248,6 +249,7 @@ export function WordRuleTable({
 
       <DataGrid<DraftRule>
         fill
+        fitColumns
         id="word-policy-rules"
         label={t("content_moderation.words.table_caption")}
         rows={pageRules}

@@ -1,4 +1,5 @@
 import type { AuthFileTrendResponse } from "@code-proxy/api-client";
+import { formatPercent as formatDomainPercent, formatUsd } from "@code-proxy/domain";
 
 type TrendQuotaSeries = AuthFileTrendResponse["quota_series"][number];
 type TrendUsagePoint = AuthFileTrendResponse["hourly_usage"][number];
@@ -8,14 +9,14 @@ export const WEEK_WINDOW_SECONDS = 604800;
 
 export const clampPercent = (value: number) => Math.min(100, Math.max(0, value));
 
-export const formatCurrency = (value: number) =>
-  `$${(Number.isFinite(value) ? value : 0).toFixed(4)}`;
+export const formatCurrency = (value: number) => formatUsd(value);
 
 export const formatPercent = (value: number | null | undefined) => {
   if (typeof value !== "number" || !Number.isFinite(value)) return "--";
-  return `${new Intl.NumberFormat(undefined, {
-    maximumFractionDigits: Number.isInteger(value) ? 0 : 1,
-  }).format(clampPercent(value))}%`;
+  return formatDomainPercent(value, {
+    clamp: true,
+    digits: Number.isInteger(value) ? 0 : 1,
+  });
 };
 
 export const toQuotaUsedPercent = (remainingPercent: number | null | undefined) => {

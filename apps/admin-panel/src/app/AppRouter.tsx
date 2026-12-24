@@ -66,14 +66,14 @@ function AuthorizedPage({ route }: { route: PageRoute }) {
     !route.requiredPermission ||
     can(route.requiredPermission) ||
     (route.requiredAnyPermissions?.some((p) => can(p)) ?? false);
-  if (!allowed) return <ForbiddenPage />;
-  if (!menuChainEnabled(state.principal?.menus, route.path)) return <ForbiddenPage />;
+  if (!allowed) return readyRoute(<ForbiddenPage />);
+  if (!menuChainEnabled(state.principal?.menus, route.path)) return readyRoute(<ForbiddenPage />);
   return readyRoute(route.element);
 }
 
 function AuthorizedEmbedPage({ path }: { path: string }) {
   const { state } = useAuth();
-  if (!menuChainEnabled(state.principal?.menus, path)) return <ForbiddenPage />;
+  if (!menuChainEnabled(state.principal?.menus, path)) return readyRoute(<ForbiddenPage />);
   return readyRoute(<EmbedPage />);
 }
 
@@ -81,12 +81,12 @@ function StaleRoutePage() {
   const { t } = useTranslation();
 
   return (
-    <div className="mx-auto grid min-h-[60vh] max-w-xl place-items-center text-center">
+    <div className="mx-auto flex max-w-xl items-start justify-center pt-24 text-center">
       <div>
-        <Icon name="file" className="mx-auto mb-5 text-sn-label3 colorful:text-amber-500" size={48} />
-        <h2 className="text-2xl font-semibold text-sn-label">{t("shell.stale_route_title")}</h2>
-        <p className="mt-2 text-sm text-sn-label2">{t("shell.stale_route_description")}</p>
-        <p className="mt-2 text-xs text-sn-label3">
+        <Icon name="file" className="mx-auto mb-4 text-sn-label3 colorful:text-amber-500" size={48} />
+        <h2 className="text-xl leading-6 font-semibold text-sn-label">{t("shell.stale_route_title")}</h2>
+        <p className="mt-2 text-sm leading-5 text-sn-label2">{t("shell.stale_route_description")}</p>
+        <p className="mt-2 text-xs leading-4 text-sn-label3">
           {t("shell.stale_route_shortcut")}
         </p>
         <Button className="mt-6" variant="primary" onClick={() => window.location.reload()}>

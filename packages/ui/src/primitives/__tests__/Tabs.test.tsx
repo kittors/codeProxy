@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, test, vi } from "vitest";
+import { SegmentedControl } from "../../forms/SegmentedControl";
 import { Tabs, TabsList, TabsTrigger } from "../Tabs";
 
 describe("TabsList", () => {
@@ -52,5 +53,17 @@ describe("TabsList", () => {
     // 调用方的 style 与 onScroll 照常生效。
     expect(tablist.style.marginTop).toBe("4px");
     expect(onScroll).toHaveBeenCalled();
+  });
+
+  test("does not render SegmentedControl when there is at most one option", () => {
+    const { container } = render(
+      <SegmentedControl
+        value="only"
+        onChange={() => {}}
+        ariaLabel="single"
+        options={[{ value: "only", label: "Only" }]}
+      />,
+    );
+    expect(container).toBeEmptyDOMElement();
   });
 });

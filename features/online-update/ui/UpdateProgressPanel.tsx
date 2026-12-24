@@ -245,7 +245,7 @@ export function UpdateProgressPanel({
         <p
           data-testid="update-reconnecting"
           // 说明条：天蓝淡底 + 彩色图标；简约风格正文保持中性色（同 Callout），多彩风格正文是天蓝字。
-          className="mt-3 flex items-start gap-2 rounded-lg bg-sky-500/[0.07] p-2.5 text-xs leading-5 text-sn-label2 colorful:text-sky-800 colorful:dark:text-sky-200"
+          className="mt-3 flex items-start gap-2 rounded-lg bg-sky-500/[0.07] p-2 text-xs leading-5 text-sn-label2 colorful:text-sky-800 colorful:dark:text-sky-200"
         >
           <WifiOff size={14} className="mt-0.5 shrink-0 text-sky-600 dark:text-sky-300" />
           {stale ? t("auto_update.reconnecting_slow") : t("auto_update.reconnecting")}

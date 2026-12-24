@@ -1,4 +1,5 @@
 import type { ClusterHost, ClusterStatus, NodeDatabase } from "@code-proxy/api-client";
+import { formatPercent as formatDomainPercent } from "@code-proxy/domain";
 import { usageLevel, type UsageLevel } from "@features/monitor-widgets/monitorVisuals";
 import { sortDisks, type DiskView } from "./clusterDiskView";
 import {
@@ -33,7 +34,7 @@ const CACHE_MIN_BLOCKS = 1000;
 
 /** 缓存命中率保留一位小数：99.2% 和 99.8% 的差别正是要看的，通用的百分比格式会把两者都写成 100%。 */
 export function formatHitRatio(ratio: number): string {
-  return `${(Math.floor(ratio * 1000) / 10).toFixed(1)}%`;
+  return formatDomainPercent(ratio, { ratio: true, floorDown: true, digits: 1 });
 }
 
 export function thresholdLevel(value: number, warn: number, critical: number): UsageLevel {

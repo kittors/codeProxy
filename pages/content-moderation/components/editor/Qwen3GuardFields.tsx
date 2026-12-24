@@ -66,7 +66,7 @@ export function Qwen3GuardFields({
               <label
                 key={scanner}
                 className={[
-                  "flex items-start gap-2.5 rounded-xl px-2 py-1.5 transition-colors",
+                  "flex items-start gap-2 rounded-xl px-2 py-1.5 transition-colors",
                   disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer hover:bg-sn-hover",
                 ].join(" ")}
               >

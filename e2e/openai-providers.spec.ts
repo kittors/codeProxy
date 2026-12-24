@@ -66,7 +66,7 @@ test("AI Providers (OpenAI): typing provider name should not crash page", async 
 
   await page.getByRole("tab", { name: /openai compatible|openai 兼容/i }).click();
 
-  await page.getByRole("button", { name: /add provider|添加/i }).click();
+  await page.getByRole("button", { name: /^new$|^新建$/i }).click();
 
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();

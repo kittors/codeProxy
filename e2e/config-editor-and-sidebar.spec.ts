@@ -200,7 +200,7 @@ test("Sidebar: single sidebar with folding sections, collapsed flyouts and accou
 
   // 只有一条侧边栏：内容区紧挨着它，中间没有第二列面板。
   const asideBox = await aside.boundingBox();
-  const mainSurface = page.locator("#main-content").locator("xpath=../..");
+  const mainSurface = page.locator(".cp-work-board");
   const mainBox = await mainSurface.boundingBox();
   expect((mainBox?.x ?? 0) - ((asideBox?.x ?? 0) + (asideBox?.width ?? 0))).toBeLessThan(12);
 

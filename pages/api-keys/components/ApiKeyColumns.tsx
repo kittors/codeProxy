@@ -28,6 +28,7 @@ import {
   GridRowActions,
   HoverTooltip,
   OverflowTooltip,
+  Tag,
   TooltipChip,
 } from "@code-proxy/ui";
 import type { DataGridColumn } from "@code-proxy/ui";
@@ -132,7 +133,7 @@ export const createApiKeyColumns = ({
       minWidth: 112,
       className: "font-medium",
       cell: (row) => (
-        <div className="flex min-w-0 items-center gap-1.5">
+        <div className="flex min-w-0 items-center gap-1">
           <OverflowTooltip
             content={row.name || t("api_keys_page.unnamed")}
             className="block min-w-0"
@@ -144,11 +145,9 @@ export const createApiKeyColumns = ({
             </span>
           </OverflowTooltip>
           {row.is_default ? (
-            <span
-              className={`shrink-0 rounded-full px-1.5 py-0.5 text-2xs font-medium ${NEUTRAL_TAG} colorful:bg-emerald-50 colorful:text-emerald-700 colorful:dark:bg-emerald-500/15 colorful:dark:text-emerald-300`}
-            >
+            <Tag className="colorful:bg-emerald-50 colorful:text-emerald-700 colorful:dark:bg-emerald-500/15 colorful:dark:text-emerald-300">
               default
-            </span>
+            </Tag>
           ) : null}
         </div>
       ),
@@ -331,7 +330,7 @@ export const createApiKeyColumns = ({
             count={row["allowed-models"].length}
             firstValue={row["allowed-models"][0]}
             tooltipContent={
-              <div className="flex max-w-xs flex-wrap gap-1.5">
+              <div className="flex max-w-xs flex-wrap gap-1">
                 {row["allowed-models"].map((model) => (
                   <TooltipChip key={model} mono>
                     <VendorIcon modelId={model} size={12} />
@@ -362,7 +361,7 @@ export const createApiKeyColumns = ({
             count={row["allowed-channel-groups"].length}
             firstValue={row["allowed-channel-groups"][0]}
             tooltipContent={
-              <div className="flex max-w-xs flex-wrap gap-1.5">
+              <div className="flex max-w-xs flex-wrap gap-1">
                 {row["allowed-channel-groups"].map((group) => (
                   <TooltipChip key={group} mono>
                     {group}
@@ -393,7 +392,7 @@ export const createApiKeyColumns = ({
             firstValue={row["allowed-channels"][0]}
             tone="cyan"
             tooltipContent={
-              <div className="flex max-w-xs flex-wrap gap-1.5">
+              <div className="flex max-w-xs flex-wrap gap-1">
                 {row["allowed-channels"].map((channel) => (
                   <TooltipChip key={channel} mono>
                     {channel}
@@ -448,7 +447,7 @@ export const createApiKeyColumns = ({
               {
                 key: "toggle",
                 label: toggleLabel,
-                icon: <Power size={15} />,
+                icon: <Power size={16} />,
                 // 行内操作是纯图标按钮：表示状态的颜色（启用绿、停用悬停红）和悬停淡底挂在
                 // colorful:，表示操作身份的图标色（导入青、编辑琥珀……）挂在 icon-hue:。
                 className: row.disabled
@@ -459,27 +458,27 @@ export const createApiKeyColumns = ({
               {
                 key: "usage",
                 label: viewUsageLabel,
-                icon: <BarChart3 size={15} />,
+                icon: <BarChart3 size={16} />,
                 visible: !accountScoped,
                 onClick: () => onViewUsage(row),
               },
               {
                 key: "copy",
                 label: copyKeyLabel,
-                icon: <Copy size={15} />,
+                icon: <Copy size={16} />,
                 onClick: () => onCopy(row.key),
               },
               {
                 key: "import",
                 label: importLabel,
-                icon: <Upload size={15} />,
+                icon: <Upload size={16} />,
                 className: "icon-hue:hover:text-cyan-600 icon-hue:dark:hover:text-cyan-400",
                 onClick: () => onImportToCcSwitch(row),
               },
               {
                 key: "rotate",
                 label: rotateKeyLabel,
-                icon: <RotateCcw size={15} />,
+                icon: <RotateCcw size={16} />,
                 visible: accountScoped,
                 className:
                   "colorful:hover:bg-orange-50 colorful:dark:hover:bg-orange-900/20 icon-hue:hover:text-orange-600 icon-hue:dark:hover:text-orange-400",
@@ -488,7 +487,7 @@ export const createApiKeyColumns = ({
               {
                 key: "reset-spending",
                 label: resetLabel,
-                icon: <RotateCcw size={15} className={isResetting ? "animate-spin" : ""} />,
+                icon: <RotateCcw size={16} className={isResetting ? "animate-spin" : ""} />,
                 disabled: !hasResettablePeriod || isResetting,
                 className: "icon-hue:hover:text-orange-600 icon-hue:dark:hover:text-orange-400",
                 onClick: () => onResetPeriodSpending(idx),
@@ -496,14 +495,14 @@ export const createApiKeyColumns = ({
               {
                 key: "edit",
                 label: editLabel,
-                icon: <Pencil size={15} />,
+                icon: <Pencil size={16} />,
                 className: "icon-hue:hover:text-amber-600 icon-hue:dark:hover:text-amber-400",
                 onClick: () => onEdit(idx),
               },
               {
                 key: "delete",
                 label: deleteLabel,
-                icon: <Trash2 size={15} />,
+                icon: <Trash2 size={16} />,
                 destructive: true,
                 onClick: () => onDelete(idx),
               },

@@ -152,7 +152,7 @@ describe("ProvidersPage save keeps the channel visible", () => {
       within(dialog).getByPlaceholderText("Paste API Key"),
       "sk-codex-no-base-url",
     );
-    await user.click(within(dialog).getByRole("button", { name: /^Save$/ }));
+    await user.click(within(dialog).getByRole("button", { name: /^Create$/ }));
 
     await waitFor(() => {
       expect(mocks.saveCodexConfigs).toHaveBeenCalledWith([
@@ -183,7 +183,7 @@ describe("ProvidersPage save keeps the channel visible", () => {
       within(dialog).getByPlaceholderText("Paste API Key"),
       "sk-vertex-no-base-url",
     );
-    await user.click(within(dialog).getByRole("button", { name: /^Save$/ }));
+    await user.click(within(dialog).getByRole("button", { name: /^Create$/ }));
 
     expect(
       await within(dialog).findByText("Base URL cannot be empty"),
@@ -209,7 +209,7 @@ describe("ProvidersPage save keeps the channel visible", () => {
       within(dialog).getByPlaceholderText("Paste API Key"),
       "sk-gemini-existing",
     );
-    await user.click(within(dialog).getByRole("button", { name: /^Save$/ }));
+    await user.click(within(dialog).getByRole("button", { name: /^Create$/ }));
 
     expect(
       await within(dialog).findByText(/already used by channel "Gemini Main"/),

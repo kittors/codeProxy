@@ -86,7 +86,7 @@ export function QuotaMatrixEditor({
   };
 
   return (
-    <div role="group" aria-label={label} className="space-y-2.5 sm:space-y-1.5">
+    <div role="group" aria-label={label} className="space-y-2 sm:space-y-1.5">
       <div className={cn("hidden items-end gap-2 px-0.5 sm:grid", gridTemplate)} aria-hidden="true">
         <span />
         {QUOTA_WINDOWS.map((window) => (

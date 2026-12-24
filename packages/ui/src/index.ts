@@ -14,6 +14,10 @@ export type { PageLoaderVariant } from "./feedback/PageLoader";
 export { Reveal } from "./feedback/Reveal";
 export { StatusTag } from "./feedback/StatusTag";
 export type { StatusTagProps, StatusTagTone } from "./feedback/StatusTag";
+export { Tag } from "./feedback/Tag";
+export type { TagProps, TagSize, TagTone } from "./feedback/Tag";
+export { CountBadge } from "./feedback/CountBadge";
+export type { CountBadgeProps, CountBadgeTone } from "./feedback/CountBadge";
 export { ToastProvider, useToast } from "./feedback/ToastProvider";
 export { toast } from "./feedback/toastStore";
 export type { ToastAction, ToastOptions } from "./feedback/toastStore";
@@ -67,6 +71,8 @@ export type { EChartEvents } from "./charts/EChart";
 export type { EChartProps, EChartEvents as EChartRendererEvents } from "./charts/EChartRenderer";
 
 export { PageBackground } from "./layout/PageBackground";
+export { PageHeader } from "./layout/PageHeader";
+export type { PageHeaderProps } from "./layout/PageHeader";
 
 export { NavList } from "./navigation/NavList";
 export type { NavListGroup, NavListItem } from "./navigation/NavList";

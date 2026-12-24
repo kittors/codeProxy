@@ -100,7 +100,7 @@ describe("ProvidersPage Bedrock tab", () => {
     );
 
     expect(await screen.findByRole("tab", { name: /Bedrock/ })).toBeInTheDocument();
-    expect(await screen.findByText("Add Bedrock configuration")).toBeInTheDocument();
+    expect(await screen.findByText("New Bedrock configuration")).toBeInTheDocument();
 
     await user.type(screen.getByPlaceholderText("e.g. Gemini Primary"), "AWS Production");
 
@@ -115,7 +115,7 @@ describe("ProvidersPage Bedrock tab", () => {
     await user.clear(screen.getByPlaceholderText("us-east-1"));
     await user.type(screen.getByPlaceholderText("us-east-1"), "eu-west-1");
 
-    await user.click(screen.getByRole("button", { name: /Save/ }));
+    await user.click(screen.getByRole("button", { name: /Create/ }));
 
     await waitFor(() => {
       expect(mocks.saveBedrockConfigs).toHaveBeenCalledWith([

@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { formatPercent } from "@code-proxy/domain";
+import { StatusTag } from "@code-proxy/ui";
 import { MeterBar, meterTone, type MonitorHue, type UsageLevel } from "@features/monitor-widgets/monitorVisuals";
 import type { HealthIssue } from "./clusterHealth";
 import { formatFillTime, type DiskView } from "./clusterDiskView";
@@ -127,9 +129,9 @@ export function DiskRows({ disks, hue = "sky" }: { disks: DiskView[]; hue?: Moni
                 <span className="truncate font-mono text-xs font-semibold text-sn-label">{disk.mount}</span>
                 {disk.fsType ? <span className="shrink-0 text-2xs text-sn-label3">{disk.fsType}</span> : null}
                 {disk.readOnly ? (
-                  <span className="shrink-0 rounded-full bg-rose-500/10 px-1.5 text-2xs font-semibold text-rose-700 dark:bg-rose-400/15 dark:text-rose-300">
+                  <StatusTag tone="bad" className="shrink-0">
                     {t("cluster_nodes.read_only")}
-                  </span>
+                  </StatusTag>
                 ) : null}
                 <span className="truncate text-2xs text-sn-label3">{disk.uses.map(useLabel).join(" · ")}</span>
               </span>
@@ -149,7 +151,7 @@ export function DiskRows({ disks, hue = "sky" }: { disks: DiskView[]; hue?: Moni
               <span className="tabular-nums">
                 {disk.inodePct === null
                   ? t("cluster_nodes.inodes_none")
-                  : t("cluster_nodes.inodes", { pct: `${disk.inodePct.toFixed(disk.inodePct < 10 ? 1 : 0)}%` })}
+                  : t("cluster_nodes.inodes", { pct: formatPercent(disk.inodePct, { digits: disk.inodePct < 10 ? 1 : 0 }) })}
               </span>
             </div>
             {growth ? (

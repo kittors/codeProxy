@@ -3534,7 +3534,7 @@ describe("AuthFilesPage files table", () => {
     expect(within(dialog).getByText("PLUS")).toBeInTheDocument();
     expect(within(dialog).getByRole("tab", { name: "Usage" })).toBeInTheDocument();
     expect(await within(dialog).findByText("Current cycle cost")).toBeInTheDocument();
-    expect(within(dialog).getByText("$1.2345")).toBeInTheDocument();
+    expect(within(dialog).getByText("$1.23")).toBeInTheDocument();
     expect(within(dialog).getByText("Current cycle tokens")).toBeInTheDocument();
     expect(within(dialog).getByText("1,234,567")).toBeInTheDocument();
     expect(mocks.getAuthFileTrend).toHaveBeenCalledWith("auth-1", { days: 7, hours: 5 });

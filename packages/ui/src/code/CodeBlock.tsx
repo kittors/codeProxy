@@ -44,7 +44,7 @@ export function CodeBlock({
           {action}
         </div>
       ) : null}
-      <pre data-code-block className="overflow-x-auto px-4 py-3 text-sm leading-6">
+      <pre data-code-block className="overflow-x-auto px-4 py-3 text-sm leading-5">
         <code className="font-mono">
           {highlighted.map((tokens, lineIndex) => (
             <span key={lineIndex} className="block">

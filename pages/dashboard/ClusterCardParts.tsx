@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { PanelRightOpen, type SatinIconComponent } from "@code-proxy/ui/icons";
-import { HoverTooltip, StatusTag, surface } from "@code-proxy/ui";
+import { Button, HoverTooltip, StatusTag, Tag as UiTag, surface } from "@code-proxy/ui";
 import {
   LevelPill,
   MetricIcon,
@@ -55,8 +55,8 @@ export function CardShell({
       aria-label={label}
       data-testid={testId}
       className={[
-        surface({ tone: "card", radius: "2xl" }),
-        "row-span-5 grid min-w-0 grid-rows-subgrid gap-y-3 p-4 [--sn-inner-radius:var(--radius-lg)]",
+        surface({ tone: "card", radius: "xl" }),
+        "row-span-5 grid min-w-0 grid-rows-subgrid gap-y-3 p-3 [--sn-inner-radius:var(--radius-lg)]",
       ].join(" ")}
     >
       {children}
@@ -82,7 +82,7 @@ export function CardHeader({
 }) {
   return (
     <div className="flex min-w-0 items-start justify-between gap-3">
-      <div className="flex min-w-0 items-center gap-2.5">
+      <div className="flex min-w-0 items-center gap-2">
         <MetricIcon icon={icon} hue={hue} />
         <div className="min-w-0">
           <div className="flex min-w-0 items-center gap-1.5">
@@ -102,7 +102,7 @@ export function CardHeader({
 /** 第二行：2×2 的关键指标。 */
 export function MetricGrid({ children, dimmed }: { children: ReactNode; dimmed?: boolean }) {
   return (
-    <div className={`grid min-w-0 grid-cols-2 gap-x-5 gap-y-4 ${dimmed ? "opacity-60" : ""}`}>{children}</div>
+    <div className={`grid min-w-0 grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-x-2 gap-y-3 ${dimmed ? "opacity-60" : ""}`}>{children}</div>
   );
 }
 
@@ -179,12 +179,12 @@ export function MetricCell({
   testId?: string;
 }) {
   return (
-    <div data-testid={testId} data-level={level} className="min-w-0 space-y-1.5">
+    <div data-testid={testId} data-level={level} className="min-w-0 space-y-1">
       <div className="flex items-center justify-between gap-2">
-        <span className="truncate text-xs font-medium text-sn-label3">{label}</span>
+        <span className="truncate text-xs leading-4 font-medium text-sn-label3">{label}</span>
         {aside !== undefined && aside !== null ? (
           <span
-            className={`shrink-0 text-xs font-semibold tabular-nums ${level === "normal" ? "text-sn-label2" : levelText(level)}`}
+            className={`shrink-0 text-xs leading-4 font-semibold tabular-nums ${level === "normal" ? "text-sn-label2" : levelText(level)}`}
           >
             {aside}
           </span>
@@ -192,14 +192,14 @@ export function MetricCell({
       </div>
       <p
         title={valueTitle ?? (typeof value === "string" ? value : undefined)}
-        className={`min-h-[1.375em] truncate text-base font-semibold leading-snug tabular-nums ${levelText(level)}`}
+        className={`min-h-6 truncate text-base leading-6 font-semibold tabular-nums ${levelText(level)}`}
       >
         {value}
       </p>
       {bar ?? <div className="h-bar-sm" aria-hidden="true" />}
       <p
         title={footTitle ?? (typeof foot === "string" ? foot : undefined)}
-        className={`truncate text-2xs ${footLevel && footLevel !== "normal" ? levelText(footLevel) : "text-sn-label3"}`}
+        className={`truncate text-2xs leading-4 ${footLevel && footLevel !== "normal" ? levelText(footLevel) : "text-sn-label3"}`}
       >
         {foot ?? " "}
       </p>
@@ -229,8 +229,8 @@ export function Stat({
 }) {
   return (
     <div className="min-w-0" title={title}>
-      <dt className="truncate text-2xs text-sn-label3">{label}</dt>
-      <dd className={`min-h-[1.375em] truncate text-xs font-semibold leading-snug tabular-nums ${levelText(level)}`}>{value}</dd>
+      <dt className="truncate text-2xs leading-4 text-sn-label3">{label}</dt>
+      <dd className={`min-h-4 truncate text-xs leading-4 font-semibold tabular-nums ${levelText(level)}`}>{value}</dd>
     </div>
   );
 }
@@ -262,7 +262,6 @@ export function Chip({
   const tone = level === "critical" ? "bad" : level === "warn" ? "warn" : "ok";
   return (
     <StatusTag
-      size="sm"
       tone={tone}
       data-testid={testId}
       data-level={level}
@@ -293,16 +292,17 @@ export function CardFooter({
     <div className="flex h-7 min-w-0 items-center justify-between gap-2 self-end" data-testid="card-footer">
       <p className="min-w-0 truncate text-2xs text-sn-label3">{meta}</p>
       {onOpenDetails ? (
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="xs"
           aria-haspopup="dialog"
           aria-label={detailsLabel}
           onClick={onOpenDetails}
-          className="sn-btn sn-ghost sn-xs shrink-0 text-[var(--sn-label2)]"
+          className="shrink-0 text-[var(--sn-label2)]"
         >
           {t("cluster_nodes.details")}
-          <PanelRightOpen size={13} aria-hidden="true" />
-        </button>
+          <PanelRightOpen size={14} aria-hidden="true" />
+        </Button>
       ) : null}
     </div>
   );
@@ -345,11 +345,11 @@ export function CpuSplitBar({ cpu }: { cpu: NodeCpuView }) {
   );
 }
 
-/** 小标签：Leader、当前节点、主机名。使用 Satin 中性胶囊，不和状态抢颜色。 */
+/** 小标签：Leader、当前节点、主机名。使用 Satin 中性分类标签，不和状态抢颜色。 */
 export function Tag({ children }: { children: ReactNode }) {
   return (
-    <StatusTag size="sm" tone="neutral" dot={false} className="shrink-0">
+    <UiTag tone="neutral" className="shrink-0">
       {children}
-    </StatusTag>
+    </UiTag>
   );
 }

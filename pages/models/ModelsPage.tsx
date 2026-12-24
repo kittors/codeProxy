@@ -1,13 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Plus, RefreshCw, Search, Trash2 } from "@code-proxy/ui/icons";
-import { Button, ScrollFade } from "@code-proxy/ui";
-import { Card } from "@code-proxy/ui";
-import { ConfirmModal, TextInput } from "@code-proxy/ui";
-import type { SearchableSelectOption } from "@code-proxy/ui";
-import { ToggleSwitch } from "@code-proxy/ui";
-import { useToast } from "@code-proxy/ui";
-import { DataGrid, type GridEmptyState } from "@code-proxy/ui";
+import {
+  Button, Callout, Card, ConfirmModal, CountBadge, DataGrid, PageHeader, ScrollFade,
+  StatusTag, Tag, TextInput, ToggleSwitch,
+  type GridEmptyState, type SearchableSelectOption, useToast,
+} from "@code-proxy/ui";
 import { apiClient } from "@code-proxy/api-client";
 import { getActiveCacheTenantId } from "@code-proxy/domain";
 import { useOptionalAuth } from "@app/providers/AuthProvider";
@@ -763,11 +761,8 @@ export function ModelsPage() {
           details: (
             <ul className="flex flex-wrap justify-center gap-1.5">
               {activeFilterLabels.map((label) => (
-                <li
-                  key={label}
-                  className="rounded-full bg-sn-label/[0.05] px-2.5 py-1 text-xs text-sn-label2 dark:bg-white/[0.07]"
-                >
-                  {label}
+                <li key={label}>
+                  <Tag>{label}</Tag>
                 </li>
               ))}
             </ul>
@@ -790,6 +785,7 @@ export function ModelsPage() {
       id={id}
       label={t("models_page.table_caption")}
       fill
+      fitColumns
       frame={false}
       rows={filteredModels}
       columns={modelColumns}
@@ -816,10 +812,14 @@ export function ModelsPage() {
   );
 
   return (
-    <section data-page-fill="md" className="flex flex-1 flex-col gap-4 md:min-h-0 md:overflow-hidden">
-      <ModelsStatsCards stats={totalStats} totalCost={totalCost} />
+    <section data-page-fill="md" className="flex flex-1 flex-col md:min-h-0 md:overflow-hidden">
+      <PageHeader title={t("shell.nav_models")}>
+        <ModelsPageTabs activeTab={activeTab} onTabChange={selectTab} showVirtual={virtualModelsSupported} />
+      </PageHeader>
 
-      <ModelsPageTabs activeTab={activeTab} onTabChange={selectTab} showVirtual={virtualModelsSupported} />
+      <div className="mb-4 shrink-0">
+        <ModelsStatsCards stats={totalStats} totalCost={totalCost} />
+      </div>
 
       {activeTab === "virtual" ? (
         <VirtualModelsPanel />
@@ -841,7 +841,7 @@ export function ModelsPage() {
                   aria-label={t("models_page.add_owner")}
                   title={t("models_page.add_owner")}
                 >
-                  <Plus size={13} />
+                  <Plus size={14} />
                   {t("models_page.add_owner")}
                 </Button>
               }
@@ -864,9 +864,9 @@ export function ModelsPage() {
                 ].join(" ")}
               >
                 <span className="min-w-0 truncate font-medium">{t("models_page.all_owners")}</span>
-                <span className="shrink-0 rounded-full bg-sn-label/[0.05] px-2 py-0.5 text-xs text-sn-label2 dark:bg-white/[0.07]">
+                <CountBadge className="ml-0">
                   {t("models_page.owner_model_count", { count: models.length })}
-                </span>
+                </CountBadge>
               </button>
 
               <ScrollFade
@@ -905,23 +905,14 @@ export function ModelsPage() {
               bodyClassName="relative flex min-h-0 flex-1 flex-col"
               actions={
                 <div className="flex flex-wrap items-center justify-end gap-2">
-                  <TextInput
-                    value={searchFilter}
+                  <TextInput size="sm" value={searchFilter}
                     onChange={(e) => setSearchFilter(e.target.value)}
                     placeholder={t("models_page.search")}
                     className="!w-48"
-                    startAdornment={
-                      <Search size={14} className="text-sn-label3" />
-                    }
+                    startAdornment={<Search size={14} className="text-sn-label3" />}
                   />
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    onClick={() => openAddModel(ownerFilter)}
-                    aria-label={t("models_page.add_model")}
-                    title={t("models_page.add_model")}
-                  >
-                    <Plus size={14} />
+                  <Button variant="primary" size="sm" onClick={() => openAddModel(ownerFilter)} aria-label={t("models_page.add_model")} title={t("models_page.add_model")}>
+                    <Plus size={14} />{t("models_page.add_model")}
                   </Button>
                   <Button
                     variant="secondary"
@@ -948,18 +939,11 @@ export function ModelsPage() {
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-sn-label">
                         <span>{t("models_page.openrouter_sync_title")}</span>
-                        <span
-                          className={[
-                            "rounded-full px-2 py-0.5 text-2xs font-semibold",
-                            openRouterSyncState.enabled
-                              ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                              : "bg-sn-label/[0.05] text-sn-label3 dark:bg-white/[0.07]",
-                          ].join(" ")}
-                        >
+                        <StatusTag tone={openRouterSyncState.enabled ? "ok" : "neutral"}>
                           {openRouterSyncState.enabled
                             ? t("models_page.openrouter_sync_auto_on")
                             : t("models_page.openrouter_sync_auto_off")}
-                        </span>
+                        </StatusTag>
                       </div>
                       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-sn-label3">
                         <span>
@@ -981,25 +965,26 @@ export function ModelsPage() {
                         {openRouterSyncLoading ? <span>{t("models_page.loading")}</span> : null}
                       </div>
                       {openRouterSyncState.lastError || openRouterSyncError ? (
-                        <div className="mt-2 text-xs text-rose-600 dark:text-rose-300">
+                        <Callout tone="danger" role="alert" className="mt-2">
                           {t("models_page.openrouter_sync_error", {
                             error: openRouterSyncError || openRouterSyncState.lastError,
                           })}
-                        </div>
+                        </Callout>
                       ) : null}
                     </div>
 
-                    <div className="flex flex-wrap items-end gap-3">
-                      <div className="w-28">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <div className="flex items-center gap-2">
                         <label
                           htmlFor="openrouter-sync-interval"
-                          className="mb-1 block text-xs font-medium text-sn-label2"
+                          className="shrink-0 text-xs font-medium text-sn-label2"
                         >
                           {t("models_page.openrouter_sync_interval")}
                         </label>
                         <TextInput
                           id="openrouter-sync-interval"
                           type="number"
+                          className="w-20"
                           value={syncIntervalHours}
                           onChange={(e) => setSyncIntervalHours(e.target.value)}
                           onBlur={() => {
@@ -1018,14 +1003,16 @@ export function ModelsPage() {
                         onMouseDownCapture={() => {
                           skipSyncIntervalBlurRef.current = true;
                         }}
-                        className="flex flex-wrap items-end gap-3"
+                        className="flex flex-wrap items-center gap-3"
                       >
-                        <ToggleSwitch
-                          checked={openRouterSyncState.enabled}
-                          onCheckedChange={(enabled) => void saveOpenRouterSyncSettings(enabled)}
-                          label={t("models_page.openrouter_sync_auto")}
-                          disabled={openRouterSyncSaving}
-                        />
+                        <div className="flex h-7 items-center">
+                          <ToggleSwitch
+                            checked={openRouterSyncState.enabled}
+                            onCheckedChange={(enabled) => void saveOpenRouterSyncSettings(enabled)}
+                            label={t("models_page.openrouter_sync_auto")}
+                            disabled={openRouterSyncSaving}
+                          />
+                        </div>
                         <Button
                           variant="primary"
                           size="sm"
@@ -1064,21 +1051,14 @@ export function ModelsPage() {
           bodyClassName="relative flex min-h-0 flex-1 flex-col"
           actions={
             <div className="flex flex-wrap items-center justify-end gap-2">
-              <TextInput
-                value={searchFilter}
+              <TextInput size="sm" value={searchFilter}
                 onChange={(e) => setSearchFilter(e.target.value)}
                 placeholder={t("models_page.search")}
                 className="!w-48"
                 startAdornment={<Search size={14} className="text-sn-label3" />}
               />
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => openAddModel()}
-                aria-label={t("models_page.add_model")}
-                title={t("models_page.add_model")}
-              >
-                <Plus size={14} />
+              <Button variant="primary" size="sm" onClick={() => openAddModel()} aria-label={t("models_page.add_model")} title={t("models_page.add_model")}>
+                <Plus size={14} />{t("models_page.add_model")}
               </Button>
               <Button
                 variant="secondary"

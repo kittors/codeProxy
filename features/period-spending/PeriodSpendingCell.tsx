@@ -1,4 +1,6 @@
 import { AlertCircle, AlertTriangle, Infinity as InfinityIcon } from "@code-proxy/ui/icons";
+import { formatUsd } from "@code-proxy/domain";
+import { Tag } from "@code-proxy/ui";
 import type {
   PeriodSpendingItem,
   PeriodSpendingLimits,
@@ -6,25 +8,14 @@ import type {
 } from "@code-proxy/api-client";
 import { PERIOD_SPENDING_PERIODS } from "@code-proxy/api-client";
 
-const usdFormatter = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 2,
-});
-
-const amountFormatter = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
-
 export const formatQuotaUsd = (value: number): string =>
-  usdFormatter.format(Number.isFinite(value) ? Math.max(0, value) : 0);
+  formatUsd(Number.isFinite(value) ? Math.max(0, value) : 0, {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  });
 
 export const formatQuotaUsdAmount = (value: number | null | undefined): string =>
-  amountFormatter.format(Number.isFinite(value) ? Math.max(0, value ?? 0) : 0);
+  formatUsd(Number.isFinite(value) ? Math.max(0, value ?? 0) : 0);
 
 /** Lifetime spend has no reset cycle, so an overspend must read as 0 left, never negative. */
 export const remainingQuotaUsd = (
@@ -73,27 +64,25 @@ const resetHint = (
  * 额度胶囊只用淡底、不描边：正常是中性灰，接近上限（≥ 90%）琥珀、用尽红色。
  * 「不限制」的基础形态（简约风格）是中性胶囊，多彩风格下叠回绿色胶囊。
  */
-const CHIP = "inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium";
-const NEUTRAL_CHIP = "bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]";
 const UNLIMITED_CHIP =
   "colorful:bg-emerald-50 colorful:text-emerald-700 colorful:dark:bg-emerald-500/10 colorful:dark:text-emerald-300";
 
-const chipTone = (ratio: number) => {
-  if (ratio >= 1) return "bg-rose-500/10 text-rose-700 dark:text-rose-300";
-  if (ratio >= 0.9) return "bg-amber-500/10 text-amber-700 dark:text-amber-300";
-  return NEUTRAL_CHIP;
+const chipTone = (ratio: number): "bad" | "warn" | "neutral" => {
+  if (ratio >= 1) return "bad";
+  if (ratio >= 0.9) return "warn";
+  return "neutral";
 };
 
 function UnlimitedChip({ label }: { label: string }) {
   return (
-    <span className={`${CHIP} ${NEUTRAL_CHIP} ${UNLIMITED_CHIP}`}>
+    <Tag className={UNLIMITED_CHIP}>
       <InfinityIcon
-        size={13}
+        size={14}
         className="text-sn-label3 colorful:text-emerald-700 colorful:dark:text-emerald-300"
         aria-hidden="true"
       />
       {label}
-    </span>
+    </Tag>
   );
 }
 
@@ -130,20 +119,20 @@ export function PeriodSpendingCell({
         });
         const reset = resetHint(t, item);
         return (
-          <span
+          <Tag
             key={item.period}
-            className={`${CHIP} tabular-nums ${chipTone(ratio)}`}
+            tone={chipTone(ratio)}
             title={reset ? `${usage} · ${reset}` : usage}
           >
-            {danger ? <AlertCircle size={13} aria-hidden="true" /> : null}
-            {warning ? <AlertTriangle size={13} aria-hidden="true" /> : null}
+            {danger ? <AlertCircle size={14} aria-hidden="true" /> : null}
+            {warning ? <AlertTriangle size={14} aria-hidden="true" /> : null}
             <span className="font-semibold">{periodLabel(t, item.period)}</span>
             <span>
               {formatQuotaUsd(item.used)} / {formatQuotaUsd(item.limit)}
             </span>
             {danger ? <span className="sr-only">{t("quota.status.exceeded")}</span> : null}
             {warning ? <span className="sr-only">{t("quota.status.warning")}</span> : null}
-          </span>
+          </Tag>
         );
       })}
       {showLifetime ? <LifetimeSpendingChip t={t} lifetime={lifetime as LifetimeSpending} /> : null}
@@ -170,16 +159,16 @@ function LifetimeSpendingChip({
   const danger = ratio >= 1;
   const warning = ratio >= 0.9 && !danger;
   return (
-    <span
-      className={`${CHIP} tabular-nums ${chipTone(ratio)}`}
+    <Tag
+      tone={chipTone(ratio)}
       title={t("quota.lifetime_remaining_detail", {
         used: formatQuotaUsd(used),
         limit: formatQuotaUsd(limit),
         remaining: formatQuotaUsd(remaining),
       })}
     >
-      {danger ? <AlertCircle size={13} aria-hidden="true" /> : null}
-      {warning ? <AlertTriangle size={13} aria-hidden="true" /> : null}
+      {danger ? <AlertCircle size={14} aria-hidden="true" /> : null}
+      {warning ? <AlertTriangle size={14} aria-hidden="true" /> : null}
       <span className="font-semibold">{t("quota.lifetime_label")}</span>
       <span>
         {t("quota.remaining_value", { remaining: formatQuotaUsd(remaining) })} /{" "}
@@ -187,7 +176,7 @@ function LifetimeSpendingChip({
       </span>
       {danger ? <span className="sr-only">{t("quota.status.exceeded")}</span> : null}
       {warning ? <span className="sr-only">{t("quota.status.warning")}</span> : null}
-    </span>
+    </Tag>
   );
 }
 
@@ -206,10 +195,10 @@ export function PeriodSpendingLimitsCell({
   return (
     <div className="flex min-w-[12rem] flex-wrap gap-1.5">
       {visible.map((period) => (
-        <span key={period} className={`${CHIP} ${NEUTRAL_CHIP}`}>
+        <Tag key={period}>
           <span className="font-semibold">{periodLabel(t, period)}</span>
           <span className="tabular-nums">{formatQuotaUsd(limits?.[period] ?? 0)}</span>
-        </span>
+        </Tag>
       ))}
     </div>
   );

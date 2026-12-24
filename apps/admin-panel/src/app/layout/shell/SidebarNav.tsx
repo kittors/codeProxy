@@ -185,7 +185,7 @@ export function SidebarNav({
       ref={navRef}
       aria-label={t("shell.nav_sections", { defaultValue: "Sections" })}
       data-side-hl={hl ? "active" : undefined}
-      className="cp-side-nav relative flex flex-col gap-0.5 px-[10px] pt-1 pb-3"
+      className="cp-side-nav relative flex flex-col gap-0.5 px-2 pt-1 pb-3"
     >
       {hl ? (
         <span

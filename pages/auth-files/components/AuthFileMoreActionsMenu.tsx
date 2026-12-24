@@ -140,17 +140,17 @@ export function AuthFileMoreActionsMenu({
           <DropdownMenu.Content align="end" sideOffset={8} className="min-w-44">
             {showReauthorize && onReauthorizeFile ? (
               <DropdownMenu.Item onSelect={() => onReauthorizeFile(file)}>
-                <KeyRound size={15} />
+                <KeyRound size={16} />
                 <span>{t("auth_files.reauthorize")}</span>
               </DropdownMenu.Item>
             ) : null}
             <DropdownMenu.Item onSelect={() => openTagsEditor(file)}>
-              <Tags size={15} />
+              <Tags size={16} />
               <span>{t("auth_files.edit_tags")}</span>
             </DropdownMenu.Item>
             {onShareFiles && !runtimeOnly ? (
               <DropdownMenu.Item onSelect={() => onShareFiles([file.name])}>
-                <Share2 size={15} />
+                <Share2 size={16} />
                 <span>{t("resource_sharing.share_action")}</span>
               </DropdownMenu.Item>
             ) : null}
@@ -159,14 +159,14 @@ export function AuthFileMoreActionsMenu({
               onSelect={() => void clearAuthFileStatus(file)}
             >
               {clearStatusBusy ? (
-                <Loader variant="arc" size={15} label={t("common.loading")} />
+                <Loader variant="arc" size={16} label={t("common.loading")} />
               ) : (
-                <CircleOff size={15} />
+                <CircleOff size={16} />
               )}
               <span>{t("auth_files.clear_status")}</span>
             </DropdownMenu.Item>
             <DropdownMenu.Item onSelect={() => void downloadAuthFile(file)}>
-              <Download size={15} />
+              <Download size={16} />
               <span>{t("auth_files.download")}</span>
             </DropdownMenu.Item>
           </DropdownMenu.Content>

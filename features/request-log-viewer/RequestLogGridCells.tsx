@@ -1,20 +1,26 @@
 import { VendorIcon } from "@code-proxy/assets";
-import { maskSensitiveIdentity } from "@code-proxy/domain";
+import {
+  formatCompactNumber,
+  formatDurationMs,
+  formatInteger,
+  formatNumber,
+  formatPercent,
+  formatRate,
+  formatUsd,
+  maskSensitiveIdentity,
+} from "@code-proxy/domain";
 import {
   Avatar,
   GridCellTooltip,
   GridTooltipRows,
+  GridTwoLineCell,
   StatusTag,
   formatClock,
-  formatCompactNumber,
   formatDateTime,
-  formatDurationMs,
-  formatInteger,
   formatRelativeTime,
-  formatUsd,
   isSameLocalDay,
 } from "@code-proxy/ui";
-import { CircleHelp, Globe, Package, SquareTerminal } from "@code-proxy/ui/icons";
+import { ArrowRight, CircleHelp, Globe, Package, SquareTerminal } from "@code-proxy/ui/icons";
 import { useTranslation } from "react-i18next";
 import { describeRequestLogClient } from "./requestLogClients";
 import { loopStoppedExplanation } from "./requestLogGuard";
@@ -37,7 +43,11 @@ function Dash() {
 export function RequestLogTimeCell({ row, now }: { row: RequestLogsRow; now: number }) {
   const { t, i18n } = useTranslation();
   if (!Number.isFinite(row.timestampMs)) {
-    return <span className="font-mono text-xs text-sn-label3">{row.timestamp || DASH}</span>;
+    return (
+      <span className="text-xs text-sn-label3">
+        <span className="font-mono leading-none">{row.timestamp || DASH}</span>
+      </span>
+    );
   }
   const date = new Date(row.timestampMs);
   const relative = formatRelativeTime(row.timestampMs, now, i18n.language);
@@ -53,16 +63,20 @@ export function RequestLogTimeCell({ row, now }: { row: RequestLogsRow; now: num
         />
       }
     >
-      <span className="flex min-w-0 flex-col leading-tight">
-        <span className="font-mono text-xs tabular-nums text-sn-label">
-          {formatClock(row.timestampMs)}
-        </span>
-        <span className="mt-0.5 truncate text-2xs text-sn-label3">
-          {isSameLocalDay(row.timestampMs, now)
-            ? relative
-            : `${date.getMonth() + 1}/${date.getDate()}`}
-        </span>
-      </span>
+      <GridTwoLineCell
+        primary={
+          <span className="text-xs tabular-nums text-sn-label">
+            <span className="font-mono leading-none">{formatClock(row.timestampMs)}</span>
+          </span>
+        }
+        secondary={
+          <span className="min-w-0 truncate text-2xs text-sn-label3">
+            {isSameLocalDay(row.timestampMs, now)
+              ? relative
+              : `${date.getMonth() + 1}/${date.getDate()}`}
+          </span>
+        }
+      />
     </GridCellTooltip>
   );
 }
@@ -80,7 +94,7 @@ export function RequestLogIdentityCell({
   const { t } = useTranslation();
   if (row.isSystemCall) {
     return (
-      <StatusTag size="sm" tone="neutral" dot={false}>
+      <StatusTag tone="neutral" dot={false}>
         {t("request_logs.system_call")}
       </StatusTag>
     );
@@ -109,14 +123,20 @@ export function RequestLogIdentityCell({
         <span aria-hidden="true" className="inline-flex shrink-0">
           <Avatar name={avatarSeed} size={24} decorative />
         </span>
-        <span className="flex min-w-0 flex-col leading-tight">
-          <span className={`truncate text-sm font-medium ${primary === DASH ? "text-sn-label-off" : "text-sn-label"}`}>
-            {primary}
-          </span>
-          {secondary ? (
-            <span className="mt-0.5 truncate font-mono text-2xs text-sn-label3">{secondary}</span>
-          ) : null}
-        </span>
+        <GridTwoLineCell
+          primary={
+            <span className={`min-w-0 truncate text-sm font-medium ${primary === DASH ? "text-sn-label-off" : "text-sn-label"}`}>
+              {primary}
+            </span>
+          }
+          secondary={
+            secondary ? (
+              <span className="min-w-0 truncate text-2xs text-sn-label3">
+                <span className="font-mono leading-none">{secondary}</span>
+              </span>
+            ) : undefined
+          }
+        />
       </span>
     </GridCellTooltip>
   );
@@ -150,16 +170,18 @@ export function RequestLogChannelCell({ row, masked }: { row: RequestLogsRow; ma
         <span aria-hidden="true" className="inline-flex shrink-0">
           <VendorIcon modelId={provider} size={16} />
         </span>
-        <span className="flex min-w-0 flex-col leading-tight">
-          <span className="truncate text-sm text-sn-label">{name}</span>
-          {auth || provider ? (
-            <span className="mt-0.5 flex min-w-0 items-center gap-1 text-2xs text-sn-label3">
-              {auth ? <span className="shrink-0">{auth}</span> : null}
-              {auth && provider ? <span aria-hidden="true">·</span> : null}
-              {provider ? <span className="min-w-0 truncate">{provider}</span> : null}
-            </span>
-          ) : null}
-        </span>
+        <GridTwoLineCell
+          primary={<span className="min-w-0 truncate text-sm text-sn-label">{name}</span>}
+          secondary={
+            auth || provider ? (
+              <span className="flex min-w-0 items-center gap-1 text-2xs text-sn-label3">
+                {auth ? <span className="shrink-0">{auth}</span> : null}
+                {auth && provider ? <span aria-hidden="true" className="shrink-0">·</span> : null}
+                {provider ? <span className="min-w-0 truncate">{provider}</span> : null}
+              </span>
+            ) : undefined
+          }
+        />
       </span>
     </GridCellTooltip>
   );
@@ -184,17 +206,25 @@ export function RequestLogAgentCell({ row }: { row: RequestLogsRow }) {
         </span>
       ) : (
         <Glyph
-          size={15}
+          size={16}
           aria-hidden="true"
           className={`shrink-0 ${client ? "text-sn-label3" : "text-sn-label-off"}`}
         />
       )}
-      <span className="flex min-w-0 flex-col leading-tight">
-        <span className={`truncate text-sm ${client ? "text-sn-label" : "text-sn-label-off"}`}>{label}</span>
-        {row.clientVersion ? (
-          <span className="mt-0.5 truncate font-mono text-2xs text-sn-label3">{row.clientVersion}</span>
-        ) : null}
-      </span>
+      <GridTwoLineCell
+        primary={
+          <span className={`min-w-0 truncate text-sm ${client ? "text-sn-label" : "text-sn-label-off"}`}>
+            {label}
+          </span>
+        }
+        secondary={
+          row.clientVersion ? (
+            <span className="min-w-0 truncate text-2xs text-sn-label3">
+              <span className="font-mono leading-none">{row.clientVersion}</span>
+            </span>
+          ) : undefined
+        }
+      />
     </span>
   );
   return (
@@ -265,7 +295,7 @@ export function RequestLogTokensCell({
   }
   rows.push([t("request_logs.col_output"), formatInteger(output)]);
   rows.push([t("request_logs.col_total_token"), formatInteger(row.totalTokens)]);
-  if (ratio !== null) rows.push([t("request_logs.cache_hit_rate"), `${(ratio * 100).toFixed(1)}%`]);
+  if (ratio !== null) rows.push([t("request_logs.cache_hit_rate"), formatPercent(ratio, { ratio: true })]);
   const unknownHint =
     use.kind === "unknown"
       ? use.legacyCachedTokens > 0
@@ -288,20 +318,23 @@ export function RequestLogTokensCell({
         />
       }
     >
-      <span className="flex min-w-0 flex-col items-end gap-1">
-        <span className="flex items-baseline gap-1 whitespace-nowrap text-sn-label">
-          {number("input", input)}
-          <span className="text-2xs text-sn-label-off" aria-hidden="true">
-            →
+      <GridTwoLineCell
+        align="end"
+        primary={
+          <span className="inline-flex items-center gap-1 whitespace-nowrap text-sn-label">
+            {number("input", input)}
+            <ArrowRight size={12} aria-hidden="true" className="shrink-0 text-sn-label3" />
+            {output > 0 ? number("output", output) : <span className="text-sn-label-off">{DASH}</span>}
           </span>
-          {output > 0 ? number("output", output) : <span className="text-sn-label-off">{DASH}</span>}
-        </span>
-        <CacheMeter
-          ratio={ratio}
-          legacyCached={use.kind === "legacy" ? use.cachedTokens : 0}
-          unknownHint={unknownHint}
-        />
-      </span>
+        }
+        secondary={
+          <CacheMeter
+            ratio={ratio}
+            legacyCached={use.kind === "legacy" ? use.cachedTokens : 0}
+            unknownHint={unknownHint}
+          />
+        }
+      />
     </GridCellTooltip>
   );
 }
@@ -320,10 +353,10 @@ function CacheMeter({
   unknownHint?: string;
 }) {
   const { t } = useTranslation();
-  const label = <span className="text-sn-label-off">{t("request_logs.cache_short")}</span>;
+  const label = <span className="text-sn-label3">{t("request_logs.cache_short")}</span>;
   if (ratio === null) {
     return (
-      <span className="flex items-center gap-1.5 text-2xs leading-none">
+      <span className="inline-flex h-4 items-center gap-1.5 text-2xs leading-4">
         {label}
         {legacyCached > 0 ? (
           <span className="tabular-nums text-sn-label3">{formatCompactNumber(legacyCached)}</span>
@@ -342,12 +375,12 @@ function CacheMeter({
         ? "bg-sn-label/30 bar-semantic:bg-amber-500"
         : "bg-sn-label/20 bar-semantic:bg-rose-400";
   return (
-    <span className="flex items-center gap-1.5 text-2xs leading-none">
+    <span className="inline-flex h-4 items-center gap-1 text-2xs leading-4">
       {label}
-      <span className="h-1 w-9 overflow-hidden rounded-full bg-sn-label/[0.07] dark:bg-white/[0.08]" aria-hidden="true">
+      <span className="h-1 w-8 overflow-hidden rounded-full bg-sn-label/[0.07] dark:bg-white/[0.08]" aria-hidden="true">
         <span className={`block h-full rounded-full ${tone}`} style={{ width: `${Math.max(2, ratio * 100)}%` }} />
       </span>
-      <span className="w-[5ch] text-right tabular-nums text-sn-label2">{Math.round(ratio * 100)}%</span>
+      <span className="shrink-0 text-right tabular-nums text-sn-label2">{Math.round(ratio * 100)}%</span>
     </span>
   );
 }
@@ -384,30 +417,33 @@ export function RequestLogLatencyCell({ row }: { row: RequestLogsRow }) {
         />
       }
     >
-      <span className="flex min-w-0 flex-col items-end leading-tight">
-        <span className={`tabular-nums ${durationTone(latency)}`}>{formatDurationMs(latency)}</span>
-        <span className="mt-0.5 whitespace-nowrap text-2xs text-sn-label3">
-          {row.streaming ? (
-            <>
-              {t("request_logs.first_token_short")}{" "}
-              <span className={`tabular-nums ${firstToken >= 10_000 ? durationTone(firstToken) : ""}`}>
-                {firstToken > 0 ? formatDurationMs(firstToken) : DASH}
-              </span>
-            </>
-          ) : (
-            mode
-          )}
-        </span>
-      </span>
+      <GridTwoLineCell
+        align="end"
+        primary={
+          <span className={`tabular-nums ${durationTone(latency)}`}>{formatDurationMs(latency)}</span>
+        }
+        secondary={
+          <span className="whitespace-nowrap text-2xs text-sn-label3">
+            {row.streaming ? (
+              <>
+                {t("request_logs.first_token_short")}{" "}
+                <span className={`tabular-nums ${firstToken >= 10_000 ? durationTone(firstToken) : ""}`}>
+                  {firstToken > 0 ? formatDurationMs(firstToken) : DASH}
+                </span>
+              </>
+            ) : (
+              mode
+            )}
+          </span>
+        }
+      />
     </GridCellTooltip>
   );
 }
 
 /** tok/s 的写法：一百以上取整，十以上一位小数，再小两位小数。 */
 export function formatTokensPerSecondValue(value: number): string {
-  if (value >= 100) return formatInteger(value);
-  if (value >= 10) return value.toFixed(1);
-  return value.toFixed(2);
+  return formatRate(value);
 }
 
 /** 吞吐列：输出 token ÷ 生成时间，提示里把算式摊开，读的人能自己验算。 */
@@ -426,7 +462,10 @@ export function RequestLogThroughputCell({ row }: { row: RequestLogsRow }) {
           rows={[
             [
               t("request_logs.formula"),
-              `${formatInteger(row.outputTokens)} token ÷ ${seconds >= 10 ? seconds.toFixed(1) : seconds.toFixed(2)} s`,
+              `${formatInteger(row.outputTokens)} token ÷ ${formatNumber(seconds, {
+                minimumFractionDigits: seconds >= 10 ? 1 : 2,
+                maximumFractionDigits: seconds >= 10 ? 1 : 2,
+              })} s`,
             ],
             [t("request_logs.col_duration"), formatDurationMs(row.latencyMs ?? 0)],
             [
@@ -453,7 +492,7 @@ export function RequestLogCostCell({ row }: { row: RequestLogsRow }) {
     <GridCellTooltip
       content={
         <GridTooltipRows
-          title={`${t("request_logs.col_cost")} $${row.cost.toFixed(6).replace(/0+$/, "").replace(/\.$/, "")}`}
+          title={`${t("request_logs.col_cost")} ${formatUsd(row.cost, { minimumFractionDigits: 2, maximumFractionDigits: 6 })}`}
           rows={[[t("request_logs.col_total_token"), formatInteger(row.totalTokens)]]}
           footnote={t("request_logs.cost_estimated")}
         />
@@ -478,7 +517,7 @@ export function RequestLogStatusCell({
   const { t } = useTranslation();
   if (!row.failed) {
     return (
-      <StatusTag size="sm" tone="ok">
+      <StatusTag tone="ok">
         {t("request_logs.status_success")}
       </StatusTag>
     );
@@ -487,7 +526,7 @@ export function RequestLogStatusCell({
   const label = t(loop ? "request_logs.status_loop_stopped" : "request_logs.status_failed");
   const hint = loop ? loopStoppedExplanation(t, row.guardKind) : t("request_logs.view_error");
   const tagClassName = [
-    "sn-tag sn-sm",
+    "sn-tag",
     loop ? "sn-warn" : "sn-bad",
     onOpenError ? "cursor-pointer transition-opacity hover:opacity-80" : null,
   ]
@@ -501,7 +540,7 @@ export function RequestLogStatusCell({
           {label}
         </button>
       ) : (
-        <StatusTag size="sm" tone={loop ? "warn" : "bad"}>
+        <StatusTag tone={loop ? "warn" : "bad"}>
           {label}
         </StatusTag>
       )}

@@ -134,7 +134,7 @@ Pull requests into `dev` run the same script as CI:
 | Step | Command | What it guards |
 | :-- | :-- | :-- |
 | Lint | `bun run lint` | oxlint rules across the monorepo |
-| Design scale | `bun run design:check` | Font sizes and corner radii stay on the global scale |
+| Design scale | `bun run design:check` | Font sizes and corner radii stay on the global scale ([design system](docs/design-system.md)) |
 | Import boundaries | `bun run boundary:imports` | Packages only import what their layer allows |
 | File size ratchet | `bun run size:check` | New files stay under 800 lines; files over it may only shrink |
 | Surface usage | `bun run surface:check` | Cards and surfaces come from the shared primitives |

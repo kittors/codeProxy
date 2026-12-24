@@ -431,7 +431,7 @@ describe("ProvidersPage OpenCode Go tab", () => {
 
     expect(await screen.findByRole("tab", { name: /OpenCode Go/ })).toBeInTheDocument();
     const dialog = await screen.findByRole("dialog", {
-      name: /Add OpenCode Go configuration/i,
+      name: /New OpenCode Go configuration/i,
     });
 
     expect(within(dialog).queryByText("Base URL")).not.toBeInTheDocument();
@@ -439,7 +439,7 @@ describe("ProvidersPage OpenCode Go tab", () => {
 
     await user.type(within(dialog).getByPlaceholderText("e.g. Gemini Primary"), "OpenCode Go");
     await user.type(within(dialog).getByPlaceholderText(/Paste API Key/i), "sk-opencode-go");
-    await user.click(within(dialog).getByRole("button", { name: /Save/ }));
+    await user.click(within(dialog).getByRole("button", { name: /Create/ }));
 
     await waitFor(() => {
       expect(mocks.saveOpenCodeGoConfigs).toHaveBeenCalledWith([
@@ -476,12 +476,12 @@ describe("ProvidersPage OpenCode Go tab", () => {
 
     expect(await screen.findByText("Existing OpenCode Go")).toBeInTheDocument();
     const dialog = await screen.findByRole("dialog", {
-      name: /Add OpenCode Go configuration/i,
+      name: /New OpenCode Go configuration/i,
     });
 
     await user.type(within(dialog).getByPlaceholderText("e.g. Gemini Primary"), "New OpenCode Go");
     await user.type(within(dialog).getByPlaceholderText(/Paste API Key/i), "sk-new-opencode-go");
-    await user.click(within(dialog).getByRole("button", { name: /Save/ }));
+    await user.click(within(dialog).getByRole("button", { name: /Create/ }));
 
     await waitFor(() => {
       expect(mocks.saveOpenCodeGoConfigs).toHaveBeenCalledWith([
@@ -491,7 +491,7 @@ describe("ProvidersPage OpenCode Go tab", () => {
     });
     expect(screen.queryByText("New OpenCode Go")).not.toBeInTheDocument();
     expect(
-      screen.getByRole("dialog", { name: /Add OpenCode Go configuration/i }),
+      screen.getByRole("dialog", { name: /New OpenCode Go configuration/i }),
     ).toBeInTheDocument();
   });
 
@@ -676,7 +676,7 @@ describe("ProvidersPage OpenCode Go tab", () => {
     );
 
     const dialog = await screen.findByRole("dialog", {
-      name: /Add OpenCode Go configuration/i,
+      name: /New OpenCode Go configuration/i,
     });
     expect(within(dialog).getByRole("tab", { name: /Basic/i })).toBeInTheDocument();
     expect(within(dialog).getByRole("tab", { name: /Request/i })).toBeInTheDocument();
@@ -707,7 +707,7 @@ describe("ProvidersPage OpenCode Go tab", () => {
     await user.click(within(dialog).getByRole("tab", { name: /Basic/i }));
     await user.type(within(dialog).getByPlaceholderText("e.g. Gemini Primary"), "OpenCode Go");
     await user.type(within(dialog).getByPlaceholderText(/Paste API Key/i), "sk-opencode-go");
-    await user.click(within(dialog).getByRole("button", { name: /Save/ }));
+    await user.click(within(dialog).getByRole("button", { name: /Create/ }));
 
     await waitFor(() => {
       expect(mocks.saveOpenCodeGoConfigs).toHaveBeenCalledWith([
@@ -853,7 +853,7 @@ describe("ProvidersPage Cline tab", () => {
 
     expect(await screen.findByRole("tab", { name: /ClinePass/ })).toBeInTheDocument();
     const dialog = await screen.findByRole("dialog", {
-      name: /Add ClinePass configuration/i,
+      name: /New ClinePass configuration/i,
     });
 
     await user.click(within(dialog).getByRole("tab", { name: /Request/i }));
@@ -865,7 +865,7 @@ describe("ProvidersPage Cline tab", () => {
     await user.click(within(dialog).getByRole("tab", { name: /Basic/i }));
     await user.type(within(dialog).getByPlaceholderText("e.g. Gemini Primary"), "Cline");
     await user.type(within(dialog).getByPlaceholderText(/Paste API Key/i), "sk-cline");
-    await user.click(within(dialog).getByRole("button", { name: /Save/ }));
+    await user.click(within(dialog).getByRole("button", { name: /Create/ }));
 
     await waitFor(() => {
       expect(mocks.saveClineConfigs).toHaveBeenCalledWith([
@@ -933,7 +933,7 @@ describe("ProvidersPage Cline tab", () => {
     );
 
     const dialog = await screen.findByRole("dialog", {
-      name: /Add ClinePass configuration/i,
+      name: /New ClinePass configuration/i,
     });
     expect(within(dialog).getByRole("tab", { name: /Models/i })).toBeInTheDocument();
     await waitFor(() => expect(mocks.getModelDefinitions).toHaveBeenCalledWith("cline"));
@@ -1192,7 +1192,7 @@ describe("ProvidersPage Ollama Cloud tab", () => {
     );
 
     const dialog = await screen.findByRole("dialog", {
-      name: /Add Ollama Cloud configuration/i,
+      name: /New Ollama Cloud configuration/i,
     });
     expect(within(dialog).getByRole("tab", { name: /Models/i })).toBeInTheDocument();
     await waitFor(() => expect(mocks.getModelDefinitions).toHaveBeenCalledWith("ollama-cloud"));

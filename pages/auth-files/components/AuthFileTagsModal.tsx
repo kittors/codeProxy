@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { Eye, Plus, Tags, X } from "@code-proxy/ui/icons";
+import { Eye, Plus, Tags } from "@code-proxy/ui/icons";
 import { useTranslation } from "react-i18next";
 import type { AuthFileItem } from "@code-proxy/api-client";
-import { Button, Checkbox, FormSection, Modal, TextInput } from "@code-proxy/ui";
+import { Button, Checkbox, FormSection, Modal, Tag, TextInput } from "@code-proxy/ui";
 import {
   normalizeTagValue,
   readAuthFileCustomTags,
@@ -105,12 +105,9 @@ export function AuthFileTagsModal({
           <span className="flex min-w-0 flex-wrap items-center gap-1.5">
             <span className="shrink-0">{t("auth_files.tags_preview")}</span>
             {selectedDisplayTags.map((tag) => (
-              <span
-                key={tag}
-                className="rounded-full bg-sn-active px-2 py-0.5 text-2xs font-medium text-sn-label2"
-              >
+              <Tag key={tag} size="compact" className="!bg-sn-active">
                 {tag}
-              </span>
+              </Tag>
             ))}
           </span>
         ) : (
@@ -167,21 +164,15 @@ export function AuthFileTagsModal({
           {customTags.length > 0 ? (
             <div className="flex flex-wrap gap-2">
               {customTags.map((tag) => (
-                <span
+                <Tag
                   key={tag}
-                  className="inline-flex items-center gap-1 rounded-full bg-sn-label/[0.05] py-1 pr-1 pl-2.5 text-xs font-medium text-sn-label dark:bg-white/[0.07]"
+                  onRemove={() => handleRemoveCustomTag(tag)}
+                  removeLabel={t("auth_files.remove_custom_tag", { tag })}
+                  removeDisabled={saving}
+                  className="text-sn-label"
                 >
                   <span>{tag}</span>
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveCustomTag(tag)}
-                    aria-label={t("auth_files.remove_custom_tag", { tag })}
-                    className="rounded-full p-0.5 text-sn-label3 transition-colors hover:bg-sn-hover hover:text-sn-label disabled:cursor-not-allowed disabled:opacity-50"
-                    disabled={saving}
-                  >
-                    <X size={12} />
-                  </button>
-                </span>
+                </Tag>
               ))}
             </div>
           ) : (
@@ -204,13 +195,13 @@ export function AuthFileTagsModal({
                   <label
                     key={tag}
                     className={[
-                      "flex cursor-pointer items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-sm transition-colors",
+                      "flex cursor-pointer items-center justify-between gap-3 rounded-xl border px-3 py-2 text-sm transition-colors",
                       checked
                         ? "border-sn-line-control bg-sn-hover text-sn-label"
                         : "border-sn-line bg-sn-raised text-sn-label2 hover:bg-sn-hover",
                     ].join(" ")}
                   >
-                    <span className="flex min-w-0 items-center gap-2.5">
+                    <span className="flex min-w-0 items-center gap-2">
                       <Checkbox
                         checked={checked}
                         onCheckedChange={(next) => handleToggleDisplayTag(tag, next)}
@@ -220,13 +211,16 @@ export function AuthFileTagsModal({
                       <span className="min-w-0 truncate font-medium">{tag}</span>
                     </span>
                     {custom ? (
-                      <span className="shrink-0 rounded-full bg-sn-label/[0.05] px-2 py-0.5 text-2xs font-medium text-sn-label2 dark:bg-white/[0.07] colorful:bg-sky-500/10 colorful:text-sky-700 colorful:dark:text-sky-300">
+                      <Tag
+                        size="compact"
+                        className="colorful:!bg-sky-500/10 colorful:!text-sky-700 colorful:dark:!bg-sky-500/15 colorful:dark:!text-sky-300"
+                      >
                         {t("auth_files.custom_tag_label")}
-                      </span>
+                      </Tag>
                     ) : inherited ? (
-                      <span className="shrink-0 rounded-full bg-sn-label/[0.05] px-2 py-0.5 text-2xs font-medium text-sn-label3 dark:bg-white/[0.07]">
+                      <Tag size="compact" className="text-sn-label3">
                         {t("auth_files.default_tags_label")}
-                      </span>
+                      </Tag>
                     ) : null}
                   </label>
                 );

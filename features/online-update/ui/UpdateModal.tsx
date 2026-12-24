@@ -65,7 +65,7 @@ function VersionRow({
         <span className="truncate text-sn-label3">{from}</span>
         {unchanged ? null : (
           <>
-            <ArrowRight size={11} className="shrink-0 text-sn-label3" />
+            <ArrowRight size={12} className="shrink-0 text-sn-label3" />
             <span className="truncate font-medium text-sn-label">{to}</span>
           </>
         )}
@@ -248,7 +248,7 @@ export function UpdateModal({
       description={description}
       icon={completed ? <CheckCircle2 /> : failed ? <TriangleAlert /> : <ArrowUpCircle />}
       tone={completed ? "success" : failed ? "danger" : "neutral"}
-      maxWidth="max-w-lg"
+      size="md"
       bodyTestId="update-details-modal-body"
       // Closing mid-update would hide a running operation the user cannot cancel:
       // no close button, Esc / backdrop only nudge while it runs.
@@ -263,7 +263,7 @@ export function UpdateModal({
           </Button>
         ) : (
           <>
-            <Button variant="ghost" onClick={onClose} disabled={updating}>
+            <Button variant="secondary" onClick={onClose} disabled={updating}>
               {t("common.close")}
             </Button>
             {failed || !showProgress ? (

@@ -27,7 +27,7 @@ export function buildModelFacetOptions(models: readonly string[]): GridFilterOpt
   return models.map((model) => ({
     value: model,
     label: model,
-    icon: <VendorIcon modelId={model} size={13} />,
+    icon: <VendorIcon modelId={model} size={14} />,
   }));
 }
 
@@ -39,7 +39,7 @@ export function buildChannelFacetOptions(
     return {
       value: channel.value,
       label: channel.label || channel.value,
-      icon: <VendorIcon modelId={provider} size={13} />,
+      icon: <VendorIcon modelId={provider} size={14} />,
       searchText: [channel.label, provider, channel.auth_type, channel.value]
         .filter(Boolean)
         .join(" "),
@@ -64,7 +64,7 @@ export function buildClientFacetOptions(
         value: name,
         label,
         count: Number.isFinite(counts[name]) ? counts[name] : undefined,
-        icon: client?.vendor ? <VendorIcon modelId={client.vendor} size={13} /> : undefined,
+        icon: client?.vendor ? <VendorIcon modelId={client.vendor} size={14} /> : undefined,
         searchText: `${label} ${name}`,
       };
     }),

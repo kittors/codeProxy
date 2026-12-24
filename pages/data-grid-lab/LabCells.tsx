@@ -1,17 +1,21 @@
 import { VendorIcon } from "@code-proxy/assets";
 import {
+  formatCompactNumber,
+  formatDurationMs,
+  formatInteger,
+  formatNumber,
+  formatPercent,
+  formatRate,
+  formatUsd,
+} from "@code-proxy/domain";
+import {
   Avatar,
   GridCellTooltip,
   GridTooltipRows,
   StatusTag,
   formatClock,
-  formatCompactNumber,
   formatDateTime,
-  formatDurationMs,
-  formatInteger,
-  formatPercent,
   formatRelativeTime,
-  formatUsd,
   isSameLocalDay,
 } from "@code-proxy/ui";
 import { labCacheRatio, labThroughput, maskLabKey, type LabLogRow } from "./labData";
@@ -66,7 +70,7 @@ export function UserCell({ row }: { row: LabLogRow }) {
         />
       }
     >
-      <span className="flex min-w-0 items-center gap-2.5">
+      <span className="flex min-w-0 items-center gap-2">
         <span aria-hidden="true" className="inline-flex shrink-0">
           <Avatar name={row.user.name} size={28} decorative />
         </span>
@@ -104,9 +108,9 @@ export function ModelCell({ row }: { row: LabLogRow }) {
         />
       }
     >
-      <span className="flex min-w-0 items-center gap-2.5">
+      <span className="flex min-w-0 items-center gap-2">
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sn-label/[0.04] dark:bg-white/[0.06]">
-          <VendorIcon modelId={row.model} size={15} />
+          <VendorIcon modelId={row.model} size={16} />
         </span>
         <span className="flex min-w-0 flex-col leading-tight">
           <span className="flex min-w-0 items-center gap-1.5">
@@ -152,7 +156,7 @@ export function ChannelCell({ row }: { row: LabLogRow }) {
       }
     >
       {/* 渠道名常是 OAuth 邮箱，独占第一行；认证方式和厂商放第二行，不和名字抢宽度。 */}
-      <span className="flex min-w-0 items-center gap-2.5">
+      <span className="flex min-w-0 items-center gap-2">
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sn-label/[0.04] dark:bg-white/[0.06]">
           <VendorIcon modelId={row.channel.provider} size={14} />
         </span>
@@ -305,14 +309,15 @@ export function LatencyCell({ row }: { row: LabLogRow }) {
 
 /** tok/s 的写法：一百以上取整，十以上一位小数，再小两位小数。 */
 export function formatTokensPerSecondValue(value: number): string {
-  if (value >= 100) return formatInteger(value);
-  if (value >= 10) return value.toFixed(1);
-  return value.toFixed(2);
+  return formatRate(value);
 }
 
 const formatSeconds = (ms: number) => {
   const seconds = ms / 1000;
-  return `${seconds >= 10 ? seconds.toFixed(1) : seconds.toFixed(2)} s`;
+  return `${formatNumber(seconds, {
+    minimumFractionDigits: seconds >= 10 ? 1 : 2,
+    maximumFractionDigits: seconds >= 10 ? 1 : 2,
+  })} s`;
 };
 
 const THROUGHPUT_BASIS: Record<"generation" | "total" | "burst", string> = {
@@ -415,7 +420,7 @@ export function StatusCell({ row, onOpenError }: { row: LabLogRow; onOpenError: 
   const tone =
     row.status === "success" ? "ok" : row.status === "retried" ? "warn" : "neutral";
   const label = (
-    <StatusTag size="sm" tone={tone}>
+    <StatusTag tone={tone}>
       {STATUS_LABEL[row.status]}
     </StatusTag>
   );

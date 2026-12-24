@@ -60,7 +60,7 @@ describe("tenant dialogs", () => {
     ).toBeInTheDocument();
 
     await user.type(within(dialog).getByLabelText("Admin username", { exact: true }), "bad name");
-    await user.click(within(dialog).getByRole("button", { name: "Create tenant" }));
+    await user.click(within(dialog).getByRole("button", { name: "New tenant" }));
 
     expect(onSubmit).not.toHaveBeenCalled();
     // 焦点落在第一处错误（名称）；日期选择器和其他输入框一样标红并带上错误说明。

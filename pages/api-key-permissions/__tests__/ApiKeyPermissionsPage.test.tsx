@@ -189,8 +189,8 @@ describe("ApiKeyPermissionsPage", () => {
     renderPage();
     expect(await screen.findByText("标准配置")).toBeInTheDocument();
 
-    await userEvent.click(screen.getAllByRole("button", { name: "新增模板" })[0]!);
-    const dialog = await screen.findByRole("dialog", { name: "新增权限模板" });
+    await userEvent.click(screen.getAllByRole("button", { name: "新建模板" })[0]!);
+    const dialog = await screen.findByRole("dialog", { name: "新建权限模板" });
     await userEvent.type(within(dialog).getByRole("textbox", { name: "模板名称" }), "专业配置");
 
     await openSection(dialog, /额度/);
@@ -209,7 +209,7 @@ describe("ApiKeyPermissionsPage", () => {
 
     await openSection(dialog, /速率与提示词/);
     await userEvent.type(within(dialog).getByRole("textbox", { name: "系统提示词" }), "专业系统提示词");
-    await userEvent.click(within(dialog).getByRole("button", { name: "保存模板" }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "新建模板" }));
 
     await waitFor(() => expect(mocks.replace).toHaveBeenCalled());
     const created = savedItems().find((item) => item.name === "专业配置")!;
@@ -236,7 +236,7 @@ describe("ApiKeyPermissionsPage", () => {
     const weekly = within(dialog).getByRole("textbox", { name: "请求次数 · 每周" });
     await userEvent.clear(weekly);
     await userEvent.type(weekly, "300");
-    await userEvent.click(within(dialog).getByRole("button", { name: "保存模板" }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "保存" }));
 
     await waitFor(() => expect(mocks.replace).toHaveBeenCalled());
     const [standard] = savedItems();
@@ -251,9 +251,9 @@ describe("ApiKeyPermissionsPage", () => {
     expect(await screen.findByText("标准配置")).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "复制「标准配置」" }));
-    const dialog = await screen.findByRole("dialog", { name: "新增权限模板" });
+    const dialog = await screen.findByRole("dialog", { name: "新建权限模板" });
     expect(within(dialog).getByRole("textbox", { name: "模板名称" })).toHaveValue("标准配置 副本");
-    await userEvent.click(within(dialog).getByRole("button", { name: "保存模板" }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "新建模板" }));
 
     await waitFor(() => expect(mocks.replace).toHaveBeenCalled());
     const items = savedItems();
@@ -269,13 +269,13 @@ describe("ApiKeyPermissionsPage", () => {
     renderPage();
     expect(await screen.findByText("标准配置")).toBeInTheDocument();
 
-    await userEvent.click(screen.getAllByRole("button", { name: "新增模板" })[0]!);
-    const dialog = await screen.findByRole("dialog", { name: "新增权限模板" });
-    await userEvent.click(within(dialog).getByRole("button", { name: "保存模板" }));
+    await userEvent.click(screen.getAllByRole("button", { name: "新建模板" })[0]!);
+    const dialog = await screen.findByRole("dialog", { name: "新建权限模板" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "新建模板" }));
     expect(within(dialog).getByText("这一项必填")).toBeInTheDocument();
     expect(mocks.replace).not.toHaveBeenCalled();
     await userEvent.click(within(dialog).getByRole("button", { name: "取消" }));
-    await waitFor(() => expect(screen.queryByRole("dialog", { name: "新增权限模板" })).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "新建权限模板" })).not.toBeInTheDocument());
 
     await userEvent.click(screen.getByRole("button", { name: "删除「标准配置」" }));
     const confirm = await screen.findByRole("dialog", { name: "删除权限模板" });
@@ -290,8 +290,8 @@ describe("ApiKeyPermissionsPage", () => {
     renderPage();
     expect(await screen.findByText("标准配置")).toBeInTheDocument();
 
-    await userEvent.click(screen.getAllByRole("button", { name: "新增模板" })[0]!);
-    const dialog = await screen.findByRole("dialog", { name: "新增权限模板" });
+    await userEvent.click(screen.getAllByRole("button", { name: "新建模板" })[0]!);
+    const dialog = await screen.findByRole("dialog", { name: "新建权限模板" });
     expect(within(dialog).queryByRole("tab", { name: /模型规则/ })).toBeNull();
     await openSection(dialog, /额度/);
     expect(within(dialog).queryByRole("textbox", { name: "Token 用量 · 每日" })).toBeNull();
@@ -306,8 +306,8 @@ describe("ApiKeyPermissionsPage", () => {
     renderPage();
     expect(await screen.findByText("标准配置")).toBeInTheDocument();
 
-    await userEvent.click(screen.getAllByRole("button", { name: "新增模板" })[0]!);
-    const dialog = await screen.findByRole("dialog", { name: "新增权限模板" });
+    await userEvent.click(screen.getAllByRole("button", { name: "新建模板" })[0]!);
+    const dialog = await screen.findByRole("dialog", { name: "新建权限模板" });
     await openSection(dialog, /访问范围/);
     await userEvent.click(within(dialog).getByRole("switch", { name: "精确渠道覆盖（高级）" }));
     await userEvent.click(within(dialog).getByRole("combobox", { name: /^允许的渠道（/ }));

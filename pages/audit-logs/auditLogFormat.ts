@@ -1,22 +1,23 @@
 import type { AuditLogCallChainStep, AuditLogIdentity } from "@code-proxy/api-client";
+import type { StatusTagTone } from "@code-proxy/ui";
 
 /**
  * The backend records three outcomes, and rendering two of them identically hid
  * the distinction that matters most on this page: "the server refused this" and
  * "the server tried and errored" are different events with different follow-ups.
  */
-export const RESULT_BADGE: Record<string, { labelKey: string; className: string }> = {
+export const RESULT_BADGE: Record<string, { labelKey: string; tone: StatusTagTone }> = {
   success: {
     labelKey: "identity_admin.result_success",
-    className: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+    tone: "ok",
   },
   denied: {
     labelKey: "identity_admin.result_denied",
-    className: "bg-amber-500/10 text-amber-700 dark:text-amber-300",
+    tone: "warn",
   },
   failed: {
     labelKey: "identity_admin.result_failed",
-    className: "bg-rose-500/10 text-rose-700 dark:text-rose-300",
+    tone: "bad",
   },
 };
 

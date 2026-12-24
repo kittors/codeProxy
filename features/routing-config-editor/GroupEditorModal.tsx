@@ -1,5 +1,5 @@
-import { useMemo, type Dispatch, type SetStateAction } from "react";
-import { Loader2, Route, X } from "@code-proxy/ui/icons";
+import { useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { Route, X } from "@code-proxy/ui/icons";
 import { useTranslation } from "react-i18next";
 import type { ChannelGroupChannelDetail } from "@code-proxy/api-client/endpoints/channel-groups";
 import type { RoutingConfigSupport } from "@code-proxy/api-client/endpoints/routing-config";
@@ -19,10 +19,12 @@ import {
   ScrollArea,
   SearchableCheckboxMultiSelect,
   Select,
+  StatusTag,
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
+  Tag,
   TextInput,
   gridRowActionsColumn,
   type DataGridColumn,
@@ -115,6 +117,48 @@ export function GroupEditorModal({
   onUpdateDraftModels,
 }: GroupEditorModalProps) {
   const { t } = useTranslation();
+  const [attemptedSave, setAttemptedSave] = useState(false);
+  const wasOpenRef = useRef(false);
+  const openedDraftSignatureRef = useRef("");
+  const interactedDuringOpenRef = useRef(false);
+
+  const draftSignature = useMemo(
+    () =>
+      JSON.stringify({
+        name: groupDraft.name,
+        description: groupDraft.description,
+        routePath: primaryRoute.path,
+        matchMode: groupDraft.matchMode,
+        channels: groupDraft.channels,
+        tags: groupDraft.tags,
+        models: groupDraft.models,
+        scheduling: groupDraft.scheduling,
+        streamGuards: groupDraft.streamGuards,
+        excludeFromDefault: groupDraft.excludeFromDefault,
+      }),
+    [groupDraft, primaryRoute.path],
+  );
+
+  if (open && !wasOpenRef.current) {
+    openedDraftSignatureRef.current = draftSignature;
+    interactedDuringOpenRef.current = false;
+    if (attemptedSave) setAttemptedSave(false);
+  }
+  wasOpenRef.current = open;
+  if (open && draftSignature !== openedDraftSignatureRef.current) {
+    interactedDuringOpenRef.current = true;
+  }
+
+  const visibleDraftError =
+    attemptedSave || interactedDuringOpenRef.current ? groupDraftError : "";
+
+  const handleSaveClick = () => {
+    if (groupDraftError) {
+      setAttemptedSave(true);
+      return;
+    }
+    void onSave();
+  };
 
   const channelOptions = useMemo(() => {
     return availableChannels
@@ -161,25 +205,21 @@ export function GroupEditorModal({
                 >
                   <span className="truncate">{channel.name}</span>
                   {isStale ? (
-                    <span className="inline-flex shrink-0 items-center rounded-full bg-rose-500/10 px-2 py-0.5 text-2xs font-semibold text-rose-700 dark:text-rose-300">
-                      {t("channel_groups_page.deleted_badge")}
-                    </span>
+                    <StatusTag tone="bad">{t("channel_groups_page.deleted_badge")}</StatusTag>
                   ) : null}
                   {!isStale && isDisabled ? (
-                    <span className="inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-2xs font-semibold bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]">
-                      {t("channel_groups_page.disabled_badge")}
-                    </span>
+                    <StatusTag tone="neutral">{t("channel_groups_page.disabled_badge")}</StatusTag>
                   ) : null}
                 </span>
                 {displayTags.length > 0 ? (
                   <span className="mt-1 flex flex-wrap gap-1">
                     {displayTags.map((tag) => (
-                      <span
+                      <Tag
                         key={tag}
-                        className="inline-flex items-center rounded-full px-2 py-0.5 text-2xs font-semibold bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07] colorful:bg-sky-50 colorful:text-sky-700 colorful:dark:bg-sky-500/15 colorful:dark:text-sky-200"
+                        className="colorful:bg-sky-50 colorful:text-sky-700 colorful:dark:bg-sky-500/15 colorful:dark:text-sky-200"
                       >
                         {tag}
-                      </span>
+                      </Tag>
                     ))}
                   </span>
                 ) : null}
@@ -256,40 +296,31 @@ export function GroupEditorModal({
       description={t("channel_groups_page.group_modal_desc")}
       icon={<Route />}
       onClose={onClose}
-      maxWidth="max-w-4xl"
+      size="xl"
       bodyTestId="group-editor-modal-body"
       bodyHeightClassName="h-[560px] max-h-[calc(100vh-8rem)]"
       bodyOverflowClassName="overflow-hidden"
       bodyClassName="flex flex-col"
       footerStart={
-        groupDraftError ? (
+        visibleDraftError ? (
           <span role="alert" className="text-sm font-medium text-rose-600 dark:text-rose-400">
-            {groupDraftError}
+            {visibleDraftError}
           </span>
         ) : null
       }
       footer={
         <>
-          <Button variant="ghost" onClick={onClose} disabled={disabled || groupSaving}>
+          <Button variant="secondary" onClick={onClose} disabled={disabled || groupSaving}>
             {t("common.cancel")}
           </Button>
           <Button
             variant="primary"
-            onClick={() => void onSave()}
-            disabled={disabled || Boolean(groupDraftError) || groupSaving}
-            aria-busy={groupSaving || undefined}
+            onClick={handleSaveClick}
+            loading={groupSaving}
+            disabled={disabled || Boolean(visibleDraftError) || groupSaving}
             data-testid="group-editor-save-button"
           >
-            {groupSaving ? (
-              <>
-                <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-                {t("common.saving")}
-              </>
-            ) : groupEditorId ? (
-              t("common.save")
-            ) : (
-              t("common.add")
-            )}
+            {groupEditorId ? t("common.save") : t("api_keys_page.create_btn")}
           </Button>
         </>
       }
@@ -300,14 +331,11 @@ export function GroupEditorModal({
             {t("channel_groups_page.stale_alert_message", { count: draftStaleChannels.length })}
             <span className="mt-2 flex flex-wrap gap-1.5">
               {draftStaleChannels.map((channel) => (
-                <span
-                  key={channel.id}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-sn-raised px-2.5 py-1 text-xs font-medium text-sn-label"
-                >
-                  {channel.name}
-                  <span className="rounded-full bg-rose-500/10 px-1.5 py-px text-2xs font-medium text-rose-700 dark:text-rose-300">
+                <span key={channel.id} className="inline-flex h-5 items-center gap-1">
+                  <Tag className="!bg-sn-raised !text-sn-label">{channel.name}</Tag>
+                  <StatusTag tone="bad" dot={false}>
                     {t("channel_groups_page.deleted_badge")}
-                  </span>
+                  </StatusTag>
                 </span>
               ))}
             </span>
@@ -341,7 +369,7 @@ export function GroupEditorModal({
                   {!editingSystemDefaultGroup ? (
                     <>
                       <div className="grid gap-4 md:grid-cols-2">
-                        <Field label={t("channel_groups_page.group_name_label")}>
+                        <Field label={t("channel_groups_page.group_name_label")} required>
                           <TextInput
                             value={groupDraft.name}
                             onChange={(event) => {
@@ -352,7 +380,7 @@ export function GroupEditorModal({
                             disabled={disabled}
                           />
                         </Field>
-                        <Field label={t("channel_groups_page.description_label")}>
+                        <Field label={t("channel_groups_page.description_label")} optional>
                           <TextInput
                             value={groupDraft.description}
                             onChange={(event) => {
@@ -369,6 +397,7 @@ export function GroupEditorModal({
                         <Field
                           label={t("channel_groups_page.route_path_label")}
                           hint={t("channel_groups_page.route_path_hint")}
+                          required
                         >
                           <TextInput
                             value={primaryRoute.path}
@@ -396,23 +425,24 @@ export function GroupEditorModal({
                   />
 
                   <label className="flex items-start gap-3 rounded-xl bg-sn-subtle px-3 py-3 text-sm">
-                    <Checkbox
-                      checked={groupDraft.scheduling.sticky.enabled}
-                      onCheckedChange={(checked) =>
-                        setGroupDraft((current) => ({
-                          ...current,
-                          scheduling: {
-                            ...current.scheduling,
-                            sticky: { ...current.scheduling.sticky, enabled: checked },
-                          },
-                        }))
-                      }
-                      disabled={disabled}
-                      aria-label={t("channel_groups_page.sticky_enabled_label")}
-                      className="mt-0.5"
-                    />
+                    <span className="flex h-5 shrink-0 items-center">
+                      <Checkbox
+                        checked={groupDraft.scheduling.sticky.enabled}
+                        onCheckedChange={(checked) =>
+                          setGroupDraft((current) => ({
+                            ...current,
+                            scheduling: {
+                              ...current.scheduling,
+                              sticky: { ...current.scheduling.sticky, enabled: checked },
+                            },
+                          }))
+                        }
+                        disabled={disabled}
+                        aria-label={t("channel_groups_page.sticky_enabled_label")}
+                      />
+                    </span>
                     <span className="min-w-0">
-                      <span className="flex items-center gap-1.5 font-semibold text-sn-label">
+                      <span className="flex items-center gap-1.5 leading-5 font-semibold text-sn-label">
                         <span>{t("channel_groups_page.sticky_enabled_label")}</span>
                         <InfoTooltip content={t("channel_groups_page.sticky_enabled_tooltip")} />
                       </span>
@@ -453,20 +483,21 @@ export function GroupEditorModal({
                   {!editingSystemDefaultGroup ? (
                     <>
                       <label className="flex items-start gap-3 rounded-xl bg-sn-subtle px-3 py-3 text-sm">
-                        <Checkbox
-                          checked={groupDraft.excludeFromDefault}
-                          onCheckedChange={(checked) =>
-                            setGroupDraft((current) => ({
-                              ...current,
-                              excludeFromDefault: checked,
-                            }))
-                          }
-                          disabled={disabled}
-                          aria-label={t("channel_groups_page.exclude_from_default_label")}
-                          className="mt-0.5"
-                        />
+                        <span className="flex h-5 shrink-0 items-center">
+                          <Checkbox
+                            checked={groupDraft.excludeFromDefault}
+                            onCheckedChange={(checked) =>
+                              setGroupDraft((current) => ({
+                                ...current,
+                                excludeFromDefault: checked,
+                              }))
+                            }
+                            disabled={disabled}
+                            aria-label={t("channel_groups_page.exclude_from_default_label")}
+                          />
+                        </span>
                         <span className="min-w-0">
-                          <span className="flex items-center gap-1.5 font-semibold text-sn-label">
+                          <span className="flex items-center gap-1.5 leading-5 font-semibold text-sn-label">
                             <span>{t("channel_groups_page.exclude_from_default_label")}</span>
                             <InfoTooltip
                               content={t("channel_groups_page.exclude_from_default_tooltip")}

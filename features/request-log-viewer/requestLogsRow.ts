@@ -1,5 +1,5 @@
 import type { UsageLogItem } from "@code-proxy/api-client/endpoints/usage";
-import { readRequestCacheUse, type RequestCacheUse } from "@code-proxy/domain";
+import { formatDurationMs, readRequestCacheUse, type RequestCacheUse } from "@code-proxy/domain";
 import { parseUsageTimestampMs } from "@features/monitor-widgets/monitor-utils";
 import { normalizeChannelAuthType } from "./ChannelIdentityLabel";
 import { normalizeGuardKind } from "./requestLogGuard";
@@ -103,12 +103,7 @@ export const formatRequestLogTimestamp = (value: string): string => {
 
 export const formatRequestLogLatencyMs = (value: number): string => {
   if (!Number.isFinite(value) || value < 0) return "--";
-  if (value < 1) return "<1ms";
-  if (value < 1000) return `${Math.round(value)}ms`;
-  const seconds = value / 1000;
-  const fixed = seconds.toFixed(seconds < 10 ? 2 : 1);
-  const trimmed = fixed.endsWith(".0") ? fixed.slice(0, -2) : fixed;
-  return `${trimmed}s`;
+  return formatDurationMs(value, { subMs: true, trimTrailingZero: true });
 };
 export const formatOptionalRequestLogLatencyMs = (value: number): string => {
   if (!Number.isFinite(value) || value <= 0) return "--";

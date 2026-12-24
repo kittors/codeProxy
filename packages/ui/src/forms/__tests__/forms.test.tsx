@@ -147,6 +147,38 @@ describe("DetailList / SecretValue / CheckboxField / Callout / FormSection", () 
       screen.getByRole("textbox", { name: "Name" }),
     );
   });
+
+  test("callout aligns icon and actions to the first line with unified padding and radius", () => {
+    const { rerender, container } = render(
+      <Callout
+        tone="info"
+        title="Heads up"
+        role="status"
+        actions={<button type="button">Retry</button>}
+      >
+        Line one details.
+      </Callout>,
+    );
+    const callout = screen.getByRole("status");
+    expect(callout).toHaveClass("sn-banner", "sn-info", "items-start", "gap-3", "rounded-xl", "px-4", "py-3");
+    const iconBox = container.querySelector("[data-slot='callout'] > span[aria-hidden='true']");
+    expect(iconBox).toHaveClass("h-5", "flex", "items-center");
+    expect(iconBox).not.toHaveClass("mt-0.5");
+    expect(screen.getByText("Line one details.")).toHaveClass("mt-1");
+    expect(container.querySelector("[data-slot='callout-actions']")).toHaveClass(
+      "h-5",
+      "flex",
+      "items-center",
+      "self-start",
+    );
+
+    rerender(
+      <Callout tone="danger" role="alert">
+        Single line error.
+      </Callout>,
+    );
+    expect(screen.getByRole("alert")).toHaveClass("sn-bad");
+  });
 });
 
 describe("NavList", () => {

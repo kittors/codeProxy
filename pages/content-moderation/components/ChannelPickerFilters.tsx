@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Loader2, Search, Tags, X } from "@code-proxy/ui/icons";
 import type { ContentModerationTagMode } from "@code-proxy/api-client";
-import { Button, Select, TextInput, surface, iconHueClass } from "@code-proxy/ui";
+import { Button, Select, Tag, TextInput, surface, iconHueClass } from "@code-proxy/ui";
 
 export type PickerTab = "auth" | "provider";
 export type ProviderScope = "provider_key" | "provider";
@@ -117,10 +117,7 @@ export function ChannelPickerFilters({
             {t("content_moderation.tags")}
           </span>
           {tags.map((tag) => (
-            <span
-              key={tag}
-              className="inline-flex items-center gap-1.5 rounded-full bg-sn-label/[0.05] py-0.5 pr-1 pl-2.5 text-xs font-medium text-sn-label2 dark:bg-white/[0.07]"
-            >
+            <Tag key={tag} className="gap-1 pr-1">
               {tag}
               <button
                 type="button"
@@ -130,7 +127,7 @@ export function ChannelPickerFilters({
               >
                 <X size={12} aria-hidden="true" />
               </button>
-            </span>
+            </Tag>
           ))}
           <div className="min-w-[12rem] flex-1">
             <TextInput

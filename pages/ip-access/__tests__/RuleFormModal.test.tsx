@@ -52,7 +52,7 @@ describe("RuleFormModal", () => {
       <RuleFormModal open preset={null} onClose={() => undefined} onCreated={() => undefined} />,
     );
 
-    const dialog = screen.getByRole("dialog", { name: "Add rule" });
+    const dialog = screen.getByRole("dialog", { name: "New rule" });
     const cidr = within(dialog).getByRole("textbox", { name: "Address / CIDR" });
     await user.type(cidr, "203.0.113.999");
     await user.tab();
@@ -74,14 +74,14 @@ describe("RuleFormModal", () => {
     const onCreated = vi.fn();
     render(<RuleFormModal open preset={null} onClose={() => undefined} onCreated={onCreated} />);
 
-    const dialog = screen.getByRole("dialog", { name: "Add rule" });
+    const dialog = screen.getByRole("dialog", { name: "New rule" });
     await user.type(
       within(dialog).getByRole("textbox", { name: "Address / CIDR" }),
       "198.51.100.7",
     );
     await user.click(within(dialog).getByRole("radio", { name: /^Allow/ }));
     await user.click(within(dialog).getByRole("radio", { name: "1 hour" }));
-    await user.click(within(dialog).getByRole("button", { name: "Add rule" }));
+    await user.click(within(dialog).getByRole("button", { name: "New rule" }));
 
     await waitFor(() =>
       expect(createRule).toHaveBeenCalledWith(
@@ -102,9 +102,9 @@ describe("RuleFormModal", () => {
       <RuleFormModal open preset={null} onClose={() => undefined} onCreated={() => undefined} />,
     );
 
-    const dialog = screen.getByRole("dialog", { name: "Add rule" });
+    const dialog = screen.getByRole("dialog", { name: "New rule" });
     await user.type(within(dialog).getByRole("textbox", { name: "Address / CIDR" }), "127.0.0.1");
-    await user.click(within(dialog).getByRole("button", { name: "Add rule" }));
+    await user.click(within(dialog).getByRole("button", { name: "New rule" }));
 
     expect(await within(dialog).findByRole("alert")).toHaveTextContent("address is protected");
     expect(notify).not.toHaveBeenCalledWith(expect.objectContaining({ type: "error" }));

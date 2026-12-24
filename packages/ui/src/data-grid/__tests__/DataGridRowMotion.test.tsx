@@ -40,6 +40,8 @@ const keys = () =>
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.unstubAllGlobals();
+  document.documentElement.classList.remove("sn-reduce-motion");
 });
 
 describe("DataGrid Satin incremental row motion", () => {
@@ -86,9 +88,86 @@ describe("DataGrid Satin incremental row motion", () => {
     expect(rowEl("x")).toHaveAttribute("data-entering", "live");
 
     act(() => {
-      vi.advanceTimersByTime(300);
+      vi.advanceTimersByTime(120);
+    });
+    expect(rowEl("b")).toBeInTheDocument();
+
+    act(() => {
+      const cell = rowEl("b")!.querySelector("td")!;
+      const ev = new Event("animationend", { bubbles: true });
+      Object.defineProperty(ev, "animationName", { value: "sn-tbl-live-collapse" });
+      cell.dispatchEvent(ev);
     });
     expect(keys()).toEqual(["x", "a", "c"]);
+  });
+
+  test("live 表离开的行先收拢再移除，结束后没有残留样式", () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<Grid live rows={[row("a"), row("b"), row("c")]} />);
+    rerender(<Grid live rows={[row("x"), row("a"), row("c")]} />);
+
+    const leaving = rowEl("b")!;
+    expect(leaving.style.getPropertyValue("--sn-leave-h")).not.toBe("");
+    expect(leaving.style.getPropertyValue("--sn-motion-delay")).toBe("120ms");
+    expect(rowEl("x")?.style.getPropertyValue("--sn-enter-h")).not.toBe("");
+
+    act(() => {
+      vi.advanceTimersByTime(400);
+    });
+    expect(rowEl("b")).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(160);
+    });
+    expect(keys()).toEqual(["x", "a", "c"]);
+
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+    for (const id of ["x", "a", "c"]) {
+      const tr = rowEl(id)!;
+      expect(tr).not.toHaveAttribute("data-entering");
+      expect(tr).not.toHaveAttribute("data-leaving");
+      expect(tr).not.toHaveAttribute("style");
+    }
+  });
+
+  test("普通表不走新分支", () => {
+    const { rerender } = render(<Grid rows={[row("a"), row("b"), row("c")]} />);
+    rerender(<Grid rows={[row("x"), row("a"), row("c")]} />);
+
+    expect(keys()).toEqual(["x", "a", "c"]);
+    expect(rowEl("b")).toBeNull();
+    const entered = rowEl("x")!;
+    expect(entered).toHaveAttribute("data-entering", "true");
+    expect(entered.style.getPropertyValue("--sn-enter-h")).toBe("");
+    expect(entered.style.getPropertyValue("--sn-leave-h")).toBe("");
+    expect(entered.style.getPropertyValue("--sn-motion-delay")).toBe("");
+  });
+
+  test("减弱动态时立即移除", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query.includes("prefers-reduced-motion"),
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    }));
+    const { rerender } = render(<Grid live rows={[row("a"), row("b"), row("c")]} />);
+    rerender(<Grid live rows={[row("x"), row("a"), row("c")]} />);
+
+    expect(keys()).toEqual(["x", "a", "c"]);
+    expect(rowEl("b")).toBeNull();
+    for (const id of ["x", "a", "c"]) {
+      const tr = rowEl(id)!;
+      expect(tr).not.toHaveAttribute("data-leaving");
+      expect(tr).not.toHaveAttribute("data-entering");
+      expect(tr).not.toHaveAttribute("inert");
+      expect(tr).not.toHaveAttribute("style");
+    }
   });
 
   test("顺序重排保留原 DOM 节点并按新顺序排列", () => {
@@ -99,5 +178,103 @@ describe("DataGrid Satin incremental row motion", () => {
     expect(keys()).toEqual(["b", "c", "a"]);
     expect(rowEl("a")).toBe(a);
     expect(rowEl("b")).toBe(b);
+  });
+
+  test("live 表离开途中再以相同行集合刷新不抛错，离开行留在原位并正常移除", () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<Grid live rows={[row("a"), row("b"), row("c")]} />);
+    rerender(<Grid live rows={[row("a"), row("c")]} />);
+    expect(rowEl("b")).toHaveAttribute("data-leaving", "true");
+
+    const leaving = rowEl("b")!;
+    const removed: Node[] = [];
+    const observer = new MutationObserver((records) => {
+      for (const rec of records) removed.push(...rec.removedNodes);
+    });
+    observer.observe(body(), { childList: true });
+
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+    expect(() => {
+      rerender(<Grid live rows={[row("a"), row("c")]} />);
+    }).not.toThrow();
+    for (const rec of observer.takeRecords()) removed.push(...rec.removedNodes);
+    observer.disconnect();
+
+    expect(keys()).toEqual(["a", "b", "c"]);
+    expect(removed).not.toContain(leaving);
+    expect(rowEl("b")).toHaveAttribute("data-leaving", "true");
+
+    act(() => {
+      vi.advanceTimersByTime(460);
+    });
+    expect(keys()).toEqual(["a", "c"]);
+    for (const id of ["a", "c"]) {
+      const tr = rowEl(id)!;
+      expect(tr).not.toHaveAttribute("data-leaving");
+      expect(tr).not.toHaveAttribute("data-entering");
+      expect(tr).not.toHaveAttribute("style");
+    }
+  });
+
+  test("live 表进场途中再新增一行不搬动既有行节点", () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<Grid live rows={[row("a"), row("c")]} />);
+    rerender(<Grid live rows={[row("x"), row("a"), row("c")]} />);
+
+    const x = rowEl("x")!;
+    const a = rowEl("a")!;
+    const c = rowEl("c")!;
+    const removed: Node[] = [];
+    const observer = new MutationObserver((records) => {
+      for (const rec of records) removed.push(...rec.removedNodes);
+    });
+    observer.observe(body(), { childList: true });
+
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+    rerender(<Grid live rows={[row("y"), row("x"), row("a"), row("c")]} />);
+    const pending = observer.takeRecords();
+    for (const rec of pending) removed.push(...rec.removedNodes);
+    observer.disconnect();
+
+    expect(keys()).toEqual(["y", "x", "a", "c"]);
+    expect(removed).not.toContain(x);
+    expect(removed).not.toContain(a);
+    expect(removed).not.toContain(c);
+  });
+
+  test("live 表收拢与展开途中打开减弱动态时，会同步清掉进场标记和行内变量", () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<Grid live rows={[row("a"), row("b"), row("c")]} />);
+    rerender(<Grid live rows={[row("x"), row("a"), row("c")]} />);
+
+    expect(rowEl("b")).toHaveAttribute("data-leaving", "true");
+    expect(rowEl("x")).toHaveAttribute("data-entering", "live");
+    expect(rowEl("x")?.style.getPropertyValue("--sn-enter-h")).not.toBe("");
+
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+    document.documentElement.classList.add("sn-reduce-motion");
+    rerender(<Grid live rows={[row("x"), row("a"), row("c")]} />);
+
+    expect(keys()).toEqual(["x", "a", "c"]);
+    expect(rowEl("b")).toBeNull();
+    for (const id of ["x", "a", "c"]) {
+      const tr = rowEl(id)!;
+      expect(tr).not.toHaveAttribute("data-entering");
+      expect(tr).not.toHaveAttribute("data-leaving");
+      expect(tr).not.toHaveAttribute("inert");
+      expect(tr).not.toHaveAttribute("style");
+    }
+
+    // 之后关闭减弱动态再刷新，原本进场中的 x 不得重新挂上进场标记。
+    document.documentElement.classList.remove("sn-reduce-motion");
+    rerender(<Grid live rows={[row("x"), row("a"), row("c")]} />);
+    expect(rowEl("x")).not.toHaveAttribute("data-entering");
+    expect(rowEl("x")).not.toHaveAttribute("style");
   });
 });

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ListChecks, Lock } from "@code-proxy/ui/icons";
+import { formatInteger } from "@code-proxy/domain";
 import { ipAccessApi, type IpAccessRule } from "@code-proxy/api-client";
 import {
   Button,
@@ -9,6 +10,7 @@ import {
   FormField,
   Modal,
   Select,
+  StatusTag,
   TextInput,
   useToast,
 } from "@code-proxy/ui";
@@ -22,11 +24,6 @@ const EXTEND_OPTIONS = [
   { value: "1440", labelKey: "ip_access.duration_24h" },
   { value: "10080", labelKey: "ip_access.duration_7d" },
 ] as const;
-
-const EFFECT_BADGE: Record<IpAccessRule["effect"], string> = {
-  deny: "bg-rose-500/10 text-rose-700 dark:text-rose-300",
-  allow: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
-};
 
 /**
  * Edits the fields a rule can meaningfully change: its note and its expiry.
@@ -106,7 +103,7 @@ export function RuleEditModal({
       }}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose} disabled={saving}>
+          <Button variant="secondary" onClick={onClose} disabled={saving}>
             {t("common.cancel")}
           </Button>
           <Button type="submit" form="ip-rule-edit-form" variant="primary" loading={saving}>
@@ -124,7 +121,7 @@ export function RuleEditModal({
         }}
       >
         {rule ? (
-          <div className="space-y-3 rounded-2xl bg-sn-subtle px-4 py-3.5">
+          <div className="space-y-3 rounded-xl bg-sn-subtle px-4 py-3">
             <DetailList
               items={[
                 {
@@ -136,17 +133,15 @@ export function RuleEditModal({
                 {
                   label: t("ip_access.col_effect"),
                   value: (
-                    <span
-                      className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${EFFECT_BADGE[rule.effect]}`}
-                    >
+                    <StatusTag tone={rule.effect === "deny" ? "bad" : "ok"}>
                       {t(`ip_access.effect_${rule.effect}`)}
-                    </span>
+                    </StatusTag>
                   ),
                 },
                 { label: t("ip_access.col_rule_source"), value: t(`ip_access.source_${rule.source}`) },
                 {
                   label: t("ip_access.col_hits"),
-                  value: new Intl.NumberFormat(i18n.language).format(rule.hit_count),
+                  value: formatInteger(rule.hit_count),
                 },
               ]}
             />

@@ -15,7 +15,7 @@ export type CanvasState = "idle" | "generating" | "ready" | "error";
 // 浮在画布 / 图片上的小部件（计时、计数、翻页、像素）：半透明浮层底 + 阴影描边（border border-sn-line-control），
 // 不画 border，任何底色上都看得清。
 const FLOATING = "bg-sn-overlay/80 text-sn-label2 border border-sn-line-control backdrop-blur-md";
-const PILL = "absolute z-20 rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums";
+const PILL = "absolute z-20 rounded-full px-2 py-1 text-xs font-semibold tabular-nums";
 
 /**
  * 测试生图弹窗里的结果画布，生图页的「测试生成」和模型目录的「测试」共用。
@@ -153,7 +153,7 @@ export function ImageResultCanvas({
             </div>
           ) : state === "error" ? (
             // 画布保持中性底，错误提示采用 Satin 语义横幅（.sn-banner.sn-bad + .sn-ic + .sn-msg），与全站保持同一语言。
-            <div className="sn-banner sn-bad max-h-full max-w-md overflow-auto text-left !items-start !px-3.5 !py-3">
+            <div className="sn-banner sn-bad max-h-full max-w-md overflow-auto text-left !items-start !px-3 !py-3">
               <span className="sn-ic mt-0.5 shrink-0" aria-hidden="true">
                 <SatinIcon name="circle-alert" size={16} />
               </span>
@@ -188,7 +188,7 @@ export function ImageResultCanvas({
               disabled={step < 0 ? activeIndex <= 0 : activeIndex >= images.length - 1}
               aria-label={t(key === "prev" ? "image_generation.prev_image" : "image_generation.next_image")}
               className={[
-                "sn-btn !absolute top-1/2 z-20 !h-8 !w-8 !p-0 -translate-y-1/2 !rounded-full hover:!bg-sn-overlay disabled:pointer-events-none disabled:opacity-35",
+                "sn-btn sn-ibtn !absolute top-1/2 z-20 -translate-y-1/2 !rounded-full hover:!bg-sn-overlay disabled:pointer-events-none disabled:opacity-35",
                 FLOATING,
                 side,
               ].join(" ")}

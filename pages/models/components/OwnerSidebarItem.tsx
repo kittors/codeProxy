@@ -1,6 +1,6 @@
 import { Edit3, Trash2 } from "@code-proxy/ui/icons";
 import { useTranslation } from "react-i18next";
-import { Button, NumberFlowText } from "@code-proxy/ui";
+import { Button, CountBadge, NumberFlowText } from "@code-proxy/ui";
 import { ModelVendorTile, modelVendorBrand } from "@features/model-tags";
 import type { ModelOwnerPreset } from "../types";
 
@@ -48,16 +48,16 @@ export function OwnerSidebarItem({
         </span>
         <span className="block truncate text-xs text-sn-label3">{owner.value}</span>
       </button>
-      <span
+      <CountBadge
         style={brand.style}
-        className={`${brand.className} shrink-0 rounded-full px-2 py-0.5 text-xs transition-transform duration-200 ease-out group-focus-within/owner:-translate-x-16 group-hover/owner:-translate-x-16 motion-reduce:transition-none`}
+        className={`${brand.className} ml-0 h-5 px-2 text-xs font-normal transition-transform duration-200 ease-out group-focus-within/owner:-translate-x-16 group-hover/owner:-translate-x-16 motion-reduce:transition-none`}
       >
         <NumberFlowText
           effect="fade"
           template={t("models_page.owner_model_count", { count, skipInterpolation: true })}
           tokens={{ count: { value: count, format: (v) => String(Math.round(v)) } }}
         />
-      </span>
+      </CountBadge>
       <div className="pointer-events-none absolute right-2 top-1/2 flex -translate-y-1/2 translate-x-3 items-center gap-1 opacity-0 transition-[transform,opacity] duration-200 ease-[var(--sn-ease-out-strong)] group-focus-within/owner:pointer-events-auto group-focus-within/owner:translate-x-0 group-focus-within/owner:opacity-100 group-hover/owner:pointer-events-auto group-hover/owner:translate-x-0 group-hover/owner:opacity-100 motion-reduce:transition-none">
         <Button
           size="xs"
@@ -67,7 +67,7 @@ export function OwnerSidebarItem({
           aria-label={t("models_page.edit_owner_aria", { owner: owner.label })}
           title={t("models_page.edit_owner_aria", { owner: owner.label })}
         >
-          <Edit3 size={13} />
+          <Edit3 size={14} />
         </Button>
         <Button
           size="xs"
@@ -77,7 +77,7 @@ export function OwnerSidebarItem({
           aria-label={t("models_page.delete_owner_aria", { owner: owner.label })}
           title={t("models_page.delete_owner_aria", { owner: owner.label })}
         >
-          <Trash2 size={13} />
+          <Trash2 size={14} />
         </Button>
       </div>
     </div>

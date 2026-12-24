@@ -27,11 +27,7 @@ import { useOptionalAuth } from "@app/providers/AuthProvider";
 import { generateApiKey, makeEmptyApiKeyForm, maskApiKey } from "./apiKeyPageUtils";
 import { createApiKeyColumns } from "./components/ApiKeyColumns";
 import { DeleteApiKeyModal } from "./components/DeleteApiKeyModal";
-import { copyTextToClipboard } from "@code-proxy/ui";
-import { Button, Card, buttonClassName } from "@code-proxy/ui";
-import { ConfirmModal, SecretRevealModal } from "@code-proxy/ui";
-import { useToast } from "@code-proxy/ui";
-import { DataGrid } from "@code-proxy/ui";
+import { Button, Card, ConfirmModal, DataGrid, PageHeader, SecretRevealModal, buttonClassName, copyTextToClipboard, useToast } from "@code-proxy/ui";
 import { ApiKeyFormModal } from "./components/ApiKeyFormModal";
 import { OwnedApiKeyEditModal } from "./components/OwnedApiKeyEditModal";
 import { ApiKeyPeriodQuotaResetModal } from "./components/ApiKeyPeriodQuotaResetModal";
@@ -735,18 +731,18 @@ export function ApiKeysPage({
   const toolbar = (
     <div className="flex flex-wrap justify-end gap-2">
       {endUserIdFilter && !embed ? (
-        <Link to="/access/end-users" className={buttonClassName({ variant: "secondary", size: "sm" })}>
-          <ArrowLeft size={14} aria-hidden="true" />
+        <Link to="/access/end-users" className={buttonClassName({ variant: "secondary", size: embed ? "sm" : "md" })}>
+          <ArrowLeft size={embed ? 14 : 16} aria-hidden="true" />
           {t("end_users.back_to_users", { defaultValue: "返回用户账号" })}
         </Link>
       ) : null}
-      <Button variant="primary" size="sm" onClick={handleOpenCreate}>
-        <Plus size={14} />
-        {t("api_keys_page.create_key")}
-      </Button>
-      <Button variant="secondary" size="sm" onClick={() => void loadEntries()} disabled={loading}>
-        <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
+      <Button variant="secondary" size={embed ? "sm" : "md"} onClick={() => void loadEntries()} disabled={loading}>
+        <RefreshCw size={embed ? 14 : 16} className={loading ? "animate-spin" : ""} />
         {t("api_keys_page.refresh")}
+      </Button>
+      <Button variant="primary" size={embed ? "sm" : "md"} onClick={handleOpenCreate}>
+        <Plus size={embed ? 14 : 16} />
+        {t("api_keys_page.create_key")}
       </Button>
     </div>
   );
@@ -835,26 +831,30 @@ export function ApiKeysPage({
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-6 pt-3 pb-6">{tableBody}</div>
         </div>
       ) : (
-        <Card
-          flat
-          className="md:flex md:min-h-0 md:flex-1 md:flex-col"
-          bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
-          title={
-            endUserIdFilter
-              ? t("end_users.manage_keys_title", { defaultValue: "用户 API 密钥" })
-              : t("api_keys_page.title")
-          }
-          description={
-            endUserIdFilter
-              ? t("end_users.manage_keys_desc", {
-                  defaultValue: "管理该用户账号下的全部 API 密钥（限额、权限、启停等）。",
-                })
-              : t("api_keys_page.description")
-          }
-          actions={toolbar}
-        >
-          {tableBody}
-        </Card>
+        <>
+          <PageHeader
+            title={
+              endUserIdFilter
+                ? t("end_users.manage_keys_title", { defaultValue: "用户 API 密钥" })
+                : t("shell.nav_api_keys")
+            }
+            description={
+              endUserIdFilter
+                ? t("end_users.manage_keys_desc", {
+                    defaultValue: "管理该用户账号下的全部 API 密钥（限额、权限、启停等）。",
+                  })
+                : t("api_keys_page.description")
+            }
+            actions={toolbar}
+          />
+          <Card
+            flat
+            className="md:flex md:min-h-0 md:flex-1 md:flex-col"
+            bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
+          >
+            {tableBody}
+          </Card>
+        </>
       )}
 
       {endUserIdFilter ? (

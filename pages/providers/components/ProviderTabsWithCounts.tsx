@@ -1,7 +1,7 @@
 import { type ReactNode } from "react";
 import { Cloud, SquareTerminal } from "@code-proxy/ui/icons";
 import { VendorIcon } from "@code-proxy/assets";
-import { NumberFlow, TabsList, TabsTrigger, brandVars } from "@code-proxy/ui";
+import { CountBadge, NumberFlow, TabsList, TabsTrigger, brandVars, cn } from "@code-proxy/ui";
 
 export type ProviderTabId =
   | "gemini"
@@ -31,18 +31,14 @@ function defaultProviderTabIcon(id: ProviderTabId): ReactNode {
 }
 
 /**
- * tab 上的数量角标，都不描边。简约风格：当前 tab 用强调色实底，其余是卡片底色的白（深色是卡片色）
- * 小圆点，认厂商靠 tab 里的 logo。多彩风格跟着供应商的品牌色：当前 tab 用品牌实色，其余用品牌
+ * tab 上的数量角标，都不描边。简约风格：当前 tab 用强调色实底，其余是卡片底色（深色是卡片色）
+ * 小角标，认厂商靠 tab 里的 logo。多彩风格跟着供应商的品牌色：当前 tab 用品牌实色，其余用品牌
  * 淡底；认不出品牌的（Bedrock、Command Code）回落到墨色。
- * 角标压在 tab 文字上，所以必须是不透明的实色（品牌淡底是和卡片底色混出来的实色），半透明会透出
- * 下面的字。
  */
-const COUNT_BADGE_BASE =
-  "absolute -right-0.5 -top-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-2xs font-semibold leading-none tabular-nums";
 const COUNT_BADGE_ACTIVE =
-  "bg-sn-accent text-sn-on-primary colorful:bg-[var(--brand-fill)] colorful:text-[var(--brand-on)]";
+  "colorful:bg-[var(--brand-fill)] colorful:text-[var(--brand-on)]";
 const COUNT_BADGE_IDLE =
-  "bg-sn-raised text-sn-label2 shadow-xs colorful:bg-[color-mix(in_oklab,var(--brand)_14%,var(--color-surface))] colorful:text-[var(--brand-text)] colorful:dark:bg-[color-mix(in_oklab,var(--brand)_26%,var(--color-surface))]";
+  "colorful:bg-[color-mix(in_oklab,var(--brand)_14%,var(--sn-raised))] colorful:text-[var(--brand-text)] colorful:dark:bg-[color-mix(in_oklab,var(--brand)_26%,var(--sn-raised))]";
 
 type ProviderTabsWithCountsProps = {
   tabs: ProviderTabMeta[];
@@ -58,21 +54,22 @@ export function ProviderTabsWithCounts({ tabs, value }: ProviderTabsWithCountsPr
           const brand = brandVars(tab.id);
           const hasCount = tab.count !== null && tab.count > 0;
           return (
-            <TabsTrigger key={tab.id} value={tab.id} className="!gap-1.5 !px-2">
-              {icon}
-              <span className={hasCount ? "relative inline-flex items-center pr-3.5" : "relative inline-flex items-center"}>
+            <TabsTrigger key={tab.id} value={tab.id} className="!gap-1 !px-2">
+              <span className="hidden shrink-0 items-center min-[1400px]:inline-flex">{icon}</span>
+              <span className="inline-flex items-center">
                 {tab.label}
                 {hasCount ? (
-                  <span
+                  <CountBadge
+                    active={value === tab.id}
+                    surface="raised"
                     style={brand.style}
-                    className={[
+                    className={cn(
                       brand.className,
-                      COUNT_BADGE_BASE,
                       value === tab.id ? COUNT_BADGE_ACTIVE : COUNT_BADGE_IDLE,
-                    ].join(" ")}
+                    )}
                   >
                     <NumberFlow effect="fade" value={tab.count!} format={(v) => String(Math.round(v))} />
-                  </span>
+                  </CountBadge>
                 ) : null}
               </span>
             </TabsTrigger>

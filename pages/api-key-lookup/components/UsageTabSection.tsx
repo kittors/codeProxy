@@ -1,6 +1,7 @@
 import { memo, useMemo, type ReactNode } from "react";
+import { formatInteger, formatPercent, formatUsd } from "@code-proxy/domain";
 import { Activity, CalendarClock, Coins, MessagesSquare, ShieldCheck, Sigma } from "@code-proxy/ui/icons";
-import { AnimatedNumber, Button, ScrollFade, Skeleton, cn } from "@code-proxy/ui";
+import { AnimatedNumber, Button, Callout, ScrollFade, Skeleton, cn } from "@code-proxy/ui";
 import { Reveal } from "@code-proxy/ui";
 import { Tabs, TabsList, TabsTrigger } from "@code-proxy/ui";
 import { EChart } from "@code-proxy/ui";
@@ -41,8 +42,6 @@ const HEATMAP_LEVEL_CLASSES = [
   "bg-blue-500/65 dark:bg-blue-400/65",
   "bg-blue-500 dark:bg-blue-400",
 ] as const;
-
-const formatInteger = (value: number) => Math.round(value).toLocaleString();
 
 function localDateKey(date: Date): string {
   const year = date.getFullYear();
@@ -85,13 +84,13 @@ function HeatmapTooltip({
       {requests > 0 ? (
         <span className="grid grid-cols-[auto_auto] gap-x-3 gap-y-0.5 tabular-nums">
           <span>{t("apikey_lookup.requests")}</span>
-          <span className="text-right">{requests.toLocaleString()}</span>
+          <span className="text-right">{formatInteger(requests)}</span>
           <span>{t("apikey_lookup.total_sessions")}</span>
-          <span className="text-right">{(point?.sessions ?? 0).toLocaleString()}</span>
+          <span className="text-right">{formatInteger(point?.sessions ?? 0)}</span>
           <span>{t("apikey_lookup.token")}</span>
-          <span className="text-right">{(point?.tokens ?? 0).toLocaleString()}</span>
+          <span className="text-right">{formatInteger(point?.tokens ?? 0)}</span>
           <span>{t("apikey_lookup.total_cost")}</span>
-          <span className="text-right">${(point?.cost ?? 0).toFixed(4)}</span>
+          <span className="text-right">{formatUsd(point?.cost ?? 0)}</span>
         </span>
       ) : (
         <span className="block opacity-70">
@@ -322,7 +321,7 @@ export function UsageTabSection({
       value: (
         <AnimatedNumber
           value={chartStats?.success_rate ?? 0}
-          format={(value) => `${value.toFixed(1)}%`}
+          format={(value) => formatPercent(value)}
         />
       ),
     },
@@ -350,33 +349,28 @@ export function UsageTabSection({
     <Reveal>
       <div className="flex flex-col gap-4">
         {expiryMeta ? (
-          <div
-            className={cn(
-              "flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-2.5 text-xs",
-              expiryMeta.expired
-                ? "border-rose-500/20 bg-rose-500/8 text-rose-700 dark:text-rose-300"
-                : expiryMeta.soon
-                  ? "border-amber-500/20 bg-amber-500/8 text-amber-800 dark:text-amber-300"
-                  : "border-sn-line bg-sn-raised text-sn-label2",
-            )}
+          <Callout
+            tone={expiryMeta.expired ? "danger" : expiryMeta.soon ? "warning" : "neutral"}
+            icon={<CalendarClock size={16} />}
+            actions={
+              showBillingShortcut && onOpenBilling ? (
+                <Button
+                  size="xs"
+                  variant={expiryMeta.expired ? "primary" : "secondary"}
+                  onClick={onOpenBilling}
+                >
+                  {t("billing.go_recharge")}
+                </Button>
+              ) : undefined
+            }
           >
-            <div className="flex items-center gap-2">
-              <CalendarClock size={14} className="shrink-0" />
-              <span>
-                {expiryMeta.expired
-                  ? t("billing.expiry_banner_expired", { date: expiryMeta.formatted })
-                  : t("billing.expiry_banner_active", {
-                      date: expiryMeta.formatted,
-                      days: expiryMeta.days,
-                    })}
-              </span>
-            </div>
-            {showBillingShortcut && onOpenBilling ? (
-              <Button size="sm" variant={expiryMeta.expired ? "primary" : "secondary"} onClick={onOpenBilling}>
-                {t("billing.go_recharge")}
-              </Button>
-            ) : null}
-          </div>
+            {expiryMeta.expired
+              ? t("billing.expiry_banner_expired", { date: expiryMeta.formatted })
+              : t("billing.expiry_banner_active", {
+                  date: expiryMeta.formatted,
+                  days: expiryMeta.days,
+                })}
+          </Callout>
         ) : null}
 
         {/* 独立横向配额条带：按配额数量自适应铺满整行，彻底消除 6+1 孤儿卡与宽金额截断 */}
@@ -387,8 +381,8 @@ export function UsageTabSection({
           renderValue={renderKpiValue}
         />
 
-        {/* 核心 5 项用量：统一扁平发丝分隔指标带（gap-px 无双边线），与下方卡片保持统一 rounded-2xl */}
-        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-sn-line bg-sn-line sm:grid-cols-3 lg:grid-cols-5">
+        {/* 核心 5 项用量：统一扁平发丝分隔指标带（gap-px 无双边线），与下方卡片保持统一 rounded-xl */}
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-sn-line bg-sn-line sm:grid-cols-3 lg:grid-cols-5">
           {metricItems.map((metric, index) => {
             const Icon = metric.icon;
             return (
@@ -403,14 +397,14 @@ export function UsageTabSection({
                   <span className="truncate">{metric.title}</span>
                   <Icon size={14} className="shrink-0 opacity-75" />
                 </div>
-                <div className="mt-2.5 text-2xl font-semibold tracking-tight text-sn-label">
+                <div className="mt-2 text-2xl font-semibold tracking-tight text-sn-label">
                   {renderKpiValue(
                     <span className="block whitespace-nowrap tabular-nums leading-tight">
                       {metric.value}
                     </span>,
                   )}
                 </div>
-                <p className="mt-1.5 text-xs text-sn-label3">{metric.hint}</p>
+                <p className="mt-1 text-xs text-sn-label3">{metric.hint}</p>
               </div>
             );
           })}

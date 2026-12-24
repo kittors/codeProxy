@@ -55,7 +55,7 @@ export function buildLabFilterOptions(rows: readonly LabLogRow[]) {
     models: optionsFrom(
       countBy(rows, (row) => row.model),
       (model) => model,
-      (model) => <VendorIcon modelId={model} size={13} />,
+      (model) => <VendorIcon modelId={model} size={14} />,
     ),
     channels: optionsFrom(
       countBy(rows, (row) => row.channel.id),
@@ -63,7 +63,7 @@ export function buildLabFilterOptions(rows: readonly LabLogRow[]) {
       (id) => (
         <VendorIcon
           modelId={LAB_CHANNELS.find((channel) => channel.id === id)?.provider ?? ""}
-          size={13}
+          size={14}
         />
       ),
     ),
@@ -83,7 +83,7 @@ function RowActions({ row, handlers }: { row: LabLogRow; handlers: LabColumnHand
           aria-label={`请求 #${row.id} 的更多操作`}
           className="inline-flex h-7 w-7 items-center justify-center rounded-full text-sn-label3 opacity-60 transition-[opacity,background-color,color] duration-150 ease-sn-out hover:bg-sn-hover hover:text-sn-label group-hover/row:opacity-100 focus-visible:opacity-100 data-[state=open]:bg-sn-active data-[state=open]:text-sn-label data-[state=open]:opacity-100"
         >
-          <MoreHorizontal size={15} aria-hidden="true" />
+          <MoreHorizontal size={16} aria-hidden="true" />
         </button>
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>

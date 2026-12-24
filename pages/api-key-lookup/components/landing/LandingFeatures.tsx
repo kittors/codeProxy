@@ -31,7 +31,7 @@ export function LandingFeatures({ copy }: { copy: LandingCopy }) {
         />
 
         {/* 扁平发丝 2×3 网格（gap-px 无双边线）：消除零碎 Bento 阴影卡片海 */}
-        <ul className="mt-8 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-sn-line bg-sn-line sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-8 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-sn-line bg-sn-line sm:grid-cols-2 lg:grid-cols-3">
           {items.map((item) => {
             const Icon = item.icon;
             return (
@@ -40,7 +40,7 @@ export function LandingFeatures({ copy }: { copy: LandingCopy }) {
                 className="bg-sn-raised p-6 transition-colors duration-150 hover:bg-sn-hover/60"
               >
                 <div className="flex items-center justify-between text-sn-label3">
-                  <Icon size={18} strokeWidth={1.7} aria-hidden className="text-sn-label" />
+                  <Icon size={16} strokeWidth={1.7} aria-hidden className="text-sn-label" />
                   <span className="font-mono text-2xs tabular-nums">{item.index}</span>
                 </div>
                 <h3 className="mt-4 font-sans text-base font-semibold tracking-tight text-sn-label">

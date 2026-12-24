@@ -1,11 +1,11 @@
 import { Lock } from "@code-proxy/ui/icons";
 import { useTranslation } from "react-i18next";
 import type { AccessFreeze } from "@code-proxy/api-client";
-import { cn } from "@code-proxy/ui";
+import { Tag, cn } from "@code-proxy/ui";
 import { formatFreezeTime, freezeProviderName } from "./format";
 
 const CHIP =
-  "inline-flex max-w-full items-center gap-1 rounded-full bg-rose-500/10 px-2 py-0.5 text-xs font-medium text-rose-700 transition-colors hover:bg-rose-500/15 dark:text-rose-300";
+  "max-w-full hover:bg-rose-500/15 dark:hover:bg-rose-500/20";
 
 /**
  * 列表行上的「Codex 已冻结」标签：每个被冻结的上游一枚，点开就是该账号的冻结详情。
@@ -32,29 +32,29 @@ export function AccessFreezeChips({
       {shown.map((freeze) => {
         const provider = freezeProviderName(t, freeze);
         return (
-          <button
+          <Tag
             key={freeze.id}
-            type="button"
+            tone="bad"
             className={CHIP}
             title={t("access_freeze.chip_title", {
               time: formatFreezeTime(freeze.frozen_at, i18n.resolvedLanguage),
             })}
             onClick={onOpen}
           >
-            <Lock size={11} aria-hidden="true" className="shrink-0" />
+            <Lock size={12} aria-hidden="true" className="shrink-0" />
             <span className="truncate">{t("access_freeze.chip", { provider })}</span>
-          </button>
+          </Tag>
         );
       })}
       {hidden > 0 ? (
-        <button
-          type="button"
+        <Tag
+          tone="bad"
           className={CHIP}
           aria-label={t("access_freeze.chip_more_label", { count: hidden })}
           onClick={onOpen}
         >
           +{hidden}
-        </button>
+        </Tag>
       ) : null}
     </div>
   );

@@ -139,17 +139,17 @@ export function LoginNetwork({ cardRef }: { cardRef: RefObject<HTMLElement | nul
   const clients = visible
     ? CLIENTS.map((client, index) => ({
         ...client,
-        x: geometry.left + client.dx * scale,
-        y: geometry.centerY + client.dy,
-        anchorY: geometry.centerY + (index - 1) * 46,
+        x: Math.round(geometry.left + client.dx * scale),
+        y: Math.round(geometry.centerY + client.dy),
+        anchorY: Math.round(geometry.centerY + (index - 1) * 46),
       }))
     : [];
   const slots = visible
     ? MODEL_SLOTS.map((slot, index) => ({
         ...slot,
-        x: geometry.right + slot.dx * scale,
-        y: geometry.centerY + slot.dy,
-        anchorY: geometry.centerY + (index - 2) * 34,
+        x: Math.round(geometry.right + slot.dx * scale),
+        y: Math.round(geometry.centerY + slot.dy),
+        anchorY: Math.round(geometry.centerY + (index - 2) * 34),
         model: slot.models[variants[index] % slot.models.length],
         variantIndex: variants[index] % slot.models.length,
       }))
@@ -213,7 +213,7 @@ export function LoginNetwork({ cardRef }: { cardRef: RefObject<HTMLElement | nul
                 className="ln-depart absolute -inset-1 rounded-2xl ring-1 ring-sn-accent/40 colorful:ring-ok/40"
                 style={{ animationDelay: `${(index * CYCLE_S) / CLIENTS.length}s`, animationDuration: `${CYCLE_S}s` }}
               />
-              <Icon size={19} />
+              <Icon size={20} />
             </span>
           ))}
 
@@ -242,16 +242,16 @@ export function LoginNetwork({ cardRef }: { cardRef: RefObject<HTMLElement | nul
                   />
                   <span className={slot.variantIndex === 1 ? "sn-swap sn-on" : "sn-swap"}>
                     <span className="sn-a">
-                      <VendorIcon modelId={slot.models[0]} size={22} />
+                      <VendorIcon modelId={slot.models[0]} size={20} />
                     </span>
                     <span className="sn-b">
-                      <VendorIcon modelId={slot.models[1]} size={22} />
+                      <VendorIcon modelId={slot.models[1]} size={20} />
                     </span>
                   </span>
                 </span>
                 <span
                   className={[
-                    "pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 rounded-md bg-sn-accent px-2.5 py-1 text-xs font-medium whitespace-nowrap text-sn-on-primary shadow-sn-e1",
+                    "pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 rounded-md bg-sn-accent px-2 py-1 text-xs font-medium whitespace-nowrap text-sn-on-primary shadow-sn-e1",
                     "transition-[opacity,translate] duration-200 ease-sn-out",
                     active ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0",
                   ].join(" ")}

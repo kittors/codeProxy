@@ -110,7 +110,7 @@ export function RequestLogGrid({
             aria-label={t("request_logs.active_filters")}
           >
             {activeLabels.map((text) => (
-              <li key={text} className="sn-chip sn-tag !h-6 !px-2.5 !text-xs">
+              <li key={text} className="sn-chip sn-tag !h-6 !px-2 !text-xs">
                 {text}
               </li>
             ))}
@@ -146,6 +146,8 @@ export function RequestLogGrid({
       fitColumns
       frame={frame}
       maxHeight={maxHeight}
+      // 12 列高密度日志表：数据列统一左右 8px 内边距，在 1470px 与 0.9 缩放下同时容纳长值与完整列文。
+      className="[&_.sn-tbl>thead>tr>th:not(.sn-tbl-exp):not([colspan])]:!px-2 [&_.sn-tbl>tbody>tr>td:not(.sn-tbl-exp):not([colspan])]:!px-2"
       columns={columns}
       rows={rows}
       rowKey={(row) => row.id}

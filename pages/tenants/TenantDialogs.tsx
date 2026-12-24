@@ -10,6 +10,8 @@ import {
   DetailList,
   FormField,
   Modal,
+  StatusTag,
+  type StatusTagTone,
   rules,
   useFormValidation,
 } from "@code-proxy/ui";
@@ -25,11 +27,11 @@ import {
 
 type DateTimePickerLabels = Parameters<typeof DateTimePicker>[0]["labels"];
 
-const STATUS_BADGE: Record<TenantIdentity["effective_status"], string> = {
-  active: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
-  expired: "bg-amber-500/10 text-amber-700 dark:text-amber-300",
-  suspended: "bg-rose-500/10 text-rose-700 dark:text-rose-300",
-  disabled: "bg-rose-500/10 text-rose-700 dark:text-rose-300",
+const STATUS_TONE: Record<TenantIdentity["effective_status"], StatusTagTone> = {
+  active: "ok",
+  expired: "warn",
+  suspended: "bad",
+  disabled: "neutral",
 };
 
 /** 租户详情：只读，用统一的 DetailList；标识可复制，登录有效期换算成人能读的时长。 */
@@ -70,11 +72,9 @@ export function TenantDetailsModal({
             {
               label: t("identity_admin.status"),
               value: (
-                <span
-                  className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_BADGE[tenant.effective_status]}`}
-                >
+                <StatusTag tone={STATUS_TONE[tenant.effective_status]}>
                   {statusLabel(tenant.effective_status)}
-                </span>
+                </StatusTag>
               ),
             },
             {

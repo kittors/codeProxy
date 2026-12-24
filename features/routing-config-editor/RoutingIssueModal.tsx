@@ -1,6 +1,6 @@
 import { TriangleAlert } from "@code-proxy/ui/icons";
 import { useTranslation } from "react-i18next";
-import { Button, Callout, Modal, OverflowTooltip } from "@code-proxy/ui";
+import { Button, Callout, EmptyState, Modal, OverflowTooltip, StatusTag, Tag } from "@code-proxy/ui";
 
 /**
  * 渠道分组的「异常原因」：分组里引用了已经删除的渠道。列出这些渠道，并给出「查看并清理」直达编辑器。
@@ -34,7 +34,7 @@ export function RoutingIssueModal({
       size="md"
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="secondary" onClick={onClose}>
             {t("common.close")}
           </Button>
           {hasIssues ? (
@@ -51,9 +51,9 @@ export function RoutingIssueModal({
             tone="danger"
             title={t("channel_groups_page.stale_alert_title")}
             actions={
-              <span className="rounded-full bg-sn-raised px-2.5 py-1 text-xs font-medium text-sn-danger">
+              <Tag className="bg-sn-raised text-sn-danger">
                 {t("channel_groups_page.deleted_channels_count", { count: staleChannels.length })}
-              </span>
+              </Tag>
             }
           >
             {t("channel_groups_page.stale_alert_message", { count: staleChannels.length })}
@@ -67,23 +67,21 @@ export function RoutingIssueModal({
               {staleChannels.map((channel) => (
                 <li
                   key={channel.id}
-                  className="grid grid-cols-[minmax(0,1fr)_88px] items-center gap-3 px-3 py-2.5 text-sm"
+                  className="grid grid-cols-[minmax(0,1fr)_88px] items-center gap-3 px-3 py-2 text-sm"
                 >
                   <OverflowTooltip content={channel.name} className="block min-w-0">
                     <span className="block truncate font-medium text-sn-label">{channel.name}</span>
                   </OverflowTooltip>
-                  <span className="inline-flex justify-center rounded-full bg-sn-danger/10 px-2 py-0.5 text-xs font-medium text-sn-danger">
-                    {t("channel_groups_page.deleted_badge")}
-                  </span>
+                  <div className="flex justify-center">
+                    <StatusTag tone="bad">{t("channel_groups_page.deleted_badge")}</StatusTag>
+                  </div>
                 </li>
               ))}
             </ul>
           </div>
         </div>
       ) : (
-        <p className="rounded-xl bg-sn-subtle px-4 py-6 text-center text-sm text-sn-label3">
-          {t("channel_groups_page.issue_modal_empty")}
-        </p>
+        <EmptyState compact title={t("channel_groups_page.issue_modal_empty")} />
       )}
     </Modal>
   );

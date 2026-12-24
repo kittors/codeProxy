@@ -1,7 +1,8 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import { useOptionalAuth } from "@app/providers/AuthProvider";
-import { useLocalStorage, useSensitiveDataMasking } from "@code-proxy/ui";
+import { PageHeader, useLocalStorage, useSensitiveDataMasking } from "@code-proxy/ui";
 import type { AuthFileItem } from "@code-proxy/api-client";
 import { proxiesApi, type ProxyPoolEntry } from "@code-proxy/api-client/endpoints/proxies";
 import { resolveQuotaProvider } from "@features/quota-preview/quota-fetch";
@@ -49,6 +50,7 @@ const LazySharedAuthFilesPanel = lazy(() =>
 export type AuthFilesConfigModalTab = "excluded" | "alias";
 
 export function AuthFilesPage() {
+  const { t } = useTranslation();
   const auth = useOptionalAuth();
   // Account identity fingerprint is auth-file scoped (same as /identity-fingerprint/account
   // RBAC: auth_files.read/write). Must not use platform system.config.read, or ordinary
@@ -611,6 +613,7 @@ export function AuthFilesPage() {
 
   return (
     <div data-page-fill="always" className="flex flex-1 flex-col">
+      <PageHeader title={t("shell.nav_ai_accounts")} />
       {sharing.scopeSwitch}
       {sharing.scope === "shared" ? (
         <Suspense fallback={null}><LazySharedAuthFilesPanel files={sharedFiles} masked={masked} renderRestrictionBadges={renderRestrictionBadges} renderSubscriptionBadge={renderSubscriptionBadge} /></Suspense>

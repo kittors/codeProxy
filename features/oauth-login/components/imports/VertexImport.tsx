@@ -2,7 +2,7 @@ import { FileJson, ShieldCheck, X } from "@code-proxy/ui/icons";
 import { useState, type ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
 import { vertexApi, type ProxyPoolEntry } from "@code-proxy/api-client";
-import { Button, TextInput, ScrollFade, iconHueClass } from "@code-proxy/ui";
+import { Button, FormField, TextInput, ScrollFade, iconHueClass } from "@code-proxy/ui";
 import type { ProxyPoolSelect } from "@features/proxy-pool";
 import { useLoginProblemText } from "../../hooks/useLoginProblemText";
 import type { AddedAccount } from "../../model/addedAccount";
@@ -119,7 +119,7 @@ export function VertexImport({
             key="preview"
             className="sn-fade-up flex items-center gap-3 rounded-xl border border-sn-line bg-sn-raised px-4 py-3"
           >
-            <FileJson size={18} className={`shrink-0 text-sn-label3 ${iconHueClass(FileJson)}`} aria-hidden="true" />
+            <FileJson size={16} className={`shrink-0 text-sn-label3 ${iconHueClass(FileJson)}`} aria-hidden="true" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium text-sn-label">{summary.clientEmail}</p>
               <p className="truncate text-xs text-sn-label3">
@@ -154,18 +154,18 @@ export function VertexImport({
             {error}
           </p>
         ) : null}
-        <label className="grid gap-1.5">
-          <span className="text-xs font-medium text-sn-label2">
-            {t("add_account.import.vertex_location")}
-          </span>
+        <FormField
+          label={t("add_account.import.vertex_location")}
+          optional
+          description={t("add_account.import.vertex_location_hint")}
+        >
           <TextInput
             value={location}
             onChange={(event) => setLocation(event.currentTarget.value)}
             placeholder="us-central1"
             aria-label={t("add_account.import.vertex_location")}
           />
-          <span className="text-xs text-sn-label3">{t("add_account.import.vertex_location_hint")}</span>
-        </label>
+        </FormField>
         <LoginOptions
           provider={provider}
           values={options}
@@ -181,7 +181,7 @@ export function VertexImport({
             loading={importing}
             onClick={() => void submit()}
           >
-            {importing ? null : <ShieldCheck size={15} aria-hidden="true" />}
+            {importing ? null : <ShieldCheck size={16} aria-hidden="true" />}
             {t("add_account.import.vertex_submit")}
           </Button>
         </div>

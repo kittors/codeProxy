@@ -4,12 +4,13 @@ export type SurfaceRadius = "md" | "lg" | "xl" | "2xl" | "3xl" | "full";
 export type SurfaceTone = "card" | "raised" | "inset" | "plain" | "panel";
 
 // Tailwind must see full class strings — keep these maps static.
+// 对齐 spec §4：页面级容器圆角统一 12px（rounded-xl），嵌套子容器 8px（rounded-lg）。
 const RADIUS: Record<SurfaceRadius, string> = {
-  md: "rounded-md",
+  md: "rounded-lg",
   lg: "rounded-lg",
   xl: "rounded-xl",
-  "2xl": "rounded-2xl",
-  "3xl": "rounded-3xl",
+  "2xl": "rounded-xl",
+  "3xl": "rounded-xl",
   full: "rounded-full",
 };
 

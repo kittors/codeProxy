@@ -1,11 +1,10 @@
 import {
-  HoverTooltip,
-  NumberFlow,
-  Skeleton,
   formatCompactNumber,
   formatInteger,
+  formatPercent,
   formatUsd,
-} from "@code-proxy/ui";
+} from "@code-proxy/domain";
+import { HoverTooltip, NumberFlow, Skeleton } from "@code-proxy/ui";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -17,7 +16,7 @@ import { useTranslation } from "react-i18next";
  * 真实无该指标（如 0 请求时的成功率、无缓存上报时的缓存命中率）按语义自然隐去，不留横线噪音。
  */
 
-const formatRate = (value: number) => `${value.toFixed(1)}%`;
+const formatRate = (value: number) => formatPercent(value);
 
 function StatSkeleton({ widthClass = "w-10" }: { widthClass?: string }) {
   return (
@@ -33,18 +32,16 @@ function Stat({
   label,
   value,
   hint,
-  width = "min-w-[5ch]",
 }: {
   label: string;
   value: ReactNode;
   hint: ReactNode;
-  width?: string;
 }) {
   return (
     <HoverTooltip content={hint} placement="bottom">
       <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
         <span className="text-sn-label3">{label}</span>
-        <span className={`inline-flex items-center font-medium tabular-nums text-sn-label ${width}`}>
+        <span className="inline-flex items-center font-medium tabular-nums text-sn-label">
           {value}
         </span>
       </span>
@@ -73,10 +70,9 @@ export function RequestLogSummary({
   const hasCachePercent = stats.cache?.percent !== null && stats.cache?.percent !== undefined;
 
   return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs" aria-live="polite">
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-xs" aria-live="polite">
       <Stat
         label={t("request_logs.summary_requests")}
-        width="min-w-[6ch]"
         value={
           pending ? (
             <StatSkeleton widthClass="w-11" />
@@ -93,7 +89,6 @@ export function RequestLogSummary({
       {pending || stats.total > 0 ? (
         <Stat
           label={t("common.success_rate")}
-          width="min-w-[5.5ch]"
           value={
             pending ? (
               <StatSkeleton widthClass="w-10" />
@@ -121,7 +116,6 @@ export function RequestLogSummary({
       />
       <Stat
         label={t("request_logs.col_cost")}
-        width="min-w-[7ch]"
         value={
           pending ? (
             <StatSkeleton widthClass="w-12" />

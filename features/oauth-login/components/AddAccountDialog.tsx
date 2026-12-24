@@ -267,7 +267,7 @@ export function AddAccountDialog({
       onClose={onClose}
       title={t("add_account.title")}
       description={t("add_account.description")}
-      maxWidth="max-w-5xl"
+      size="xl"
       bodyHeightClassName="h-[min(46rem,calc(100dvh-9rem))]"
       bodyOverflowClassName="overflow-hidden"
       bodyClassName="!p-0"

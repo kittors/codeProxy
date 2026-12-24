@@ -249,7 +249,7 @@ export function QuotaBar({
               tone.barMetaClass,
             ].join(" ")}
           >
-            {detailIcon ?? <Icon name="clock" size={11} className="shrink-0" />}
+            {detailIcon ?? <Icon name="clock" size={12} className="shrink-0" />}
             <span className="min-w-0 truncate">{detailText}</span>
           </span>
         ) : null}
