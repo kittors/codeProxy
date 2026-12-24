@@ -360,26 +360,31 @@ export function setAutoAllowNewModels(
   };
 }
 
-/** Removes one stored entry because the operator asked to. */
-export function removeModelRule(
+/** Removes stored entries because the operator asked to. */
+export function removeModelRules(
   selection: ModelSelectionDraft,
   list: ModelListName,
-  entry: string,
+  entries: readonly string[],
 ): ModelSelectionDraft {
+  const target = new Set(entries);
+  if (target.size === 0) return selection;
   if (list === "excluded") {
-    if (isExcludeAll(entry) || !selection.excludedModels.includes(entry)) return selection;
+    const excludedModels = selection.excludedModels.filter(
+      (model) => isExcludeAll(model) || !target.has(model),
+    );
+    if (excludedModels.length === selection.excludedModels.length) return selection;
     return {
       ...selection,
-      excludedModels: selection.excludedModels.filter((model) => model !== entry),
+      excludedModels,
       touched: true,
     };
   }
-  if (!selection.allowedModels.includes(entry)) return selection;
-  const allowedModels = selection.allowedModels.filter((model) => model !== entry);
+  const allowedModels = selection.allowedModels.filter((model) => !target.has(model));
+  if (allowedModels.length === selection.allowedModels.length) return selection;
   return {
     ...selection,
     allowedModels,
-    // An empty allow list admits every model, so removing the last entry must
+    // An empty allow list admits every model, so removing the last entries must
     // not turn "only these" into "everything".
     excludedModels:
       allowedModels.length > 0
@@ -387,6 +392,15 @@ export function removeModelRule(
         : normalizeList([EXCLUDE_ALL, ...selection.excludedModels]),
     touched: true,
   };
+}
+
+/** Removes one stored entry because the operator asked to. */
+export function removeModelRule(
+  selection: ModelSelectionDraft,
+  list: ModelListName,
+  entry: string,
+): ModelSelectionDraft {
+  return removeModelRules(selection, list, [entry]);
 }
 
 /** The model gate to persist on the group entry, as it stands. */

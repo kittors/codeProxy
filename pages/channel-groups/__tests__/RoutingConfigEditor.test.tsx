@@ -628,8 +628,15 @@ describe("RoutingConfigEditor", () => {
 
     expect(await screen.findByLabelText("grok-4.6")).toBeChecked();
     const outside = screen.getByTestId("model-rules-outside-list");
+    const toggle = within(outside).getByTestId("unlisted-rules-toggle");
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle).toHaveTextContent("1 个条目当前没有渠道提供");
+    expect(within(outside).queryByText("grok-imagine-video-1.5")).not.toBeInTheDocument();
+
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
     expect(within(outside).getByText("grok-imagine-video-1.5")).toBeInTheDocument();
-    expect(within(outside).getByText("已排除 · 当前未提供")).toBeInTheDocument();
+    expect(within(outside).getByText("已排除")).toBeInTheDocument();
 
     await user.click(screen.getByLabelText("grok-4.6"));
     await user.click(screen.getByRole("button", { name: "保存" }));
@@ -654,11 +661,59 @@ describe("RoutingConfigEditor", () => {
     );
     await openXaiPoolModels(user);
 
+    await user.click(await screen.findByTestId("unlisted-rules-toggle"));
     await user.click(await screen.findByRole("button", { name: "移除 grok-imagine-video-1.5" }));
     expect(screen.queryByTestId("model-rules-outside-list")).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "保存" }));
 
     expect(savedLists()).toEqual({ allowed: "", excluded: "grok-4.5" });
+  });
+
+  test("groups unlisted rules and requires confirmation before removing all in a group", async () => {
+    await i18n.changeLanguage("zh-CN");
+    const user = userEvent.setup();
+    const loadModelsForChannels = vi.fn(async (): Promise<string[]> => ["grok-4.5", "grok-4.6"]);
+
+    render(
+      <Harness
+        initialValues={xaiPool({
+          allowedModels: ["old-a", "old-b"],
+          excludedModels: ["grok-old", "grok-imagine-*"],
+        })}
+        loadModelsForChannels={loadModelsForChannels}
+        modelExclusionsSupported
+      />,
+    );
+    await openXaiPoolModels(user);
+
+    const toggle = await screen.findByTestId("unlisted-rules-toggle");
+    expect(toggle).toHaveTextContent("4 个条目当前没有渠道提供");
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await user.click(toggle);
+
+    const allowedGroup = screen.getByTestId("unlisted-rules-group-allowed");
+    const excludedGroup = screen.getByTestId("unlisted-rules-group-excluded");
+    expect(within(allowedGroup).getByText("已允许")).toBeInTheDocument();
+    expect(within(excludedGroup).getByText("已排除")).toBeInTheDocument();
+    expect(within(excludedGroup).getByText("通配")).toBeInTheDocument();
+
+    // 取消确认时不移除任何条目
+    await user.click(within(allowedGroup).getByTestId("unlisted-rules-remove-all-allowed"));
+    const cancelDialog = await screen.findByRole("dialog", { name: "移除全部未提供的已允许条目？" });
+    await user.click(within(cancelDialog).getByRole("button", { name: "取消" }));
+    expect(within(screen.getByTestId("unlisted-rules-group-allowed")).getByText("old-a")).toBeInTheDocument();
+
+    // 确认后清空「已允许」组并补上 "*"，避免误变成允许全部
+    await user.click(screen.getByTestId("unlisted-rules-remove-all-allowed"));
+    const confirmDialog = await screen.findByRole("dialog", { name: "移除全部未提供的已允许条目？" });
+    await user.click(within(confirmDialog).getByRole("button", { name: "全部移除" }));
+    expect(screen.queryByTestId("unlisted-rules-group-allowed")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "保存" }));
+
+    expect(savedLists()).toEqual({
+      allowed: "",
+      excluded: "*,grok-old,grok-imagine-*",
+    });
   });
 
   // Loading used to keep only the exclusions and rewrite the rest, so saving a
@@ -836,6 +891,7 @@ describe("RoutingConfigEditor", () => {
     expect(covered).toBeDisabled();
     expect(covered).toHaveAttribute("title", expect.stringContaining("grok-imagine-*"));
 
+    await user.click(screen.getByTestId("unlisted-rules-toggle"));
     await user.click(screen.getByRole("button", { name: "移除 grok-imagine-*" }));
     expect(screen.getByLabelText("grok-imagine-video-1.5")).toBeChecked();
     await user.click(screen.getByRole("button", { name: "保存" }));

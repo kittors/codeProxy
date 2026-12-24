@@ -7,6 +7,7 @@ import {
   modelSelectionFromEntry,
   modelSelectionSaveError,
   removeModelRule,
+  removeModelRules,
   selectAllModels,
   selectedModelIds,
   serializeModelSelection,
@@ -363,6 +364,37 @@ describe("modelSelectionDraft", () => {
         excludedModels: ["gpt-6-chat-*"],
       };
       expect(upstreamModelsBeyondList(edited)).toEqual(["gpt-5.4"]);
+    });
+  });
+
+  describe("bulk removing unlisted rules", () => {
+    test("keeps exclude-all and untouched exclusions when removing a batch", () => {
+      const saved = modelSelectionFromEntry(
+        {
+          excludedModels: ["*", "grok-old-1", "grok-imagine-*", "grok-4.5"],
+        },
+        gate(true),
+      );
+      const next = removeModelRules(saved, "excluded", ["*", "grok-old-1", "grok-imagine-*"]);
+      expect(next.touched).toBe(true);
+      expect(next.excludedModels).toEqual(["*", "grok-4.5"]);
+      expect(removeModelRules(next, "excluded", ["missing"])).toBe(next);
+    });
+
+    test("adds exclude-all instead of opening everything when removing the last allowed entries", () => {
+      const saved = modelSelectionFromEntry(
+        {
+          allowedModels: ["old-a", "old-b"],
+          excludedModels: [],
+        },
+        gate(true),
+      );
+      const next = removeModelRules(saved, "allowed", ["old-a", "old-b"]);
+      expect(next.touched).toBe(true);
+      expect(serializeModelSelection(next)).toEqual({
+        allowedModels: [],
+        excludedModels: ["*"],
+      });
     });
   });
 });

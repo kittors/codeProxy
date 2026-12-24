@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { X } from "@code-proxy/ui/icons";
-import { Button, Callout, GRID_WIDTH, Tag, surface } from "@code-proxy/ui";
+import { Button, Callout, GRID_WIDTH, surface } from "@code-proxy/ui";
 import { Checkbox } from "@code-proxy/ui";
 import { ToggleSwitch } from "@code-proxy/ui";
 import { OverflowTooltip } from "@code-proxy/ui";
@@ -9,19 +8,20 @@ import { DataGrid, type DataGridColumn } from "@code-proxy/ui";
 import { VendorIcon } from "@code-proxy/assets";
 import { emptyModelPricing, formatModelPrice } from "@features/model-availability";
 import type { RoutingModelOption } from "./types";
+import { UnlistedModelRulesSection } from "./UnlistedModelRulesSection";
 import {
   clearAllModels,
   followsUpstreamModels,
   lockedModelRules,
   modelRulesOutsideList,
   removeModelRule,
+  removeModelRules,
   selectAllModels,
   selectedModelIds,
   setAutoAllowNewModels,
   setFollowUpstreamModels,
   toggleModelSelection,
   upstreamModelsBeyondList,
-  type ModelListName,
   type ModelSelectionDraft,
 } from "./modelSelectionDraft";
 
@@ -36,8 +36,6 @@ export type ModelSelectionPanelProps = {
   /** Applies one of the pure updates from modelSelectionDraft.ts to the group's draft. */
   onChange: (update: (current: ModelSelectionDraft) => ModelSelectionDraft) => void;
 };
-
-type RuleChip = { list: ModelListName; entry: string; tagKey: string };
 
 export function ModelSelectionPanel({
   selection,
@@ -62,26 +60,10 @@ export function ModelSelectionPanel({
   );
   // What an entry "is not in the list" means is only known once a list loaded.
   const listReady = !needsChannels && !modelsLoading && !modelsError;
-  const ruleChips = useMemo<RuleChip[]>(() => {
-    const outside = modelRulesOutsideList(selection, modelOptionIds);
-    return [
-      ...outside.unlistedExclusions.map((entry) => ({
-        list: "excluded" as const,
-        entry,
-        tagKey: "channel_groups_page.models_rule_excluded_unlisted",
-      })),
-      ...outside.wildcardExclusions.map((entry) => ({
-        list: "excluded" as const,
-        entry,
-        tagKey: "channel_groups_page.models_rule_excluded_wildcard",
-      })),
-      ...outside.unlistedAllowed.map((entry) => ({
-        list: "allowed" as const,
-        entry,
-        tagKey: "channel_groups_page.models_rule_allowed_unlisted",
-      })),
-    ];
-  }, [modelOptionIds, selection]);
+  const outsideRules = useMemo(
+    () => modelRulesOutsideList(selection, modelOptionIds),
+    [modelOptionIds, selection],
+  );
 
   const rowsDisabled = Boolean(disabled) || modelsLoading;
   const selectable = modelOptionIds.filter((id) => !locked.has(id));
@@ -313,38 +295,6 @@ export function ModelSelectionPanel({
         </div>
       ) : null}
 
-      {/* Entries the list has no row for are kept on save; they are listed here
-          so they are neither silently kept nor silently lost. */}
-      {listReady && ruleChips.length > 0 ? (
-        <div data-testid="model-rules-outside-list">
-          <Callout tone="warning">
-            <p>{t("channel_groups_page.models_outside_list_hint")}</p>
-            <div className="mt-2 flex flex-wrap gap-1">
-              {ruleChips.map(({ list, entry, tagKey }) => (
-                <span
-                  key={`${list}:${entry}`}
-                  className="inline-flex max-w-full items-center gap-1 rounded-full bg-sn-raised py-0.5 pl-2 pr-1"
-                >
-                  <span className="truncate font-mono text-xs leading-none">{entry}</span>
-                  <Tag className="bg-amber-500/15 text-amber-800 dark:text-amber-200">
-                    {t(tagKey)}
-                  </Tag>
-                  <button
-                    type="button"
-                    onClick={() => onChange((current) => removeModelRule(current, list, entry))}
-                    disabled={disabled}
-                    aria-label={t("channel_groups_page.models_rule_remove", { rule: entry })}
-                    className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-sn-label3 transition-colors hover:bg-rose-500/10 hover:text-sn-danger disabled:opacity-40"
-                  >
-                    <X size={12} />
-                  </button>
-                </span>
-              ))}
-            </div>
-          </Callout>
-        </div>
-      ) : null}
-
       {needsChannels ? (
         <div
           className={[
@@ -373,6 +323,21 @@ export function ModelSelectionPanel({
           </div>
         </div>
       )}
+
+      {/* Entries the list has no row for are kept on save; they stay collapsed
+          below the model table so they never push the rows out of sight. */}
+      {listReady ? (
+        <UnlistedModelRulesSection
+          allowedEntries={outsideRules.unlistedAllowed}
+          wildcardExclusions={outsideRules.wildcardExclusions}
+          unlistedExclusions={outsideRules.unlistedExclusions}
+          disabled={disabled}
+          onRemove={(list, entry) => onChange((current) => removeModelRule(current, list, entry))}
+          onRemoveGroup={(list, entries) =>
+            onChange((current) => removeModelRules(current, list, entries))
+          }
+        />
+      ) : null}
     </>
   );
 }
