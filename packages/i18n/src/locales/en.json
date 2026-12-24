@@ -4393,6 +4393,51 @@
     "load_failed": "Failed to load portal accounts"
   },
   "apikey_lookup": {
+    "route_trace": {
+      "title": "Retry attempts",
+      "first_try_success": "Succeeded on the first try",
+      "attempts_badge_one": "{{count}} attempt",
+      "attempts_badge_other": "{{count}} attempts",
+      "attempt_title": "Attempt {{n}}",
+      "account_number": "Account {{number}}",
+      "other_upstream": "Other upstream",
+      "next_action": "Next: {{action}}",
+      "failure_with_status": "{{reason}} ({{status}})",
+      "omitted_one": "{{count}} attempt omitted",
+      "omitted_other": "{{count}} attempts omitted",
+      "change": {
+        "first": "First attempt",
+        "same_account": "Retry same account",
+        "switched_account": "Switch account",
+        "switched_provider": "Switch upstream",
+        "unknown": "Retry"
+      },
+      "outcome": {
+        "success": "Succeeded",
+        "failed": "Failed",
+        "cancelled": "Cancelled",
+        "unknown": "Unknown"
+      },
+      "reason": {
+        "rate_limited": "Rate limited",
+        "overloaded": "Upstream overloaded",
+        "timeout": "Timed out",
+        "network": "Network error",
+        "auth": "Authentication failed",
+        "quota": "Quota exceeded",
+        "invalid_request": "Invalid request",
+        "content_policy": "Blocked by content policy",
+        "upstream_error": "Upstream error",
+        "unknown": "Unknown reason"
+      },
+      "stopped": {
+        "succeeded": "Stopped: request succeeded",
+        "exhausted": "Stopped: no more available accounts",
+        "not_retryable": "Stopped: error cannot be retried",
+        "client_closed": "Stopped: client closed or cancelled",
+        "unknown": "Stopped: unknown reason"
+      }
+    },
     "available_models": "Model Plaza",
     "usage_stats": "Usage Stats",
     "request_logs": "Request Logs",

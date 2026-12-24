@@ -5554,6 +5554,55 @@
     "clear_audit_logs_phrase": "очистить"
   },
   "apikey_lookup": {
+    "route_trace": {
+      "title": "Попытки запроса",
+      "first_try_success": "Успешно с первой попытки",
+      "attempts_badge_one": "{{count}} попытка",
+      "attempts_badge_few": "{{count}} попытки",
+      "attempts_badge_many": "{{count}} попыток",
+      "attempts_badge_other": "{{count}} попытки",
+      "attempt_title": "Попытка {{n}}",
+      "account_number": "Аккаунт {{number}}",
+      "other_upstream": "Другой апстрим",
+      "next_action": "Далее: {{action}}",
+      "failure_with_status": "{{reason}} ({{status}})",
+      "omitted_one": "Пропущена {{count}} попытка",
+      "omitted_few": "Пропущено {{count}} попытки",
+      "omitted_many": "Пропущено {{count}} попыток",
+      "omitted_other": "Пропущено {{count}} попытки",
+      "change": {
+        "first": "Первая попытка",
+        "same_account": "Повтор на том же аккаунте",
+        "switched_account": "Смена аккаунта",
+        "switched_provider": "Смена апстрима",
+        "unknown": "Повторная попытка"
+      },
+      "outcome": {
+        "success": "Успешно",
+        "failed": "Ошибка",
+        "cancelled": "Отменено",
+        "unknown": "Неизвестно"
+      },
+      "reason": {
+        "rate_limited": "Ограничение частоты",
+        "overloaded": "Апстрим перегружен",
+        "timeout": "Время ожидания истекло",
+        "network": "Сетевая ошибка",
+        "auth": "Ошибка авторизации",
+        "quota": "Лимит исчерпан",
+        "invalid_request": "Некорректный запрос",
+        "content_policy": "Ограничение политики содержимого",
+        "upstream_error": "Ошибка апстрима",
+        "unknown": "Неизвестная причина"
+      },
+      "stopped": {
+        "succeeded": "Остановлено: запрос выполнен успешно",
+        "exhausted": "Остановлено: доступные аккаунты закончились",
+        "not_retryable": "Остановлено: такую ошибку нельзя повторить",
+        "client_closed": "Остановлено: клиент отключился или отменил запрос",
+        "unknown": "Остановлено: причина неизвестна"
+      }
+    },
     "available_models": "Витрина моделей",
     "usage_stats": "Статистика использования",
     "request_logs": "Журнал запросов",

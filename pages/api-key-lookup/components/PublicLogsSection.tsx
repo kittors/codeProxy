@@ -11,6 +11,7 @@ import {
   type RequestLogsRow,
 } from "@features/request-log-viewer";
 import type { PublicLogFilters } from "../hooks/usePublicLogFilters";
+import { PortalRouteTimeline } from "./PortalRouteTimeline";
 
 /**
  * 公开查询的请求日志（Key 自查页、门户「API Key 用量」页）：和控制台请求日志页同一种结构——
@@ -20,6 +21,7 @@ import type { PublicLogFilters } from "../hooks/usePublicLogFilters";
 export function PublicLogsSection({
   logFilters,
   identity,
+  portalAccount = false,
   stats,
   lastUpdatedAt,
   loading,
@@ -34,6 +36,7 @@ export function PublicLogsSection({
 }: {
   logFilters: PublicLogFilters;
   identity: "key" | "none";
+  portalAccount?: boolean;
   stats: { total: number; success_rate: number; total_tokens: number; total_cost: number };
   /** 这一页数据回来的时刻；null 是还没回来过。 */
   lastUpdatedAt: number | null;
@@ -124,6 +127,9 @@ export function PublicLogsSection({
           prefs={prefs}
           masked={false}
           hideChannel
+          renderDetailFooter={
+            portalAccount ? (row) => <PortalRouteTimeline logId={row.id} /> : undefined
+          }
           page={currentPage}
           pageSize={pageSize}
           total={totalCount}

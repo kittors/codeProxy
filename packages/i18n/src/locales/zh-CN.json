@@ -4687,6 +4687,49 @@
     "load_failed": "加载用户账号失败"
   },
   "apikey_lookup": {
+    "route_trace": {
+      "title": "重试过程",
+      "first_try_success": "一次成功",
+      "attempts_badge": "{{count}} 次尝试",
+      "attempt_title": "第 {{n}} 次",
+      "account_number": "账号 {{number}}",
+      "other_upstream": "其他上游",
+      "next_action": "接下来：{{action}}",
+      "failure_with_status": "{{reason}}（{{status}}）",
+      "omitted": "中间省略了 {{count}} 次尝试",
+      "change": {
+        "first": "首次尝试",
+        "same_account": "同账号重试",
+        "switched_account": "换账号",
+        "switched_provider": "换上游",
+        "unknown": "继续重试"
+      },
+      "outcome": {
+        "success": "成功",
+        "failed": "失败",
+        "cancelled": "已取消",
+        "unknown": "状态未知"
+      },
+      "reason": {
+        "rate_limited": "触发限流",
+        "overloaded": "上游过载",
+        "timeout": "请求超时",
+        "network": "网络错误",
+        "auth": "鉴权失败",
+        "quota": "额度不足",
+        "invalid_request": "请求参数有误",
+        "content_policy": "内容策略拦截",
+        "upstream_error": "上游错误",
+        "unknown": "未知原因"
+      },
+      "stopped": {
+        "succeeded": "已成功结束",
+        "exhausted": "停止原因：可用账号已耗尽",
+        "not_retryable": "停止原因：此类错误无法重试",
+        "client_closed": "停止原因：客户端已取消或断开连接",
+        "unknown": "停止原因：未知"
+      }
+    },
     "available_models": "模型广场",
     "usage_stats": "使用统计",
     "request_logs": "请求日志",

@@ -1076,7 +1076,7 @@ export function ApiKeyLookupPage() {
               {activeTab === "logs" && usageReady ? (
                 <PublicLogsSection
                   logFilters={logFilters}
-                  identity="key"
+                  identity="key" portalAccount={Boolean(portalUser)}
                   stats={stats}
                   lastUpdatedAt={lastUpdatedAt}
                   loading={loading}

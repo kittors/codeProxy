@@ -84,12 +84,14 @@ export function RequestLogDetailPanel({
   hideChannel = false,
   onOpenContent,
   onOpenError,
+  renderDetailFooter,
 }: {
   row: RequestLogsRow;
   masked: boolean;
   hideChannel?: boolean;
   onOpenContent?: (row: RequestLogsRow, side: "input" | "output") => void;
   onOpenError?: (row: RequestLogsRow) => void;
+  renderDetailFooter?: (row: RequestLogsRow) => ReactNode;
 }) {
   const { t } = useTranslation();
   const mask = (value: string) => (masked && value ? maskSensitiveIdentity(value) : value);
@@ -257,6 +259,7 @@ export function RequestLogDetailPanel({
           ) : null}
         </Section>
       </div>
+      {renderDetailFooter ? renderDetailFooter(row) : null}
     </div>
   );
 }
