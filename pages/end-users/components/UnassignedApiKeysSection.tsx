@@ -58,6 +58,16 @@ export const collectUnassignedApiKeys = (entries: readonly ApiKeyEntry[]): Unass
     return [{ entry, originalIndex, rowKey }];
   });
 
+export const removeUnassignedApiKey = (
+  entries: readonly ApiKeyEntry[],
+  row: UnassignedApiKeyRow,
+): ApiKeyEntry[] => {
+  const deletedId = row.entry.id?.trim();
+  return entries.filter((item, idx) =>
+    deletedId ? item.id?.trim() !== deletedId : idx !== row.originalIndex,
+  );
+};
+
 const readOptionalTimestamp = (value: unknown): string | undefined => {
   if (typeof value !== "string") return undefined;
   const trimmed = value.trim();
@@ -98,11 +108,13 @@ export function UnassignedApiKeysSection({
   loading,
   canWrite,
   onReload,
+  onDeleted,
 }: {
   rows: readonly UnassignedApiKeyRow[];
   loading: boolean;
   canWrite: boolean;
   onReload: () => Promise<void>;
+  onDeleted?: (row: UnassignedApiKeyRow) => void;
 }) {
   const { t, i18n } = useTranslation();
   const { notify } = useToast();
@@ -120,7 +132,7 @@ export function UnassignedApiKeysSection({
   };
 
   const confirmDelete = async () => {
-    if (!deleteTarget) return;
+    if (!deleteTarget || deleting) return;
     setDeleting(true);
     setDeleteError("");
     const id = deleteTarget.entry.id?.trim();
@@ -129,6 +141,7 @@ export function UnassignedApiKeysSection({
         id ? { id, deleteLogs } : { index: deleteTarget.originalIndex, deleteLogs },
       );
       notify({ type: "success", message: t("end_users.unassigned_keys_deleted") });
+      onDeleted?.(deleteTarget);
       setDeleteTarget(null);
       setDeleteLogs(true);
       await onReload();

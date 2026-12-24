@@ -71,6 +71,7 @@ import {
 import {
   UnassignedApiKeysSection,
   collectUnassignedApiKeys,
+  removeUnassignedApiKey,
 } from "./components/UnassignedApiKeysSection";
 import { emptyForm, endUserLabel, type EndUserForm } from "./endUserForm";
 
@@ -573,6 +574,7 @@ export function EndUsersPage() {
               loading={loading}
               canWrite={canWriteApiKeys}
               onReload={load}
+              onDeleted={(row) => setKeyEntries((prev) => removeUnassignedApiKey(prev, row))}
             />
           ) : (
             <>

@@ -231,6 +231,29 @@ describe("EndUsersPage unassigned API keys", () => {
     expect(screen.getByText("Alice")).toBeInTheDocument();
   });
 
+  test("removes deleted key from view even if the follow-up list refresh fails", async () => {
+    const user = userEvent.setup();
+    mocks.listKeyEntries
+      .mockResolvedValueOnce([makeEntries()[0]])
+      .mockRejectedValueOnce(new Error("network offline"));
+    renderPage();
+    await screen.findByText("Alice");
+
+    await user.click(await screen.findByRole("radio", { name: /无归属 API Key/ }));
+    const alphaRow = (await screen.findByText("Legacy CI Key")).closest("tr") as HTMLElement;
+    await user.click(within(alphaRow).getByRole("button", { name: /删除/ }));
+    const dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getByRole("button", { name: /确认删除|删除/ }));
+
+    await waitFor(() => {
+      expect(mocks.deleteKeyEntry).toHaveBeenCalledTimes(1);
+    });
+    await waitFor(() => {
+      expect(screen.queryByText("Legacy CI Key")).not.toBeInTheDocument();
+    });
+    expect(screen.queryByRole("radio", { name: /无归属 API Key/ })).not.toBeInTheDocument();
+  });
+
   test("redacts plaintext key from error messages when deletion fails", async () => {
     const user = userEvent.setup();
     mocks.deleteKeyEntry.mockRejectedValue(
