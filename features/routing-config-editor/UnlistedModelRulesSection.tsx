@@ -140,12 +140,6 @@ export function UnlistedModelRulesSection({
           data-testid="unlisted-rules-panel"
           className="space-y-4 border-t border-sn-line px-4 pt-3 pb-4"
         >
-          {unlistedTotal > 0 ? (
-            <p className="text-xs leading-5 text-sn-label3">
-              {t("channel_groups_page.models_outside_list_hint")}
-            </p>
-          ) : null}
-
           {activeWildcardTotal > 0 ? (
             <div data-testid="unlisted-rules-group-wildcard" className="space-y-2">
               <div className="space-y-0.5">
@@ -194,61 +188,74 @@ export function UnlistedModelRulesSection({
             </div>
           ) : null}
 
-          {groups.map((group) => (
+          {unlistedTotal > 0 ? (
             <div
-              key={group.list}
-              data-testid={`unlisted-rules-group-${group.list}`}
-              className="space-y-2"
+              className={cn(
+                "space-y-4",
+                activeWildcardTotal > 0 && "border-t border-sn-line pt-3",
+              )}
             >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex min-w-0 items-center">
-                  <span className="text-xs font-medium text-sn-label2">{t(group.titleKey)}</span>
-                  <CountBadge surface="raised">{group.items.length}</CountBadge>
-                </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  disabled={disabled}
-                  onClick={() => setConfirmGroup(group.list)}
-                  data-testid={`unlisted-rules-remove-all-${group.list}`}
-                >
-                  {t("channel_groups_page.models_rule_remove_all")}
-                </Button>
-              </div>
+              <p className="text-xs leading-5 text-sn-label3">
+                {t("channel_groups_page.models_outside_list_hint")}
+              </p>
 
-              <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                {group.items.map((item) => (
-                  <li
-                    key={`${group.list}:${item.entry}`}
-                    className="flex min-w-0 items-center gap-2 rounded-lg bg-sn-raised px-2 py-2"
-                  >
-                    <ModelIcon modelId={item.entry} size={16} />
-                    <OverflowTooltip content={item.entry} className="min-w-0 flex-1">
-                      <span className="block truncate font-mono text-xs text-sn-label">
-                        {item.entry}
-                      </span>
-                    </OverflowTooltip>
-                    {item.wildcard ? (
-                      <Tag tone="neutral" size="compact">
-                        {t("channel_groups_page.models_rule_wildcard_badge")}
-                      </Tag>
-                    ) : null}
-                    <button
-                      type="button"
-                      onClick={() => onRemove(group.list, item.entry)}
+              {groups.map((group) => (
+                <div
+                  key={group.list}
+                  data-testid={`unlisted-rules-group-${group.list}`}
+                  className="space-y-2"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex min-w-0 items-center">
+                      <span className="text-xs font-medium text-sn-label2">{t(group.titleKey)}</span>
+                      <CountBadge surface="raised">{group.items.length}</CountBadge>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       disabled={disabled}
-                      aria-label={t("channel_groups_page.models_rule_remove", {
-                        rule: item.entry,
-                      })}
-                      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-sn-label3 transition-colors hover:bg-rose-500/10 hover:text-sn-danger focus-visible:outline-2 focus-visible:outline-sn-accent disabled:opacity-40"
+                      onClick={() => setConfirmGroup(group.list)}
+                      data-testid={`unlisted-rules-remove-all-${group.list}`}
                     >
-                      <X size={12} />
-                    </button>
-                  </li>
-                ))}
-              </ul>
+                      {t("channel_groups_page.models_rule_remove_all")}
+                    </Button>
+                  </div>
+
+                  <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                    {group.items.map((item) => (
+                      <li
+                        key={`${group.list}:${item.entry}`}
+                        className="flex min-w-0 items-center gap-2 rounded-lg bg-sn-raised px-2 py-2"
+                      >
+                        <ModelIcon modelId={item.entry} size={16} />
+                        <OverflowTooltip content={item.entry} className="min-w-0 flex-1">
+                          <span className="block truncate font-mono text-xs text-sn-label">
+                            {item.entry}
+                          </span>
+                        </OverflowTooltip>
+                        {item.wildcard ? (
+                          <Tag tone="neutral" size="compact">
+                            {t("channel_groups_page.models_rule_wildcard_badge")}
+                          </Tag>
+                        ) : null}
+                        <button
+                          type="button"
+                          onClick={() => onRemove(group.list, item.entry)}
+                          disabled={disabled}
+                          aria-label={t("channel_groups_page.models_rule_remove", {
+                            rule: item.entry,
+                          })}
+                          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-sn-label3 transition-colors hover:bg-rose-500/10 hover:text-sn-danger focus-visible:outline-2 focus-visible:outline-sn-accent disabled:opacity-40"
+                        >
+                          <X size={12} />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
             </div>
-          ))}
+          ) : null}
         </div>
       ) : null}
 

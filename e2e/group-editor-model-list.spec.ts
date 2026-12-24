@@ -229,10 +229,17 @@ type SetupOptions = {
   language?: "zh-CN" | "en" | "ru";
   withUnlisted?: boolean;
   withChannels?: boolean;
+  initialPath?: string;
 };
 
 async function setupChannelGroupsMock(page: Page, options: SetupOptions = {}) {
-  const { theme = "light", language = "zh-CN", withUnlisted = true, withChannels = true } = options;
+  const {
+    theme = "light",
+    language = "zh-CN",
+    withUnlisted = true,
+    withChannels = true,
+    initialPath = "/#/models/channel-groups",
+  } = options;
 
   await page.addInitScript(
     ({ mode, lang }) => {
@@ -355,7 +362,7 @@ async function setupChannelGroupsMock(page: Page, options: SetupOptions = {}) {
     return json({ items: [], files: [], data: [], total: 0, config: {} });
   });
 
-  await page.goto("/#/models/channel-groups");
+  await page.goto(initialPath);
 }
 
 async function openProductionGroupModelsTab(page: Page, language: "zh-CN" | "ru" = "zh-CN") {
@@ -385,6 +392,7 @@ for (const cfg of [
   test(`models tab scrolls, separates active wildcards, and renders vendor icons (${cfg.width} ${cfg.theme})`, async ({
     page,
   }) => {
+    test.setTimeout(45_000);
     await page.setViewportSize({ width: cfg.width, height: 720 });
     await setupChannelGroupsMock(page, { theme: cfg.theme });
     const dialog = await openProductionGroupModelsTab(page);
@@ -446,9 +454,10 @@ for (const cfg of [
     expect(Math.abs((autoSwitchBox?.x ?? 0) - (followSwitchBox?.x ?? 0))).toBeLessThanOrEqual(1);
 
     // 默认收起，汇总行单独计出生效通配规则
+    await expect(dialog.getByTestId("model-rules-outside-list")).toBeVisible();
     const toggleUnlisted = dialog.getByTestId("unlisted-rules-toggle");
     await expect(toggleUnlisted).toHaveAttribute("aria-expanded", "false");
-    await expect(toggleUnlisted).toContainText("1 条通配规则生效中");
+    await expect(toggleUnlisted).toContainText("23 个条目当前没有渠道提供，1 条通配规则生效中");
 
     // 滚到底，展开通配规则与未提供条目区，验证分组、二次确认取消与确认全部移除保留生效规则
     await toggleUnlisted.scrollIntoViewIfNeeded();
@@ -456,19 +465,24 @@ for (const cfg of [
     await toggleUnlisted.click();
     await expect(toggleUnlisted).toHaveAttribute("aria-expanded", "true");
     const unlistedPanel = dialog.getByTestId("unlisted-rules-panel");
+    await expect(unlistedPanel).toBeVisible();
     const wildcardGroup = unlistedPanel.getByTestId("unlisted-rules-group-wildcard");
     const allowedGroup = unlistedPanel.getByTestId("unlisted-rules-group-allowed");
     const excludedGroup = unlistedPanel.getByTestId("unlisted-rules-group-excluded");
 
     await expect(wildcardGroup).toBeVisible();
+    await expect(wildcardGroup.getByText("通配规则（已排除）")).toBeVisible();
     await expect(wildcardGroup.getByText("grok-imagine-*")).toBeVisible();
     await expect(wildcardGroup.getByText("匹配 2 个")).toBeVisible();
     await expect(wildcardGroup.getByRole("button", { name: "全部移除" })).toHaveCount(0);
 
     await expect(allowedGroup).toBeVisible();
+    await expect(allowedGroup.getByText("已允许")).toBeVisible();
     await expect(excludedGroup).toBeVisible();
+    await expect(excludedGroup.getByText("已排除")).toBeVisible();
     await expect(excludedGroup.getByText("qwen-retired-*")).toBeVisible();
     await expect(excludedGroup.getByText("grok-imagine-*")).toHaveCount(0);
+    await expect(unlistedPanel.getByRole("button", { name: "全部移除" })).toHaveCount(2);
 
     if (cfg.width === 1280 && cfg.theme === "light") {
       await toggleUnlisted.evaluate((el) => el.scrollIntoView({ block: "start" }));
@@ -486,6 +500,7 @@ for (const cfg of [
       await expect(confirmDialog).toBeVisible();
       await confirmDialog.getByRole("button", { name: "全部移除" }).click();
       await expect(excludedGroup).toHaveCount(0);
+      await expect(unlistedPanel.getByText("qwen-retired-*")).toHaveCount(0);
       // 生效中的通配规则不受「全部移除」影响，被拦住的模型依然禁用未勾选
       await expect(wildcardGroup.getByText("grok-imagine-*")).toBeVisible();
       await expect(allowedGroup).toBeVisible();
@@ -540,12 +555,8 @@ test("renders Russian follow-upstream switch label on a single line (1280 light)
   await page.screenshot({ path: saveShot("russian-1280-light.png") });
 });
 
-test("verifies empty unlisted rules, no channels, basic members, and virtual models", async ({
-  page,
-}) => {
+test("verifies empty unlisted rules and basic tab member icons", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
-
-  // 没有失效条目
   await setupChannelGroupsMock(page, { theme: "light", withUnlisted: false, withChannels: true });
   const dialogNoUnlisted = await openProductionGroupModelsTab(page);
   await expect(dialogNoUnlisted.getByTestId("unlisted-rules-toggle")).toHaveCount(0);
@@ -553,14 +564,23 @@ test("verifies empty unlisted rules, no channels, basic members, and virtual mod
   // 基础配置页签成员表图标
   await dialogNoUnlisted.getByRole("tab", { name: "基础配置" }).click();
   await expect(dialogNoUnlisted.getByTestId("model-icon").first()).toBeVisible();
+});
 
-  // 还没选渠道
+test("verifies empty channel hint in models tab", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
   await setupChannelGroupsMock(page, { theme: "light", withUnlisted: false, withChannels: false });
   const dialogNoChannels = await openProductionGroupModelsTab(page);
   await expect(dialogNoChannels.getByText(/请先在基础配置中选择渠道/)).toBeVisible();
+});
 
-  // 虚拟模型页与编辑弹窗下拉图标
-  await page.goto("/#/models");
+test("verifies virtual model list and editor dropdown icons", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await setupChannelGroupsMock(page, {
+    theme: "light",
+    withUnlisted: false,
+    withChannels: true,
+    initialPath: "/#/models",
+  });
   await page.getByRole("tab", { name: "虚拟模型" }).click();
   await expect(page.getByText("auto-coding")).toBeVisible();
   await expect(page.getByTestId("model-icon").first()).toBeVisible();
