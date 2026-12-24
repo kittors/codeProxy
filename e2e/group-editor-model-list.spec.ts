@@ -2,8 +2,7 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 
-const SHOTS_DIR = path.resolve(process.cwd(), ".agy/shots/model-list-1");
-const SHOT_PHASE = process.env.SHOT_PHASE === "before" ? "before" : "after";
+const SHOTS_DIR = path.resolve(process.cwd(), ".agy/shots/model-list-2");
 
 if (process.env.PLAYWRIGHT_CHROME_CHANNEL) {
   test.use({ channel: process.env.PLAYWRIGHT_CHROME_CHANNEL });
@@ -102,6 +101,16 @@ const MODEL_CATALOG: MockModel[] = [
     pricing: { mode: "token", input_price_per_million: 0.3, output_price_per_million: 0.5 },
   },
   {
+    id: "grok-imagine-video-1.5",
+    owned_by: "xai",
+    pricing: { mode: "token", input_price_per_million: 1.5, output_price_per_million: 6 },
+  },
+  {
+    id: "grok-imagine-image-1",
+    owned_by: "xai",
+    pricing: { mode: "token", input_price_per_million: 0.8, output_price_per_million: 3 },
+  },
+  {
     id: "kimi-k2",
     owned_by: "moonshot",
     pricing: { mode: "token", input_price_per_million: 0.6, output_price_per_million: 2.5 },
@@ -180,7 +189,7 @@ const UNLISTED_ALLOWED = [
 
 const UNLISTED_EXCLUDED = [
   "grok-imagine-*",
-  "grok-imagine-video-1.5",
+  "qwen-retired-*",
   "gpt-3.5-turbo-0301",
   "claude-2.1",
   "gemini-1.0-pro",
@@ -217,28 +226,32 @@ const CHANNELS = [
 
 type SetupOptions = {
   theme?: "light" | "dark";
+  language?: "zh-CN" | "en" | "ru";
   withUnlisted?: boolean;
   withChannels?: boolean;
 };
 
 async function setupChannelGroupsMock(page: Page, options: SetupOptions = {}) {
-  const { theme = "light", withUnlisted = true, withChannels = true } = options;
+  const { theme = "light", language = "zh-CN", withUnlisted = true, withChannels = true } = options;
 
-  await page.addInitScript((mode) => {
-    localStorage.setItem(
-      "code-proxy-admin-auth",
-      JSON.stringify({
-        apiBase: "http://127.0.0.1:8317",
-        managementKey: "test-management-key",
-        rememberPassword: true,
-        expiresAt: Date.now() + 24 * 60 * 60 * 1000,
-      }),
-    );
-    localStorage.setItem("cli-proxy-language", JSON.stringify("zh-CN"));
-    localStorage.setItem("code-proxy-admin-theme", mode);
-    if (mode === "dark") document.documentElement.classList.add("dark");
-    else document.documentElement.classList.remove("dark");
-  }, theme);
+  await page.addInitScript(
+    ({ mode, lang }) => {
+      localStorage.setItem(
+        "code-proxy-admin-auth",
+        JSON.stringify({
+          apiBase: "http://127.0.0.1:8317",
+          managementKey: "test-management-key",
+          rememberPassword: true,
+          expiresAt: Date.now() + 24 * 60 * 60 * 1000,
+        }),
+      );
+      localStorage.setItem("cli-proxy-language", JSON.stringify(lang));
+      localStorage.setItem("code-proxy-admin-theme", mode);
+      if (mode === "dark") document.documentElement.classList.add("dark");
+      else document.documentElement.classList.remove("dark");
+    },
+    { mode: theme, lang: language },
+  );
 
   const allowedModels = withUnlisted ? [...ALLOWED_ACTIVE, ...UNLISTED_ALLOWED] : ALLOWED_ACTIVE;
   const excludedModels = withUnlisted ? UNLISTED_EXCLUDED : [];
@@ -345,14 +358,17 @@ async function setupChannelGroupsMock(page: Page, options: SetupOptions = {}) {
   await page.goto("/#/models/channel-groups");
 }
 
-async function openProductionGroupModelsTab(page: Page) {
+async function openProductionGroupModelsTab(page: Page, language: "zh-CN" | "ru" = "zh-CN") {
   const row = page.getByRole("row", { name: /production-pool/ });
   await expect(row).toBeVisible();
-  await row.getByRole("button", { name: /编辑|Edit/ }).click();
+  await row.getByRole("button", { name: /编辑|Edit|Редактировать|Изменить/ }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
-  await dialog.getByRole("tab", { name: "模型列表" }).click();
-  await expect(dialog.getByRole("switch", { name: "自动允许新模型" })).toBeVisible();
+  const modelsTabName = language === "ru" ? "Список моделей" : "模型列表";
+  const autoAllowName =
+    language === "ru" ? "Автоматически разрешать новые модели" : "自动允许新模型";
+  await dialog.getByRole("tab", { name: modelsTabName }).click();
+  await expect(dialog.getByRole("switch", { name: autoAllowName })).toBeVisible();
   return dialog;
 }
 
@@ -361,201 +377,198 @@ function saveShot(fileName: string) {
   return path.join(SHOTS_DIR, fileName);
 }
 
-if (SHOT_PHASE === "before") {
-  test("baseline screenshots before model list redesign", async ({ page }) => {
-    for (const cfg of [
-      { width: 1280, theme: "light" as const, file: "before-1280-light.png" },
-      { width: 1470, theme: "light" as const, file: "before-1470-light.png" },
-      { width: 1280, theme: "dark" as const, file: "before-1280-dark.png" },
-    ]) {
-      await page.setViewportSize({ width: cfg.width, height: 720 });
-      await setupChannelGroupsMock(page, { theme: cfg.theme, withUnlisted: true, withChannels: true });
-      const dialog = await openProductionGroupModelsTab(page);
-      await expect(dialog.getByTestId("model-rules-outside-list")).toBeVisible();
-      await page.waitForTimeout(200);
-      await page.screenshot({ path: saveShot(cfg.file) });
-    }
-  });
-} else {
-  for (const cfg of [
-    { width: 1280, theme: "light" as const },
-    { width: 1470, theme: "light" as const },
-    { width: 1280, theme: "dark" as const },
-  ]) {
-    test(`models tab scrolls, collapses unlisted rules, and renders icons (${cfg.width} ${cfg.theme})`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width: cfg.width, height: 720 });
-      await setupChannelGroupsMock(page, { theme: cfg.theme });
-      const dialog = await openProductionGroupModelsTab(page);
-
-      const scrollArea = dialog.getByTestId("group-editor-models-scroll-area");
-      const viewport = scrollArea.locator("[data-slot='scroll-area-viewport'], .overflow-auto, .overflow-y-auto").first();
-      await expect(dialog.getByRole("checkbox", { name: "claude-opus-4-6" })).toBeVisible();
-
-      // 确认没有横向滚动（页面与滚动容器）
-      const metricsTop = await page.evaluate(() => {
-        const scroller = document.querySelector("[data-testid='group-editor-models-scroll-area']");
-        const inner =
-          scroller?.querySelector(".overflow-y-auto, .overflow-auto") ??
-          scroller?.firstElementChild ??
-          scroller;
-        const tblScroller = document.querySelector("[data-testid='group-editor-model-list'] .sn-tbl-sc");
-        return {
-          pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-          scrollOverflowX: inner ? inner.scrollWidth - inner.clientWidth : 0,
-          tblOverflowX: tblScroller ? tblScroller.scrollWidth - tblScroller.clientWidth : 0,
-          canScrollY: inner ? inner.scrollHeight > inner.clientHeight : false,
-        };
-      });
-      expect(metricsTop.pageOverflow).toBeLessThanOrEqual(0);
-      expect(metricsTop.scrollOverflowX).toBeLessThanOrEqual(0);
-      expect(metricsTop.tblOverflowX).toBeLessThanOrEqual(0);
-      expect(metricsTop.canScrollY).toBe(true);
-
-      // 验收常见厂商与未知厂商图标都渲染且无空位
-      for (const modelId of [
-        "claude-opus-4-6",
-        "gemini-2.5-pro",
-        "gpt-5",
-        "o3",
-        "o5-preview",
-        "grok-4",
-        "kimi-k2",
-        "glm-4.6",
-        "qwen3-coder-plus",
-        "deepseek-r1",
-        "minimax-m2",
-        "acme-custom-1",
-      ]) {
-        const row = dialog.locator("tr", { hasText: modelId }).first();
-        await expect(row.getByTestId("model-icon")).toBeVisible();
-      }
-
-      // 两个顶部开关左边界应严格对齐在同一条垂直线上
-      const autoSwitchBox = await dialog.getByRole("switch", { name: "自动允许新模型" }).boundingBox();
-      const followSwitchBox = await dialog.getByRole("switch", { name: "跟随上游新模型" }).boundingBox();
-      expect(autoSwitchBox).not.toBeNull();
-      expect(followSwitchBox).not.toBeNull();
-      expect(Math.abs((autoSwitchBox?.x ?? 0) - (followSwitchBox?.x ?? 0))).toBeLessThanOrEqual(1);
-
-      // 默认收起
-      const toggleUnlisted = dialog.getByTestId("unlisted-rules-toggle");
-      await expect(toggleUnlisted).toHaveAttribute("aria-expanded", "false");
-      await page.waitForTimeout(150);
-      await page.screenshot({ path: saveShot(`after-${cfg.width}-${cfg.theme}-collapsed.png`) });
-
-      // 滚到底，展开未提供条目区，验证分组、二次确认取消与确认全部移除
-      await toggleUnlisted.scrollIntoViewIfNeeded();
-      await expect(toggleUnlisted).toBeVisible();
-      await toggleUnlisted.click();
-      await expect(toggleUnlisted).toHaveAttribute("aria-expanded", "true");
-      const unlistedPanel = dialog.getByTestId("unlisted-rules-panel");
-      await expect(unlistedPanel).toBeVisible();
-      await expect(unlistedPanel.getByText("已允许")).toBeVisible();
-      await expect(unlistedPanel.getByText("已排除")).toBeVisible();
-      await expect(unlistedPanel.getByText("grok-imagine-*")).toBeVisible();
-      if (cfg.width === 1280 && cfg.theme === "light") {
-        await toggleUnlisted.evaluate((el) => el.scrollIntoView({ block: "start" }));
-        await page.waitForTimeout(150);
-        await page.screenshot({ path: saveShot("after-1280-light-expanded-top.png") });
-      }
-      await viewport.evaluate((el) => {
-        el.scrollTop = el.scrollHeight;
-      });
-      await page.waitForTimeout(150);
-      await page.screenshot({ path: saveShot(`after-${cfg.width}-${cfg.theme}-expanded.png`) });
-
-      // 仅在 1280 浅色跑全部移除的二次确认交互（取消不删、确认整组删）
-      if (cfg.width === 1280 && cfg.theme === "light") {
-        const removeAllButtons = unlistedPanel.getByRole("button", { name: "全部移除" });
-        await expect(removeAllButtons).toHaveCount(2);
-        await removeAllButtons.last().click();
-        const confirmDialog = page.getByRole("dialog").filter({ hasText: "移除全部未提供的已排除条目？" });
-        await expect(confirmDialog).toBeVisible();
-        await confirmDialog.getByRole("button", { name: "取消" }).click();
-        await expect(unlistedPanel.getByText("grok-imagine-*")).toBeVisible();
-
-        await removeAllButtons.last().click();
-        await expect(confirmDialog).toBeVisible();
-        await confirmDialog.getByRole("button", { name: "全部移除" }).click();
-        await expect(unlistedPanel.getByText("grok-imagine-*")).toHaveCount(0);
-        await expect(unlistedPanel.getByText("已允许")).toBeVisible();
-      }
-
-      // 收起后滚动到表格底部，验证最后一行完整露出并能勾选
-      await toggleUnlisted.click();
-      await expect(toggleUnlisted).toHaveAttribute("aria-expanded", "false");
-      const lastRow = dialog.getByRole("table", { name: "允许模型" }).getByRole("row").last();
-      await expect(lastRow).toContainText("qwen3-coder-plus");
-      const lastCheckbox = lastRow.getByRole("checkbox");
-      await viewport.evaluate((el) => {
-        el.scrollTop = el.scrollHeight;
-      });
-      await lastCheckbox.scrollIntoViewIfNeeded();
-      await page.waitForTimeout(150);
-      await expect(lastCheckbox).toBeVisible();
-      const beforeChecked = await lastCheckbox.isChecked();
-      await lastCheckbox.click();
-      expect(await lastCheckbox.isChecked()).toBe(!beforeChecked);
-      await lastCheckbox.click();
-      await page.waitForTimeout(150);
-      await page.screenshot({ path: saveShot(`after-${cfg.width}-${cfg.theme}-bottom.png`) });
-
-      // 底部取消/保存按钮始终在弹窗底栏可见
-      await expect(dialog.getByRole("button", { name: "取消" })).toBeVisible();
-      await expect(dialog.getByTestId("group-editor-save-button")).toBeVisible();
-    });
-  }
-
-  test("captures empty unlisted rules, no channels, basic members, and virtual models", async ({
+for (const cfg of [
+  { width: 1280, theme: "light" as const },
+  { width: 1470, theme: "light" as const },
+  { width: 1280, theme: "dark" as const },
+]) {
+  test(`models tab scrolls, separates active wildcards, and renders vendor icons (${cfg.width} ${cfg.theme})`, async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.setViewportSize({ width: cfg.width, height: 720 });
+    await setupChannelGroupsMock(page, { theme: cfg.theme });
+    const dialog = await openProductionGroupModelsTab(page);
 
-    // 没有失效条目
-    await setupChannelGroupsMock(page, { theme: "light", withUnlisted: false, withChannels: true });
-    const dialogNoUnlisted = await openProductionGroupModelsTab(page);
-    await expect(dialogNoUnlisted.getByTestId("unlisted-rules-toggle")).toHaveCount(0);
-    await page.waitForTimeout(150);
-    await page.screenshot({ path: saveShot("after-1280-light-no-unlisted.png") });
+    const scrollArea = dialog.getByTestId("group-editor-models-scroll-area");
+    const viewport = scrollArea
+      .locator("[data-slot='scroll-area-viewport'], .overflow-auto, .overflow-y-auto")
+      .first();
+    await expect(dialog.getByRole("checkbox", { name: "claude-opus-4-6" })).toBeVisible();
 
-    // 基础配置页签成员表图标
-    await dialogNoUnlisted.getByRole("tab", { name: "基础配置" }).click();
-    await page.waitForTimeout(150);
-    await expect(dialogNoUnlisted.getByTestId("model-icon").first()).toBeVisible();
-    await dialogNoUnlisted
-      .getByTestId("group-editor-basic-scroll-area")
-      .locator(".overflow-y-auto, .overflow-auto")
-      .first()
-      .evaluate((el) => {
-        el.scrollTop = el.scrollHeight;
-      });
-    await page.waitForTimeout(150);
-    await page.screenshot({ path: saveShot("after-1280-light-basic-members.png") });
+    // 确认没有横向滚动（页面与滚动容器）
+    const metricsTop = await page.evaluate(() => {
+      const scroller = document.querySelector("[data-testid='group-editor-models-scroll-area']");
+      const inner =
+        scroller?.querySelector(".overflow-y-auto, .overflow-auto") ??
+        scroller?.firstElementChild ??
+        scroller;
+      const tblScroller = document.querySelector("[data-testid='group-editor-model-list'] .sn-tbl-sc");
+      return {
+        pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        scrollOverflowX: inner ? inner.scrollWidth - inner.clientWidth : 0,
+        tblOverflowX: tblScroller ? tblScroller.scrollWidth - tblScroller.clientWidth : 0,
+        canScrollY: inner ? inner.scrollHeight > inner.clientHeight : false,
+      };
+    });
+    expect(metricsTop.pageOverflow).toBeLessThanOrEqual(0);
+    expect(metricsTop.scrollOverflowX).toBeLessThanOrEqual(0);
+    expect(metricsTop.tblOverflowX).toBeLessThanOrEqual(0);
+    expect(metricsTop.canScrollY).toBe(true);
 
-    // 还没选渠道
-    await setupChannelGroupsMock(page, { theme: "light", withUnlisted: false, withChannels: false });
-    const dialogNoChannels = await openProductionGroupModelsTab(page);
-    await expect(dialogNoChannels.getByText(/请先在基础配置中选择渠道/)).toBeVisible();
-    await page.waitForTimeout(150);
-    await page.screenshot({ path: saveShot("after-1280-light-no-channels.png") });
+    // 已知厂商必须命中官方图标，未知厂商必须使用中性回退图标
+    for (const modelId of [
+      "claude-opus-4-6",
+      "gemini-2.5-pro",
+      "gpt-5",
+      "o3",
+      "o5-preview",
+      "grok-4",
+      "kimi-k2",
+      "glm-4.6",
+      "qwen3-coder-plus",
+      "deepseek-r1",
+      "minimax-m2",
+    ]) {
+      const row = dialog.locator("tr", { hasText: modelId }).first();
+      const icon = row.getByTestId("model-icon");
+      await expect(icon).toBeVisible();
+      await expect(icon).toHaveAttribute("data-vendor", "known");
+    }
+    const fallbackIcon = dialog.locator("tr", { hasText: "acme-custom-1" }).first().getByTestId("model-icon");
+    await expect(fallbackIcon).toBeVisible();
+    await expect(fallbackIcon).toHaveAttribute("data-vendor", "fallback");
 
-    // 虚拟模型页与编辑弹窗下拉图标
-    await page.goto("/#/models");
-    await page.getByRole("tab", { name: "虚拟模型" }).click();
-    await expect(page.getByText("auto-coding")).toBeVisible();
-    await expect(page.getByTestId("model-icon").first()).toBeVisible();
-    await page.waitForTimeout(150);
-    await page.screenshot({ path: saveShot("after-1280-light-virtual-models.png") });
+    // 两个顶部开关左边界应严格对齐在同一条垂直线上
+    const autoSwitchBox = await dialog.getByRole("switch", { name: "自动允许新模型" }).boundingBox();
+    const followSwitchBox = await dialog.getByRole("switch", { name: "跟随上游新模型" }).boundingBox();
+    expect(autoSwitchBox).not.toBeNull();
+    expect(followSwitchBox).not.toBeNull();
+    expect(Math.abs((autoSwitchBox?.x ?? 0) - (followSwitchBox?.x ?? 0))).toBeLessThanOrEqual(1);
 
-    const vmRow = page.getByRole("row", { name: /auto-coding/ });
-    await vmRow.getByRole("button", { name: /编辑|Edit/ }).click();
-    const vmDialog = page.getByRole("dialog");
-    await expect(vmDialog).toBeVisible();
-    await vmDialog.getByRole("combobox", { name: /第 1 个成员的模型|Model of member 1/ }).click();
-    await expect(page.getByRole("listbox").getByTestId("model-icon").first()).toBeVisible();
-    await page.waitForTimeout(150);
-    await page.screenshot({ path: saveShot("after-1280-light-virtual-model-dropdown.png") });
+    // 默认收起，汇总行单独计出生效通配规则
+    const toggleUnlisted = dialog.getByTestId("unlisted-rules-toggle");
+    await expect(toggleUnlisted).toHaveAttribute("aria-expanded", "false");
+    await expect(toggleUnlisted).toContainText("1 条通配规则生效中");
+
+    // 滚到底，展开通配规则与未提供条目区，验证分组、二次确认取消与确认全部移除保留生效规则
+    await toggleUnlisted.scrollIntoViewIfNeeded();
+    await expect(toggleUnlisted).toBeVisible();
+    await toggleUnlisted.click();
+    await expect(toggleUnlisted).toHaveAttribute("aria-expanded", "true");
+    const unlistedPanel = dialog.getByTestId("unlisted-rules-panel");
+    const wildcardGroup = unlistedPanel.getByTestId("unlisted-rules-group-wildcard");
+    const allowedGroup = unlistedPanel.getByTestId("unlisted-rules-group-allowed");
+    const excludedGroup = unlistedPanel.getByTestId("unlisted-rules-group-excluded");
+
+    await expect(wildcardGroup).toBeVisible();
+    await expect(wildcardGroup.getByText("grok-imagine-*")).toBeVisible();
+    await expect(wildcardGroup.getByText("匹配 2 个")).toBeVisible();
+    await expect(wildcardGroup.getByRole("button", { name: "全部移除" })).toHaveCount(0);
+
+    await expect(allowedGroup).toBeVisible();
+    await expect(excludedGroup).toBeVisible();
+    await expect(excludedGroup.getByText("qwen-retired-*")).toBeVisible();
+    await expect(excludedGroup.getByText("grok-imagine-*")).toHaveCount(0);
+
+    if (cfg.width === 1280 && cfg.theme === "light") {
+      await toggleUnlisted.evaluate((el) => el.scrollIntoView({ block: "start" }));
+      await page.waitForTimeout(150);
+      await page.screenshot({ path: saveShot("wildcard-expanded-1280-light.png") });
+
+      const removeAllExcluded = excludedGroup.getByTestId("unlisted-rules-remove-all-excluded");
+      await removeAllExcluded.click();
+      const confirmDialog = page.getByRole("dialog").filter({ hasText: "移除全部未提供的已排除条目？" });
+      await expect(confirmDialog).toBeVisible();
+      await confirmDialog.getByRole("button", { name: "取消" }).click();
+      await expect(excludedGroup.getByText("qwen-retired-*")).toBeVisible();
+
+      await removeAllExcluded.click();
+      await expect(confirmDialog).toBeVisible();
+      await confirmDialog.getByRole("button", { name: "全部移除" }).click();
+      await expect(excludedGroup).toHaveCount(0);
+      // 生效中的通配规则不受「全部移除」影响，被拦住的模型依然禁用未勾选
+      await expect(wildcardGroup.getByText("grok-imagine-*")).toBeVisible();
+      await expect(allowedGroup).toBeVisible();
+      const blockedCheckbox = dialog.getByRole("checkbox", { name: "grok-imagine-video-1.5" });
+      await expect(blockedCheckbox).not.toBeChecked();
+      await expect(blockedCheckbox).toBeDisabled();
+    }
+
+    // 收起后滚动到表格底部，验证最后一行完整露出并能勾选
+    await toggleUnlisted.click();
+    await expect(toggleUnlisted).toHaveAttribute("aria-expanded", "false");
+    const lastRow = dialog.getByRole("table", { name: "允许模型" }).getByRole("row").last();
+    await expect(lastRow).toContainText("qwen3-coder-plus");
+    const lastCheckbox = lastRow.getByRole("checkbox");
+    await viewport.evaluate((el) => {
+      el.scrollTop = el.scrollHeight;
+    });
+    await lastCheckbox.scrollIntoViewIfNeeded();
+    await expect(lastCheckbox).toBeVisible();
+    const beforeChecked = await lastCheckbox.isChecked();
+    await lastCheckbox.click();
+    expect(await lastCheckbox.isChecked()).toBe(!beforeChecked);
+    await lastCheckbox.click();
+
+    // 底部取消/保存按钮始终在弹窗底栏可见
+    await expect(dialog.getByRole("button", { name: "取消" })).toBeVisible();
+    await expect(dialog.getByTestId("group-editor-save-button")).toBeVisible();
   });
 }
+
+test("renders Russian follow-upstream switch label on a single line (1280 light)", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await setupChannelGroupsMock(page, { theme: "light", language: "ru" });
+  const dialog = await openProductionGroupModelsTab(page, "ru");
+
+  const label = dialog.locator("label", { hasText: "Следовать за новыми моделями апстрима" });
+  await expect(label).toBeVisible();
+  const lineCount = await label.evaluate((el) => {
+    const textNode = el.firstChild;
+    if (!textNode || textNode.nodeType !== Node.TEXT_NODE) return 0;
+    const range = document.createRange();
+    range.selectNodeContents(textNode);
+    return range.getClientRects().length;
+  });
+  expect(lineCount).toBe(1);
+
+  const overflowX = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflowX).toBeLessThanOrEqual(0);
+  await page.waitForTimeout(150);
+  await page.screenshot({ path: saveShot("russian-1280-light.png") });
+});
+
+test("verifies empty unlisted rules, no channels, basic members, and virtual models", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+
+  // 没有失效条目
+  await setupChannelGroupsMock(page, { theme: "light", withUnlisted: false, withChannels: true });
+  const dialogNoUnlisted = await openProductionGroupModelsTab(page);
+  await expect(dialogNoUnlisted.getByTestId("unlisted-rules-toggle")).toHaveCount(0);
+
+  // 基础配置页签成员表图标
+  await dialogNoUnlisted.getByRole("tab", { name: "基础配置" }).click();
+  await expect(dialogNoUnlisted.getByTestId("model-icon").first()).toBeVisible();
+
+  // 还没选渠道
+  await setupChannelGroupsMock(page, { theme: "light", withUnlisted: false, withChannels: false });
+  const dialogNoChannels = await openProductionGroupModelsTab(page);
+  await expect(dialogNoChannels.getByText(/请先在基础配置中选择渠道/)).toBeVisible();
+
+  // 虚拟模型页与编辑弹窗下拉图标
+  await page.goto("/#/models");
+  await page.getByRole("tab", { name: "虚拟模型" }).click();
+  await expect(page.getByText("auto-coding")).toBeVisible();
+  await expect(page.getByTestId("model-icon").first()).toBeVisible();
+
+  const vmRow = page.getByRole("row", { name: /auto-coding/ });
+  await vmRow.getByRole("button", { name: /编辑|Edit/ }).click();
+  const vmDialog = page.getByRole("dialog");
+  await expect(vmDialog).toBeVisible();
+  await vmDialog.getByRole("combobox", { name: /第 1 个成员的模型|Model of member 1/ }).click();
+  await expect(page.getByRole("listbox").getByTestId("model-icon").first()).toBeVisible();
+});
