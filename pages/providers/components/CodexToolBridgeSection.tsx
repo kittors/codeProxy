@@ -36,7 +36,7 @@ export function CodexToolBridgeSection({
   if (!supported && !present) return null;
 
   return (
-    <section className="rounded-xl bg-sn-raised/70 px-4 py-3">
+    <section>
       <button
         type="button"
         aria-expanded={expanded}
@@ -55,7 +55,7 @@ export function CodexToolBridgeSection({
       </button>
 
       {expanded ? (
-        <div className="mt-3 pt-1">
+        <div className="mt-3">
           <ToggleSwitch
             label={t("providers.codex_tool_bridge_label")}
             description={t("providers.codex_tool_bridge_hint")}
