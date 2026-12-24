@@ -186,14 +186,24 @@ describe("DataGrid Satin incremental row motion", () => {
     rerender(<Grid live rows={[row("a"), row("c")]} />);
     expect(rowEl("b")).toHaveAttribute("data-leaving", "true");
 
+    const leaving = rowEl("b")!;
+    const removed: Node[] = [];
+    const observer = new MutationObserver((records) => {
+      for (const rec of records) removed.push(...rec.removedNodes);
+    });
+    observer.observe(body(), { childList: true });
+
     act(() => {
       vi.advanceTimersByTime(100);
     });
     expect(() => {
       rerender(<Grid live rows={[row("a"), row("c")]} />);
     }).not.toThrow();
+    for (const rec of observer.takeRecords()) removed.push(...rec.removedNodes);
+    observer.disconnect();
 
     expect(keys()).toEqual(["a", "b", "c"]);
+    expect(removed).not.toContain(leaving);
     expect(rowEl("b")).toHaveAttribute("data-leaving", "true");
 
     act(() => {
@@ -234,5 +244,37 @@ describe("DataGrid Satin incremental row motion", () => {
     expect(removed).not.toContain(x);
     expect(removed).not.toContain(a);
     expect(removed).not.toContain(c);
+  });
+
+  test("live 表收拢与展开途中打开减弱动态时，会同步清掉进场标记和行内变量", () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<Grid live rows={[row("a"), row("b"), row("c")]} />);
+    rerender(<Grid live rows={[row("x"), row("a"), row("c")]} />);
+
+    expect(rowEl("b")).toHaveAttribute("data-leaving", "true");
+    expect(rowEl("x")).toHaveAttribute("data-entering", "live");
+    expect(rowEl("x")?.style.getPropertyValue("--sn-enter-h")).not.toBe("");
+
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+    document.documentElement.classList.add("sn-reduce-motion");
+    rerender(<Grid live rows={[row("x"), row("a"), row("c")]} />);
+
+    expect(keys()).toEqual(["x", "a", "c"]);
+    expect(rowEl("b")).toBeNull();
+    for (const id of ["x", "a", "c"]) {
+      const tr = rowEl(id)!;
+      expect(tr).not.toHaveAttribute("data-entering");
+      expect(tr).not.toHaveAttribute("data-leaving");
+      expect(tr).not.toHaveAttribute("inert");
+      expect(tr).not.toHaveAttribute("style");
+    }
+
+    // 之后关闭减弱动态再刷新，原本进场中的 x 不得重新挂上进场标记。
+    document.documentElement.classList.remove("sn-reduce-motion");
+    rerender(<Grid live rows={[row("x"), row("a"), row("c")]} />);
+    expect(rowEl("x")).not.toHaveAttribute("data-entering");
+    expect(rowEl("x")).not.toHaveAttribute("style");
   });
 });

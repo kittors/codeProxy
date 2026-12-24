@@ -2050,7 +2050,11 @@ export function mountTable(wrap, o0 = {}, emit) {
       reconcileLive(prevKeys, vis, merged, PINS);
       return;
     }
-    if (liveLeaving.size) { for (const lv of liveLeaving.values()) lv.tr.remove(); clearLeaveTimers(); }
+    if (liveLeaving.size || liveEnterTimers.size) {
+      for (const lv of liveLeaving.values()) lv.tr.remove();
+      for (const k of [...liveEnterTimers.keys()]) finishEnterKey(k);
+      clearLeaveTimers();
+    }
     if (sameTree) {
       refreshAll();
       relayout(() => { placeTree(); applyVis(); syncEmpty(); });
