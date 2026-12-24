@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button, Callout, GRID_WIDTH, ModelIcon, surface } from "@code-proxy/ui";
+import { Button, Callout, GRID_WIDTH, ModelIcon } from "@code-proxy/ui";
 import { Checkbox } from "@code-proxy/ui";
 import { ToggleSwitch } from "@code-proxy/ui";
 import { OverflowTooltip } from "@code-proxy/ui";
@@ -46,6 +46,8 @@ export function ModelSelectionPanel({
   onChange,
 }: ModelSelectionPanelProps) {
   const { t } = useTranslation();
+  const autoAllowSwitchId = useId();
+  const followSwitchId = useId();
   const [confirmingAutoAllow, setConfirmingAutoAllow] = useState(false);
 
   const modelOptionIds = useMemo(() => modelOptions.map((model) => model.id), [modelOptions]);
@@ -198,85 +200,110 @@ export function ModelSelectionPanel({
 
   return (
     <>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-1 space-y-1">
-          <div className="text-sm font-semibold text-sn-label">
-            {t("channel_groups_page.allowed_models_label")}
-          </div>
-          <div className="text-xs text-sn-label3">
-            {t("channel_groups_page.allowed_models_hint")}
-          </div>
-          <div
-            data-testid="model-gate-mode-hint"
-            className={
-              selection.exclusionsSupported
-                ? "text-xs text-sn-label2"
-                : "text-xs text-amber-700 dark:text-amber-200"
-            }
-          >
-            {t(modeHintKey)}
-          </div>
+      <div className="space-y-0.5">
+        <div className="text-sm font-semibold text-sn-label">
+          {t("channel_groups_page.allowed_models_label")}
         </div>
-        {/* A backend that drops excluded-models cannot store the switch's "on"
-            state, so it is not offered there at all. */}
-        {selection.exclusionsSupported ? (
-          <ToggleSwitch
-            checked={selection.autoAllowNewModels}
-            onCheckedChange={(next) => {
-              if (next) {
-                setConfirmingAutoAllow(true);
-                return;
-              }
-              onChange((current) => setAutoAllowNewModels(current, modelOptionIds, false));
-            }}
-            disabled={!canSwitch}
-            label={t("channel_groups_page.auto_allow_new_models_label")}
-          />
-        ) : null}
+        <div className="text-xs text-sn-label3">
+          {t("channel_groups_page.allowed_models_hint")}
+        </div>
       </div>
 
-      {/* The models it would open are listed before it is turned on: discovery
-          may list models this list leaves unchecked, and those pass too. */}
-      {showFollowSwitch ? (
-        <div
-          data-testid="follow-upstream-models"
-          className={[surface({ tone: "inset", radius: "xl" }), "space-y-2 px-4 py-3"].join(" ")}
-        >
-          <ToggleSwitch
-            checked={following}
-            onCheckedChange={(next) =>
-              onChange((current) => setFollowUpstreamModels(current, next))
-            }
-            disabled={Boolean(disabled)}
-            label={t("channel_groups_page.follow_upstream_models_label")}
-            description={t("channel_groups_page.follow_upstream_models_hint")}
-          />
-          {upstreamPreview.length > 0 ? (
-            <div
-              data-testid="follow-upstream-models-preview"
-              className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-sn-label2"
-            >
-              <span>
-                {t(
-                  following
-                    ? "channel_groups_page.follow_upstream_models_preview_on"
-                    : "channel_groups_page.follow_upstream_models_preview_off",
-                  { models: "" },
-                )}
-              </span>
-              {upstreamPreview.map((model) => (
-                <span
-                  key={model}
-                  className="inline-flex min-w-0 items-center gap-1 font-mono text-sn-label"
-                >
-                  <ModelIcon modelId={model} size={14} />
-                  <span className="truncate">{model}</span>
-                </span>
-              ))}
+      {/* Both policy switches share one borderless surface and identical grid
+          alignment so titles, descriptions, and toggles line up cleanly. */}
+      <div className="divide-y divide-sn-line rounded-xl bg-sn-subtle px-4">
+        {selection.exclusionsSupported ? (
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 py-3">
+            <div className="min-w-0">
+              <label
+                htmlFor={autoAllowSwitchId}
+                className="block text-sm font-medium leading-5 text-sn-label"
+              >
+                {t("channel_groups_page.auto_allow_new_models_label")}
+              </label>
+              <p
+                data-testid="model-gate-mode-hint"
+                className="mt-0.5 text-xs leading-4 text-sn-label3"
+              >
+                {t(modeHintKey)}
+              </p>
             </div>
-          ) : null}
-        </div>
-      ) : null}
+            <ToggleSwitch
+              id={autoAllowSwitchId}
+              checked={selection.autoAllowNewModels}
+              onCheckedChange={(next) => {
+                if (next) {
+                  setConfirmingAutoAllow(true);
+                  return;
+                }
+                onChange((current) => setAutoAllowNewModels(current, modelOptionIds, false));
+              }}
+              disabled={!canSwitch}
+            />
+          </div>
+        ) : (
+          <div className="py-3">
+            <p
+              data-testid="model-gate-mode-hint"
+              className="text-xs leading-4 text-amber-700 dark:text-amber-200"
+            >
+              {t(modeHintKey)}
+            </p>
+          </div>
+        )}
+
+        {/* The models it would open are listed before it is turned on: discovery
+            may list models this list leaves unchecked, and those pass too. */}
+        {showFollowSwitch ? (
+          <div data-testid="follow-upstream-models" className="py-3">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6">
+              <div className="min-w-0">
+                <label
+                  htmlFor={followSwitchId}
+                  className="block text-sm font-medium leading-5 text-sn-label"
+                >
+                  {t("channel_groups_page.follow_upstream_models_label")}
+                </label>
+                <p className="mt-0.5 text-xs leading-4 text-sn-label3">
+                  {t("channel_groups_page.follow_upstream_models_hint")}
+                </p>
+              </div>
+              <ToggleSwitch
+                id={followSwitchId}
+                checked={following}
+                onCheckedChange={(next) =>
+                  onChange((current) => setFollowUpstreamModels(current, next))
+                }
+                disabled={Boolean(disabled)}
+              />
+            </div>
+            {upstreamPreview.length > 0 ? (
+              <div
+                data-testid="follow-upstream-models-preview"
+                className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-sn-label2"
+              >
+                <span>
+                  {t(
+                    following
+                      ? "channel_groups_page.follow_upstream_models_preview_on"
+                      : "channel_groups_page.follow_upstream_models_preview_off",
+                    { models: "" },
+                  )}
+                </span>
+                {upstreamPreview.map((model) => (
+                  <span
+                    key={model}
+                    className="inline-flex min-w-0 items-center gap-1 font-mono text-sn-label"
+                  >
+                    <ModelIcon modelId={model} size={14} />
+                    <span className="truncate">{model}</span>
+                  </span>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
 
       {/* Turning auto-allow on widens the group to every model its channels
           serve, now and later, so it is spelled out and confirmed. Following
@@ -309,12 +336,7 @@ export function ModelSelectionPanel({
       ) : null}
 
       {needsChannels ? (
-        <div
-          className={[
-            surface({ tone: "inset", radius: "xl" }),
-            "px-4 py-6 text-sm text-sn-label3",
-          ].join(" ")}
-        >
+        <div className="rounded-xl bg-sn-subtle px-4 py-6 text-sm text-sn-label3">
           {t("channel_groups_page.models_need_channels")}
         </div>
       ) : (
