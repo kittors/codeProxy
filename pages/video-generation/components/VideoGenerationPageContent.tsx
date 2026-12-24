@@ -7,8 +7,10 @@ import {
   Card,
   CodeBlock,
   DataGrid,
-  GRID_WIDTH,
+  PageHeader,
+  surface,
   Tabs,
+  TabsContent,
   TabsList,
   TabsTrigger,
   type DataGridColumn,
@@ -52,94 +54,107 @@ export function VideoGenerationPageContent() {
   );
   // `available` is undefined on an older server, which must not disable a working page.
   const anyModelAvailable = models.some((entry) => entry.available !== false);
+  const disabled = !modelsError && models.length > 0 && !anyModelAvailable;
 
   return (
-    <div className="space-y-6">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold text-sn-label">
-          {t("video_generation.title")}
-        </h1>
-        <p className="text-sm text-sn-label3">
-          {t("video_generation.description")}
-        </p>
-      </header>
-
-      {/* flat：整页内容原来包在一张大卡片里；外壳内容区就是页面面板，不再多套一层。 */}
-      <Card flat>
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0 space-y-1">
-            <h2 className="text-base font-semibold text-sn-label">
-              {t("video_generation.call_title")}
-            </h2>
-            <p className="text-sm text-sn-label3">
-              {t("video_generation.call_description")}
-            </p>
-          </div>
-          <Button onClick={() => setTestOpen(true)} disabled={models.length === 0 || !anyModelAvailable}>
+    <div className="flex min-w-0 flex-col">
+      <PageHeader
+        title={t("shell.nav_video_generation")}
+        description={t("video_generation.call_description")}
+        actions={
+          <Button
+            variant="primary"
+            size="md"
+            onClick={() => setTestOpen(true)}
+            disabled={models.length === 0 || !anyModelAvailable}
+          >
             {t("video_generation.test_button")}
           </Button>
-        </div>
+        }
+      />
 
+      <div className="space-y-4">
         {modelsError ? (
-          <Callout tone="danger" role="alert" className="mt-4">
+          <Callout tone="danger" role="alert">
             {modelsError}
           </Callout>
         ) : null}
 
-        {!modelsError && models.length > 0 && !anyModelAvailable ? (
-          <Callout tone="warning" className="mt-4">
+        {disabled ? (
+          <Callout tone="warning">
             {t("video_generation.no_channel_hint")}
           </Callout>
         ) : null}
 
-        <div className="mt-5">
-          <Tabs value={mode} onValueChange={(value) => setMode(value as VideoEndpointDoc["mode"])}>
-            <TabsList>
-              {VIDEO_ENDPOINT_DOCS.map((entry) => (
-                <TabsTrigger key={entry.mode} value={entry.mode}>
-                  {t(`video_generation.${entry.titleKey}`)}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
-        </div>
+        <div
+          data-testid={disabled ? "video-generation-disabled-state" : undefined}
+          className={disabled ? "space-y-4 opacity-60" : "space-y-4"}
+          aria-disabled={disabled}
+        >
+          <Card title={t("video_generation.call_title")}>
+            <div className="space-y-4">
+              <Tabs
+                value={mode}
+                size="sm"
+                onValueChange={(value) => setMode(value as VideoEndpointDoc["mode"])}
+              >
+                <TabsList>
+                  {VIDEO_ENDPOINT_DOCS.map((entry) => (
+                    <TabsTrigger key={entry.mode} value={entry.mode}>
+                      {t(`video_generation.${entry.titleKey}`)}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+                {VIDEO_ENDPOINT_DOCS.map((entry) => (
+                  <TabsContent key={entry.mode} value={entry.mode} className="mt-4">
+                    <div className="space-y-4">
+                      <div className="space-y-2">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <h4 className="text-sm font-semibold leading-5 text-sn-label">
+                              {t(`video_generation.${entry.titleKey}`)}
+                            </h4>
+                            <p className="mt-1 text-xs leading-4 text-sn-label3">
+                              {t(`video_generation.${entry.descriptionKey}`)}
+                            </p>
+                          </div>
+                          <div className="flex max-w-full items-center gap-2 font-mono text-xs text-sn-label2">
+                            <span className="rounded bg-sn-subtle px-2 py-0.5 font-semibold text-sn-label">
+                              {entry.method}
+                            </span>
+                            <span className="truncate">{entry.path}</span>
+                          </div>
+                        </div>
+                      </div>
 
-        <div className="mt-4 rounded-xl border border-sn-line bg-sn-raised p-4">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="min-w-0">
-              <h3 className="text-sm font-semibold text-sn-label">
-                {t(`video_generation.${doc.titleKey}`)}
-              </h3>
-              <p className="mt-1 text-sm text-sn-label3">
-                {t(`video_generation.${doc.descriptionKey}`)}
+                      <div className="space-y-3">
+                        <CodeBlock code={entry.curl} label="curl" />
+                      </div>
+                    </div>
+                  </TabsContent>
+                ))}
+              </Tabs>
+
+              <p className="text-xs leading-5 text-sn-label3">
+                {t("video_generation.status_endpoint_hint", { path: VIDEO_STATUS_PATH })}
               </p>
             </div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-sn-line bg-sn-raised px-3 py-1 font-mono text-xs text-sn-label2">
-              <span className="font-semibold text-sn-label">
-                {doc.method}
-              </span>
-              {doc.path}
-            </span>
+          </Card>
+
+          <div className="grid gap-4 2xl:grid-cols-2">
+            <SpecTable
+              title={t("video_generation.request_params_title")}
+              rows={doc.requestRows}
+              tableId="video-request-params"
+            />
+            <SpecTable
+              title={t("video_generation.response_schema_title")}
+              rows={doc.responseRows}
+              tableId="video-response-schema"
+            />
           </div>
         </div>
-
-        <CodeBlock code={doc.curl} label="curl" className="mt-4" />
-
-        <p className="mt-3 text-xs text-sn-label3">
-          {t("video_generation.status_endpoint_hint", { path: VIDEO_STATUS_PATH })}
-        </p>
-
-        <SpecTable
-          title={t("video_generation.request_params_title")}
-          rows={doc.requestRows}
-          tableId="video-request-params"
-        />
-        <SpecTable
-          title={t("video_generation.response_schema_title")}
-          rows={doc.responseRows}
-          tableId="video-response-schema"
-        />
-      </Card>
+      </div>
 
       <VideoGenerationTestModal
         open={testOpen}
@@ -167,28 +182,40 @@ function SpecTable({
       {
         id: "name",
         header: t("video_generation.table_param"),
-        width: GRID_WIDTH.badgeStacked,
-        cell: (row) => <span className="min-w-0 break-all font-mono text-xs">{row.name}</span>,
+        width: 148,
+        minWidth: 112,
+        cell: (row) => (
+          <span className="min-w-0 whitespace-normal break-all font-mono text-xs leading-4 text-sn-label">
+            {row.name}
+          </span>
+        ),
       },
       {
         id: "type",
         header: t("video_generation.table_type"),
-        width: GRID_WIDTH.badge,
-        cell: (row) => <span className="truncate font-mono text-xs">{row.type}</span>,
+        width: 68,
+        minWidth: 56,
+        cell: (row) => <span className="truncate font-mono text-xs text-sn-label2">{row.type}</span>,
       },
       {
         id: "required",
         header: t("video_generation.table_required"),
-        width: GRID_WIDTH.badge,
-        cell: (row) => (row.required ? t("common.yes") : t("common.no")),
+        width: 104,
+        minWidth: 96,
+        cell: (row) => (
+          <span className="text-xs text-sn-label2">
+            {row.required ? t("common.yes") : t("common.no")}
+          </span>
+        ),
       },
       {
         id: "description",
         header: t("video_generation.table_description"),
-        width: 240,
+        width: 312,
+        minWidth: 240,
         grow: true,
         cell: (row) => (
-          <span className="text-xs leading-5">
+          <span className="whitespace-normal text-xs leading-4 text-sn-label2">
             {t(`video_generation.${row.descriptionKey}`)}
             {row.defaultValue ? ` (${t("video_generation.table_default")}: ${row.defaultValue})` : ""}
           </span>
@@ -199,16 +226,23 @@ function SpecTable({
   );
 
   return (
-    <section className="mt-6 space-y-2">
-      <h3 className="text-sm font-semibold text-sn-label">{title}</h3>
-      <DataGrid
-        id={tableId}
-        frame={false}
-        label={title}
-        columns={columns}
-        rows={rows}
-        rowKey={(row) => row.name}
-      />
-    </section>
+    <div
+      data-testid="video-generation-spec-card"
+      className={`overflow-hidden p-4 ${surface({ radius: "xl" })}`}
+    >
+      <h4 className="text-base font-semibold leading-6 text-sn-label">{title}</h4>
+      <div className="mt-3">
+        <DataGrid<SpecRow>
+          id={tableId}
+          frame={false}
+          density="compact"
+          fitColumns
+          label={title}
+          columns={columns}
+          rows={rows}
+          rowKey={(row) => row.name}
+        />
+      </div>
+    </div>
   );
 }

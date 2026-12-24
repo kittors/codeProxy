@@ -11,6 +11,8 @@ import {
   DataGrid,
   GRID_WIDTH,
   GridRowActions,
+  StatusTag,
+  Tag,
   gridRowActionsColumn,
   type DataGridColumn,
 } from "@code-proxy/ui";
@@ -50,11 +52,11 @@ export function SharedProxiesSection({
       {
         id: "name",
         header: t("proxies.name"),
-        width: GRID_WIDTH.nameStacked,
+        width: GRID_WIDTH.name,
         cell: (entry) => (
           <div className="min-w-0">
             <div className="flex min-w-0 items-center gap-1.5">
-              <p className="truncate font-semibold text-sn-label">{entry.name}</p>
+              <p className="truncate leading-5 font-semibold text-sn-label">{entry.name}</p>
               {entry.overridden ? (
                 <SharingNoticeBadge
                   tone="warning"
@@ -64,40 +66,42 @@ export function SharedProxiesSection({
                 />
               ) : null}
             </div>
-            <p className="mt-1 truncate font-mono text-xs text-sn-label3">{entry.id}</p>
+            <p className="truncate text-xs leading-4 text-sn-label3">
+              <span className="font-mono leading-none">{entry.id}</span>
+            </p>
           </div>
         ),
       },
       {
         id: "endpoint",
         header: t("proxies.endpoint_label"),
-        width: GRID_WIDTH.badgeGroup,
+        width: 248,
+        minWidth: 220,
+        grow: 1,
         cell: (entry) => (
           <div className="flex min-w-0 items-center gap-2">
-            <span className="rounded-full bg-sn-label/[0.05] px-2 py-0.5 text-xs font-semibold text-sn-label2 dark:bg-white/[0.07]">
-              {proxyProtocol(entry.maskedUrl)}
+            <Tag>{proxyProtocol(entry.maskedUrl)}</Tag>
+            <span className="min-w-0 truncate text-sm text-sn-label2">
+              <span className="font-mono text-xs leading-none">{proxyEndpoint(entry)}</span>
             </span>
-            <span className="truncate font-mono text-xs text-sn-label2">{proxyEndpoint(entry)}</span>
           </div>
         ),
       },
       {
         id: "enabled",
         header: t("proxies.shared_status_label"),
-        width: GRID_WIDTH.badge,
+        width: GRID_WIDTH.status,
         cell: (entry) =>
           entry.enabled ? (
-            <span className="text-xs text-sn-label2">{t("proxies.shared_status_enabled")}</span>
+            <StatusTag tone="ok">{t("proxies.shared_status_enabled")}</StatusTag>
           ) : (
-            <span className="inline-flex rounded-full bg-amber-500/10 px-2 py-0.5 text-xs font-semibold text-amber-700 dark:text-amber-300">
-              {t("proxies.disabled")}
-            </span>
+            <StatusTag tone="neutral">{t("proxies.disabled")}</StatusTag>
           ),
       },
       {
         id: "status",
         header: t("proxies.latency"),
-        width: GRID_WIDTH.badgeStacked,
+        width: GRID_WIDTH.compact,
         cell: (entry) =>
           entry.overridden ? (
             <span className="text-xs text-sn-label3">--</span>
@@ -110,7 +114,7 @@ export function SharedProxiesSection({
             {
               id: "egress",
               header: t("proxies.egress_column"),
-              width: GRID_WIDTH.name,
+              width: GRID_WIDTH.badgeStacked,
               // 被覆盖的共享代理本租户的账号用不到，停用的不承载流量，都没有熔断可言。
               cell: (entry: SharedProxyEntry) =>
                 entry.enabled && !entry.overridden ? (

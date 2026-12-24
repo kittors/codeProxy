@@ -45,7 +45,7 @@ describe("API key dialogs", () => {
   test("create: an empty name is flagged on the field, not in a toast", async () => {
     const onSubmit = vi.fn(async () => undefined);
     render(<FormHarness editMode={false} initial={makeEmptyApiKeyForm("sk-new")} onSubmit={onSubmit} />);
-    const dialog = screen.getByRole("dialog", { name: "Create API Key" });
+    const dialog = screen.getByRole("dialog", { name: "New API Key" });
 
     await userEvent.click(within(dialog).getByRole("button", { name: "Create" }));
     expect(onSubmit).not.toHaveBeenCalled();

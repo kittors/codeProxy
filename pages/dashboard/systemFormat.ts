@@ -1,28 +1,40 @@
-/** 系统监控与节点视图共用的数值格式。 */
+/** 系统监控与节点视图共用的数值格式，统一委托 @code-proxy/domain。 */
+import {
+  formatByteRate,
+  formatBytes as formatDomainBytes,
+  formatDuration,
+  formatDurationMs,
+} from "@code-proxy/domain";
 
 export function formatBytes(bytes: number): string {
-  if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
-  const units = ["B", "KB", "MB", "GB", "TB"];
-  const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
-  return `${(bytes / Math.pow(1024, i)).toFixed(i > 0 ? 1 : 0)} ${units[i]}`;
+  return formatDomainBytes(bytes);
 }
 
 export function formatRate(bps: number): string {
-  if (bps < 1024) return `${bps.toFixed(0)} B/s`;
-  if (bps < 1024 * 1024) return `${(bps / 1024).toFixed(1)} KB/s`;
-  return `${(bps / 1024 / 1024).toFixed(2)} MB/s`;
+  return formatByteRate(bps);
 }
 
-export function formatUptime(s: number): string {
-  const d = Math.floor(s / 86400);
-  const h = Math.floor((s % 86400) / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  if (d > 0) return `${d}d ${h}h ${m}m`;
-  if (h > 0) return `${h}h ${m}m`;
-  return `${m}m`;
+export function formatUptime(s: number, locale = "en"): string {
+  const total = Math.max(0, Math.floor(Number.isFinite(s) ? s : 0));
+  const normalized = locale.toLowerCase();
+  if (normalized.startsWith("zh")) {
+    const days = Math.floor(total / 86_400);
+    const hours = Math.floor((total % 86_400) / 3_600);
+    const minutes = Math.floor((total % 3_600) / 60);
+    const secs = total % 60;
+    const parts: string[] = [];
+    if (days > 0) parts.push(`${days} 天`);
+    if (hours > 0) parts.push(`${hours} 小时`);
+    if (minutes > 0) parts.push(`${minutes} 分`);
+    if (parts.length === 0) parts.push(`${secs} 秒`);
+    return parts.join(" ");
+  }
+  if (normalized.startsWith("ru")) {
+    return formatDuration(total, { style: "long", locale: "ru" });
+  }
+  return formatDuration(total, { style: "short" });
 }
 
 export function formatMs(ms: number): string {
-  if (ms < 1000) return `${Math.round(ms)}ms`;
-  return `${(ms / 1000).toFixed(2)}s`;
+  return formatDurationMs(ms, { fixedSecondsDigits: 2 });
 }

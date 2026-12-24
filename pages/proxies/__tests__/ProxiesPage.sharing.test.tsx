@@ -363,12 +363,12 @@ describe("ProxiesPage platform sharing", () => {
       renderPage();
 
       await screen.findByText("Platform SG");
-      await userEvent.click(screen.getByRole("button", { name: /add proxy/i }));
-      const dialog = await screen.findByRole("dialog", { name: /add proxy/i });
+      await userEvent.click(screen.getByRole("button", { name: /new proxy/i }));
+      const dialog = await screen.findByRole("dialog", { name: /new proxy/i });
       await userEvent.type(within(dialog).getByLabelText(/^name/i), "Tokyo");
       await userEvent.click(within(dialog).getByLabelText("Host"));
       await userEvent.paste("http://198.51.100.20:3128");
-      await userEvent.click(within(dialog).getByRole("button", { name: /^save$/i }));
+      await userEvent.click(within(dialog).getByRole("button", { name: /^create$/i }));
 
       await waitFor(() => expect(mocks.put).toHaveBeenCalled());
       const body = mocks.put.mock.calls.at(-1)?.[1] as {

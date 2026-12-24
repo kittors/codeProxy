@@ -60,8 +60,8 @@ export function AuthFilesToolbarActions({
   onCardColumnsChange,
 }: AuthFilesToolbarActionsProps) {
   return (
-    <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-      <MaskToggleButton masked={masked} onToggle={onToggleMask} />
+    <div className="flex shrink-0 flex-wrap items-center gap-1">
+      <MaskToggleButton masked={masked} variant="ghost" onToggle={onToggleMask} />
       <HoverTooltip content={t("auth_files.group_overview_button")}>
         <Button
           variant="ghost"
@@ -72,9 +72,9 @@ export function AuthFilesToolbarActions({
           title={t("auth_files.group_overview_button")}
         >
           {groupOverviewLoading ? (
-            <Loader2 size={15} className="animate-spin" />
+            <Loader2 size={16} className="animate-spin" />
           ) : (
-            <BarChart3 size={15} />
+            <BarChart3 size={16} />
           )}
         </Button>
       </HoverTooltip>
@@ -88,7 +88,7 @@ export function AuthFilesToolbarActions({
           title={t("auth_files.refresh")}
         >
           <RefreshCw
-            size={15}
+            size={16}
             className={refreshSpinning ? "animate-spin" : ""}
           />
         </Button>
@@ -103,9 +103,9 @@ export function AuthFilesToolbarActions({
           title={t("auth_files.paste_json")}
         >
           {uploading ? (
-            <Loader2 size={15} className="animate-spin" />
+            <Loader2 size={16} className="animate-spin" />
           ) : (
-            <ClipboardPaste size={15} />
+            <ClipboardPaste size={16} />
           )}
         </Button>
       </HoverTooltip>
@@ -117,7 +117,7 @@ export function AuthFilesToolbarActions({
           aria-label={t("auth_files_page.add_oauth")}
           title={t("auth_files_page.add_oauth")}
         >
-          <Plus size={15} />
+          <Plus size={16} />
         </Button>
       </HoverTooltip>
       {onOpenWarmupPolicy ? (
@@ -129,7 +129,7 @@ export function AuthFilesToolbarActions({
             aria-label={t("antigravity_quota.warmup_policy_title")}
             title={t("antigravity_quota.warmup_policy_title")}
           >
-            <Zap size={15} />
+            <Zap size={16} />
           </Button>
         </HoverTooltip>
       ) : null}
@@ -161,9 +161,9 @@ export function AuthFilesToolbarActions({
           title={t("auth_files.upload")}
         >
           {uploading ? (
-            <Loader2 size={15} className="animate-spin" />
+            <Loader2 size={16} className="animate-spin" />
           ) : (
-            <Upload size={15} />
+            <Upload size={16} />
           )}
         </Button>
       </HoverTooltip>

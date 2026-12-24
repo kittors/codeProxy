@@ -3,6 +3,7 @@ import {
   Button,
   Callout,
   Card,
+  PageHeader,
   Tabs,
   TabsContent,
   TabsList,
@@ -27,13 +28,12 @@ export function IdentityFingerprintPage() {
   const state = useIdentityFingerprintState();
 
   return (
-    <div className="space-y-4 overflow-x-hidden">
-      <Card
-        flat
-        title={t("identity_fingerprint.title")}
+    <div className="overflow-x-hidden">
+      <PageHeader
+        title={t("shell.nav_identity_fingerprint")}
         description={t("identity_fingerprint.description")}
-        loading={state.loading}
-      >
+      />
+      <Card flat loading={state.loading}>
         <Tabs value={state.tab} onValueChange={(next) => state.setTab(next as ProviderTab)}>
           <TabsList>
             {PROVIDERS.map((provider) => (

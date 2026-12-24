@@ -102,19 +102,32 @@ export function VendorIcon({
         alt=""
         width={size}
         height={size}
-        className={INVERT_IN_DARK.has(prefix) ? "invert" : undefined}
+        style={{ width: size, height: size }}
+        className={INVERT_IN_DARK.has(prefix) ? "shrink-0 object-contain invert" : "shrink-0 object-contain"}
       />
     );
   }
   return (
     <>
-      <img src={icons.light} alt="" width={size} height={size} className="dark:hidden" />
+      <img
+        src={icons.light}
+        alt=""
+        width={size}
+        height={size}
+        style={{ width: size, height: size }}
+        className="shrink-0 object-contain dark:hidden"
+      />
       <img
         src={icons.dark}
         alt=""
         width={size}
         height={size}
-        className={INVERT_IN_DARK.has(prefix) ? "hidden dark:block dark:invert" : "hidden dark:block"}
+        style={{ width: size, height: size }}
+        className={
+          INVERT_IN_DARK.has(prefix)
+            ? "hidden shrink-0 object-contain dark:block dark:invert"
+            : "hidden shrink-0 object-contain dark:block"
+        }
       />
     </>
   );

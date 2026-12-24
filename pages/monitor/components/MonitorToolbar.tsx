@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Activity, KeyRound, RefreshCw, Timer, UserRound, X } from "@code-proxy/ui/icons";
+import { KeyRound, RefreshCw, Timer, UserRound, X } from "@code-proxy/ui/icons";
 import {
   MONITOR_RANGE_KEYS,
   type MonitorFilterOption,
@@ -9,13 +9,15 @@ import {
 } from "@code-proxy/api-client";
 import { VendorIcon } from "@code-proxy/assets";
 import {
-  iconHueClass,
   Button,
+  PageHeader,
   SearchableCheckboxMultiSelect,
   Select,
+  StatusTag,
   Tabs,
   TabsList,
   TabsTrigger,
+  iconHueClass,
   type SearchableCheckboxMultiSelectOption,
 } from "@code-proxy/ui";
 import { isLegacyRangeSupported } from "../model/legacyOverview";
@@ -59,22 +61,15 @@ export function MonitorToolbar(props: MonitorToolbarProps) {
   const { query, overview, legacy } = props;
 
   return (
-    <section className="relative space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight text-sn-label">
-              <Activity size={18} aria-hidden="true" className={`text-sn-label3 ${iconHueClass(Activity)}`} />
-              {t("monitor_center.title")}
-            </h2>
-            <LiveStatus {...props} t={t} />
-          </div>
-          <p className="mt-1 text-xs text-sn-label3">{rangeCaption(overview, legacy, t)}</p>
-        </div>
-        <div className="flex items-center gap-2">
+    <PageHeader
+      title={t("shell.nav_monitor")}
+      meta={<LiveStatus {...props} t={t} />}
+      description={rangeCaption(overview, legacy, t)}
+      actions={
+        <>
           <div className="w-32">
             <Select
-              size="sm"
+              size="default"
               value={String(props.refreshSeconds)}
               onChange={(value) =>
                 props.onRefreshSecondsChange(Number(value) as MonitorRefreshSeconds)
@@ -94,62 +89,64 @@ export function MonitorToolbar(props: MonitorToolbarProps) {
               }))}
             />
           </div>
-          <Button size="sm" onClick={props.onRefresh} disabled={props.refreshing}>
+          <Button variant="secondary" size="md" onClick={props.onRefresh} disabled={props.refreshing}>
             <RefreshCw
-              size={14}
+              size={16}
               aria-hidden="true"
               className={props.refreshing ? "motion-safe:animate-spin" : undefined}
             />
             {t("monitor_center.refresh")}
           </Button>
+        </>
+      }
+    >
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <Tabs
+            value={query.range}
+            onValueChange={(value) => props.onRangeChange(value as MonitorRangeKey)}
+            size="sm"
+          >
+            <TabsList aria-label={t("monitor_center.range_label")}>
+              {MONITOR_RANGE_KEYS.map((range) => (
+                <TabsTrigger
+                  key={range}
+                  value={range}
+                  disabled={legacy && !isLegacyRangeSupported(range)}
+                  className="disabled:cursor-not-allowed disabled:opacity-35"
+                >
+                  {t(`monitor_center.range.${range}`)}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+          {legacy ? null : (
+            <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
+              {DIMENSIONS.map((dimension) => (
+                <FilterSelect
+                  key={dimension}
+                  dimension={dimension}
+                  value={query[dimension]}
+                  options={overview?.filters[dimension] ?? []}
+                  onChange={(values) => props.onFilterChange(dimension, values)}
+                  t={t}
+                />
+              ))}
+            </div>
+          )}
         </div>
-      </div>
 
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <Tabs
-          value={query.range}
-          onValueChange={(value) => props.onRangeChange(value as MonitorRangeKey)}
-          size="sm"
-        >
-          <TabsList aria-label={t("monitor_center.range_label")}>
-            {MONITOR_RANGE_KEYS.map((range) => (
-              <TabsTrigger
-                key={range}
-                value={range}
-                disabled={legacy && !isLegacyRangeSupported(range)}
-                className="disabled:cursor-not-allowed disabled:opacity-35"
-              >
-                {t(`monitor_center.range.${range}`)}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
-        {legacy ? null : (
-          <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
-            {DIMENSIONS.map((dimension) => (
-              <FilterSelect
-                key={dimension}
-                dimension={dimension}
-                value={query[dimension]}
-                options={overview?.filters[dimension] ?? []}
-                onChange={(values) => props.onFilterChange(dimension, values)}
-                t={t}
-              />
-            ))}
-          </div>
-        )}
+        {hasMonitorFilters(query) ? (
+          <ActiveFilterChips
+            query={query}
+            overview={overview}
+            onRemove={props.onToggleFilter}
+            onClear={props.onClearFilters}
+            t={t}
+          />
+        ) : null}
       </div>
-
-      {hasMonitorFilters(query) ? (
-        <ActiveFilterChips
-          query={query}
-          overview={overview}
-          onRemove={props.onToggleFilter}
-          onClear={props.onClearFilters}
-          t={t}
-        />
-      ) : null}
-    </section>
+    </PageHeader>
   );
 }
 
@@ -192,11 +189,11 @@ function LiveStatus({
         ? "paused"
         : "live";
   const tagTone = {
-    updating: "sn-run",
-    failed: "sn-bad",
-    paused: "",
-    live: "sn-ok",
-  }[state];
+    updating: "run",
+    failed: "bad",
+    paused: "neutral",
+    live: "ok",
+  }[state] as "run" | "bad" | "neutral" | "ok";
   const label = {
     updating: t("monitor_center.status_updating"),
     failed: t("monitor_center.status_failed"),
@@ -207,15 +204,14 @@ function LiveStatus({
   }[state];
 
   return (
-    <span
+    <StatusTag
       role="status"
       aria-live="polite"
       title={error ?? undefined}
-      className={["sn-tag", tagTone].filter(Boolean).join(" ")}
+      tone={tagTone}
     >
-      <i aria-hidden="true" />
       {label}
-    </span>
+    </StatusTag>
   );
 }
 
@@ -327,7 +323,7 @@ function ActiveFilterChips({
         query[dimension].map((value) => (
           <span
             key={`${dimension}:${value}`}
-            className="sn-chip sn-tag !h-6 max-w-72 gap-1 !pr-1 !pl-2.5 !text-xs"
+            className="sn-chip sn-tag !h-6 max-w-72 gap-1 !pr-1 !pl-2 !text-xs"
           >
             <span className="shrink-0 text-[var(--sn-label3)]">{t(`monitor_center.filter.${dimension}`)}</span>
             <span className="truncate font-medium">{labelFor(dimension, value)}</span>
@@ -342,13 +338,14 @@ function ActiveFilterChips({
           </span>
         )),
       )}
-      <button
-        type="button"
+      <Button
+        variant="ghost"
+        size="xs"
         onClick={onClear}
-        className="sn-btn sn-ghost sn-xs ml-1 !h-6 !px-2 !text-xs text-[var(--sn-label2)]"
+        className="ml-1 text-[var(--sn-label2)]"
       >
         {t("monitor_center.filter.clear_all")}
-      </button>
+      </Button>
     </div>
   );
 }

@@ -84,12 +84,12 @@ export function PayloadRuleDryRun({
   };
 
   return (
-    <div className={surface({ radius: "2xl" })}>
-      <div className="px-5 pt-4 pb-3">
+    <div className={`${surface({ radius: "xl" })} p-4`}>
+      <div className="pb-3">
         <h3 className="text-sm font-semibold text-sn-label">{t("config_ui.payload.dry_run.title")}</h3>
         <p className="mt-0.5 text-xs leading-5 text-sn-label3">{t("config_ui.payload.dry_run.desc")}</p>
       </div>
-      <div className="space-y-3 px-5 pb-5">
+      <div className="space-y-3">
         <div className="grid gap-3 md:grid-cols-[1fr_1fr_200px]">
           <FormField
             label={t("config_ui.payload.dry_run.model")}

@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { CircleAlert, Info, RefreshCw } from "@code-proxy/ui/icons";
-import { Button, Skeleton, surface, useChartAppearanceKey, useTheme } from "@code-proxy/ui";
+import { RefreshCw } from "@code-proxy/ui/icons";
+import { Button, Callout, EmptyState, Skeleton, surface, useChartAppearanceKey, useTheme } from "@code-proxy/ui";
 import { useAuth } from "@app/providers/AuthProvider";
 import { ActivityHeatmapCard, FlowSankeyCard } from "./components/FlowHeatmapCards";
 import { FailureCard } from "./components/FailureCard";
@@ -72,7 +72,7 @@ export function MonitorPage() {
   );
 
   return (
-    <div className="space-y-4">
+    <div>
       <MonitorToolbar
         query={query}
         overview={overview}
@@ -89,23 +89,15 @@ export function MonitorPage() {
         onRefresh={data.refresh}
       />
 
+      <div className="space-y-4">
       {legacy ? (
-        <div
-          className={`${surface({ tone: "inset", radius: "2xl" })} flex items-start gap-2.5 px-4 py-3 text-sm text-sn-label2`}
-        >
-          <Info
-            size={16}
-            className="mt-0.5 shrink-0 text-sky-600 dark:text-sky-300"
-            aria-hidden="true"
-          />
-          <span>{t("monitor_center.legacy_notice")}</span>
-        </div>
+        <Callout tone="info">{t("monitor_center.legacy_notice")}</Callout>
       ) : null}
 
       {overview && health ? (
         <Fragment key={chartAppearanceKey}>
           <Rise index={0}>
-            <section className="grid gap-4 xl:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
+            <section className="grid gap-3 xl:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
               <HealthCard report={health} loading={false} legacy={legacy} />
               <LivePulseCard
                 realtime={realtime.realtime}
@@ -130,7 +122,7 @@ export function MonitorPage() {
             <TrafficTrendCard overview={overview} {...shared} />
           </Rise>
           <Rise index={3}>
-            <section className="grid gap-4 xl:grid-cols-2">
+            <section className="grid gap-3 xl:grid-cols-2">
               <LatencyCard overview={overview} {...shared} />
               <FailureCard
                 overview={overview}
@@ -151,7 +143,7 @@ export function MonitorPage() {
             />
           </Rise>
           <Rise index={5}>
-            <section className="grid gap-4 xl:grid-cols-2">
+            <section className="grid items-start gap-3 xl:grid-cols-2">
               <ChannelHealthCard
                 overview={overview}
                 {...shared}
@@ -167,30 +159,30 @@ export function MonitorPage() {
             </section>
           </Rise>
           <Rise index={6}>
-            <section className="grid gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+            <section className="grid gap-3 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
               <FlowSankeyCard overview={overview} {...shared} />
               <ActivityHeatmapCard overview={overview} {...shared} />
             </section>
           </Rise>
         </Fragment>
       ) : data.error ? (
-        <section
-          className={`${surface({ radius: "3xl" })} flex flex-col items-center gap-3 px-6 py-14 text-center`}
-          role="alert"
-        >
-          <span className="grid size-10 place-items-center rounded-full bg-rose-500/10 text-rose-600 dark:bg-rose-400/15 dark:text-rose-300">
-            <CircleAlert size={20} aria-hidden="true" />
-          </span>
-          <p className="text-sm font-medium text-sn-label">{t("monitor_center.load_failed")}</p>
-          <p className="max-w-md text-xs break-all text-sn-label3">{data.error}</p>
-          <Button size="sm" onClick={data.refresh}>
-            <RefreshCw size={14} aria-hidden="true" />
-            {t("monitor_center.retry")}
-          </Button>
+        <section className={surface({ radius: "xl" })} role="alert">
+          <EmptyState
+            scene="error"
+            title={t("monitor_center.load_failed")}
+            description={data.error}
+            action={
+              <Button size="sm" variant="secondary" onClick={data.refresh}>
+                <RefreshCw size={14} aria-hidden="true" />
+                {t("monitor_center.retry")}
+              </Button>
+            }
+          />
         </section>
       ) : (
         <MonitorSkeleton />
       )}
+      </div>
     </div>
   );
 }
@@ -210,10 +202,10 @@ function Rise({ index, children }: { index: number; children: ReactNode }) {
 
 /** 首次加载的骨架：与真实版面同一套栅格和卡片内边距（Card 默认 p-4），数据到位时不跳动。 */
 function MonitorSkeleton() {
-  const block = `${surface({ radius: "3xl" })} p-4`;
+  const block = `${surface({ radius: "xl" })} p-4`;
   return (
     <div className="space-y-4" aria-hidden="true">
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
+      <div className="grid gap-3 xl:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
         <div className={`${block} flex flex-col items-center gap-4`}>
           <Skeleton className="h-4 w-24 self-start" />
           <Skeleton className="size-32" rounded="full" />
@@ -232,7 +224,7 @@ function MonitorSkeleton() {
       </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
         {Array.from({ length: 6 }, (_, index) => (
-          <div key={index} className={`${surface({ radius: "3xl" })} space-y-3 p-4`}>
+          <div key={index} className={`${surface({ radius: "xl" })} space-y-3 p-4`}>
             <Skeleton className="h-8 w-28" rounded="lg" />
             <Skeleton className="h-6 w-20" />
             <Skeleton className="h-9" rounded="lg" />

@@ -42,7 +42,7 @@ export function ChannelCoolingField({
 
   if (layout === "inline") {
     return (
-      <div className="grid grid-cols-1 items-center gap-x-8 gap-y-2.5 py-3.5 sm:grid-cols-[minmax(0,1fr)_21rem]">
+      <div className="grid grid-cols-1 items-center gap-x-8 gap-y-2 py-3 sm:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="min-w-0">
           <p className="text-sm font-medium text-sn-label">{label}</p>
           <p className="mt-0.5 text-xs leading-5 text-sn-label3">{hint}</p>

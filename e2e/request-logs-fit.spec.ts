@@ -1,18 +1,23 @@
 import { expect, test, type Page } from "@playwright/test";
+import fs from "node:fs";
+import path from "node:path";
 
 /**
- * 请求日志的默认列在常见笔记本宽度下一屏放下（计划 104 第二阶段验收，11-18）。
+ * 请求日志的默认列在常见笔记本宽度下一屏放下：
  *
- * - 窗口 ≥1440（以及 1366）、侧栏展开：默认列全部进表格框、没有横向滚动；吞吐、费用、Agent、Token（含缓存命中）
- *   都在可视区里，不被右侧冻结的「状态」列压住。表格打开了 fitColumns，用户 / Key、模型、渠道三列会往
- *   各自的最小宽度收。
- * - 旧表格存下的列宽（v3 键，按旧列与旧根字号的实际像素）不能把新默认布局撑宽：请求日志换了偏好 id，
- *   旧键不再迁移。
- * - 更窄的窗口允许横向滚动，但冻结列朝向滚动内容的一侧有阴影：有溢出时右侧冻结列的阴影亮着，
- *   滚开起点后左侧冻结列的阴影亮着。
+ * - 窗口 ≥1366（侧栏展开）：默认列全部进表格框、没有横向滚动；吞吐、费用、Agent、Token 都直接可见，
+ *   不被右侧冻结的「状态」列压住。
+ * - 1280 宽或 1366 下额外打开「合计 Token」：放不下全部列时自动收起「吞吐」列，不把自动收起写进
+ *   cp-grid:* 存储；用户在视图菜单或表头菜单操作别的列不会误伤吞吐；手动勾回吞吐后尊重选择并持久化。
+ * - 渠道名、第二行认证方式与厂商用 Range 逐字测量真正可见字符数（扣掉省略号宽度），不用 DOM 原文猜。
+ * - 旧表格存下的列宽不能把新默认布局撑宽。
+ * - 更窄的窗口允许横向滚动，但冻结列朝向滚动内容的一侧有柔和阴影。
  */
 
 type Row = Record<string, unknown>;
+
+const PREFS_KEY = "cp-grid:request-logs.v3:v1";
+const KEEP_KEY = "cp-grid:request-logs.v3:keep-throughput";
 
 function logRows(): Row[] {
   const clients = [
@@ -22,6 +27,7 @@ function logRows(): Row[] {
   ] as const;
   return Array.from({ length: 30 }, (_, index) => {
     const [clientName, clientVersion, userAgent] = clients[index % clients.length];
+    const isLongProviderRow = index === 2;
     return {
       id: 4000 + index,
       timestamp: new Date(Date.UTC(2026, 10, 17, 8, 59 - index)).toISOString(),
@@ -31,8 +37,8 @@ function logRows(): Row[] {
       model: index % 2 ? "claude-sonnet-5-5-20261001" : "gpt-5.1-codex-max",
       source: "openai",
       channel_name: index % 2 ? "Anthropic main pool (Tokyo)" : "OpenAI fallback relay",
-      provider: index % 2 ? "claude" : "openai",
-      auth_type: index % 2 ? "oauth" : "api",
+      provider: isLongProviderRow ? "antigravity" : index % 2 ? "claude" : "openai",
+      auth_type: isLongProviderRow ? "oauth" : index % 2 ? "oauth" : "api",
       auth_index: `auth-${index}`,
       failed: index === 4,
       streaming: index % 3 !== 1,
@@ -109,7 +115,8 @@ const measure = (page: Page) =>
     const viewport = document.querySelector<HTMLElement>(".sn-tbl-sc");
     if (!viewport) throw new Error("grid viewport missing");
     const rect = viewport.getBoundingClientRect();
-    const header = (id: string) => document.querySelector(`.sn-tbl-wrap thead th[data-col="${id}"]`)?.getBoundingClientRect() ?? null;
+    const header = (id: string) =>
+      document.querySelector(`.sn-tbl-wrap thead th[data-col="${id}"]`)?.getBoundingClientRect() ?? null;
     const status = header("status");
     const columns = Object.fromEntries(
       ["agent", "tokens", "latency", "throughput", "cost"].map((id) => {
@@ -128,11 +135,17 @@ const measure = (page: Page) =>
     return { overflowX: viewport.scrollWidth - viewport.clientWidth, columns };
   });
 
+const saveShotIfEnabled = async (page: Page, filename: string) => {
+  if (process.env.SAVE_REQUEST_LOG_SHOTS !== "1") return;
+  const dir = path.resolve("test-results/request-logs");
+  fs.mkdirSync(dir, { recursive: true });
+  await page.screenshot({ path: path.join(dir, filename) });
+};
+
 for (const [width, height] of [
   [1470, 800],
   [1440, 900],
   [1366, 768],
-  [1280, 720],
 ]) {
   test(`${width}×${height}：请求日志默认列一屏放下，吞吐、费用、Agent、Token 都直接可见`, async ({ page }) => {
     await page.setViewportSize({ width, height });
@@ -149,8 +162,277 @@ for (const [width, height] of [
       .locator('.sn-tbl-wrap thead th[data-col="status"]')
       .evaluate((node) => getComputedStyle(node, "::before").opacity);
     expect(shadow).toBe("0");
+
+    if (width === 1470) {
+      await saveShotIfEnabled(page, "1470-default.png");
+      if (process.env.SAVE_REQUEST_LOG_SHOTS === "1") {
+        const headers = await page.evaluate(() =>
+          [...document.querySelectorAll(".sn-tbl-wrap thead th[data-col]")].map((th) => ({
+            col: th.getAttribute("data-col"),
+            text: (th.textContent || "").trim(),
+            width: Math.round(th.getBoundingClientRect().width * 100) / 100,
+          })),
+        );
+        console.log(`AFTER_1470=${JSON.stringify(headers)}`);
+      }
+    }
   });
 }
+
+test("1280×720：自动收起吞吐列，逐字测量渠道与第二行可读、模型与用户名完整、无横滚且刷新不闪现", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await openRequestLogs(page, () => {
+    // 记录吞吐列表头在加载期间是否曾经出现（防止先渲染再收起导致闪烁）。
+    const seen = { throughputAppeared: false };
+    (window as unknown as { __rlSeen: typeof seen }).__rlSeen = seen;
+    const check = () => {
+      if (document.querySelector('.sn-tbl-wrap thead th[data-col="throughput"]')) {
+        seen.throughputAppeared = true;
+      }
+    };
+    const observer = new MutationObserver(check);
+    document.addEventListener("DOMContentLoaded", () => {
+      check();
+      observer.observe(document.documentElement, { childList: true, subtree: true });
+    });
+  });
+
+  const state = await measure(page);
+  expect(state.overflowX).toBeLessThanOrEqual(1);
+  expect(state.columns.throughput, "默认 1280 下吞吐列应自动收起").toBeNull();
+  expect(
+    await page.evaluate(
+      () => (window as unknown as { __rlSeen: { throughputAppeared: boolean } }).__rlSeen.throughputAppeared,
+    ),
+    "1280 刷新期间吞吐列不应先出现再消失",
+  ).toBe(false);
+  for (const id of ["agent", "tokens", "latency", "cost"]) {
+    expect(state.columns[id]?.insideViewport, `${id} 列表头整个在可视区里`).toBe(true);
+    expect(state.columns[id]?.clearOfPinned, `${id} 列没被右侧冻结列压住`).toBe(true);
+  }
+
+  const read = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("canvas 2d context missing");
+
+    const ellipsisWidth = (el: Element): number => {
+      const style = getComputedStyle(el);
+      ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      return ctx.measureText("…").width;
+    };
+
+    const clipRightEdge = (el: Element): number => {
+      let limit = el.getBoundingClientRect().right;
+      const td = el.closest("td");
+      if (td) {
+        const tdStyle = getComputedStyle(td);
+        const tdContentRight =
+          td.getBoundingClientRect().right -
+          (Number.parseFloat(tdStyle.borderRightWidth) || 0) -
+          (Number.parseFloat(tdStyle.paddingRight) || 0);
+        limit = Math.min(limit, tdContentRight);
+      }
+      let cur = el.parentElement;
+      while (cur && cur !== td) {
+        const st = getComputedStyle(cur);
+        if (st.overflowX !== "visible") {
+          const right =
+            cur.getBoundingClientRect().right - (Number.parseFloat(st.borderRightWidth) || 0);
+          limit = Math.min(limit, right);
+        }
+        cur = cur.parentElement;
+      }
+      return limit;
+    };
+
+    const measureSpan = (span: Element | null) => {
+      if (!span) return null;
+      const textNodes: Text[] = [];
+      const walker = document.createTreeWalker(span, NodeFilter.SHOW_TEXT);
+      let node = walker.nextNode();
+      while (node) {
+        if ((node.nodeValue ?? "").length > 0) textNodes.push(node as Text);
+        node = walker.nextNode();
+      }
+      const chars: Array<{ ch: string; right: number }> = [];
+      const range = document.createRange();
+      for (const textNode of textNodes) {
+        const value = textNode.nodeValue ?? "";
+        let offset = 0;
+        for (const ch of value) {
+          range.setStart(textNode, offset);
+          range.setEnd(textNode, offset + ch.length);
+          const rect = range.getBoundingClientRect();
+          chars.push({ ch, right: rect.right });
+          offset += ch.length;
+        }
+      }
+      const fullText = chars.map((item) => item.ch).join("").trim();
+      const limit = clipRightEdge(span);
+      const lastRight = chars.length > 0 ? chars[chars.length - 1].right : span.getBoundingClientRect().left;
+      // 用 Range 实际右缘判定是否裁切，不用取整的 scrollWidth。
+      const clipped = lastRight > limit + 0.05;
+      const style = getComputedStyle(span);
+      const usesEllipsis = clipped && style.textOverflow === "ellipsis";
+      const cutoff = usesEllipsis ? limit - ellipsisWidth(span) : limit;
+      let visible = 0;
+      for (const item of chars) {
+        if (item.right <= cutoff + 0.05) visible += 1;
+        else break;
+      }
+      return { text: fullText, total: chars.length, visible, clipped };
+    };
+
+    const rows = [...document.querySelectorAll("tr[data-row-key]")];
+    const firstRow = rows[0];
+    if (!firstRow) throw new Error("row missing");
+
+    const identity = measureSpan(firstRow.querySelector('td[data-col="identity"] span.truncate'));
+    const model = measureSpan(firstRow.querySelector('td[data-col="model"] span.truncate'));
+
+    const channels = rows.map((tr, index) => {
+      const td = tr.querySelector('td[data-col="channel"]');
+      if (!td) throw new Error(`row ${index} missing channel cell`);
+      const nameSpan = td.querySelector("span.text-sm");
+      const secondarySpans = [...td.querySelectorAll(".text-2xs > span:not([aria-hidden='true'])")];
+      return {
+        index,
+        rowId: tr.getAttribute("data-row-key"),
+        name: measureSpan(nameSpan),
+        auth: measureSpan(secondarySpans[0] ?? null),
+        provider: measureSpan(secondarySpans[1] ?? null),
+      };
+    });
+
+    const codexRow = rows.find((tr) =>
+      tr.querySelector('td[data-col="agent"]')?.textContent?.includes("Codex App"),
+    );
+    const codexSpan = codexRow
+      ? [...codexRow.querySelectorAll('td[data-col="agent"] span.truncate')].find((el) =>
+          el.textContent?.includes("Codex App"),
+        ) ?? null
+      : null;
+
+    return { identity, model, channels, codex: measureSpan(codexSpan) };
+  });
+
+  expect(read.identity?.clipped, "用户名完整显示").toBe(false);
+  expect(read.model?.clipped, "模型名完整显示").toBe(false);
+  expect(read.codex?.clipped, "Codex App 完整显示").toBe(false);
+  if (process.env.SAVE_REQUEST_LOG_SHOTS === "1") {
+    console.log(
+      `VISIBLE_CHANNELS_1280=${JSON.stringify(read.channels.slice(0, 4))}`,
+    );
+  }
+  for (const row of read.channels) {
+    expect.soft(
+      row.name?.visible ?? 0,
+      `第 ${row.index + 1} 行（${row.rowId}）渠道名「${row.name?.text}」可见字符应 >= 8`,
+    ).toBeGreaterThanOrEqual(8);
+    expect.soft(
+      row.auth?.visible ?? 0,
+      `第 ${row.index + 1} 行（${row.rowId}）认证方式「${row.auth?.text}」可见字符应 >= 3`,
+    ).toBeGreaterThanOrEqual(3);
+    expect.soft(
+      row.provider?.visible ?? 0,
+      `第 ${row.index + 1} 行（${row.rowId}）厂商「${row.provider?.text}」可见字符应 >= 3`,
+    ).toBeGreaterThanOrEqual(3);
+  }
+  await saveShotIfEnabled(page, "1280-default.png");
+
+  // 展开行里仍能看到完整的吞吐指标。
+  await page.locator("tr[data-row-key]").first().locator("button.sn-tbl-exp-btn, td.sn-tbl-exp button").first().click();
+  await expect(page.locator("tr.sn-tbl-exp-row, .sn-tbl-wrap").getByText(/tok\/s/).first()).toBeVisible();
+});
+
+test("1280×720：视图菜单隐藏「费用」不把吞吐写入存储，切到 1470 后吞吐仍可见", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await openRequestLogs(page);
+  await expect(page.locator('.sn-tbl-wrap thead th[data-col="throughput"]')).toHaveCount(0);
+
+  await page.getByRole("button", { name: /视图/ }).click();
+  await page.getByRole("checkbox", { name: "费用" }).click();
+  await expect(page.locator('.sn-tbl-wrap thead th[data-col="cost"]')).toHaveCount(0);
+
+  const stored = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "{}"), PREFS_KEY);
+  expect(stored.hidden).toContain("cost");
+  expect(stored.hidden).not.toContain("throughput");
+  expect(await page.evaluate((key) => localStorage.getItem(key), KEEP_KEY)).toBeNull();
+
+  await page.setViewportSize({ width: 1470, height: 800 });
+  await expect(page.locator('.sn-tbl-wrap thead th[data-col="throughput"]')).toBeVisible();
+  await expect(page.locator('.sn-tbl-wrap thead th[data-col="cost"]')).toHaveCount(0);
+});
+
+test("1280×720：表头菜单隐藏「Agent」不把吞吐写入存储，切到 1470 后吞吐仍可见", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await openRequestLogs(page);
+  await expect(page.locator('.sn-tbl-wrap thead th[data-col="throughput"]')).toHaveCount(0);
+
+  const agentHeader = page.locator('.sn-tbl-wrap thead th[data-col="agent"]');
+  await agentHeader.hover();
+  await agentHeader.getByRole("button", { name: "筛选「Agent」" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "隐藏此列" }).click();
+  await expect(agentHeader).toHaveCount(0);
+
+  const stored = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "{}"), PREFS_KEY);
+  expect(stored.hidden).toContain("agent");
+  expect(stored.hidden).not.toContain("throughput");
+  expect(await page.evaluate((key) => localStorage.getItem(key), KEEP_KEY)).toBeNull();
+
+  await page.setViewportSize({ width: 1470, height: 800 });
+  await expect(page.locator('.sn-tbl-wrap thead th[data-col="throughput"]')).toBeVisible();
+  await expect(page.locator('.sn-tbl-wrap thead th[data-col="agent"]')).toHaveCount(0);
+});
+
+test("预置 hidden=[total] 打开 1280：仍自动收起吞吐且无横滚", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await openRequestLogs(page, () => {
+    localStorage.setItem("cp-grid:request-logs.v3:v1", JSON.stringify({ hidden: ["total"] }));
+  });
+  const state = await measure(page);
+  expect(state.columns.throughput).toBeNull();
+  expect(state.overflowX).toBeLessThanOrEqual(1);
+});
+
+test("预置 hidden=[] 打开 1366：放不下合计 Token 时自动收起吞吐且无横滚", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await openRequestLogs(page, () => {
+    localStorage.setItem("cp-grid:request-logs.v3:v1", JSON.stringify({ hidden: [] }));
+  });
+  const state = await measure(page);
+  expect(state.columns.throughput).toBeNull();
+  expect(state.overflowX).toBeLessThanOrEqual(1);
+});
+
+test("1280×720：勾回吞吐后刷新仍可见，恢复默认视图后重新收起", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await openRequestLogs(page);
+  await expect(page.locator('.sn-tbl-wrap thead th[data-col="throughput"]')).toHaveCount(0);
+
+  await page.getByRole("button", { name: /视图/ }).click();
+  await page.getByRole("checkbox", { name: "吞吐" }).click();
+  await expect(page.locator('.sn-tbl-wrap thead th[data-col="throughput"]')).toBeVisible();
+  expect(await page.evaluate((key) => localStorage.getItem(key), KEEP_KEY)).toBe("1");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  // 等视图菜单淡出动画结束，避免半透明浮层遮住表头。
+  await page.waitForTimeout(350);
+  await saveShotIfEnabled(page, "1280-throughput-on.png");
+
+  await page.reload();
+  await expect(page.locator("tr[data-row-key]").first()).toBeVisible({ timeout: 15_000 });
+  await page.waitForTimeout(400);
+  await expect(page.locator('.sn-tbl-wrap thead th[data-col="throughput"]')).toBeVisible();
+
+  await page.getByRole("button", { name: /视图/ }).click();
+  await page.getByRole("button", { name: /恢复默认视图/ }).click();
+  await expect(page.locator('.sn-tbl-wrap thead th[data-col="throughput"]')).toHaveCount(0);
+  expect(await page.evaluate((key) => localStorage.getItem(key), KEEP_KEY)).toBeNull();
+});
 
 test("旧表格存下的列宽不会把新默认布局撑宽", async ({ page }) => {
   await page.setViewportSize({ width: 1470, height: 800 });
@@ -171,7 +453,7 @@ test("旧表格存下的列宽不会把新默认布局撑宽", async ({ page }) 
     .locator(".sn-tbl-wrap thead th[data-col]")
     .evaluateAll((cells) => cells.map((cell) => cell.getAttribute("data-col")));
   expect(order.slice(0, 4)).toEqual(["time", "identity", "model", "channel"]);
-  const stored = await page.evaluate(() => localStorage.getItem("cp-grid:request-logs.v3:v1"));
+  const stored = await page.evaluate((key) => localStorage.getItem(key), PREFS_KEY);
   expect(stored === null || !JSON.parse(stored).widths).toBe(true);
 });
 

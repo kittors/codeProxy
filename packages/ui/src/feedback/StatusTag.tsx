@@ -1,16 +1,26 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, HTMLAttributes, MouseEventHandler, ReactNode } from "react";
 
 export type StatusTagTone = "neutral" | "ok" | "warn" | "bad" | "need" | "run";
 
-export interface StatusTagProps extends HTMLAttributes<HTMLSpanElement> {
+interface StatusTagBaseProps {
   /** Satin 状态圆点语义色：中性 / 正常(绿) / 警告(琥珀) / 错误(红) / 待处理(主色) / 运行中(脉冲) */
   tone?: StatusTagTone;
-  /** md 24px（默认）或 sm 20px（紧凑表格单元格适用） */
-  size?: "sm" | "md";
   /** 是否展示 6px 语义小圆点（默认开启，对齐 Satin 官方 .sn-tag） */
   dot?: boolean;
   children: ReactNode;
 }
+
+export type StatusTagProps = StatusTagBaseProps &
+  (
+    | ({ onClick?: undefined } & Omit<
+        HTMLAttributes<HTMLSpanElement>,
+        keyof StatusTagBaseProps | "onClick"
+      >)
+    | ({ onClick: MouseEventHandler<HTMLButtonElement> } & Omit<
+        ButtonHTMLAttributes<HTMLButtonElement>,
+        keyof StatusTagBaseProps | "onClick"
+      >)
+  );
 
 const TONE_CLASS: Record<StatusTagTone, string> = {
   neutral: "",
@@ -22,30 +32,34 @@ const TONE_CLASS: Record<StatusTagTone, string> = {
 };
 
 /**
- * Satin 原生状态胶囊（`.sn-tag`）：
- * 纯中性低饱和底色 + 6px 语义小圆点，彻底取代高饱和度彩色块与杂乱边框，
- * 无论浅色还是深色主题都保持克制、清晰、高可读性。
+ * Satin 统一状态胶囊（`.sn-tag`）：
+ * 唯一尺寸（高 20px、左右 8px、12/16、500、full 圆角、6px 圆点）；
+ * 正常态为中性底 + 绿点，提醒/异常为浅语义底，停用为中性底 + 灰点。
+ * 传入 onClick 时渲染为可点击 button。
  */
 export function StatusTag({
   tone = "neutral",
-  size = "md",
   dot = true,
   className,
   children,
   ...props
 }: StatusTagProps) {
+  const classes = ["sn-tag", TONE_CLASS[tone], className].filter(Boolean).join(" ");
+  if ("onClick" in props && typeof props.onClick === "function") {
+    const { type = "button", ...buttonProps } = props;
+    return (
+      <button
+        {...buttonProps}
+        type={type}
+        className={`${classes} cursor-pointer transition-[filter,box-shadow] hover:brightness-95 focus-visible:border-sn-focus focus-visible:shadow-[0_0_0_3px_var(--sn-ring)] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40`}
+      >
+        {dot ? <i aria-hidden="true" /> : null}
+        {children}
+      </button>
+    );
+  }
   return (
-    <span
-      {...props}
-      className={[
-        "sn-tag",
-        size === "sm" ? "sn-sm" : null,
-        TONE_CLASS[tone],
-        className,
-      ]
-        .filter(Boolean)
-        .join(" ")}
-    >
+    <span {...(props as HTMLAttributes<HTMLSpanElement>)} className={classes}>
       {dot ? <i aria-hidden="true" /> : null}
       {children}
     </span>

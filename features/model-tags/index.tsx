@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from "react";
 import { Check } from "@code-proxy/ui/icons";
 import { VendorIcon } from "@code-proxy/assets";
-import { brandVars, cn } from "@code-proxy/ui";
+import { brandVars, cn, copyTextToClipboard } from "@code-proxy/ui";
 
 export type ModelVendorKey =
   | "amp"
@@ -158,14 +158,14 @@ const MODEL_VENDOR_DEFINITIONS: ModelVendorDefinition[] = [
 const MODEL_TAG_SIZE_CLASSES = {
   xs: {
     wrapper: "gap-1 rounded-md px-1.5 py-0.5 text-2xs",
-    icon: 11,
+    icon: 12,
   },
   sm: {
     wrapper: "gap-1.5 rounded-md px-2 py-0.5 text-xs",
     icon: 12,
   },
   md: {
-    wrapper: "gap-1.5 rounded-lg px-2.5 py-1.5 text-xs",
+    wrapper: "gap-1.5 rounded-lg px-2 py-1.5 text-xs",
     icon: 14,
   },
 } as const;
@@ -246,7 +246,11 @@ export function buildModelVendorStats(models: string[], otherLabel = "Other") {
     });
   }
 
-  return Array.from(stats.values()).sort((left, right) => right.count - left.count);
+  return Array.from(stats.values()).sort((left, right) => {
+    if (left.key === "other") return 1;
+    if (right.key === "other") return -1;
+    return right.count - left.count;
+  });
 }
 
 /**
@@ -297,7 +301,10 @@ export function ModelVendorTile({
       <span className="peer flex items-center justify-center empty:hidden">
         <VendorIcon modelId={vendorIconId(modelId)} size={compact ? 16 : 20} />
       </span>
-      <span className="hidden text-sm font-bold peer-empty:inline icon-hue:opacity-60" aria-hidden="true">
+      <span
+        className="hidden h-full w-full items-center justify-center rounded-md bg-sn-label/[0.06] text-xs font-semibold leading-none text-sn-label3 peer-empty:inline-flex dark:bg-white/[0.08] icon-hue:bg-transparent icon-hue:text-sm icon-hue:font-bold icon-hue:opacity-60"
+        aria-hidden="true"
+      >
         {modelId.trim().charAt(0).toUpperCase() || "M"}
       </span>
     </div>
@@ -324,11 +331,11 @@ export function ModelOwnerTag({
       style={brand.style}
       className={cn(
         brand.className,
-        "inline-flex max-w-full min-w-0 items-center gap-1 rounded-md px-1.5 py-px text-2xs font-medium",
+        "inline-flex h-5 max-w-full min-w-0 items-center gap-1 rounded-md px-2 text-2xs font-medium",
         className,
       )}
     >
-      {withLogo ? <VendorIcon modelId={vendorIconId(owner)} size={11} /> : null}
+      {withLogo ? <VendorIcon modelId={vendorIconId(owner)} size={12} /> : null}
       <span className="min-w-0 truncate">{owner}</span>
     </span>
   );
@@ -384,10 +391,12 @@ export function CopyableModelTag({
   const brand = modelVendorBrand(id);
 
   const handleClick = () => {
-    void navigator.clipboard.writeText(id);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1500);
-    onCopied?.(id);
+    void copyTextToClipboard(id).then((ok) => {
+      if (!ok) return;
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1500);
+      onCopied?.(id);
+    });
   };
 
   return (
@@ -397,7 +406,7 @@ export function CopyableModelTag({
       title={title}
       style={brand.style}
       className={cn(
-        "sn-btn !h-auto max-w-full gap-1.5 !rounded-lg !px-2.5 !py-1.5 font-mono !text-xs font-semibold leading-none !shadow-none hover:!bg-sn-label/[0.08] dark:hover:!bg-white/[0.1]",
+        "sn-btn !h-auto max-w-full gap-1.5 !rounded-lg !px-2 !py-1.5 font-mono !text-xs font-semibold leading-none !shadow-none hover:!bg-sn-label/[0.08] dark:hover:!bg-white/[0.1]",
         brand.className,
         // 多彩风格悬停时保留品牌淡底，只浮起一层投影（中性的悬停底会把品牌色盖掉）。
         "colorful:hover:!bg-[color-mix(in_oklab,var(--brand)_10%,transparent)] colorful:hover:!shadow-sm colorful:dark:hover:!bg-[color-mix(in_oklab,var(--brand)_18%,transparent)]",
@@ -406,7 +415,7 @@ export function CopyableModelTag({
     >
       {copied ? (
         <>
-          <Check size={11} className="text-emerald-500" />
+          <Check size={12} className="text-emerald-500" />
           <span>{copiedLabel}</span>
         </>
       ) : (

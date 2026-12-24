@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { ShieldAlert, TriangleAlert } from "@code-proxy/ui/icons";
 import type { IpAccessStatus } from "@code-proxy/api-client";
-import { HoverTooltip, OverflowTooltip } from "@code-proxy/ui";
+import { HoverTooltip, OverflowTooltip, Tag } from "@code-proxy/ui";
 import type { ReactNode } from "react";
 
 /**
@@ -28,7 +28,7 @@ export function TrustBanner({
     return (
       <Notice
         tone="warning"
-        icon={<TriangleAlert size={13} aria-hidden="true" />}
+        icon={<TriangleAlert size={14} aria-hidden="true" />}
         message={t("ip_access.banner_no_storage")}
       />
     );
@@ -38,7 +38,7 @@ export function TrustBanner({
     return (
       <Notice
         tone="danger"
-        icon={<ShieldAlert size={13} aria-hidden="true" />}
+        icon={<ShieldAlert size={14} aria-hidden="true" />}
         hints={[
           t("ip_access.banner_untrusted_hint", { ip: status.client_ip || "-" }),
           t("ip_access.banner_fix_hint"),
@@ -53,7 +53,7 @@ export function TrustBanner({
     return (
       <Notice
         tone="warning"
-        icon={<TriangleAlert size={13} aria-hidden="true" />}
+        icon={<TriangleAlert size={14} aria-hidden="true" />}
         message={t("ip_access.banner_dropped", { count: status.dropped_events })}
       />
     );
@@ -87,7 +87,8 @@ function Notice({
   hints?: readonly string[];
   onClick?: () => void;
 }) {
-  const className = `inline-flex h-7 max-w-full min-w-0 items-center gap-1.5 rounded-full px-3 text-xs font-medium ${TONE_CLASS[tone].box}`;
+  const className = `h-6 max-w-full min-w-0 gap-1.5 ${TONE_CLASS[tone].box}`;
+  const tagTone = tone === "danger" ? "bad" : "warn";
   const body = (
     <>
       <span className={`shrink-0 ${TONE_CLASS[tone].icon}`}>{icon}</span>
@@ -107,18 +108,18 @@ function Notice({
     </>
   );
   const pill = onClick ? (
-    <button
-      type="button"
+    <Tag
+      tone={tagTone}
       data-ip-access-notice={tone}
       onClick={onClick}
-      className={`${className} cursor-pointer transition-shadow duration-150 hover:border-sn-line-control`}
+      className={`${className} transition-shadow duration-150 hover:border-sn-line-control`}
     >
       {body}
-    </button>
+    </Tag>
   ) : (
-    <span data-ip-access-notice={tone} className={className}>
+    <Tag tone={tagTone} data-ip-access-notice={tone} className={className}>
       {body}
-    </span>
+    </Tag>
   );
   if (hints.length === 0) return pill;
   return (

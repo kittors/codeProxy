@@ -36,7 +36,7 @@ export function AppearancePreview() {
         ))}
       </div>
 
-      <div className="space-y-2.5">
+      <div className="space-y-2">
         <QuotaBar label={t("appearance.preview_quota_5h")} percent={86} detailText="2h 14m" />
         <QuotaBar label={t("appearance.preview_quota_week")} percent={41} detailText="3d 6h" />
         <QuotaBar label={t("appearance.preview_quota_month")} percent={9} detailText="12d" />

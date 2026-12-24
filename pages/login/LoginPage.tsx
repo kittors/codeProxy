@@ -157,7 +157,7 @@ export function LoginPage() {
       <LoginNetwork cardRef={cardRef} />
       <div className="relative flex min-h-[100dvh] flex-col items-center justify-center px-6 py-16">
         <div className="sn-fade-up mb-9 flex flex-col items-center text-center">
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <LogoMark size={32} />
             <span className="text-xl font-normal tracking-tight text-sn-label">
               {BRAND_NAME_PREFIX}
@@ -180,7 +180,7 @@ export function LoginPage() {
           {/* 登录卡对齐 Satin .sn-auth 表面：16px 清晰圆角、1px 细描边与干净抬升投影。 */}
           <section
             ref={sectionRef}
-            className="border border-sn-line rounded-2xl bg-[var(--sn-raised)] p-7 shadow-sn-lift sm:p-8"
+            className="border border-sn-line rounded-2xl bg-[var(--sn-raised)] p-6 shadow-sn-lift sm:p-8"
           >
             <div className="mb-7">
               <h2 className="text-2xl font-semibold tracking-tight text-sn-label">{t("login.sign_in")}</h2>
@@ -204,7 +204,7 @@ export function LoginPage() {
                   </Callout>
                 </div>
               ) : null}
-              <label className="group block space-y-2.5">
+              <label className="group block space-y-2">
                 <span className={FIELD_LABEL}>{t("login.username_label", "Username")}</span>
                 <TextInput
                   ref={usernameRef}
@@ -217,7 +217,7 @@ export function LoginPage() {
                 />
               </label>
               <div>
-                <label className="group block space-y-2.5">
+                <label className="group block space-y-2">
                   <span className={FIELD_LABEL}>{t("login.password_label", "Password")}</span>
                   <TextInput
                     ref={passwordRef}
@@ -268,7 +268,7 @@ export function LoginPage() {
                   type="button"
                   onClick={() => setShowAdvanced((value) => !value)}
                   aria-expanded={showAdvanced}
-                  className="sn-btn sn-ghost sn-xs -ml-2 text-[var(--sn-label3)]"
+                  className="sn-btn sn-ghost sn-xs text-[var(--sn-label3)]"
                 >
                   {t("login.advanced_connection", "Advanced connection settings")}
                   <Icon
@@ -295,7 +295,7 @@ export function LoginPage() {
                   variant="primary"
                   loading={loading}
                   disabled={locked}
-                  className="group h-12 w-full"
+                  className="group h-11 w-full"
                 >
                   {loading ? (
                     t("login.signing_in")

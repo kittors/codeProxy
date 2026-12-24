@@ -3,13 +3,16 @@ import { useTranslation } from "react-i18next";
 import { Check, Copy, Layers, RefreshCw, Search, Store } from "@code-proxy/ui/icons";
 import { VendorIcon } from "@code-proxy/assets";
 import {
+  Callout,
   Card,
   EmptyState,
   NumberFlow,
   Tabs,
   TabsList,
   TabsTrigger,
+  Tag,
   TextInput,
+  copyTextToClipboard,
   iconHueClass,
   useToast,
 } from "@code-proxy/ui";
@@ -52,24 +55,26 @@ function PriceChip({
 }
 
 /* 价格区与卡片正文用 1px 极细线分隔，保持卡片通透纯白/深石墨底色。 */
-const PRICE_GRID = "border-t border-sn-line pt-2.5";
+const PRICE_GRID = "border-t border-sn-line pt-2";
 
 function formatPriceCell(amount: number, notPriced: string): string {
   if (!Number.isFinite(amount) || amount <= 0) return notPriced;
   return `$${formatModelPriceAmount(amount)}`;
 }
 
-function ModelPlazaCard({ model, onCopied }: { model: PublicModelItem; onCopied: () => void }) {
+function ModelPlazaCard({ model, onCopied }: { model: PublicModelItem; onCopied: (ok: boolean) => void }) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   const priced = hasModelPricing(model.pricing);
   const notPriced = t("model_plaza.not_priced");
 
   const handleCopy = () => {
-    void navigator.clipboard.writeText(model.id);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1500);
-    onCopied();
+    void copyTextToClipboard(model.id).then((ok) => {
+      onCopied(ok);
+      if (!ok) return;
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1500);
+    });
   };
 
   const priceGrid =
@@ -229,16 +234,23 @@ export function ModelsTabContent({
     });
   }, [models, searchFilter, selectedVendor]);
 
-  const handleCopied = useCallback(() => {
-    notify({ type: "success", message: t("model_plaza.copied"), duration: 1200 });
-  }, [notify, t]);
+  const handleCopied = useCallback(
+    (ok: boolean) => {
+      notify(
+        ok
+          ? { type: "success", message: t("model_plaza.copied"), duration: 1200 }
+          : { type: "error", message: t("notification.copy_failed") },
+      );
+    },
+    [notify, t],
+  );
 
   const isFilterActive = Boolean(searchFilter.trim()) || selectedVendor !== "all";
 
   return (
     <div className="flex min-w-0 flex-col" data-testid="apikey-lookup-models-scroll-area">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sn-active">
             <Store size={16} className={`text-sn-label3 ${iconHueClass(Store)}`} />
           </div>
@@ -250,9 +262,9 @@ export function ModelsTabContent({
               {t("model_plaza.subtitle")}
             </p>
           </div>
-          <span className="inline-flex items-center rounded-full bg-sn-label/[0.05] px-2 py-0.5 text-xs font-bold tabular-nums text-sn-label dark:bg-white/[0.07]">
+          <Tag className="font-semibold text-sn-label">
             <NumberFlow effect="fade" value={filteredModels.length} format={(v) => String(Math.round(v))} />
-          </span>
+          </Tag>
           {isFilterActive && filteredModels.length !== models.length ? (
             <span className="inline-flex items-center gap-0.5 text-2xs tabular-nums text-sn-label3">
               <span>/</span>
@@ -265,7 +277,7 @@ export function ModelsTabContent({
       {vendorStats.length > 0 && !loading ? (
         <div
           data-testid="apikey-lookup-model-tabs-sticky"
-          className="sticky top-20 z-10 -mx-1 flex flex-col gap-2 bg-sn-workspace/95 px-1 py-2.5 backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between"
+          className="sticky top-20 z-10 -mx-1 flex flex-col gap-2 bg-sn-workspace/95 px-1 py-2 backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between"
         >
           <Tabs
             value={selectedVendor}
@@ -311,9 +323,9 @@ export function ModelsTabContent({
 
       <div className="mt-4 flex min-w-0 flex-col gap-4">
         {error ? (
-          <div className="rounded-xl bg-rose-500/10 px-4 py-2.5 text-sm text-rose-700 dark:bg-rose-400/15 dark:text-rose-300">
+          <Callout tone="danger" role="alert">
             {error}
-          </div>
+          </Callout>
         ) : null}
 
         {loading && models.length === 0 ? (

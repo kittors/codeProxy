@@ -62,21 +62,31 @@ export function Callout({
       data-slot="callout"
       data-tone={tone}
       className={cn(
-        "sn-banner !items-start !px-3.5 !py-3",
+        "sn-banner items-start gap-3 rounded-xl px-4 py-3",
         BANNER_TONE_CLASS[tone],
         className,
       )}
     >
       {resolvedIcon === null ? null : (
-        <span aria-hidden="true" className={cn("mt-0.5 shrink-0 [&_svg]:size-4", iconClass)}>
+        <span
+          aria-hidden="true"
+          className={cn("flex h-5 w-4 shrink-0 items-center justify-center [&_svg]:size-4", iconClass)}
+        >
           {resolvedIcon}
         </span>
       )}
-      <div className="sn-msg !py-0 leading-relaxed text-[var(--sn-label2)]">
+      <div className="sn-msg min-w-0 flex-1 py-0 leading-5 text-[var(--sn-label2)]">
         {title ? <p className="font-medium text-[var(--sn-label)]">{title}</p> : null}
-        {children ? <div className={title ? "mt-0.5" : undefined}>{children}</div> : null}
+        {children ? <div className={title ? "mt-1" : undefined}>{children}</div> : null}
       </div>
-      {actions ? <div className="shrink-0 self-center">{actions}</div> : null}
+      {actions ? (
+        <div
+          data-slot="callout-actions"
+          className="flex h-5 shrink-0 items-center self-start"
+        >
+          {actions}
+        </div>
+      ) : null}
     </div>
   );
 }

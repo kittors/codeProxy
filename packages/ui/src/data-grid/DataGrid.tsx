@@ -43,6 +43,7 @@ import {
 } from "./gridStorage";
 import { buildSatinColumns } from "./satinColumns";
 import type { DataGridColumn, DataGridProps, GridFilterValue, GridSort } from "./types";
+import { readRootScale, useNarrowViewport } from "./useGridViewport";
 
 const GRID_REORDER_COLUMN_ID = "__reorder__";
 const GRID_SELECT_COLUMN_ID = "__select__";
@@ -52,12 +53,6 @@ const cssEscape = (value: string): string =>
   typeof CSS !== "undefined" && typeof CSS.escape === "function"
     ? CSS.escape(value)
     : value.replace(/([^\w-])/g, "\\$1");
-
-function readRootScale(): number {
-  if (typeof window === "undefined") return 1;
-  const fs = Number.parseFloat(window.getComputedStyle(document.documentElement).fontSize);
-  return Number.isFinite(fs) && fs > 0 ? fs / 16 : 1;
-}
 
 /**
  * 统一业务数据表格（基于 Satin UI 官方 `<SatinTable>` 内核驱动）：
@@ -117,6 +112,7 @@ export function DataGrid<T>({
   // 更新 <colgroup> 与 table 宽度，避免每帧触发 React 重渲染与 500 单元格重建。
   const viewportWidthRef = useRef(0);
   const [scale, setScale] = useState(readRootScale);
+  const isNarrowViewport = useNarrowViewport();
   const [menu, setMenu] = useState<{ columnId: string; anchor: HTMLElement } | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const movedColumnRef = useRef<{ columnId: string; viaKeyboard: boolean } | null>(null);
@@ -189,7 +185,7 @@ export function DataGrid<T>({
       ...visibleColumns.map((column) => ({
         id: column.id,
         width: designWidths[column.id],
-        pin: column.pin,
+        pin: isNarrowViewport && column.pin === "end" ? undefined : column.pin,
         grow: column.grow,
         minWidth: column.minWidth ?? DEFAULT_MIN_COLUMN_WIDTH,
         shrink:
@@ -200,7 +196,7 @@ export function DataGrid<T>({
             (column.minWidth !== undefined && column.minWidth < designWidths[column.id])),
       })),
     ],
-    [designWidths, fitColumns, leadingColumns, visibleColumns, widthOverrides],
+    [designWidths, fitColumns, isNarrowViewport, leadingColumns, visibleColumns, widthOverrides],
   );
 
   const layout = useMemo(
@@ -250,9 +246,13 @@ export function DataGrid<T>({
     sync();
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(sync) : null;
     ro?.observe(scroller);
+    // 外观里改「文字大小」或根字号时表格框尺寸不变，靠监听 html 属性立即重算缩放与列宽。
+    const mo = typeof MutationObserver !== "undefined" ? new MutationObserver(sync) : null;
+    mo?.observe(document.documentElement, { attributes: true, attributeFilter: ["style", "class"] });
     window.addEventListener("resize", sync);
     return () => {
       ro?.disconnect();
+      mo?.disconnect();
       window.removeEventListener("resize", sync);
     };
   }, [syncViewportLayout]);
@@ -564,6 +564,7 @@ export function DataGrid<T>({
         designWidths,
         resizable,
         reorderEnabled,
+        unpinEnd: isNarrowViewport,
         canSort,
         activeSort,
         filters,
@@ -588,6 +589,7 @@ export function DataGrid<T>({
       handleColumnGripKeyDown,
       handleToggleFilterMenu,
       idBase,
+      isNarrowViewport,
       layout.widths,
       menu?.columnId,
       onFiltersChange,

@@ -8,8 +8,10 @@ import {
   ConfirmModal,
   DataGrid,
   DataGridPagination,
-  GRID_ROW_ACTIONS_COLUMN,
+  gridRowActionsColumn,
   GridRowActions,
+  PageHeader,
+  StatusTag,
   useToast,
   type DataGridColumn,
   type GridRowAction,
@@ -184,13 +186,15 @@ export function AuditLogsPage() {
       {
         id: "actor",
         header: t("identity_admin.actor"),
-        width: GRID_WIDTH.nameStacked,
+        width: GRID_WIDTH.timestamp,
         overflowTooltip: true,
         cell: (item) => formatActor(item),
       },
       {
         id: "what",
         header: t("identity_admin.what_happened"),
+        minWidth: 200,
+        grow: true,
         overflowTooltip: true,
         cell: (item) => formatWhatHappened(item),
       },
@@ -210,23 +214,16 @@ export function AuditLogsPage() {
       {
         id: "result",
         header: t("identity_admin.result"),
-        width: GRID_WIDTH.badge,
-        align: "center",
+        width: GRID_WIDTH.status,
         cell: (item) => {
           const badge = resultBadge(item.result);
-          return (
-            <span
-              className={`inline-flex min-w-[52px] justify-center rounded-full px-2.5 py-1 text-xs font-semibold ${badge.className}`}
-            >
-              {t(badge.labelKey)}
-            </span>
-          );
+          return <StatusTag tone={badge.tone}>{t(badge.labelKey)}</StatusTag>;
         },
       },
       {
         id: "actions",
         header: t("identity_admin.actions"),
-        ...GRID_ROW_ACTIONS_COLUMN,
+        ...gridRowActionsColumn(2),
         cell: (item) => {
           const view: GridRowAction = {
             key: "view",
@@ -263,24 +260,24 @@ export function AuditLogsPage() {
     <section data-page-fill="always" className="flex flex-1 flex-col">
       {/* 不再包一层卡片：外壳内容区就是这一页的面板，标题、表格、分页直接落在上面（同请求日志页）。 */}
       <div className="flex min-h-0 flex-1 flex-col">
-        <div className="flex flex-wrap items-start justify-between gap-3 pb-3">
-          <div className="min-w-0">
-            <h2 className="text-base font-semibold text-sn-label">{t("identity_admin.audit_logs_title")}</h2>
-            <p className="text-sm text-sn-label3">{t("identity_admin.audit_logs_description")}</p>
-          </div>
-          <PermissionGate permission="tenant.audit.delete">
-            <Button
-              variant="secondary-danger"
-              size="md"
-              onClick={() => setClearAllOpen(true)}
-              disabled={busy || loading || totalCount === 0}
-              aria-label={t("identity_admin.clear_audit_logs")}
-              tooltip={t("identity_admin.clear_audit_logs")}
-            >
-              <Trash2 size={14} aria-hidden="true" />
-            </Button>
-          </PermissionGate>
-        </div>
+        <PageHeader
+          title={t("shell.nav_audit_logs")}
+          description={t("identity_admin.audit_logs_description")}
+          actions={
+            <PermissionGate permission="tenant.audit.delete">
+              <Button
+                variant="ghost-danger"
+                size="md"
+                onClick={() => setClearAllOpen(true)}
+                disabled={busy || loading || totalCount === 0}
+                aria-label={t("identity_admin.clear_audit_logs")}
+                tooltip={t("identity_admin.clear_audit_logs")}
+              >
+                <Trash2 size={16} aria-hidden="true" />
+              </Button>
+            </PermissionGate>
+          }
+        />
         {/* 表格 fill 铺满页面剩余高度、再多就内部滚动：加载、空、行少、行多都是同一个框，分页条和横向滚动条不随行数移动；不设最小高度保底——页面高度被窗口钉死，保底只会在矮窗口下把表格挤出页面（见请求日志页）。 */}
         <div className="flex min-h-0 flex-1 flex-col">
           <DataGrid<AuditLogIdentity>

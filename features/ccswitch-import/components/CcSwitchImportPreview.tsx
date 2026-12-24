@@ -62,7 +62,7 @@ export function CcSwitchImportPreview({ plan }: { plan: CcSwitchImportPlan }) {
           language={HIGHLIGHT_LANGUAGE[file.language]}
           // The block's caption is upper-cased for "curl"-style labels; paths keep their case.
           label={<span className="normal-case tracking-normal">{file.path}</span>}
-          className="[&_pre]:text-xs [&_pre]:leading-5"
+          className="[&_pre]:overflow-x-hidden [&_pre]:whitespace-pre-wrap [&_pre]:break-all [&_pre]:text-xs [&_pre]:leading-5"
         />
       ))}
 

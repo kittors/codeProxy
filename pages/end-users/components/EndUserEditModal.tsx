@@ -25,6 +25,7 @@ import {
   EmptyState,
   FormField,
   Modal,
+  Tag,
   TextInput,
   Textarea,
   buttonClassName,
@@ -203,7 +204,7 @@ export function EndUserEditModal({
 
   if (!form || !user) {
     return (
-      <Modal open={open} onClose={onClose} title={t("end_users.edit")} hideHeader size="2xl">
+      <Modal open={open} onClose={onClose} title={t("end_users.edit")} hideHeader size="xl">
         {null}
       </Modal>
     );
@@ -342,9 +343,12 @@ export function EndUserEditModal({
                 label: (
                   <span className="inline-flex items-center gap-1.5">
                     {t("access_policy.source_template")}
-                    <span className="rounded-full bg-sn-label/[0.05] px-1.5 py-0.5 text-2xs font-medium text-sn-label2 dark:bg-white/[0.07] colorful:bg-emerald-50 colorful:text-emerald-700 colorful:dark:bg-emerald-500/15 colorful:dark:text-emerald-300">
+                    <Tag
+                      size="compact"
+                      className="colorful:bg-emerald-50 colorful:text-emerald-700 colorful:dark:bg-emerald-500/15 colorful:dark:text-emerald-300"
+                    >
                       {t("access_policy.recommended")}
-                    </span>
+                    </Tag>
                   </span>
                 ),
                 description: t("access_policy.source_template_desc"),
@@ -566,7 +570,7 @@ export function EndUserEditModal({
       onClose={onClose}
       title={t("end_users.edit")}
       hideHeader
-      size="2xl"
+      size="xl"
       bodyHeightClassName="h-[min(46rem,calc(100dvh-4rem))]"
       bodyOverflowClassName="overflow-hidden"
       bodyClassName="!p-0"

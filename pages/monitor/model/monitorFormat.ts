@@ -2,6 +2,11 @@ import type { MonitorTotals } from "@code-proxy/api-client";
 import {
   cacheRatePercent,
   formatCompactNumber,
+  formatCompactUsd,
+  formatDurationMs,
+  formatInteger,
+  formatPercent,
+  formatRate,
   formatUsd,
   readCacheRate,
 } from "@code-proxy/domain";
@@ -16,7 +21,7 @@ const finite = (value: number) => (Number.isFinite(value) ? value : 0);
 /** 大数字卡片：十万以内写全，之外紧凑两位小数（2.19B）。 */
 export function formatMonitorCount(value: number): string {
   const num = finite(value);
-  if (Math.abs(num) < 100_000) return Math.round(num).toLocaleString();
+  if (Math.abs(num) < 100_000) return formatInteger(num);
   return formatCompactNumber(num, { threshold: 1_000, maximumFractionDigits: 2 });
 }
 
@@ -32,19 +37,17 @@ export function formatMonitorCompact(value: number): string {
 /** 速率（次/分）：不足 10 保留小数，0.19 次/分不该写成 0。 */
 export function formatMonitorRate(value: number): string {
   const num = Math.max(0, finite(value));
-  if (num === 0) return "0";
-  if (num < 10) return String(Number(num.toFixed(num < 1 ? 2 : 1)));
+  if (num < 10) return formatRate(num, { trimTrailingZero: true });
   return formatMonitorCompact(num);
 }
 
 /** 费用：一美元以上两位小数，零头保留四位，避免小额请求都显示成 $0.00。 */
 export function formatMonitorCost(value: number): string {
   const num = finite(value);
-  if (num !== 0 && Math.abs(num) < 1) return formatUsd(num, { fractionDigits: 4 });
   if (Math.abs(num) >= 100_000) {
-    return `$${formatCompactNumber(num, { threshold: 1_000, maximumFractionDigits: 2 })}`;
+    return formatCompactUsd(num, { threshold: 1_000, maximumFractionDigits: 2 });
   }
-  return formatUsd(num, { fractionDigits: 2 });
+  return formatUsd(num);
 }
 
 /**
@@ -52,17 +55,11 @@ export function formatMonitorCost(value: number): string {
  * 否则 999.6ms 会写成「1000ms」、119.6s 会写成「1m 60s」。
  */
 export function formatMonitorDuration(ms: number): string {
-  const value = Math.max(0, finite(ms));
-  if (Math.round(value) < 1_000) return `${Math.round(value)}ms`;
-  const seconds = value / 1_000;
-  if (Math.round(seconds * 100) < 1_000) return `${seconds.toFixed(2)}s`;
-  if (Math.round(seconds * 10) < 600) return `${seconds.toFixed(1)}s`;
-  const total = Math.round(seconds);
-  return `${Math.floor(total / 60)}m ${String(total % 60).padStart(2, "0")}s`;
+  return formatDurationMs(ms);
 }
 
 export function formatMonitorPercent(value: number, digits = 2): string {
-  return `${finite(value).toFixed(digits)}%`;
+  return formatPercent(value, { digits });
 }
 
 /**
@@ -89,11 +86,7 @@ export function formatMonitorAxis(value: number): string {
 }
 
 export function formatMonitorAxisDuration(ms: number): string {
-  const value = Math.max(0, finite(ms));
-  if (value === 0) return "0";
-  if (value < 1_000) return `${Math.round(value)}ms`;
-  if (value < 60_000) return `${Number((value / 1_000).toFixed(1))}s`;
-  return `${Number((value / 60_000).toFixed(1))}m`;
+  return formatDurationMs(ms, { compact: true });
 }
 
 const pad = (value: number) => String(value).padStart(2, "0");

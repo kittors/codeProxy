@@ -62,7 +62,7 @@ export function MobileSidebar({
       >
         <div className="flex h-11 shrink-0 items-center gap-2 px-3">
           <span className="grid size-8 shrink-0 place-items-center">
-            <LogoMark size={22} />
+            <LogoMark size={20} />
           </span>
           <span className="min-w-0 leading-tight">
             <span className="block truncate text-sm font-semibold tracking-tight text-sn-label">

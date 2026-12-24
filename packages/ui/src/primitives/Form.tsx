@@ -125,20 +125,56 @@ function FormField({
     <FormControl className="min-w-0 w-full">{children}</FormControl>
   );
 
-  const infoRow =
-    description || showCount ? (
-      <div
-        data-slot="form-field-info"
-        className="flex items-start justify-between gap-2 text-xs leading-[18px] text-[var(--sn-label3)]"
-      >
-        <div className="min-w-0 flex-1">
-          {description ? <FormDescription id={descriptionId}>{description}</FormDescription> : null}
+  const hasDescOrError = Boolean(description || error || reserveMeta);
+  const metaContent = hasDescOrError ? (
+    <div className="grid min-w-0 flex-1">
+      {description ? (
+        <div
+          data-slot="form-field-info"
+          className={cn(
+            "col-start-1 row-start-1 text-xs leading-4 text-[var(--sn-label3)]",
+            error ? "pointer-events-none invisible select-none" : null,
+          )}
+        >
+          <FormDescription id={descriptionId}>{description}</FormDescription>
         </div>
+      ) : null}
+      {error ? (
+        <div
+          data-slot="form-field-error-slot"
+          className="sn-err col-start-1 row-start-1 !mt-0 !grid-rows-[1fr] !opacity-100"
+        >
+          <span>
+            <FormError id={errorId}>{error}</FormError>
+          </span>
+        </div>
+      ) : reserveMeta && !description ? (
+        <div
+          data-slot="form-field-error-slot"
+          className="invisible col-start-1 row-start-1 min-h-4"
+          aria-hidden="true"
+        >
+          <span className="block text-xs leading-4">&nbsp;</span>
+        </div>
+      ) : null}
+    </div>
+  ) : null;
+
+  const meta =
+    hasDescOrError || showCount ? (
+      <div
+        data-slot="form-field-meta"
+        className="flex items-start justify-between gap-2 text-xs leading-4 text-[var(--sn-label3)]"
+      >
+        {metaContent ?? <div className="min-w-0 flex-1" />}
         {showCount ? (
           <span
             data-slot="form-field-count"
             id={countId}
-            className={cn("sn-count shrink-0 tabular-nums", length > maxLength! ? "sn-over text-[var(--sn-danger)]" : null)}
+            className={cn(
+              "sn-count shrink-0 tabular-nums",
+              length > maxLength! ? "sn-over text-[var(--sn-danger)]" : null,
+            )}
           >
             {length} / {maxLength}
           </span>
@@ -146,28 +182,8 @@ function FormField({
       </div>
     ) : null;
 
-  const errorRow = error ? (
-    <div data-slot="form-field-error-slot" className="sn-err">
-      <span>
-        <FormError id={errorId}>{error}</FormError>
-      </span>
-    </div>
-  ) : reserveMeta && !infoRow ? (
-    <div data-slot="form-field-error-slot" className="invisible min-h-[18px]" aria-hidden="true">
-      <span className="block text-xs leading-[18px]">&nbsp;</span>
-    </div>
-  ) : null;
-
-  const meta =
-    infoRow || errorRow ? (
-      <div data-slot="form-field-meta" className="space-y-0.5">
-        {infoRow}
-        {errorRow}
-      </div>
-    ) : null;
-
   const labelClasses = cn(
-    isHorizontal ? cn(resolvedLabelWidth, "shrink-0 text-left leading-8") : null,
+    isHorizontal ? cn(resolvedLabelWidth, "shrink-0 text-left leading-8") : "min-h-5 leading-5",
     labelClassName,
   );
 
@@ -196,7 +212,7 @@ function FormField({
           </FormLabel>
         ) : null}
         {isHorizontal ? (
-          <div data-slot="form-field-content" className="min-w-0 flex-1 space-y-1.5">
+          <div data-slot="form-field-content" className="min-w-0 flex-1 space-y-1">
             {control}
             {meta}
           </div>
@@ -235,7 +251,7 @@ function FormLabel({
     >
       {children}
       {required ? (
-        <span className="ml-0.5 text-[var(--sn-danger)]" aria-hidden="true">
+        <span className="text-[var(--sn-danger)]" aria-hidden="true">
           *
         </span>
       ) : null}
@@ -297,7 +313,7 @@ function FormError({ children, className, id, ...props }: FormErrorProps) {
       data-slot="form-error"
       id={id}
       role="alert"
-      className={cn("text-xs leading-[18px] text-[var(--sn-danger)]", className)}
+      className={cn("text-xs leading-4 text-[var(--sn-danger)]", className)}
       {...props}
     >
       {children}

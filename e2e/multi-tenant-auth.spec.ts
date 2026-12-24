@@ -983,7 +983,7 @@ test("creates a tenant without selecting it on the login page", async ({ page })
   await page.getByLabel("Admin display name", { exact: true }).fill("Tenant Admin");
   await page.getByLabel("Admin password", { exact: true }).fill("Tenant-Password-123");
   await page.getByLabel("Description", { exact: true }).fill("Primary tenant");
-  await page.getByRole("button", { name: "Create tenant" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "New tenant" }).click();
   await expect.poll(() => createBody).not.toBeNull();
   expect(createBody).not.toHaveProperty("slug");
   expect(createBody).toMatchObject({
@@ -1280,7 +1280,7 @@ test("standard tenant redirects the unavailable OAuth excluded tab to tenant-saf
 
   await page.goto("/#/auth-files?tab=excluded");
   await expect(page).toHaveURL(/#\/access\/ai-accounts\?tab=excluded$/);
-  await expect(page.getByRole("tab", { name: /model aliases/i })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: /model aliases/i })).toBeVisible();
   await expect(page.getByRole("tab", { name: /excluded models/i })).toHaveCount(0);
   expect(excludedRequests).toBe(0);
 });

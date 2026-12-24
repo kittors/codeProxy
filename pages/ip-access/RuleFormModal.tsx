@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Ban, ListChecks, ShieldCheck } from "@code-proxy/ui/icons";
+import { formatInteger } from "@code-proxy/domain";
 import {
   ipAccessApi,
   type CreateIpAccessRuleBody,
@@ -68,14 +69,13 @@ export function RuleFormModal({ open, preset, onClose, onCreated }: RuleFormModa
   }, [open, preset, reset]);
 
   const preview = validation.issues.cidr ? null : describeCidr(cidr);
-  const numberFormat = new Intl.NumberFormat(i18n.language);
   const cidrDescription = preview
     ? preview.single
       ? t(`ip_access.cidr_preview_single_v${preview.family}`, { cidr: preview.normalized })
       : preview.family === 4
         ? t("ip_access.cidr_preview_range_v4", {
             count: preview.addresses ?? 0,
-            formatted: numberFormat.format(preview.addresses ?? 0),
+            formatted: formatInteger(preview.addresses ?? 0),
           })
         : t("ip_access.cidr_preview_range_v6", { prefix: preview.prefix })
     : t("ip_access.form_cidr_hint");
@@ -124,7 +124,7 @@ export function RuleFormModal({ open, preset, onClose, onCreated }: RuleFormModa
       }}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose} disabled={saving}>
+          <Button variant="secondary" onClick={onClose} disabled={saving}>
             {t("common.cancel")}
           </Button>
           <Button type="submit" form="ip-rule-form" variant="primary" loading={saving}>

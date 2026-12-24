@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Check } from "@code-proxy/ui/icons";
-import { SettingGroup, SettingRow } from "@code-proxy/ui";
+import { SettingGroup, SettingRow, StatusTag, Tag } from "@code-proxy/ui";
 import {
   privacyMaskingPortalApi,
   type MaskKindAction,
@@ -9,7 +9,6 @@ import {
 } from "@code-proxy/api-client";
 import { KindDot, useKindLabel } from "./KindChip";
 import {
-  ACTION_CHIP,
   ACTION_PERSONAL_KINDS,
   ACTION_SECRET_KINDS,
   PERSONAL_CATEGORIES,
@@ -31,9 +30,9 @@ function Section({
 }) {
   return (
     <section className="space-y-2">
-      <div className="px-1">
+      <div>
         <h3 className="text-sm font-semibold text-sn-label">{title}</h3>
-        {description ? <p className="mt-0.5 text-xs text-sn-label3">{description}</p> : null}
+        {description ? <p className="mt-1 text-xs text-sn-label3">{description}</p> : null}
       </div>
       {children}
     </section>
@@ -68,20 +67,9 @@ export function MaskingRulesView({ settings }: { settings: PortalPrivacyMaskSett
   });
 
   const state = (on: boolean) => (
-    <span
-      className={[
-        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium",
-        on
-          ? "bg-violet-500/10 text-violet-700 dark:bg-violet-400/15 dark:text-violet-200"
-          : "bg-sn-label/[0.05] text-sn-label3 dark:bg-white/[0.07]",
-      ].join(" ")}
-    >
-      <span
-        aria-hidden="true"
-        className={`size-1.5 rounded-full ${on ? "bg-violet-500" : "bg-sn-label3"}`}
-      />
+    <StatusTag tone={on ? "ok" : "neutral"}>
       {on ? t("privacy_masking.portal.state_on") : t("privacy_masking.portal.state_off")}
-    </span>
+    </StatusTag>
   );
   const kindActions = (kinds: string[]) => (
     <ul
@@ -93,18 +81,17 @@ export function MaskingRulesView({ settings }: { settings: PortalPrivacyMaskSett
         return (
           <li
             key={kind}
-            className="inline-flex items-center gap-1.5 rounded-full bg-sn-label/[0.04] py-1 pr-1 pl-2.5 text-xs text-sn-label2 dark:bg-white/[0.06]"
+            className="inline-flex h-6 items-center gap-1.5 rounded-full bg-sn-label/[0.04] pr-1 pl-2 dark:bg-white/[0.06]"
           >
             <KindDot kind={kind} />
-            {kindLabel(kind)}
-            <span
-              className={[
-                "rounded-full px-1.5 py-0.5 text-2xs font-medium",
-                action === "mask" ? "text-sn-label3" : ACTION_CHIP[action],
-              ].join(" ")}
+            <span className="text-xs text-sn-label2">{kindLabel(kind)}</span>
+            <Tag
+              size="compact"
+              tone={action === "block" ? "bad" : action === "warn" ? "warn" : "neutral"}
+              className={action === "mask" ? "!bg-transparent !text-sn-label3" : undefined}
             >
               {t(`privacy_masking.action.${action}`)}
-            </span>
+            </Tag>
           </li>
         );
       })}
@@ -140,13 +127,11 @@ export function MaskingRulesView({ settings }: { settings: PortalPrivacyMaskSett
                   aria-label={t("privacy_masking.portal.categories")}
                 >
                   {PERSONAL_CATEGORIES.filter((c) => policy.kinds[c.id] ?? c.on).map((c) => (
-                    <li
-                      key={c.id}
-                      title={t(`privacy_masking.category.${c.id}_desc`)}
-                      className="inline-flex items-center gap-1 rounded-full bg-sky-500/10 px-2.5 py-1 text-xs font-medium text-sky-700 dark:bg-sky-400/15 dark:text-sky-200"
-                    >
-                      <Check size={12} aria-hidden="true" />
-                      {t(`privacy_masking.category.${c.id}`)}
+                    <li key={c.id} title={t(`privacy_masking.category.${c.id}_desc`)}>
+                      <Tag tone="info">
+                        <Check size={12} aria-hidden="true" />
+                        {t(`privacy_masking.category.${c.id}`)}
+                      </Tag>
                     </li>
                   ))}
                 </ul>
@@ -169,12 +154,12 @@ export function MaskingRulesView({ settings }: { settings: PortalPrivacyMaskSett
           description={t("privacy_masking.portal.try_desc")}
         >
           <SettingGroup>
-            <div className="px-4 py-3.5">
+            <div className="px-4 py-3">
               <MaskingTryIt preview={portalPreview} stacked />
             </div>
           </SettingGroup>
         </Section>
-        <p className="px-1 text-xs leading-relaxed text-sn-label3">
+        <p className="text-xs leading-relaxed text-sn-label3">
           {t("privacy_masking.explain.where")}
         </p>
       </aside>

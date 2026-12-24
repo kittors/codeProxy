@@ -442,6 +442,16 @@ export function tableHTML(o = {}) {
 // 列"长什么样"（拆掉纯宽度字段，避免窗口缩窄/拖宽触发整表重建销毁 DOM 与 React Portal）
 const colSig = (cols = []) => cols.map((c) => [c.key, c.title, c.ariaLabel, c.type, c.align, c.sortable, c.sortFirst, c.resizable, c.reorderable, c.fixed, c.primary, c.editable, c.num, c.className, "merge" in c, !!c.format, !!c.html, !!c.render, !!c.headerRender].join("\u0001")).join("\u0002");
 const widthSig = (cols = []) => cols.map((c) => [c.key, c.width, c.minWidth, c.maxWidth, c.designWidth, c.minDesignWidth, c.maxDesignWidth, c.resizeLabel].join("\u0001")).join("\u0002");
+const sameHeaderRenderers = (prev = [], next = []) => {
+  if (prev === next) return true;
+  if (!Array.isArray(prev) || !Array.isArray(next) || prev.length !== next.length) return false;
+  for (let i = 0; i < prev.length; i++) {
+    const a = prev[i], b = next[i];
+    if (!a || !b) return false;
+    if ((a._snOrigHeaderRender ?? a.headerRender) !== (b._snOrigHeaderRender ?? b.headerRender)) return false;
+  }
+  return true;
+};
 // 判断列的单元格/表头渲染函数是否真正变化：纯列宽变化不重画所有单元格，避免 50×10 单元格逐帧全量重绘
 const sameColRenderers = (prev = [], next = []) => {
   if (prev === next) return true;
@@ -1364,7 +1374,16 @@ export function mountTable(wrap, o0 = {}, emit) {
     }
   };
   const applyW = (liveTotal = false) => {
-    for (const c of $$(":scope > colgroup > col[data-c]", table)) c.style.width = CW[c.dataset.c] ? CW[c.dataset.c] + "px" : "";
+    const cg = $(":scope > colgroup", table);
+    if (cg) {
+      // 前导列（勾选、展开、拖行把手）跟随缩放系数一并更新，避免动态改文字大小后固定列偏移与实际列宽错开。
+      for (const c of cg.children) {
+        if (c.dataset.c) c.style.width = CW[c.dataset.c] ? CW[c.dataset.c] + "px" : "";
+        else if (c.classList.contains("sn-c-pick") && o.selectColWidth != null) c.style.width = o.selectColWidth + "px";
+        else if (c.classList.contains("sn-c-exp") && o.expandColWidth != null) c.style.width = o.expandColWidth + "px";
+        else if (c.classList.contains("sn-c-ck-only") && o.reorderColWidth != null) c.style.width = o.reorderColWidth + "px";
+      }
+    }
     if (o.tableWidth != null && !liveTotal) table.style.width = px(o.tableWidth);
     else if (o.resizeMode === "single" || o.tableWidth != null) table.style.width = minWidthOf(M, CW, MINW) + "px";
     else table.style.minWidth = minWidthOf(M, CW, MINW) + "px";
@@ -1739,7 +1758,239 @@ export function mountTable(wrap, o0 = {}, emit) {
 
   // ———— 整表重画：列结构换了、加载中 / 出错切换。表格元素本身留着（监听、滚动区域、合计行都还在） ————
   const leaveTimers = new Map();
-  const clearLeaveTimers = () => { for (const tid of leaveTimers.values()) clearTimeout(tid); leaveTimers.clear(); };
+  // live 持续刷新表的进出与移位：CSS 关键帧与 WAAPI 驱动高度/透明/位移，避免 JS rAF 相位错位，兼容打断续播与后台切回
+  const LIVE_FOLD_AFTER_MS = 120, LIVE_FOLD_MS = 280, LIVE_FADE_IN_AFTER_MS = 140, LIVE_FADE_IN_MS = 240;
+  const LIVE_TURN_MS = 80, LIVE_TURNS_WITHIN_MS = 480, LIVE_SLIDE_MS = 320, LIVE_END_BUFFER_MS = 160;
+  const LIVE_PROPS = ["--sn-motion-delay", "--sn-leave-h", "--sn-leave-op", "--sn-enter-h", "--sn-enter-from-h", "--sn-enter-from-op", "--sn-enter-fade-delay"];
+  const liveLeaving = new Map(), liveEnterTimers = new Map(), liveEndAt = new Map(), liveSlideAnims = new Map();
+  const liveLeaveEnd = new Map();
+  let liveVisBound = false;
+  const clearLiveStyle = (tr) => {
+    for (const p of LIVE_PROPS) tr.style.removeProperty(p);
+    if (!tr.getAttribute("style")) tr.removeAttribute("style");
+  };
+  const dropLeaveEnd = (k) => {
+    const rec = liveLeaveEnd.get(k);
+    if (rec) { rec.tr.removeEventListener("animationend", rec.fn); liveLeaveEnd.delete(k); }
+  };
+  const runningLiveAnim = (tr, name) =>
+    typeof document !== "undefined" && document.visibilityState === "visible"
+      ? tr.getAnimations?.({ subtree: true })?.find((a) => a.animationName === name && a.playState === "running")
+      : null;
+  const deferLiveFinish = (k, anim, guard, fn, map) => {
+    let done = false;
+    const go = () => { if (!done && guard()) { done = true; fn(k, false); } };
+    const tid = setTimeout(go, 1000);
+    map.set(k, tid);
+    anim.finished?.then(() => { clearTimeout(tid); go(); }, () => { clearTimeout(tid); go(); });
+  };
+  const stopLiveWatch = () => {
+    if (liveVisBound && typeof document !== "undefined") { document.removeEventListener("visibilitychange", onLiveVis); liveVisBound = false; }
+  };
+  const clearLeaveTimers = () => {
+    for (const tid of leaveTimers.values()) clearTimeout(tid);
+    for (const tid of liveEnterTimers.values()) clearTimeout(tid);
+    for (const k of [...liveLeaveEnd.keys()]) dropLeaveEnd(k);
+    for (const anim of liveSlideAnims.values()) anim.cancel?.();
+    leaveTimers.clear(); liveEnterTimers.clear(); liveEndAt.clear(); liveSlideAnims.clear();
+    liveLeaving.clear(); stopLiveWatch();
+  };
+  const finishEnterKey = (k, fromTimer = false) => {
+    const tid = liveEnterTimers.get(k); if (tid) { clearTimeout(tid); liveEnterTimers.delete(k); }
+    const tr = TR.get(k);
+    if (fromTimer && tr && tr.dataset.entering === "live") {
+      const anim = runningLiveAnim(tr, "sn-tbl-live-grow") || runningLiveAnim(tr, "sn-tbl-live-fade-in");
+      if (anim) { deferLiveFinish(k, anim, () => TR.get(k) === tr && tr.dataset.entering === "live", finishEnterKey, liveEnterTimers); return; }
+    }
+    liveEndAt.delete(k);
+    if (tr) { tr.removeAttribute("data-entering"); clearLiveStyle(tr); }
+    if (!liveLeaving.size && !liveEnterTimers.size) stopLiveWatch();
+  };
+  const finishLiveKey = (k, fromTimer = false) => {
+    const tid = leaveTimers.get(k); if (tid) { clearTimeout(tid); leaveTimers.delete(k); }
+    const lv = liveLeaving.get(k);
+    if (fromTimer && lv) {
+      const anim = runningLiveAnim(lv.tr, "sn-tbl-live-collapse");
+      if (anim) { deferLiveFinish(k, anim, () => liveLeaving.get(k) === lv, finishLiveKey, leaveTimers); return; }
+    }
+    dropLeaveEnd(k);
+    liveEndAt.delete(k);
+    liveLeaving.delete(k);
+    if (lv) { lv.tr.remove(); if (!liveLeaving.size) syncEmpty(); saInst?.refresh(); }
+    if (!liveLeaving.size && !liveEnterTimers.size) stopLiveWatch();
+  };
+  const onLiveVis = () => {
+    if (document.visibilityState !== "visible") return;
+    const now = performance.now();
+    for (const [k, endAt] of [...liveEndAt]) {
+      if (now < endAt) continue;
+      if (liveLeaving.has(k)) finishLiveKey(k);
+      else finishEnterKey(k);
+    }
+  };
+  const watchLiveVis = () => {
+    if (!liveVisBound && typeof document !== "undefined" && (liveLeaving.size || liveEnterTimers.size)) {
+      document.addEventListener("visibilitychange", onLiveVis); liveVisBound = true;
+    }
+  };
+  const liveTurns = (entering, leaving) => {
+    const turns = Math.max(entering.length, leaving.length);
+    const turn = turns > 1 ? Math.min(LIVE_TURN_MS, LIVE_TURNS_WITHIN_MS / (turns - 1)) : 0;
+    const start = leaving.length > 0 ? LIVE_FOLD_AFTER_MS : 0;
+    const delays = new Map();
+    entering.forEach((k, i) => delays.set(k, Math.round(start + (entering.length - 1 - i) * turn)));
+    leaving.forEach((k, i) => delays.set(k, Math.round(start + i * turn)));
+    return delays;
+  };
+  const placeLiveOrder = () => {
+    const placed = T.top.map((nd) => nd.key);
+    for (const [k, lv] of liveLeaving) {
+      let pos = 0;
+      for (let i = lv.before.length - 1; i >= 0; i--) {
+        const idx = placed.indexOf(lv.before[i]);
+        if (idx >= 0) { pos = idx + 1; break; }
+      }
+      placed.splice(pos, 0, k);
+    }
+    const nodes = [];
+    for (const k of placed) {
+      const tr = TR.get(k) ?? liveLeaving.get(k)?.tr;
+      if (!tr) continue;
+      nodes.push(tr);
+      const dtr = TR.has(k) ? DTR.get(k) : null;
+      if (dtr) nodes.push(dtr);
+    }
+    const active = tbody.contains(document.activeElement) ? document.activeElement : null;
+    let ref = emptyRow;
+    for (let i = nodes.length - 1; i >= 0; i--) {
+      const el = nodes[i];
+      if (el.nextSibling !== ref) tbody.insertBefore(el, ref);
+      ref = el;
+    }
+    if (active && active.isConnected && document.activeElement !== active) active.focus({ preventScroll: true });
+  };
+  function reconcileLive(prevKeys, vis, merged, PINS) {
+    const now = performance.now(), nextKeys = new Set(T.nodes.keys());
+    const prevOrder = [...tbody.querySelectorAll(":scope > tr[data-row-key]")].map((tr) => tr.dataset.rowKey);
+    const newlyLeaving = [], added = [], revived = [];
+    // Batch Read 1：在取消旧位移与改写属性前，一次读完留存行位置及离开/复活行当前高度与透明度
+    const beforeTop = new Map(), curH = new Map(), curOp = new Map();
+    for (const [k, tr] of TR) {
+      if (nextKeys.has(k)) beforeTop.set(k, tr.getBoundingClientRect().top);
+      else { curH.set(k, tr.getBoundingClientRect().height); const op = parseFloat(getComputedStyle(tr).opacity); curOp.set(k, Number.isFinite(op) ? op : 1); }
+    }
+    for (const [k, lv] of liveLeaving) {
+      if (nextKeys.has(k)) { curH.set(k, lv.tr.getBoundingClientRect().height); const op = parseFloat(getComputedStyle(lv.tr).opacity); curOp.set(k, Number.isFinite(op) ? op : 0); }
+    }
+    // Batch Write 1：更新节点集合并取消旧位移动画，确保 Read 2 得到真实自然位置
+    for (const anim of liveSlideAnims.values()) anim.cancel?.();
+    liveSlideAnims.clear();
+    for (const k of prevOrder) {
+      if (nextKeys.has(k) || !TR.has(k)) continue;
+      const oldTr = TR.get(k);
+      TR.delete(k);
+      const et = liveEnterTimers.get(k); if (et) { clearTimeout(et); liveEnterTimers.delete(k); }
+      liveEndAt.delete(k);
+      const oldDtr = DTR.get(k); if (oldDtr) { DTR.delete(k); detPainted.delete(k); oldDtr.remove(); }
+      const idx = prevOrder.indexOf(k);
+      oldTr.removeAttribute("data-entering"); clearLiveStyle(oldTr);
+      oldTr.setAttribute("inert", "");
+      liveLeaving.set(k, { tr: oldTr, before: idx > 0 ? prevOrder.slice(0, idx) : [] });
+      newlyLeaving.push(k);
+    }
+    T.top.forEach((nd, i) => {
+      let tr = TR.get(nd.key);
+      if (tr) {
+        refreshRow(tr, nd, i);
+        if (DTR.has(nd.key)) { detPainted.delete(nd.key); if (isDetailOpen(nd)) paintDetail(nd, true); }
+      } else if (liveLeaving.has(nd.key)) {
+        const lv = liveLeaving.get(nd.key); liveLeaving.delete(nd.key);
+        dropLeaveEnd(nd.key);
+        const tid = leaveTimers.get(nd.key); if (tid) { clearTimeout(tid); leaveTimers.delete(nd.key); }
+        liveEndAt.delete(nd.key);
+        tr = lv.tr; TR.set(nd.key, tr);
+        tr.removeAttribute("data-leaving"); tr.removeAttribute("inert"); clearLiveStyle(tr);
+        revived.push(nd.key);
+        refreshRow(tr, nd, i);
+      } else {
+        const tmp = document.createElement("tbody");
+        tmp.innerHTML = rowHTML(M, nd, i, vis, merged, PINS, navKey);
+        const nodes = [...tmp.children]; tr = nodes[0];
+        TR.set(nd.key, tr);
+        if (nodes[1] && nodes[1].dataset.detailFor === nd.key) DTR.set(nd.key, nodes[1]);
+        paintRowCells(tr, nd, i); added.push(nd.key);
+      }
+      SIG.set(nd.key, sigOf(nd, i));
+    });
+    placeLiveOrder(); applyVis();
+    if (!liveLeaving.size) syncEmpty(); else if (emptyRow) emptyRow.hidden = true;
+    // Batch Read 2a：在挂上 live 动画属性前，一次读完新行与复活行的自然高度
+    const naturalH = new Map();
+    for (const k of added) naturalH.set(k, TR.get(k).getBoundingClientRect().height);
+    for (const k of revived) naturalH.set(k, TR.get(k).getBoundingClientRect().height);
+    // Batch Write 2a：挂上 CSS 关键帧变量（新行 backwards 立即占 0px，离开/复活行保持原当前高）
+    const delays = liveTurns(added, newlyLeaving);
+    for (const k of newlyLeaving) {
+      const lv = liveLeaving.get(k), tr = lv.tr, h0 = curH.get(k) ?? 0, op0 = curOp.get(k) ?? 1, hDelay = delays.get(k) ?? LIVE_FOLD_AFTER_MS;
+      tr.style.setProperty("--sn-leave-h", `${h0.toFixed(2)}px`);
+      tr.style.setProperty("--sn-leave-op", op0.toFixed(3));
+      tr.style.setProperty("--sn-motion-delay", `${hDelay}ms`);
+      tr.dataset.leaving = "true";
+      dropLeaveEnd(k);
+      const onEnd = (e) => {
+        if (e.animationName === "sn-tbl-live-collapse" && e.target?.parentElement === tr && liveLeaving.get(k) === lv) finishLiveKey(k, false);
+      };
+      tr.addEventListener("animationend", onEnd);
+      liveLeaveEnd.set(k, { tr, fn: onEnd });
+      const endMs = hDelay + LIVE_FOLD_MS + LIVE_END_BUFFER_MS;
+      liveEndAt.set(k, now + endMs);
+      clearTimeout(leaveTimers.get(k));
+      leaveTimers.set(k, setTimeout(() => finishLiveKey(k, true), endMs));
+    }
+    for (const k of added) {
+      const tr = TR.get(k), h1 = naturalH.get(k) ?? 0, hDelay = delays.get(k) ?? 0;
+      tr.style.setProperty("--sn-enter-h", `${h1.toFixed(2)}px`);
+      tr.style.setProperty("--sn-motion-delay", `${hDelay}ms`);
+      tr.dataset.entering = "live";
+      const endMs = Math.max(hDelay + LIVE_FOLD_MS, hDelay + LIVE_FADE_IN_AFTER_MS + LIVE_FADE_IN_MS) + LIVE_END_BUFFER_MS;
+      liveEndAt.set(k, now + endMs);
+      clearTimeout(liveEnterTimers.get(k));
+      liveEnterTimers.set(k, setTimeout(() => finishEnterKey(k, true), endMs));
+    }
+    for (const k of revived) {
+      const tr = TR.get(k), h0 = curH.get(k) ?? 0, h1 = naturalH.get(k) ?? 0, op0 = curOp.get(k) ?? 0;
+      tr.style.setProperty("--sn-enter-h", `${h1.toFixed(2)}px`);
+      tr.style.setProperty("--sn-enter-from-h", `${h0.toFixed(2)}px`);
+      tr.style.setProperty("--sn-enter-from-op", op0.toFixed(3));
+      tr.style.setProperty("--sn-motion-delay", "0ms");
+      tr.style.setProperty("--sn-enter-fade-delay", "0ms");
+      tr.dataset.entering = "live";
+      const endMs = LIVE_FOLD_MS + LIVE_END_BUFFER_MS;
+      liveEndAt.set(k, now + endMs);
+      clearTimeout(liveEnterTimers.get(k));
+      liveEnterTimers.set(k, setTimeout(() => finishEnterKey(k, true), endMs));
+    }
+    watchLiveVis();
+    // Batch Read 2b：新行已占 0px、离开/复活行保持原高，此时位移差只反映真实重排
+    const slides = [];
+    for (const [k, top0] of beforeTop) {
+      const tr = TR.get(k); if (!tr || tr.hidden) continue;
+      const dy = top0 - tr.getBoundingClientRect().top;
+      if (Math.abs(dy) >= 0.5 && Math.abs(dy) < 1600) slides.push([k, tr, dy]);
+    }
+    for (const [k, tr, dy] of slides) {
+      const anim = tr.animate?.([{ translate: `0 ${dy.toFixed(2)}px` }, { translate: "0 0" }], { duration: LIVE_SLIDE_MS, easing: "cubic-bezier(0.16, 1, 0.3, 1)" });
+      if (anim) {
+        liveSlideAnims.set(k, anim);
+        anim.finished?.then(() => { if (liveSlideAnims.get(k) === anim) liveSlideAnims.delete(k); }, () => {});
+      }
+    }
+    syncSel(); syncRowTabIndex();
+    const enterCount = added.length + revived.length;
+    if (enterCount > 0) lastPinX.clear();
+    if (M.hasPin) syncPinned(enterCount > 0);
+    (saInst?.refreshLater ?? saInst?.refresh)?.();
+  }
   function render() {
     clearDetTimers(); clearLeaveTimers();
     if (lay) stopLay(); dragNow?.flush(); colLand?.(); selTd = null; editing = null;
@@ -1798,6 +2049,21 @@ export function mountTable(wrap, o0 = {}, emit) {
     if (o.selected === undefined) { for (const k of [...picked]) if (!T.nodes.has(k)) picked.delete(k); }
     M = modelOf(o, cur());
     if (isSkNow || o.error || (!sameTree && !flatReconcile)) { renderBody(); return; }
+    // live 动画途中（含行集合相同的刷新或减弱动态刚开启）先走 reconcileLive 或清掉离开行，避免 relayout 访问已移出 T.nodes 的行抛错
+    const live = o.rowMotion === "live";
+    const hasLiveMotion = liveLeaving.size > 0 || liveEnterTimers.size > 0;
+    if (live && !reduced() && flatReconcile && (hasLiveMotion || !sameTree)) {
+      const PINS = M.hasPin ? pinOffsets(M, CW, MINW) : null;
+      const vis = visOf(M.T.top, open, q, qOpen);
+      const merged = mergedOf(M, M.T.top.filter((nd) => vis.get(nd.key).vis));
+      reconcileLive(prevKeys, vis, merged, PINS);
+      return;
+    }
+    if (liveLeaving.size || liveEnterTimers.size) {
+      for (const lv of liveLeaving.values()) lv.tr.remove();
+      for (const k of [...liveEnterTimers.keys()]) finishEnterKey(k);
+      clearLeaveTimers();
+    }
     if (sameTree) {
       refreshAll();
       relayout(() => { placeTree(); applyVis(); syncEmpty(); });
@@ -1805,25 +2071,15 @@ export function mountTable(wrap, o0 = {}, emit) {
       return;
     }
     // 扁平表增量调和
-    const live = o.rowMotion === "live";
     const PINS = M.hasPin ? pinOffsets(M, CW, MINW) : null;
     const vis = visOf(M.T.top, open, q, qOpen);
     const merged = mergedOf(M, M.T.top.filter((nd) => vis.get(nd.key).vis));
     const nextKeys = new Set(T.nodes.keys());
-    const leavingEls = [];
     for (const [k, oldTr] of [...TR]) {
       if (nextKeys.has(k)) continue;
       TR.delete(k);
       const oldDtr = DTR.get(k); if (oldDtr) { DTR.delete(k); detPainted.delete(k); oldDtr.remove(); }
-      if (live && !reduced()) {
-        oldTr.dataset.leaving = "true";
-        oldTr.setAttribute("inert", "");
-        leavingEls.push(oldTr);
-        clearTimeout(leaveTimers.get(k));
-        leaveTimers.set(k, setTimeout(() => { leaveTimers.delete(k); oldTr.remove(); saInst?.refresh(); }, 220));
-      } else {
-        oldTr.remove();
-      }
+      oldTr.remove();
     }
     const enteringCount = T.top.filter((nd) => !prevKeys.has(nd.key)).length;
     const wholeSet = enteringCount === T.top.length && prevKeys.size > 0;
@@ -1831,7 +2087,6 @@ export function mountTable(wrap, o0 = {}, emit) {
     T.top.forEach((nd, i) => {
       let tr = TR.get(nd.key);
       if (tr) {
-        if (leaveTimers.has(nd.key)) { clearTimeout(leaveTimers.get(nd.key)); leaveTimers.delete(nd.key); tr.removeAttribute("data-leaving"); tr.removeAttribute("inert"); }
         tr.removeAttribute("data-entering");
         refreshRow(tr, nd, i);
         if (DTR.has(nd.key)) { detPainted.delete(nd.key); if (isDetailOpen(nd)) paintDetail(nd, true); }
@@ -1841,7 +2096,7 @@ export function mountTable(wrap, o0 = {}, emit) {
         const nodes = [...tmp.children];
         tr = nodes[0];
         if (!reduced()) {
-          tr.dataset.entering = live ? "live" : "true";
+          tr.dataset.entering = "true";
           tr.style.setProperty("--sn-enter-i", String(wholeSet ? enterIdx : 0));
           enterIdx++;
         }
@@ -1855,9 +2110,7 @@ export function mountTable(wrap, o0 = {}, emit) {
       }
       SIG.set(nd.key, sigOf(nd, i));
     });
-    const reorderOnly = leavingEls.length === 0;
-    if (reorderOnly) relayout(() => { placeTree(); applyVis(); syncEmpty(); });
-    else { placeTree(); applyVis(); syncEmpty(); }
+    relayout(() => { placeTree(); applyVis(); syncEmpty(); });
     syncSel(); syncRowTabIndex();
     if (enteringCount > 0) lastPinX.clear();
     if (M.hasPin) syncPinned(enteringCount > 0);
@@ -1997,6 +2250,7 @@ export function mountTable(wrap, o0 = {}, emit) {
         wrap.classList.toggle("sn-has-foot", !!(pgCfg || o.hasFooter));
         wrap.classList.toggle("sn-has-bulk", !!o.hasBulk);
         renderBody();
+        if (next.columns !== prev.columns && !sameHeaderRenderers(prev.columns, o.columns)) paintHeaders();
         if (sortChanged) headSync();
         return;
       }

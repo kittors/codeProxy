@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { KeyRound, Shield, Trash2 } from "@code-proxy/ui/icons";
+import { KeyRound, Plus, Shield, Trash2 } from "@code-proxy/ui/icons";
 import { identityApi, type RoleIdentity, type UserIdentity } from "@code-proxy/api-client";
 import {
   Avatar,
@@ -8,9 +8,10 @@ import {
   GRID_WIDTH,
   DataGrid,
   SecretRevealModal,
-  GRID_ROW_ACTIONS_COLUMN,
+  gridRowActionsColumn,
   GridRowActions,
-  StatusTag,
+  PageHeader,
+  Tag,
   ToggleSwitch,
   useToast,
   type DataGridColumn,
@@ -173,7 +174,7 @@ export function UsersPage() {
         header: t("identity_admin.user"),
         width: GRID_WIDTH.name,
         cell: (user) => (
-          <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex min-w-0 items-center gap-2">
             <span aria-hidden="true" className="inline-flex shrink-0">
               <Avatar name={userName(user) || user.username} size={28} decorative />
             </span>
@@ -187,7 +188,7 @@ export function UsersPage() {
       {
         id: "status",
         header: t("identity_admin.status"),
-        width: GRID_WIDTH.toggle,
+        width: GRID_WIDTH.status,
         cell: (user) => {
           const protectedUser = isProtected(user);
           const checked = user.status === "active";
@@ -199,7 +200,7 @@ export function UsersPage() {
                 : t("identity_admin.status_disabled");
           return (
             <PermissionGate permission="tenant.users.update" fallback={<span>{label}</span>}>
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2">
                 <ToggleSwitch
                   checked={checked}
                   disabled={protectedUser || busy}
@@ -238,9 +239,7 @@ export function UsersPage() {
           return (
             <div className="flex flex-wrap gap-1.5">
               {(labels.length ? labels : (user.role_codes ?? [])).map((label) => (
-                <StatusTag key={label} size="sm" tone="neutral" dot={false}>
-                  {label}
-                </StatusTag>
+                <Tag key={label}>{label}</Tag>
               ))}
               {!labels.length && !user.role_codes?.length ? (
                 <span className="text-sn-label3">{t("identity_admin.no_role")}</span>
@@ -261,7 +260,9 @@ export function UsersPage() {
       {
         id: "actions",
         header: t("identity_admin.actions"),
-        ...GRID_ROW_ACTIONS_COLUMN,
+        ...gridRowActionsColumn(
+          Math.max(1, (canAssignRoles ? 1 : 0) + (canResetPassword ? 1 : 0) + (canDeleteUsers ? 1 : 0)),
+        ),
         cell: (user) => {
           const protectedUser = isProtected(user);
           const rolesDisabled = cannotAssignRoles(user);
@@ -381,20 +382,18 @@ export function UsersPage() {
     <section data-page-fill="always" className="flex flex-1 flex-col">
       {/* 不再包一层卡片：外壳内容区就是这一页的面板，标题和表格直接落在上面（同请求日志页）。 */}
       <div className="flex min-h-0 flex-1 flex-col">
-        <div className="flex flex-wrap items-start justify-between gap-3 pb-3">
-          <div>
-            <h2 className="text-base font-semibold text-sn-label">{t("identity_admin.users_title")}</h2>
-            <p className="text-sm text-sn-label3">{t("identity_admin.users_description")}</p>
-          </div>
-          <PermissionGate permission="tenant.users.create">
-            <Button
-              variant="primary"
-              onClick={() => setCreateOpen(true)}
-            >
-              {t("identity_admin.new_user")}
-            </Button>
-          </PermissionGate>
-        </div>
+        <PageHeader
+          title={t("shell.nav_users")}
+          description={t("identity_admin.users_description")}
+          actions={
+            <PermissionGate permission="tenant.users.create">
+              <Button variant="primary" onClick={() => setCreateOpen(true)}>
+                <Plus size={16} />
+                {t("identity_admin.new_user")}
+              </Button>
+            </PermissionGate>
+          }
+        />
 
         {/* 表格 fill 铺满页面剩余高度、再多就内部滚动：加载、空、行少、行多都是同一个框，分页条和横向滚动条不随行数移动；不设最小高度保底——页面高度被窗口钉死，保底只会在矮窗口下把表格挤出页面（见请求日志页）。 */}
         <div className="flex min-h-0 flex-1 flex-col">

@@ -1,20 +1,20 @@
 export type ControlSize = "sm" | "default" | "lg";
 
 export const controlHeightBySize: Record<ControlSize, string> = {
-  sm: "h-8",
-  default: "h-9",
-  lg: "h-10",
+  sm: "h-7",
+  default: "h-8",
+  lg: "h-9",
 };
 
 export const controlTextBySize: Record<ControlSize, string> = {
-  sm: "text-xs",
-  default: "text-sm",
-  lg: "text-sm",
+  sm: "text-xs leading-4",
+  default: "text-sm leading-5",
+  lg: "text-sm leading-5",
 };
 
 export const controlPaddingBySize: Record<ControlSize, string> = {
-  sm: "px-3",
-  default: "px-3.5",
+  sm: "px-2",
+  default: "px-3",
   lg: "px-4",
 };
 
@@ -71,10 +71,10 @@ export const controlMultilineSurface = [
  * - 按压呈现 Satin `--sn-press` (0.97) 物理弹性反馈。
  */
 const controlTriggerStates = [
-  "border border-sn-line-control bg-sn-field text-sn-label outline-none",
+  "border border-sn-line-control bg-sn-field text-sn-label shadow-[var(--sn-field-inset)] outline-none",
   "transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-[var(--sn-ease-out)] active:scale-[var(--sn-press)] disabled:active:scale-100",
   "hover:border-sn-line-control-hover",
-  "focus-visible:border-sn-focus focus-visible:shadow-[0_0_0_3px_var(--sn-ring)]",
+  "focus-visible:border-sn-focus focus-visible:shadow-[var(--sn-field-inset),0_0_0_3px_var(--sn-ring)]",
   "data-[state=open]:border-sn-line-control-hover data-[state=open]:bg-sn-hover-solid",
   controlInvalid,
   controlDisabled,

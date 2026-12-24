@@ -15,9 +15,9 @@ const TONE: Record<ConfirmVariant, DialogTone> = {
 };
 
 const DEFAULT_ICON: Record<ConfirmVariant, ReactNode> = {
-  danger: <Icon name="trash-2" size={18} />,
-  warning: <Icon name="triangle-alert" size={18} />,
-  primary: <Icon name="info" size={18} />,
+  danger: <Icon name="trash-2" size={20} />,
+  warning: <Icon name="triangle-alert" size={20} />,
+  primary: <Icon name="info" size={20} />,
 };
 
 /**
@@ -94,7 +94,7 @@ export function ConfirmModal({
       bodyClassName={hasBody ? undefined : "hidden"}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose} disabled={busy}>
+          <Button variant="secondary" onClick={onClose} disabled={busy}>
             {resolvedCancelText}
           </Button>
           <Button
@@ -111,7 +111,7 @@ export function ConfirmModal({
       {hasBody ? (
         <div className="space-y-4">
           {subject ? (
-            <div className="rounded-xl bg-sn-subtle px-3.5 py-2.5 text-sm text-sn-label">
+            <div className="rounded-xl bg-sn-subtle px-3 py-2 text-sm text-sn-label">
               {subject}
             </div>
           ) : null}
@@ -123,7 +123,7 @@ export function ConfirmModal({
               ].join(" ")}
             >
               {consequences.map((item, index) => (
-                <li key={index} className="flex gap-2.5">
+                <li key={index} className="flex gap-2">
                   <span
                     aria-hidden="true"
                     className={[

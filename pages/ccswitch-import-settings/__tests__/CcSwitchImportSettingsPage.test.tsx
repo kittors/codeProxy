@@ -221,7 +221,7 @@ describe("CcSwitchImportSettingsPage", () => {
       /\/pro\/cs_[a-z0-9]+\/v1$/,
     );
 
-    await user.click(within(dialog).getByRole("button", { name: /^save$/i }));
+    await user.click(within(dialog).getByRole("button", { name: /^create$/i }));
     await waitFor(() =>
       expect(savedConfig()).toMatchObject({
         clientType: "opencode",
@@ -287,7 +287,7 @@ describe("CcSwitchImportSettingsPage", () => {
     expect(preview).toHaveTextContent("model_context_window = 200000");
     expect(preview).not.toHaveTextContent("model_catalog_json");
 
-    await user.click(within(dialog).getByRole("button", { name: /^save$/i }));
+    await user.click(within(dialog).getByRole("button", { name: /^create$/i }));
     await waitFor(() => expect(replaceConfigs).toHaveBeenCalled());
     const saved = savedConfig()!;
     expect(saved).toMatchObject({
@@ -310,7 +310,7 @@ describe("CcSwitchImportSettingsPage", () => {
     expect(saved).not.toHaveProperty("apiKeyField");
     await waitFor(() => {
       const flowText = document.querySelector("[data-flow-text]")?.getAttribute("data-flow-text") ?? "";
-      expect(flowText).toMatch(/1 saved CC Switch config preset/i);
+      expect(flowText).toBe("1");
     });
   });
 
@@ -320,7 +320,7 @@ describe("CcSwitchImportSettingsPage", () => {
     const dialog = await openCreate(user);
 
     await user.clear(nameInput(dialog));
-    await user.click(within(dialog).getByRole("button", { name: /^save$/i }));
+    await user.click(within(dialog).getByRole("button", { name: /^create$/i }));
 
     expect(await within(dialog).findAllByText(/required/i)).toHaveLength(3);
     expect(replaceConfigs).not.toHaveBeenCalled();
@@ -365,7 +365,7 @@ describe("CcSwitchImportSettingsPage", () => {
     expect(preview).not.toHaveTextContent("ANTHROPIC_DEFAULT_HAIKU_MODEL");
     expect(preview).toHaveTextContent(/tiers left empty follow the main model/i);
 
-    await user.click(within(dialog).getByRole("button", { name: /^save$/i }));
+    await user.click(within(dialog).getByRole("button", { name: /^create$/i }));
     await waitFor(() =>
       expect(savedConfig()).toMatchObject({
         clientType: "claude",
@@ -509,7 +509,7 @@ describe("CcSwitchImportSettingsPage", () => {
     await pickGroup(user, dialog, /pro.*\/pro/i);
 
     expect(within(dialog).queryByRole("spinbutton", { name: /^context window/i })).toBeNull();
-    await user.click(within(dialog).getByRole("button", { name: /^save$/i }));
+    await user.click(within(dialog).getByRole("button", { name: /^create$/i }));
     await waitFor(() => expect(replaceConfigs).toHaveBeenCalled());
     expect(replaceConfigs.mock.calls.at(-1)?.[1]).toEqual({ codexContextWindow: false });
   });

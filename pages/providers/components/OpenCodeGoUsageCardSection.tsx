@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Gauge, RefreshCcw } from "@code-proxy/ui/icons";
 import { useTranslation } from "react-i18next";
+import { formatNumber } from "@code-proxy/domain";
 import type { OpenCodeGoUsageItem } from "@code-proxy/api-client";
 import { QuotaBar } from "@features/quota-preview/QuotaBar";
 
@@ -159,9 +160,7 @@ const resolveRemainingPercent = (
 };
 
 const formatPercent = (value: number): string =>
-  Number.isInteger(value)
-    ? String(value)
-    : value.toFixed(1).replace(/\.0$/, "");
+  formatNumber(value, { minimumFractionDigits: 0, maximumFractionDigits: 1, useGrouping: false });
 
 const DEFAULT_TYPE_LABELS = ["rolling", "weekly", "monthly"] as const;
 
@@ -371,7 +370,7 @@ export function OpenCodeGoUsageRefreshButton({
       aria-label={refreshLabel}
       title={refreshLabel}
     >
-      <RefreshCcw size={13} className={loading ? "animate-spin" : ""} />
+      <RefreshCcw size={14} className={loading ? "animate-spin" : ""} />
     </button>
   );
 }

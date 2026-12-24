@@ -18,8 +18,7 @@ import type {
   OpenAIProvider,
   ProviderSimpleConfig,
 } from "@code-proxy/api-client";
-import { Tabs, TabsContent } from "@code-proxy/ui";
-import { useToast } from "@code-proxy/ui";
+import { PageHeader, Tabs, TabsContent, copyTextToClipboard, useToast } from "@code-proxy/ui";
 import { downloadTextAsFile } from "@code-proxy/domain";
 import { AmpcodePanel } from "./AmpcodePanel";
 import { OpenAIProviderModal } from "./OpenAIProviderModal";
@@ -853,14 +852,14 @@ export function ProvidersPage() {
 
   const copyText = useCallback(
     async (value: string) => {
-      try {
-        await navigator.clipboard.writeText(value);
-        notify({ type: "success", message: t("providers.copied") });
-      } catch {
-        notify({ type: "error", message: t("providers.copy_failed") });
-      }
+      const ok = await copyTextToClipboard(value);
+      notify(
+        ok
+          ? { type: "success", message: t("providers.copied") }
+          : { type: "error", message: t("providers.copy_failed") },
+      );
     },
-    [notify],
+    [notify, t],
   );
 
   const getImportKind = useCallback((): ProviderImportKind | null => {
@@ -1161,7 +1160,7 @@ export function ProvidersPage() {
   return (
     <div // overflow-hidden 是裁剪框：-my-1 py-1 给贴上沿的描边按钮让出画线的 4px（e2e/control-edge-clipping）
       data-testid="providers-page-shell" data-page-fill="always"
-      className="-mx-3 -my-1 flex min-h-0 flex-1 flex-col gap-6 overflow-hidden px-3 py-1"
+      className="-mx-3 -my-1 flex min-h-0 flex-1 flex-col gap-0 overflow-hidden px-3 py-1"
     >
       {canWriteProviders ? (
         <input
@@ -1177,23 +1176,17 @@ export function ProvidersPage() {
           }}
         />
       ) : null}
-      <ProvidersToolbar
-        currentImportKind={currentImportKind}
-        currentTabItemsCount={currentTabItems.length}
-        selectedExportCount={selectedExportCount}
-        allCurrentSelected={allCurrentSelected}
-        loading={loading || refreshing}
-        onImportClick={() => importInputRef.current?.click()}
-        onExport={handleExport}
-        onExportSelected={handleExportSelected}
-        onSelectAll={selectAllCurrentItems}
-        onRefresh={() => void refreshAll()}
-        onAddCurrent={
-          tab === "ampcode"
-            ? null
-            : tab === "openai"
-              ? () => openOpenAIEditor(null)
-              : () => openKeyEditor(tab, null)
+      <PageHeader
+        title={t("shell.nav_ai_providers")}
+        actions={
+          <ProvidersToolbar
+            currentImportKind={currentImportKind} currentTabItemsCount={currentTabItems.length}
+            selectedExportCount={selectedExportCount} allCurrentSelected={allCurrentSelected}
+            loading={loading || refreshing} onImportClick={() => importInputRef.current?.click()}
+            onExport={handleExport} onExportSelected={handleExportSelected}
+            onSelectAll={selectAllCurrentItems} onRefresh={() => void refreshAll()}
+            onAddCurrent={tab === "ampcode" ? null : tab === "openai" ? () => openOpenAIEditor(null) : () => openKeyEditor(tab, null)}
+          />
         }
       />
 
@@ -1247,7 +1240,7 @@ export function ProvidersPage() {
           ]}
           value={tab}
         />
-        <div className="flex min-h-0 flex-1 flex-col gap-4">
+        <div className="mt-4 flex min-h-0 flex-1 flex-col gap-4">
           <TabsContent value="gemini" className="min-h-0 flex flex-1 flex-col">
             <ProviderKeyListCard
               items={geminiKeys}

@@ -6,7 +6,8 @@ import {
   GRID_WIDTH,
   DataGrid,
   Select,
-  GRID_ROW_ACTIONS_COLUMN,
+  StatusTag,
+  gridRowActionsColumn,
   GridRowActions,
   type GridRowAction,
   type DataGridColumn,
@@ -60,11 +61,13 @@ export function ThreatOverviewTab({
       {
         id: "source",
         header: t("ip_access.col_source"),
-        width: GRID_WIDTH.name,
+        width: 184,
+        minWidth: 160,
+        grow: 1,
         overflowTooltip: true,
         cell: (item) => (
-          <span className="font-mono text-sm text-sn-label">
-            {item.sample_ip || item.ip_prefix}
+          <span className="min-w-0 truncate text-sm text-sn-label">
+            <span className="font-mono leading-none">{item.sample_ip || item.ip_prefix}</span>
             {item.trusted ? "" : ` (${t("ip_access.untrusted_short")})`}
           </span>
         ),
@@ -72,7 +75,8 @@ export function ThreatOverviewTab({
       {
         id: "failures",
         header: t("ip_access.col_failures"),
-        width: GRID_WIDTH.numericWide,
+        align: "end",
+        width: 76,
         cell: (item) => (
           <span className="tabular-nums font-medium text-rose-600 dark:text-rose-300">
             {item.failures}
@@ -82,13 +86,15 @@ export function ThreatOverviewTab({
       {
         id: "attempts",
         header: t("ip_access.col_attempts"),
-        width: GRID_WIDTH.numericWide,
+        align: "end",
+        width: 80,
         cell: (item) => <span className="tabular-nums">{item.attempts}</span>,
       },
       {
         id: "successes",
         header: t("ip_access.col_successes"),
-        width: GRID_WIDTH.numericWide,
+        align: "end",
+        width: 84,
         // Failures followed by a success is the strongest signal on this page, so
         // it gets its own column instead of being folded into the attempt count.
         cell: (item) =>
@@ -103,25 +109,26 @@ export function ThreatOverviewTab({
       {
         id: "usernames",
         header: t("ip_access.col_usernames"),
-        width: GRID_WIDTH.numericWide,
+        align: "end",
+        width: 112,
         cell: (item) => <span className="tabular-nums">{item.distinct_usernames}</span>,
       },
       {
         id: "last_seen",
         header: t("ip_access.col_last_seen"),
-        width: GRID_WIDTH.timestamp,
+        width: 160,
         cell: (item) => new Date(item.last_seen).toLocaleString(i18n.language),
       },
       {
         id: "state",
         header: t("ip_access.col_state"),
-        width: GRID_WIDTH.compact,
+        width: GRID_WIDTH.status,
         cell: (item) => <SourceState summary={item} />,
       },
       {
         id: "actions",
         header: t("ip_access.col_actions"),
-        ...GRID_ROW_ACTIONS_COLUMN,
+        ...gridRowActionsColumn(3),
         cell: (item) => {
           const inspect: GridRowAction = {
             key: "inspect",
@@ -206,30 +213,13 @@ export function ThreatOverviewTab({
 function SourceState({ summary }: { summary: AuthSourceSummary }) {
   const { t } = useTranslation();
   if (summary.rule_effect === "deny") {
-    return <StateBadge tone="danger" label={t("ip_access.state_blocked")} />;
+    return <StatusTag tone="bad">{t("ip_access.state_blocked")}</StatusTag>;
   }
   if (summary.rule_effect === "allow") {
-    return <StateBadge tone="success" label={t("ip_access.state_allowed")} />;
+    return <StatusTag tone="ok">{t("ip_access.state_allowed")}</StatusTag>;
   }
   if (summary.throttled > 0) {
-    return <StateBadge tone="warning" label={t("ip_access.state_throttled")} />;
+    return <StatusTag tone="warn">{t("ip_access.state_throttled")}</StatusTag>;
   }
-  return <StateBadge tone="neutral" label={t("ip_access.state_none")} />;
-}
-
-const STATE_TONE = {
-  danger: "bg-rose-500/10 text-rose-700 dark:text-rose-300",
-  warning: "bg-amber-500/10 text-amber-700 dark:text-amber-300",
-  success: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
-  neutral: "bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]",
-} as const;
-
-function StateBadge({ tone, label }: { tone: keyof typeof STATE_TONE; label: string }) {
-  return (
-    <span
-      className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${STATE_TONE[tone]}`}
-    >
-      {label}
-    </span>
-  );
+  return <StatusTag tone="neutral">{t("ip_access.state_none")}</StatusTag>;
 }

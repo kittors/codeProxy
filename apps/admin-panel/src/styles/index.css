@@ -36,24 +36,24 @@
   --font-display: "JetBrains Mono Variable", "SFMono-Regular", Menlo, "PingFang SC",
     "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC Variable", monospace;
 
-  /* 字号与字重跟随 Satin 外观偏好（--sn-pref-text-scale / --sn-pref-weight-shift）。 */
-  --text-2xs: calc(0.625rem * var(--sn-pref-text-scale, 1));
-  --text-2xs--line-height: calc(0.875rem * var(--sn-pref-text-scale, 1));
+  /* 字号与字重跟随 Satin 外观偏好（--sn-pref-text-scale / --sn-pref-weight-shift），基准根字号 16px 下全为整数且行高为 4 的倍数。 */
+  --text-2xs: calc(0.6875rem * var(--sn-pref-text-scale, 1));
+  --text-2xs--line-height: calc(1rem * var(--sn-pref-text-scale, 1));
   --text-xs: calc(0.75rem * var(--sn-pref-text-scale, 1));
   --text-xs--line-height: calc(1rem * var(--sn-pref-text-scale, 1));
-  --text-sm: calc(0.875rem * var(--sn-pref-text-scale, 1));
+  --text-sm: calc(0.8125rem * var(--sn-pref-text-scale, 1));
   --text-sm--line-height: calc(1.25rem * var(--sn-pref-text-scale, 1));
-  --text-base: calc(1rem * var(--sn-pref-text-scale, 1));
+  --text-base: calc(0.9375rem * var(--sn-pref-text-scale, 1));
   --text-base--line-height: calc(1.5rem * var(--sn-pref-text-scale, 1));
-  --text-lg: calc(1.125rem * var(--sn-pref-text-scale, 1));
-  --text-lg--line-height: calc(1.75rem * var(--sn-pref-text-scale, 1));
-  --text-xl: calc(1.25rem * var(--sn-pref-text-scale, 1));
-  --text-xl--line-height: calc(1.75rem * var(--sn-pref-text-scale, 1));
-  --text-2xl: calc(1.5rem * var(--sn-pref-text-scale, 1));
-  --text-2xl--line-height: calc(2rem * var(--sn-pref-text-scale, 1));
-  --text-3xl: calc(1.875rem * var(--sn-pref-text-scale, 1));
+  --text-lg: calc(1rem * var(--sn-pref-text-scale, 1));
+  --text-lg--line-height: calc(1.5rem * var(--sn-pref-text-scale, 1));
+  --text-xl: calc(1.125rem * var(--sn-pref-text-scale, 1));
+  --text-xl--line-height: calc(1.5rem * var(--sn-pref-text-scale, 1));
+  --text-2xl: calc(1.375rem * var(--sn-pref-text-scale, 1));
+  --text-2xl--line-height: calc(1.75rem * var(--sn-pref-text-scale, 1));
+  --text-3xl: calc(1.75rem * var(--sn-pref-text-scale, 1));
   --text-3xl--line-height: calc(2.25rem * var(--sn-pref-text-scale, 1));
-  --text-4xl: calc(2.25rem * var(--sn-pref-text-scale, 1));
+  --text-4xl: calc(2.125rem * var(--sn-pref-text-scale, 1));
   --text-4xl--line-height: calc(2.5rem * var(--sn-pref-text-scale, 1));
   --text-5xl: calc(3rem * var(--sn-pref-text-scale, 1));
   --text-5xl--line-height: 1;
@@ -251,11 +251,10 @@
 
 @layer base {
   :root {
-    --ui-scale: var(--sn-pref-ui-scale, 0.9);
+    --ui-scale: var(--sn-pref-ui-scale, 1);
   }
 
   :root[data-os="windows"] {
-    --ui-scale: var(--sn-pref-ui-scale, 1);
     --font-mono: "Cascadia Mono", Consolas, "Microsoft YaHei UI", "Microsoft YaHei", monospace;
     --font-display: "Cascadia Mono", Consolas, "Microsoft YaHei UI", "Microsoft YaHei", monospace;
   }

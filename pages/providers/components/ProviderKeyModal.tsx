@@ -7,7 +7,7 @@ import {
   type SetStateAction,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { AlertCircle, Check } from "@code-proxy/ui/icons";
+import { AlertCircle } from "@code-proxy/ui/icons";
 import { VendorIcon } from "@code-proxy/assets";
 import {
   apiCallApi,
@@ -664,25 +664,24 @@ export function ProviderKeyModal({
       onClose={closeKeyEditor}
       // 图标用这家供应商的 logo，一眼知道在配哪家。
       icon={<VendorIcon modelId={editKeyType} size={20} />}
-      maxWidth="max-w-4xl"
+      size="xl"
       bodyHeightClassName="max-h-[74vh]"
       bodyClassName="!px-0 !py-0"
       footerStart={
         keyDraftError ? (
-          <span role="alert" className="inline-flex items-center gap-1.5 text-sm font-medium text-rose-600 dark:text-rose-400">
-            <AlertCircle size={15} aria-hidden="true" />
+          <span role="alert" className="inline-flex items-center gap-2 text-sm font-medium text-rose-600 dark:text-rose-400">
+            <AlertCircle size={16} aria-hidden="true" />
             {keyDraftError}
           </span>
         ) : null
       }
       footer={
         <>
-          <Button variant="ghost" onClick={closeKeyEditor}>
+          <Button variant="secondary" onClick={closeKeyEditor}>
             {t("providers.cancel")}
           </Button>
           <Button variant="primary" onClick={() => void saveKeyDraft()}>
-            <Check size={14} />
-            {t("providers.save")}
+            {editKeyIndex === null ? t("common.create") : t("providers.save")}
           </Button>
         </>
       }

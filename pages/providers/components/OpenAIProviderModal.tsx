@@ -1,6 +1,6 @@
 import { useEffect, type Dispatch, type SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
-import { AlertCircle, Check, Plug } from "@code-proxy/ui/icons";
+import { AlertCircle, Plug } from "@code-proxy/ui/icons";
 import type { OpenAIDraft } from "../providers-helpers";
 import { Button } from "@code-proxy/ui";
 import { Modal } from "@code-proxy/ui";
@@ -70,20 +70,19 @@ export function OpenAIProviderModal({
       onClose={closeOpenAIEditor}
       footerStart={
         openaiDraftError ? (
-          <span role="alert" className="inline-flex items-center gap-1.5 text-sm font-medium text-rose-600 dark:text-rose-400">
-            <AlertCircle size={15} aria-hidden="true" />
+          <span role="alert" className="inline-flex items-center gap-2 text-sm font-medium text-rose-600 dark:text-rose-400">
+            <AlertCircle size={16} aria-hidden="true" />
             {openaiDraftError}
           </span>
         ) : null
       }
       footer={
         <>
-          <Button variant="ghost" onClick={closeOpenAIEditor}>
+          <Button variant="secondary" onClick={closeOpenAIEditor}>
             {t("providers.cancel")}
           </Button>
           <Button variant="primary" onClick={() => void saveOpenAIDraft()}>
-            <Check size={14} />
-            {t("providers.save")}
+            {editOpenAIIndex === null ? t("common.create") : t("providers.save")}
           </Button>
         </>
       }

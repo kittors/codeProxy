@@ -9,22 +9,26 @@ import {
   type BillingPlan,
   type BillingTargetKind,
 } from "@code-proxy/api-client";
+import { formatCentsInput, formatInteger } from "@code-proxy/domain";
 import {
   Button,
   DataGrid,
   DataGridPagination,
   DateTimePicker,
   FormField,
+  GRID_WIDTH,
   GridRowActions,
   GridSearchInput,
   Modal,
   NumberFlow,
   SearchableSelect,
   Select,
+  StatusTag,
   TextInput,
   gridRowActionsColumn,
   useToast,
   type DataGridColumn,
+  type StatusTagTone,
 } from "@code-proxy/ui";
 import { formatYuan, orderStatusMeta } from "@features/portal-billing";
 import { BillingTargetSelect } from "./BillingTargetSelect";
@@ -36,6 +40,23 @@ function formatOrderTime(iso: string): string {
   if (Number.isNaN(date.getTime())) return iso;
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${date.getFullYear()}/${pad(date.getMonth() + 1)}/${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+}
+
+function toStatusTagTone(tagTone: string): StatusTagTone {
+  switch (tagTone) {
+    case "sn-ok":
+      return "ok";
+    case "sn-warn":
+      return "warn";
+    case "sn-bad":
+      return "bad";
+    case "sn-need":
+      return "need";
+    case "sn-run":
+      return "run";
+    default:
+      return "neutral";
+  }
 }
 
 export function OrdersTab({
@@ -96,7 +117,7 @@ export function OrdersTab({
     setManualKind("api_key");
     setManualTargetId("");
     setManualPlanId(firstPlan?.id ?? "");
-    setManualYuan(firstPlan ? (firstPlan.price_cents / 100).toFixed(2) : "");
+    setManualYuan(firstPlan ? formatCentsInput(firstPlan.price_cents) : "");
     setManualPaidAtLocal("");
     setManualDurationDays(
       firstPlan?.kind === "subscription" && firstPlan.duration_days > 0
@@ -268,17 +289,12 @@ export function OrdersTab({
         id: "status",
         header: t("billing.col_status"),
         align: "center",
-        width: 92,
+        width: GRID_WIDTH.status,
         minWidth: 80,
         skeleton: "pill",
         cell: (o) => {
           const status = orderStatusMeta(o.status, t);
-          return (
-            <span className={`sn-tag sn-sm ${status.tagTone}`}>
-              <i />
-              {status.label}
-            </span>
-          );
+          return <StatusTag tone={toStatusTagTone(status.tagTone)}>{status.label}</StatusTag>;
         },
       },
       {
@@ -340,8 +356,8 @@ export function OrdersTab({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-sn-label3">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-sn-label3">
           <span className="inline-flex items-center gap-1.5">
             <span>{t("billing_admin.kpi_today_revenue")}</span>
             <span className="font-mono text-sm font-semibold tabular-nums text-sn-label">
@@ -370,7 +386,7 @@ export function OrdersTab({
               {summary ? (
                 <NumberFlow
                   value={summary.paid_count}
-                  format={(v) => Math.round(v).toLocaleString()}
+                  format={(v) => formatInteger(v)}
                 />
               ) : (
                 <span className="text-sn-label3">—</span>
@@ -385,12 +401,12 @@ export function OrdersTab({
                 <>
                   <NumberFlow
                     value={summary.pending_count}
-                    format={(v) => Math.round(v).toLocaleString()}
+                    format={(v) => formatInteger(v)}
                   />
                   <span className="text-sn-label3">/</span>
                   <NumberFlow
                     value={summary.failed_count}
-                    format={(v) => Math.round(v).toLocaleString()}
+                    format={(v) => formatInteger(v)}
                   />
                 </>
               ) : (
@@ -402,7 +418,7 @@ export function OrdersTab({
 
         <div className="flex flex-wrap items-center gap-2">
           <GridSearchInput
-            className="w-60"
+            className="w-48"
             value={search}
             placeholder={t("billing_admin.order_search_placeholder")}
             onChange={(value) => {
@@ -410,9 +426,9 @@ export function OrdersTab({
               setPage(1);
             }}
           />
-          <div className="w-32">
+          <div className="w-28">
             <Select
-              size="sm"
+              size="default"
               value={statusFilter}
               onChange={(v) => {
                 setStatusFilter(v);
@@ -427,13 +443,13 @@ export function OrdersTab({
               ]}
             />
           </div>
-          <Button size="sm" variant="secondary" onClick={() => void loadOrders()} disabled={loading}>
+          <Button size="md" variant="secondary" onClick={() => void loadOrders()} disabled={loading}>
             <Icon name="refresh-cw" size={14} className={loading ? "animate-spin" : ""} />
             {t("common.refresh")}
           </Button>
           {canWrite ? (
             <Button
-              size="sm"
+              size="md"
               variant="primary"
               onClick={openManualModal}
               disabled={plans.length === 0}
@@ -481,7 +497,7 @@ export function OrdersTab({
         onSubmitShortcut={() => void submitManual()}
         footer={
           <>
-            <Button variant="ghost" onClick={() => setManualOpen(false)} disabled={creatingManual}>
+            <Button variant="secondary" onClick={() => setManualOpen(false)} disabled={creatingManual}>
               {t("common.cancel")}
             </Button>
             <Button
@@ -527,7 +543,7 @@ export function OrdersTab({
                   setManualPlanId(pid);
                   const found = plans.find((p) => p.id === pid);
                   if (found) {
-                    setManualYuan((found.price_cents / 100).toFixed(2));
+                    setManualYuan(formatCentsInput(found.price_cents));
                     setManualDurationDays(
                       found.kind === "subscription" && found.duration_days > 0
                         ? String(found.duration_days)

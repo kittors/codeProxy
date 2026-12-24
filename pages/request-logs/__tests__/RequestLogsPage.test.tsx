@@ -142,7 +142,7 @@ describe("RequestLogsPage", () => {
       expect(within(grid).getAllByText(/^API$/).length).toBeGreaterThanOrEqual(1);
 
       // Duration on the first line, the first token under it; the split is in the tooltip.
-      const durations = within(grid).getAllByText("1.2s");
+      const durations = within(grid).getAllByText("1.20s");
       expect(durations).toHaveLength(2);
       expect(within(grid).getAllByText("183ms").length).toBeGreaterThanOrEqual(2);
       const latencyTip = await tooltipOf(user, durations[0]);
@@ -275,13 +275,13 @@ describe("RequestLogsPage", () => {
       const input = await within(grid).findByRole("button", {
         name: "Click to view input · 2,806,800,000",
       });
-      expect(input).toHaveTextContent("2.81B");
+      expect(input).toHaveTextContent("2.8B");
       expect(
         within(grid).getByRole("button", { name: "Click to view output · 13,100,000" }),
       ).toHaveTextContent("13.1M");
 
       const tokens = screen.getByText("Total Token", { selector: "span.text-sn-label3" });
-      expect(tokens.nextElementSibling).toHaveTextContent("2.82B");
+      expect(tokens.nextElementSibling).toHaveTextContent("2.8B");
       expect(await tooltipOf(user, tokens)).toContain("2,819,900,000");
     });
   });

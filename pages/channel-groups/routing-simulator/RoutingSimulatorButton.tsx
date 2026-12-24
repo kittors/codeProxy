@@ -23,14 +23,13 @@ export function RoutingSimulatorButton({
   return (
     <>
       <Button
-        size="sm"
         onClick={() => {
           setMounted(true);
           setOpen(true);
         }}
         disabled={disabled}
       >
-        <Route size={14} />
+        <Route size={16} />
         {t("channel_groups_page.simulator.open")}
       </Button>
       {mounted ? (

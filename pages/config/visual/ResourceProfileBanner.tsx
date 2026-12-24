@@ -2,7 +2,7 @@ import { ArrowRight, ChevronDown, Gauge, Leaf } from "@code-proxy/ui/icons";
 import { useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { VisualConfigValues } from "@features/visual-config-editor";
-import { Button, DialogIcon, surface } from "@code-proxy/ui";
+import { Button, DialogIcon, StatusTag, surface } from "@code-proxy/ui";
 import { CONFIG_FIELDS, type ConfigFieldDef } from "./configSchema";
 import { fieldLabelKey } from "./configSearch";
 
@@ -86,27 +86,23 @@ export function ResourceProfileBanner({
     // 和下面的设置组同一层、同一种卡片（伪元素细边 + 投影），不描边。简约风格下「推荐」靠标题、
     // 按钮和「已应用」状态说清；多彩风格叠一层绿→青渐变淡底，和下面白底的设置分区区分开。
     // 叶子图标：图标着色多彩时是绿色图标块（叶子 = 省资源），单色时是无底的中性小图标。
-    <section className={surface({ radius: "2xl" })}>
-      <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5">
-        <div className="flex min-w-0 flex-1 items-start gap-3 icon-hue:gap-3.5">
+    <section className={surface({ radius: "xl" })}>
+      <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-start">
+        <div className="flex min-w-0 flex-1 items-start gap-3 icon-hue:gap-3">
           <DialogIcon tone="emerald" className="hidden icon-hue:grid">
             <Leaf />
           </DialogIcon>
-          <Leaf size={18} className="mt-0.5 shrink-0 text-sn-label3 icon-hue:hidden" aria-hidden="true" />
-          <div className="min-w-0">
+          <span className="flex h-6 shrink-0 items-center icon-hue:hidden" aria-hidden="true">
+            <Leaf size={16} className="text-sn-label3" aria-hidden="true" />
+          </span>
+          <div className="flex min-w-0 flex-col items-start">
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-base font-semibold text-sn-label">{t("resource_config.title")}</h3>
-              <span
-                className={
-                  active
-                    ? "rounded-full bg-emerald-500/10 px-2 py-0.5 text-2xs font-medium text-emerald-700 dark:text-emerald-300"
-                    : "rounded-full bg-sn-active px-2 py-0.5 text-2xs font-medium text-sn-label2"
-                }
-              >
+              <StatusTag tone={active ? "ok" : "neutral"}>
                 {active ? t("resource_config.profile_active") : t("resource_config.profile_custom")}
-              </span>
+              </StatusTag>
             </div>
-            <p className="mt-0.5 text-sm leading-relaxed text-sn-label3">
+            <p className="mt-1 text-sm leading-5 text-sn-label3">
               {t("config_ui.profile.desc")}
             </p>
             {active ? null : (
@@ -115,11 +111,11 @@ export function ResourceProfileBanner({
                 aria-expanded={open}
                 aria-controls={listId}
                 onClick={() => setOpen((previous) => !previous)}
-                className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-sn-label2 transition-colors hover:text-sn-label"
+                className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-sn-label2 transition-colors hover:text-sn-label"
               >
                 {t("config_ui.profile.preview", { count: changes.length })}
                 <ChevronDown
-                  size={13}
+                  size={14}
                   aria-hidden="true"
                   className={["transition-transform duration-200", open ? "rotate-180" : ""].join(" ")}
                 />
@@ -139,7 +135,7 @@ export function ResourceProfileBanner({
       </div>
       {open && !active ? (
         <div id={listId} className="sn-fade-up overflow-hidden">
-          <ul className="grid gap-x-6 gap-y-1.5 px-4 pb-4 text-sm sm:grid-cols-2 sm:px-5 sm:pb-5">
+          <ul className="grid gap-x-6 gap-y-1.5 px-4 pb-4 text-sm sm:grid-cols-2">
             {changes.map(({ field, from, to }) => (
               <li key={field.id} className="flex min-w-0 items-center gap-2">
                 <span className="min-w-0 flex-1 truncate text-sn-label2">{t(fieldLabelKey(field))}</span>

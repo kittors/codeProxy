@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { HoverTooltip, Skeleton } from "@code-proxy/ui";
+import { HoverTooltip, Skeleton, StatusTag, type StatusTagTone } from "@code-proxy/ui";
 import {
   formatProxyCheckFailure,
   proxyLatencyTone,
@@ -11,13 +11,18 @@ import {
  * 延迟分档。简约风格只用语义色：快是绿、慢是琥珀、失败是红；中等延迟（300ms–1s）属于正常范围，
  * 中性标签 + 数字就够了。多彩风格下中等叠回琥珀、慢叠回橙色，每一档都有自己的颜色。
  */
-const latencyToneClasses: Record<ProxyLatencyTone, string> = {
-  none: "bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]",
-  fast: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+const LATENCY_STATUS_TONE: Record<ProxyLatencyTone, StatusTagTone> = {
+  none: "neutral",
+  fast: "ok",
+  medium: "neutral",
+  slow: "warn",
+  failed: "bad",
+};
+
+const LATENCY_COLORFUL_CLASS: Partial<Record<ProxyLatencyTone, string>> = {
   medium:
-    "bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07] colorful:bg-amber-50 colorful:text-amber-700 colorful:dark:bg-amber-950/30 colorful:dark:text-amber-200",
-  slow: "bg-amber-500/10 text-amber-700 dark:text-amber-300 colorful:bg-orange-50 colorful:text-orange-700 colorful:dark:bg-orange-950/30 colorful:dark:text-orange-200",
-  failed: "bg-rose-500/10 text-rose-700 dark:text-rose-300",
+    "colorful:bg-amber-50 colorful:text-amber-700 colorful:dark:bg-amber-950/30 colorful:dark:text-amber-200",
+  slow: "colorful:bg-orange-50 colorful:text-orange-700 colorful:dark:bg-orange-950/30 colorful:dark:text-orange-200",
 };
 
 /**
@@ -73,16 +78,14 @@ export function ProxyLatencyCell({ result }: { result?: ProxyCheckStateEntry }) 
 
   return (
     <HoverTooltip content={tooltipContent} disabled={!tooltipContent} className="max-w-full">
-      <span
+      <StatusTag
+        tone={LATENCY_STATUS_TONE[tone]}
         data-latency-tone={tone}
         data-error-code={failure?.code}
-        className={[
-          "inline-flex max-w-full rounded-full px-2 py-0.5 text-xs font-semibold",
-          latencyToneClasses[tone],
-        ].join(" ")}
+        className={["max-w-full tabular-nums", LATENCY_COLORFUL_CLASS[tone]].filter(Boolean).join(" ")}
       >
         <span className="truncate">{badgeLabel}</span>
-      </span>
+      </StatusTag>
     </HoverTooltip>
   );
 }

@@ -140,7 +140,7 @@ export function AdjustExpiryModal({
       }
       footer={
         <>
-          <Button variant="ghost" onClick={onClose} disabled={saving}>
+          <Button variant="secondary" onClick={onClose} disabled={saving}>
             {t("common.cancel")}
           </Button>
           <Button
@@ -164,7 +164,7 @@ export function AdjustExpiryModal({
             if (mode === "set" || deltaValid) void submit(false);
           }}
         >
-          <div className="space-y-1 rounded-xl bg-sn-subtle px-3.5 py-2.5 text-xs">
+          <div className="space-y-1 rounded-lg bg-sn-subtle px-3 py-2 text-xs">
             <div className="font-semibold text-sn-label">
               {target.target_label}
               {target.key_masked ? (
@@ -172,7 +172,7 @@ export function AdjustExpiryModal({
               ) : null}
             </div>
             <div className="flex items-center gap-1.5 text-sn-label2">
-              <CalendarClock size={13} className="shrink-0 text-sn-label3" />
+              <CalendarClock size={14} className="shrink-0 text-sn-label3" />
               <span>
                 {t("billing_admin.current_expiry_line", {
                   value: target.expires_at
@@ -255,7 +255,7 @@ export function AdjustExpiryModal({
             </FormField>
           )}
 
-          <div className="flex items-center justify-between gap-2 rounded-xl bg-sn-subtle px-3.5 py-2.5 text-xs">
+          <div className="flex items-center justify-between gap-2 rounded-lg bg-sn-subtle px-3 py-2 text-xs">
             <span className="text-sn-label3">{t("billing_admin.preview_new_expiry")}</span>
             <span className="font-mono font-semibold tabular-nums text-sn-label">
               {previewDate ? previewDate.toLocaleString() : t("billing.no_expiry_limit")}

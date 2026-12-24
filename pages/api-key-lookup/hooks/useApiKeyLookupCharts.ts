@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
+import { formatCompactNumber, formatPercent } from "@code-proxy/domain";
 import {
   buildModelDistributionData,
   createModelDistributionOption,
@@ -30,8 +31,8 @@ function buildDistributionLegend(data: ModelDistributionDatum[], colors: readonl
     const percent = total > 0 ? (value / total) * 100 : 0;
     return {
       name: item.name,
-      valueLabel: Intl.NumberFormat("en-US", { notation: "compact" }).format(value),
-      percentLabel: `${percent.toFixed(1)}%`,
+      valueLabel: formatCompactNumber(value, { threshold: 1_000, maximumFractionDigits: 1 }),
+      percentLabel: formatPercent(percent),
       color: colors[index] ?? colors[0] ?? "",
     };
   });

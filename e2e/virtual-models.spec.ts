@@ -135,8 +135,8 @@ for (const width of [1280, 1470]) {
     await expect(row).toContainText("claude-opus-4");
     await expect(row).toContainText("按顺序");
 
-    await page.getByRole("button", { name: "新增虚拟模型" }).first().click();
-    const dialog = page.getByRole("dialog", { name: "新增虚拟模型" });
+    await page.getByRole("button", { name: "新建虚拟模型" }).first().click();
+    const dialog = page.getByRole("dialog", { name: "新建虚拟模型" });
     await expect(dialog).toBeVisible();
     await dialog.getByRole("textbox", { name: /名称/ }).fill("fast");
 
@@ -223,7 +223,7 @@ test("a role that may only read routing sees the list without edit controls", as
   await openModels(page, { permissions: ["models.read", "routing.read"] });
   await page.getByRole("tab", { name: "虚拟模型" }).click();
   await expect(page.getByRole("row").filter({ hasText: "smart" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "新增虚拟模型" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "新建虚拟模型" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "编辑 smart" })).toHaveCount(0);
 });
 

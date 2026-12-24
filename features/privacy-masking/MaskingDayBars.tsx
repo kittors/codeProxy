@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { formatInteger } from "@code-proxy/domain";
 import type { MaskDay } from "@code-proxy/api-client";
 
 /**
@@ -31,11 +32,11 @@ export function MaskingDayBars({ days }: { days: MaskDay[] }) {
           ? null
           : t("privacy_masking.day_tip", {
               day: dayName(shown),
-              places: days[shown].places.toLocaleString(i18n.language),
-              requests: days[shown].requests.toLocaleString(i18n.language),
+              places: formatInteger(days[shown].places),
+              requests: formatInteger(days[shown].requests),
             })}
       </div>
-      <div className={`flex h-12 items-end ${days.length > 14 ? "gap-[3px]" : "gap-1.5"}`}>
+      <div className={`flex h-12 items-end ${days.length > 14 ? "gap-1" : "gap-1.5"}`}>
         {days.map((day, index) => {
           const pct = day.places > 0 ? Math.max(10, (100 * day.places) / max) : 0;
           return (
@@ -49,13 +50,17 @@ export function MaskingDayBars({ days }: { days: MaskDay[] }) {
                 className={[
                   "w-full origin-bottom rounded-xs transition-opacity duration-200 ease-[var(--sn-ease-out)] motion-reduce:transition-none motion-safe:animate-[pm-bar-grow_240ms_var(--sn-ease-out-strong)]",
                   day.places === 0
-                    ? "h-[3px] bg-sn-label/[0.07] dark:bg-white/[0.08]"
+                    ? "h-1 bg-sn-label/[0.07] dark:bg-white/[0.08]"
                     : index === last
                       ? "bg-violet-500 dark:bg-violet-400"
                       : "bg-sn-label/[0.14] dark:bg-white/[0.16]",
                   hover !== null && hover !== index ? "opacity-60" : "",
                 ].join(" ")}
-                style={day.places > 0 ? { height: `${pct}%` } : undefined}
+                style={
+                  day.places > 0
+                    ? { height: `${Math.max(4, Math.round((pct / 100) * 48))}px` }
+                    : undefined
+                }
               />
             </span>
           );

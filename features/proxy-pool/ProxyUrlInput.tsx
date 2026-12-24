@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState, type ClipboardEvent, type 
 import { Icon } from "satin-ui/react";
 import { useTranslation } from "react-i18next";
 import { diagnoseUrl } from "@code-proxy/domain";
-import { Callout, SegmentedControl, TextInput } from "@code-proxy/ui";
+import { Callout, SegmentedControl, TextInput, buttonClassName } from "@code-proxy/ui";
 import {
   composeProxyUrl,
   DEFAULT_PROXY_PORT,
@@ -198,7 +198,7 @@ export function ProxyUrlInput({
           {labelSuffix}
         </legend>
       ) : null}
-      {description ? <p className="-mt-1 text-xs leading-5 text-sn-label3">{description}</p> : null}
+      {description ? <p className="mt-1 text-xs leading-5 text-sn-label3">{description}</p> : null}
     </>
   );
 
@@ -226,14 +226,18 @@ export function ProxyUrlInput({
           className="min-w-0 border-0 p-0"
           disabled={disabled}
         >
-          <div className="grid min-w-0 grid-cols-1 gap-x-8 gap-y-2.5 sm:grid-cols-[minmax(0,1fr)_21rem] sm:items-center">
+          <div className="grid min-w-0 grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-[minmax(0,1fr)_21rem] sm:items-center">
             {inlineMeta}
             <div className="min-w-0 sm:w-full">
               <button
                 type="button"
                 onClick={() => setExpanded(true)}
                 data-testid="proxy-url-inline-trigger"
-                className="sn-btn sn-secondary inline-flex h-9 w-full justify-start gap-2 rounded-[var(--sn-btn-r)] border border-sn-line-control bg-sn-field px-3.5 text-sm font-normal text-sn-label2 shadow-none hover:border-sn-line-control-hover hover:bg-sn-hover/40 hover:text-sn-label focus-visible:border-sn-focus focus-visible:shadow-[0_0_0_3px_var(--sn-ring)] disabled:cursor-not-allowed disabled:border-sn-line disabled:bg-sn-subtle disabled:text-sn-label-off"
+                className={buttonClassName({
+                  variant: "secondary",
+                  className:
+                    "w-full justify-start gap-2 border-sn-line-control bg-sn-field font-normal text-sn-label2 shadow-none hover:border-sn-line-control-hover hover:bg-sn-hover/40 hover:text-sn-label",
+                })}
               >
                 <Icon name="plus" size={14} className="shrink-0 text-sn-label3" />
                 <span className="truncate">{t("proxy_input.add")}</span>
@@ -252,7 +256,7 @@ export function ProxyUrlInput({
           onClick={() => setExpanded(true)}
           className="sn-btn sn-secondary sn-xs"
         >
-          <Icon name="plus" size={13} />
+          <Icon name="plus" size={14} />
           {t("proxy_input.add")}
         </button>
       </fieldset>
@@ -280,13 +284,13 @@ export function ProxyUrlInput({
         }}
         aria-expanded={pasteOpen}
         className={[
-          "sn-btn sn-ghost sn-xs text-[var(--sn-label2)]",
-          isInline ? "" : "ml-auto",
+          "sn-btn sn-ghost text-[var(--sn-label2)]",
+          isInline ? "sn-xs" : "sn-sm ml-auto",
         ]
           .filter(Boolean)
           .join(" ")}
       >
-        <Icon name={pasteOpen ? "x" : "clipboard"} size={13} />
+        <Icon name={pasteOpen ? "x" : "clipboard"} size={14} />
         {pasteOpen ? t("proxy_input.paste_cancel") : t("proxy_input.paste_open")}
       </button>
       {collapsible ? (
@@ -297,9 +301,13 @@ export function ProxyUrlInput({
             setPasteOpen(false);
             setExpanded(false);
           }}
-          className="sn-btn sn-ghost sn-xs text-sn-danger"
+          className={
+            isInline
+              ? "sn-btn sn-ghost sn-xs text-sn-label3 hover:text-sn-danger"
+              : "sn-btn sn-ghost sn-sm text-sn-label3 hover:text-sn-danger"
+          }
         >
-          <Icon name="trash-2" size={13} />
+          <Icon name="trash-2" size={14} />
           {t("proxy_input.remove")}
         </button>
       ) : null}
@@ -449,7 +457,7 @@ export function ProxyUrlInput({
       {preview ? (
         <p className="flex min-w-0 items-center gap-2 text-xs text-sn-label3">
           <span className="shrink-0">{t("proxy_input.preview")}</span>
-          <code className="min-w-0 truncate rounded-md bg-sn-subtle px-1.5 py-0.5 font-mono text-sn-label2">
+          <code className="min-w-0 truncate rounded bg-sn-subtle px-1.5 py-0.5 font-mono text-sn-label2">
             {preview}
           </code>
         </p>
@@ -466,7 +474,7 @@ export function ProxyUrlInput({
         className="min-w-0 border-0 p-0"
         disabled={disabled}
       >
-        <div className="grid min-w-0 grid-cols-1 gap-x-8 gap-y-2.5 sm:grid-cols-[minmax(0,1fr)_21rem] sm:items-center">
+        <div className="grid min-w-0 grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-[minmax(0,1fr)_21rem] sm:items-center">
           {inlineMeta}
           <div className="flex min-w-0 sm:justify-end">{schemeControl}</div>
         </div>

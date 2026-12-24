@@ -346,7 +346,7 @@ export function MultiSelect({
               </span>
             </button>
 
-            <div className="mx-2.5 my-1 h-px bg-[var(--sn-line)]" />
+            <div className="mx-2 my-1 h-px bg-[var(--sn-line)]" />
 
             {filteredOptions.length === 0 ? (
               <div className={selectEmptyState}>{t("ui.no_match")}</div>
@@ -415,12 +415,18 @@ export function MultiSelect({
         }}
         className={cn(
           getSelectTriggerBase(size, "multiline"),
-          "h-auto min-h-9 w-full justify-between py-1 text-left",
+          "h-auto w-full justify-between py-1 text-left",
+          size === "sm" ? "min-h-7" : size === "lg" ? "min-h-9" : "min-h-8",
         )}
       >
         <div className="flex min-w-0 flex-1 flex-wrap gap-1">
           {value.length === 0 ? (
-            <span className="inline-flex items-center gap-1 text-[var(--sn-label)]">
+            <span
+              className={cn(
+                "inline-flex items-center gap-1 text-[var(--sn-label3)]",
+                size === "sm" ? "leading-4" : "leading-5",
+              )}
+            >
               {resolvedEmptyLabel}
             </span>
           ) : (
@@ -439,9 +445,9 @@ export function MultiSelect({
                     <span
                       aria-hidden="true"
                       onClick={(e) => removeTag(v, e)}
-                      className="-mr-0.5 ml-0.5 flex-shrink-0 cursor-pointer rounded p-0.5 text-[var(--sn-label3)] hover:bg-[var(--sn-fill-hover)] hover:text-[var(--sn-label)]"
+                      className="flex-shrink-0 cursor-pointer rounded p-0.5 text-[var(--sn-label3)] hover:bg-[var(--sn-fill-hover)] hover:text-[var(--sn-label)]"
                     >
-                      <Icon name="x" size={10} />
+                      <Icon name="x" size={12} />
                     </span>
                   )}
                 </span>

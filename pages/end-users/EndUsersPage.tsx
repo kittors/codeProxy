@@ -18,11 +18,14 @@ import {
 import {
   Button,
   Card,
+  CountBadge,
   DataGrid,
   DataGridPagination,
   MaskToggleButton,
   NumberFlow,
+  PageHeader,
   buttonClassName,
+  useAppearance,
   useSensitiveDataMasking,
   useToast,
   type MultiSelectOption,
@@ -35,7 +38,12 @@ import {
   useAccessFreezeOverview,
   type AccessFreezeSubjectRef,
 } from "@features/access-freeze";
-import { describeWindowParts, formatAccessPolicyError, resettableWindows } from "@features/access-policy";
+import {
+  describeWindowParts,
+  formatAccessPolicyError,
+  measureQuotaColumnWidths,
+  resettableWindows,
+} from "@features/access-policy";
 import { useApiKeyPermissionOptions } from "@features/api-key-restrictions";
 import { resolvePasswordApiError } from "@features/password-policy";
 import { PeriodQuotaResetModal, formatQuotaValidationError } from "@features/period-spending";
@@ -303,6 +311,23 @@ export function EndUsersPage() {
     [capabilities.ownedKeyAdmin, notify, t, usageView],
   );
 
+  const { settings: appearance } = useAppearance();
+  const quotaColumnSizing = useMemo(
+    () =>
+      measureQuotaColumnWidths(
+        pageUsers.map((user) => ({
+          limits: user["quota-limits"],
+          usage: user["quota-usage"]?.total,
+          inFlight: user["quota-usage"]?.["in-flight"],
+        })),
+        t,
+        appearance,
+      ),
+    // 语言切换或外观（缩放、文字大小、字重）变化时都要重算额度文字宽度。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [appearance.textScale, appearance.uiScale, appearance.weightShift, i18n.resolvedLanguage, pageUsers, t],
+  );
+
   const columns = useMemo(
     () =>
       getEndUserColumns({
@@ -313,6 +338,7 @@ export function EndUsersPage() {
         busy,
         masked,
         profileById,
+        quotaColumnSizing,
         accessFreezes: freezeEnabled ? accessFreezes.byEndUser : undefined,
         onViewAccessFreezes: freezeEnabled
           ? (user) => setFreezeSubject({ kind: "end_user", id: user.id, name: endUserLabel(user) })
@@ -339,7 +365,7 @@ export function EndUsersPage() {
         onDelete: setDeleteUser,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [accessFreezes.byEndUser, busy, can, canWrite, ensurePolicyOptions, freezeEnabled, i18n.resolvedLanguage, masked, openEdit, openHistory, profileById, t, toggleFrozen, viewUsage],
+    [accessFreezes.byEndUser, busy, can, canWrite, ensurePolicyOptions, freezeEnabled, i18n.resolvedLanguage, masked, openEdit, openHistory, profileById, quotaColumnSizing, t, toggleFrozen, viewUsage],
   );
 
   const onCreate = async (event: FormEvent) => {
@@ -456,43 +482,45 @@ export function EndUsersPage() {
        * 外壳内容区本身就是页面面板，这里不再包一张大卡（flat），表格直接落在内容区上。
        */}
       <div data-page-fill="md" className="flex flex-1 flex-col">
-        <Card
-          flat
-          className="md:flex md:min-h-0 md:flex-1 md:flex-col"
-          bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
-          title={t("end_users.title")}
+        <PageHeader
+          title={t("shell.nav_end_users")}
           description={t("access_policy.page_subtitle")}
           actions={
-            <div className="flex items-center gap-2">
-              <MaskToggleButton masked={masked} onToggle={() => setMasked((prev) => !prev)} />
+            <>
+              <MaskToggleButton size="md" masked={masked} onToggle={() => setMasked((prev) => !prev)} />
               {freezeEnabled ? (
-                <Button variant="secondary" size="sm" onClick={() => setFreezesOpen(true)}>
-                  <Lock size={14} aria-hidden="true" />
+                <Button variant="secondary" onClick={() => setFreezesOpen(true)}>
+                  <Lock size={16} aria-hidden="true" />
                   {t("access_freeze.toolbar_button")}
                   {accessFreezes.freezes.length > 0 ? (
-                    <span className="inline-flex items-center rounded-full bg-rose-500/10 px-1.5 text-2xs font-semibold tabular-nums text-rose-700 dark:text-rose-300">
+                    <CountBadge className="bg-rose-500/10 text-rose-700 dark:text-rose-300">
                       <NumberFlow
                         effect="fade"
                         value={accessFreezes.freezes.length}
                         format={(v) => String(Math.round(v))}
                       />
-                    </span>
+                    </CountBadge>
                   ) : null}
                 </Button>
               ) : null}
               {can("api_key_profiles.read") ? (
-                <Link to="/access/api-key-permissions" className={buttonClassName({ size: "sm", variant: "secondary" })}>
-                  <ShieldCheck size={14} aria-hidden="true" />
+                <Link to="/access/api-key-permissions" className={buttonClassName({ variant: "secondary" })}>
+                  <ShieldCheck size={16} aria-hidden="true" />
                   {t("access_policy.manage_profiles")}
                 </Link>
               ) : null}
               {canWrite ? (
-                <Button variant="primary" size="sm" onClick={() => setCreateOpen(true)}>
+                <Button variant="primary" onClick={() => setCreateOpen(true)}>
                   {t("end_users.create")}
                 </Button>
               ) : null}
-            </div>
+            </>
           }
+        />
+        <Card
+          flat
+          className="md:flex md:min-h-0 md:flex-1 md:flex-col"
+          bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
           // 加载由表格自己表示：首次是骨架，刷新是表头下沿的进度条，框都不动。
         >
           <EndUserToolbar

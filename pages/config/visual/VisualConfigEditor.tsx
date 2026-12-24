@@ -10,7 +10,7 @@ import {
 import { Search, SearchX, X } from "@code-proxy/ui/icons";
 import { useTranslation } from "react-i18next";
 import { isDatabaseSetting, type VisualConfigValues } from "@features/visual-config-editor";
-import { Callout, DialogIcon, HUE_GLYPH, SettingGroup, TextInput, useScrollFade } from "@code-proxy/ui";
+import { Callout, DialogIcon, EmptyState, HUE_GLYPH, SettingGroup, surface, Tag, TextInput, useScrollFade } from "@code-proxy/ui";
 import { ConfigFieldRow } from "./ConfigFieldRow";
 import { ConfigGroupTabs, ConfigSectionChips, type ConfigGroupTab } from "./ConfigNavBar";
 import {
@@ -48,20 +48,22 @@ function ConfigSection({
     >
       {/* 分区标题：图标 + 名称 + 说明。图标着色多彩时图标垫一块分区色相的图标块，单色时只是
           中性的线性图标（标题下面的设置组才是卡片）。 */}
-      <header className="flex items-start gap-2.5 px-1 icon-hue:gap-3">
+      <header className="flex items-start gap-2 icon-hue:gap-3">
         <DialogIcon size="sm" tone={section.hue} className="hidden icon-hue:grid">
           <Icon />
         </DialogIcon>
-        <Icon size={18} className="mt-0.5 shrink-0 text-sn-label3 icon-hue:hidden" aria-hidden="true" />
+        <span className="flex h-6 shrink-0 items-center icon-hue:hidden" aria-hidden="true">
+          <Icon size={16} className="text-sn-label3" aria-hidden="true" />
+        </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h2 id={titleId} className="text-base font-semibold tracking-tight text-sn-label">
               {t(`config_ui.sections.${section.id}.title`)}
             </h2>
             {modifiedCount > 0 ? (
-              <span className="rounded-full bg-sn-accent-soft px-2 py-px text-2xs font-medium text-sn-accent-ink colorful:bg-sky-500/10 colorful:text-sky-700 colorful:dark:text-sky-300">
+              <Tag tone="neutral">
                 {t("config_ui.modified_count", { count: modifiedCount })}
-              </span>
+              </Tag>
             ) : null}
           </div>
           <p className="mt-0.5 text-sm text-sn-label3">{t(`config_ui.sections.${section.id}.desc`)}</p>
@@ -267,14 +269,14 @@ export function VisualConfigEditor({
             idPrefix={idPrefix}
             onChange={selectGroup}
           />
-          <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:ml-auto sm:w-auto sm:flex-nowrap sm:gap-3">
+          <div className="flex w-full flex-wrap items-center justify-start gap-2 sm:ml-auto sm:w-auto sm:flex-nowrap sm:justify-end sm:gap-3">
             <TextInput
               value={query}
               onChange={(event) => setQuery(event.currentTarget.value)}
               placeholder={t("config_ui.search_placeholder")}
               aria-label={t("config_ui.search_label")}
               className="w-full min-w-0 sm:w-72"
-              startAdornment={<Search size={15} className="text-sn-label3" aria-hidden="true" />}
+              startAdornment={<Search size={16} className="text-sn-label3" aria-hidden="true" />}
               endAdornment={
                 query ? (
                   <button
@@ -315,19 +317,20 @@ export function VisualConfigEditor({
         aria-labelledby={searching ? undefined : `${idPrefix}-tab-${group}`}
         aria-label={searching ? t("config_ui.search_results") : undefined}
         data-testid="config-visual-scroll"
-        className="min-h-0 flex-1 space-y-8 overflow-y-auto pt-2 pr-1 pb-28"
+        className="table-scrollbar min-h-0 flex-1 space-y-6 overflow-y-auto pt-1 pb-28"
       >
         {/* 推荐档位动的主要是日志、保留与监控：在打开页面看到的「基础」和「日志与数据」两组都放一份。 */}
         {!searching && (group === "basics" || group === "data") ? (
           <ResourceProfileBanner values={values} disabled={databaseLocked} onChange={onChange} />
         ) : null}
         {visibleSections.length === 0 ? (
-          <div className="grid place-items-center rounded-xl border border-sn-line bg-sn-raised px-6 py-16 text-center">
-            <SearchX size={22} className="text-sn-label3 icon-hue:text-sky-500" aria-hidden="true" />
-            <p className="mt-3 text-sm font-medium text-sn-label">
-              {t("config_ui.search_empty_title", { query: deferredQuery.trim() })}
-            </p>
-            <p className="mt-1 text-xs text-sn-label3">{t("config_ui.search_empty_desc")}</p>
+          <div className={surface({ radius: "xl" })}>
+            <EmptyState
+              compact
+              icon={<SearchX size={20} aria-hidden="true" />}
+              title={t("config_ui.search_empty_title", { query: deferredQuery.trim() })}
+              description={t("config_ui.search_empty_desc")}
+            />
           </div>
         ) : searching ? (
           // 搜索结果按分组排开，每组前一个小标题，知道命中的设置在哪一组里。
@@ -336,12 +339,12 @@ export function VisualConfigEditor({
             if (sections.length === 0) return null;
             const GroupIcon = def.icon;
             return (
-              <div key={def.id} className="space-y-6">
-                <p className="flex items-center gap-1.5 px-1 text-xs font-semibold text-sn-label3">
-                  <GroupIcon size={13} aria-hidden="true" className={HUE_GLYPH[def.hue]} />
+              <div key={def.id} className="space-y-3">
+                <p className="flex items-center gap-1.5 text-xs font-semibold text-sn-label3">
+                  <GroupIcon size={14} aria-hidden="true" className={HUE_GLYPH[def.hue]} />
                   {t(`config_ui.groups.${def.id}`)}
                 </p>
-                {renderSections(sections)}
+                <div className="space-y-6">{renderSections(sections)}</div>
               </div>
             );
           })

@@ -116,12 +116,12 @@ export function ModalSettingRow({
   const isFull = controlWidth === "full";
   return (
     <div
-      className={["min-w-0 py-3.5", className].filter(Boolean).join(" ")}
+      className={["min-w-0 py-3", className].filter(Boolean).join(" ")}
       data-testid={testId}
     >
       <div
         className={[
-          "grid min-w-0 gap-x-8 gap-y-2.5",
+          "grid min-w-0 gap-x-8 gap-y-2",
           isFull
             ? "grid-cols-1"
             : ["grid-cols-1 sm:items-center", CONTROL_GRID_CLASS[controlWidth]].join(" "),

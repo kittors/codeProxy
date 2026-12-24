@@ -152,6 +152,143 @@ describe("access policy editors", () => {
     expect(screen.queryByTestId("quota-bar-in-flight")).not.toBeInTheDocument();
   });
 
+  test("the list cell switches between two-column and single-column aligned bars based on container width", () => {
+    const limits = emptyQuotaMatrix();
+    limits.cost.day = 150;
+    limits.requests.day = 2000;
+    const usage = emptyQuotaMatrix();
+    usage.cost.day = 29.04;
+    usage.requests.day = 337;
+    const clientWidthSpy = vi.spyOn(HTMLElement.prototype, "clientWidth", "get");
+    try {
+      clientWidthSpy.mockReturnValue(360);
+      const { container, rerender } = render(<QuotaUsageCell limits={limits} usage={usage} />);
+      expect(container.firstElementChild).toHaveClass("grid-cols-2");
+
+      // 宽列（两格放得下文字与至少 48px 进度条）保持两列并排，并预留右侧 +N 轨道让进度条跨行对齐。
+      rerender(<QuotaUsageCell limits={limits} usage={usage} adaptiveColumns />);
+      expect(container.firstElementChild).toHaveClass("grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2rem]");
+      expect(container.firstElementChild).toHaveAttribute("data-quota-layout", "double");
+
+      // 默认文字上限 144px 时双列门槛为 344px，300px 宽列也必须退为单列防止裁字。
+      clientWidthSpy.mockReturnValue(300);
+      rerender(<QuotaUsageCell limits={limits} usage={usage} adaptiveColumns={false} />);
+      rerender(<QuotaUsageCell limits={limits} usage={usage} adaptiveColumns />);
+      expect(container.firstElementChild).toHaveAttribute("data-quota-layout", "single");
+      expect(container.firstElementChild).toHaveStyle({ gridTemplateColumns: "144px minmax(20px, 1fr)" });
+
+      // 传入当前页测得文字宽度后，单列文字轨道收紧并把宽度让给进度条；282px 时 113px 文字仍可切双列。
+      clientWidthSpy.mockReturnValue(200);
+      rerender(
+        <QuotaUsageCell
+          limits={limits}
+          usage={usage}
+          adaptiveColumns={false}
+        />,
+      );
+      rerender(
+        <QuotaUsageCell
+          limits={limits}
+          usage={usage}
+          adaptiveColumns
+          columnSizing={{ textWidth: 113, twoColMinWidth: 282 }}
+        />,
+      );
+      expect(container.firstElementChild).toHaveAttribute("data-quota-layout", "single");
+      expect(container.firstElementChild).toHaveStyle({ gridTemplateColumns: "113px minmax(20px, 1fr)" });
+      expect(screen.getByText("$29.04 / $150")).toBeInTheDocument();
+      expect(screen.getByText("337 / 2,000")).toBeInTheDocument();
+
+      clientWidthSpy.mockReturnValue(290);
+      rerender(<QuotaUsageCell limits={limits} usage={usage} adaptiveColumns={false} />);
+      rerender(
+        <QuotaUsageCell
+          limits={limits}
+          usage={usage}
+          adaptiveColumns
+          columnSizing={{ textWidth: 113, twoColMinWidth: 282 }}
+        />,
+      );
+      expect(container.firstElementChild).toHaveAttribute("data-quota-layout", "double");
+    } finally {
+      clientWidthSpy.mockRestore();
+    }
+  });
+
+  test("measureQuotaColumnWidths scales font size, cap, and weight shift from appearance settings", async () => {
+    vi.resetModules();
+    const seenFonts: string[] = [];
+    const ctx = {
+      font: "",
+      measureText: (text: string) => {
+        seenFonts.push(ctx.font);
+        const match = ctx.font.match(/^(\d+)\s+([\d.]+)px\s/);
+        const weight = match ? Number(match[1]) : 400;
+        const size = match ? Number(match[2]) : 12;
+        const weightFactor = weight >= 700 ? 1.12 : weight >= 500 ? 1.05 : 1;
+        return { width: text.length * size * 0.65 * weightFactor };
+      },
+    };
+    const origUserAgent = navigator.userAgent;
+    Object.defineProperty(navigator, "userAgent", { value: "vitest-canvas", configurable: true });
+    const getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, "getContext")
+      .mockReturnValue(ctx as unknown as CanvasRenderingContext2D);
+    try {
+      const { measureQuotaColumnWidths } = await import("../QuotaUsageCell");
+      const hasFont = (weight: number, size: number) =>
+        seenFonts.some((font) => {
+          const match = font.match(/^(\d+)\s+([\d.]+)px\s/);
+          return match !== null && Number(match[1]) === weight && Math.abs(Number(match[2]) - size) < 1e-4;
+        });
+
+      const limits = emptyQuotaMatrix();
+      limits.cost.day = 200000;
+      const usage = emptyQuotaMatrix();
+      usage.cost.day = 123456.78;
+      const row = [{ limits, usage }];
+      const t = (key: string) => (key.endsWith(".day") ? "Day" : key);
+
+      const base = measureQuotaColumnWidths(row, t, { uiScale: 1, textScale: 1, weightShift: 0 });
+      expect(hasFont(600, 12)).toBe(true);
+      expect(hasFont(400, 12)).toBe(true);
+      expect(base.textWidth).toBe(144);
+
+      seenFonts.length = 0;
+      const enlarged = measureQuotaColumnWidths(row, t, { uiScale: 1, textScale: 1.2, weightShift: 0 });
+      expect(hasFont(600, 14.4)).toBe(true);
+      expect(hasFont(400, 14.4)).toBe(true);
+      expect(enlarged.textWidth).toBe(Math.ceil(144 * 1.2));
+      expect(enlarged.twoColMinWidth).toBe(2 * enlarged.textWidth + 56);
+
+      // 字重偏移只作用于窗口标签（600 + shift），额度数值保持表格正文真实的 400。
+      const shortLimits = emptyQuotaMatrix();
+      shortLimits.cost.day = 150;
+      const shortUsage = emptyQuotaMatrix();
+      shortUsage.cost.day = 2;
+      const shortRow = [{ limits: shortLimits, usage: shortUsage }];
+      seenFonts.length = 0;
+      const normalWeight = measureQuotaColumnWidths(shortRow, t, { uiScale: 1, textScale: 1, weightShift: 0 });
+      seenFonts.length = 0;
+      const heavierWeight = measureQuotaColumnWidths(shortRow, t, { uiScale: 1, textScale: 1, weightShift: 100 });
+      expect(hasFont(700, 12)).toBe(true);
+      expect(hasFont(400, 12)).toBe(true);
+      expect(hasFont(500, 12)).toBe(false);
+      expect(heavierWeight.textWidth).toBeGreaterThan(normalWeight.textWidth);
+
+      seenFonts.length = 0;
+      const lighterWeight = measureQuotaColumnWidths(shortRow, t, { uiScale: 1, textScale: 1.2, weightShift: -100 });
+      expect(hasFont(500, 14.4)).toBe(true);
+      expect(hasFont(400, 14.4)).toBe(true);
+      expect(hasFont(300, 14.4)).toBe(false);
+      expect(lighterWeight.textWidth).toBeGreaterThan(normalWeight.textWidth);
+    } finally {
+      getContextSpy.mockRestore();
+      Object.defineProperty(navigator, "userAgent", { value: origUserAgent, configurable: true });
+      vi.resetModules();
+    }
+  });
+
   test("the matrix tells what is used, what requests in flight hold and the limit apart", () => {
     const usage = emptyQuotaMatrix();
     usage.cost.day = 4;
@@ -196,7 +333,7 @@ describe("access policy editors", () => {
         onClose={vi.fn()}
       />,
     );
-    const dialog = screen.getByRole("dialog", { name: "Create key" });
+    const dialog = screen.getByRole("dialog", { name: "New key" });
     await userEvent.type(within(dialog).getByRole("textbox", { name: "Name" }), "taken");
     await userEvent.click(within(dialog).getByRole("button", { name: "Create" }));
     expect(onSubmit).not.toHaveBeenCalled();

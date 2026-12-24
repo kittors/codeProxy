@@ -97,7 +97,7 @@ export function ProxyFormModal({
             {t("common.cancel")}
           </Button>
           <Button type="submit" form={FORM_ID} variant="primary" loading={saving}>
-            {t("common.save")}
+            {editing ? t("common.save") : t("common.create")}
           </Button>
         </>
       }

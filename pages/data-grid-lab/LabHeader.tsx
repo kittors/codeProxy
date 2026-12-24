@@ -98,9 +98,9 @@ function Stat({
 }) {
   return (
     <HoverTooltip content={hint} placement="bottom">
-      <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap">
+      <span className="inline-flex h-4 items-baseline gap-1.5 leading-4 whitespace-nowrap">
         <span className="text-sn-label3">{label}</span>
-        <span className={`inline-block font-medium tabular-nums text-sn-label ${width}`}>{value}</span>
+        <span className={`inline-block font-medium leading-4 tabular-nums text-sn-label ${width}`}>{value}</span>
       </span>
     </HoverTooltip>
   );
@@ -114,7 +114,7 @@ export function LabSummaryStrip({
   pending: boolean;
 }) {
   const loading = pending || !summary;
-  const sk = (w = "w-10") => <Skeleton className={`h-3.5 ${w}`} rounded="full" />;
+  const sk = (w = "w-10") => <Skeleton className={`h-3 ${w}`} rounded="full" />;
   const hasSuccess = !loading && summary.total > 0;
   const hasCache = !loading && summary.inputTokens > 0;
   return (

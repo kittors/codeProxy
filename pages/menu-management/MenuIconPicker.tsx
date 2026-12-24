@@ -212,7 +212,7 @@ export function MenuIconPicker({
         <button
           type="button"
           disabled={disabled}
-          className="sn-btn sn-secondary sn-ibtn !h-9 !w-9 shrink-0"
+          className="sn-btn sn-secondary sn-ibtn shrink-0"
           aria-label={t("identity_admin.menu_icon_picker")}
           onClick={() => {
             if (disabled) return;
@@ -277,8 +277,8 @@ export function MenuIconPicker({
                         aria-pressed={active}
                         className={
                           active
-                            ? "sn-btn sn-primary sn-ibtn !h-10 !w-full !rounded-lg"
-                            : "sn-btn sn-ghost sn-ibtn !h-10 !w-full !rounded-lg text-[var(--sn-label2)]"
+                            ? "sn-btn sn-primary sn-lg sn-ibtn !w-full !rounded-lg"
+                            : "sn-btn sn-ghost sn-lg sn-ibtn !w-full !rounded-lg text-[var(--sn-label2)]"
                         }
                         onClick={() => {
                           onChange(item.name);
@@ -286,7 +286,7 @@ export function MenuIconPicker({
                           setQuery("");
                         }}
                       >
-                        <Icon size={18} />
+                        <Icon size={16} />
                       </button>
                     );
                   })

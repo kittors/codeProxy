@@ -280,7 +280,7 @@ export function KeyPolicyModal({
         }
         footer={
           <>
-            <Button variant="ghost" onClick={onClose} disabled={saving}>
+            <Button variant="secondary" onClick={onClose} disabled={saving}>
               {t("common.cancel")}
             </Button>
             <Button variant="primary" loading={saving} onClick={submit}>

@@ -192,8 +192,8 @@ describe("a portal account's key editor and its loop protection", () => {
   test("a new key has no section yet and nothing is read", async () => {
     renderModal();
     await screen.findByText("primary");
-    await userEvent.click(screen.getByRole("button", { name: "Create key" }));
-    const editor = await screen.findByRole("dialog", { name: "Create key" });
+    await userEvent.click(screen.getByRole("button", { name: "New key" }));
+    const editor = await screen.findByRole("dialog", { name: "New key" });
     expect(tabNames(editor)).toEqual(["Basics", "Quota", "Model rules"]);
     expect(mocks.getKey).not.toHaveBeenCalled();
   });

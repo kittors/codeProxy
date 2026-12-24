@@ -1,6 +1,6 @@
 import { FileDown } from "@code-proxy/ui/icons";
 import { useTranslation } from "react-i18next";
-import { Button, Callout, ConfirmModal, Modal } from "@code-proxy/ui";
+import { Button, Callout, ConfirmModal, Modal, Tag, type TagTone } from "@code-proxy/ui";
 import type { ProviderImportDiff } from "../provider-import-export";
 
 /**
@@ -74,10 +74,10 @@ const TILE_LABEL: Record<(typeof TILES)[number]["key"], string> = {
   duplicateEntriesRemoved: "providers.diff_tile_duplicates",
 };
 
-const CHIP: Record<"added" | "changed" | "removed", string> = {
-  added: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
-  changed: "bg-sky-500/10 text-sky-700 dark:text-sky-300",
-  removed: "bg-rose-500/10 text-rose-700 line-through decoration-rose-400/60 dark:text-rose-300",
+const CHIP_TONE: Record<"added" | "changed" | "removed", TagTone> = {
+  added: "ok",
+  changed: "info",
+  removed: "bad",
 };
 
 /**
@@ -122,7 +122,7 @@ export function ProviderImportPreviewModal({
       }}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose} disabled={importing}>
+          <Button variant="secondary" onClick={onClose} disabled={importing}>
             {t("common.cancel")}
           </Button>
           <Button
@@ -153,9 +153,9 @@ export function ProviderImportPreviewModal({
                 key={tile.key}
                 role="group"
                 aria-label={t(TILE_ARIA[tile.key], { count: diff[tile.key] })}
-                className="rounded-xl border border-sn-line bg-sn-raised px-3.5 py-3"
+                className="rounded-xl border border-sn-line bg-sn-raised px-3 py-3"
               >
-                <p className="flex items-center gap-1.5 text-xs text-sn-label3">
+                <p className="flex items-center gap-2 text-xs text-sn-label3">
                   <span aria-hidden="true" className={["h-1.5 w-1.5 rounded-full", tile.dot].join(" ")} />
                   {t(TILE_LABEL[tile.key])}
                 </p>
@@ -170,11 +170,15 @@ export function ProviderImportPreviewModal({
             labels.length ? (
               <section key={kind}>
                 <h3 className="text-xs font-medium text-sn-label2">{t(titleKey)}</h3>
-                <div className="mt-2 flex flex-wrap gap-1.5">
+                <div className="mt-2 flex flex-wrap gap-2">
                   {labels.map((label) => (
-                    <span key={`${kind}-${label}`} className={["rounded-full px-2.5 py-1 text-xs", CHIP[kind]].join(" ")}>
+                    <Tag
+                      key={`${kind}-${label}`}
+                      tone={CHIP_TONE[kind]}
+                      className={kind === "removed" ? "line-through decoration-rose-400/60" : undefined}
+                    >
                       {label}
-                    </span>
+                    </Tag>
                   ))}
                 </div>
               </section>

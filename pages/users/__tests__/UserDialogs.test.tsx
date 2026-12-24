@@ -44,7 +44,7 @@ describe("CreateUserModal", () => {
 
     // 自动生成时没有密码框。
     expect(screen.queryByLabelText(/^Initial password$/)).toBeNull();
-    await user.click(screen.getByRole("button", { name: "Create user" }));
+    await user.click(screen.getByRole("button", { name: "New user" }));
     expect(onSubmit).not.toHaveBeenCalled();
 
     const username = screen.getByLabelText(/^Username/);
@@ -79,7 +79,7 @@ describe("CreateUserModal", () => {
     await user.type(screen.getByLabelText(/^Display name/), "Bob");
     await user.click(screen.getByRole("radio", { name: /^Set manually/ }));
     await user.type(screen.getByLabelText(/^Initial password\*?$/), "Valid-Password-1");
-    await user.click(screen.getByRole("button", { name: "Create user" }));
+    await user.click(screen.getByRole("button", { name: "New user" }));
 
     await waitFor(() =>
       expect(onSubmit).toHaveBeenCalledWith(

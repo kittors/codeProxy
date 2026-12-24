@@ -55,6 +55,30 @@ export function baseColumnWidth<T>(
   );
 }
 
+/**
+ * 计算一组列在 fitColumns 下压到最窄所需的总宽度（像素），口径与 DataGrid 的 shrink + computeGridLayout 一致：
+ * - 冻结列按声明宽（clamp 后），不压缩；
+ * - 可压缩的非冻结列（grow 或声明了 minWidth < width）按 minWidth；
+ * - 逐列乘 scale 取整后相加，再加上 leadingWidth（如展开列、复选框列）。
+ */
+export function minFitWidth<T>(
+  columns: readonly DataGridColumn<T>[],
+  scale = 1,
+  leadingWidth = 0,
+): number {
+  let total = leadingWidth > 0 ? Math.max(1, Math.round(leadingWidth * scale)) : 0;
+  for (const column of columns) {
+    const width = clampColumnWidth(column, column.width ?? DEFAULT_COLUMN_WIDTH);
+    const minWidth = column.minWidth ?? DEFAULT_MIN_COLUMN_WIDTH;
+    const canShrink =
+      !column.pin &&
+      (Boolean(column.grow) || (column.minWidth !== undefined && column.minWidth < width));
+    const target = canShrink ? Math.min(width, minWidth) : width;
+    total += Math.max(1, Math.round(target * scale));
+  }
+  return total;
+}
+
 export interface GridColumnLayout {
   /** 每列的实际像素宽度（已乘根字号比例、已把剩余宽度分给 grow 列）。 */
   widths: Record<string, number>;
@@ -168,9 +192,15 @@ export function computeGridLayout(
     totalWidth += px;
   }
 
-  // 放不下：先把可压的列往最小宽度压（只有打开 fitColumns 的表才有 shrink 列），压到底还放不下才横向滚动。
+  // 放不下：尝试把可压的列往最小宽度压；只有确实能压到不横滚（≤ viewportWidth）才采纳压缩结果，
+  // 否则回退首选宽度——既然无论如何都要横向滚动，就不要把用户名等列压成只剩一个字。
   if (viewportWidth > 0 && totalWidth > Math.floor(viewportWidth)) {
-    totalWidth -= shrinkToFit(columns, widths, scale, totalWidth - Math.floor(viewportWidth));
+    const fitted = { ...widths };
+    const taken = shrinkToFit(columns, fitted, scale, totalWidth - Math.floor(viewportWidth));
+    if (totalWidth - taken <= Math.floor(viewportWidth)) {
+      Object.assign(widths, fitted);
+      totalWidth -= taken;
+    }
   }
 
   // 剩余宽度按权重分给 grow 列；取整的零头给权重最大的那列，总宽正好等于视口。

@@ -1,3 +1,5 @@
+import { formatFixedNumber, formatPercent } from "@code-proxy/domain";
+
 /**
  * 环比：当前时间窗与等长的上一个时间窗相比。
  *
@@ -71,12 +73,11 @@ export function formatDelta(delta: MonitorDelta): string {
   if (delta.noBaseline) return "";
   if (delta.points !== null) {
     const sign = delta.points > 0 ? "+" : delta.points < 0 ? "−" : "±";
-    return `${sign}${Math.abs(delta.points).toFixed(2)}pt`;
+    return `${sign}${formatFixedNumber(Math.abs(delta.points), { fractionDigits: 2, useGrouping: false })}pt`;
   }
   const ratio = delta.ratio ?? 0;
   // 十倍以上的增长写成倍数：「×53」比「+5187%」好读，也提示上一周期的量可能很小。
   if (ratio >= 9) return `×${Math.round(ratio + 1)}`;
   const pct = Math.abs(ratio) * 100;
-  const sign = ratio > 0 ? "+" : ratio < 0 ? "−" : "±";
-  return `${sign}${pct >= 100 ? pct.toFixed(0) : pct.toFixed(1)}%`;
+  return formatPercent(ratio * 100, { digits: pct >= 100 ? 0 : 1, signed: true });
 }

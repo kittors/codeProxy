@@ -76,7 +76,7 @@ export function ChoiceCards<T extends string>({
       aria-describedby={describedBy}
       aria-disabled={disabled || undefined}
       onKeyDown={onKeyDown}
-      className={cn("grid gap-2.5", COLUMNS[columns], className)}
+      className={cn("grid gap-2", COLUMNS[columns], className)}
     >
       {options.map((option) => {
         const selected = option.value === value;
@@ -98,7 +98,7 @@ export function ChoiceCards<T extends string>({
             }
             onClick={() => onChange(option.value)}
             className={cn(
-              "group relative flex min-w-0 items-start gap-3 rounded-xl border bg-[var(--sn-raised)] px-3.5 py-3 text-left transition-[background-color,border-color,box-shadow,transform] duration-150 ease-[var(--sn-ease-out)] active:scale-[0.99] motion-reduce:transition-none",
+              "group relative flex min-w-0 items-start gap-3 rounded-xl border bg-[var(--sn-raised)] px-3 py-3 text-left transition-[background-color,border-color,box-shadow,transform] duration-150 ease-[var(--sn-ease-out)] active:scale-[0.99] motion-reduce:transition-none",
               selected
                 ? "border-[var(--sn-accent)] shadow-[0_0_0_1px_var(--sn-accent)]"
                 : "border-[var(--sn-line)] hover:border-[var(--sn-line-control-hover)] hover:bg-[var(--sn-fill-hover)]",
@@ -135,7 +135,7 @@ export function ChoiceCards<T extends string>({
                   : "bg-[var(--sn-field)] shadow-[inset_0_0_0_1px_var(--sn-line-control)]",
               )}
             >
-              {selected ? <Icon name="check" size={10} /> : null}
+              {selected ? <Icon name="check" size={12} /> : null}
             </span>
           </button>
         );

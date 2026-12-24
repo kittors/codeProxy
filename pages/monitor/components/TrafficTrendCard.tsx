@@ -68,9 +68,9 @@ export function TrafficTrendCard({
         <MonitorCardTitle
           icon={ChartNoAxesCombined}
           label={t("monitor_center.trend.title")}
-          note={t(`monitor_center.trend.note_${activeView}`)}
         />
       }
+      description={t(`monitor_center.trend.note_${activeView}`)}
       actions={
         <Tabs value={activeView} onValueChange={(next) => setView(next as TrendView)} size="sm">
           <TabsList aria-label={t("monitor_center.trend.view_label")}>

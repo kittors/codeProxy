@@ -1,3 +1,4 @@
+import { formatUsd } from "@code-proxy/domain";
 import {
   Button,
   DataGrid,
@@ -153,7 +154,7 @@ export function ApiKeySelectionDemo({ switcher }: { switcher: ReactNode }) {
         sortValue: (row) => row.spentToday,
         cell: (row) =>
           row.spentToday > 0 ? (
-            <span className="tabular-nums text-sn-label">${row.spentToday.toFixed(2)}</span>
+            <span className="tabular-nums text-sn-label">{formatUsd(row.spentToday)}</span>
           ) : (
             <span className="text-sn-label-off">—</span>
           ),
@@ -221,7 +222,7 @@ export function ApiKeySelectionDemo({ switcher }: { switcher: ReactNode }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       <header className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <h2 className="sr-only">API Key</h2>
           {switcher}
           <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-2xs font-semibold text-amber-700 dark:bg-amber-400/15 dark:text-amber-300">
@@ -229,7 +230,7 @@ export function ApiKeySelectionDemo({ switcher }: { switcher: ReactNode }) {
           </span>
         </div>
         <p className="flex items-center gap-1.5 text-xs text-sn-label3">
-          <KeyRound size={13} className="shrink-0" aria-hidden="true" />
+          <KeyRound size={14} className="shrink-0" aria-hidden="true" />
           表头复选框全选 / 半选本页，Shift
           点击连选；选中后表头换成选择条，批量操作会真的改动下面的数据。
         </p>

@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { CircleAlert } from "@code-proxy/ui/icons";
-import { DialogIcon, NavList, useScrollFade, type NavListGroup } from "@code-proxy/ui";
+import { CountBadge, DialogIcon, NavList, useScrollFade, type NavListGroup } from "@code-proxy/ui";
 
 export interface PolicyEditorSection {
   id: string;
@@ -85,10 +85,16 @@ export function PolicyEditorLayout({
   return (
     <div className="flex h-full min-h-0 flex-col sm:flex-row">
       <aside className="flex shrink-0 flex-col border-sn-line max-sm:border-b sm:w-60 sm:border-r">
-        <div className="flex items-center gap-3 px-5 pb-2 pt-5 pr-14 sm:pr-5">
+        <div
+          className={
+            subtitle
+              ? "flex items-start gap-3 px-5 pb-2 pt-5 pr-14 sm:pr-5"
+              : "flex items-center gap-3 px-5 pb-2 pt-3 pr-14 sm:pr-5"
+          }
+        >
           <DialogIcon>{icon}</DialogIcon>
           <div className="min-w-0">
-            <h2 className="truncate text-base font-semibold tracking-tight text-sn-label">{title}</h2>
+            <h2 className="truncate text-base leading-6 font-semibold tracking-tight text-sn-label">{title}</h2>
             {subtitle ? <p className="truncate text-xs text-sn-label3">{subtitle}</p> : null}
           </div>
         </div>
@@ -118,7 +124,7 @@ export function PolicyEditorLayout({
         {active ? <SectionPane key={active.id} section={active} /> : null}
         <div className="flex shrink-0 flex-wrap items-center justify-end gap-x-4 gap-y-3 px-6 pb-6 pt-3">
           {footerStart ? <div className="min-w-0 flex-1">{footerStart}</div> : null}
-          <div className="flex items-center gap-2.5 max-sm:w-full max-sm:[&>button]:flex-1">{footer}</div>
+          <div className="flex items-center gap-2 max-sm:w-full max-sm:[&>button]:flex-1">{footer}</div>
         </div>
       </section>
     </div>
@@ -134,12 +140,12 @@ function SectionPane({ section }: { section: PolicyEditorSection }) {
   return (
     <div
       ref={fade.ref}
-      className="sn-fade-up min-h-0 flex-1 overflow-y-auto px-6 pb-6 pt-5 sm:pt-6"
+      className="sn-fade-up min-h-0 flex-1 overflow-y-auto px-6 pb-6 pt-5"
       onAnimationEnd={fade.measure}
     >
       {/* 右上角是弹窗的关闭按钮，标题区让出位置。 */}
       <header className="mb-5 sm:pr-10">
-        <h3 className="text-base font-semibold text-sn-label">{section.title}</h3>
+        <h3 className="text-base leading-6 font-semibold text-sn-label">{section.title}</h3>
         {section.description ? (
           <p className="mt-1 text-xs leading-5 text-sn-label3">{section.description}</p>
         ) : null}
@@ -153,8 +159,8 @@ function SectionPane({ section }: { section: PolicyEditorSection }) {
 export function NavCountBadge({ count }: { count: number }) {
   if (count <= 0) return null;
   return (
-    <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-sn-label/[0.06] px-1.5 text-2xs font-semibold tabular-nums text-sn-label2 dark:bg-white/[0.08]">
+    <CountBadge className="ml-0 h-5 min-w-5 bg-sn-label/[0.06] px-1.5 dark:bg-white/[0.08]">
       {count}
-    </span>
+    </CountBadge>
   );
 }

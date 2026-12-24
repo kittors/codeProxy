@@ -470,6 +470,7 @@ export function SearchableCheckboxMultiSelect({
           <span
             className={cn(
               "min-w-0 flex-1 truncate text-left",
+              size === "sm" ? "leading-4" : "leading-5",
               (activeExplicitValue.length === 0 || showAllSelectionSummary) &&
                 "text-[var(--sn-label3)]",
             )}
@@ -478,13 +479,13 @@ export function SearchableCheckboxMultiSelect({
           </span>
           <span className="flex shrink-0 items-center gap-2">
             {showSelectionBadge ? (
-              <span className="rounded-md bg-[var(--sn-fill-subtle)] px-1.5 py-0.5 text-xs font-medium text-[var(--sn-label)]">
+              <span className="rounded-md bg-[var(--sn-fill-subtle)] px-1.5 py-0.5 text-xs leading-4 font-medium text-[var(--sn-label)]">
                 {selectedCountLabel(activeExplicitValue.length)}
               </span>
             ) : null}
             <Icon
               name="chevron-down"
-              size={14}
+              size={16}
               className={cn(
                 selectChevron,
                 showSelectionBadge &&
@@ -501,7 +502,7 @@ export function SearchableCheckboxMultiSelect({
             aria-label={clearLabel}
             onClick={handleClear}
             className={cn(
-              "sn-btn sn-ghost sn-xs sn-ibtn absolute top-1/2 right-2.5 z-10 !h-5 !w-5 -translate-y-1/2",
+              "sn-btn sn-ghost sn-xs sn-ibtn absolute top-1/2 right-3 z-10 !h-5 !w-5 -translate-y-1/2",
               "pointer-events-none opacity-0",
               "group-hover/multi-select:pointer-events-auto group-hover/multi-select:opacity-100",
               "group-focus-within/multi-select:pointer-events-auto group-focus-within/multi-select:opacity-100",
@@ -516,6 +517,10 @@ export function SearchableCheckboxMultiSelect({
         ? createPortal(
             <div
               ref={dropdownRef}
+              id={listboxId}
+              role="listbox"
+              aria-multiselectable="true"
+              aria-label={ariaLabel}
               aria-hidden={floating.isOpen ? undefined : true}
               data-side={floating.side}
               data-state={floating.isOpen ? "open" : "closed"}
@@ -572,7 +577,7 @@ export function SearchableCheckboxMultiSelect({
                 />
               </div>
               {selectAllLabel || neutralAllSelection || showFilteredToggle || selectionHint ? (
-                <div className="flex items-center justify-between gap-2 border-b border-[var(--sn-line)] py-2 pr-2 pl-3.5">
+                <div className="flex items-center justify-between gap-2 border-b border-[var(--sn-line)] py-2 pr-2 pl-3">
                   <span className="min-w-0">
                     <span
                       className={cn(
@@ -633,10 +638,6 @@ export function SearchableCheckboxMultiSelect({
                 </div>
               ) : null}
               <ScrollArea
-                id={listboxId}
-                role="listbox"
-                aria-multiselectable="true"
-                aria-label={ariaLabel}
                 className="min-h-0 flex-1 [&_[data-scroll-area-scrollbar='y']]:right-1"
                 viewportClassName="!h-auto"
                 viewportStyle={{ maxHeight: listMaxHeight }}
@@ -695,7 +696,7 @@ export function SearchableCheckboxMultiSelect({
                 )}
               </ScrollArea>
               {manualApply ? (
-                <div className="flex items-center justify-end gap-2 border-t border-[var(--sn-line)] px-3 py-2.5">
+                <div className="flex items-center justify-end gap-2 border-t border-[var(--sn-line)] px-3 py-2">
                   <button
                     type="button"
                     onClick={() => closeDropdown(true)}
@@ -707,7 +708,7 @@ export function SearchableCheckboxMultiSelect({
                     type="button"
                     onClick={applyDraftSelection}
                     disabled={!hasPendingChanges}
-                    className="sn-btn sn-primary sn-xs !h-7 !px-3.5 !text-xs"
+                    className="sn-btn sn-primary sn-xs"
                   >
                     {applyLabel}
                   </button>

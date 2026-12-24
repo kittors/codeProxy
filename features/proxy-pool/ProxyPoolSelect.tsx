@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Network } from "@code-proxy/ui/icons";
 import type { ProxyPoolEntry } from "@code-proxy/api-client/endpoints/proxies";
-import { Select, type SelectOption } from "@code-proxy/ui";
+import { Select, StatusTag, Tag, type SelectOption, type StatusTagTone } from "@code-proxy/ui";
 import {
   proxyDisplayURL,
   proxyEndpoint,
@@ -28,18 +28,23 @@ interface ProxyPoolSelectProps {
  * 与代理池页同一套分档。简约风格：快是绿、慢是琥珀、失败是红；中等延迟（300ms–1s）属于正常范围，
  * 中性标签 + 数字就够了。多彩风格下中等叠回琥珀、慢叠回橙色，每一档都有自己的颜色。
  */
-const latencyToneClasses: Record<ProxyLatencyTone, string> = {
-  none: "bg-sn-label/[0.05] text-sn-label3 dark:bg-white/[0.07]",
-  fast: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+const LATENCY_STATUS_TONE: Record<ProxyLatencyTone, StatusTagTone> = {
+  none: "neutral",
+  fast: "ok",
+  medium: "neutral",
+  slow: "warn",
+  failed: "bad",
+};
+
+const LATENCY_COLORFUL_CLASS: Partial<Record<ProxyLatencyTone, string>> = {
   medium:
-    "bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07] colorful:bg-amber-50 colorful:text-amber-700 colorful:dark:bg-amber-950/30 colorful:dark:text-amber-200",
-  slow: "bg-amber-500/10 text-amber-700 dark:text-amber-300 colorful:bg-orange-50 colorful:text-orange-700 colorful:dark:bg-orange-950/30 colorful:dark:text-orange-200",
-  failed: "bg-rose-500/10 text-rose-700 dark:text-rose-300",
+    "colorful:bg-amber-50 colorful:text-amber-700 colorful:dark:bg-amber-950/30 colorful:dark:text-amber-200",
+  slow: "colorful:bg-orange-50 colorful:text-orange-700 colorful:dark:bg-orange-950/30 colorful:dark:text-orange-200",
 };
 
 /** 平台共享的代理：说明性质的天蓝淡底标签，和代理池页、账号页的共享徽标同色。 */
 const SHARED_TAG_CLASS =
-  "shrink-0 rounded-md bg-sky-500/10 px-1.5 py-0.5 text-2xs font-semibold text-sky-700 dark:text-sky-300";
+  "bg-sky-500/10 text-sky-700 dark:text-sky-300";
 
 export function ProxyPoolSelect({
   value,
@@ -69,12 +74,12 @@ export function ProxyPoolSelect({
       const protocol = proxyProtocol(proxyDisplayURL(entry));
       const endpoint = proxyEndpoint(entry);
       const sharedTag = entry.shared ? (
-        <span className={SHARED_TAG_CLASS}>{t("proxies.shared_tag")}</span>
+        <Tag className={SHARED_TAG_CLASS}>{t("proxies.shared_tag")}</Tag>
       ) : null;
       const disabledTag = !entry.enabled ? (
-        <span className="shrink-0 rounded-md bg-amber-500/10 px-1.5 py-0.5 text-2xs font-semibold text-amber-700 dark:text-amber-300">
+        <StatusTag tone="warn" dot={false}>
           {t("proxies.disabled")}
-        </span>
+        </StatusTag>
       ) : null;
       const displayName = entry.name || id;
       const latencyText =
@@ -105,26 +110,26 @@ export function ProxyPoolSelect({
         ) : undefined,
         label: showDetails ? (
           <span data-option-multiline="" className="flex min-w-0 items-start gap-2">
-            <Network size={14} className="mt-0.5 shrink-0 text-sn-label3" aria-hidden="true" />
-            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="inline-flex h-5 shrink-0 items-center text-sn-label3" aria-hidden="true">
+              <Network size={14} />
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col gap-1">
               <span className="flex min-w-0 items-center gap-2">
-                <span className="min-w-0 flex-1 truncate leading-snug">
+                <span className="min-w-0 flex-1 truncate leading-5">
                   <span className="font-medium text-sn-label">{displayName}</span>
                   <span className="ml-1 text-xs font-normal text-sn-label3">({id})</span>
                 </span>
                 <span className="flex shrink-0 items-center gap-1">
                   {sharedTag}
                   {disabledTag}
-                  <span
+                  <StatusTag
+                    tone={LATENCY_STATUS_TONE[tone]}
                     data-latency-tone={tone}
-                    className={[
-                      "shrink-0 rounded-full px-2 py-0.5 text-2xs font-semibold leading-none",
-                      latencyToneClasses[tone],
-                    ].join(" ")}
+                    className={["tabular-nums", LATENCY_COLORFUL_CLASS[tone]].filter(Boolean).join(" ")}
                     title={result?.message}
                   >
                     {checkSummary}
-                  </span>
+                  </StatusTag>
                 </span>
               </span>
               <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs leading-snug text-sn-label3">

@@ -19,6 +19,7 @@ import { cacheRatePercent, readCacheRate } from "@code-proxy/domain";
 import { AnimatedNumber } from "@code-proxy/ui";
 import { Button } from "@code-proxy/ui";
 import { EmptyState } from "@code-proxy/ui";
+import { PageHeader } from "@code-proxy/ui";
 import { Skeleton } from "@code-proxy/ui";
 import { Tabs, TabsList, TabsTrigger } from "@code-proxy/ui";
 import { useToast } from "@code-proxy/ui";
@@ -177,41 +178,38 @@ export function DashboardPage() {
   const kpiSkeleton = <Skeleton data-dashboard-kpi-skeleton="true" className="h-7 w-24" rounded="lg" />;
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-semibold tracking-tight text-balance text-sn-label">
-            {t("dashboard.heading")}
-          </h2>
-          <p className="mt-1 text-sm text-sn-label2">{t("dashboard.hero_subtitle")}</p>
-          <p className="mt-1 text-xs text-sn-label3">
-            {t("dashboard.overview_hint", { time: generatedAt })}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Tabs
-            value={String(range)}
-            onValueChange={(next) => setRange(Number(next) as DashboardRange)}
-          >
-            <TabsList>
-              {([1, 7, 30] as DashboardRange[]).map((val) => (
-                <TabsTrigger key={val} value={String(val)}>
-                  {t(RANGE_KEYS[val])}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => void refresh(range)}
-            disabled={loading}
-          >
-            <Icon name="refresh-cw" size={14} className={loading ? "animate-spin" : ""} />
-            {t("dashboard.refresh")}
-          </Button>
-        </div>
-      </div>
+    <div>
+      <PageHeader
+        title={t("shell.nav_dashboard")}
+        description={t("dashboard.overview_hint", { time: generatedAt })}
+        actions={
+          <>
+            <Tabs
+              value={String(range)}
+              onValueChange={(next) => setRange(Number(next) as DashboardRange)}
+              size="default"
+            >
+              <TabsList>
+                {([1, 7, 30] as DashboardRange[]).map((val) => (
+                  <TabsTrigger key={val} value={String(val)}>
+                    {t(RANGE_KEYS[val])}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
+            <Button
+              variant="secondary"
+              size="md"
+              onClick={() => void refresh(range)}
+              disabled={loading}
+            >
+              <Icon name="refresh-cw" size={16} className={loading ? "animate-spin" : ""} />
+              {t("dashboard.refresh")}
+            </Button>
+          </>
+        }
+      />
+      <div className="space-y-4">
 
       {error ? (
         <EmptyState
@@ -351,6 +349,7 @@ export function DashboardPage() {
         allTenantsScope={throughputAllTenants}
         tenants={tenantBreakdown}
       />
+      </div>
     </div>
   );
 }

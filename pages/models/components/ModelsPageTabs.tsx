@@ -18,7 +18,7 @@ export function ModelsPageTabs({
 
   return (
     <div className="flex">
-      <Tabs value={activeTab} onValueChange={(next) => onTabChange(next as ModelPageTab)} size="sm">
+      <Tabs value={activeTab} onValueChange={(next) => onTabChange(next as ModelPageTab)}>
         <TabsList>
           <TabsTrigger value="active">{t("models_page.tab_active_models")}</TabsTrigger>
           <TabsTrigger value="library">{t("models_page.tab_model_library")}</TabsTrigger>

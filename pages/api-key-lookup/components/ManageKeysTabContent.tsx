@@ -1,6 +1,6 @@
 import { CalendarClock, Plus, RefreshCw } from "@code-proxy/ui/icons";
 import type { EndUser, EndUserAPIKey } from "@code-proxy/api-client";
-import { Button, Card, surface, type DataGridColumn } from "@code-proxy/ui";
+import { Button, Card, StatusTag, surface, type DataGridColumn } from "@code-proxy/ui";
 import { PolicyBadges, QuotaUsageCell, resettableWindows } from "@features/access-policy";
 import { OwnedApiKeysTable } from "@features/period-spending";
 import { PortalRecentSignIns } from "./PortalRecentSignIns";
@@ -63,21 +63,17 @@ export function ManageKeysTabContent({
         const expired = diff <= 0;
         const days = Math.max(1, Math.ceil(diff / (24 * 3600 * 1000)));
         return (
-          <span
+          <StatusTag
+            tone={expired ? "bad" : diff <= 3 * 24 * 3600 * 1000 ? "warn" : "neutral"}
+            dot={false}
             title={new Date(ms).toLocaleString()}
-            className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-2xs font-medium tabular-nums ${
-              expired
-                ? "bg-rose-500/12 text-rose-700 dark:text-rose-300"
-                : diff <= 3 * 24 * 3600 * 1000
-                  ? "bg-amber-500/12 text-amber-700 dark:text-amber-300"
-                  : "bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]"
-            }`}
+            className="gap-1 tabular-nums"
           >
-            <CalendarClock size={11} />
+            <CalendarClock size={12} aria-hidden="true" />
             {expired
               ? t("billing.expiry_expired")
               : t("billing.expiry_remaining_days", { days })}
-          </span>
+          </StatusTag>
         );
       },
     });

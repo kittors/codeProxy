@@ -44,9 +44,9 @@ export function AuthFilesSelectionToolbar({
   const names = () => [...selectedFileNames];
 
   return (
-    <div className="inline-flex h-9 max-w-full min-w-0 items-center gap-1.5 overflow-x-auto rounded-full border border-sn-line bg-sn-raised px-1.5 text-xs transition-colors duration-200 ease-out">
+    <div className="inline-flex h-7 max-w-full min-w-0 items-center gap-1 overflow-x-auto rounded-full border border-sn-line bg-sn-raised px-1 text-xs transition-colors duration-200 ease-out">
       {selectionActionsMenu}
-      <span className="min-w-0 truncate px-1 font-medium text-slate-600 dark:text-white/65">
+      <span className="min-w-0 truncate px-1 font-medium text-sn-label2">
         {t("auth_files.batch_selected", { count: selectedCount })}
       </span>
       <Button variant="ghost" size="xs" className="px-2" onClick={() => setSelectedFileNames([])}>
@@ -59,7 +59,7 @@ export function AuthFilesSelectionToolbar({
         onClick={() => onSetSelectionDisabled(names(), false)}
         disabled={busy}
       >
-        <Power size={13} className="shrink-0" />
+        <Power size={14} className="shrink-0" />
         <span>{t("auth_files.batch_enable")}</span>
       </Button>
       <Button
@@ -69,7 +69,7 @@ export function AuthFilesSelectionToolbar({
         onClick={() => onSetSelectionDisabled(names(), true)}
         disabled={busy}
       >
-        <CircleOff size={13} className="shrink-0" />
+        <CircleOff size={14} className="shrink-0" />
         <span>{t("auth_files.batch_disable")}</span>
       </Button>
       <Button
@@ -88,7 +88,7 @@ export function AuthFilesSelectionToolbar({
         onClick={() => onDownloadSelection(names())}
         disabled={busy}
       >
-        <Download size={13} className="shrink-0" />
+        <Download size={14} className="shrink-0" />
         <span>{t("auth_files.batch_download_action", { count: selectedCount })}</span>
       </Button>
       {onShareSelection ? (
@@ -99,7 +99,7 @@ export function AuthFilesSelectionToolbar({
           onClick={() => onShareSelection(names())}
           disabled={busy}
         >
-          <Share2 size={13} className="shrink-0" />
+          <Share2 size={14} className="shrink-0" />
           <span>{t("resource_sharing.batch_share_action", { count: selectedCount })}</span>
         </Button>
       ) : null}
@@ -111,7 +111,7 @@ export function AuthFilesSelectionToolbar({
           onClick={() => onBatchWarmup(names())}
           disabled={busy || batchWarmupBusy}
         >
-          <Zap size={13} className="shrink-0" />
+          <Zap size={14} className="shrink-0" />
           <span>{t("antigravity_quota.warmup_batch_button", { count: selectedCount })}</span>
         </Button>
       ) : null}

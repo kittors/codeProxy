@@ -34,33 +34,34 @@ export function AuthFilesExcludedTab({
 }: AuthFilesExcludedTabProps) {
   const { t } = useTranslation();
 
+  const refreshButton = (
+    <Button
+      variant="secondary"
+      size="sm"
+      onClick={() => void refreshExcluded()}
+      disabled={excludedLoading || isPending}
+      className="shrink-0"
+    >
+      <RefreshCw size={14} className={excludedLoading ? "animate-spin" : ""} />
+      {t("auth_files.refresh")}
+    </Button>
+  );
+
   return (
     <div className={showHeading ? "mt-4 space-y-4" : "space-y-4"}>
-      <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-        {showHeading ? (
+      {showHeading ? (
+        <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div>
-            <h2 className="text-lg font-bold text-sn-label">
+            <h3 className="text-base font-semibold text-sn-label">
               {t("auth_files_page.excluded_title")}
-            </h2>
+            </h3>
             <p className="mt-1 text-sm text-sn-label3">
               {t("auth_files_page.excluded_desc")}
             </p>
           </div>
-        ) : (
-          <div />
-        )}
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => void refreshExcluded()}
-            disabled={excludedLoading || isPending}
-          >
-            <RefreshCw size={14} className={excludedLoading ? "animate-spin" : ""} />
-            {t("auth_files.refresh")}
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">{refreshButton}</div>
         </div>
-      </div>
+      ) : null}
 
       {excludedLoading ? (
         <SkeletonSection rows={3} header={false} label={t("common.loading")} />
@@ -74,23 +75,27 @@ export function AuthFilesExcludedTab({
               />
             </div>
           ) : null}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2">
             <TextInput
               value={excludedNewProvider}
               onChange={(e) => setExcludedNewProvider(e.currentTarget.value)}
               placeholder={t("auth_files.add_provider_placeholder")}
               endAdornment={<FileJson size={16} className={`text-sn-label3 ${iconHueClass(FileJson)}`} />}
               disabled={excludedUnsupported}
+              size="sm"
+              className="min-w-0 flex-1"
             />
             <Button
               variant="primary"
               size="sm"
               onClick={addExcludedProvider}
               disabled={isPending || excludedUnsupported}
+              className="shrink-0"
             >
               <Plus size={14} />
               {t("auth_files.add")}
             </Button>
+            {showHeading ? null : refreshButton}
           </div>
 
           <div className="mt-4 space-y-3">

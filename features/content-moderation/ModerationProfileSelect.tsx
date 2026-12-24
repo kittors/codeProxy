@@ -60,7 +60,7 @@ function SelectShell({
     return (
       <div
         className={[
-          "grid grid-cols-1 items-center gap-x-8 gap-y-2.5 sm:grid-cols-[minmax(0,1fr)_21rem]",
+          "grid grid-cols-1 items-center gap-x-8 gap-y-2 sm:grid-cols-[minmax(0,1fr)_21rem]",
           className,
         ]
           .filter(Boolean)
@@ -240,7 +240,7 @@ function BoundModerationProfileSelect({
       <div
         className={
           layout === "inline"
-            ? "grid grid-cols-1 items-center gap-x-8 gap-y-2.5 sm:grid-cols-[minmax(0,1fr)_21rem]"
+            ? "grid grid-cols-1 items-center gap-x-8 gap-y-2 sm:grid-cols-[minmax(0,1fr)_21rem]"
             : "grid items-center gap-x-6 gap-y-2 sm:grid-cols-[minmax(0,1fr)_minmax(13rem,19rem)]"
         }
       >
@@ -261,7 +261,7 @@ function BoundModerationProfileSelect({
         icon={<ArrowLeftRight />}
         subject={
           pendingProfileId !== null ? (
-            <span className="flex min-w-0 items-center gap-2.5">
+            <span className="flex min-w-0 items-center gap-2">
               <span className="min-w-0 truncate text-sn-label3">
                 {profileId ? profileName(profileId) : t("content_moderation.rebind_existing_unknown")}
               </span>

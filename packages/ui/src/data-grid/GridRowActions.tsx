@@ -29,25 +29,26 @@ export type GridRowAction = {
 
 /** 固定宽度的操作列里最多放得下几个图标按钮（含「更多」）。 */
 const MAX_INLINE_SLOTS = 4;
-/** xs 图标按钮 28px、按钮间距 4px、单元格左右内边距合计 24px，再留 8px 余量（设计像素）。 */
+/** sm 图标按钮 28px、按钮间距 4px、单元格左右内边距各 12px（合计 24px，设计像素）。 */
 const SLOT_WIDTH = 28;
 const SLOT_GAP = 4;
-const CELL_OVERHEAD = 32;
-/** 只有一两个按钮时也要放得下表头文字（俄语「Действия」最长）。 */
-const MIN_ACTIONS_WIDTH = 88;
+const CELL_PADDING_X = 24;
+/** 只有 1 个按钮时也要放得下表头文字（俄语「Действия」最长，左侧与图标左缘对齐多留 6px）。 */
+const MIN_ACTIONS_WIDTH = 96;
 
 /**
- * 行操作列：冻结在右侧、居中、固定宽度、不能拖宽 / 隐藏 / 换位置，按钮组用 GridRowActions。
- * slots 是这一列最多同时显示几个按钮（含「更多」），宽度刚好放下它们；默认四个（160px）。
- * 页面别自己拼按钮组，也别给这一列写对齐：各页自己拼出来的有框没框、方的圆的、对不齐表头。
+ * 行操作列：冻结在右侧、左对齐、固定宽度、不能拖宽 / 隐藏 / 换位置，按钮组用 GridRowActions。
+ * slots 是这一列最多同时显示几个按钮（含「更多」）：1-2 个 96、3 个 116、4 个 148，右侧留 12px；
+ * 表头文字加 pl-1.5（6px）与 28px 图标按钮里的 16px 图标左缘对齐（都在 18px 处）。
  */
 export function gridRowActionsColumn(slots: number = MAX_INLINE_SLOTS) {
   const count = Math.max(1, Math.min(MAX_INLINE_SLOTS, Math.floor(slots)));
-  const raw = count * SLOT_WIDTH + (count - 1) * SLOT_GAP + CELL_OVERHEAD;
-  const width = count === MAX_INLINE_SLOTS ? 160 : Math.max(MIN_ACTIONS_WIDTH, raw);
+  const width = Math.max(MIN_ACTIONS_WIDTH, count * SLOT_WIDTH + (count - 1) * SLOT_GAP + CELL_PADDING_X);
   return {
     pin: "end",
-    align: "center",
+    align: "start",
+    headerClassName: "pl-1.5",
+    className: "!px-3",
     width,
     minWidth: width,
     maxWidth: width,
@@ -75,7 +76,7 @@ export function GridRowActions({
   maxInline = 3,
   moreLabel,
   className,
-  align = "center",
+  align = "start",
 }: {
   actions: GridRowAction[];
   /** 最多平铺几个（默认三个）。列宽最多放得下四个位置：放不下时平铺三个、其余进「更多」。 */
@@ -114,7 +115,7 @@ export function GridRowActions({
         ) : (
           <Button
             key={action.key}
-            size="xs"
+            size="sm"
             variant={action.destructive ? "ghost-danger" : "ghost"}
             disabled={action.disabled}
             title={action.tooltip ?? action.label}
@@ -132,7 +133,7 @@ export function GridRowActions({
         <DropdownMenu.Root size="sm">
           <DropdownMenu.Trigger asChild>
             <Button
-              size="xs"
+              size="sm"
               variant="ghost"
               title={more}
               aria-label={more}
@@ -167,7 +168,7 @@ export function GridRowActions({
   );
 }
 
-/** 和 xs 图标按钮一样大的空位：看不见、点不到，读屏也跳过。 */
+/** 和 sm 图标按钮一样大的空位：看不见、点不到，读屏也跳过。 */
 function EmptySlot() {
   return <span aria-hidden="true" className="inline-block h-7 w-7 shrink-0" />;
 }

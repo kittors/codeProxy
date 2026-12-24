@@ -235,7 +235,7 @@ export function PortalAccessPanel({ canWrite, onOpenUser, onChanged }: PortalAcc
           <div className="w-full sm:w-64">
             <TextInput
               value={query}
-              startAdornment={<Search size={15} className="text-sn-label3" aria-hidden="true" />}
+              startAdornment={<Search size={16} className="text-sn-label3" aria-hidden="true" />}
               placeholder={t("content_moderation.words.portal_search")}
               aria-label={t("content_moderation.words.portal_search")}
               onChange={(event) => {

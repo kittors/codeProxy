@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { formatInteger } from "@code-proxy/domain";
 import { NumberFlowText } from "@code-proxy/ui";
 
 type ProviderSummaryStripProps = {
@@ -25,14 +26,14 @@ export function ProviderSummaryStrip({
       <span className="font-medium text-sn-label3">
         <NumberFlowText
           template={t("providers.total_configs", { count, skipInterpolation: true })}
-          tokens={{ count: { value: count, format: (v) => Math.round(v).toLocaleString() } }}
+          tokens={{ count: { value: count, format: (v) => formatInteger(v) } }}
         />
       </span>
       <span className="inline-flex items-center gap-1 text-sn-label2 colorful:text-emerald-600 colorful:dark:text-emerald-400">
         <span className="size-1.5 rounded-full bg-emerald-500" />
         <NumberFlowText
           template={t("providers.enabled_count", { count: enabledCount, skipInterpolation: true })}
-          tokens={{ count: { value: enabledCount, format: (v) => Math.round(v).toLocaleString() } }}
+          tokens={{ count: { value: enabledCount, format: (v) => formatInteger(v) } }}
         />
       </span>
       {disabledCount > 0 ? (
@@ -43,7 +44,7 @@ export function ProviderSummaryStrip({
               count: disabledCount,
               skipInterpolation: true,
             })}
-            tokens={{ count: { value: disabledCount, format: (v) => Math.round(v).toLocaleString() } }}
+            tokens={{ count: { value: disabledCount, format: (v) => formatInteger(v) } }}
           />
         </span>
       ) : null}

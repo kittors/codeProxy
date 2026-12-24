@@ -10,8 +10,9 @@ const IS_MAC =
   typeof navigator !== "undefined" && /Mac|iPhone|iPad/i.test(navigator.platform);
 const SIDEBAR_SHORTCUT = IS_MAC ? "⌘B" : "Ctrl+B";
 
-/** 按路由与菜单码映射到 Satin 内置图标名（vendor/satin-ui/src/icons.js）。 */
+/** 优先复用侧栏菜单自带的原生 Satin 图标名，仅在测试等无元数据场景按路径兜底。 */
 function resolveSatinNavIcon(item: SidebarNavItem): string {
+  if (item.icon.satinName) return item.icon.satinName;
   const token = `${item.menuCode} ${item.to}`.toLowerCase();
   if (token.includes("dashboard")) return "layout-dashboard";
   if (token.includes("monitor") || token.includes("usage") || token.includes("analytics") || token.includes("quota")) {

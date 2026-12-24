@@ -422,7 +422,7 @@ describe("ApiKeysPage", () => {
 
     expect(await screen.findByText("Existing Key")).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: /create key/i }));
+    await userEvent.click(screen.getByRole("button", { name: /new key/i }));
     await userEvent.type(screen.getAllByPlaceholderText(/team-a/i).at(-1)!, "New Key");
     await userEvent.click(screen.getByRole("button", { name: /^Create$/i }));
 
@@ -465,7 +465,7 @@ describe("ApiKeysPage", () => {
 
     expect(await screen.findByText("Existing Key")).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: /create key/i }));
+    await userEvent.click(screen.getByRole("button", { name: /new key/i }));
     await userEvent.type(screen.getAllByPlaceholderText(/team-a/i).at(-1)!, "Manual Key");
 
     const keyInput = screen.getByPlaceholderText(/enter api key/i);
@@ -826,7 +826,7 @@ describe("ApiKeysPage", () => {
 
     expect(await screen.findByText("Existing Key")).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: /create key/i }));
+    await userEvent.click(screen.getByRole("button", { name: /new key/i }));
     await userEvent.type(screen.getAllByPlaceholderText(/team-a/i).at(-1)!, "Profile Key");
 
     const profileSelect = screen.getByRole("combobox", { name: /permission config/i });

@@ -49,14 +49,14 @@ describe("role dialogs", () => {
     render(<CreateRoleModal open busy={false} onSubmit={onSubmit} onClose={() => undefined} />);
 
     const dialog = screen.getByRole("dialog", { name: "New role" });
-    await user.click(within(dialog).getByRole("button", { name: "Create role" }));
+    await user.click(within(dialog).getByRole("button", { name: "New role" }));
     expect(onSubmit).not.toHaveBeenCalled();
     const name = within(dialog).getByLabelText(/^Role name/);
     await waitFor(() => expect(name).toHaveAttribute("aria-invalid", "true"));
 
     await user.type(name, "  Auditor  ");
     await user.type(within(dialog).getByLabelText(/^Description/), "Read-only reviewers");
-    await user.click(within(dialog).getByRole("button", { name: "Create role" }));
+    await user.click(within(dialog).getByRole("button", { name: "New role" }));
     expect(onSubmit).toHaveBeenCalledWith({ name: "Auditor", description: "Read-only reviewers" });
   });
 

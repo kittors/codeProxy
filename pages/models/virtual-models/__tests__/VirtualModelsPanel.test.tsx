@@ -94,7 +94,7 @@ describe("VirtualModelsPanel", () => {
     const user = userEvent.setup();
     renderPanel();
     await screen.findByText("smart");
-    await user.click(screen.getAllByRole("button", { name: "Add virtual model" })[0]);
+    await user.click(screen.getAllByRole("button", { name: "New virtual model" })[0]);
 
     const dialog = await screen.findByRole("dialog");
     // Saving an empty draft points at what is missing and sends nothing.
@@ -130,7 +130,7 @@ describe("VirtualModelsPanel", () => {
     const user = userEvent.setup();
     renderPanel();
     await screen.findByText("smart");
-    await user.click(screen.getAllByRole("button", { name: "Add virtual model" })[0]);
+    await user.click(screen.getAllByRole("button", { name: "New virtual model" })[0]);
     const dialog = await screen.findByRole("dialog");
     await user.type(within(dialog).getByRole("textbox", { name: /^Name/ }), "SMART");
     await chooseModel(user, 1, "gpt-5");

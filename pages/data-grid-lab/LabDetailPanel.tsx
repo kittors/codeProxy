@@ -1,5 +1,6 @@
 import { VendorIcon } from "@code-proxy/assets";
 import {
+  copyTextToClipboard,
   formatDateTime,
   formatDurationMs,
   formatInteger,
@@ -27,8 +28,7 @@ function CopyValue({ value, label }: { value: string; label: string }) {
     <button
       type="button"
       onClick={() => {
-        void navigator.clipboard?.writeText(value).catch(() => undefined);
-        setCopied(true);
+        void copyTextToClipboard(value).then(setCopied);
       }}
       aria-label={copied ? `已复制${label}` : `复制${label}`}
       className="group/copy inline-flex min-w-0 items-center gap-1.5 rounded-md font-mono text-xs text-sn-label transition-colors hover:text-sn-label2"
@@ -40,7 +40,7 @@ function CopyValue({ value, label }: { value: string; label: string }) {
             <Copy size={12} aria-hidden="true" />
           </span>
           <span className="sn-b text-emerald-600 dark:text-emerald-400">
-            <Check size={13} aria-hidden="true" />
+            <Check size={14} aria-hidden="true" />
           </span>
         </span>
       </span>
@@ -106,7 +106,7 @@ export function LabDetailPanel({ row }: { row: LabLogRow }) {
       {row.status === "failed" ? (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl bg-rose-500/[0.07] px-3.5 py-2.5 text-xs text-rose-700 dark:bg-rose-400/10 dark:text-rose-300"
+          className="flex items-start gap-2 rounded-xl bg-rose-500/[0.07] px-3 py-2 text-xs text-rose-700 dark:bg-rose-400/10 dark:text-rose-300"
         >
           <AlertTriangle size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
           <span className="min-w-0">
@@ -141,7 +141,7 @@ export function LabDetailPanel({ row }: { row: LabLogRow }) {
         <Section title="路由">
           <Field label="模型映射">
             <span className="flex min-w-0 items-center gap-1.5">
-              <VendorIcon modelId={row.model} size={13} />
+              <VendorIcon modelId={row.model} size={14} />
               <span className="truncate">{row.model}</span>
               <ArrowRight size={12} className="shrink-0 text-sn-label3" aria-hidden="true" />
               <span className="truncate text-sn-label2">{row.upstreamModel}</span>

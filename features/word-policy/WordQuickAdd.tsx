@@ -85,12 +85,15 @@ export function WordQuickAdd({ rules, limits, disabled = false, onAdd, onAddRege
         <div className="min-w-0 flex-1">
           <Textarea
             value={text}
-            // 平时和单行输入框一样高；粘贴进多行时跟着长高（最多 6 行，再多就在框里滚动）。
+            // 平时和单行按钮（32px）严丝合缝同高同中线；粘贴进多行时跟着长高（最多 6 行，再多就在框里滚动）。
             rows={Math.min(6, Math.max(1, text.split("\n").length))}
             disabled={disabled}
             aria-label={t("content_moderation.words.quick_add_label")}
             placeholder={t("content_moderation.words.quick_add_placeholder")}
-            className="!min-h-9 !resize-none !py-2"
+            className={[
+              "w-full !resize-none !py-1 leading-5",
+              text.includes("\n") ? "!min-h-8 overflow-y-auto" : "!h-8 !min-h-8 overflow-hidden",
+            ].join(" ")}
             onChange={(event) => {
               setText(event.currentTarget.value);
               setFeedback(null);
@@ -99,16 +102,16 @@ export function WordQuickAdd({ rules, limits, disabled = false, onAdd, onAddRege
           />
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
-          <Button variant="primary" size="sm" disabled={disabled || text.trim() === ""} onClick={submit}>
-            <Plus size={14} />
+          <Button variant="primary" size="md" disabled={disabled || text.trim() === ""} onClick={submit}>
+            <Plus size={16} />
             {t("content_moderation.words.quick_add_submit")}
           </Button>
-          <Button variant="secondary" size="sm" disabled={disabled} onClick={onAddRegex}>
-            <Regex size={14} />
+          <Button variant="secondary" size="md" disabled={disabled} onClick={onAddRegex}>
+            <Regex size={16} />
             {t("content_moderation.words.add_regex")}
           </Button>
-          <Button variant="secondary" size="sm" disabled={disabled} onClick={onImport}>
-            <FileUp size={14} />
+          <Button variant="secondary" size="md" disabled={disabled} onClick={onImport}>
+            <FileUp size={16} />
             {t("content_moderation.words.import")}
           </Button>
         </div>

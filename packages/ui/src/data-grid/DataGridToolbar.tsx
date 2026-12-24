@@ -106,7 +106,7 @@ export function GridSearchInput({
         }}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="sn-input sn-sm !h-8 [&::-webkit-search-cancel-button]:hidden"
+        className="sn-input [&::-webkit-search-cancel-button]:hidden"
       />
       <span className="sn-post">
         {value ? (
@@ -189,7 +189,7 @@ export function GridFacetFilter({
           setAnchor(event.currentTarget);
         }}
         className={[
-          "sn-btn sn-secondary sn-sm !h-8 shrink-0 !pl-3.5 !pr-2.5",
+          "sn-btn sn-secondary shrink-0 !pl-3 !pr-2",
           open ? "sn-is-open" : "",
           active ? "!bg-[var(--sn-fill-active)] !text-[var(--sn-label)]" : "",
         ]
@@ -202,7 +202,7 @@ export function GridFacetFilter({
         <span className="relative inline-flex h-4 w-[1.375rem] shrink-0 items-center justify-center">
           <Icon
             name="chevron-down"
-            size={13}
+            size={14}
             className={[
               "text-[var(--sn-label3)] transition-[rotate,opacity,scale] duration-200 ease-sn-strong",
               open ? "rotate-180" : "",
@@ -292,20 +292,20 @@ export function GridFilterChips<T>({
   ];
 
   return (
-    <div className="relative h-7 min-w-0">
+    <div className="relative h-8 min-w-0">
       {chips.length === 0 ? (
         <p className="absolute inset-0 flex items-center px-1 text-xs text-sn-label3 transition-opacity duration-150 ease-sn-out">
           {placeholder ?? t("data_grid.no_active_filters")}
         </p>
       ) : null}
       <ul
-        className="flex h-7 min-w-0 flex-nowrap items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex h-8 min-w-0 flex-nowrap items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         aria-label={t("data_grid.active_filters")}
       >
         {chips.map((chip) => (
           <li
             key={chip.id}
-            className="sn-chip sn-tag sn-pop-in !h-7 max-w-[22rem] shrink-0 !gap-1.5 !text-xs"
+            className="sn-chip sn-tag sn-pop-in max-w-[22rem] shrink-0 !gap-1.5 !text-xs"
           >
             <span className="min-w-0 truncate">{chip.label}</span>
             <button
@@ -314,7 +314,7 @@ export function GridFilterChips<T>({
               aria-label={t("data_grid.remove_filter", { filter: chip.label })}
               className="sn-x"
             >
-              <Icon name="x" size={11} />
+              <Icon name="x" size={12} />
             </button>
           </li>
         ))}
@@ -326,7 +326,7 @@ export function GridFilterChips<T>({
                 onFiltersChange({});
                 for (const chip of extra ?? []) chip.onRemove();
               }}
-              className="sn-btn sn-ghost sn-sm !h-7 whitespace-nowrap"
+              className="sn-btn sn-ghost whitespace-nowrap"
             >
               {t("data_grid.clear_all_filters")}
             </button>

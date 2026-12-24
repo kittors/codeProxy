@@ -1,9 +1,10 @@
+import { formatCnyCents, formatFixedNumber, formatInteger, formatUsd } from "@code-proxy/domain";
 import type { BillingOrderStatus, BillingPlan, BillingPlanKind, PortalBillingPlan } from "@code-proxy/api-client";
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 
 export function formatYuan(cents: number): string {
-  return `¥${(cents / 100).toFixed(2)}`;
+  return formatCnyCents(cents);
 }
 
 export function formatExpiryRemaining(
@@ -94,20 +95,20 @@ export function describePlanBenefits(
   if (plan.kind === "subscription") {
     lines.push(t("billing.benefit_duration_days", { days: plan.duration_days }));
     if (plan.quota_amount_usd > 0) {
-      lines.push(t("billing.benefit_bonus_usd", { usd: plan.quota_amount_usd.toFixed(2) }));
+      lines.push(t("billing.benefit_bonus_usd", { usd: formatUsd(plan.quota_amount_usd, { symbol: false, fractionDigits: 2 }) }));
     }
   } else if (plan.kind === "quota_pack") {
     if (plan.quota_amount_usd > 0) {
-      lines.push(t("billing.benefit_add_usd", { usd: plan.quota_amount_usd.toFixed(2) }));
+      lines.push(t("billing.benefit_add_usd", { usd: formatUsd(plan.quota_amount_usd, { symbol: false, fractionDigits: 2 }) }));
     }
     if (plan.quota_requests > 0) {
-      lines.push(t("billing.benefit_add_requests", { count: plan.quota_requests.toLocaleString() }));
+      lines.push(t("billing.benefit_add_requests", { count: formatInteger(plan.quota_requests) }));
     }
     if (plan.quota_tokens > 0) {
-      lines.push(t("billing.benefit_add_tokens", { count: plan.quota_tokens.toLocaleString() }));
+      lines.push(t("billing.benefit_add_tokens", { count: formatInteger(plan.quota_tokens) }));
     }
   } else if (plan.kind === "custom_quota") {
-    lines.push(t("billing.benefit_custom_rate", { rate: plan.rate_usd_per_cny.toFixed(2) }));
+    lines.push(t("billing.benefit_custom_rate", { rate: formatFixedNumber(plan.rate_usd_per_cny, { fractionDigits: 2 }) }));
     lines.push(
       t("billing.benefit_custom_range", {
         min: formatYuan(plan.min_amount_cents),

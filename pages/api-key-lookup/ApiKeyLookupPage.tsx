@@ -11,7 +11,7 @@ import {
 } from "@code-proxy/api-client";
 import type { LoginFailure } from "@features/login-lock";
 import { describeLoginFailure } from "../login/loginErrors";
-import { Modal, PageBackground, Reveal, SecretRevealModal, useTheme } from "@code-proxy/ui";
+import { Callout, Modal, PageBackground, Reveal, SecretRevealModal, useTheme } from "@code-proxy/ui";
 import { PortalAccessFreezes } from "@features/access-freeze";
 import type { TimeRange } from "@features/monitor-widgets/monitor-constants";
 import {
@@ -994,9 +994,9 @@ export function ApiKeyLookupPage() {
         >
           {/* Error */}
           {error && (
-            <div className="rounded-xl bg-rose-500/10 p-4 text-sm text-rose-700 dark:bg-rose-400/15 dark:text-rose-300">
+            <Callout tone="danger" role="alert">
               {error}
-            </div>
+            </Callout>
           )}
 
           {/* Results: portal keys tab can show without an activated key */}

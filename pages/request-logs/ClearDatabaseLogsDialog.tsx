@@ -57,7 +57,7 @@ export function ClearDatabaseLogsDialog({
       subject={
         <span className="flex items-center gap-3">
           <Database
-            size={18}
+            size={20}
             className={`shrink-0 text-sn-label3 ${iconHueClass(Database)}`}
             aria-hidden="true"
           />

@@ -15,7 +15,7 @@ import type {
 } from "@code-proxy/api-client";
 import type { ProxyPoolEntry } from "@code-proxy/api-client/endpoints/proxies";
 import { VendorIcon } from "@code-proxy/assets";
-import { Button, EmptyState, Modal, ScrollFade } from "@code-proxy/ui";
+import { Button, EmptyState, Modal, ScrollFade, Tabs, TabsList, TabsTrigger } from "@code-proxy/ui";
 import { AuthFilePlanBadge } from "./AuthFilePlanBadge";
 import { AuthFileStatusAlert } from "./AuthFileStatusAlert";
 import { AuthFileDetailFieldsTab } from "./detail-modal/AuthFileDetailFieldsTab";
@@ -25,10 +25,6 @@ import {
   AuthFileDetailUsageTab,
   type DetailTrendWindow,
 } from "./detail-modal/AuthFileDetailUsageTab";
-import {
-  DetailUnderlineTabs,
-  type DetailUnderlineTabItem,
-} from "./detail-modal/DetailUnderlineTabs";
 import { useProxyPoolChecks } from "@features/proxy-pool";
 import { useModerationPermissions } from "@app/providers/useModerationPermissions";
 import {
@@ -262,8 +258,8 @@ export function AuthFileDetailModal({
   const saveFieldsDisabled =
     prefixProxyEditor.loading || isFieldsSaving || !hasUnsavedFieldChanges;
 
-  const tabItems = useMemo<DetailUnderlineTabItem<DetailTab>[]>(() => {
-    const next: DetailUnderlineTabItem<DetailTab>[] = [];
+  const tabItems = useMemo<{ value: DetailTab; label: string }[]>(() => {
+    const next: { value: DetailTab; label: string }[] = [];
     if (supportsUsageTrend) {
       next.push({ value: "usage", label: t("auth_files.detail_tab_usage") });
     }
@@ -330,9 +326,9 @@ export function AuthFileDetailModal({
           <span className="font-mono text-xs text-sn-label3">{detailFile.name}</span>
         ) : undefined
       }
-      size="2xl"
+      size="xl"
       panelClassName="dark:!bg-[var(--sn-raised)] dark:[--sn-backdrop:var(--sn-raised)]"
-      bodyHeightClassName="h-[72vh]"
+      bodyHeightClassName="h-[min(684px,calc(100dvh-160px))]"
       bodyClassName="flex flex-col !overflow-hidden !pt-1"
       bodyTestId="auth-file-detail-body"
       onClose={closeModal}
@@ -366,7 +362,7 @@ export function AuthFileDetailModal({
               </Button>
             ) : null}
 
-            <Button variant="ghost" onClick={closeModal}>
+            <Button variant="secondary" onClick={closeModal}>
               {t("auth_files.close")}
             </Button>
           </div>
@@ -378,19 +374,22 @@ export function AuthFileDetailModal({
       ) : (
         <div className="flex min-h-0 flex-1 flex-col">
           <AuthFileStatusAlert quotaState={quotaState} file={detailFile} />
-          <DetailUnderlineTabs
-            items={tabItems}
-            value={detailTab}
-            onChange={setDetailTab}
-            ariaLabel={detailTitle}
-          />
+          <Tabs value={detailTab} onValueChange={(next) => setDetailTab(next as DetailTab)}>
+            <TabsList aria-label={detailTitle}>
+              {tabItems.map((item) => (
+                <TabsTrigger key={item.value} value={item.value}>
+                  {item.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
 
           <ScrollFade
             // 底栏自带 1px 分隔线，缩小渐隐上限至 10px 避免把底端最后一行字段文案压灰变暗；
             // 左右各留 4px（再用负边距拉回对齐）：输入框聚焦轮廓画在框外，贴滚动边会被裁掉。
             fadeSize={10}
             className={[
-              "-mx-1 mt-4 min-h-0 flex-1 px-1",
+              "-mx-1 mt-3 min-h-0 flex-1 px-1",
               detailTab === "identity"
                 ? "overflow-x-hidden overflow-y-auto overscroll-contain lg:overflow-hidden"
                 : "overflow-y-auto overscroll-contain",

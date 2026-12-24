@@ -14,7 +14,7 @@ import {
   VISUAL_CONFIG_PROTOCOL_OPTIONS,
 } from "@features/visual-config-editor";
 import type { ReactNode } from "react";
-import { Button, Select, surface, Textarea, TextInput } from "@code-proxy/ui";
+import { Button, EmptyState, Select, surface, Textarea, TextInput } from "@code-proxy/ui";
 
 /**
  * 一类规则（默认 / 覆盖 / 过滤）：标题与说明常驻，右上角「添加规则」。
@@ -38,15 +38,15 @@ function RuleBlock({
   children: ReactNode;
 }) {
   return (
-    <div className={surface({ radius: "2xl" })}>
-      <div className="flex flex-wrap items-start justify-between gap-3 px-5 pt-4 pb-3">
+    <div className={`${surface({ radius: "xl" })} p-4`}>
+      <div className="flex flex-wrap items-start justify-between gap-3 pb-3">
         <div className="min-w-0 flex-1">
           <h3 className="text-sm font-semibold text-sn-label">{title}</h3>
           {description || meta ? (
             <p className="mt-0.5 text-xs leading-5 text-sn-label3">
               {description}
               {meta ? (
-                <code className="ml-1.5 rounded-md bg-sn-subtle px-1.5 py-px font-mono text-2xs">
+                <code className="ml-1.5 rounded bg-sn-subtle px-1.5 py-0.5 font-mono text-2xs">
                   {meta}
                 </code>
               ) : null}
@@ -55,7 +55,7 @@ function RuleBlock({
         </div>
         <div className="shrink-0">{action}</div>
       </div>
-      <div className="px-5 pb-5">{children}</div>
+      <div>{children}</div>
     </div>
   );
 }
@@ -238,9 +238,7 @@ export function PayloadRulesEditor({
       }
     >
       {rules.length === 0 ? (
-        <div className="rounded-xl border border-sn-line bg-sn-raised px-4 py-6 text-center text-sm text-sn-label3">
-          {t("visual_config.no_rules")}
-        </div>
+        <EmptyState compact title={t("visual_config.no_rules")} />
       ) : (
         <div className="space-y-4">
           {rules.map((rule, ruleIndex) => (
@@ -485,9 +483,7 @@ export function PayloadFilterRulesEditor({
       }
     >
       {rules.length === 0 ? (
-        <div className="rounded-xl border border-sn-line bg-sn-raised px-4 py-6 text-center text-sm text-sn-label3">
-          {t("visual_config.no_rules")}
-        </div>
+        <EmptyState compact title={t("visual_config.no_rules")} />
       ) : (
         <div className="space-y-4">
           {rules.map((rule, ruleIndex) => (

@@ -6,6 +6,8 @@ import {
   formatCompactNumber,
   formatCompactUsd,
   formatFixedNumber,
+  formatNumber,
+  formatPercent,
   formatUsd,
   getCompactNumberParts,
   type CompactNumberOptions,
@@ -28,8 +30,6 @@ export const DASHBOARD_COST_COMPACT_OPTIONS = {
   threshold: 10_000,
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
-  standardMinimumFractionDigits: 4,
-  standardMaximumFractionDigits: 4,
 } satisfies CompactNumberOptions;
 
 export const formatDashboardNumber = (value: number) =>
@@ -73,9 +73,7 @@ export function DashboardMetricValue({
       content={tooltip}
       disabled={!compact}
       placement="top"
-      className={[animated ? "align-[-0.22em]" : null, compact ? "cursor-help" : null]
-        .filter(Boolean)
-        .join(" ") || undefined}
+      className={compact ? "cursor-help" : undefined}
     >
       {content}
     </HoverTooltip>
@@ -90,12 +88,9 @@ export const renderDashboardHint = (
   return <Trans i18nKey={i18nKey} components={[first, second]} />;
 };
 
-export const throughputNumberFormatter = new Intl.NumberFormat(undefined, {
-  maximumFractionDigits: 2,
-});
 export const formatThroughputValue = (value: number) =>
-  throughputNumberFormatter.format(Number.isFinite(value) ? value : 0);
-export const formatRate = (rate: number) => `${rate.toFixed(2)}%`;
+  formatNumber(value, { maximumFractionDigits: 2 });
+export const formatRate = (rate: number) => formatPercent(rate, { digits: 2 });
 
 export const formatThroughputTooltip = (params: any) => {
   const items = Array.isArray(params) ? params : [params];

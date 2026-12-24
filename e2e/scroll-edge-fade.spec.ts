@@ -281,7 +281,7 @@ test.describe("内部滚动区的上下渐隐", () => {
   }) => {
     await mock(page);
     await page.goto("/#/runtime/privacy-masking");
-    await expect(page.getByRole("heading", { name: "没让上游看到的" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "已拦截的敏感内容" })).toBeVisible();
     const shell = mainScroller(page);
     await expect
       .poll(() => fadeState(shell))
@@ -393,7 +393,7 @@ test.describe("截图走查", () => {
         };
 
         await page.goto("/#/runtime/privacy-masking");
-        await expect(page.getByRole("heading", { name: "没让上游看到的" })).toBeVisible();
+        await expect(page.getByRole("heading", { name: "已拦截的敏感内容" })).toBeVisible();
         await page.waitForTimeout(2600); // 流向图的线画完
         // 头卡的标题正好滑进页签栏下面的渐隐带：用户截图里被一刀切断的就是这里。
         await scrollTo(mainScroller(page), 90);

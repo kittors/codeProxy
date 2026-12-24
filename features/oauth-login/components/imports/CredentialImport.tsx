@@ -89,7 +89,7 @@ export function CredentialImport({
             {rows.map((row) => (
               <li
                 key={row.id}
-                className="flex items-center gap-2.5 rounded-lg border border-sn-line bg-sn-raised px-3 py-2"
+                className="flex items-center gap-2 rounded-lg border border-sn-line bg-sn-raised px-3 py-2"
               >
                 <span className={["shrink-0", STATUS_TONE[row.status]].join(" ")}>
                   <RowIcon status={row.status} />
@@ -118,7 +118,7 @@ export function CredentialImport({
                 loading={running}
                 onClick={() => void retryFailed(spec, runOptions)}
               >
-                {running ? null : <RotateCcw size={15} aria-hidden="true" />}
+                {running ? null : <RotateCcw size={16} aria-hidden="true" />}
                 {t("add_account.credential.retry_failed", { count: failedCount })}
               </Button>
             ) : null}
@@ -167,7 +167,7 @@ export function CredentialImport({
                   rel="noreferrer noopener"
                 />
               ),
-              icon: <ArrowUpRight size={11} aria-hidden="true" className="inline" />,
+              icon: <ArrowUpRight size={12} aria-hidden="true" className="inline" />,
             }}
           />
         </p>
@@ -182,7 +182,7 @@ export function CredentialImport({
           />
           {credentials.length > 0 ? (
             <p className="inline-flex items-center gap-1.5 text-xs text-sn-label2">
-              <KeyRound size={13} aria-hidden="true" />
+              <KeyRound size={14} aria-hidden="true" />
               {t("add_account.credential.found", { count: credentials.length })}
               {suspectCount > 0 ? (
                 <span className="text-amber-700 dark:text-amber-300">
@@ -209,7 +209,7 @@ export function CredentialImport({
             loading={running}
             onClick={() => void start(spec, credentials, runOptions)}
           >
-            {running ? null : <ShieldCheck size={15} aria-hidden="true" />}
+            {running ? null : <ShieldCheck size={16} aria-hidden="true" />}
             {credentials.length === 0
               ? t("add_account.credential.submit_empty")
               : t("add_account.credential.submit", { count: credentials.length })}

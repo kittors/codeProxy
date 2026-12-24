@@ -232,7 +232,7 @@ export function ImageGenerationTestModal({
         footerStart={`${modeLabel} · ${t("image_generation.test_shortcut")}`}
         footer={
           <>
-            <Button variant="ghost" onClick={onClose}>
+            <Button variant="secondary" onClick={onClose}>
               {t("common.close")}
             </Button>
             <Button
@@ -328,7 +328,7 @@ export function ImageGenerationTestModal({
             onPreview={() => setPreviewOpen(true)}
             rootRef={resultRef}
             // 窄屏上下排时给定高度；宽屏占满右栏，最低一档保证结果有地方放。
-            className="h-[clamp(220px,38vh,340px)] lg:h-auto lg:min-h-[clamp(320px,52vh,520px)] lg:flex-1"
+            className="h-[clamp(220px,38vh,340px)] lg:h-auto lg:min-h-[432px] lg:flex-1"
           />
         </form>
       </Modal>

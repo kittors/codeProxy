@@ -1,3 +1,4 @@
+import { formatPercent as formatDomainPercent } from "@code-proxy/domain";
 import {
   chartAxisStyle,
   chartGradient,
@@ -10,7 +11,7 @@ import type { GroupTrendPoint } from "./groupOverviewWeekly";
 
 const formatPercent = (value: unknown) => {
   if (typeof value !== "number" || !Number.isFinite(value)) return "-";
-  return `${Math.round(Math.max(0, Math.min(100, value)))}%`;
+  return formatDomainPercent(value, { clamp: true, digits: 0 });
 };
 
 /**
@@ -77,6 +78,9 @@ export function buildGroupOverviewChartOption({
       top: 0,
       left: 0,
       type: "scroll",
+      icon: "circle",
+      itemWidth: 8,
+      itemHeight: 8,
       textStyle: { color: palette.ink2, fontSize: 12 },
     },
     xAxis: {

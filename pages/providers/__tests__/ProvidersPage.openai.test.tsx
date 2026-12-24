@@ -499,6 +499,55 @@ describe("ProvidersPage openai tab", () => {
     expect(mocks.saveOpenAIProviders.mock.calls[0]?.[0]?.[0]).not.toHaveProperty("apiKeyEntries");
   });
 
+  test("copies a key from the edit dialog when the panel is opened over plain HTTP", async () => {
+    // http://<IP>:8317 不是安全来源，浏览器不提供 navigator.clipboard；以前这里直接报「复制失败」。
+    const user = userEvent.setup();
+    const originalClipboard = navigator.clipboard;
+    const originalExecCommand = document.execCommand;
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: undefined });
+    const copied: string[] = [];
+    Object.defineProperty(document, "execCommand", {
+      configurable: true,
+      value: () => {
+        copied.push((document.activeElement as HTMLTextAreaElement).value);
+        return true;
+      },
+    });
+
+    try {
+      render(
+        <MemoryRouter initialEntries={["/access/ai-providers/openai"]}>
+          <ThemeProvider>
+            <ToastProvider>
+              <Routes>
+                <Route path="/access/ai-providers/*" element={<ProvidersPage />} />
+              </Routes>
+            </ToastProvider>
+          </ThemeProvider>
+        </MemoryRouter>,
+      );
+
+      expect(await screen.findByText("OpenAI Main")).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: /More actions/i }));
+      await user.click(await screen.findByRole("menuitem", { name: /Edit/i }));
+      const dialog = within(await screen.findByRole("dialog"));
+      await user.click(dialog.getByRole("button", { name: "Copy" }));
+
+      expect(await screen.findByText("Copied")).toBeInTheDocument();
+      expect(screen.queryByText("Copy failed")).not.toBeInTheDocument();
+      expect(copied).toEqual(["sk-openai-provider-1234567890"]);
+    } finally {
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: originalClipboard,
+      });
+      Object.defineProperty(document, "execCommand", {
+        configurable: true,
+        value: originalExecCommand,
+      });
+    }
+  });
+
   test("toggles an OpenAI Compatible provider without removing keys", async () => {
     const user = userEvent.setup();
     const provider = {
@@ -572,7 +621,7 @@ describe("ProvidersPage openai tab", () => {
     mocks.getOpenAIProviders.mockImplementation(
       () => new Promise<OpenAIProvider[]>(() => {}),
     );
-    await user.click(within(dialog).getByRole("button", { name: /Save/ }));
+    await user.click(within(dialog).getByRole("button", { name: /Create/ }));
 
     await waitFor(() => {
       expect(mocks.saveOpenAIProviders).toHaveBeenCalledWith([

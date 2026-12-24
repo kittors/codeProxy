@@ -8,6 +8,7 @@ import { ConfirmModal } from "../ConfirmModal";
 import { Drawer } from "../Drawer";
 import { ImagePreviewOverlay } from "../ImagePreviewOverlay";
 import { Modal } from "../Modal";
+import { Icon } from "satin-ui/react";
 
 /** 弹窗用原生 `<dialog>` 自身接管 `::backdrop` 点击；抽屉用独立的 `[data-overlay-backdrop]`。 */
 const modalBackdrop = () => document.querySelector<HTMLDialogElement>("dialog[data-modal-dialog]")!;
@@ -238,6 +239,58 @@ describe("Modal keyboard and dismissal", () => {
     expect(dialog).toHaveAccessibleDescription("They can sign in right away.");
     expect(screen.getByTestId("icon")).toBeInTheDocument();
   });
+
+  test("maps size tiers to fixed integer widths and hides decorative header icons", () => {
+    const cases = [
+      ["sm", "max-w-[400px]"],
+      ["md", "max-w-[560px]"],
+      ["lg", "max-w-[720px]"],
+      ["xl", "max-w-[960px]"],
+    ] as const;
+    for (const [size, cls] of cases) {
+      const { unmount } = render(
+        <Modal
+          open
+          size={size}
+          title={`Size ${size}`}
+          icon={<Icon name="info" size={20} />}
+          onClose={() => undefined}
+        >
+          body
+        </Modal>,
+      );
+      const dialog = screen.getByRole("dialog", { name: `Size ${size}` });
+      expect(dialog).toHaveClass(cls);
+      expect(dialog.querySelector(".sn-hd h2 svg.sn-ic")).toBeNull();
+      unmount();
+    }
+  });
+
+  test("snaps dialog center position to integer pixels on open", () => {
+    const origInnerWidth = window.innerWidth;
+    const origInnerHeight = window.innerHeight;
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 1281 });
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: 721 });
+    const origW = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetWidth");
+    const origH = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetHeight");
+    Object.defineProperty(HTMLElement.prototype, "offsetWidth", { configurable: true, get: () => 560 });
+    Object.defineProperty(HTMLElement.prototype, "offsetHeight", { configurable: true, get: () => 300 });
+    try {
+      render(
+        <Modal open size="md" title="Centered" onClose={() => undefined}>
+          body
+        </Modal>,
+      );
+      const dialog = modalBackdrop();
+      expect(dialog.style.left).toBe("361px");
+      expect(dialog.style.top).toBe("211px");
+    } finally {
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: origInnerWidth });
+      Object.defineProperty(window, "innerHeight", { configurable: true, value: origInnerHeight });
+      if (origW) Object.defineProperty(HTMLElement.prototype, "offsetWidth", origW);
+      if (origH) Object.defineProperty(HTMLElement.prototype, "offsetHeight", origH);
+    }
+  });
 });
 
 describe("ConfirmModal", () => {
@@ -277,6 +330,7 @@ describe("ConfirmModal", () => {
         title="Remove"
         description="Remove it?"
         confirmText="Remove"
+        cancelText="Cancel"
         onConfirm={() => undefined}
         onClose={() => undefined}
       />,
@@ -285,6 +339,10 @@ describe("ConfirmModal", () => {
       await new Promise((resolve) => setTimeout(resolve, 50));
     });
     expect(screen.getByRole("button", { name: "Remove" })).not.toHaveFocus();
+    const cancel = screen.getByRole("button", { name: "Cancel" });
+    expect(cancel).toHaveClass("sn-btn");
+    expect(cancel).not.toHaveClass("sn-ghost");
+    expect(cancel.closest("[data-slot='overlay-footer']")).not.toBeNull();
   });
 });
 

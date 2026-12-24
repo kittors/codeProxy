@@ -125,7 +125,7 @@ function RawProvenance({ provenance }: { provenance: ModelTestC2PA }) {
           : t("models_page.test_meta_show_raw_manifest")}
       </button>
       {open ? (
-        <pre className="mt-1 max-h-40 overflow-auto rounded-md border border-sn-line bg-sn-raised px-2.5 py-2 text-2xs text-sn-label2">
+        <pre className="mt-1 max-h-40 overflow-auto rounded-md border border-sn-line bg-sn-raised px-2 py-2 text-2xs text-sn-label2">
           {provenance.fields?.map((field) => `${field.key}: ${field.value}`).join("\n")}
         </pre>
       ) : null}
@@ -151,7 +151,7 @@ function Disclosure({
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
-        className="flex w-full items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium text-sn-label2 transition-colors hover:bg-sn-hover"
+        className="flex w-full items-center gap-1.5 rounded-lg px-2 py-1.5 text-left text-xs font-medium text-sn-label2 transition-colors hover:bg-sn-hover"
       >
         <ChevronRight
           size={12}
@@ -160,14 +160,14 @@ function Disclosure({
         />
         {title}
       </button>
-      {open ? <div className="px-2.5 pt-1 pb-2">{children}</div> : null}
+      {open ? <div className="px-2 pt-1 pb-2">{children}</div> : null}
     </div>
   );
 }
 
 function JSONBlock({ value }: { value: unknown }) {
   return (
-    <pre className="max-h-56 overflow-auto rounded-md border border-sn-line bg-sn-raised px-2.5 py-2 text-2xs leading-relaxed text-sn-label2">
+    <pre className="max-h-56 overflow-auto rounded-md border border-sn-line bg-sn-raised px-2 py-2 text-2xs leading-relaxed text-sn-label2">
       {JSON.stringify(value, null, 2)}
     </pre>
   );

@@ -476,7 +476,7 @@ test.describe("AI 账号详情弹窗纯正 Satin 全 4 Tab 重构（Item #334）
     await dialog.getByRole("tab", { name: /字段|Fields/i }).click();
     const fieldsGrid = dialog.getByTestId("auth-file-fields-grid");
     await expect(fieldsGrid).toBeVisible();
-    await expect(dialog).not.toContainText("加载中...");
+    await expect(dialog).not.toContainText("加载中…");
     // 零重复「已启用 / 已禁用」状态胶囊
     await expect(fieldsGrid.getByText("已启用", { exact: true })).toHaveCount(0);
     await expect(fieldsGrid.getByText("已禁用", { exact: true })).toHaveCount(0);
@@ -494,10 +494,11 @@ test.describe("AI 账号详情弹窗纯正 Satin 全 4 Tab 重构（Item #334）
     // 帮助图标统一使用精巧 `?`（不回退为 ⓘ）
     expect(await fieldsGrid.locator('[data-icon="help-circle"]').count()).toBeGreaterThanOrEqual(2);
     expect(await fieldsGrid.locator('[data-icon="info"]').count()).toBe(0);
-    // 代理地址与 prefix 统一使用括号式可选标注，且右侧 21rem 控件列与 prefix 输入框水平齐平无空洞
+    // 代理地址与 prefix 按 spec §9 统一使用独立的灰色「可选」标注，且右侧控件列与 prefix 输入框水平齐平无空洞
     const proxyUrlRow = fieldsGrid.getByTestId("auth-file-proxy-url-row");
-    await expect(proxyUrlRow).toContainText("代理地址（可选）");
-    await expect(proxyUrlRow.getByText("可选", { exact: true })).toHaveCount(0);
+    await expect(proxyUrlRow).toContainText("代理地址");
+    await expect(proxyUrlRow).not.toContainText("（可选）");
+    await expect(proxyUrlRow.getByText("可选", { exact: true })).toHaveCount(1);
     const prefixInputBox = await fieldsGrid.locator("#auth-file-prefix").boundingBox();
     const proxyUrlTrigger = proxyUrlRow.getByTestId("proxy-url-inline-trigger");
     await expect(proxyUrlTrigger).toBeVisible();
@@ -616,7 +617,7 @@ test.describe("AI 账号详情弹窗纯正 Satin 全 4 Tab 重构（Item #334）
     await dialog.getByRole("tab", { name: /字段|Fields/i }).click();
     const skeleton = dialog.getByTestId("auth-file-fields-loading");
     await expect(skeleton).toBeVisible();
-    await expect(dialog).not.toContainText("加载中...");
+    await expect(dialog).not.toContainText("加载中…");
     await expect(
       dialog.getByTestId("auth-file-detail-footer").getByRole("button", { name: /^保存$|^Save$/ }),
     ).toHaveCount(0);

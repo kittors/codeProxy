@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { formatFixedNumber, formatInteger } from "@code-proxy/domain";
 import { NumberFlow, NumberFlowText } from "@code-proxy/ui";
 import { Server } from "@code-proxy/ui/icons";
 import type { ClusterNode } from "@code-proxy/api-client";
@@ -293,24 +294,24 @@ export function ClusterNodeCard({
         <StatStrip dimmed={dimmed}>
           <Stat
             label={t("cluster_nodes.stat_load")}
-            value={load ? <NumberFlow value={load.load1} format={(v) => v.toFixed(2)} /> : null}
+            value={load ? <NumberFlow value={load.load1} format={(v) => formatFixedNumber(v, { fractionDigits: 2, useGrouping: false })} /> : null}
             title={
               load
                 ? t("cluster_nodes.load_title", {
-                    load: `${load.load1.toFixed(2)} / ${load.load5.toFixed(2)} / ${load.load15.toFixed(2)}`,
+                    load: `${formatFixedNumber(load.load1, { fractionDigits: 2, useGrouping: false })} / ${formatFixedNumber(load.load5, { fractionDigits: 2, useGrouping: false })} / ${formatFixedNumber(load.load15, { fractionDigits: 2, useGrouping: false })}`,
                   })
                 : undefined
             }
           />
           <Stat
             label={t("cluster_nodes.stat_in_flight")}
-            value={traffic ? <NumberFlow value={traffic.inFlight} format={(v) => Math.round(v).toLocaleString()} /> : null}
+            value={traffic ? <NumberFlow value={traffic.inFlight} format={(v) => formatInteger(v)} /> : null}
           />
           <Stat
             label={t("cluster_nodes.stat_rpm")}
             value={
               traffic?.requestsPerMinute == null ? null : (
-                <NumberFlow value={traffic.requestsPerMinute} format={(v) => Math.round(v).toLocaleString()} />
+                <NumberFlow value={traffic.requestsPerMinute} format={(v) => formatInteger(v)} />
               )
             }
           />

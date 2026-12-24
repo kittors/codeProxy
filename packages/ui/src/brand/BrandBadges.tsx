@@ -93,13 +93,13 @@ export function PlanBadge({
         <path d="M3 18h18l1-11-5.5 4.5L12 5 6.5 11.5 1 7l2 11z" />
       </svg>
     ) : tier === "max" ? (
-      <Icon name="zap" size={10} className="relative shrink-0" />
+      <Icon name="zap" size={12} className="relative shrink-0" />
     ) : null;
   const appearanceClass =
     variant === "subtle"
-      ? "rounded-md border border-sn-line-control bg-transparent px-1.5 py-0.5 text-2xs font-medium tracking-normal text-sn-label2"
+      ? "h-5 rounded-md border border-sn-line-control bg-transparent px-1.5 text-2xs leading-4 font-medium tracking-normal text-sn-label2"
       : cn(
-          "rounded-md px-1.5 py-px text-2xs font-semibold tracking-wide",
+          "h-5 rounded-md px-1.5 text-2xs leading-4 font-semibold tracking-wide",
           TIER_CLASS[tier],
         );
   return (
@@ -148,7 +148,7 @@ export function ProviderTag({
       style={brandStyle(vendor, rest.style)}
       className={cn(
         BRAND_VARS,
-        "inline-flex shrink-0 items-center gap-1 rounded-md bg-sn-label/[0.05] px-1.5 py-px text-2xs font-medium whitespace-nowrap text-sn-label2 dark:bg-white/[0.07]",
+        "inline-flex h-5 shrink-0 items-center gap-1 rounded-md bg-sn-label/[0.05] px-1.5 text-2xs leading-4 font-medium whitespace-nowrap text-sn-label2 dark:bg-white/[0.07]",
         "colorful:bg-[color-mix(in_oklab,var(--brand)_11%,transparent)] colorful:text-[var(--brand-text)] colorful:dark:bg-[color-mix(in_oklab,var(--brand)_18%,transparent)]",
         className,
       )}
@@ -156,7 +156,7 @@ export function ProviderTag({
       {withLogo && vendor ? (
         // 没有 logo 的厂商 VendorIcon 什么也不渲染：空的这层要收起，不然多出一截间距。
         <span className="inline-flex shrink-0 items-center empty:hidden" aria-hidden="true">
-          <VendorIcon modelId={vendor} size={11} />
+          <VendorIcon modelId={vendor} size={12} />
         </span>
       ) : null}
       {children}

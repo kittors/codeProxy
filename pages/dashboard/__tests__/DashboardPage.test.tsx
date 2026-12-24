@@ -70,6 +70,17 @@ vi.mock("@code-proxy/ui", async () => {
       .DialogIcon,
     StatusTag: (await vi.importActual<typeof import("@code-proxy/ui")>("@code-proxy/ui"))
       .StatusTag,
+    PageHeader: ({ title, meta, description, actions, children }: any) => (
+      <header>
+        <div>
+          <h2>{title}</h2>
+          {meta}
+        </div>
+        {description ? <p>{description}</p> : null}
+        {actions}
+        {children}
+      </header>
+    ),
     useTheme: () => ({ state: { mode: "light", preference: "light" }, actions: {} }),
     AnimatedNumber: ({ value, format }: { value: number; format?: (value: number) => string }) => (
       <span>{format ? format(value) : value}</span>

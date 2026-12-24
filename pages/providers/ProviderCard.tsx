@@ -109,7 +109,7 @@ export function ProviderCard({
                 aria-pressed={enabled}
                 onClick={() => onToggleEnabled(!enabled)}
               >
-                <Power size={13} />
+                <Power size={14} />
               </button>
             </HoverTooltip>
           ) : null}
@@ -136,7 +136,7 @@ export function ProviderCard({
                       <DropdownMenu.Item
                         onSelect={() => onToggleEnabled(!enabled)}
                       >
-                        <Power size={15} />
+                        <Power size={16} />
                         <span>
                           {enabled
                             ? t("providers.disable")
@@ -146,7 +146,7 @@ export function ProviderCard({
                     ) : null}
                     {onEdit ? (
                       <DropdownMenu.Item onSelect={() => onEdit()}>
-                        <Settings2 size={15} />
+                        <Settings2 size={16} />
                         <span>{t("providers.edit")}</span>
                       </DropdownMenu.Item>
                     ) : null}
@@ -155,7 +155,7 @@ export function ProviderCard({
                         tone="danger"
                         onSelect={() => onDelete()}
                       >
-                        <Trash2 size={15} />
+                        <Trash2 size={16} />
                         <span>{t("providers.delete")}</span>
                       </DropdownMenu.Item>
                     ) : null}

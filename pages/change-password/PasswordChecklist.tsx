@@ -33,7 +33,7 @@ export function PasswordChecklist({
   const complete = metCount === items.length && rules.maxBytes;
 
   return (
-    <div id={id} className="space-y-2.5 pt-2.5" data-testid="password-checklist">
+    <div id={id} className="space-y-2 pt-2" data-testid="password-checklist">
       <div className="flex gap-1" aria-hidden="true">
         {items.map((item, index) => (
           <span
@@ -45,13 +45,13 @@ export function PasswordChecklist({
           />
         ))}
       </div>
-      <ul className="grid grid-cols-2 gap-x-3 gap-y-1.5">
+      <ul className="grid grid-cols-2 gap-x-3 gap-y-2">
         {items.map((item) => (
           <li
             key={item.key}
             data-met={item.met ? "true" : "false"}
             className={[
-              "flex items-center gap-1.5 text-xs transition-colors duration-200",
+              "flex items-center gap-2 text-xs transition-colors duration-200",
               item.met ? "text-sn-label2" : "text-sn-label3",
             ].join(" ")}
           >
@@ -63,7 +63,7 @@ export function PasswordChecklist({
               ].join(" ")}
             >
               <Check
-                size={10}
+                size={12}
                 strokeWidth={3}
                 aria-hidden="true"
                 className={[

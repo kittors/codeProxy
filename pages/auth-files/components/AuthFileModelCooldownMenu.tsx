@@ -65,15 +65,15 @@ export function AuthFileModelCooldownMenu({
           type="button"
           data-testid="auth-file-model-cooldown-trigger"
           className={[
-            "inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-2xs font-semibold tabular-nums",
+            "inline-flex h-5 max-w-full items-center gap-1 rounded-full px-2 text-xs font-medium tabular-nums",
             RESTRICTION_TONE_CLASSES.warning,
           ].join(" ")}
         >
-          <Timer size={11} className="shrink-0" aria-hidden="true" />
+          <Timer size={12} className="shrink-0" aria-hidden="true" />
           <span className="min-w-0 truncate">
             {t("auth_files.cooldown_models_chip", { count: cooldowns.length })}
           </span>
-          <ChevronDown size={11} className="shrink-0" aria-hidden="true" />
+          <ChevronDown size={12} className="shrink-0" aria-hidden="true" />
         </button>
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>

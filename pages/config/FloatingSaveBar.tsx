@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { Check, RefreshCw, Save } from "@code-proxy/ui/icons";
-import { Button, NumberFlowText } from "@code-proxy/ui";
+import { Button, NumberFlowText, StatusTag, type StatusTagTone } from "@code-proxy/ui";
 
 type SaveBarStatus = "saved" | "dirty" | "saving" | "loading" | "error" | "offline";
 
@@ -16,28 +16,13 @@ interface FloatingSaveBarProps {
   reloadDisabled?: boolean;
 }
 
-// 状态胶囊只用淡底 + 同色字，不描边（语义色：成功绿、待保存琥珀、保存中天蓝、失败红）。
-const STATUS_TONE: Record<SaveBarStatus, { icon?: ReactNode; tone: string; dot?: boolean }> = {
-  saved: {
-    icon: <Check size={12} strokeWidth={3} />,
-    tone: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
-  },
-  dirty: {
-    dot: true,
-    tone: "bg-amber-500/10 text-amber-800 dark:text-amber-200",
-  },
-  saving: {
-    tone: "bg-sky-500/10 text-sky-700 dark:text-sky-300",
-  },
-  loading: {
-    tone: "bg-sn-label/[0.05] text-sn-label2 dark:bg-white/[0.07]",
-  },
-  error: {
-    tone: "bg-rose-500/10 text-rose-700 dark:text-rose-300",
-  },
-  offline: {
-    tone: "bg-sn-label/[0.05] text-sn-label3 dark:bg-white/[0.07]",
-  },
+const STATUS_TONE: Record<SaveBarStatus, StatusTagTone> = {
+  saved: "ok",
+  dirty: "warn",
+  saving: "run",
+  loading: "neutral",
+  error: "bad",
+  offline: "neutral",
 };
 
 const STATUS_LABEL_KEYS: Record<SaveBarStatus, string> = {
@@ -123,39 +108,25 @@ export function FloatingSaveBar({
       <div
         className={[
           // 实色浮层，和下拉、提示条同一种表面：半透明毛玻璃压在配置表单上会透出底下的字。
-          "pointer-events-auto flex items-center gap-3 rounded-xl border border-[var(--sn-line)] bg-[var(--sn-overlay)] px-4 py-2.5 shadow-sn-e1",
+          "pointer-events-auto flex items-center gap-3 rounded-xl border border-[var(--sn-line)] bg-[var(--sn-overlay)] px-4 py-2 shadow-sn-e1",
           "transition-[transform,opacity] motion-reduce:transition-none",
           visible
             ? "translate-y-0 opacity-100 scale-100 duration-[220ms] ease-[var(--sn-ease-out-strong)]"
             : "translate-y-4 opacity-0 scale-[0.98] duration-[180ms] ease-[var(--sn-ease-in)]",
         ].join(" ")}
       >
-        <div
-          className={[
-            "inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-semibold",
-            "transition-colors duration-200 ease-[var(--sn-ease-out)] motion-reduce:transition-none",
-            displayTone.tone,
-          ].join(" ")}
-        >
-          {displayTone.icon}
-          <span className="tabular-nums">{displayLabel}</span>
-          {displayTone.dot && (
-            <span className="relative flex h-1.5 w-1.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-500/60 dark:bg-amber-400/40" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-amber-500 dark:bg-amber-400" />
-            </span>
-          )}
-        </div>
+        <StatusTag tone={displayTone} className="tabular-nums">
+          {displayLabel}
+        </StatusTag>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
           <Button
             variant="ghost"
             size="sm"
             onClick={onReload}
             disabled={reloadDisabled}
-            className="h-8 gap-1.5 px-2.5 text-xs"
           >
-            <RefreshCw size={13} className={status === "loading" ? "animate-spin" : ""} />
+            <RefreshCw size={14} className={status === "loading" ? "animate-spin" : ""} />
             {t("floating_save_bar.reload")}
           </Button>
           <Button
@@ -163,9 +134,8 @@ export function FloatingSaveBar({
             size="sm"
             onClick={onSave}
             disabled={saveDisabled}
-            className="h-8 gap-1.5 px-3 text-xs"
           >
-            {justSaved ? <Check size={13} /> : <Save size={13} />}
+            {justSaved ? <Check size={14} /> : <Save size={14} />}
             {justSaved ? t("floating_save_bar.saved") : t("floating_save_bar.save")}
           </Button>
         </div>

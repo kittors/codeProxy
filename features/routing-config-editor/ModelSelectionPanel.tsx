@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { X } from "@code-proxy/ui/icons";
-import { Button, GRID_WIDTH, surface } from "@code-proxy/ui";
+import { Button, Callout, GRID_WIDTH, Tag, surface } from "@code-proxy/ui";
 import { Checkbox } from "@code-proxy/ui";
 import { ToggleSwitch } from "@code-proxy/ui";
 import { OverflowTooltip } from "@code-proxy/ui";
@@ -36,10 +36,6 @@ export type ModelSelectionPanelProps = {
   /** Applies one of the pure updates from modelSelectionDraft.ts to the group's draft. */
   onChange: (update: (current: ModelSelectionDraft) => ModelSelectionDraft) => void;
 };
-
-// 提醒条只用琥珀淡底、不描边（同 Callout）。
-const NOTICE_CLASS =
-  "rounded-xl bg-amber-500/[0.09] px-4 py-3 text-xs leading-5 text-amber-800 dark:text-amber-200";
 
 type RuleChip = { list: ModelListName; entry: string; tagKey: string };
 
@@ -263,7 +259,7 @@ export function ModelSelectionPanel({
       {showFollowSwitch ? (
         <div
           data-testid="follow-upstream-models"
-          className={[surface({ tone: "inset", radius: "2xl" }), "space-y-2 px-4 py-3"].join(" ")}
+          className={[surface({ tone: "inset", radius: "xl" }), "space-y-2 px-4 py-3"].join(" ")}
         >
           <ToggleSwitch
             checked={following}
@@ -291,64 +287,68 @@ export function ModelSelectionPanel({
           serve, now and later, so it is spelled out and confirmed. Following
           upstream widens it less, by the models listed above. */}
       {confirming ? (
-        <div role="alert" data-testid="auto-allow-confirm" className={NOTICE_CLASS}>
-          <p>
-            {t("channel_groups_page.auto_allow_new_models_confirm", {
-              total: modelOptionIds.length - selected.size,
-            })}
-          </p>
-          <div className="mt-2 flex flex-wrap justify-end gap-2">
-            <Button variant="ghost" size="sm" onClick={() => setConfirmingAutoAllow(false)}>
-              {t("common.cancel")}
-            </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={() => {
-                onChange((current) => setAutoAllowNewModels(current, modelOptionIds, true));
-                setConfirmingAutoAllow(false);
-              }}
-            >
-              {t("channel_groups_page.auto_allow_new_models_confirm_action")}
-            </Button>
-          </div>
+        <div role="alert" data-testid="auto-allow-confirm">
+          <Callout tone="warning">
+            <p>
+              {t("channel_groups_page.auto_allow_new_models_confirm", {
+                total: modelOptionIds.length - selected.size,
+              })}
+            </p>
+            <div className="mt-2 flex flex-wrap justify-end gap-2">
+              <Button variant="secondary" size="sm" onClick={() => setConfirmingAutoAllow(false)}>
+                {t("common.cancel")}
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => {
+                  onChange((current) => setAutoAllowNewModels(current, modelOptionIds, true));
+                  setConfirmingAutoAllow(false);
+                }}
+              >
+                {t("channel_groups_page.auto_allow_new_models_confirm_action")}
+              </Button>
+            </div>
+          </Callout>
         </div>
       ) : null}
 
       {/* Entries the list has no row for are kept on save; they are listed here
           so they are neither silently kept nor silently lost. */}
       {listReady && ruleChips.length > 0 ? (
-        <div data-testid="model-rules-outside-list" className={NOTICE_CLASS}>
-          <p>{t("channel_groups_page.models_outside_list_hint")}</p>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {ruleChips.map(({ list, entry, tagKey }) => (
-              <span
-                key={`${list}:${entry}`}
-                className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-sn-raised py-0.5 pl-2.5 pr-1"
-              >
-                <span className="truncate font-mono">{entry}</span>
-                <span className="shrink-0 rounded-full bg-amber-500/15 px-1.5 text-2xs font-semibold">
-                  {t(tagKey)}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => onChange((current) => removeModelRule(current, list, entry))}
-                  disabled={disabled}
-                  aria-label={t("channel_groups_page.models_rule_remove", { rule: entry })}
-                  className="shrink-0 rounded-full p-0.5 transition-colors hover:bg-amber-500/15 disabled:opacity-40"
+        <div data-testid="model-rules-outside-list">
+          <Callout tone="warning">
+            <p>{t("channel_groups_page.models_outside_list_hint")}</p>
+            <div className="mt-2 flex flex-wrap gap-1">
+              {ruleChips.map(({ list, entry, tagKey }) => (
+                <span
+                  key={`${list}:${entry}`}
+                  className="inline-flex max-w-full items-center gap-1 rounded-full bg-sn-raised py-0.5 pl-2 pr-1"
                 >
-                  <X size={12} />
-                </button>
-              </span>
-            ))}
-          </div>
+                  <span className="truncate font-mono text-xs leading-none">{entry}</span>
+                  <Tag className="bg-amber-500/15 text-amber-800 dark:text-amber-200">
+                    {t(tagKey)}
+                  </Tag>
+                  <button
+                    type="button"
+                    onClick={() => onChange((current) => removeModelRule(current, list, entry))}
+                    disabled={disabled}
+                    aria-label={t("channel_groups_page.models_rule_remove", { rule: entry })}
+                    className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-sn-label3 transition-colors hover:bg-rose-500/10 hover:text-sn-danger disabled:opacity-40"
+                  >
+                    <X size={12} />
+                  </button>
+                </span>
+              ))}
+            </div>
+          </Callout>
         </div>
       ) : null}
 
       {needsChannels ? (
         <div
           className={[
-            surface({ tone: "inset", radius: "2xl" }),
+            surface({ tone: "inset", radius: "xl" }),
             "px-4 py-6 text-sm text-sn-label3",
           ].join(" ")}
         >

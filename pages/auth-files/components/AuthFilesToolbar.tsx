@@ -4,8 +4,8 @@ import { Columns3, Search, Settings2, SlidersHorizontal } from "@code-proxy/ui/i
 import { VendorIcon } from "@code-proxy/assets";
 import {
   Button,
+  CountBadge,
   HoverTooltip,
-  ProviderTag,
   SearchableSelect,
   Select,
   TextInput,
@@ -30,7 +30,7 @@ import { AuthFilesSelectionToolbar } from "./AuthFilesSelectionToolbar";
 import { AuthFilesToolbarActions } from "./AuthFilesToolbarActions";
 
 const FILTER_LABEL_CLASS =
-  "truncate text-xs font-medium text-slate-600 dark:text-white/65";
+  "truncate text-xs font-medium text-sn-label2";
 const FILTER_FIELD_CLASS = "min-w-0 space-y-2";
 // Column count has to track the number of fields actually rendered. A fixed
 // five-column track left an empty trailing cell whenever the tag filter was
@@ -189,9 +189,9 @@ export function AuthFilesToolbar({
           label,
           // Icon lives inside the select trigger; no separate leading glyph.
           triggerLabel: (
-            <span className="inline-flex min-w-0 items-center gap-1.5">
+            <span className="inline-flex min-w-0 items-center gap-1.5 leading-4">
               <Columns3 size={14} className="shrink-0 opacity-70" aria-hidden />
-              <span className="truncate">{label}</span>
+              <span className="truncate leading-4">{label}</span>
             </span>
           ),
         };
@@ -227,14 +227,9 @@ export function AuthFilesToolbar({
             ? filterCounts.total
             : (filterCounts.counts[normalizedKey] ?? 0);
         const label = key === "all" ? t("auth_files.all") : key;
-        // 计数用供应商的品牌淡底，和卡片上的供应商标签对得上；「全部」没有品牌，回落中性。
+        // 计数统一中性角标，筛选标签不再染成蓝灰或杂色。
         const countPill = (
-          <ProviderTag
-            vendor={key === "all" ? null : normalizedKey}
-            className="h-4 min-w-4 justify-center tabular-nums"
-          >
-            {count}
-          </ProviderTag>
+          <CountBadge className="ml-0">{count}</CountBadge>
         );
         return {
           value: key,
@@ -272,9 +267,7 @@ export function AuthFilesToolbar({
           label: (
             <span className="flex min-w-0 items-center gap-2">
               <span className="min-w-0 truncate">{label}</span>
-              <span className="ml-auto inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-sn-label/[0.05] px-1 text-2xs font-semibold tabular-nums text-sn-label2 dark:bg-white/[0.07]">
-                {count}
-              </span>
+              <CountBadge className="ml-auto">{count}</CountBadge>
             </span>
           ),
           triggerLabel: `${label} (${count})`,
@@ -301,7 +294,7 @@ export function AuthFilesToolbar({
       <button
         type="button"
         className={buttonClassName({
-          variant: "secondary",
+          variant: "ghost",
           size: "sm",
           iconOnly: true,
         })}
@@ -310,7 +303,7 @@ export function AuthFilesToolbar({
         title={t("auth_files_page.config_menu")}
         data-tooltip-placement="top"
       >
-        <Settings2 size={15} />
+        <Settings2 size={16} />
       </button>
     </HoverTooltip>
   );
@@ -339,9 +332,8 @@ export function AuthFilesToolbar({
         variant="secondary"
         size="sm"
         className={[
-          "!h-8 px-3 text-xs",
           selectedModelOwner
-            ? "bg-sn-accent-soft text-sn-accent-ink hover:bg-sn-accent-soft colorful:bg-emerald-50 colorful:text-emerald-700 colorful:hover:bg-emerald-100 colorful:dark:bg-emerald-400/10 colorful:dark:text-emerald-100 colorful:dark:hover:bg-emerald-400/15"
+            ? "bg-sn-active text-sn-label hover:bg-sn-active"
             : "",
         ].join(" ")}
         onClick={onOpenModelOwnerDialog}
@@ -356,7 +348,7 @@ export function AuthFilesToolbar({
         {selectedModelOwner ? (
           <span
             aria-hidden="true"
-            className="h-1.5 w-1.5 shrink-0 rounded-full bg-sn-accent colorful:bg-emerald-500"
+            className="h-1.5 w-1.5 shrink-0 rounded-full bg-sn-label2"
           />
         ) : null}
       </Button>
@@ -377,13 +369,13 @@ export function AuthFilesToolbar({
             onClick={() => setMobileFiltersOpen((open) => !open)}
           >
             <span className="inline-flex min-w-0 items-center gap-2">
-              <SlidersHorizontal size={15} />
+              <SlidersHorizontal size={16} />
               <span className="truncate">{t("auth_files.filters")}</span>
             </span>
             {activeFilterCount > 0 ? (
-              <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-slate-900 px-1.5 text-2xs font-semibold tabular-nums text-white dark:bg-white dark:text-neutral-950">
+              <CountBadge active className="ml-0">
                 {activeFilterCount}
-              </span>
+              </CountBadge>
             ) : null}
           </Button>
         </div>
@@ -510,7 +502,7 @@ export function AuthFilesToolbar({
                     placeholder={t("auth_files_page.filename_hint")}
                     aria-label={t("auth_files.search")}
                     endAdornment={
-                      <Search size={16} className="text-slate-400" />
+                      <Search size={16} className="text-sn-label3" />
                     }
                     size="default"
                   />
@@ -521,7 +513,7 @@ export function AuthFilesToolbar({
             {/* Action row. The batch bar lives here rather than in a row of its
                 own: selecting files used to append a third row and push the
                 grid down, so the toolbar changed height as you worked. */}
-            <div className="flex min-h-9 flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex min-h-7 flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <div
                   className={

@@ -14,10 +14,18 @@ import {
   type ProxyPoolEntry,
   type SharedProxyEntry,
 } from "@code-proxy/api-client/endpoints/proxies";
-import { Button, Callout, GRID_WIDTH } from "@code-proxy/ui";
-import { ConfirmModal } from "@code-proxy/ui";
-import { useToast } from "@code-proxy/ui";
-import { DataGrid, GRID_ROW_ACTIONS_COLUMN, GridRowActions, type DataGridColumn } from "@code-proxy/ui";
+import {
+  Button,
+  Callout,
+  ConfirmModal,
+  DataGrid,
+  gridRowActionsColumn,
+  GridRowActions,
+  PageHeader,
+  Tag,
+  useToast,
+  type DataGridColumn,
+} from "@code-proxy/ui";
 import {
   emptyProxyDraft,
   normalizeProxyCheckResultForDisplay,
@@ -279,11 +287,13 @@ export function ProxiesPage() {
       {
         id: "name",
         header: t("proxies.name"),
-        width: GRID_WIDTH.badgeGroup,
+        width: 184,
+        minWidth: 144,
+        grow: 0.8,
         cell: (entry) => (
           <div className="min-w-0">
             <div className="flex min-w-0 items-center gap-1.5">
-              <p className="truncate font-semibold text-sn-label">{entry.name}</p>
+              <p className="truncate leading-5 font-semibold text-sn-label">{entry.name}</p>
               {overriddenSharedKeys.has(proxyIdKey(entry.id)) ? (
                 <SharingNoticeBadge
                   label={t("proxies.overrides_shared_badge")}
@@ -292,8 +302,8 @@ export function ProxiesPage() {
                 />
               ) : null}
             </div>
-            <p className="mt-1 truncate font-mono text-xs text-sn-label3">
-              {entry.id}
+            <p className="truncate text-xs leading-4 text-sn-label3">
+              <span className="font-mono leading-none">{entry.id}</span>
             </p>
           </div>
         ),
@@ -301,14 +311,14 @@ export function ProxiesPage() {
       {
         id: "endpoint",
         header: t("proxies.endpoint_label"),
-        width: GRID_WIDTH.badgeGroup,
+        width: 248,
+        minWidth: 220,
+        grow: 1.2,
         cell: (entry) => (
           <div className="flex min-w-0 items-center gap-2">
-            <span className="rounded-full bg-sn-label/[0.05] px-2 py-0.5 text-xs font-semibold text-sn-label2 dark:bg-white/[0.07]">
-              {proxyProtocol(entry.url)}
-            </span>
-            <span className="truncate font-mono text-xs text-sn-label2">
-              {proxyEndpoint(entry)}
+            <Tag>{proxyProtocol(entry.url)}</Tag>
+            <span className="min-w-0 truncate text-xs leading-4 text-sn-label2">
+              <span className="font-mono leading-none">{proxyEndpoint(entry)}</span>
             </span>
           </div>
         ),
@@ -316,7 +326,8 @@ export function ProxiesPage() {
       {
         id: "status",
         header: t("proxies.latency"),
-        width: GRID_WIDTH.badgeStacked,
+        width: 108,
+        minWidth: 96,
         cell: (entry) => <ProxyLatencyCell result={checkState[entry.id]} />,
       },
       ...(showEgressColumn
@@ -324,7 +335,8 @@ export function ProxiesPage() {
             {
               id: "egress",
               header: t("proxies.egress_column"),
-              width: GRID_WIDTH.name,
+              width: 144,
+              minWidth: 120,
               // 停用的代理不承载流量（选它的账号会回落到别的出口），没有熔断可言。
               cell: (entry: ProxyPoolEntry) =>
                 entry.enabled ? (
@@ -343,7 +355,8 @@ export function ProxiesPage() {
             {
               id: "sharing",
               header: t("resource_sharing.column"),
-              width: GRID_WIDTH.name,
+              width: 144,
+              minWidth: 120,
               cell: (entry: ProxyPoolEntry) => (
                 <ProxySharingCell
                   entry={entry}
@@ -357,7 +370,9 @@ export function ProxiesPage() {
       {
         id: "description",
         header: t("proxies.remark_label"),
-        width: GRID_WIDTH.badgeGroup,
+        width: 160,
+        minWidth: 108,
+        grow: 1,
         cell: (entry) => (
           <p className="truncate text-xs text-sn-label2">
             {entry.description || "--"}
@@ -367,7 +382,7 @@ export function ProxiesPage() {
       {
         id: "actions",
         header: t("proxies.actions"),
-        ...GRID_ROW_ACTIONS_COLUMN,
+        ...gridRowActionsColumn(sharingManageable ? 4 : 3),
         cell: (entry) => {
           const result = checkState[entry.id];
           return (
@@ -447,38 +462,37 @@ export function ProxiesPage() {
       data-page-fill={hasSharedSection ? undefined : "always"}
       className={
         hasSharedSection
-          ? "flex flex-col gap-5"
-          : "flex min-h-0 flex-1 flex-col gap-5 md:-m-1 md:overflow-hidden md:p-1"
+          ? "flex flex-col gap-4"
+          : "flex min-h-0 flex-1 flex-col md:-m-1 md:overflow-hidden md:p-1"
       }
     >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="text-2xl font-semibold tracking-tight text-sn-label">{t("proxies.title")}</h2>
-          <p className="mt-1 max-w-3xl text-sm text-sn-label2">
-            {t("proxies.description")}
-          </p>
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <Button
-            onClick={() => {
-              void loadEntries();
-              void refreshEgress();
-            }}
-            disabled={loading}
-            size="sm"
-          >
-            <RefreshCw size={15} />
-            {t("common.refresh")}
-          </Button>
-          <Button onClick={openCreate} variant="primary" size="sm">
-            <Plus size={15} />
-            {t("proxies.add")}
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        title={t("shell.nav_proxies")}
+        description={t("proxies.description")}
+        actions={
+          <>
+            <Button
+              onClick={() => {
+                void loadEntries();
+                void refreshEgress();
+              }}
+              disabled={loading}
+            >
+              <RefreshCw size={16} />
+              {t("common.refresh")}
+            </Button>
+            <Button onClick={openCreate} variant="primary">
+              <Plus size={16} />
+              {t("proxies.add")}
+            </Button>
+          </>
+        }
+      />
 
       {egressListing.supported && !egressListing.enabled ? (
-        <Callout tone="warning">{t("proxies.egress_disabled_notice")}</Callout>
+        <Callout tone="warning" className="mb-4">
+          {t("proxies.egress_disabled_notice")}
+        </Callout>
       ) : null}
 
       {/* 没有共享分区时表格铺满剩余高度（加载、空、行少行多同一个框）；有共享分区时整页随内容
@@ -488,6 +502,7 @@ export function ProxiesPage() {
           id="proxy-pool"
           label={t("proxies.table_caption")}
           fill={!hasSharedSection}
+          fitColumns
           maxHeight={hasSharedSection ? "60vh" : undefined}
           rows={sortedEntries}
           columns={columns}

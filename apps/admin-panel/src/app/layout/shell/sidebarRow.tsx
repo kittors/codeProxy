@@ -18,7 +18,7 @@ export const SIDEBAR_ACTIVE_CARD =
 
 export const sidebarRowClass = (active: boolean) =>
   [
-    "relative z-[1] flex h-8 w-full min-w-0 items-center rounded-lg text-left text-sm whitespace-nowrap outline-none",
+    "relative z-[1] flex h-7 w-full min-w-0 items-center rounded-lg text-left text-sm whitespace-nowrap outline-none",
     "transition-[background-color,color,box-shadow,transform] duration-150 ease-[var(--sn-ease-out)] active:scale-[0.985]",
     active
       ? `${SIDEBAR_ACTIVE_CARD} font-medium`
@@ -27,9 +27,9 @@ export const sidebarRowClass = (active: boolean) =>
 
 export function SidebarRowIcon({ icon: Icon, active }: { icon: MenuIconComponent; active: boolean }) {
   return (
-    <span className="grid h-8 w-[36px] shrink-0 place-items-center">
+    <span className="grid h-7 w-10 shrink-0 place-items-center">
       <Icon
-        size={17}
+        size={16}
         strokeWidth={active ? ACTIVE_ICON_STROKE : undefined}
         className={sidebarIconClass(Icon, active)}
         aria-hidden="true"
@@ -66,7 +66,7 @@ export function SidebarRowLabel({
     <span
       className={[
         "min-w-0 flex-1",
-        collapsed ? "overflow-hidden pr-0" : trailingSpace ? "truncate pr-7" : "truncate pr-2.5",
+        collapsed ? "overflow-hidden pr-0" : trailingSpace ? "truncate pr-7" : "truncate pr-2",
         sidebarFadeClass(collapsed),
       ].join(" ")}
     >

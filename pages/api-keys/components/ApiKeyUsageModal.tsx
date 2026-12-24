@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { formatInteger, formatPercent } from "@code-proxy/domain";
 import { RefreshCw, ScrollText } from "@code-proxy/ui/icons";
 import { useMemo } from "react";
 import {
@@ -83,7 +84,7 @@ export function ApiKeyUsageModal({
 }) {
   const { t } = useTranslation();
   const metricLabel = "text-2xs text-sn-label3";
-  const metricValue = "mt-0.5 font-mono text-base font-semibold tabular-nums text-sn-label";
+  const metricValue = "mt-0.5 text-base font-semibold tabular-nums text-sn-label";
   const summaryCard = "rounded-xl border border-sn-line bg-sn-raised px-4 py-3";
   const defaultHidden = useMemo(
     () => usageLogColumns.filter((column) => column.defaultHidden).map((column) => column.id),
@@ -115,22 +116,22 @@ export function ApiKeyUsageModal({
         open
           ? t("api_keys_page.usage_desc", {
               key: maskedKey,
-              count: usageTotalCount,
+              count: formatInteger(usageTotalCount),
             })
           : ""
       }
       icon={<ScrollText />}
       // 日志表格最少 1320px 宽（时间、Key、模型、渠道、Token、耗时、费用、状态……），
       // 标准档位最宽 1152px 会把后几列挤到横向滚动里，所以保留接近整屏的宽度。
-      maxWidth="max-w-[min(96vw,1600px)]"
-      bodyHeightClassName="h-[80vh]"
+      size="xl"
+      bodyHeightClassName="h-[min(680px,calc(100dvh-160px))]"
       // 只有筛选与分页，没有要保存的内容：点遮罩直接关闭。
       dirty={false}
     >
       <div className="flex h-full flex-col">
         {/* 筛选条：时间范围和四个筛选并排，右侧是更新时间与刷新。各段之间靠留白分开，不画分隔线。 */}
         <div className="flex flex-wrap items-center gap-2 pb-3">
-          <RequestLogsTimeRangeSelector value={usageTimeRange} onChange={setUsageTimeRange} />
+          <RequestLogsTimeRangeSelector value={usageTimeRange} onChange={setUsageTimeRange} size="sm" />
           <div className="grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
             <SearchableSelect
               value={usageKeyQuery}
@@ -228,7 +229,7 @@ export function ApiKeyUsageModal({
               value={usageSummary.requestCount}
               compact
               animated
-              className="mt-2 font-mono text-xl font-semibold tabular-nums text-sn-label"
+              className="mt-2 text-xl font-semibold tabular-nums text-sn-label"
             />
             <div className={`mt-0.5 ${metricLabel}`}>{t("api_keys_page.usage_summary_filtered")}</div>
           </section>
@@ -240,10 +241,10 @@ export function ApiKeyUsageModal({
             <div className="text-xs font-medium text-sn-label2">
               {t("api_keys_page.usage_summary_success_rate")}
             </div>
-            <div className="mt-2 font-mono text-xl font-semibold tabular-nums text-sn-label colorful:text-emerald-700 colorful:dark:text-emerald-300">
+            <div className="mt-2 text-xl font-semibold tabular-nums text-sn-label colorful:text-emerald-700 colorful:dark:text-emerald-300">
               <NumberFlow
                 value={usageSummary.successRate}
-                format={(v) => `${v.toFixed(1)}%`}
+                format={(v) => formatPercent(v)}
               />
             </div>
             <div className={`mt-0.5 ${metricLabel}`}>{t("api_keys_page.usage_summary_filtered")}</div>

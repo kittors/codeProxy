@@ -99,14 +99,14 @@ export function SettingRow({
       data-slot="setting-row"
       data-modified={modified || undefined}
       className={cn(
-        "relative px-5 py-4 transition-colors duration-500",
+        "relative px-4 py-3 transition-colors duration-500",
         highlighted ? "bg-[var(--sn-fill-active)]" : null,
         className,
       )}
     >
       <div
         className={cn(
-          "grid items-center gap-x-8 gap-y-3",
+          "grid items-center gap-x-8 gap-y-2",
           full ? "grid-cols-1" : cn("grid-cols-1", CONTROL_COLUMN[controlWidth]),
         )}
       >
@@ -120,7 +120,7 @@ export function SettingRow({
             ) : null}
             <LabelTag
               {...(htmlFor ? { htmlFor } : {})}
-              className="text-sm font-medium text-[var(--sn-label)]"
+              className="text-sm leading-5 font-medium text-[var(--sn-label)]"
             >
               {label}
             </LabelTag>
@@ -140,12 +140,12 @@ export function SettingRow({
             ) : null}
           </div>
           {hasDescription ? (
-            <p id={descriptionId} className="mt-1 text-xs leading-5 text-[var(--sn-label3)]">
+            <p id={descriptionId} className="mt-1 text-xs leading-4 text-[var(--sn-label3)]">
               {description}
               {meta ? (
                 <code
                   className={cn(
-                    "rounded-md bg-[var(--sn-fill-subtle)] px-1.5 py-px font-mono text-2xs text-[var(--sn-label3)]",
+                    "inline-block rounded-md bg-[var(--sn-fill-subtle)] px-1.5 py-0 font-mono text-2xs leading-4 text-[var(--sn-label3)]",
                     description ? "ml-1.5" : null,
                   )}
                 >
@@ -155,7 +155,7 @@ export function SettingRow({
             </p>
           ) : null}
           {error ? (
-            <p id={errorId} role="alert" className="mt-1 text-xs leading-5 text-[var(--sn-danger)]">
+            <p id={errorId} role="alert" className="mt-1 text-xs leading-4 text-[var(--sn-danger)]">
               {error}
             </p>
           ) : null}
@@ -163,7 +163,7 @@ export function SettingRow({
         {control ? (
           <div
             className={cn(
-              "min-w-0",
+              "flex min-w-0 items-center",
               full ? null : "sm:w-full sm:justify-self-end",
               controlWidth === "auto" ? "sm:w-auto" : null,
             )}
@@ -172,7 +172,7 @@ export function SettingRow({
           </div>
         ) : null}
       </div>
-      {children ? <div className="mt-4">{children}</div> : null}
+      {children ? <div className="mt-3">{children}</div> : null}
     </div>
   );
 }

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CalendarClock, Check, Coins, RotateCcw, Tag, Wallet } from "@code-proxy/ui/icons";
+import { formatCentsInput, formatUsd } from "@code-proxy/domain";
 import type { PortalBillingPlan, PortalBillingTarget } from "@code-proxy/api-client";
-import { Button, TextInput, cn, surface } from "@code-proxy/ui";
+import { Button, Tag as BadgeTag, TextInput, cn, surface } from "@code-proxy/ui";
 import { describePlanBenefits, formatYuan, planKindLabel } from "./billingFormat";
 
 function PlanKindIcon({ kind }: { kind: PortalBillingPlan["kind"] }) {
@@ -45,7 +46,7 @@ export function PlanPickerPanel({
       const first = target.plans[0];
       setSelectedPlanId(first?.id ?? "");
       if (first?.kind === "custom_quota") {
-        setCustomYuan((Math.max(first.price_cents, first.min_amount_cents) / 100).toFixed(2));
+        setCustomYuan(formatCentsInput(Math.max(first.price_cents, first.min_amount_cents)));
       }
     }
   }, [selectedPlanId, target.plans]);
@@ -86,12 +87,15 @@ export function PlanPickerPanel({
 
   const estimatedCustomUsd =
     selectedPlan?.kind === "custom_quota" && customAmountCents > 0
-      ? ((customAmountCents / 100) * selectedPlan.rate_usd_per_cny).toFixed(2)
+      ? formatUsd((customAmountCents / 100) * selectedPlan.rate_usd_per_cny, {
+          symbol: false,
+          fractionDigits: 2,
+        })
       : "0.00";
 
   if (target.plans.length === 0) {
     return (
-      <div className={`${surface({ tone: "inset", radius: "2xl" })} p-5 text-sm text-sn-label3`}>
+      <div className={`${surface({ tone: "inset", radius: "xl" })} p-4 text-sm text-sn-label3`}>
         {t("billing.no_plans_for_target")}
       </div>
     );
@@ -118,25 +122,25 @@ export function PlanPickerPanel({
               onClick={() => {
                 setSelectedPlanId(plan.id);
                 if (plan.kind === "custom_quota") {
-                  setCustomYuan((Math.max(plan.price_cents, plan.min_amount_cents) / 100).toFixed(2));
+                  setCustomYuan(formatCentsInput(Math.max(plan.price_cents, plan.min_amount_cents)));
                 }
               }}
               className={cn(
                 surface({ tone: "card", radius: "xl", bordered: !active }),
                 "group relative flex text-left transition-[background-color,box-shadow] duration-150",
                 isSinglePlan
-                  ? "flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
+                  ? "flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center"
                   : "flex-col justify-between gap-3 p-4",
                 // 深色模式下 --sn-accent 会反转为近纯白，外扩 ring-2 ring-sn-accent 会变成刺眼粗白框；
                 // 与 ChoiceCards 一致改用内嵌半透明强调描边 + 轻提亮底色，明暗双主题保持克制清晰。
                 active
-                  ? "bg-sn-hover-solid shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--sn-accent)_50%,transparent)]"
+                  ? "bg-sn-hover-solid shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--sn-accent)_50%,transparent)]"
                   : "hover:bg-sn-hover-solid",
               )}
             >
-              <div className={cn("space-y-2.5", isSinglePlan ? "min-w-0 flex-1" : null)}>
+              <div className={cn("space-y-2", isSinglePlan ? "min-w-0 flex-1" : null)}>
                 <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-2">
                     <span
                       className={cn(
                         "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors",
@@ -151,10 +155,10 @@ export function PlanPickerPanel({
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-sm font-semibold text-sn-label">{plan.name}</span>
                         {plan.badge ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-sn-accent-soft px-2 py-0.5 text-2xs font-medium text-sn-accent-ink">
-                            <Tag size={11} aria-hidden="true" />
+                          <BadgeTag className="!bg-sn-accent-soft !text-sn-accent-ink">
+                            <Tag size={12} aria-hidden="true" />
                             {plan.badge}
-                          </span>
+                          </BadgeTag>
                         ) : null}
                       </div>
                       <div className="text-2xs text-sn-label3">{planKindLabel(plan.kind, t)}</div>
@@ -178,13 +182,13 @@ export function PlanPickerPanel({
                 ) : null}
 
                 {plan.description ? (
-                  <p className="text-xs leading-relaxed text-sn-label2">{plan.description}</p>
+                  <p className="text-xs leading-4 text-sn-label2">{plan.description}</p>
                 ) : null}
 
-                <ul className={cn("text-xs text-sn-label2", isSinglePlan ? "flex flex-wrap gap-x-4 gap-y-1.5" : "space-y-1")}>
+                <ul className={cn("text-xs leading-4 text-sn-label2", isSinglePlan ? "flex flex-wrap gap-x-4 gap-y-2" : "space-y-1")}>
                   {benefits.map((line) => (
                     <li key={line} className="flex items-center gap-1.5">
-                      <Check size={13} className="shrink-0 text-sn-success" />
+                      <Check size={14} className="shrink-0 text-sn-success" />
                       <span>{line}</span>
                     </li>
                   ))}
@@ -210,7 +214,7 @@ export function PlanPickerPanel({
                       aria-hidden="true"
                       className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-sn-accent text-sn-on-primary"
                     >
-                      <Check size={10} strokeWidth={3} />
+                      <Check size={12} strokeWidth={3} />
                     </span>
                     {t("billing.selected_plan")}
                   </span>
@@ -227,7 +231,7 @@ export function PlanPickerPanel({
                       active ? "bg-sn-accent text-sn-on-primary" : "bg-sn-field border border-sn-line-control",
                     )}
                   >
-                    {active ? <Check size={10} strokeWidth={3} /> : null}
+                    {active ? <Check size={12} strokeWidth={3} /> : null}
                   </span>
                 </div>
               )}
@@ -250,8 +254,8 @@ export function PlanPickerPanel({
             <TextInput
               type="number"
               step="0.01"
-              min={(selectedPlan.min_amount_cents / 100).toFixed(2)}
-              max={(selectedPlan.max_amount_cents / 100).toFixed(2)}
+              min={formatCentsInput(selectedPlan.min_amount_cents)}
+              max={formatCentsInput(selectedPlan.max_amount_cents)}
               value={customYuan}
               onChange={(e) => setCustomYuan(e.target.value)}
             />
@@ -271,7 +275,7 @@ export function PlanPickerPanel({
       <div
         className={`${surface({ tone: "card", radius: "2xl" })} flex flex-wrap items-center justify-between gap-4 p-4`}
       >
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-medium text-sn-label2">{t("billing.pay_channel_label")}</span>
           {channels.map((ch) => {
             const active = selectedChannel === ch;
@@ -286,7 +290,7 @@ export function PlanPickerPanel({
                 className={cn(
                   // 禁止使用 bg-sn-accent + text-white：深色模式下 --sn-accent 反转为近纯白会导致白底白字，
                   // 且左侧渠道选择不应与右侧 primary 支付主按钮争夺视觉焦点。
-                  "sn-btn !h-9 gap-2 !rounded-full !px-3.5 !text-xs font-medium",
+                  "sn-btn gap-2 !rounded-full !px-3 !text-xs font-medium",
                   active
                     ? "!bg-sn-accent-soft !text-sn-label !shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--sn-accent)_45%,transparent)]"
                     : "!bg-sn-raised !text-sn-label2 !border !border-sn-line-control hover:!bg-sn-hover-solid hover:!text-sn-label",
@@ -299,7 +303,7 @@ export function PlanPickerPanel({
                     active ? channelDotClass : "bg-sn-field border border-sn-line-control",
                   )}
                 >
-                  {active ? <Check size={10} strokeWidth={3} /> : null}
+                  {active ? <Check size={12} strokeWidth={3} /> : null}
                 </span>
                 <span>
                   {ch === "wechat" ? t("billing.channel_wechat") : t("billing.channel_alipay")}

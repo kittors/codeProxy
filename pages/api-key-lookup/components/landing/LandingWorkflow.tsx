@@ -12,7 +12,7 @@ export function LandingWorkflow({ copy }: { copy: LandingCopy }) {
           subtitle={copy.workflow.subtitle}
         />
 
-        <ol className="mt-8 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-sn-line bg-sn-line md:grid-cols-3">
+        <ol className="mt-8 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-sn-line bg-sn-line md:grid-cols-3">
           {copy.workflow.steps.map((step, index) => (
             <li
               key={step.title}

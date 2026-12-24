@@ -1,4 +1,5 @@
 import { VendorIcon } from "@code-proxy/assets";
+import { Tag } from "@code-proxy/ui";
 
 export function normalizeChannelAuthType(authType?: string | null): "oauth" | "api" | "" {
   const raw = String(authType ?? "")
@@ -64,7 +65,7 @@ export function ChannelIdentityLabel({
 
   return (
     <span
-      className={["inline-flex min-w-0 max-w-full items-center gap-1.5", className]
+      className={["inline-flex min-w-0 max-w-full items-center gap-1", className]
         .filter(Boolean)
         .join(" ")}
     >
@@ -80,14 +81,9 @@ export function ChannelIdentityLabel({
         {displayName}
       </span>
       {badgeLabel ? (
-        <span
-          className={[
-            "inline-flex shrink-0 items-center rounded-full px-1.5 py-0.5 text-2xs font-semibold leading-none",
-            channelAuthTypeBadgeClass(normalizedAuth),
-          ].join(" ")}
-        >
+        <Tag size="compact" className={channelAuthTypeBadgeClass(normalizedAuth)}>
           {badgeLabel}
-        </span>
+        </Tag>
       ) : null}
     </span>
   );

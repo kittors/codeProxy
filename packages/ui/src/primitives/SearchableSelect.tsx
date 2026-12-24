@@ -152,7 +152,7 @@ function OptionContent({
         </span>
       ) : null}
       <span className="sn-option-check ml-auto inline-flex h-4 w-4 flex-none shrink-0 items-center justify-center">
-        {selected ? <Icon name="check" size={15} className="text-[var(--sn-label)]" /> : null}
+        {selected ? <Icon name="check" size={16} className="text-[var(--sn-label)]" /> : null}
       </span>
     </>
   );
@@ -179,7 +179,7 @@ export function SearchableSelect({
   dropdownMinWidth = 0,
   align = "start",
   variant = "default",
-  fullWidth = false,
+  fullWidth = true,
   filterMode = "local",
   onSearchChange,
   onOpenChange,
@@ -547,14 +547,23 @@ export function SearchableSelect({
         }}
         className={cn(
           variant === "ghost" ? selectTriggerGhost : getSelectTriggerBase(size),
-          fullWidth ? "w-full" : null,
+          variant !== "ghost" && fullWidth ? "w-full" : null,
           className,
         )}
       >
-        <span className="min-w-0 flex-1 truncate text-left">{selectedLabel ?? placeholder}</span>
+        <span
+          className={cn(
+            "inline-flex min-w-0 flex-1 items-center text-left",
+            size === "sm" || variant === "ghost" ? "leading-4" : "leading-5",
+          )}
+        >
+          {selectedLabel ?? (
+            <span className="min-w-0 truncate text-[var(--sn-label3)]">{placeholder}</span>
+          )}
+        </span>
         <Icon
           name="chevron-down"
-          size={14}
+          size={16}
           className={cn(selectChevron, isOpen && "rotate-180")}
         />
       </button>

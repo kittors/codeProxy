@@ -6,18 +6,18 @@ import {
   channelGroupsApi,
   type ChannelGroupChannelDetail,
 } from "@code-proxy/api-client/endpoints/channel-groups";
-import { normalizeProviderKey } from "@code-proxy/domain";
+import { formatInteger, normalizeProviderKey } from "@code-proxy/domain";
 import { useOptionalAuth } from "@app/providers/AuthProvider";
 import {
   ccSwitchImportConfigsApi,
   NO_CC_SWITCH_IMPORT_CAPABILITIES,
   type CcSwitchImportCapabilities,
 } from "@code-proxy/api-client/endpoints/ccswitch-import-configs";
-import { Button, GRID_WIDTH, NumberFlowText } from "@code-proxy/ui";
+import { Button, CountBadge, GRID_WIDTH, NumberFlowText, PageHeader, Tag } from "@code-proxy/ui";
 import { Card } from "@code-proxy/ui";
 import { ConfirmModal } from "@code-proxy/ui";
 import { useToast } from "@code-proxy/ui";
-import { DataGrid, GRID_ROW_ACTIONS_COLUMN, GridRowActions, type DataGridColumn } from "@code-proxy/ui";
+import { DataGrid, gridRowActionsColumn, GridRowActions, type DataGridColumn } from "@code-proxy/ui";
 import { HoverTooltip } from "@code-proxy/ui";
 import {
   CcSwitchClientIcon,
@@ -218,7 +218,9 @@ export function CcSwitchImportSettingsPage() {
       {
         id: "client",
         header: t("ccswitch.config_table_client"),
-        width: 224,
+        width: 220,
+        minWidth: 164,
+        grow: 1,
         cell: (row) => (
           <div className="flex min-w-0 items-center gap-3">
             <CcSwitchClientIcon clientType={row.clientType} className="h-5 w-5" />
@@ -235,6 +237,8 @@ export function CcSwitchImportSettingsPage() {
         id: "provider",
         header: t("ccswitch.config_table_provider"),
         width: GRID_WIDTH.nameStacked,
+        minWidth: 164,
+        grow: 1.2,
         overflowTooltip: (row) =>
           row.note ? `${row.providerName}\n${row.note}` : row.providerName,
         cell: (row) => (
@@ -252,6 +256,8 @@ export function CcSwitchImportSettingsPage() {
         id: "model",
         header: t("ccswitch.config_table_model"),
         width: GRID_WIDTH.name,
+        minWidth: 148,
+        grow: 1,
         overflowTooltip: (row) => {
           const models = row.clientType === "claude" ? [] : getRouteModels(row);
           return models.length > 1 ? models.join("\n") : getPrimaryModel(row);
@@ -274,7 +280,7 @@ export function CcSwitchImportSettingsPage() {
           return (
             <span className="inline-flex max-w-full min-w-0 items-center gap-1.5">
               <span
-                className={`inline-flex min-w-0 overflow-hidden text-ellipsis whitespace-nowrap rounded-md px-2 py-1 font-mono text-xs ${NEUTRAL_TAG}`}
+                className={`inline-flex min-w-0 overflow-hidden text-ellipsis whitespace-nowrap rounded px-2 py-0.5 font-mono text-xs ${NEUTRAL_TAG}`}
               >
                 {primary}
               </span>
@@ -302,18 +308,15 @@ export function CcSwitchImportSettingsPage() {
         id: "groups",
         header: t("ccswitch.config_table_groups"),
         width: GRID_WIDTH.nameStacked,
+        minWidth: 148,
+        grow: 1,
         overflowTooltip: (row) =>
           row.allowedChannelGroups.length > 0 ? row.allowedChannelGroups.join(", ") : null,
         cell: (row) =>
           row.allowedChannelGroups.length > 0 ? (
             <div className="flex flex-wrap gap-1">
               {row.allowedChannelGroups.map((group) => (
-                <span
-                  key={group}
-                  className={`rounded-full px-2 py-1 text-xs font-medium ${NEUTRAL_TAG}`}
-                >
-                  {group}
-                </span>
+                <Tag key={group}>{group}</Tag>
               ))}
             </div>
           ) : (
@@ -325,7 +328,7 @@ export function CcSwitchImportSettingsPage() {
       {
         id: "actions",
         header: t("ccswitch.config_table_actions"),
-        ...GRID_ROW_ACTIONS_COLUMN,
+        ...gridRowActionsColumn(2),
         cell: (row) => (
           <GridRowActions
             actions={[
@@ -362,48 +365,43 @@ export function CcSwitchImportSettingsPage() {
   const importBaseUrl = auth?.state.apiBase || detectApiBaseFromLocation();
 
   return (
-    <div data-page-fill="md" className="space-y-6 md:flex md:min-h-0 md:flex-1 md:flex-col">
-      <div className="flex flex-wrap items-start justify-between gap-3 md:shrink-0">
-        <div className="space-y-1">
-          <h2 className="text-lg font-semibold tracking-normal text-sn-label">
-            {t("ccswitch.settings_title")}
-          </h2>
-          <p className="max-w-3xl text-sm text-sn-label2">
-            {t("ccswitch.settings_description")}
-          </p>
-        </div>
-        <Button
-          variant="primary"
-          size="sm"
-          onClick={() => {
-            setModalMode("create");
-            setDraft(createConfigDraft(NEW_PRESET_CLIENT));
-            setModalOpen(true);
-          }}
-        >
-          <Plus size={14} />
-          {t("ccswitch.config_new")}
-        </Button>
-      </div>
+    <div data-page-fill="md" className="flex flex-1 flex-col md:min-h-0">
+      <PageHeader
+        title={t("shell.nav_ccswitch_import_settings")}
+        meta={
+          <CountBadge>
+            <NumberFlowText
+              template="{{count}}"
+              tokens={{ count: { value: configs.length, format: (v) => formatInteger(v) } }}
+            />
+          </CountBadge>
+        }
+        description={t("ccswitch.settings_description")}
+        actions={
+          <Button
+            variant="primary"
+            size="md"
+            onClick={() => {
+              setModalMode("create");
+              setDraft(createConfigDraft(NEW_PRESET_CLIENT));
+              setModalOpen(true);
+            }}
+          >
+            <Plus size={16} />
+            {t("ccswitch.config_new")}
+          </Button>
+        }
+      />
 
-      {/* 外壳内容区就是页面面板：配置列表是页面里的一个分区（flat），不再包一张卡。 */}
+      {/* 外壳内容区就是页面面板：配置列表直接铺在内容区，不再重复一层「配置列表」标题。 */}
       <Card
         flat
-        title={t("ccswitch.config_table_title")}
-        description={
-          <NumberFlowText
-            template={t("ccswitch.config_table_description", {
-              count: configs.length,
-              skipInterpolation: true,
-            })}
-            tokens={{ count: { value: configs.length, format: (v) => Math.round(v).toLocaleString() } }}
-          />
-        }
         className="md:flex md:min-h-0 md:flex-1 md:flex-col"
         bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
       >
         <DataGrid<CcSwitchImportConfigListItem>
           fill
+          fitColumns
           id="ccswitch-import-configs"
           label={t("ccswitch.config_table_caption")}
           rows={configs}
@@ -457,9 +455,9 @@ export function CcSwitchImportSettingsPage() {
           pendingDelete ? (
             <span className="flex min-w-0 items-center justify-between gap-3">
               <span className="truncate font-medium">{pendingDelete.providerName}</span>
-              <span className={`shrink-0 rounded-full px-2 py-0.5 text-2xs font-medium ${NEUTRAL_TAG}`}>
+              <Tag className="shrink-0">
                 {t(getCcSwitchClientConfig(pendingDelete.clientType).labelKey)}
-              </span>
+              </Tag>
             </span>
           ) : null
         }

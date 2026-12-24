@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { formatFixedNumber } from "@code-proxy/domain";
 import { FlaskConical, ShieldCheck, ShieldX, TriangleAlert } from "@code-proxy/ui/icons";
 import {
   contentModerationApi,
@@ -12,8 +13,11 @@ import {
   DataGrid,
   FormField,
   Modal,
+  StatusTag,
+  Tag,
   Textarea,
   type DataGridColumn,
+  type StatusTagTone,
 } from "@code-proxy/ui";
 
 interface ScoreRow {
@@ -27,10 +31,10 @@ export interface ModerationTestModalProps {
   onClose: () => void;
 }
 
-const SAFETY_BADGE: Record<NonNullable<ContentModerationDecision["safety"]>, string> = {
-  Unsafe: "bg-rose-500/10 text-rose-700 dark:text-rose-300",
-  Controversial: "bg-amber-500/10 text-amber-700 dark:text-amber-300",
-  Safe: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+const SAFETY_TONE: Record<NonNullable<ContentModerationDecision["safety"]>, StatusTagTone> = {
+  Unsafe: "bad",
+  Controversial: "warn",
+  Safe: "ok",
 };
 
 /**
@@ -86,7 +90,7 @@ export function ModerationTestModal({ profile, onClose }: ModerationTestModalPro
             <span
               className={`text-xs tabular-nums ${over ? "font-semibold text-rose-600 dark:text-rose-400" : "text-sn-label2"}`}
             >
-              {row.score.toFixed(4)}
+              {formatFixedNumber(row.score, { fractionDigits: 4, useGrouping: false })}
             </span>
           );
         },
@@ -97,7 +101,11 @@ export function ModerationTestModal({ profile, onClose }: ModerationTestModalPro
         align: "end",
         width: 112,
         cell: (row) => (
-          <span className="text-xs tabular-nums text-sn-label3">{row.threshold?.toFixed(4) ?? "--"}</span>
+          <span className="text-xs tabular-nums text-sn-label3">
+            {row.threshold !== undefined
+              ? formatFixedNumber(row.threshold, { fractionDigits: 4, useGrouping: false })
+              : "—"}
+          </span>
         ),
       },
     ],
@@ -144,7 +152,7 @@ export function ModerationTestModal({ profile, onClose }: ModerationTestModalPro
       onSubmitShortcut={() => void run()}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose} disabled={running}>
+          <Button variant="secondary" onClick={onClose} disabled={running}>
             {t("common.close")}
           </Button>
           <Button
@@ -189,9 +197,9 @@ export function ModerationTestModal({ profile, onClose }: ModerationTestModalPro
                   : t("content_moderation.test_allowed")
               }
               actions={
-                <span className="rounded-full bg-sn-label/[0.05] px-2.5 py-1 text-xs font-semibold tabular-nums text-sn-label2 dark:bg-white/[0.07]">
+                <Tag className="tabular-nums">
                   {t("content_moderation.latency_value", { value: decision.latency_ms })}
-                </span>
+                </Tag>
               }
             >
               <span className="font-mono text-xs text-sn-label3">{decision.action}</span>
@@ -199,24 +207,21 @@ export function ModerationTestModal({ profile, onClose }: ModerationTestModalPro
 
             {decision.safety ? (
               <div className="flex flex-wrap items-center gap-2">
-                <span
-                  className={`rounded-full px-2.5 py-1 text-xs font-semibold ${SAFETY_BADGE[decision.safety]}`}
-                >
+                <StatusTag tone={SAFETY_TONE[decision.safety]}>
                   {t(`content_moderation.safety_${decision.safety.toLowerCase()}`)}
-                </span>
+                </StatusTag>
                 {(decision.categories ?? []).map((category) => {
                   const matched = (decision.matched_scanners ?? []).includes(category);
                   return (
-                    <span
+                    <Tag
                       key={category}
                       // 命中的类别：简约风格是强调色淡底；多彩风格的强调色是墨色，淡底和未命中的中性底
                       // 几乎分不出，所以和以前一样用强调色实心。
-                      className={[
-                        "rounded-full px-2.5 py-1 text-xs",
+                      className={
                         matched
-                          ? "bg-sn-accent-soft font-medium text-sn-accent-ink colorful:bg-sn-accent colorful:text-sn-on-primary"
-                          : "bg-sn-label/[0.05] text-sn-label3 dark:bg-white/[0.07]",
-                      ].join(" ")}
+                          ? "bg-sn-accent-soft text-sn-accent-ink colorful:bg-sn-accent colorful:text-sn-on-primary"
+                          : "text-sn-label3"
+                      }
                       title={
                         matched
                           ? t("content_moderation.scanner_matched")
@@ -224,7 +229,7 @@ export function ModerationTestModal({ profile, onClose }: ModerationTestModalPro
                       }
                     >
                       {t(`content_moderation.scanner.${category}`, { defaultValue: category })}
-                    </span>
+                    </Tag>
                   );
                 })}
               </div>
@@ -243,7 +248,13 @@ export function ModerationTestModal({ profile, onClose }: ModerationTestModalPro
                   <p>
                     {t("content_moderation.highest_category", {
                       category: decision.highest_category,
-                      score: decision.highest_score?.toFixed(4) ?? "0",
+                      score:
+                        decision.highest_score !== undefined
+                          ? formatFixedNumber(decision.highest_score, {
+                              fractionDigits: 4,
+                              useGrouping: false,
+                            })
+                          : "0",
                     })}
                   </p>
                 ) : null}

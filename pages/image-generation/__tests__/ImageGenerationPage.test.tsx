@@ -69,8 +69,8 @@ describe("ImageGenerationPage", () => {
   test("renders text-to-image call docs with structured endpoint tables", async () => {
     renderPage();
 
-    expect(await screen.findByRole("tab", { name: "图片生成" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "生图模型" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "生图模型" })).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "图片生成" })).not.toBeInTheDocument();
     const callCard = screen.getByText("调用方式").closest("section");
     expect(callCard).not.toBeNull();
     expect(screen.getByRole("tab", { name: "文生图" })).toBeInTheDocument();
@@ -120,7 +120,7 @@ describe("ImageGenerationPage", () => {
     expect(geminiCurl.textContent).toContain('"image_size": "2K"');
     expect(screen.queryByText("BaseURL")).not.toBeInTheDocument();
     expect(screen.getByText(/Authorization: Bearer YOUR_API_KEY/)).toBeInTheDocument();
-    expect(within(callCard as HTMLElement).getByRole("button", { name: "测试生成" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "测试生成" })).toBeEnabled();
     expect(
       screen.queryByText("查看 gpt-image-2 的调用方式、当前使用渠道，并直接发起测试生成。"),
     ).not.toBeInTheDocument();
@@ -150,12 +150,12 @@ describe("ImageGenerationPage", () => {
 
     renderPage();
 
-    await screen.findByRole("tab", { name: "图片生成" });
+    await screen.findByRole("heading", { name: "生图模型" });
     await user.click(screen.getByRole("button", { name: "测试生成" }));
 
     const dialog = await screen.findByRole("dialog", { name: "测试生成" });
     // Two panes on wide screens: inputs on the left, the result canvas on the right.
-    expect(dialog.className).toContain("max-w-5xl");
+    expect(dialog.className).toContain("max-w-[960px]");
     expect(dialog.className).not.toContain("w-[78vw]");
     expect(dialog.className).not.toContain("min-w-[720px]");
     expect(within(dialog).getByTestId("image-generation-stage")).toBeInTheDocument();
@@ -337,7 +337,7 @@ describe("ImageGenerationPage", () => {
 
     renderPage();
 
-    await screen.findByRole("tab", { name: "图片生成" });
+    await screen.findByRole("heading", { name: "生图模型" });
     await user.click(screen.getByRole("button", { name: "测试生成" }));
 
     const dialog = await screen.findByRole("dialog", { name: "测试生成" });
@@ -348,7 +348,7 @@ describe("ImageGenerationPage", () => {
     const sizeSelect = within(dialog).getByRole("combobox", { name: "分辨率" });
     await user.click(sizeSelect);
     await user.type(screen.getByPlaceholderText("搜索或输入分辨率"), "4096x2304");
-    await user.click(await screen.findByRole("option", { name: /新增 4096x2304.*确定/ }));
+    await user.click(await screen.findByRole("option", { name: /添加 4096x2304.*确定/ }));
 
     await waitFor(() => {
       expect(imageGenerationUpdateSizePresetsMock()).toHaveBeenCalledWith(savedSizes);
@@ -381,7 +381,7 @@ describe("ImageGenerationPage", () => {
 
     renderPage();
 
-    await screen.findByRole("tab", { name: "图片生成" });
+    await screen.findByRole("heading", { name: "生图模型" });
     await user.click(screen.getByRole("button", { name: "测试生成" }));
 
     const dialog = await screen.findByRole("dialog", { name: "测试生成" });
@@ -415,14 +415,14 @@ describe("ImageGenerationPage", () => {
 
     renderPage();
 
-    await screen.findByRole("tab", { name: "图片生成" });
+    await screen.findByRole("heading", { name: "生图模型" });
     await user.click(screen.getByRole("button", { name: "测试生成" }));
 
     const dialog = await screen.findByRole("dialog", { name: "测试生成" });
     const sizeSelect = within(dialog).getByRole("combobox", { name: "分辨率" });
     await user.click(sizeSelect);
     await user.type(screen.getByPlaceholderText("搜索或输入分辨率"), "9000x9000");
-    await user.click(await screen.findByRole("option", { name: /新增 9000x9000.*确定/ }));
+    await user.click(await screen.findByRole("option", { name: /添加 9000x9000.*确定/ }));
 
     expect(imageGenerationUpdateSizePresetsMock()).not.toHaveBeenCalled();
     expect(
@@ -450,7 +450,7 @@ describe("ImageGenerationPage", () => {
 
     renderPage();
 
-    await screen.findByRole("tab", { name: "图片生成" });
+    await screen.findByRole("heading", { name: "生图模型" });
     await user.click(screen.getByRole("button", { name: "测试生成" }));
 
     const dialog = await screen.findByRole("dialog", { name: "测试生成" });
@@ -501,7 +501,7 @@ describe("ImageGenerationPage", () => {
 
     renderPage();
 
-    await screen.findByRole("tab", { name: "图片生成" });
+    await screen.findByRole("heading", { name: "生图模型" });
     await userEvent.click(screen.getByRole("button", { name: "测试生成" }));
 
     const dialog = await screen.findByRole("dialog", { name: "测试生成" });
@@ -563,7 +563,7 @@ describe("ImageGenerationPage", () => {
 
     renderPage();
 
-    await screen.findByRole("tab", { name: "图片生成" });
+    await screen.findByRole("heading", { name: "生图模型" });
     await user.click(screen.getByRole("button", { name: "测试生成" }));
     const dialog = await screen.findByRole("dialog", { name: "测试生成" });
     const promptInput = within(dialog).getByRole("textbox", { name: "提示词" });
@@ -598,10 +598,7 @@ describe("ImageGenerationPage", () => {
     renderPage();
 
     expect(await screen.findByText("当前没有可用的生图渠道。")).toBeInTheDocument();
-    const callCard = screen.getByText("调用方式").closest("section");
-    expect(
-      within(callCard as HTMLElement).getByRole("button", { name: "测试生成" }),
-    ).toBeDisabled();
+    expect(screen.getByRole("button", { name: "测试生成" })).toBeDisabled();
     expect(screen.getByTestId("image-generation-disabled-state")).toHaveClass("opacity-60");
   });
 

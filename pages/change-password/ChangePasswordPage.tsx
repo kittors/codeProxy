@@ -126,13 +126,13 @@ export function ChangePasswordPage() {
         <div className="sn-fade-up w-full max-w-md">
           <section
             ref={sectionRef}
-            className="border border-sn-line relative rounded-2xl bg-[var(--sn-raised)] p-7 shadow-sn-lift sm:p-9"
+            className="border border-sn-line relative rounded-2xl bg-[var(--sn-raised)] p-6 shadow-sn-lift sm:p-8"
           >
             {forced ? null : (
               <button
                 type="button"
                 onClick={goBack}
-                className="sn-btn sn-ghost sn-sm !absolute top-5 left-5 text-[var(--sn-label3)]"
+                className="sn-btn sn-ghost sn-sm !absolute top-4 left-4 text-[var(--sn-label3)]"
               >
                 <ArrowLeft size={14} aria-hidden="true" />
                 {t("common.back")}
@@ -149,10 +149,10 @@ export function ChangePasswordPage() {
               >
                 <span className={ready ? "sn-swap sn-on" : "sn-swap"}>
                   <span className="sn-a">
-                    <Shield size={22} aria-hidden="true" />
+                    <Shield size={20} aria-hidden="true" />
                   </span>
                   <span className="sn-b">
-                    <ShieldCheck size={22} aria-hidden="true" />
+                    <ShieldCheck size={20} aria-hidden="true" />
                   </span>
                 </span>
               </div>
@@ -168,8 +168,8 @@ export function ChangePasswordPage() {
               </p>
             </div>
 
-            <form className="space-y-5" onSubmit={submit}>
-              <label className="group block space-y-2.5">
+            <form className="space-y-4" onSubmit={submit}>
+              <label className="group block space-y-2">
                 <span className={FIELD_LABEL}>{t("identity_admin.current_password")}</span>
                 <TextInput
                   {...passwordFieldProps}
@@ -180,10 +180,8 @@ export function ChangePasswordPage() {
                 />
               </label>
 
-              <div className="h-1" aria-hidden="true" />
-
               <div>
-                <label className="group block space-y-2.5">
+                <label className="group block space-y-2">
                   <span className={FIELD_LABEL}>{t("identity_admin.new_password")}</span>
                   <TextInput
                     {...passwordFieldProps}
@@ -214,7 +212,7 @@ export function ChangePasswordPage() {
               </div>
 
               <div>
-                <label className="group block space-y-2.5">
+                <label className="group block space-y-2">
                   <span className={FIELD_LABEL}>{t("identity_admin.confirm_new_password")}</span>
                   <TextInput
                     {...passwordFieldProps}
@@ -236,9 +234,9 @@ export function ChangePasswordPage() {
                       ].join(" ")}
                     >
                       {confirmState === "match" ? (
-                        <Check size={13} strokeWidth={2.5} aria-hidden="true" />
+                        <Check size={14} strokeWidth={2.5} aria-hidden="true" />
                       ) : (
-                        <X size={13} strokeWidth={2.5} aria-hidden="true" />
+                        <X size={14} strokeWidth={2.5} aria-hidden="true" />
                       )}
                       {t(
                         confirmState === "match"

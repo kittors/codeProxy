@@ -183,7 +183,7 @@ export function ModelRulesEditor({
                     htmlFor={`${ruleId}-fallback`}
                     className="flex items-center gap-1.5 pt-1.5 text-xs font-medium text-sn-label2"
                   >
-                    <CornerDownRight size={13} aria-hidden="true" className={cn("text-sn-label3", HUE_GLYPH.teal)} />
+                    <CornerDownRight size={14} aria-hidden="true" className={cn("text-sn-label3", HUE_GLYPH.teal)} />
                     {t("access_policy.rule_fallback")}
                   </label>
                   <div className="min-w-0">

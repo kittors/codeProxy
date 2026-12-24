@@ -305,10 +305,10 @@ test("AI Providers: dashboard provider cards stay compact and left aligned", asy
     expect(
       titleLeftOffset,
       `${provider.tab} title should align to card padding`,
-    ).toBeGreaterThanOrEqual(15);
+    ).toBeGreaterThanOrEqual(12);
     expect(
       titleLeftOffset,
       `${provider.tab} title should align to card padding`,
-    ).toBeLessThanOrEqual(19);
+    ).toBeLessThanOrEqual(16);
   }
 });

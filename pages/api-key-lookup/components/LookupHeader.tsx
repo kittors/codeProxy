@@ -70,16 +70,16 @@ export function LookupHeader({
                   type="button"
                   aria-label={displayName}
                   data-testid="apikey-lookup-account-menu"
-                  className="group inline-flex h-8 max-w-[36vw] items-center gap-1.5 rounded-lg border border-sn-line bg-sn-raised px-2.5 text-xs font-medium text-sn-label2 transition-[background-color,border-color,color,transform] duration-150 hover:border-sn-line-control hover:bg-sn-hover hover:text-sn-label active:scale-[0.98] sm:max-w-56 sm:text-sm"
+                  className="group inline-flex h-8 max-w-[36vw] items-center gap-1.5 rounded-lg border border-sn-line bg-sn-raised px-2 text-xs font-medium text-sn-label2 transition-[background-color,border-color,color,transform] duration-150 hover:border-sn-line-control hover:bg-sn-hover hover:text-sn-label active:scale-[0.98] sm:max-w-56 sm:text-sm"
                 >
-                  <Key size={13} className="shrink-0 text-sn-label3 transition-colors group-hover:text-sn-label" />
+                  <Key size={14} className="shrink-0 text-sn-label3 transition-colors group-hover:text-sn-label" />
                   <span className="min-w-0 truncate">{displayName}</span>
                   {extraKeyCount > 0 ? (
                     <span className="shrink-0 rounded-md bg-sn-label/[0.06] px-1.5 py-0.5 font-mono text-2xs font-medium tabular-nums text-sn-label2 dark:bg-white/[0.08]">
                       +{extraKeyCount}
                     </span>
                   ) : null}
-                  <ChevronRight size={13} className="shrink-0 rotate-90 text-sn-label3 transition-transform duration-150 group-data-[state=open]:-rotate-90" />
+                  <ChevronRight size={14} className="shrink-0 rotate-90 text-sn-label3 transition-transform duration-150 group-data-[state=open]:-rotate-90" />
                 </button>
               </DropdownMenu.Trigger>
               <DropdownMenu.Portal>
@@ -97,7 +97,7 @@ export function LookupHeader({
                   {portalUser && switchablePortalAccounts.length > 1 ? (
                     <DropdownMenu.Sub>
                       <DropdownMenu.SubTrigger data-testid="apikey-lookup-switch-account-trigger">
-                        <Users size={15} />
+                        <Users size={16} />
                         <span className="min-w-0 flex-1 truncate text-left">
                           {t("apikey_lookup.switch_account", { defaultValue: "切换账号" })}
                         </span>
@@ -136,14 +136,14 @@ export function LookupHeader({
                                   if (!isCurrent) onSwitchAccount(account.accountKey);
                                 }}
                               >
-                                <Users size={15} className="shrink-0" />
+                                <Users size={16} className="shrink-0" />
                                 <span className="min-w-0 flex-1 truncate">
                                   {account.user.display_name || account.user.username}
                                 </span>
                                 {isCurrent ? (
                                   // 当前账号是「选中项」：简约风格下对勾是强调色，多彩风格下是绿色。
                                   <Check
-                                    size={15}
+                                    size={16}
                                     className="ml-auto shrink-0 text-sn-accent-ink colorful:text-emerald-600 colorful:dark:text-emerald-400"
                                   />
                                 ) : null}
@@ -156,13 +156,13 @@ export function LookupHeader({
                   ) : null}
                   {portalUser ? (
                     <DropdownMenu.Item onSelect={onChangePassword}>
-                      <KeyRound size={15} />
+                      <KeyRound size={16} />
                       {t("apikey_lookup.change_password", { defaultValue: "修改密码" })}
                     </DropdownMenu.Item>
                   ) : null}
                   {portalUser ? (
                     <DropdownMenu.Item onSelect={onAddAccount}>
-                      <UserPlus size={15} />
+                      <UserPlus size={16} />
                       {t("apikey_lookup.add_account", { defaultValue: "添加账号" })}
                     </DropdownMenu.Item>
                   ) : null}
@@ -171,7 +171,7 @@ export function LookupHeader({
                     onSelect={onLogout}
                     tone="danger"
                   >
-                    <LogOut size={15} />
+                    <LogOut size={16} />
                     {t("common.logout")}
                   </DropdownMenu.Item>
                 </DropdownMenu.Content>

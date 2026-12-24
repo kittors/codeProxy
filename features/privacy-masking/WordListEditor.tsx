@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Copy, Eye, EyeOff, Plus, Upload, X } from "@code-proxy/ui/icons";
-import { Button, Textarea, TextInput } from "@code-proxy/ui";
+import { Button, Textarea, TextInput, copyTextToClipboard } from "@code-proxy/ui";
 
 /** 一次粘贴进来的多个词：按行或逗号（中英文）分开，去掉空的。 */
 export const splitWords = (text: string) =>
@@ -53,21 +53,21 @@ export function WordListEditor({
         <span className="flex-1" />
         {concealable ? (
           <Button size="xs" variant="ghost" onClick={() => setShown((v) => !v)} aria-pressed={shown}>
-            {shown ? <EyeOff size={13} aria-hidden="true" /> : <Eye size={13} aria-hidden="true" />}
+            {shown ? <EyeOff size={14} aria-hidden="true" /> : <Eye size={14} aria-hidden="true" />}
             {shown ? t("privacy_masking.words.hide") : t("privacy_masking.words.show")}
           </Button>
         ) : null}
         <Button size="xs" variant="ghost" onClick={() => setImporting((v) => !v)} disabled={disabled}>
-          <Upload size={13} aria-hidden="true" />
+          <Upload size={14} aria-hidden="true" />
           {t("privacy_masking.words.import")}
         </Button>
         <Button
           size="xs"
           variant="ghost"
           disabled={values.length === 0}
-          onClick={() => void navigator.clipboard?.writeText(values.join("\n"))}
+          onClick={() => void copyTextToClipboard(values.join("\n"))}
         >
-          <Copy size={13} aria-hidden="true" />
+          <Copy size={14} aria-hidden="true" />
           {t("privacy_masking.words.copy")}
         </Button>
       </div>
@@ -77,7 +77,7 @@ export function WordListEditor({
           {values.map((word, index) => (
             <li
               key={`${word}-${index}`}
-              className="group inline-flex max-w-full items-center gap-1 rounded-lg border border-sn-line bg-sn-raised py-1 pr-1 pl-2.5 text-xs text-sn-label"
+              className="group inline-flex max-w-full items-center gap-1 rounded-lg border border-sn-line bg-sn-raised py-1 pr-1 pl-2 text-xs text-sn-label"
             >
               <span className={`truncate font-mono ${conceal}`}>{word}</span>
               <button

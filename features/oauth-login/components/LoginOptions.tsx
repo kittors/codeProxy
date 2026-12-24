@@ -80,7 +80,7 @@ export function LoginOptions({
         onClick={() => setOpen((value) => !value)}
         className="flex w-full min-w-0 items-center gap-2 rounded-xl py-1 text-left text-xs text-sn-label2 transition-colors hover:text-sn-label"
       >
-        <SlidersHorizontal size={13} className="shrink-0" aria-hidden="true" />
+        <SlidersHorizontal size={14} className="shrink-0" aria-hidden="true" />
         <span className="shrink-0 font-medium">{t("add_account.options.title")}</span>
         <span className="flex min-w-0 flex-1 flex-wrap gap-1.5">
           {chips.map((chip) => (

@@ -209,7 +209,7 @@ export function VideoGenerationTestModal({
       footerStart={t("video_generation.test_shortcut")}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="secondary" onClick={onClose}>
             {t("common.close")}
           </Button>
           <Button
@@ -239,7 +239,7 @@ export function VideoGenerationTestModal({
         ) : null}
 
         <div className="grid gap-x-4 gap-y-4 sm:grid-cols-[auto_minmax(0,1fr)]">
-          <div className="flex flex-col gap-2.5">
+          <div className="flex flex-col gap-2">
             <span className="text-sm font-medium text-sn-label">{t("video_generation.field_mode")}</span>
             <SegmentedControl
               ariaLabel={t("video_generation.field_mode")}
