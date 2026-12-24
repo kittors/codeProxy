@@ -261,7 +261,7 @@ describe("access policy editors", () => {
       expect(enlarged.textWidth).toBe(Math.ceil(144 * 1.2));
       expect(enlarged.twoColMinWidth).toBe(2 * enlarged.textWidth + 56);
 
-      // 字重偏移 +100 会同时把标签和数值的测量字重推高到 700 / 500 并影响测得的宽度。
+      // 字重偏移只作用于窗口标签（600 + shift），额度数值保持表格正文真实的 400。
       const shortLimits = emptyQuotaMatrix();
       shortLimits.cost.day = 150;
       const shortUsage = emptyQuotaMatrix();
@@ -272,8 +272,16 @@ describe("access policy editors", () => {
       seenFonts.length = 0;
       const heavierWeight = measureQuotaColumnWidths(shortRow, t, { uiScale: 1, textScale: 1, weightShift: 100 });
       expect(hasFont(700, 12)).toBe(true);
-      expect(hasFont(500, 12)).toBe(true);
+      expect(hasFont(400, 12)).toBe(true);
+      expect(hasFont(500, 12)).toBe(false);
       expect(heavierWeight.textWidth).toBeGreaterThan(normalWeight.textWidth);
+
+      seenFonts.length = 0;
+      const lighterWeight = measureQuotaColumnWidths(shortRow, t, { uiScale: 1, textScale: 1.2, weightShift: -100 });
+      expect(hasFont(500, 14.4)).toBe(true);
+      expect(hasFont(400, 14.4)).toBe(true);
+      expect(hasFont(300, 14.4)).toBe(false);
+      expect(lighterWeight.textWidth).toBeGreaterThan(normalWeight.textWidth);
     } finally {
       getContextSpy.mockRestore();
       Object.defineProperty(navigator, "userAgent", { value: origUserAgent, configurable: true });

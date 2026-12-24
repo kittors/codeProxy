@@ -126,7 +126,8 @@ export function measureQuotaColumnWidths(
   // 页面上 text-xs 跟随 --sn-pref-text-scale，字重跟随 --sn-pref-weight-shift；图标（svg.sn-ic）与间距只跟随 --ui-scale。
   const fontSizePx = 12 * scale * textScale;
   const labelWeight = clampWeight(600, weightShift);
-  const valueWeight = clampWeight(400, weightShift);
+  // 表格正文固定字重 400，不跟随 --sn-pref-weight-shift；只有窗口名（font-semibold）带偏移。
+  const valueWeight = 400;
   let narrowMax = 0;
   let wideMax = 0;
 
