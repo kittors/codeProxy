@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { formatDurationMs } from "@code-proxy/domain";
 import { Tag, type TagTone } from "@code-proxy/ui";
@@ -186,7 +186,33 @@ export function PortalRouteTimeline({ logId }: { logId: string }) {
 
   const language = i18n.resolvedLanguage;
   const first = trace.attempts[0];
-  const totalAttempts = trace.attempts.length + trace.omitted;
+  const lastAttempt = trace.attempts[trace.attempts.length - 1];
+  const totalAttempts =
+    lastAttempt && Number.isFinite(lastAttempt.n) && lastAttempt.n > 0
+      ? lastAttempt.n
+      : trace.attempts.length;
+  const omittedIndex =
+    trace.omitted > 0
+      ? (() => {
+          const gap = trace.attempts.findIndex(
+            (attempt, index) => index > 0 && attempt.n > trace.attempts[index - 1].n + 1,
+          );
+          if (gap >= 0) return gap;
+          return first.n > 1 ? 0 : trace.attempts.length;
+        })()
+      : -1;
+  const omittedRow =
+    trace.omitted > 0 ? (
+      <li className={STEP_ROW}>
+        <span className="font-mono text-xs text-sn-label3" aria-hidden="true">
+          ⋯
+        </span>
+        <span />
+        <span className="text-xs text-sn-label3">
+          {t("apikey_lookup.route_trace.omitted", { count: trace.omitted })}
+        </span>
+      </li>
+    ) : null;
   const lastTone =
     trace.stopped === "succeeded" ? "ok" : trace.stopped === "client_closed" ? "neutral" : "bad";
 
@@ -207,7 +233,6 @@ export function PortalRouteTimeline({ logId }: { logId: string }) {
 
       <ol className="divide-y divide-sn-line" aria-label={t("apikey_lookup.route_trace.title")}>
         {trace.attempts.map((attempt, index) => {
-          const next = trace.attempts[index + 1];
           const tone = outcomeTone(attempt.outcome);
           const provider = attempt.provider || t("apikey_lookup.route_trace.other_upstream");
           const lines: ReactNode[] = [];
@@ -216,71 +241,55 @@ export function PortalRouteTimeline({ logId }: { logId: string }) {
               ? failureDetail(t, attempt)
               : "";
           if (failure) lines.push(failure);
-          if (next) {
-            lines.push(
-              <span className="text-sn-label3">
-                {t("apikey_lookup.route_trace.next_action", {
-                  action: changeLabel(t, next.change),
-                })}
-              </span>,
-            );
-          }
 
           return (
-            <li key={`${attempt.n}-${attempt.at}-${index}`} className={STEP_ROW}>
-              <StepTime attempt={attempt} first={first} language={language} />
-              <span className={`mt-1.5 size-2 rounded-full ${DOT_TONE[tone]}`} aria-hidden="true" />
-              <div className="min-w-0">
-                <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-                  <span className="text-sn-label2">
-                    {t("apikey_lookup.route_trace.attempt_title", { n: attempt.n })}
-                  </span>
-                  <span className="min-w-0 break-all font-medium text-sn-label">
-                    {provider}
-                    {attempt.account > 0 ? (
-                      <span className="font-normal text-sn-label3">
-                        {" · "}
-                        {t("apikey_lookup.route_trace.account_number", {
-                          number: attempt.account,
-                        })}
+            <Fragment key={`${attempt.n}-${attempt.at}-${index}`}>
+              {omittedIndex === index ? omittedRow : null}
+              <li className={STEP_ROW}>
+                <StepTime attempt={attempt} first={first} language={language} />
+                <span className={`mt-1.5 size-2 rounded-full ${DOT_TONE[tone]}`} aria-hidden="true" />
+                <div className="min-w-0">
+                  <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+                    <span className="text-sn-label2">
+                      {t("apikey_lookup.route_trace.attempt_title", { n: attempt.n })}
+                    </span>
+                    <span className="min-w-0 break-all font-medium text-sn-label">
+                      {provider}
+                      {attempt.account > 0 ? (
+                        <span className="font-normal text-sn-label3">
+                          {" · "}
+                          {t("apikey_lookup.route_trace.account_number", {
+                            number: attempt.account,
+                          })}
+                        </span>
+                      ) : null}
+                    </span>
+                    <Tag tone={tone}>{outcomeLabel(t, attempt.outcome)}</Tag>
+                    {attempt.durationMs > 0 ? (
+                      <span className="text-xs tabular-nums text-sn-label3">
+                        {formatDurationMs(attempt.durationMs, { subMs: true })}
                       </span>
                     ) : null}
-                  </span>
-                  <Tag tone={tone}>{outcomeLabel(t, attempt.outcome)}</Tag>
-                  {attempt.durationMs > 0 ? (
-                    <span className="text-xs tabular-nums text-sn-label3">
-                      {formatDurationMs(attempt.durationMs, { subMs: true })}
-                    </span>
-                  ) : null}
-                  {index > 0 && attempt.change && attempt.change !== "first" ? (
-                    <Tag tone="neutral">{changeLabel(t, attempt.change)}</Tag>
+                    {(index > 0 || attempt.n > 1) && attempt.change && attempt.change !== "first" ? (
+                      <Tag tone="neutral">{changeLabel(t, attempt.change)}</Tag>
+                    ) : null}
+                  </div>
+                  {lines.length > 0 ? (
+                    <div className="mt-1 space-y-0.5 text-xs leading-5 text-sn-label2">
+                      {lines.map((line, lineIndex) => (
+                        <div key={lineIndex} className="min-w-0 break-words">
+                          {line}
+                        </div>
+                      ))}
+                    </div>
                   ) : null}
                 </div>
-                {lines.length > 0 ? (
-                  <div className="mt-1 space-y-0.5 text-xs leading-5 text-sn-label2">
-                    {lines.map((line, lineIndex) => (
-                      <div key={lineIndex} className="min-w-0 break-words">
-                        {line}
-                      </div>
-                    ))}
-                  </div>
-                ) : null}
-              </div>
-            </li>
+              </li>
+            </Fragment>
           );
         })}
 
-        {trace.omitted > 0 ? (
-          <li className={STEP_ROW}>
-            <span className="font-mono text-xs text-sn-label3" aria-hidden="true">
-              ⋯
-            </span>
-            <span />
-            <span className="text-xs text-sn-label3">
-              {t("apikey_lookup.route_trace.omitted", { count: trace.omitted })}
-            </span>
-          </li>
-        ) : null}
+        {omittedIndex === trace.attempts.length ? omittedRow : null}
       </ol>
 
       <div

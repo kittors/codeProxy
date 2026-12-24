@@ -4420,7 +4420,6 @@
       "attempt_title": "Attempt {{n}}",
       "account_number": "Account {{number}}",
       "other_upstream": "Other upstream",
-      "next_action": "Next: {{action}}",
       "failure_with_status": "{{reason}} ({{status}})",
       "omitted_one": "{{count}} attempt omitted",
       "omitted_other": "{{count}} attempts omitted",

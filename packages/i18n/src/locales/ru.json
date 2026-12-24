@@ -5587,7 +5587,6 @@
       "attempt_title": "Попытка {{n}}",
       "account_number": "Аккаунт {{number}}",
       "other_upstream": "Другой апстрим",
-      "next_action": "Далее: {{action}}",
       "failure_with_status": "{{reason}} ({{status}})",
       "omitted_one": "Пропущена {{count}} попытка",
       "omitted_few": "Пропущено {{count}} попытки",

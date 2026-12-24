@@ -4717,7 +4717,6 @@
       "attempt_title": "第 {{n}} 次",
       "account_number": "账号 {{number}}",
       "other_upstream": "其他上游",
-      "next_action": "接下来：{{action}}",
       "failure_with_status": "{{reason}}（{{status}}）",
       "omitted": "中间省略了 {{count}} 次尝试",
       "change": {

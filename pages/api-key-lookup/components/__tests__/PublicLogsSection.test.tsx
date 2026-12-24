@@ -184,7 +184,8 @@ describe("PublicLogsSection retry route timeline", () => {
     expect(within(section).getByText(/1\.20s/)).toBeInTheDocument();
     expect(within(section).getByText(/限流/)).toBeInTheDocument();
     expect(within(section).getByText(/429/)).toBeInTheDocument();
-    expect(within(section).getAllByText(/换账号/).length).toBeGreaterThanOrEqual(1);
+    expect(within(section).getAllByText(/换账号/)).toHaveLength(1);
+    expect(within(section).queryByText(/接下来/)).not.toBeInTheDocument();
     expect(within(section).getByTestId("portal-route-stopped")).toHaveTextContent(/成功/);
 
     expect(document.body.textContent).not.toContain("REAL_ACCOUNT_ALPHA");
@@ -239,15 +240,16 @@ describe("PublicLogsSection retry route timeline", () => {
     const section = await screen.findByTestId("portal-route-timeline");
     expect(within(section).getByText(/其他上游/)).toBeInTheDocument();
     expect(within(section).getByText(/Anthropic/)).toBeInTheDocument();
-    expect(within(section).getAllByText(/换上游/).length).toBeGreaterThanOrEqual(1);
+    expect(within(section).getAllByText(/换上游/)).toHaveLength(1);
     expect(within(section).getByText(/未知原因|其他原因/)).toBeInTheDocument();
-    expect(within(section).getAllByText(/继续重试|其他切换/).length).toBeGreaterThanOrEqual(1);
+    expect(within(section).getAllByText(/继续重试|其他切换/)).toHaveLength(1);
+    expect(within(section).queryByText(/接下来/)).not.toBeInTheDocument();
     expect(within(section).getByTestId("portal-route-stopped")).toHaveTextContent(
       /客户端|取消|断开/,
     );
   });
 
-  test("renders final failure with omitted count and stopped reason", async () => {
+  test("places omitted marker at n gap, counts total by last n, and shows change once", async () => {
     vi.spyOn(portalClient, "get").mockResolvedValue({
       id: 101,
       attempts: [
@@ -273,20 +275,82 @@ describe("PublicLogsSection retry route timeline", () => {
           status: 500,
           reason: "upstream_error",
         },
+        {
+          n: 7,
+          provider: "Anthropic",
+          account: 2,
+          change: "switched_provider",
+          at: "2026-12-24T10:00:03.000+08:00",
+          duration_ms: 410,
+          outcome: "failed",
+          status: 503,
+          reason: "overloaded",
+        },
       ],
       stopped: "exhausted",
-      omitted: 3,
+      omitted: 5,
     });
     const user = userEvent.setup();
     renderSection(true, [makeRow({ failed: true })]);
     await expandFirstRow(user);
 
     const section = await screen.findByTestId("portal-route-timeline");
-    expect(within(section).getAllByText(/同账号重试/).length).toBeGreaterThanOrEqual(1);
-    expect(within(section).getByText(/省略.*3/)).toBeInTheDocument();
+    expect(within(section).getByText("7 次尝试")).toBeInTheDocument();
+    expect(within(section).getAllByText(/同账号重试/)).toHaveLength(1);
+    expect(within(section).getAllByText(/换上游/)).toHaveLength(1);
+    expect(within(section).queryByText(/接下来/)).not.toBeInTheDocument();
+
+    const items = within(section).getAllByRole("listitem");
+    expect(items).toHaveLength(4);
+    expect(items[0]).toHaveTextContent(/第 1 次/);
+    expect(items[1]).toHaveTextContent(/第 2 次/);
+    expect(items[1]).not.toHaveTextContent(/接下来/);
+    expect(items[2]).toHaveTextContent(/省略.*5/);
+    expect(items[3]).toHaveTextContent(/第 7 次/);
     expect(within(section).getByTestId("portal-route-stopped")).toHaveTextContent(
       /用尽|无更多|耗尽/,
     );
+  });
+
+  test("places omitted marker before first step when n starts above 1", async () => {
+    vi.spyOn(portalClient, "get").mockResolvedValue({
+      id: 101,
+      attempts: [
+        {
+          n: 4,
+          provider: "OpenAI",
+          account: 2,
+          change: "switched_account",
+          at: "2026-12-24T10:00:02.000+08:00",
+          duration_ms: 350,
+          outcome: "failed",
+          status: 502,
+          reason: "upstream_error",
+        },
+        {
+          n: 5,
+          provider: "OpenAI",
+          account: 2,
+          change: "same_account",
+          at: "2026-12-24T10:00:02.600+08:00",
+          duration_ms: 300,
+          outcome: "success",
+        },
+      ],
+      stopped: "succeeded",
+      omitted: 3,
+    });
+    const user = userEvent.setup();
+    renderSection(true);
+    await expandFirstRow(user);
+
+    const section = await screen.findByTestId("portal-route-timeline");
+    expect(within(section).getByText("5 次尝试")).toBeInTheDocument();
+    const items = within(section).getAllByRole("listitem");
+    expect(items).toHaveLength(3);
+    expect(items[0]).toHaveTextContent(/省略.*3/);
+    expect(items[1]).toHaveTextContent(/第 4 次/);
+    expect(items[2]).toHaveTextContent(/第 5 次/);
   });
 
   test("renders compact single line for first-try success", async () => {
