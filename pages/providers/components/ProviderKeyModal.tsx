@@ -722,6 +722,7 @@ export function ProviderKeyModal({
 
           <TabsContent value="request">
             <ProviderKeyRequestTab
+              key={editKeyIndex === null ? `new-${editKeyType}` : `${editKeyType}-${editKeyIndex}`}
               keyDraft={keyDraft}
               setKeyDraft={setKeyDraft}
               editKeyType={editKeyType}

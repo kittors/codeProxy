@@ -121,6 +121,14 @@ export {
   subscribeChannelCoolingSupport,
 } from "./endpoints/channel-cooling";
 export {
+  isCodexToolBridgeSupported,
+  readCodexToolBridgeSupport,
+  rememberCodexToolBridgeSupport,
+  resetCodexToolBridgeSupport,
+  subscribeCodexToolBridgeSupport,
+  type CodexToolBridgeProvider,
+} from "./endpoints/codex-tool-bridge";
+export {
   loopGuardApi,
   normalizeLoopGuardKey,
   normalizeLoopGuardTenant,

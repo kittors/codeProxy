@@ -150,7 +150,11 @@ export function UnlistedModelRulesSection({
                   <CountBadge surface="raised">{activeWildcardTotal}</CountBadge>
                 </div>
                 <p className="text-xs leading-4 text-sn-label3">
-                  {t("channel_groups_page.models_rule_wildcard_group_hint")}
+                  {t(
+                    unlistedTotal > 0
+                      ? "channel_groups_page.models_rule_wildcard_group_hint"
+                      : "channel_groups_page.models_rule_wildcard_group_hint_only",
+                  )}
                 </p>
               </div>
 

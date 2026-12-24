@@ -392,7 +392,6 @@ for (const cfg of [
   test(`models tab scrolls, separates active wildcards, and renders vendor icons (${cfg.width} ${cfg.theme})`, async ({
     page,
   }) => {
-    test.setTimeout(45_000);
     await page.setViewportSize({ width: cfg.width, height: 720 });
     await setupChannelGroupsMock(page, { theme: cfg.theme });
     const dialog = await openProductionGroupModelsTab(page);

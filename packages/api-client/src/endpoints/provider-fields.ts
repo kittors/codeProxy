@@ -67,6 +67,7 @@ export const OPENCODE_GO_KEY_WIRE_KEYS = [
   "excluded-models",
   "vision-fallback-model",
   "disable-cooling",
+  "codex-tool-bridge",
 ] as const;
 
 export const CLINE_KEY_WIRE_KEYS = [
@@ -152,6 +153,7 @@ export const OPENAI_PROVIDER_WIRE_KEYS = [
   "test-model",
   "api-key-entries",
   "disable-cooling",
+  "codex-tool-bridge",
 ] as const;
 
 const text = (value: unknown): string | undefined =>

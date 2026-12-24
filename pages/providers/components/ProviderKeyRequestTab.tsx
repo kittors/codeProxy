@@ -7,6 +7,7 @@ import { ToggleSwitch } from "@code-proxy/ui";
 import type { ProxyPoolEntry } from "@code-proxy/api-client/endpoints/proxies";
 import { ProxyPoolSelect, ProxyUrlInput } from "@features/proxy-pool";
 import { ChannelCoolingField, useChannelCoolingSupported } from "@features/channel-cooling";
+import { CodexToolBridgeSection } from "./CodexToolBridgeSection";
 import { ModerationProfileSelect } from "@features/content-moderation";
 import { useModerationPermissions } from "@app/providers/useModerationPermissions";
 import { KeyValueInputList } from "../KeyValueInputList";
@@ -335,6 +336,17 @@ export function ProviderKeyRequestTab({
             onChange={(coolingMode) => setKeyDraft((prev) => ({ ...prev, coolingMode }))}
           />
         </FieldGroup>
+      ) : null}
+
+      {isOpenCodeGo ? (
+        <CodexToolBridgeSection
+          provider="opencode-go-api-key"
+          checked={keyDraft.codexToolBridge}
+          present={keyDraft.codexToolBridgePresent}
+          onCheckedChange={(codexToolBridge) =>
+            setKeyDraft((prev) => ({ ...prev, codexToolBridge }))
+          }
+        />
       ) : null}
 
       {editKeyType === "claude" ? (
