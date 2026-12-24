@@ -195,7 +195,7 @@ export function UnassignedApiKeysSection({
         ? [
             {
               id: "actions",
-              header: t("common.actions"),
+              header: t("common.action"),
               align: "end" as const,
               width: 110,
               minWidth: 96,

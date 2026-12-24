@@ -187,6 +187,7 @@ describe("EndUsersPage unassigned API keys", () => {
 
     expect(betaRow).toHaveTextContent("sk-or");
     expect(betaRow).toHaveTextContent(/停用|禁用/);
+    expect(screen.getByRole("columnheader", { name: "操作" })).toBeInTheDocument();
     expect(screen.queryByRole("columnheader", { name: /最近使用|Last used/ })).not.toBeInTheDocument();
     expect(within(betaRow).queryByText("—")).not.toBeInTheDocument();
 
