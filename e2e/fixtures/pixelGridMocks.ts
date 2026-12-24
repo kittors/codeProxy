@@ -17,10 +17,23 @@ import {
 
 export { PIXEL_GRID_VIEWPORT };
 
-function buildStoredAppearance(uiScale: number | null) {
+export interface PixelGridAppearanceOverrides {
+  textScale?: number;
+  weightShift?: number;
+}
+
+function buildStoredAppearance(uiScale: number | null, overrides?: PixelGridAppearanceOverrides) {
+  const textScale = overrides?.textScale ?? 1;
+  const weightShift = overrides?.weightShift ?? 0;
   const vars: Record<string, string> = {};
   if (uiScale !== null) {
     vars["--sn-pref-ui-scale"] = String(uiScale);
+  }
+  if (textScale !== 1) {
+    vars["--sn-pref-text-scale"] = String(textScale);
+  }
+  if (weightShift !== 0) {
+    vars["--sn-pref-weight-shift"] = String(weightShift);
   }
   return {
     version: 2,
@@ -34,8 +47,8 @@ function buildStoredAppearance(uiScale: number | null) {
       controlRadius: "pill",
       barThickness: 8,
       uiScale,
-      textScale: 1,
-      weightShift: 0,
+      textScale,
+      weightShift,
     },
     attrs: {
       palette: "quiet",
@@ -46,8 +59,12 @@ function buildStoredAppearance(uiScale: number | null) {
   };
 }
 
-export async function setupPixelGridMocks(page: Page, uiScale: number | null): Promise<void> {
-  const storedAppearance = buildStoredAppearance(uiScale);
+export async function setupPixelGridMocks(
+  page: Page,
+  uiScale: number | null,
+  overrides?: PixelGridAppearanceOverrides,
+): Promise<void> {
+  const storedAppearance = buildStoredAppearance(uiScale, overrides);
 
   await page.addInitScript((appearance) => {
     localStorage.setItem(

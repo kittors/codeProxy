@@ -25,6 +25,7 @@ import {
   NumberFlow,
   PageHeader,
   buttonClassName,
+  useAppearance,
   useSensitiveDataMasking,
   useToast,
   type MultiSelectOption,
@@ -310,6 +311,7 @@ export function EndUsersPage() {
     [capabilities.ownedKeyAdmin, notify, t, usageView],
   );
 
+  const { settings: appearance } = useAppearance();
   const quotaColumnSizing = useMemo(
     () =>
       measureQuotaColumnWidths(
@@ -319,10 +321,11 @@ export function EndUsersPage() {
           inFlight: user["quota-usage"]?.["in-flight"],
         })),
         t,
+        appearance,
       ),
-    // 语言切换会改变「日」/「День」等标签长度，必须重算额度文字宽度。
+    // 语言切换或外观（缩放、文字大小、字重）变化时都要重算额度文字宽度。
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [i18n.resolvedLanguage, pageUsers, t],
+    [appearance.textScale, appearance.uiScale, appearance.weightShift, i18n.resolvedLanguage, pageUsers, t],
   );
 
   const columns = useMemo(

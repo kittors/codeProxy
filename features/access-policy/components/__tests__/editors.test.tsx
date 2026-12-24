@@ -215,6 +215,72 @@ describe("access policy editors", () => {
     }
   });
 
+  test("measureQuotaColumnWidths scales font size, cap, and weight shift from appearance settings", async () => {
+    vi.resetModules();
+    const seenFonts: string[] = [];
+    const ctx = {
+      font: "",
+      measureText: (text: string) => {
+        seenFonts.push(ctx.font);
+        const match = ctx.font.match(/^(\d+)\s+([\d.]+)px\s/);
+        const weight = match ? Number(match[1]) : 400;
+        const size = match ? Number(match[2]) : 12;
+        const weightFactor = weight >= 700 ? 1.12 : weight >= 500 ? 1.05 : 1;
+        return { width: text.length * size * 0.65 * weightFactor };
+      },
+    };
+    const origUserAgent = navigator.userAgent;
+    Object.defineProperty(navigator, "userAgent", { value: "vitest-canvas", configurable: true });
+    const getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, "getContext")
+      .mockReturnValue(ctx as unknown as CanvasRenderingContext2D);
+    try {
+      const { measureQuotaColumnWidths } = await import("../QuotaUsageCell");
+      const hasFont = (weight: number, size: number) =>
+        seenFonts.some((font) => {
+          const match = font.match(/^(\d+)\s+([\d.]+)px\s/);
+          return match !== null && Number(match[1]) === weight && Math.abs(Number(match[2]) - size) < 1e-4;
+        });
+
+      const limits = emptyQuotaMatrix();
+      limits.cost.day = 200000;
+      const usage = emptyQuotaMatrix();
+      usage.cost.day = 123456.78;
+      const row = [{ limits, usage }];
+      const t = (key: string) => (key.endsWith(".day") ? "Day" : key);
+
+      const base = measureQuotaColumnWidths(row, t, { uiScale: 1, textScale: 1, weightShift: 0 });
+      expect(hasFont(600, 12)).toBe(true);
+      expect(hasFont(400, 12)).toBe(true);
+      expect(base.textWidth).toBe(144);
+
+      seenFonts.length = 0;
+      const enlarged = measureQuotaColumnWidths(row, t, { uiScale: 1, textScale: 1.2, weightShift: 0 });
+      expect(hasFont(600, 14.4)).toBe(true);
+      expect(hasFont(400, 14.4)).toBe(true);
+      expect(enlarged.textWidth).toBe(Math.ceil(144 * 1.2));
+      expect(enlarged.twoColMinWidth).toBe(2 * enlarged.textWidth + 56);
+
+      // 字重偏移 +100 会同时把标签和数值的测量字重推高到 700 / 500 并影响测得的宽度。
+      const shortLimits = emptyQuotaMatrix();
+      shortLimits.cost.day = 150;
+      const shortUsage = emptyQuotaMatrix();
+      shortUsage.cost.day = 2;
+      const shortRow = [{ limits: shortLimits, usage: shortUsage }];
+      seenFonts.length = 0;
+      const normalWeight = measureQuotaColumnWidths(shortRow, t, { uiScale: 1, textScale: 1, weightShift: 0 });
+      seenFonts.length = 0;
+      const heavierWeight = measureQuotaColumnWidths(shortRow, t, { uiScale: 1, textScale: 1, weightShift: 100 });
+      expect(hasFont(700, 12)).toBe(true);
+      expect(hasFont(500, 12)).toBe(true);
+      expect(heavierWeight.textWidth).toBeGreaterThan(normalWeight.textWidth);
+    } finally {
+      getContextSpy.mockRestore();
+      Object.defineProperty(navigator, "userAgent", { value: origUserAgent, configurable: true });
+      vi.resetModules();
+    }
+  });
+
   test("the matrix tells what is used, what requests in flight hold and the limit apart", () => {
     const usage = emptyQuotaMatrix();
     usage.cost.day = 4;

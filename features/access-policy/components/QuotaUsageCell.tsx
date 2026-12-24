@@ -9,7 +9,7 @@ import {
   type QuotaMetric,
   type QuotaWindow,
 } from "@code-proxy/api-client";
-import { HoverTooltip, Tag, cn } from "@code-proxy/ui";
+import { HoverTooltip, Tag, cn, useAppearance } from "@code-proxy/ui";
 import {
   USAGE_BAR_FILL,
   USAGE_BAR_TRACK,
@@ -30,10 +30,16 @@ const WIDE_MIN_BAR_WIDTH = 48;
 const WIDE_TWO_COL_FIXED_WIDTH = 56;
 
 export interface QuotaColumnSizing {
-  /** 窄列单行模式下文字轨道宽度（px，已按当前根字号缩放，上限 144px * scale）。 */
+  /** 窄列单行模式下文字轨道宽度（px，已按当前缩放与文字大小计算，上限 144px * scale * textScale）。 */
   textWidth: number;
-  /** 允许切到双列并排的最小容器宽度（px，已按当前根字号缩放）。 */
+  /** 允许切到双列并排的最小容器宽度（px，已按当前缩放与文字大小计算）。 */
   twoColMinWidth: number;
+}
+
+export interface QuotaTypography {
+  uiScale?: number | null;
+  textScale?: number;
+  weightShift?: number;
 }
 
 const readRootScale = (): number => {
@@ -42,8 +48,41 @@ const readRootScale = (): number => {
   return Number.isFinite(fontSize) && fontSize > 0 ? fontSize / 16 : 1;
 };
 
-const defaultQuotaColumnSizing = (scale = readRootScale()): QuotaColumnSizing => {
-  const maxTextWidth = Math.ceil(DEFAULT_MAX_TEXT_WIDTH * scale);
+const readUiScale = (appearance?: QuotaTypography): number => {
+  if (typeof appearance?.uiScale === "number" && Number.isFinite(appearance.uiScale) && appearance.uiScale > 0) {
+    return appearance.uiScale;
+  }
+  const rootScale = readRootScale();
+  if (appearance && appearance.uiScale === null && typeof document !== "undefined") {
+    // Provider 刚把 uiScale 切回 null 时，useLayoutEffect 还没移除旧变量，先按旧值还原浏览器基准缩放。
+    const applied = Number.parseFloat(document.documentElement.style.getPropertyValue("--sn-pref-ui-scale"));
+    if (Number.isFinite(applied) && applied > 0) return rootScale / applied;
+  }
+  return rootScale;
+};
+
+const readTextScale = (appearance?: QuotaTypography): number => {
+  if (typeof appearance?.textScale === "number" && Number.isFinite(appearance.textScale) && appearance.textScale > 0) {
+    return appearance.textScale;
+  }
+  if (typeof document === "undefined") return 1;
+  const value = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sn-pref-text-scale"));
+  return Number.isFinite(value) && value > 0 ? value : 1;
+};
+
+const readWeightShift = (appearance?: QuotaTypography): number => {
+  if (typeof appearance?.weightShift === "number" && Number.isFinite(appearance.weightShift)) {
+    return appearance.weightShift;
+  }
+  if (typeof document === "undefined") return 0;
+  const value = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sn-pref-weight-shift"));
+  return Number.isFinite(value) ? value : 0;
+};
+
+const clampWeight = (base: number, shift: number): number => Math.min(900, Math.max(100, Math.round(base + shift)));
+
+const defaultQuotaColumnSizing = (scale = readRootScale(), textScale = readTextScale()): QuotaColumnSizing => {
+  const maxTextWidth = Math.ceil(DEFAULT_MAX_TEXT_WIDTH * scale * textScale);
   return {
     textWidth: maxTextWidth,
     twoColMinWidth: 2 * Math.max(maxTextWidth, Math.ceil(WIDE_MIN_BAR_WIDTH * scale)) + Math.ceil(WIDE_TWO_COL_FIXED_WIDTH * scale),
@@ -74,14 +113,20 @@ const formatQuotaCellValue = (cell: CellUsage): string =>
 export function measureQuotaColumnWidths(
   rows: ReadonlyArray<{ limits: QuotaMatrix; usage?: QuotaMatrix; inFlight?: InFlightUsage }>,
   t: (key: string, options?: Record<string, unknown>) => string,
+  appearance?: QuotaTypography,
 ): QuotaColumnSizing {
-  const scale = readRootScale();
-  const maxTextWidth = Math.ceil(DEFAULT_MAX_TEXT_WIDTH * scale);
+  const scale = readUiScale(appearance);
+  const textScale = readTextScale(appearance);
+  const weightShift = readWeightShift(appearance);
+  const maxTextWidth = Math.ceil(DEFAULT_MAX_TEXT_WIDTH * scale * textScale);
   const ctx = getMeasureContext();
-  if (!ctx) return defaultQuotaColumnSizing(scale);
+  if (!ctx) return defaultQuotaColumnSizing(scale, textScale);
 
   const fontFamily = getComputedStyle(document.body).fontFamily || "sans-serif";
-  const fontSizePx = 12 * scale;
+  // 页面上 text-xs 跟随 --sn-pref-text-scale，字重跟随 --sn-pref-weight-shift；图标（svg.sn-ic）与间距只跟随 --ui-scale。
+  const fontSizePx = 12 * scale * textScale;
+  const labelWeight = clampWeight(600, weightShift);
+  const valueWeight = clampWeight(400, weightShift);
   let narrowMax = 0;
   let wideMax = 0;
 
@@ -90,11 +135,11 @@ export function measureQuotaColumnWidths(
     const value = formatQuotaCellValue(cell);
     // 等宽数字场景下 '0' 比窄数字宽，同时测原串和等宽样本取较大值，防止亚像素截断。
     const tabularSample = value.replace(/\d/g, "0");
-    ctx.font = `600 ${fontSizePx}px ${fontFamily}`;
+    ctx.font = `${labelWeight} ${fontSizePx}px ${fontFamily}`;
     const labelWidth = ctx.measureText(label).width;
-    ctx.font = `400 ${fontSizePx}px ${fontFamily}`;
+    ctx.font = `${valueWeight} ${fontSizePx}px ${fontFamily}`;
     const valueWidth = Math.max(ctx.measureText(value).width, ctx.measureText(tabularSample).width);
-    return Math.ceil(12 + 8 * scale + labelWidth + valueWidth + 2 * scale);
+    return Math.ceil(12 * scale + 8 * scale + labelWidth + valueWidth + 2 * scale);
   };
 
   for (const row of rows) {
@@ -267,9 +312,11 @@ export function QuotaUsageCell({
   className?: string;
 }) {
   const { t } = useTranslation();
+  const { settings: appearance } = useAppearance();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [compactSingle, setCompactSingle] = useState(false);
-  const resolvedSizing = columnSizing ?? defaultQuotaColumnSizing();
+  const resolvedSizing =
+    columnSizing ?? defaultQuotaColumnSizing(readUiScale(appearance), readTextScale(appearance));
   const { textWidth, twoColMinWidth } = resolvedSizing;
 
   useLayoutEffect(() => {

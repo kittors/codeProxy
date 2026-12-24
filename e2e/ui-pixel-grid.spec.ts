@@ -207,3 +207,36 @@ test("门户账号 1280×720：额度进度条不短于 45px 且左右缘对齐"
   expect(leftSpread).toBeLessThanOrEqual(0.5);
   expect(rightSpread).toBeLessThanOrEqual(0.5);
 });
+
+test("门户账号 1280×720：文字大小 1.2 时额度文字不裁且进度条对齐", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await setupPixelGridMocks(page, null, { textScale: 1.2 });
+  await page.goto("/#/access/end-users");
+  await expect(page.locator("tr[data-row-key]").first()).toBeVisible({ timeout: 15_000 });
+
+  const result = await page.evaluate(() => {
+    const textEls = [...document.querySelectorAll<HTMLElement>("[data-quota-layout] span.truncate")];
+    const clips = textEls
+      .filter((el) => el.scrollWidth > el.clientWidth + 0.5)
+      .map((el) => ({ text: el.textContent, sw: el.scrollWidth, cw: el.clientWidth }));
+    const bars = [...document.querySelectorAll<HTMLElement>("[data-quota-layout] .h-1.rounded-full")].map((el) => {
+      const r = el.getBoundingClientRect();
+      return { left: r.left, right: r.right, width: r.width };
+    });
+    return {
+      textCount: textEls.length,
+      clips,
+      barCount: bars.length,
+      minWidth: bars.length ? Math.min(...bars.map((b) => b.width)) : 0,
+      leftSpread: bars.length ? Math.max(...bars.map((b) => b.left)) - Math.min(...bars.map((b) => b.left)) : 0,
+      rightSpread: bars.length ? Math.max(...bars.map((b) => b.right)) - Math.min(...bars.map((b) => b.right)) : 0,
+    };
+  });
+
+  expect(result.textCount).toBeGreaterThan(0);
+  expect(result.clips).toEqual([]);
+  expect(result.barCount).toBeGreaterThan(0);
+  expect(result.minWidth).toBeGreaterThanOrEqual(24);
+  expect(result.leftSpread).toBeLessThanOrEqual(0.5);
+  expect(result.rightSpread).toBeLessThanOrEqual(0.5);
+});
