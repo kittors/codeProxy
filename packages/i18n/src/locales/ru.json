@@ -3725,7 +3725,7 @@
     "auto_allow_new_models_off_hint": "Фиксированный список: только отмеченные модели, новые модели отклоняются.",
     "auto_allow_new_models_off_following_hint": "Фиксированный список: отмеченные модели плюс текущие и новые модели Codex (OpenAI).",
     "auto_allow_new_models_unsupported": "Эта версия бэкенда не поддерживает исключения: сохраняется только фиксированный список. Обновите CliRelay, чтобы включить автоматическое разрешение.",
-    "follow_upstream_models_label": "Новые модели вышестоящего сервиса",
+    "follow_upstream_models_label": "Следовать за новыми моделями апстрима",
     "follow_upstream_models_hint": "Разрешает текущие и новые модели Codex (OpenAI) даже без отметки.",
     "follow_upstream_models_preview_off": "После включения будут также разрешены: {{models}}",
     "follow_upstream_models_preview_on": "Сейчас дополнительно разрешены: {{models}}",
