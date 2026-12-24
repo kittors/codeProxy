@@ -513,7 +513,7 @@ export function useAuthFilesFilesPresentation({
       {
         id: "modified",
         header: t("auth_files.file_modified"),
-        width: GRID_WIDTH.metric,
+        width: GRID_WIDTH.timestamp,
         cell: (file) => (
           <span className="text-xs tabular-nums text-slate-700 dark:text-white/70">
             {formatModified(file)}
