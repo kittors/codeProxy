@@ -3457,6 +3457,7 @@
     "agent_hint": "The client that sent the request (Claude Code, Codex, Cursor…), recognised from its User-Agent header. Hover a cell for the raw User-Agent.",
     "agent_unknown": "Unknown",
     "user_agent": "User-Agent",
+    "user_agent_missing": "No User-Agent recorded",
     "client_browser": "Browser",
     "cache_read_tokens": "Cache read",
     "cache_miss": "Not cached",

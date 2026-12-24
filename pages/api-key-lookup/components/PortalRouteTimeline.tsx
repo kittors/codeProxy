@@ -201,6 +201,12 @@ export function PortalRouteTimeline({ logId }: { logId: string }) {
           return first.n > 1 ? 0 : trace.attempts.length;
         })()
       : -1;
+  // `omitted` counts every trace step the backend dropped, queueing included; the attempt numbers
+  // around the gap tell how many attempts are really missing.
+  const attemptAfterGap = trace.attempts[omittedIndex];
+  const omittedAttempts = attemptAfterGap
+    ? attemptAfterGap.n - (trace.attempts[omittedIndex - 1]?.n ?? 0) - 1
+    : trace.omitted;
   const omittedRow =
     trace.omitted > 0 ? (
       <li className={STEP_ROW}>
@@ -209,7 +215,7 @@ export function PortalRouteTimeline({ logId }: { logId: string }) {
         </span>
         <span />
         <span className="text-xs text-sn-label3">
-          {t("apikey_lookup.route_trace.omitted", { count: trace.omitted })}
+          {t("apikey_lookup.route_trace.omitted", { count: omittedAttempts })}
         </span>
       </li>
     ) : null;

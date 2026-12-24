@@ -8134,6 +8134,7 @@
     "agent_hint": "Клиент, отправивший запрос (Claude Code, Codex, Cursor…), определяется по заголовку User-Agent. Наведите на ячейку, чтобы увидеть исходный User-Agent.",
     "agent_unknown": "Неизвестно",
     "user_agent": "Заголовок User-Agent",
+    "user_agent_missing": "User-Agent не записан",
     "client_browser": "Браузер",
     "cache_read_tokens": "Чтение из кэша",
     "cache_miss": "Без кэша",

@@ -305,7 +305,9 @@ describe("PublicLogsSection retry route timeline", () => {
     expect(items[0]).toHaveTextContent(/第 1 次/);
     expect(items[1]).toHaveTextContent(/第 2 次/);
     expect(items[1]).not.toHaveTextContent(/接下来/);
-    expect(items[2]).toHaveTextContent(/省略.*5/);
+    // Attempts 3–6 are missing; the other dropped step was not an attempt.
+    expect(items[2]).toHaveTextContent(/省略.*4/);
+    expect(screen.queryByText(/request_logs\./)).not.toBeInTheDocument();
     expect(items[3]).toHaveTextContent(/第 7 次/);
     expect(within(section).getByTestId("portal-route-stopped")).toHaveTextContent(
       /用尽|无更多|耗尽/,

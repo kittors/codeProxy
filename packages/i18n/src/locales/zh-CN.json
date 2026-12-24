@@ -3761,6 +3761,7 @@
     "agent_hint": "发起请求的客户端（Claude Code、Codex、Cursor……），由请求头里的 User-Agent 识别；悬停单元格看原始 User-Agent",
     "agent_unknown": "未知",
     "user_agent": "User-Agent",
+    "user_agent_missing": "未记录 User-Agent",
     "client_browser": "浏览器",
     "cache_read_tokens": "缓存读取",
     "cache_miss": "未命中",
