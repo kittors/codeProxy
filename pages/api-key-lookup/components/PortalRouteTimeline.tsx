@@ -29,7 +29,9 @@ const KNOWN_STOPPED = new Set([
   "unknown",
 ]);
 
-const DOT_TONE: Record<TagTone, string> = {
+type RouteTone = Extract<TagTone, "neutral" | "info" | "warn" | "ok" | "bad">;
+
+const DOT_TONE: Record<RouteTone, string> = {
   neutral: "bg-sn-label-off",
   info: "bg-sky-500",
   warn: "bg-amber-500",
@@ -66,7 +68,7 @@ function formatClock(iso: string, reference: string, language?: string): string 
   }
 }
 
-function outcomeTone(outcome: string): TagTone {
+function outcomeTone(outcome: string): RouteTone {
   if (outcome === "success") return "ok";
   if (outcome === "failed") return "bad";
   if (outcome === "cancelled") return "neutral";

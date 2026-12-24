@@ -37,7 +37,7 @@ function makeRow(overrides: Partial<RequestLogsRow> = {}): RequestLogsRow {
     firstTokenText: "400ms",
     inputTokens: 120,
     cachedTokens: 0,
-    cacheUse: { kind: "none" },
+    cacheUse: { kind: "legacy", cachedTokens: 0 },
     outputTokens: 60,
     totalTokens: 180,
     promptTokens: 120,
