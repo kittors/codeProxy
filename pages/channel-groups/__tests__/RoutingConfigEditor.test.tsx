@@ -716,6 +716,57 @@ describe("RoutingConfigEditor", () => {
     });
   });
 
+  test("separates active wildcard rules from unlisted entries and preserves them on remove all", async () => {
+    await i18n.changeLanguage("zh-CN");
+    const user = userEvent.setup();
+    const loadModelsForChannels = vi.fn(
+      async (): Promise<string[]> => [
+        "grok-4.6",
+        "grok-imagine-video-1.5",
+        "grok-imagine-image-1",
+      ],
+    );
+
+    render(
+      <Harness
+        initialValues={xaiPool({
+          excludedModels: ["grok-imagine-*", "claude-legacy-*", "grok-old"],
+        })}
+        loadModelsForChannels={loadModelsForChannels}
+        modelExclusionsSupported
+      />,
+    );
+    await openXaiPoolModels(user);
+
+    const toggle = await screen.findByTestId("unlisted-rules-toggle");
+    expect(toggle).toHaveTextContent("2 个条目当前没有渠道提供，1 条通配规则生效中");
+    await user.click(toggle);
+
+    const wildcardGroup = screen.getByTestId("unlisted-rules-group-wildcard");
+    const excludedGroup = screen.getByTestId("unlisted-rules-group-excluded");
+    expect(within(wildcardGroup).getByText("grok-imagine-*")).toBeInTheDocument();
+    expect(within(wildcardGroup).getByText("匹配 2 个")).toBeInTheDocument();
+    expect(within(wildcardGroup).queryByRole("button", { name: "全部移除" })).not.toBeInTheDocument();
+
+    expect(within(excludedGroup).getByText("claude-legacy-*")).toBeInTheDocument();
+    expect(within(excludedGroup).getByText("通配")).toBeInTheDocument();
+    expect(within(excludedGroup).getByText("grok-old")).toBeInTheDocument();
+    expect(within(excludedGroup).queryByText("grok-imagine-*")).not.toBeInTheDocument();
+
+    await user.click(within(excludedGroup).getByTestId("unlisted-rules-remove-all-excluded"));
+    const confirmDialog = await screen.findByRole("dialog", { name: "移除全部未提供的已排除条目？" });
+    await user.click(within(confirmDialog).getByRole("button", { name: "全部移除" }));
+
+    expect(screen.queryByTestId("unlisted-rules-group-excluded")).not.toBeInTheDocument();
+    expect(screen.getByTestId("unlisted-rules-toggle")).toHaveTextContent("1 条通配排除规则正在生效");
+    expect(within(screen.getByTestId("unlisted-rules-group-wildcard")).getByText("grok-imagine-*")).toBeInTheDocument();
+    expect(screen.getByLabelText("grok-imagine-video-1.5")).not.toBeChecked();
+    expect(screen.getByLabelText("grok-imagine-video-1.5")).toBeDisabled();
+
+    await user.click(screen.getByRole("button", { name: "保存" }));
+    expect(savedLists()).toEqual({ allowed: "", excluded: "grok-imagine-*" });
+  });
+
   // Loading used to keep only the exclusions and rewrite the rest, so saving a
   // group that had both lists, from any tab, dropped its allow list.
   test("keeps both lists of a group that has them", async () => {
@@ -891,7 +942,9 @@ describe("RoutingConfigEditor", () => {
     expect(covered).toBeDisabled();
     expect(covered).toHaveAttribute("title", expect.stringContaining("grok-imagine-*"));
 
-    await user.click(screen.getByTestId("unlisted-rules-toggle"));
+    const toggle = screen.getByTestId("unlisted-rules-toggle");
+    expect(toggle).toHaveTextContent("1 条通配排除规则正在生效");
+    await user.click(toggle);
     await user.click(screen.getByRole("button", { name: "移除 grok-imagine-*" }));
     expect(screen.getByLabelText("grok-imagine-video-1.5")).toBeChecked();
     await user.click(screen.getByRole("button", { name: "保存" }));

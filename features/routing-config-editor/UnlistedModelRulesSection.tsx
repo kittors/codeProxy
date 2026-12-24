@@ -10,7 +10,7 @@ import {
   Tag,
   cn,
 } from "@code-proxy/ui";
-import type { ModelListName } from "./modelSelectionDraft";
+import type { ActiveWildcardExclusion, ModelListName } from "./modelSelectionDraft";
 
 type RuleItem = {
   entry: string;
@@ -26,7 +26,8 @@ type RuleGroup = {
 
 export interface UnlistedModelRulesSectionProps {
   allowedEntries: readonly string[];
-  wildcardExclusions: readonly string[];
+  activeWildcardExclusions: readonly ActiveWildcardExclusion[];
+  unlistedWildcardExclusions: readonly string[];
   unlistedExclusions: readonly string[];
   disabled?: boolean;
   onRemove: (list: ModelListName, entry: string) => void;
@@ -34,12 +35,14 @@ export interface UnlistedModelRulesSectionProps {
 }
 
 /**
- * 失效与通配规则区：平时收成一行中性信息，避免把模型选择表格挤出视口；
- * 展开后按「已允许 / 已排除」分组并排成等宽网格，每组支持二次确认后的全部移除。
+ * 生效通配规则与当前未提供条目区：平时收成一行中性信息，避免把模型选择表格挤出视口；
+ * 展开后将匹配到现有模型的通配规则单独成组（不受「全部移除」影响），未提供条目按
+ * 「已允许 / 已排除」分组并排成等宽网格，每组支持二次确认后的全部移除。
  */
 export function UnlistedModelRulesSection({
   allowedEntries,
-  wildcardExclusions,
+  activeWildcardExclusions,
+  unlistedWildcardExclusions,
   unlistedExclusions,
   disabled,
   onRemove,
@@ -60,7 +63,7 @@ export function UnlistedModelRulesSection({
       });
     }
     const excludedItems: RuleItem[] = [
-      ...wildcardExclusions.map((entry) => ({ entry, wildcard: true })),
+      ...unlistedWildcardExclusions.map((entry) => ({ entry, wildcard: true })),
       ...unlistedExclusions.map((entry) => ({ entry })),
     ];
     if (excludedItems.length > 0) {
@@ -72,19 +75,38 @@ export function UnlistedModelRulesSection({
       });
     }
     return result;
-  }, [allowedEntries, unlistedExclusions, wildcardExclusions]);
+  }, [allowedEntries, unlistedExclusions, unlistedWildcardExclusions]);
 
-  const total = useMemo(() => groups.reduce((sum, group) => sum + group.items.length, 0), [groups]);
+  const unlistedTotal = useMemo(
+    () => groups.reduce((sum, group) => sum + group.items.length, 0),
+    [groups],
+  );
+  const activeWildcardTotal = activeWildcardExclusions.length;
+  const total = unlistedTotal + activeWildcardTotal;
   const pendingGroup = confirmGroup
     ? (groups.find((group) => group.list === confirmGroup) ?? null)
     : null;
+
+  const summaryText =
+    unlistedTotal > 0 && activeWildcardTotal > 0
+      ? t("channel_groups_page.models_outside_and_wildcard_summary", {
+          unlistedCount: unlistedTotal,
+          wildcardCount: activeWildcardTotal,
+        })
+      : activeWildcardTotal > 0
+        ? t("channel_groups_page.models_wildcard_rules_only_summary", {
+            count: activeWildcardTotal,
+          })
+        : t("channel_groups_page.models_outside_list_summary", { count: unlistedTotal });
 
   useEffect(() => {
     if (total === 0) {
       setExpanded(false);
       setConfirmGroup(null);
+    } else if (confirmGroup && !groups.some((group) => group.list === confirmGroup)) {
+      setConfirmGroup(null);
     }
-  }, [total]);
+  }, [confirmGroup, groups, total]);
 
   if (total === 0) return null;
 
@@ -102,9 +124,7 @@ export function UnlistedModelRulesSection({
       >
         <span className="flex min-w-0 items-center gap-2">
           <Info size={16} className="shrink-0 text-sn-label3" />
-          <span className="truncate font-medium text-sn-label2">
-            {t("channel_groups_page.models_outside_list_summary", { count: total })}
-          </span>
+          <span className="truncate font-medium text-sn-label2">{summaryText}</span>
         </span>
         <ChevronDown
           size={16}
@@ -120,9 +140,59 @@ export function UnlistedModelRulesSection({
           data-testid="unlisted-rules-panel"
           className="space-y-4 border-t border-sn-line px-4 pt-3 pb-4"
         >
-          <p className="text-xs leading-5 text-sn-label3">
-            {t("channel_groups_page.models_outside_list_hint")}
-          </p>
+          {unlistedTotal > 0 ? (
+            <p className="text-xs leading-5 text-sn-label3">
+              {t("channel_groups_page.models_outside_list_hint")}
+            </p>
+          ) : null}
+
+          {activeWildcardTotal > 0 ? (
+            <div data-testid="unlisted-rules-group-wildcard" className="space-y-2">
+              <div className="space-y-0.5">
+                <div className="flex min-w-0 items-center">
+                  <span className="text-xs font-medium text-sn-label2">
+                    {t("channel_groups_page.models_rule_group_wildcard")}
+                  </span>
+                  <CountBadge surface="raised">{activeWildcardTotal}</CountBadge>
+                </div>
+                <p className="text-xs leading-4 text-sn-label3">
+                  {t("channel_groups_page.models_rule_wildcard_group_hint")}
+                </p>
+              </div>
+
+              <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {activeWildcardExclusions.map((item) => (
+                  <li
+                    key={`wildcard:${item.entry}`}
+                    className="flex min-w-0 items-center gap-2 rounded-lg bg-sn-raised px-2 py-2"
+                  >
+                    <ModelIcon modelId={item.entry} size={16} />
+                    <OverflowTooltip content={item.entry} className="min-w-0 flex-1">
+                      <span className="block truncate font-mono text-xs text-sn-label">
+                        {item.entry}
+                      </span>
+                    </OverflowTooltip>
+                    <Tag tone="neutral" size="compact">
+                      {t("channel_groups_page.models_rule_wildcard_match_count", {
+                        count: item.matchedCount,
+                      })}
+                    </Tag>
+                    <button
+                      type="button"
+                      onClick={() => onRemove("excluded", item.entry)}
+                      disabled={disabled}
+                      aria-label={t("channel_groups_page.models_rule_remove", {
+                        rule: item.entry,
+                      })}
+                      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-sn-label3 transition-colors hover:bg-rose-500/10 hover:text-sn-danger focus-visible:outline-2 focus-visible:outline-sn-accent disabled:opacity-40"
+                    >
+                      <X size={12} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
 
           {groups.map((group) => (
             <div

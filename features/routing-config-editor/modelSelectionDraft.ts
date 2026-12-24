@@ -78,12 +78,20 @@ export type ModelSelectionDraft = {
 
 export type ModelListName = "allowed" | "excluded";
 
-/** Stored entries that the current model list cannot show as a row of their own. */
+/** A wildcard exclusion rule that matches at least one listed model right now. */
+export type ActiveWildcardExclusion = {
+  entry: string;
+  matchedCount: number;
+};
+
+/** Stored entries that the current model list cannot show as a row of their own, plus active wildcards. */
 export type ModelRulesOutsideList = {
-  /** Exclusions naming no listed model; kept so the model stays blocked when it returns. */
+  /** Exact exclusions naming no listed model; kept so the model stays blocked when it returns. */
   unlistedExclusions: string[];
-  /** Family rules such as "grok-imagine-*", which also cover models not listed yet. */
-  wildcardExclusions: string[];
+  /** Wildcard rules such as "grok-imagine-*" that match at least one currently listed model. */
+  activeWildcardExclusions: ActiveWildcardExclusion[];
+  /** Wildcard exclusion rules matching no currently listed model. */
+  unlistedWildcardExclusions: string[];
   /** Allow entries naming no listed model. */
   unlistedAllowed: string[];
 };
@@ -221,13 +229,25 @@ export function modelRulesOutsideList(
   modelOptionIds: readonly string[],
 ): ModelRulesOutsideList {
   const exclusions = selection.excludedModels.filter((entry) => !isExcludeAll(entry));
+  const activeWildcardExclusions: ActiveWildcardExclusion[] = [];
+  const unlistedWildcardExclusions: string[] = [];
+  for (const entry of exclusions) {
+    if (!isWildcardRule(entry)) continue;
+    const matchedCount = modelOptionIds.filter((id) => exclusionEntryMatchesModel(entry, id)).length;
+    if (matchedCount > 0) {
+      activeWildcardExclusions.push({ entry, matchedCount });
+    } else {
+      unlistedWildcardExclusions.push(entry);
+    }
+  }
   return {
     unlistedExclusions: exclusions.filter(
       (entry) =>
         !isWildcardRule(entry) &&
         !modelOptionIds.some((id) => exclusionEntryMatchesModel(entry, id)),
     ),
-    wildcardExclusions: exclusions.filter(isWildcardRule),
+    activeWildcardExclusions,
+    unlistedWildcardExclusions,
     // Under "*" the allow list serves nothing, and the next edit drops it.
     unlistedAllowed: excludesEveryModel(selection)
       ? []

@@ -218,7 +218,10 @@ describe("modelSelectionDraft", () => {
     expect(lockedModelRules(saved, CATALOG)).toEqual(
       new Map([["grok-imagine-video-1.5", "grok-imagine-*"]]),
     );
-    expect(modelRulesOutsideList(saved, CATALOG).wildcardExclusions).toEqual(["grok-imagine-*"]);
+    expect(modelRulesOutsideList(saved, CATALOG).activeWildcardExclusions).toEqual([
+      { entry: "grok-imagine-*", matchedCount: 1 },
+    ]);
+    expect(modelRulesOutsideList(saved, CATALOG).unlistedWildcardExclusions).toEqual([]);
     // Re-checking one member would delete a rule that also blocks future ones.
     expect(toggleModelSelection(saved, CATALOG, "grok-imagine-video-1.5", true)).toBe(saved);
     expect(serializeModelSelection(selectAllModels(saved, CATALOG)).excludedModels).toEqual([
@@ -227,6 +230,30 @@ describe("modelSelectionDraft", () => {
 
     const removed = removeModelRule(saved, "excluded", "grok-imagine-*");
     expect(selectedModelIds(removed, CATALOG)).toEqual(new Set(CATALOG));
+  });
+
+  test("splits active and unmatched wildcard exclusions with match counts", () => {
+    const catalog = ["grok-4.6", "grok-imagine-video-1.5", "grok-imagine-image-1"];
+    const saved = modelSelectionFromEntry(
+      {
+        excludedModels: ["grok-imagine-*", "claude-legacy-*", "retired-model"],
+      },
+      gate(true),
+    );
+    const outside = modelRulesOutsideList(saved, catalog);
+    expect(outside.activeWildcardExclusions).toEqual([
+      { entry: "grok-imagine-*", matchedCount: 2 },
+    ]);
+    expect(outside.unlistedWildcardExclusions).toEqual(["claude-legacy-*"]);
+    expect(outside.unlistedExclusions).toEqual(["retired-model"]);
+
+    const afterRemovingUnlisted = removeModelRules(saved, "excluded", [
+      ...outside.unlistedWildcardExclusions,
+      ...outside.unlistedExclusions,
+    ]);
+    expect(serializeModelSelection(afterRemovingUnlisted).excludedModels).toEqual([
+      "grok-imagine-*",
+    ]);
   });
 
   test("an exclusion covers every spelling of a model, so those rows move together", () => {

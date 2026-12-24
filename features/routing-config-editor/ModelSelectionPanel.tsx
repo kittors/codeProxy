@@ -364,7 +364,8 @@ export function ModelSelectionPanel({
       {listReady ? (
         <UnlistedModelRulesSection
           allowedEntries={outsideRules.unlistedAllowed}
-          wildcardExclusions={outsideRules.wildcardExclusions}
+          activeWildcardExclusions={outsideRules.activeWildcardExclusions}
+          unlistedWildcardExclusions={outsideRules.unlistedWildcardExclusions}
           unlistedExclusions={outsideRules.unlistedExclusions}
           disabled={disabled}
           onRemove={(list, entry) => onChange((current) => removeModelRule(current, list, entry))}
