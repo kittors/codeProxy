@@ -1374,7 +1374,16 @@ export function mountTable(wrap, o0 = {}, emit) {
     }
   };
   const applyW = (liveTotal = false) => {
-    for (const c of $$(":scope > colgroup > col[data-c]", table)) c.style.width = CW[c.dataset.c] ? CW[c.dataset.c] + "px" : "";
+    const cg = $(":scope > colgroup", table);
+    if (cg) {
+      // 前导列（勾选、展开、拖行把手）跟随缩放系数一并更新，避免动态改文字大小后固定列偏移与实际列宽错开。
+      for (const c of cg.children) {
+        if (c.dataset.c) c.style.width = CW[c.dataset.c] ? CW[c.dataset.c] + "px" : "";
+        else if (c.classList.contains("sn-c-pick") && o.selectColWidth != null) c.style.width = o.selectColWidth + "px";
+        else if (c.classList.contains("sn-c-exp") && o.expandColWidth != null) c.style.width = o.expandColWidth + "px";
+        else if (c.classList.contains("sn-c-ck-only") && o.reorderColWidth != null) c.style.width = o.reorderColWidth + "px";
+      }
+    }
     if (o.tableWidth != null && !liveTotal) table.style.width = px(o.tableWidth);
     else if (o.resizeMode === "single" || o.tableWidth != null) table.style.width = minWidthOf(M, CW, MINW) + "px";
     else table.style.minWidth = minWidthOf(M, CW, MINW) + "px";

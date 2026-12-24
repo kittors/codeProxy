@@ -240,3 +240,44 @@ test("门户账号 1280×720：文字大小 1.2 时额度文字不裁且进度�
   expect(result.leftSpread).toBeLessThanOrEqual(0.5);
   expect(result.rightSpread).toBeLessThanOrEqual(0.5);
 });
+
+test("门户账号 1280×720：文字大小 1.2 时消费列金额不裁", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await setupPixelGridMocks(page, null, { textScale: 1.2 });
+  await page.goto("/#/access/end-users");
+  await expect(page.locator("tr[data-row-key]").first()).toBeVisible({ timeout: 15_000 });
+
+  const result = await page.evaluate(() => {
+    const cells = [...document.querySelectorAll<HTMLElement>('tbody td[data-col="spend"]')];
+    const clips: Array<{ text: string; overflow: number }> = [];
+    for (const cell of cells) {
+      const style = getComputedStyle(cell);
+      const cellRect = cell.getBoundingClientRect();
+      const rightEdge = cellRect.right - (Number.parseFloat(style.paddingRight) || 0) + 0.5;
+      if (cell.scrollWidth > cell.clientWidth + 0.5) {
+        clips.push({ text: cell.innerText.trim(), overflow: cell.scrollWidth - cell.clientWidth });
+        continue;
+      }
+      for (const el of cell.querySelectorAll<HTMLElement>("span")) {
+        if (el.scrollWidth > el.clientWidth + 0.5) {
+          clips.push({ text: el.innerText.trim(), overflow: el.scrollWidth - el.clientWidth });
+        }
+      }
+      const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+      let node: Node | null;
+      while ((node = walker.nextNode())) {
+        if (!node.textContent?.trim()) continue;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        const rect = range.getBoundingClientRect();
+        if (rect.width > 0 && rect.right > rightEdge) {
+          clips.push({ text: node.textContent.trim(), overflow: rect.right - rightEdge });
+        }
+      }
+    }
+    return { cellCount: cells.length, clips };
+  });
+
+  expect(result.cellCount).toBeGreaterThan(0);
+  expect(result.clips).toEqual([]);
+});

@@ -246,9 +246,13 @@ export function DataGrid<T>({
     sync();
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(sync) : null;
     ro?.observe(scroller);
+    // 外观里改「文字大小」或根字号时表格框尺寸不变，靠监听 html 属性立即重算缩放与列宽。
+    const mo = typeof MutationObserver !== "undefined" ? new MutationObserver(sync) : null;
+    mo?.observe(document.documentElement, { attributes: true, attributeFilter: ["style", "class"] });
     window.addEventListener("resize", sync);
     return () => {
       ro?.disconnect();
+      mo?.disconnect();
       window.removeEventListener("resize", sync);
     };
   }, [syncViewportLayout]);
