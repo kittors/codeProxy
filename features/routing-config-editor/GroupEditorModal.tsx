@@ -15,6 +15,7 @@ import {
   GRID_WIDTH,
   GridRowActions,
   Modal,
+  ModelIcon,
   OverflowTooltip,
   ScrollArea,
   SearchableCheckboxMultiSelect,
@@ -29,6 +30,7 @@ import {
   gridRowActionsColumn,
   type DataGridColumn,
 } from "@code-proxy/ui";
+import { hasVendorIcon } from "@code-proxy/assets";
 import { DistributionField } from "./DistributionField";
 import { Field, InfoTooltip, renderChannelTags } from "./fields";
 import { StickyLimitFields, StreamGuardFields } from "./GroupLimitFields";
@@ -191,6 +193,8 @@ export function GroupEditorModal({
           const displayTags = readChannelDisplayTags(detail);
           const isStale = draftStaleChannelIds.has(channel.id);
           const isDisabled = isDisabledChannel(detail);
+          const iconModelId =
+            detail?.source && hasVendorIcon(detail.source) ? detail.source : channel.name;
           return (
             <OverflowTooltip content={channel.name} className="block min-w-0">
               <span className="block min-w-0 whitespace-nowrap">
@@ -203,6 +207,7 @@ export function GroupEditorModal({
                         : "text-sn-label"
                   }`}
                 >
+                  <ModelIcon modelId={iconModelId} size={16} />
                   <span className="truncate">{channel.name}</span>
                   {isStale ? (
                     <StatusTag tone="bad">{t("channel_groups_page.deleted_badge")}</StatusTag>

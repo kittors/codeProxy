@@ -24,9 +24,11 @@ import iconQwen from "@code-proxy/assets/icons/qwen.svg";
 import iconVertex from "@code-proxy/assets/icons/vertex.svg";
 
 const VENDOR_ICONS: Record<string, { light: string; dark: string }> = {
+  alibaba: { light: iconQwen, dark: iconQwen },
   amp: { light: iconAmp, dark: iconAmp },
   antigravity: { light: iconAntigravity, dark: iconAntigravity },
   anthropic: { light: iconClaude, dark: iconClaude },
+  chatgpt: { light: iconOpenaiLight, dark: iconOpenaiDark },
   claude: { light: iconClaude, dark: iconClaude },
   cline: { light: iconCline, dark: iconCline },
   codex: { light: iconCodex, dark: iconCodex },
@@ -34,6 +36,7 @@ const VENDOR_ICONS: Record<string, { light: string; dark: string }> = {
   gemini: { light: iconGemini, dark: iconGemini },
   "gemini-cli": { light: iconGemini, dark: iconGemini },
   glm: { light: iconGlm, dark: iconGlm },
+  google: { light: iconGemini, dark: iconGemini },
   gpt: { light: iconOpenaiLight, dark: iconOpenaiDark },
   grok: { light: iconGrok, dark: iconGrok },
   hunyuan: { light: iconHunyuan, dark: iconHunyuanDark },
@@ -43,6 +46,7 @@ const VENDOR_ICONS: Record<string, { light: string; dark: string }> = {
   kimi: { light: iconKimiLight, dark: iconKimiDark },
   mimo: { light: iconMimo, dark: iconMimo },
   minimax: { light: iconMinimax, dark: iconMinimax },
+  moonshot: { light: iconKimiLight, dark: iconKimiDark },
   ollama: { light: iconOllama, dark: iconOllama },
   o1: { light: iconOpenaiLight, dark: iconOpenaiDark },
   o3: { light: iconOpenaiLight, dark: iconOpenaiDark },
@@ -52,8 +56,10 @@ const VENDOR_ICONS: Record<string, { light: string; dark: string }> = {
   "opencode_go": { light: iconOpencodeLight, dark: iconOpencodeDark },
   openai: { light: iconOpenaiLight, dark: iconOpenaiDark },
   qwen: { light: iconQwen, dark: iconQwen },
+  tencent: { light: iconHunyuan, dark: iconHunyuanDark },
   vertex: { light: iconVertex, dark: iconVertex },
   xai: { light: iconGrok, dark: iconGrok },
+  zhipu: { light: iconGlm, dark: iconGlm },
 };
 
 /** Longer / more specific prefixes first so "gemini-cli" beats "gemini". */
@@ -61,12 +67,30 @@ const VENDOR_PREFIXES = Object.keys(VENDOR_ICONS).sort(
   (a, b) => b.length - a.length,
 );
 
+const OPENAI_O_SERIES_PATTERN = /^o\d/;
+
+function matchVendorToken(token: string): string {
+  const normalized = token.trim();
+  if (!normalized) return "";
+  if (VENDOR_ICONS[normalized]) return normalized;
+  for (const prefix of VENDOR_PREFIXES) {
+    if (normalized.startsWith(prefix)) return prefix;
+  }
+  if (OPENAI_O_SERIES_PATTERN.test(normalized)) return "openai";
+  return "";
+}
+
 function getVendorPrefix(modelId: string): string {
   const lower = modelId.toLowerCase().trim();
   if (!lower) return "";
-  if (VENDOR_ICONS[lower]) return lower;
-  for (const prefix of VENDOR_PREFIXES) {
-    if (lower.startsWith(prefix)) return prefix;
+  const direct = matchVendorToken(lower);
+  if (direct) return direct;
+  if (lower.includes("/")) {
+    const parts = lower.split("/").filter(Boolean);
+    for (let index = parts.length - 1; index >= 0; index -= 1) {
+      const matched = matchVendorToken(parts[index]!);
+      if (matched) return matched;
+    }
   }
   return "";
 }

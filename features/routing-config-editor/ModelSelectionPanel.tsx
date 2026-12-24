@@ -1,11 +1,10 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button, Callout, GRID_WIDTH, surface } from "@code-proxy/ui";
+import { Button, Callout, GRID_WIDTH, ModelIcon, surface } from "@code-proxy/ui";
 import { Checkbox } from "@code-proxy/ui";
 import { ToggleSwitch } from "@code-proxy/ui";
 import { OverflowTooltip } from "@code-proxy/ui";
 import { DataGrid, type DataGridColumn } from "@code-proxy/ui";
-import { VendorIcon } from "@code-proxy/assets";
 import { emptyModelPricing, formatModelPrice } from "@features/model-availability";
 import type { RoutingModelOption } from "./types";
 import { UnlistedModelRulesSection } from "./UnlistedModelRulesSection";
@@ -144,7 +143,7 @@ export function ModelSelectionPanel({
         grow: true,
         cell: (model) => (
           <div className="flex min-w-0 items-center gap-2">
-            <VendorIcon modelId={model.id} size={16} />
+            <ModelIcon modelId={model.id} size={16} />
             <div className="min-w-0">
               <OverflowTooltip content={model.id} className="block min-w-0">
                 <span className="block min-w-0 truncate font-medium">{model.id}</span>
@@ -253,14 +252,28 @@ export function ModelSelectionPanel({
             description={t("channel_groups_page.follow_upstream_models_hint")}
           />
           {upstreamPreview.length > 0 ? (
-            <p data-testid="follow-upstream-models-preview" className="text-xs text-sn-label2">
-              {t(
-                following
-                  ? "channel_groups_page.follow_upstream_models_preview_on"
-                  : "channel_groups_page.follow_upstream_models_preview_off",
-                { models: upstreamPreview.join(", ") },
-              )}
-            </p>
+            <div
+              data-testid="follow-upstream-models-preview"
+              className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-sn-label2"
+            >
+              <span>
+                {t(
+                  following
+                    ? "channel_groups_page.follow_upstream_models_preview_on"
+                    : "channel_groups_page.follow_upstream_models_preview_off",
+                  { models: "" },
+                )}
+              </span>
+              {upstreamPreview.map((model) => (
+                <span
+                  key={model}
+                  className="inline-flex min-w-0 items-center gap-1 font-mono text-sn-label"
+                >
+                  <ModelIcon modelId={model} size={14} />
+                  <span className="truncate">{model}</span>
+                </span>
+              ))}
+            </div>
           ) : null}
         </div>
       ) : null}

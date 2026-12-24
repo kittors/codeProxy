@@ -1,8 +1,15 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronDown, Info, X } from "@code-proxy/ui/icons";
-import { Button, ConfirmModal, CountBadge, OverflowTooltip, Tag, cn } from "@code-proxy/ui";
-import { VendorIcon } from "@code-proxy/assets";
+import {
+  Button,
+  ConfirmModal,
+  CountBadge,
+  ModelIcon,
+  OverflowTooltip,
+  Tag,
+  cn,
+} from "@code-proxy/ui";
 import type { ModelListName } from "./modelSelectionDraft";
 
 type RuleItem = {
@@ -138,7 +145,7 @@ export function UnlistedModelRulesSection({
                     key={`${group.list}:${item.entry}`}
                     className="flex min-w-0 items-center gap-2 rounded-lg bg-sn-raised px-2 py-2"
                   >
-                    <VendorIcon modelId={item.entry} size={16} />
+                    <ModelIcon modelId={item.entry} size={16} />
                     <OverflowTooltip content={item.entry} className="min-w-0 flex-1">
                       <span className="block truncate font-mono text-xs text-sn-label">
                         {item.entry}
