@@ -8,6 +8,7 @@ import {
   DataGrid,
   FormField,
   Modal,
+  ModelIcon,
   SearchableSelect,
   SegmentedControl,
   Select,
@@ -37,8 +38,14 @@ const FORM_ID = "virtual-model-form";
  * 否则会显示成占位符，看着像这个成员的模型丢了。
  */
 function optionsWithModel(options: SearchableSelectOption[], model: string) {
-  if (!model || options.some((option) => option.value === model)) return options;
-  return [{ value: model, label: model }, ...options];
+  const withIcons = options.map((option) =>
+    option.icon ? option : { ...option, icon: <ModelIcon modelId={option.value} size={14} /> },
+  );
+  if (!model || withIcons.some((option) => option.value === model)) return withIcons;
+  return [
+    { value: model, label: model, icon: <ModelIcon modelId={model} size={14} /> },
+    ...withIcons,
+  ];
 }
 
 interface VirtualModelEditorModalProps {

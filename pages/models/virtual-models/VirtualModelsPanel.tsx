@@ -16,6 +16,7 @@ import {
   ConfirmModal,
   DataGrid,
   GridRowActions,
+  ModelIcon,
   Tag,
   TextInput,
   gridRowActionsColumn,
@@ -94,7 +95,9 @@ export function VirtualModelsPanel() {
         const ids = Array.from(
           new Set((payload?.data ?? []).map((model) => model.id?.trim() ?? "").filter(Boolean)),
         ).sort((a, b) => a.localeCompare(b));
-        setModelOptions(ids.map((id) => ({ value: id, label: id })));
+        setModelOptions(
+          ids.map((id) => ({ value: id, label: id, icon: <ModelIcon modelId={id} size={14} /> })),
+        );
       })
       .catch(() => setModelOptions([]));
   }, [reload]);
@@ -182,6 +185,7 @@ export function VirtualModelsPanel() {
                   </span>
                 ) : null}
                 <Tag className="max-w-full colorful:bg-sky-50 colorful:text-sky-700 colorful:dark:bg-sky-500/15 colorful:dark:text-sky-200">
+                  <ModelIcon modelId={member.model} size={12} />
                   <span className="truncate font-mono leading-none">
                     {member.group ? memberRoute(member) : member.model}
                   </span>

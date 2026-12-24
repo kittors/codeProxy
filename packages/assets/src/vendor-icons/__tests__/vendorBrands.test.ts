@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { hasVendorIcon } from "../VendorIcon";
 import { registeredVendorBrands, vendorBrand, vendorBrandStyle } from "../vendorBrands";
 
 /*
@@ -115,4 +116,40 @@ describe("vendorBrandStyle", () => {
       "--brand-text-d": kiro!.textDark,
     });
   });
+});
+
+describe("hasVendorIcon", () => {
+  it.each([
+    "claude-opus-4-6",
+    "gemini-2.5-pro",
+    "gpt-5",
+    "o1-pro",
+    "o3",
+    "o4-mini",
+    "o5-preview",
+    "o10-mini",
+    "grok-4",
+    "kimi-k2",
+    "glm-4.6",
+    "qwen3-coder-plus",
+    "deepseek-r1",
+    "minimax-m2",
+    "custom/gpt-5",
+    "openai/custom-model",
+    "google",
+    "moonshot",
+    "zhipu",
+    "alibaba",
+    "tencent",
+    "chatgpt-4o-latest",
+  ])("recognizes %s", (modelId) => {
+    expect(hasVendorIcon(modelId)).toBe(true);
+  });
+
+  it.each(["acme-custom-1", "custom/acme-archived", "internal-relay-01", ""])(
+    "returns false for unknown model %s",
+    (modelId) => {
+      expect(hasVendorIcon(modelId)).toBe(false);
+    },
+  );
 });
