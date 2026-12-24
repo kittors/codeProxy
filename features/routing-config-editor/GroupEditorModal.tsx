@@ -625,18 +625,25 @@ export function GroupEditorModal({
                 </ScrollArea>
               </TabsContent>
 
-              <TabsContent value="models" className="flex h-full min-h-0 flex-col gap-3">
-                <ModelSelectionPanel
-                  selection={groupDraft.models}
-                  modelOptions={modelOptions}
-                  modelsLoading={modelsLoading}
-                  modelsError={modelsError}
-                  needsChannels={
-                    !editingSystemDefaultGroup && resolvedDraftChannelValues.length === 0
-                  }
-                  disabled={disabled}
-                  onChange={onUpdateDraftModels}
-                />
+              <TabsContent value="models" className="h-full min-h-0">
+                <ScrollArea
+                  data-testid="group-editor-models-scroll-area"
+                  className="h-full min-h-0 -mr-5"
+                  contentClassName="space-y-4 pr-5 pb-4"
+                  scrollbarVisibility="always"
+                >
+                  <ModelSelectionPanel
+                    selection={groupDraft.models}
+                    modelOptions={modelOptions}
+                    modelsLoading={modelsLoading}
+                    modelsError={modelsError}
+                    needsChannels={
+                      !editingSystemDefaultGroup && resolvedDraftChannelValues.length === 0
+                    }
+                    disabled={disabled}
+                    onChange={onUpdateDraftModels}
+                  />
+                </ScrollArea>
               </TabsContent>
             </div>
           </div>

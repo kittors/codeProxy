@@ -156,7 +156,7 @@ export function ModelSelectionPanel({
       {
         id: "model",
         header: t("models_page.col_model"),
-        width: 448,
+        width: 360,
         minWidth: 220,
         maxWidth: 640,
         grow: true,
@@ -361,6 +361,7 @@ export function ModelSelectionPanel({
             <DataGrid<RoutingModelOption>
               id="routing-model-options-v2"
               frame={false}
+              fitColumns
               rows={modelOptions}
               columns={columns}
               rowKey={(model) => model.id}
