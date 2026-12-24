@@ -22,6 +22,7 @@ export interface UnassignedApiKeyRow {
 export const isUnassignedApiKey = (entry: ApiKeyEntry): boolean => {
   if (entry.end_user_id?.trim()) return false;
   const key = entry.key?.trim() ?? "";
+  // 先删 Key 再删账号会留下已禁用且前缀为 sk-deleted- 的作废记录，无法再调用，故不在此列出。
   if (entry.disabled && key.startsWith("sk-deleted-")) return false;
   return true;
 };
@@ -65,21 +66,6 @@ export const removeUnassignedApiKey = (
   const deletedId = row.entry.id?.trim();
   return entries.filter((item, idx) =>
     deletedId ? item.id?.trim() !== deletedId : idx !== row.originalIndex,
-  );
-};
-
-const readOptionalTimestamp = (value: unknown): string | undefined => {
-  if (typeof value !== "string") return undefined;
-  const trimmed = value.trim();
-  return trimmed && Number.isFinite(Date.parse(trimmed)) ? trimmed : undefined;
-};
-
-const readLastUsedAt = (entry: ApiKeyEntry): string | undefined => {
-  const record = entry as unknown as Record<string, unknown>;
-  return (
-    readOptionalTimestamp(record.last_used_at) ??
-    readOptionalTimestamp(record["last-used-at"]) ??
-    readOptionalTimestamp(record.lastUsedAt)
   );
 };
 
@@ -202,17 +188,6 @@ export function UnassignedApiKeysSection({
         cell: (row) => (
           <span className="tabular-nums text-xs text-sn-label2">
             {formatDateTime(row.entry["created-at"], language)}
-          </span>
-        ),
-      },
-      {
-        id: "lastUsedAt",
-        header: t("end_users.unassigned_keys_col_last_used"),
-        width: 180,
-        minWidth: 150,
-        cell: (row) => (
-          <span className="tabular-nums text-xs text-sn-label2">
-            {formatDateTime(readLastUsedAt(row.entry), language)}
           </span>
         ),
       },

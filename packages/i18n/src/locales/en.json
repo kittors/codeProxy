@@ -4397,7 +4397,6 @@
     "unassigned_keys_col_name": "Name",
     "unassigned_keys_col_key": "API key",
     "unassigned_keys_col_created": "Created",
-    "unassigned_keys_col_last_used": "Last used",
     "unassigned_keys_status_enabled": "Enabled",
     "unassigned_keys_status_disabled": "Disabled",
     "unassigned_keys_delete_aria": "Delete {{name}}",

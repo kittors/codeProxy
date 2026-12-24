@@ -97,8 +97,7 @@ function makeEntries(): ApiKeyEntry[] {
       key: SECRET_ALPHA,
       disabled: false,
       "created-at": "2026-08-01T10:00:00Z",
-      last_used_at: "2026-12-20T08:30:00Z",
-    } as ApiKeyEntry,
+    },
     {
       id: "entry-orphan-2",
       name: "Disabled Import",
@@ -188,7 +187,8 @@ describe("EndUsersPage unassigned API keys", () => {
 
     expect(betaRow).toHaveTextContent("sk-or");
     expect(betaRow).toHaveTextContent(/停用|禁用/);
-    expect(within(betaRow).getByText("—")).toBeInTheDocument();
+    expect(screen.queryByRole("columnheader", { name: /最近使用|Last used/ })).not.toBeInTheDocument();
+    expect(within(betaRow).queryByText("—")).not.toBeInTheDocument();
 
     expect(screen.queryByText("Alice Key")).not.toBeInTheDocument();
     expect(screen.queryByText("Deleted Key")).not.toBeInTheDocument();

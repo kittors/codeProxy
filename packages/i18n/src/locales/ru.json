@@ -3182,7 +3182,6 @@
     "unassigned_keys_col_name": "Название",
     "unassigned_keys_col_key": "API-ключ",
     "unassigned_keys_col_created": "Создан",
-    "unassigned_keys_col_last_used": "Последнее использование",
     "unassigned_keys_status_enabled": "Включён",
     "unassigned_keys_status_disabled": "Отключён",
     "unassigned_keys_delete_aria": "Удалить {{name}}",

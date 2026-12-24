@@ -4695,7 +4695,6 @@
     "unassigned_keys_col_name": "名称",
     "unassigned_keys_col_key": "API Key",
     "unassigned_keys_col_created": "创建时间",
-    "unassigned_keys_col_last_used": "最近使用",
     "unassigned_keys_status_enabled": "启用",
     "unassigned_keys_status_disabled": "已禁用",
     "unassigned_keys_delete_aria": "删除 {{name}}",
