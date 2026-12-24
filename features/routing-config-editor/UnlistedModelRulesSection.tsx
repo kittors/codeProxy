@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronDown, Info, X } from "@code-proxy/ui/icons";
 import {
@@ -78,6 +78,13 @@ export function UnlistedModelRulesSection({
   const pendingGroup = confirmGroup
     ? (groups.find((group) => group.list === confirmGroup) ?? null)
     : null;
+
+  useEffect(() => {
+    if (total === 0) {
+      setExpanded(false);
+      setConfirmGroup(null);
+    }
+  }, [total]);
 
   if (total === 0) return null;
 
@@ -163,7 +170,7 @@ export function UnlistedModelRulesSection({
                       aria-label={t("channel_groups_page.models_rule_remove", {
                         rule: item.entry,
                       })}
-                      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-sn-label3 transition-colors hover:bg-rose-500/10 hover:text-sn-danger disabled:opacity-40"
+                      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-sn-label3 transition-colors hover:bg-rose-500/10 hover:text-sn-danger focus-visible:outline-2 focus-visible:outline-sn-accent disabled:opacity-40"
                     >
                       <X size={12} />
                     </button>
@@ -186,10 +193,11 @@ export function UnlistedModelRulesSection({
             : ""
         }
         confirmText={t("channel_groups_page.models_rule_remove_all")}
+        confirmDisabled={Boolean(disabled)}
         variant="warning"
         onClose={() => setConfirmGroup(null)}
         onConfirm={() => {
-          if (pendingGroup) {
+          if (!disabled && pendingGroup) {
             onRemoveGroup(
               pendingGroup.list,
               pendingGroup.items.map((item) => item.entry),
