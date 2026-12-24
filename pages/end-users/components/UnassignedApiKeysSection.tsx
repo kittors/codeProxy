@@ -277,7 +277,7 @@ export function UnassignedApiKeysSection({
         onConfirm={() => void confirmDelete()}
       >
         <div className="space-y-3">
-          <label className="flex cursor-pointer items-start gap-2.5 text-sm text-sn-label">
+          <label className="flex cursor-pointer items-start gap-2 text-sm text-sn-label">
             <Checkbox checked={deleteLogs} disabled={deleting} onCheckedChange={setDeleteLogs} />
             <span className="min-w-0">
               <span className="block font-medium">
