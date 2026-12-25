@@ -118,6 +118,20 @@ describe("RequestLogsPage loading states", () => {
     expect(pager().queryByText("—")).toBeNull();
   });
 
+  test("coming back shows the last rows while the new ones load, without the skeleton", async () => {
+    mocks.getUsageLogs.mockResolvedValueOnce(oneRow());
+    const first = renderRequestLogsPage();
+    expect(await within(await findLogGrid()).findByText("gpt-5.1-codex")).toBeInTheDocument();
+    first.unmount();
+
+    mocks.getUsageLogs.mockImplementation(() => new Promise(() => {}));
+    renderRequestLogsPage();
+    expect(within(await findLogGrid()).getByText("gpt-5.1-codex")).toBeInTheDocument();
+    expect(skeletonRows()).toHaveLength(0);
+    expect(summaryValue("Requests")).toBe("1");
+    await waitFor(() => expect(mocks.getUsageLogs).toHaveBeenCalledTimes(2));
+  });
+
   test("a failed load is the table's error state with a retry, not a toast", async () => {
     const user = userEvent.setup();
     mocks.getUsageLogs.mockRejectedValueOnce(new Error("upstream timed out"));

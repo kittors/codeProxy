@@ -42,7 +42,9 @@ export function edgeFrames(from, to, toTransform, k = 0) {
   frames.push({ transform: toTransform(to, 1), offset: 1 });
   return { frames, duration: total };
 }
-// 两条边的走法先算成一串关键帧，交给 Web Animations 在合成线程上播：主线程这时候再忙（换主题、换圆角、大段重排），滑块也不掉帧。
+// 两条边的走法先算成一串关键帧，交给 Web Animations 播。滑块按真实宽度走，不用 scaleX 拉伸：各格不一样宽、圆角又大（胶囊形）时，
+// 横向拉伸会把两端的圆角一起拉成椭圆，停着的时候也是扁的（2026-12-25 面板「今天 / 最近 7 天 / 最近 30 天」）。
+// 代价是宽度不能在合成线程上播；滑块是绝对定位的一小块，每帧只重排它自己。
 // onChange 在动画起跑之后、隔两帧再调，重活不会压住动画的第一帧；第三个参数是这段动画，调用方可以等它播完再做事。
 // 一行放不下就横着滑：真的放不下时才把它变成滚动区域（scroll.js：横向渐隐、竖着滚滚轮也横向滚、滚到头停住），加 .sn-scroll；
 // 后来又放得下了（转屏、容器变宽、字号变小、选项变少）就拆掉滚动区域，回到原来的排列——原来判定一次就不回头，转回横屏还卡在横滑。
@@ -103,27 +105,24 @@ export function initSeg(seg, onChange, start = 0, options = {}) {
   const useKeyboard = options?.keyboard !== false;
   let idx = start, edges = idx >= 0 ? [idx, idx + 1] : null, anim = null, plan = null;
   // 滑块的位置按每一格实际的左右边算（不假设每格一样宽）：边的位置 e 是"第几格"，小数部分在这一格里按比例插值
-  let X = [0], W0 = 1, originLeft = 0;
+  let X = [0], originLeft = 0;
   const measure = () => {
     originLeft = thumb.offsetLeft || 0;
     const last = btns[btns.length - 1];
     X = [...btns.map((b) => b.offsetLeft - originLeft), last.offsetLeft + last.offsetWidth - originLeft];
-    W0 = btns[0].offsetWidth || 1;
   };
   const px = (e) => { const k = Math.max(0, Math.min(btns.length, e)), i = Math.floor(k); return i >= btns.length ? X[btns.length] : X[i] + (X[i + 1] - X[i]) * (k - i); };
-  const tf = ([l, r], sy = 1) => `translateX(${px(l).toFixed(2)}px) scaleX(${(Math.max(1, px(r) - px(l)) / (W0 || 1)).toFixed(4)}) scaleY(${sy})`;
+  const box = ([l, r], sy = 1) => ({ transform: `translateX(${px(l).toFixed(2)}px) scaleY(${sy})`, width: `${Math.max(1, px(r) - px(l)).toFixed(2)}px` });
   const set = (e) => {
-    if (!e || W0 <= 0 || !btns[0]?.offsetWidth) {
+    if (!e || !btns[0]?.offsetWidth) {
       thumb.style.opacity = "0";
       return;
     }
     thumb.style.opacity = "1";
-    thumb.style.transform = tf(e);
+    Object.assign(thumb.style, box(e));
   };
   // 尺寸变了（字体换了、字号变了、容器变窄）：重新量，停着的滑块马上对准；正在走的那一段走完以后也对准（onfinish 里再 set 一次）
   const size = () => {
-    const w = btns[0]?.offsetWidth || 0;
-    if (w > 0) thumb.style.width = w + "px";
     measure();
     if (!anim) set(edges);
   };
@@ -191,8 +190,8 @@ export function initSeg(seg, onChange, start = 0, options = {}) {
       const TRAIL = 300 + 40 * k;
       plan = { from, target, lead, t0: now, LEAD: 230 + 40 * k, LAG: 45, TRAIL, SETTLE: 150, total: TRAIL - 70 + 150 };
       const frames = [];
-      for (let t = 0; t < plan.total; t += 8) { const { e, sy } = at(plan, t); frames.push({ transform: tf(e, sy), offset: t / plan.total }); }
-      frames.push({ transform: tf(target), offset: 1 });
+      for (let t = 0; t < plan.total; t += 8) { const { e, sy } = at(plan, t); frames.push({ ...box(e, sy), offset: t / plan.total }); }
+      frames.push({ ...box(target), offset: 1 });
       anim = thumb.animate(frames, { duration: plan.total, easing: "linear" });
       const a = anim; a.onfinish = () => { if (anim === a) { anim = null; measure(); set(edges); } };
     }

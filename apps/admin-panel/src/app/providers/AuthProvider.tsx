@@ -31,6 +31,7 @@ import { legacyServicePrincipal } from "./legacyServiceMenus";
 import { shouldAdoptRotation } from "./authRotation";
 import {
   DEFAULT_CACHE_TENANT_ID,
+  clearPageSnapshots,
   setActiveCacheScopePrefix,
   setActiveCacheTenantId,
   setCacheScopeResolver,
@@ -107,6 +108,9 @@ const syncActiveDataCacheTenant = (
     setActiveCacheScopePrefix(cacheScopePrefix(scope.apiBase ?? "", scope.accountId));
   }
   setActiveCacheTenantId(tenantId ?? DEFAULT_CACHE_TENANT_ID);
+  // Page snapshots go away with every login, logout and tenant switch, and a request already in
+  // flight may not bring one back: it can carry the other tenant's data.
+  clearPageSnapshots();
   // Hard-invalidate process-global availability so in-flight promises cannot leak.
   invalidateConfiguredModelAvailability();
 };

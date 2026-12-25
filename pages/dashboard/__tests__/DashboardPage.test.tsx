@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   ),
   principal: null as null | { platform_admin?: boolean },
   intervalCallback: null as null | (() => void),
+  changeRange: null as null | ((value: string) => void),
 }));
 
 vi.mock("@code-proxy/api-client/endpoints/usage", () => ({
@@ -115,7 +116,10 @@ vi.mock("@code-proxy/ui", async () => {
         {children}
       </span>
     ),
-    Tabs: ({ children }: any) => <div>{children}</div>,
+    Tabs: ({ children, onValueChange }: any) => {
+      mocks.changeRange = onValueChange;
+      return <div>{children}</div>;
+    },
     TabsList: ({ children }: any) => <div>{children}</div>,
     TabsTrigger: ({ children, value }: any) => <button data-value={value}>{children}</button>,
     EChart: () => <div data-testid="chart" />,
@@ -223,6 +227,49 @@ describe("DashboardPage", () => {
     expect(mocks.notify).not.toHaveBeenCalled();
     expect(screen.getByText("1,234")).toBeInTheDocument();
     expect(screen.queryByTestId("empty-state")).toBeNull();
+  });
+
+  const withRequests = (total: number, days: number) => ({
+    ...summary,
+    kpi: { ...summary.kpi, total_requests: total },
+    days,
+  });
+
+  test("coming back shows the last numbers at once and refreshes them in place", async () => {
+    mocks.getDashboardSummary.mockResolvedValueOnce(withRequests(1234, 7));
+    const first = render(<DashboardPage />);
+    expect(await screen.findByText("1,234")).toBeInTheDocument();
+    first.unmount();
+
+    let finish: (value: unknown) => void = () => {};
+    mocks.getDashboardSummary.mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
+    render(<DashboardPage />);
+    // 新请求还没回来，数字已经在了，也没有骨架。
+    expect(screen.getByText("1,234")).toBeInTheDocument();
+    expect(document.querySelector(".sn-sk")).toBeNull();
+
+    await act(async () => finish(withRequests(1250, 7)));
+    expect(screen.getByText("1,250")).toBeInTheDocument();
+  });
+
+  test("a slow answer for a range the user already left does not replace the selected one", async () => {
+    const answers = new Map<number, (value: unknown) => void>();
+    mocks.getDashboardSummary.mockImplementation(
+      (days: number) => new Promise((resolve) => answers.set(days, resolve)),
+    );
+    render(<DashboardPage />);
+    await waitFor(() => expect(answers.has(7)).toBe(true));
+    act(() => mocks.changeRange?.("30"));
+    await waitFor(() => expect(answers.has(30)).toBe(true));
+
+    await act(async () => answers.get(30)?.(withRequests(3030, 30)));
+    await act(async () => answers.get(7)?.(withRequests(707, 7)));
+    expect(screen.getByText("3,030")).toBeInTheDocument();
+    expect(screen.queryByText("707")).toBeNull();
+
+    // 它自己的数据没有丢：切回 7 天时马上就是这一份。
+    act(() => mocks.changeRange?.("7"));
+    expect(screen.getByText("707")).toBeInTheDocument();
   });
 
   test("uses billion compact units and precise tooltip values for dashboard metrics", async () => {

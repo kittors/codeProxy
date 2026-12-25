@@ -4,12 +4,19 @@ import tailwindcss from "@tailwindcss/vite";
 import path from "node:path";
 import { bootAssetsPlugin } from "../../tooling/vite-plugins/bootAssets";
 import { panelMetadataPlugin } from "../../tooling/vite-plugins/panelMetadata";
+import { stableChunkNamesPlugin } from "../../tooling/vite-plugins/stableChunkNames";
 
 const packagesDir = path.resolve(__dirname, "..", "..", "packages");
 
 export default defineConfig({
   base: "/manage/",
-  plugins: [react(), tailwindcss(), panelMetadataPlugin(), bootAssetsPlugin()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    panelMetadataPlugin(),
+    bootAssetsPlugin(),
+    stableChunkNamesPlugin(path.resolve(__dirname, "..", "..")),
+  ],
   define: {
     __APP_VERSION__: JSON.stringify(
       process.env.VITE_APP_VERSION ??

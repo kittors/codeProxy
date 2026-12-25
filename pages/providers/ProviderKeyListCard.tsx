@@ -334,7 +334,7 @@ export function ProviderKeyListCard({
                         className="inline-flex h-5 max-w-full min-w-0 items-center rounded-md bg-sn-label/[0.05] px-1.5 text-2xs font-semibold leading-none text-sn-label3 line-through decoration-sn-label-off dark:bg-white/[0.07] colorful:bg-rose-50 colorful:text-rose-700 colorful:dark:bg-rose-500/15 colorful:dark:text-rose-200"
                         title={model}
                       >
-                        <span className="min-w-0 truncate">{model}</span>
+                        <span className="min-w-0 truncate leading-5">{model}</span>
                       </span>
                     ))}
                   </div>

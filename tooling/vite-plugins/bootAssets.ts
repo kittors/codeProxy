@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { Plugin } from "vite";
-import { LOADER_TEXT } from "../../packages/ui/src/feedback/loader/loaderText";
+import { LOADER_RETRY_TEXT, LOADER_TEXT } from "../../packages/ui/src/feedback/loader/loaderText";
 
 /**
  * 让首屏加载画面在样式表、脚本到达之前就画出来，并把首屏要用的语言包提前到和主脚本一起下载。
@@ -15,11 +15,21 @@ import { LOADER_TEXT } from "../../packages/ui/src/feedback/loader/loaderText";
  *    应用要等它生效才挂载，见 apps/admin-panel/src/app/bootstrap/stylesReady.ts。
  * 3. 语言。加载画面的文字、语言包的提前下载都要在主脚本执行之前知道当前语言，首屏脚本按同样的
  *    规则认一遍。规则和 packages/i18n 的 getInitialLanguage 一致，由 bootAssets.test.ts 对照。
+ * 4. 重试。入口脚本和它引用的分包只要有一个没下完整，浏览器就整个放弃，页面永远停在加载画面
+ *    （12-25 实测：慢链路上 vendor-satin 下到一半断开）。这时应用代码一行都没跑，只能由首屏脚本
+ *    来重新加载；已经下好的文件走缓存，重试只补缺的那几个。
  */
 
 export const APP_STYLESHEET_ATTR = "data-app-stylesheet";
 /** 样式表下载失败时打上。脚本可能还没执行，等它来监听就错过了 error 事件，应用会一直卡在加载画面。 */
 export const APP_STYLESHEET_FAILED_ATTR = "data-failed";
+
+/** 记着重试了几次。只在这个标签页里有效，应用启动后由 markEntryStarted 清掉。 */
+export const ENTRY_RETRY_KEY = "code-proxy-entry-retry";
+/** 每次重试前等多久；用完就换成手动重试，文件真的不在时不会一直刷新。 */
+export const ENTRY_RETRY_DELAYS_MS = [300, 1500, 4000];
+/** 隔了这么久的失败不算同一轮。慢链路上一次加载就要一两分钟，所以给得宽。 */
+const ENTRY_RETRY_WINDOW_MS = 5 * 60_000;
 
 const LOADER_DIR = path.resolve(__dirname, "../../packages/ui/src/feedback/loader");
 const LOADER_SLOT = '<div id="app-loader" class="rl-page" role="status"></div>';
@@ -49,10 +59,34 @@ export function unblockStylesheets(html: string): string {
   });
 }
 
+const inlineJson = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c");
+
+/** 首屏脚本：应用启动前，入口脚本或语言包下载失败就重新加载。 */
+export function entryRetryScript(): string {
+  return `(function(){
+var delays=${inlineJson(ENTRY_RETRY_DELAYS_MS)},key=${inlineJson(ENTRY_RETRY_KEY)},text=${inlineJson(LOADER_RETRY_TEXT)},failed=false;
+function fail(){
+if(failed||document.querySelector("#root[data-started]"))return;
+failed=true;
+var n=0;
+try{var s=JSON.parse(sessionStorage.getItem(key)||"null");if(s&&Date.now()-s.t<${ENTRY_RETRY_WINDOW_MS})n=s.n;sessionStorage.setItem(key,JSON.stringify({n:n+1,t:Date.now()}))}catch(e){n=delays.length}
+if(n<delays.length){setTimeout(function(){location.reload()},delays[n]);return}
+try{sessionStorage.removeItem(key)}catch(e){}
+var old=document.querySelector("#app-loader .rl-text");
+if(!old)return;
+var b=document.createElement("button");
+b.type="button";b.className="rl-text rl-retry";b.textContent=text[old.lang]||text.en;b.onclick=function(){location.reload()};
+old.replaceWith(b);
+}
+var lost=/module script|dynamically imported/i;
+addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="SCRIPT"?t.type==="module":lost.test(e.message||""))fail()},true);
+addEventListener("unhandledrejection",function(e){if(lost.test(String(e.reason)))fail()});
+})()`;
+}
+
 /** 首屏脚本：认出当前语言，换上对应的文字，提前下载语言包。`locales`：语言代码 → 语言包脚本地址。 */
 export function bootLanguageScript(locales: Record<string, string>): string {
-  const json = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c");
-  return `(function(){try{var t=${json(LOADER_TEXT)},m=${json(locales)},l;try{var s=JSON.parse(localStorage.getItem("cli-proxy-language")||"null");l=s&&((s.state&&s.state.language)||s.language||s)}catch(e){}if(typeof l!=="string"||!Object.prototype.hasOwnProperty.call(t,l))l=/^zh/i.test(navigator.language||"zh-CN")?"zh-CN":"en";var n=document.querySelector("#app-loader .rl-text");if(n)n.textContent=t[l];if(m[l]){var k=document.createElement("link");k.rel="modulepreload";k.crossOrigin="";k.href=m[l];document.head.appendChild(k)}}catch(e){}})()`;
+  return `(function(){try{var t=${inlineJson(LOADER_TEXT)},m=${inlineJson(locales)},l;try{var s=JSON.parse(localStorage.getItem("cli-proxy-language")||"null");l=s&&((s.state&&s.state.language)||s.language||s)}catch(e){}if(typeof l!=="string"||!Object.prototype.hasOwnProperty.call(t,l))l=/^zh/i.test(navigator.language||"zh-CN")?"zh-CN":"en";var n=document.querySelector("#app-loader .rl-text");if(n){n.textContent=t[l];n.lang=l}if(m[l]){var k=document.createElement("link");k.rel="modulepreload";k.crossOrigin="";k.href=m[l];document.head.appendChild(k)}}catch(e){}})()`;
 }
 
 export function bootAssetsPlugin(): Plugin[] {
@@ -88,7 +122,10 @@ export function bootAssetsPlugin(): Plugin[] {
           return {
             // 开发服务器的样式由脚本注入，没有要解除阻塞的样式表。
             html: ctx.bundle ? unblockStylesheets(html) : html,
-            tags: [{ tag: "script", children: bootLanguageScript(locales), injectTo: "body" as const }],
+            tags: [
+              { tag: "script", children: entryRetryScript(), injectTo: "head" as const },
+              { tag: "script", children: bootLanguageScript(locales), injectTo: "body" as const },
+            ],
           };
         },
       },

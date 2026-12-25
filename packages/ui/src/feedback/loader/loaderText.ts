@@ -8,6 +8,13 @@ export const LOADER_TEXT = {
   ru: "Подключаемся…",
 } as const;
 
+/** 入口脚本反复下载不完整时换上的可点文字，由 bootAssets 插件写进 HTML。 */
+export const LOADER_RETRY_TEXT = {
+  "zh-CN": "页面没加载完，点这里重试",
+  en: "Loading didn't finish. Tap to retry",
+  ru: "Страница не загрузилась. Нажмите, чтобы повторить",
+} as const;
+
 export function loaderText(language: string): string {
   return LOADER_TEXT[language as keyof typeof LOADER_TEXT] ?? LOADER_TEXT.en;
 }

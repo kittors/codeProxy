@@ -15,7 +15,12 @@ import { useAuth } from "@app/providers/AuthProvider";
 import { SystemMonitorSection } from "./SystemMonitorSection";
 import { ClusterNodesSection } from "./ClusterNodesSection";
 import { useSystemStats } from "./useSystemStats";
-import { cacheRatePercent, readCacheRate } from "@code-proxy/domain";
+import {
+  cacheRatePercent,
+  preparePageSnapshot,
+  readCacheRate,
+  readPageSnapshot,
+} from "@code-proxy/domain";
 import { AnimatedNumber } from "@code-proxy/ui";
 import { Button } from "@code-proxy/ui";
 import { EmptyState } from "@code-proxy/ui";
@@ -42,6 +47,11 @@ const RANGE_KEYS: Record<DashboardRange, string> = {
   30: "dashboard.last_30_days",
 };
 
+const DEFAULT_RANGE: DashboardRange = 7;
+const summarySnapshotKey = (days: DashboardRange) => `dashboard-summary:${days}`;
+const readSummarySnapshot = (days: DashboardRange) =>
+  readPageSnapshot<DashboardSummary>(summarySnapshotKey(days))?.data ?? null;
+
 export function DashboardPage() {
   const { t } = useTranslation();
   const { notify } = useToast();
@@ -56,9 +66,12 @@ export function DashboardPage() {
     typeof document === "undefined" ? true : !document.hidden,
   );
   const { stats, connected } = useSystemStats(15, canViewSystemMonitor && pageVisible);
-  const [summary, setSummary] = useState<DashboardSummary | null>(null);
-  const summaryRef = useRef<DashboardSummary | null>(null);
-  const [range, setRange] = useState<DashboardRange>(7);
+  const [summary, setSummary] = useState(() => readSummarySnapshot(DEFAULT_RANGE));
+  const summaryRef = useRef(summary);
+  const [range, setRange] = useState<DashboardRange>(DEFAULT_RANGE);
+  // 当前选中的范围。连着点几个范围时，先发的请求可能后到，不能让它盖掉现在选中的那个。
+  const rangeRef = useRef(range);
+  rangeRef.current = range;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -67,13 +80,23 @@ export function DashboardPage() {
       if (!silent) {
         setLoading(true);
         setError(null);
+        // 看过的范围先换上它自己上次的数据，不用上一个范围的数字顶着。
+        const cached = readSummarySnapshot(days);
+        if (cached) {
+          summaryRef.current = cached;
+          setSummary(cached);
+        }
       }
+      const saveSnapshot = preparePageSnapshot<DashboardSummary>(summarySnapshotKey(days));
       try {
         const data = await usageApi.getDashboardSummary(days);
+        saveSnapshot(data);
+        if (rangeRef.current !== days) return;
         summaryRef.current = data;
         setSummary(data);
         setError(null);
       } catch (err: unknown) {
+        if (rangeRef.current !== days) return;
         const message = err instanceof Error ? err.message : t("dashboard.load_failed");
         const hasSummary = summaryRef.current !== null;
         if (!silent || !hasSummary) {
@@ -83,7 +106,7 @@ export function DashboardPage() {
           notify({ type: "error", message });
         }
       } finally {
-        if (!silent) {
+        if (!silent && rangeRef.current === days) {
           setLoading(false);
         }
       }

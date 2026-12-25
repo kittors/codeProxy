@@ -34,7 +34,7 @@ import {
   invalidateConfiguredModelAvailability,
   loadConfiguredModelAvailability,
 } from "@features/model-availability";
-import { Button, Callout, Card, PageHeader, useToast } from "@code-proxy/ui";
+import { Button, Callout, Card, EmptyState, PageHeader, useToast } from "@code-proxy/ui";
 import { useOptionalAuth } from "@app/providers/AuthProvider";
 import { PoolCapacitySection } from "./PoolCapacitySection";
 import { RoutingSimulatorButton } from "./routing-simulator/RoutingSimulatorButton";
@@ -289,6 +289,8 @@ export function ChannelGroupsPage() {
     createEmptyRoutingValues(),
   );
   const [loading, setLoading] = useState(true);
+  // 保存会把整份路由配置写回去。没读到过现有配置时不能给编辑器：里面是空的，一保存就把原来的全清掉。
+  const [loaded, setLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [availableChannels, setAvailableChannels] = useState<string[]>([]);
@@ -463,6 +465,7 @@ export function ChannelGroupsPage() {
       setAvailableChannelDetails(channels.detailsByName);
       setAvailableChannelDetailsByGroup(channels.detailsByGroup);
       setAuthGroupOwnerMap(ownerMappings);
+      setLoaded(true);
     } catch (err: unknown) {
       if (isRequestCancelled(err, signal)) return;
       const message = err instanceof Error ? err.message : t("channel_groups_page.load_failed");
@@ -559,12 +562,12 @@ export function ChannelGroupsPage() {
         actions={
           <>
             {canSimulate ? (
-              <RoutingSimulatorButton pathRoutes={simulatorPathRoutes} disabled={loading} />
+              <RoutingSimulatorButton pathRoutes={simulatorPathRoutes} disabled={loading || !loaded} />
             ) : null}
             <Button
               variant="primary"
               onClick={() => createGroupRef.current?.()}
-              disabled={loading || saving}
+              disabled={loading || saving || !loaded}
             >
               <Plus size={16} />
               {t("channel_groups_page.add_group")}
@@ -580,7 +583,7 @@ export function ChannelGroupsPage() {
         bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
         loading={loading}
       >
-        {error ? (
+        {error && loaded ? (
           <Callout tone="danger" role="alert" className="mb-4">
             {error}
           </Callout>
@@ -588,19 +591,32 @@ export function ChannelGroupsPage() {
 
         <div className="space-y-4 md:flex md:min-h-0 md:flex-1 md:flex-col">
           <PoolCapacitySection />
-          <RoutingConfigEditor
-            hideHeader
-            createActionRef={createGroupRef}
-            values={visualValues}
-            disabled={loading || saving}
-            modelGateSupport={modelGateSupport}
-            availableChannels={availableChannels}
-            availableChannelDetails={availableChannelDetails}
-            availableChannelDetailsByGroup={availableChannelDetailsByGroup}
-            onRefreshAvailableChannels={refreshAvailableChannels}
-            loadModelsForChannels={loadModelsForChannels}
-            onChange={handleEditorChange}
-          />
+          {error && !loaded ? (
+            <EmptyState
+              scene="error"
+              title={t("channel_groups_page.load_failed")}
+              description={error}
+              action={
+                <Button variant="secondary" size="sm" onClick={() => void loadPage()}>
+                  {t("common.retry")}
+                </Button>
+              }
+            />
+          ) : (
+            <RoutingConfigEditor
+              hideHeader
+              createActionRef={createGroupRef}
+              values={visualValues}
+              disabled={loading || saving || !loaded}
+              modelGateSupport={modelGateSupport}
+              availableChannels={availableChannels}
+              availableChannelDetails={availableChannelDetails}
+              availableChannelDetailsByGroup={availableChannelDetailsByGroup}
+              onRefreshAvailableChannels={refreshAvailableChannels}
+              loadModelsForChannels={loadModelsForChannels}
+              onChange={handleEditorChange}
+            />
+          )}
         </div>
       </Card>
     </div>

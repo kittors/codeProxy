@@ -11,6 +11,7 @@ import {
   isLegacyRangeSupported,
   legacyChartDataToOverview,
 } from "../model/legacyOverview";
+import { preparePageSnapshot, readPageSnapshot } from "@code-proxy/domain";
 import type { MonitorViewQuery } from "../model/monitorQueryState";
 import { usePageVisible } from "./usePageVisible";
 
@@ -26,6 +27,13 @@ let legacyBackend = false;
 export function resetMonitorBackendProbe() {
   legacyBackend = false;
 }
+
+interface OverviewSnapshot {
+  overview: MonitorOverview;
+  mode: MonitorDataMode;
+}
+
+const overviewSnapshotKey = (queryKey: string) => `monitor-overview:${queryKey}`;
 
 export interface MonitorOverviewState {
   overview: MonitorOverview | null;
@@ -49,14 +57,19 @@ export function useMonitorOverview(
 ): MonitorOverviewState {
   const { t } = useTranslation();
   const visible = usePageVisible();
-  const [overview, setOverview] = useState<MonitorOverview | null>(null);
-  const [mode, setMode] = useState<MonitorDataMode>(legacyBackend ? "legacy" : "full");
+  const queryKey = JSON.stringify(query);
+  const [initial] = useState(() =>
+    readPageSnapshot<OverviewSnapshot>(overviewSnapshotKey(queryKey)),
+  );
+  const [overview, setOverview] = useState<MonitorOverview | null>(initial?.data.overview ?? null);
+  const [mode, setMode] = useState<MonitorDataMode>(
+    initial?.data.mode ?? (legacyBackend ? "legacy" : "full"),
+  );
   const [pending, setPending] = useState<Pending>("switch");
   const [error, setError] = useState<string | null>(null);
-  const [updatedAt, setUpdatedAt] = useState<number | null>(null);
+  const [updatedAt, setUpdatedAt] = useState<number | null>(initial?.savedAt ?? null);
   const requestRef = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
-  const queryKey = JSON.stringify(query);
 
   const load = useCallback(
     async (silent: boolean) => {
@@ -65,6 +78,16 @@ export function useMonitorOverview(
       const controller = new AbortController();
       abortRef.current = controller;
       setPending(silent ? "silent" : "switch");
+      if (!silent) {
+        // 看过的范围 / 筛选先换上它自己上次的数据，再等新的。
+        const cached = readPageSnapshot<OverviewSnapshot>(overviewSnapshotKey(queryKey));
+        if (cached) {
+          setOverview(cached.data.overview);
+          setMode(cached.data.mode);
+          setUpdatedAt(cached.savedAt);
+        }
+      }
+      const saveSnapshot = preparePageSnapshot<OverviewSnapshot>(overviewSnapshotKey(queryKey));
       const current = JSON.parse(queryKey) as MonitorViewQuery;
       try {
         let next: MonitorOverview | null = null;
@@ -87,6 +110,7 @@ export function useMonitorOverview(
           nextMode = "legacy";
         }
         if (request !== requestRef.current || !next) return;
+        saveSnapshot({ overview: next, mode: nextMode });
         setOverview(next);
         setMode(nextMode);
         setError(null);
