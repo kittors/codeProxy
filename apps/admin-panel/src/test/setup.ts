@@ -2,6 +2,7 @@ import "@testing-library/jest-dom/vitest";
 import { afterEach } from "vitest";
 import { cleanup } from "@testing-library/react";
 import { loadFallbackLanguages } from "@code-proxy/i18n";
+import { clearPageSnapshots } from "@code-proxy/domain/tenant-cache/pageSnapshot";
 
 // 测试没有「首屏出来之后」这一步，直接补齐回退语言。
 void loadFallbackLanguages();
@@ -10,6 +11,7 @@ let satinCleanupPromise: Promise<{ hideTip: () => void; dismissAllToasts: (insta
 
 afterEach(async () => {
   cleanup();
+  clearPageSnapshots();
   // 在 CSS.supports 等 jsdom polyfill 就绪后再懒加载 satin-ui，清净全局单例浮层避免跨用例串味。
   satinCleanupPromise ??= import("satin-ui");
   const satin = await satinCleanupPromise;

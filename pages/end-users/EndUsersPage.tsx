@@ -3,13 +3,10 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Lock, ShieldCheck } from "@code-proxy/ui/icons";
 import {
-  NO_ACCESS_POLICY_CAPABILITIES,
   apiKeyEntriesApi,
   apiKeyPermissionProfilesApi,
   endUsersApi,
-  type AccessPolicyCapabilities,
   type ApiKeyEntry,
-  type ApiKeyPermissionProfile,
   type CreateEndUserResult,
   type EndUser,
   type EndUserDailySpendingResetEvent,
@@ -74,6 +71,7 @@ import {
   removeUnassignedApiKey,
 } from "./components/UnassignedApiKeysSection";
 import { emptyForm, endUserLabel, type EndUserForm } from "./endUserForm";
+import { prepareEndUsersSnapshot, readEndUsersSnapshot } from "./endUsersSnapshot";
 
 const DEFAULT_PAGE_SIZE = 20;
 const PAGE_SIZE_OPTIONS = [20, 50, 100];
@@ -87,11 +85,12 @@ export function EndUsersPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [masked, setMasked] = useSensitiveDataMasking();
-  const [users, setUsers] = useState<EndUser[]>([]);
+  const [initial] = useState(readEndUsersSnapshot);
+  const [users, setUsers] = useState(initial.users);
   const [keyEntries, setKeyEntries] = useState<ApiKeyEntry[]>([]);
   const [activeView, setActiveView] = useState<"accounts" | "unassigned">("accounts");
-  const [capabilities, setCapabilities] = useState<AccessPolicyCapabilities>(NO_ACCESS_POLICY_CAPABILITIES);
-  const [profiles, setProfiles] = useState<ApiKeyPermissionProfile[]>([]);
+  const [capabilities, setCapabilities] = useState(initial.capabilities);
+  const [profiles, setProfiles] = useState(initial.profiles);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [search, setSearch] = useState("");
@@ -138,6 +137,7 @@ export function EndUsersPage() {
 
   const load = useCallback(async () => {
     setLoading(true);
+    const saveSnapshot = prepareEndUsersSnapshot();
     try {
       const [list, profileList, entries] = await Promise.all([
         endUsersApi.list(),
@@ -148,6 +148,7 @@ export function EndUsersPage() {
       setCapabilities(list.capabilities);
       if (profileList) setProfiles(profileList.items);
       if (entries !== null) setKeyEntries(entries);
+      saveSnapshot(list, profileList);
     } catch (err) {
       notify({ type: "error", message: errorMessage(err, t("end_users.load_failed")) });
     } finally {

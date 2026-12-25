@@ -8,7 +8,13 @@ import type {
   UsageLogItem,
   UsageLogsResponse,
 } from "@code-proxy/api-client/endpoints/usage";
-import { cacheRatePercent, readCacheRate } from "@code-proxy/domain";
+import {
+  cacheRatePercent,
+  clearPageSnapshots,
+  preparePageSnapshot,
+  readCacheRate,
+  readPageSnapshot,
+} from "@code-proxy/domain";
 import {
   Button,
   MaskToggleButton,
@@ -77,6 +83,34 @@ const EMPTY_FILTER_OPTIONS: FilterOptions = {
   client_name_counts: {},
 };
 
+const readFilterOptions = (resp: UsageLogsResponse): FilterOptions => ({
+  models: resp.filters?.models ?? [],
+  channels: resp.filters?.channels ?? [],
+  channel_options: resp.filters?.channel_options ?? [],
+  statuses: resp.filters?.statuses ?? ["success", "failed"],
+  client_names: resp.filters?.client_names ?? [],
+  client_name_counts: resp.filters?.client_name_counts ?? {},
+});
+
+const readStats = (resp: UsageLogsResponse): UsageLogsResponse["stats"] => ({
+  ...DEFAULT_LOG_STATS,
+  ...resp.stats,
+});
+
+const supportsClients = (resp: UsageLogsResponse): boolean =>
+  resp.capabilities?.requestLogClients === true || itemsCarryClientFields(resp.items ?? []);
+
+// The API client fills every capability, but a response that declares nothing is, by definition,
+// from a backend that predates loop protection.
+const readGuardFacet = (resp: UsageLogsResponse) => ({
+  supported: resp.capabilities?.loopGuard === true,
+  kinds: resp.filters?.guard_kinds ?? [],
+});
+
+const DEFAULT_TIME_RANGE: TimeRange = 7;
+/** 只存刚打开时的默认视图（近 7 天、第一页、不筛选）：再进来时页面总是从它开始。 */
+const DEFAULT_VIEW_SNAPSHOT = "request-logs";
+
 /**
  * 请求日志（计划 104）：标题与汇总、独立的筛选区、铺满剩余高度的 DataGrid（表头吸顶、时间与状态
  * 冻结、行展开看完整详情、分页固定在框底）。服务端分页、按时间倒序；筛选状态只有一份 GridFilters，
@@ -118,33 +152,42 @@ export function RequestLogsPage() {
     setErrorModal({ open: true, logId: Number(row.id), model: row.displayModel || row.model });
   }, []);
 
-  const [rawItems, setRawItems] = useState<UsageLogItem[]>([]);
+  // 上次打开时的第一页：先画出来，新的一页照常去取（loading 仍为 true，表格只显示正在刷新）。
+  const [initial] = useState(() => readPageSnapshot<UsageLogsResponse>(DEFAULT_VIEW_SNAPSHOT));
+  const [rawItems, setRawItems] = useState<UsageLogItem[]>(initial?.data.items ?? []);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [loadedAt, setLoadedAt] = useState(() => Date.now());
-  const [totalCount, setTotalCount] = useState(0);
+  const [loadedAt, setLoadedAt] = useState(() => initial?.savedAt ?? Date.now());
+  const [totalCount, setTotalCount] = useState(initial?.data.total ?? 0);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(DEFAULT_REQUEST_LOG_PAGE_SIZE);
-  const [filterOptions, setFilterOptions] = useState<FilterOptions>(EMPTY_FILTER_OPTIONS);
+  const [filterOptions, setFilterOptions] = useState<FilterOptions>(() =>
+    initial ? readFilterOptions(initial.data) : EMPTY_FILTER_OPTIONS,
+  );
   // The key facet, and the vocabulary (key ids or the older secrets) the last response offered it
   // in. The ref lets a request be built in that vocabulary without making every response re-create
   // fetchLogs.
-  const [keyFacet, setKeyFacet] = useState<RequestLogKeyFacet>(EMPTY_REQUEST_LOG_KEY_FACET);
-  const keyFacetRef = useRef<RequestLogKeyFacet>(EMPTY_REQUEST_LOG_KEY_FACET);
-  const [stats, setStats] = useState<UsageLogsResponse["stats"]>(DEFAULT_LOG_STATS);
-  const [hasResponse, setHasResponse] = useState(false);
+  const [keyFacet, setKeyFacet] = useState<RequestLogKeyFacet>(() =>
+    initial ? readRequestLogKeyFacet(initial.data) : EMPTY_REQUEST_LOG_KEY_FACET,
+  );
+  const keyFacetRef = useRef<RequestLogKeyFacet>(keyFacet);
+  const [stats, setStats] = useState<UsageLogsResponse["stats"]>(() =>
+    initial ? readStats(initial.data) : DEFAULT_LOG_STATS,
+  );
+  const [hasResponse, setHasResponse] = useState(initial !== null);
   // Whether the logs endpoint carries the caller fields: null until a response came back.
-  const [clientsFromLogs, setClientsFromLogs] = useState<boolean | null>(null);
+  const [clientsFromLogs, setClientsFromLogs] = useState<boolean | null>(() =>
+    initial ? supportsClients(initial.data) : null,
+  );
 
-  const [timeRange, setTimeRange] = useState<TimeRange>(7);
+  const [timeRange, setTimeRange] = useState<TimeRange>(DEFAULT_TIME_RANGE);
   const [filters, setFilters] = useState<GridFilters>({});
   // Loop protection: the choice, and what the last response said about it (whether the backend
   // has it, which kinds the other filters leave).
   const [guardFilter, setGuardFilter] = useState<GuardFilterValue>("all");
-  const [guardFacet, setGuardFacet] = useState<{ supported: boolean; kinds: string[] }>({
-    supported: false,
-    kinds: [],
-  });
+  const [guardFacet, setGuardFacet] = useState<{ supported: boolean; kinds: string[] }>(() =>
+    initial ? readGuardFacet(initial.data) : { supported: false, kinds: [] },
+  );
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
   const [clearingLogs, setClearingLogs] = useState(false);
   const [clearOptions, setClearOptions] = useState<ClearUsageLogsPayload>(DEFAULT_CLEAR_OPTIONS);
@@ -216,6 +259,13 @@ export function RequestLogsPage() {
       requestAbortRef.current = controller;
       const seq = ++requestSeqRef.current;
       setLoading(true);
+      const isDefaultView =
+        page === 1 &&
+        size === DEFAULT_REQUEST_LOG_PAGE_SIZE &&
+        timeRange === DEFAULT_TIME_RANGE &&
+        guardFilter === "all" &&
+        Object.keys(filters).length === 0;
+      const saveSnapshot = preparePageSnapshot<UsageLogsResponse>(DEFAULT_VIEW_SNAPSHOT);
 
       try {
         const resp: UsageLogsResponse = await usageApi.getUsageLogs(
@@ -231,6 +281,7 @@ export function RequestLogsPage() {
 
         if (seq !== requestSeqRef.current || controller.signal.aborted) return;
 
+        if (isDefaultView) saveSnapshot(resp);
         setRawItems(resp.items ?? []);
         setTotalCount(resp.total ?? 0);
         setCurrentPage(page);
@@ -249,8 +300,7 @@ export function RequestLogsPage() {
         }
         keyFacetRef.current = facet;
         setKeyFacet(facet);
-        const clientsSupported =
-          resp.capabilities?.requestLogClients === true || itemsCarryClientFields(resp.items ?? []);
+        const clientsSupported = supportsClients(resp);
         setClientsFromLogs(clientsSupported);
         if (!clientsSupported && filters.agent) {
           setFilters((prev) => {
@@ -259,22 +309,13 @@ export function RequestLogsPage() {
             return next;
           });
         }
-        // The API client fills every capability, but a response that declares nothing is, by
-        // definition, from a backend that predates loop protection.
-        const guardSupported = resp.capabilities?.loopGuard === true;
-        setGuardFacet({ supported: guardSupported, kinds: resp.filters?.guard_kinds ?? [] });
+        const guard = readGuardFacet(resp);
+        setGuardFacet(guard);
         // A backend that lost loop protection under an open page (rolled back) would answer every
         // request to a filter it ignores, which would read as "nothing was stopped".
-        if (!guardSupported) setGuardFilter("all");
-        setFilterOptions({
-          models: resp.filters?.models ?? [],
-          channels: resp.filters?.channels ?? [],
-          channel_options: resp.filters?.channel_options ?? [],
-          statuses: resp.filters?.statuses ?? ["success", "failed"],
-          client_names: resp.filters?.client_names ?? [],
-          client_name_counts: resp.filters?.client_name_counts ?? {},
-        });
-        setStats({ ...DEFAULT_LOG_STATS, ...resp.stats });
+        if (!guard.supported) setGuardFilter("all");
+        setFilterOptions(readFilterOptions(resp));
+        setStats(readStats(resp));
       } catch (err) {
         if (seq !== requestSeqRef.current || isRequestCancelled(err, controller.signal)) return;
         setLoadError(err instanceof Error ? err.message : t("request_logs.refresh_failed"));
@@ -302,6 +343,8 @@ export function RequestLogsPage() {
     setClearingLogs(true);
     try {
       const result = await usageApi.clearUsageLogs(clearOptions);
+      // 刚清掉的日志和用量不能在别的页面上又闪出来。
+      clearPageSnapshots();
       await fetchLogs(1, pageSize);
       notify({
         type: "success",

@@ -168,7 +168,7 @@ const users: EndUser[] = [
 ];
 
 function renderPage() {
-  render(
+  return render(
     <MemoryRouter>
       <ThemeProvider>
         <ToastProvider>
@@ -244,6 +244,18 @@ describe("EndUsersPage", () => {
     const carol = rowOf("Carol");
     expect(within(carol).getByText("$12 / $100")).toBeInTheDocument();
     expect(within(carol).queryByText("Unlimited")).toBeNull();
+  });
+
+  test("coming back shows the last accounts while the new list loads", async () => {
+    const first = renderPage();
+    expect(await screen.findByText("Alice")).toBeInTheDocument();
+    first.unmount();
+
+    mocks.list.mockReturnValue(new Promise(() => {}));
+    renderPage();
+    expect(screen.getByText("Alice")).toBeInTheDocument();
+    expect(within(rowOf("Bob")).getByText("Gold")).toBeInTheDocument();
+    await waitFor(() => expect(mocks.list).toHaveBeenCalledTimes(2));
   });
 
   test("an account's requests in flight show next to what it used, in the list and the editor", async () => {

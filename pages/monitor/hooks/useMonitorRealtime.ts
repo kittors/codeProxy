@@ -5,10 +5,15 @@ import {
   type MonitorFilterSelection,
   type MonitorRealtime,
 } from "@code-proxy/api-client";
+import { preparePageSnapshot, readPageSnapshot } from "@code-proxy/domain";
 import { usePageVisible } from "./usePageVisible";
 
 /** 实时条每 15 秒取一次：分钟桶的粒度下，再快也看不到新东西。 */
 export const MONITOR_REALTIME_POLL_MS = 15_000;
+
+/** 实时条上次的数据隔几分钟就没有参考意义，只在刚离开又回来时先顶上。 */
+const REALTIME_SNAPSHOT_MAX_AGE_MS = 2 * 60_000;
+const realtimeSnapshotKey = (filterKey: string) => `monitor-realtime:${filterKey}`;
 
 export interface MonitorRealtimeState {
   realtime: MonitorRealtime | null;
@@ -22,24 +27,32 @@ export function useMonitorRealtime(
   enabled: boolean,
 ): MonitorRealtimeState {
   const visible = usePageVisible();
-  const [realtime, setRealtime] = useState<MonitorRealtime | null>(null);
+  const filterKey = JSON.stringify(filters);
+  const [realtime, setRealtime] = useState<MonitorRealtime | null>(
+    () =>
+      readPageSnapshot<MonitorRealtime>(
+        realtimeSnapshotKey(filterKey),
+        REALTIME_SNAPSHOT_MAX_AGE_MS,
+      )?.data ?? null,
+  );
   const [error, setError] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
   const requestRef = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
-  const filterKey = JSON.stringify(filters);
 
   const load = useCallback(async () => {
     const request = ++requestRef.current;
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
+    const saveSnapshot = preparePageSnapshot<MonitorRealtime>(realtimeSnapshotKey(filterKey));
     try {
       const next = await usageMonitorApi.getRealtime(
         JSON.parse(filterKey) as MonitorFilterSelection,
         { signal: controller.signal },
       );
       if (request !== requestRef.current) return;
+      saveSnapshot(next);
       setRealtime(next);
       setError(false);
     } catch (err) {

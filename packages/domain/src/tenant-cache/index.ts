@@ -10,6 +10,14 @@ export {
 } from "./activeTenant";
 
 export {
+  PAGE_SNAPSHOT_MAX_AGE_MS,
+  clearPageSnapshots,
+  preparePageSnapshot,
+  readPageSnapshot,
+  type PageSnapshot,
+} from "./pageSnapshot";
+
+export {
   clearTenantBucketMap,
   readTenantBucket,
   readTenantBucketMapEntry,
