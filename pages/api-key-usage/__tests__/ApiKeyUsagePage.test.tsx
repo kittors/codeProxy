@@ -27,12 +27,6 @@ vi.mock("../../api-key-lookup/api", () => ({
   fetchPublicUsageSummary: mocks.fetchPublicUsageSummary,
 }));
 
-vi.mock("../../api-key-lookup/components/QuickImportTabContent", () => ({
-  QuickImportTabContent: ({ apiKey }: { apiKey: string }) => (
-    <div data-testid="quick-import-stub">quick-import:{apiKey}</div>
-  ),
-}));
-
 function renderPage() {
   return render(
     <ThemeProvider>
@@ -115,7 +109,6 @@ describe("ApiKeyUsagePage", () => {
       page: 1,
     });
     expect(await screen.findByText("请求日志")).toBeInTheDocument();
-    expect(screen.getByText("快捷导入")).toBeInTheDocument();
     expect(screen.getByText("张军宝")).toBeInTheDocument();
     expect(screen.queryByText("使用统计")).not.toBeInTheDocument();
     expect(screen.queryByRole("columnheader", { name: /KEY 名称|Key name/i })).not.toBeInTheDocument();
@@ -308,7 +301,6 @@ describe("ApiKeyUsagePage", () => {
     expect(within(navTablist).getAllByRole("tab").map((el) => el.textContent)).toEqual([
       "请求日志",
       "充值续费",
-      "快捷导入",
     ]);
 
     // Click shortcut button to enter Billing tab and view plans + historical payment records.

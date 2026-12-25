@@ -31,7 +31,6 @@ const KNOWN_STAGES = new Set([
   "quota",
   "model-policy",
   "model-gate",
-  "ccswitch-mapping",
   "system-prompt",
   "handler",
 ]);

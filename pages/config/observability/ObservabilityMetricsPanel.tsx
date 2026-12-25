@@ -176,7 +176,7 @@ export function ObservabilityMetricsPanel({ initial }: { initial: ObservabilityM
         <>
           <CodeBlock
             code={snippet}
-            // 和 CC Switch 导入预览一样，YAML 借 shell 的分词：只有注释和字符串上色，不会渲染错。
+            // YAML 借 shell 的分词：只有注释和字符串上色，不会渲染错。
             language="shell"
             label={<span className="normal-case tracking-normal">prometheus.yml</span>}
             action={<SnippetCopyButton text={snippet} />}

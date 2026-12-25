@@ -13,7 +13,6 @@ describe("AppRouter", () => {
     const source = readAppModule("app/AppRouter.tsx");
     const modelsRoute = readRepoModule("pages/models/route.tsx");
     const accountSecurityRoute = readRepoModule("pages/account-security/route.tsx");
-    const ccSwitchRoute = readRepoModule("pages/ccswitch-import-settings/route.tsx");
     const apiKeyPermissionsRoute = readRepoModule("pages/api-key-permissions/route.tsx");
     const contentModerationRoute = readRepoModule("pages/content-moderation/route.tsx");
     // The management-key sidebar fixtures live beside AuthProvider rather than
@@ -39,14 +38,6 @@ describe("AppRouter", () => {
     expect(accountSecurityRoute).toContain(
       '{ from: "/identity-fingerprint", to: "/access/ai-accounts" }',
     );
-
-    expect(ccSwitchRoute).toContain("CcSwitchImportSettingsPage");
-    expect(ccSwitchRoute).toMatch(/path:\s*"\/access\/ccswitch-import-settings"/);
-    expect(ccSwitchRoute).toContain(
-      '{ from: "/manage/ccswitch-import-settings", to: "/access/ccswitch-import-settings" }',
-    );
-    // Tenant-scoped: ordinary tenants have routing.read, not platform system.config.read.
-    expect(ccSwitchRoute).toContain('requiredPermission: "routing.read"');
 
     expect(apiKeyPermissionsRoute).toContain("ApiKeyPermissionsPage");
     expect(apiKeyPermissionsRoute).toMatch(/path:\s*"\/access\/api-key-permissions"/);

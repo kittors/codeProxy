@@ -43,9 +43,16 @@ export interface NavSection {
   single: boolean;
 }
 
+/**
+ * 页面已从面板删掉、但旧版后端仍会下发的菜单（面板会自动更新到最新版，可能先于后端）。
+ * 不挡掉的话，侧边栏会多出一个没有文案、点进去是空页的入口。
+ */
+const RETIRED_MENU_CODES: ReadonlySet<string> = new Set(["access.ccswitch"]);
+
 const isSidebarLeaf = (menu: MenuIdentity) =>
   (menu.type === "menu" || menu.type === "embed" || menu.type === "link") &&
   !menu.hide_menu &&
+  !RETIRED_MENU_CODES.has(menu.code) &&
   Boolean(menu.path);
 
 export const menuLabelKey = (menu: MenuIdentity) => menu.label_key || menu.title || menu.code;

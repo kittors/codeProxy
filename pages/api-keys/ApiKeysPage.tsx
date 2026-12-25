@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, Plus, KeyRound, RefreshCw, RotateCw, Trash2 } from "@code-proxy/ui/icons";
@@ -16,7 +16,6 @@ import {
   resolveEntryPermissionProfileId,
   type ApiKeyPermissionProfile,
 } from "@code-proxy/api-client/endpoints/api-key-permission-profiles";
-import { ccSwitchImportConfigsApi } from "@code-proxy/api-client/endpoints/ccswitch-import-configs";
 import {
   detectApiBaseFromLocation,
   EMPTY_PERIOD_SPENDING_LIMITS,
@@ -36,11 +35,6 @@ import { ApiKeySubject } from "./components/ApiKeySubject";
 import { ApiKeyResetHistoryModal } from "./components/ApiKeyResetHistoryModal";
 import { useApiKeyPermissionOptions } from "@features/api-key-restrictions";
 import { useApiKeyUsageView } from "./hooks/useApiKeyUsageView";
-import { CcSwitchImportCardList } from "./components/CcSwitchImportCardList";
-import { openCcSwitchImportUrl } from "@code-proxy/domain/ccswitch/ccswitchImport";
-import { buildCcSwitchImportUrlForConfig } from "@code-proxy/domain/ccswitch/ccswitchImportLinks";
-import type { CcSwitchImportConfigListItem } from "@code-proxy/domain/ccswitch/ccswitchImportConfigList";
-import { ccSwitchConfigMatchesApiKeyPermissions } from "@code-proxy/domain/ccswitch/ccswitchImportCompatibility";
 import type { ApiKeyFormValues } from "./types";
 import {
   OwnedApiKeyQuotaModal,
@@ -76,14 +70,6 @@ export function ApiKeysPage({
   const [deleteIndex, setDeleteIndex] = useState<number | null>(null);
   const [batchDeleteOpen, setBatchDeleteOpen] = useState(false);
   const [deleteLogsOnDelete, setDeleteLogsOnDelete] = useState(true);
-  const [ccSwitchImportEntry, setCcSwitchImportEntry] = useState<ApiKeyEntry | null>(null);
-  const [ccSwitchImportConfigs, setCcSwitchImportConfigs] = useState<
-    CcSwitchImportConfigListItem[]
-  >([]);
-  const [copiedCcSwitchImportConfigId, setCopiedCcSwitchImportConfigId] = useState<string | null>(
-    null,
-  );
-  const copiedCcSwitchImportTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [saving, setSaving] = useState(false);
   const [createdSecretOnce, setCreatedSecretOnce] = useState<string | null>(null);
   const [quotaFormError, setQuotaFormError] = useState("");
@@ -139,18 +125,15 @@ export function ApiKeysPage({
           })),
         );
         setPermissionProfiles([]);
-        setCcSwitchImportConfigs([]);
         return;
       }
 
-      const [entriesData, legacyKeys, profilesData, configsData] = await Promise.all([
+      const [entriesData, legacyKeys, profilesData] = await Promise.all([
         apiKeyEntriesApi.list(),
         apiKeysApi.list().catch(() => [] as string[]),
         apiKeyPermissionProfilesApi.list().catch(() => [] as ApiKeyPermissionProfile[]),
-        ccSwitchImportConfigsApi.list().catch(() => [] as CcSwitchImportConfigListItem[]),
       ]);
       setPermissionProfiles(profilesData);
-      setCcSwitchImportConfigs(configsData);
 
       const entryKeySet = new Set(entriesData.map((entry) => entry.key));
       const newEntries = legacyKeys
@@ -185,15 +168,6 @@ export function ApiKeysPage({
     void loadEntries();
   }, [loadEntries]);
 
-  useEffect(
-    () => () => {
-      if (copiedCcSwitchImportTimerRef.current) {
-        clearTimeout(copiedCcSwitchImportTimerRef.current);
-      }
-    },
-    [],
-  );
-
   useEffect(() => {
     setSelectedKeys((prev) => {
       const entryKeys = new Set(entries.map((entry) => entry.key));
@@ -201,17 +175,6 @@ export function ApiKeysPage({
       return next.size === prev.size ? prev : next;
     });
   }, [entries]);
-
-  const showCopiedCcSwitchImportState = useCallback((configId: string) => {
-    setCopiedCcSwitchImportConfigId(configId);
-    if (copiedCcSwitchImportTimerRef.current) {
-      clearTimeout(copiedCcSwitchImportTimerRef.current);
-    }
-    copiedCcSwitchImportTimerRef.current = setTimeout(() => {
-      setCopiedCcSwitchImportConfigId(null);
-      copiedCcSwitchImportTimerRef.current = null;
-    }, 1800);
-  }, []);
 
   const permissionProfileById = useMemo(
     () => new Map(permissionProfiles.map((profile) => [profile.id, profile])),
@@ -613,85 +576,6 @@ export function ApiKeysPage({
     notify({ type: "error", message: t("api_keys_page.copy_failed") });
   };
 
-  const compatibleConfigs = useMemo(() => {
-    if (!ccSwitchImportEntry) return [];
-    return ccSwitchImportConfigs.filter((config) =>
-      ccSwitchConfigMatchesApiKeyPermissions(config, ccSwitchImportEntry),
-    );
-  }, [ccSwitchImportEntry, ccSwitchImportConfigs]);
-
-  const handleOpenCcSwitchImport = useCallback((entry: ApiKeyEntry) => {
-    setCopiedCcSwitchImportConfigId(null);
-    setCcSwitchImportEntry(entry);
-  }, []);
-
-  const buildImportUrlWithConfig = useCallback(
-    (config: CcSwitchImportConfigListItem) => {
-      if (!ccSwitchImportEntry) return "";
-
-      const entryGroups = (ccSwitchImportEntry["allowed-channel-groups"] ?? [])
-        .map((g) =>
-          String(g ?? "")
-            .trim()
-            .toLowerCase(),
-        )
-        .filter(Boolean);
-      const matchingGroup =
-        config.allowedChannelGroups.find((g) => entryGroups.includes(g)) ??
-        config.allowedChannelGroups[0] ??
-        "";
-      const groupItem = channelGroupItems.find(
-        (g) =>
-          String(g.name ?? "")
-            .trim()
-            .toLowerCase() === matchingGroup,
-      );
-      const groupRoutePath = Array.isArray(groupItem?.["path-routes"])
-        ? groupItem["path-routes"][0]
-        : "";
-
-      return buildCcSwitchImportUrlForConfig({
-        apiKey: ccSwitchImportEntry.key,
-        baseUrl: auth?.state.apiBase || detectApiBaseFromLocation(),
-        config,
-        // Presets saved before presets had their own route fall back to the group's path.
-        routePath: config.routePath || groupRoutePath || "",
-        providerName: ccSwitchImportEntry.name,
-        usageLanguage: i18n.language,
-      });
-    },
-    [ccSwitchImportEntry, channelGroupItems, auth, i18n.language],
-  );
-
-  const handleImportWithConfig = useCallback(
-    (config: CcSwitchImportConfigListItem) => {
-      const url = buildImportUrlWithConfig(config);
-      if (!url) return;
-
-      openCcSwitchImportUrl(url, {
-        onProtocolUnavailable: () =>
-          notify({ type: "error", message: t("ccswitch.protocol_unavailable") }),
-      });
-      setCcSwitchImportEntry(null);
-    },
-    [buildImportUrlWithConfig, notify, t],
-  );
-
-  const handleCopyCcSwitchImportLink = useCallback(
-    async (config: CcSwitchImportConfigListItem) => {
-      const url = buildImportUrlWithConfig(config);
-      if (!url) return;
-
-      if (await copyTextToClipboard(url)) {
-        showCopiedCcSwitchImportState(config.id);
-        notify({ type: "success", message: t("ccswitch.copy_import_link_success") });
-        return;
-      }
-      notify({ type: "error", message: t("ccswitch.copy_import_link_failed") });
-    },
-    [buildImportUrlWithConfig, notify, showCopiedCcSwitchImportState, t],
-  );
-
   /* ─── column definitions ─── */
 
   const apiKeyColumns = useMemo(
@@ -701,7 +585,6 @@ export function ApiKeysPage({
         onToggleDisable: (index) => void handleToggleDisable(index),
         onViewUsage: handleViewUsage,
         onCopy: (key) => void handleCopy(key),
-        onImportToCcSwitch: handleOpenCcSwitchImport,
         onRotate: setRotateIndex,
         onEdit: handleOpenEdit,
         onDelete: handleOpenDelete,
@@ -715,7 +598,6 @@ export function ApiKeysPage({
       handleToggleDisable,
       handleViewUsage,
       handleCopy,
-      handleOpenCcSwitchImport,
       setRotateIndex,
       handleOpenEdit,
       handleOpenDelete,
@@ -982,18 +864,6 @@ export function ApiKeysPage({
         onDeleteLogsChange={() => undefined}
         onClose={() => setBatchDeleteOpen(false)}
         onConfirm={handleBatchDelete}
-      />
-
-      <CcSwitchImportCardList
-        open={ccSwitchImportEntry !== null}
-        configs={compatibleConfigs}
-        copiedConfigId={copiedCcSwitchImportConfigId}
-        onCopyLink={(config) => void handleCopyCcSwitchImportLink(config)}
-        onSelect={handleImportWithConfig}
-        onClose={() => {
-          setCcSwitchImportEntry(null);
-          setCopiedCcSwitchImportConfigId(null);
-        }}
       />
 
       <ApiKeyResetHistoryModal

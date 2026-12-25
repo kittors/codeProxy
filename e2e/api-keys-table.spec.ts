@@ -17,12 +17,9 @@ import { expect, test, type Page } from "@playwright/test";
  * 预览覆盖层；拖宽是实时的，参考线（[data-grid-resize-guide]）贴着列的右缘，宽度角标
  * （[data-grid-resize-badge]）跟着参考线、收在中间可滚动的那一段里。
  *
- * 原先的两例没有迁过来：「受限模型摘要在圆角胶囊里截断」和「导入到 CC Switch 的深链」测的是
- * 不带 endUserId 的整表（ApiKeyColumns 的模型列和行操作）。路由只在带 endUserId 时渲染
- * ApiKeysPage，这时它换成上面那张表，没有模型列也没有导入操作，浏览器里进不到那两处。
- * 导入深链的内容由 ApiKeysPage.test.tsx（从卡片列表导入 Codex 预设）和 ccswitchImportLink.test.ts
- * （auth/config 两段、model_reasoning_effort、不带 model_catalog_json）覆盖；胶囊截断要真实布局，
- * 目前没有替代覆盖。
+ * 原先「受限模型摘要在圆角胶囊里截断」那一例没有迁过来：它测的是不带 endUserId 的整表
+ * （ApiKeyColumns 的模型列）。路由只在带 endUserId 时渲染 ApiKeysPage，这时它换成上面那张表，
+ * 没有模型列，浏览器里进不到那一处；胶囊截断要真实布局，目前没有替代覆盖。
  */
 
 const END_USER_ID = "end-user-e2e";

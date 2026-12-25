@@ -28,7 +28,6 @@ export type RoutingSimulationStageName =
   | "quota"
   | "model-policy"
   | "model-gate"
-  | "ccswitch-mapping"
   | "system-prompt"
   | "handler";
 
@@ -54,8 +53,6 @@ export interface RoutingSimulationRoute {
   "route-path"?: string;
   group?: string;
   fallback?: string;
-  /** 路径属于某个 CC Switch 预设时，预设的客户端类型。 */
-  "ccswitch-client"?: string;
 }
 
 export interface RoutingSimulationModelPolicy {
@@ -176,7 +173,7 @@ export interface RoutingSimulationResult {
   rejection?: RoutingSimulationError;
   route?: RoutingSimulationRoute;
   "model-policy"?: RoutingSimulationModelPolicy;
-  /** 选账号用的模型：模型策略和 CC Switch 映射之后。 */
+  /** 选账号用的模型：模型策略之后。 */
   model?: string;
   selection?: RoutingSimulationSelection;
 }
