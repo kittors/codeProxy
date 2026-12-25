@@ -72,6 +72,27 @@ describe("useMonitorOverview auto refresh", () => {
     expect(mocks.getOverview).toHaveBeenCalledTimes(1);
   });
 
+  test("coming back shows the last overview for the same query, not for another one", async () => {
+    const first = renderHook(() => useMonitorOverview(query, 0));
+    await flush();
+    const seen = first.result.current.overview;
+    expect(seen).not.toBeNull();
+    first.unmount();
+
+    mocks.getOverview.mockReturnValue(new Promise(() => {}));
+    const other = renderHook(() => useMonitorOverview({ ...query, range: "7d" }, 0));
+    expect(other.result.current.overview).toBeNull();
+    expect(other.result.current.initialLoading).toBe(true);
+    other.unmount();
+
+    const back = renderHook(() => useMonitorOverview(query, 0));
+    expect(back.result.current.overview).toBe(seen);
+    expect(back.result.current.initialLoading).toBe(false);
+    // 旧数据只是先垫着，新请求照发。
+    expect(mocks.getOverview).toHaveBeenCalledTimes(3);
+    back.unmount();
+  });
+
   test("keeps the data on screen when a silent refresh fails", async () => {
     const { result } = renderHook(() => useMonitorOverview(query, 30));
     await flush();
