@@ -21,7 +21,6 @@ import { systemRoute } from "./system/route";
 import { proxiesRoute } from "./proxies/route";
 import { imageGenerationRoute } from "./image-generation/route";
 import { videoGenerationRoute } from "./video-generation/route";
-import { ccswitchImportSettingsRoute } from "./ccswitch-import-settings/route";
 import { apiKeyLookupRoute } from "./api-key-lookup/route";
 import { apiKeyUsageRoute } from "./api-key-usage/route";
 import { tenantsRoute } from "./tenants/route";
@@ -84,7 +83,6 @@ export const pageRoutes: PageRoute[] = [
   proxiesRoute,
   imageGenerationRoute,
   videoGenerationRoute,
-  ccswitchImportSettingsRoute,
   apiKeyLookupRoute,
   apiKeyUsageRoute,
   publicPayRoute,

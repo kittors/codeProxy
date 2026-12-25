@@ -3,7 +3,6 @@ import {
   channelGroupAllowListHas,
   channelGroupExcludesModel,
   channelGroupServesModel,
-  filterModelsServedByChannelGroup,
   matchesModelWildcard,
 } from "../channelGroupModelGate";
 
@@ -103,14 +102,5 @@ describe("channelGroupServesModel", () => {
     expect(
       channelGroupServesModel({ ...gate, excludedModels: ["gpt-6.1-*"] }, "gpt-6.1-terra"),
     ).toBe(false);
-  });
-
-  test("filters a candidate list and keeps its order", () => {
-    expect(
-      filterModelsServedByChannelGroup(
-        ["grok-4.7", "grok-imagine-video-1.5", "grok-4.6", "grok-imagine-image"],
-        { excludedModels: ["grok-imagine-*"] },
-      ),
-    ).toEqual(["grok-4.7", "grok-4.6"]);
   });
 });

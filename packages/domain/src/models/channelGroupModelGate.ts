@@ -106,11 +106,3 @@ export function channelGroupServesModel(gate: ChannelGroupModelGate, model: stri
     channelGroupAllowListHas(gate.discoveredModels ?? [], model)
   );
 }
-
-/** The models out of `models` that the group serves, in their original order. */
-export function filterModelsServedByChannelGroup(
-  models: readonly string[],
-  gate: ChannelGroupModelGate,
-): string[] {
-  return models.filter((model) => channelGroupServesModel(gate, model));
-}

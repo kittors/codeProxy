@@ -200,19 +200,6 @@ export const LEGACY_SERVICE_MENUS: MenuIdentity[] = [
     sort_order: 45,
   }),
   menu({
-    code: "access.ccswitch",
-    parent_code: "group.access",
-    type: "menu",
-    path: "/access/ccswitch-import-settings",
-    component: "ccswitch-import-settings",
-    label_key: "shell.nav_ccswitch_import_settings",
-    icon: "arrow-down-to-line",
-    // Tenant-scoped: matches /ccswitch-import-configs API auth (routing.read/write).
-    // Must not use platform system.config.read, or ordinary tenants never see this menu.
-    permission_code: "routing.read",
-    sort_order: 50,
-  }),
-  menu({
     code: "group.models",
     type: "directory",
     path: "/models",

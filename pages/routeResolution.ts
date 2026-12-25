@@ -20,7 +20,6 @@ export const LEGACY_PREFIX_REDIRECTS: ReadonlyArray<{ fromPrefix: string; toPref
   { fromPrefix: "/monitor", toPrefix: "/runtime/monitor" },
   { fromPrefix: "/logs", toPrefix: "/runtime/logs" },
   { fromPrefix: "/api-keys", toPrefix: "/access/api-keys" },
-  { fromPrefix: "/ccswitch-import-settings", toPrefix: "/access/ccswitch-import-settings" },
   { fromPrefix: "/image-generation", toPrefix: "/models/image-generation" },
   { fromPrefix: "/channel-groups", toPrefix: "/models/channel-groups" },
   { fromPrefix: "/proxies", toPrefix: "/models/proxies" },

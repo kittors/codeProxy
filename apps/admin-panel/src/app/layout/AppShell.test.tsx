@@ -572,6 +572,27 @@ describe("AppShell navigation layout", () => {
     expect(screen.queryByRole("button", { name: MODELS })).toBeNull();
   });
 
+  test("hides a retired page's menu that an older backend still sends", () => {
+    authPrincipal = defaultPrincipal({
+      menus: [
+        ...testMenus,
+        menu({
+          code: "access.ccswitch",
+          type: "menu",
+          parent_code: "group.access",
+          path: "/access/ccswitch-import-settings",
+          component: "ccswitch-import-settings",
+          label_key: "shell.nav_ccswitch_import_settings",
+        }),
+      ],
+    });
+    renderShell("/access/ai-providers");
+
+    const list = sectionList(ACCESS);
+    expect(within(list).getByRole("link", { name: /AI Providers|AI 供应商/i })).toBeInTheDocument();
+    expect(within(list).queryByRole("link", { name: /ccswitch/i })).not.toBeInTheDocument();
+  });
+
   test("shows the section and page in the top bar", () => {
     renderShell("/runtime/request-logs");
     const header = screen.getByRole("banner");

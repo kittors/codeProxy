@@ -229,17 +229,6 @@ export {
 export type * from "./endpoints/content-moderation-words";
 export { portalWordPolicyApi } from "./endpoints/portal-word-policy";
 export type * from "./endpoints/portal-word-policy";
-export {
-  ccSwitchImportConfigsApi,
-  NO_CC_SWITCH_IMPORT_CAPABILITIES,
-  normalizeCcSwitchImportConfigs,
-  parseCcSwitchImportCapabilities,
-  serializeCcSwitchImportConfig,
-} from "./endpoints/ccswitch-import-configs";
-export type {
-  CcSwitchImportCapabilities,
-  CcSwitchImportConfigsSnapshot,
-} from "./endpoints/ccswitch-import-configs";
 export { channelGroupsApi } from "./endpoints/channel-groups";
 export type * from "./endpoints/channel-groups";
 export { routingConfigApi, routingVirtualModelsApi } from "./endpoints/routing-config";

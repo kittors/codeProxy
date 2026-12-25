@@ -31,7 +31,6 @@ const simulation = () => ({
     { name: "quota", outcome: "skipped" },
     { name: "model-policy", outcome: "passed" },
     { name: "model-gate", outcome: "passed" },
-    { name: "ccswitch-mapping", outcome: "passed" },
     { name: "system-prompt", outcome: "passed" },
     { name: "handler", outcome: "passed" },
   ],

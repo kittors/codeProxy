@@ -6,14 +6,14 @@ import type { TimeRange } from "@features/monitor-widgets/monitor-constants";
 import type { PublicQuotaScope, PublicUsageLimits } from "../types";
 import { buildQuotaKpiItems } from "./QuotaLimitsBanner";
 
-export type ApiKeyLookupTab = "usage" | "keys" | "billing" | "words" | "privacy" | "logs" | "models" | "quickImport";
+export type ApiKeyLookupTab = "usage" | "keys" | "billing" | "words" | "privacy" | "logs" | "models";
 
 /** sticky top-3 = 0.75rem */
 const STICKY_TOP_OFFSET_PX = 12;
 /** 亚像素容差，避免临界抖动 */
 const STUCK_EPSILON_PX = 1;
 
-const DEFAULT_TABS: ApiKeyLookupTab[] = ["usage", "keys", "billing", "words", "privacy", "logs", "models", "quickImport"];
+const DEFAULT_TABS: ApiKeyLookupTab[] = ["usage", "keys", "billing", "words", "privacy", "logs", "models"];
 
 export function LookupResultsToolbar({
   t,
@@ -53,7 +53,7 @@ export function LookupResultsToolbar({
   showWordsTab?: boolean;
   /** Portal login on a backend with portal privacy masking (read-only for every account). */
   showPrivacyTab?: boolean;
-  /** Restrict visible tabs (e.g. public key usage page only needs logs + quick import). */
+  /** Restrict visible tabs (e.g. public key usage page only needs logs + billing). */
   tabs?: ApiKeyLookupTab[];
   /** 视口锁定模式（如请求日志桌面端一屏定高）：无需粘性漂浮，紧贴顶部节省垂直空间。 */
   pinned?: boolean;
@@ -103,12 +103,6 @@ export function LookupResultsToolbar({
         return (
           <TabsTrigger key="models" value="models">
             {t("model_plaza.title")}
-          </TabsTrigger>
-        );
-      case "quickImport":
-        return (
-          <TabsTrigger key="quickImport" value="quickImport">
-            {t("apikey_lookup.quick_import")}
           </TabsTrigger>
         );
     }

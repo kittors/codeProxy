@@ -28,7 +28,6 @@ import {
 import { PublicLogsSection } from "../api-key-lookup/components/PublicLogsSection";
 import { toLogRow } from "../api-key-lookup/toLogRow";
 import { usePublicLogFilters } from "../api-key-lookup/hooks/usePublicLogFilters";
-import { QuickImportTabContent } from "../api-key-lookup/components/QuickImportTabContent";
 import type { PublicLogItem, PublicQuotaScope, PublicUsageLimits } from "../api-key-lookup/types";
 import { ApiKeyUsageKeyModal } from "./ApiKeyUsageKeyModal";
 
@@ -40,7 +39,7 @@ const DEFAULT_PAGE_SIZE = 50;
 // ponytail: plain localStorage key; no multi-account until users ask
 const LAST_API_KEY_STORAGE_KEY = "apiKeyUsage.lastApiKey.v1";
 
-type UsageTab = "logs" | "billing" | "quickImport";
+type UsageTab = "logs" | "billing";
 
 type StoredUsageKey = {
   apiKey: string;
@@ -148,7 +147,6 @@ export function ApiKeyUsagePage() {
   const [apiKeyName, setApiKeyName] = useState(bootstrap?.name ?? "");
   const [keyModalOpen, setKeyModalOpen] = useState(!bootstrap?.apiKey);
   const [activeTab, setActiveTab] = useState<UsageTab>("logs");
-  const [quickImportReloadToken, setQuickImportReloadToken] = useState(0);
   const [timeRange, setTimeRange] = useState<TimeRange>(7);
 
   const [rawItems, setRawItems] = useState<PublicLogItem[]>([]);
@@ -332,7 +330,6 @@ export function ApiKeyUsagePage() {
       setApiKeyName("");
       setActiveTab("logs");
       logFilters.reset();
-      setQuickImportReloadToken((value) => value + 1);
       writeStoredUsageKey({ apiKey: next });
       fetchLogs(next, 1);
     },
@@ -349,10 +346,6 @@ export function ApiKeyUsagePage() {
 
   const handleRefresh = useCallback(() => {
     if (!queriedKey) return;
-    if (activeTab === "quickImport") {
-      setQuickImportReloadToken((value) => value + 1);
-      return;
-    }
     void fetchQuotaLimits(queriedKey);
     fetchLogs(queriedKey, 1);
   }, [activeTab, fetchLogs, fetchQuotaLimits, queriedKey]);
@@ -502,7 +495,7 @@ export function ApiKeyUsagePage() {
                 t={t}
                 activeTab={activeTab as ApiKeyLookupTab}
                 setActiveTab={(value) => {
-                  if (value === "logs" || value === "billing" || value === "quickImport") {
+                  if (value === "logs" || value === "billing") {
                     setActiveTab(value);
                   }
                 }}
@@ -515,7 +508,7 @@ export function ApiKeyUsagePage() {
                 quotaLimits={quotaLimits}
                 quotaScopes={quotaScopes}
                 showBillingTab={showBillingTab}
-                tabs={showBillingTab ? ["logs", "billing", "quickImport"] : ["logs", "quickImport"]}
+                tabs={showBillingTab ? ["logs", "billing"] : ["logs"]}
                 pinned={pinnedLogs}
               />
 
@@ -585,11 +578,6 @@ export function ApiKeyUsagePage() {
                 </Reveal>
               ) : null}
 
-              {activeTab === "quickImport" ? (
-                <Reveal>
-                  <QuickImportTabContent apiKey={queriedKey} reloadToken={quickImportReloadToken} />
-                </Reveal>
-              ) : null}
             </>
           ) : (
             <div

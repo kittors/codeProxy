@@ -36,7 +36,6 @@ import { OperationalKeyRequired } from "./components/OperationalKeyRequired";
 import { PortalSelfServiceTabs } from "./components/PortalSelfServiceTabs";
 import { NO_PORTAL_GRANTS, portalGrantsOf, portalTabAvailable, type PortalGrants } from "./portalGrants";
 import { PublicLogsSection } from "./components/PublicLogsSection";
-import { QuickImportTabContent } from "./components/QuickImportTabContent";
 import { UsageTabSection } from "./components/UsageTabSection";
 import { useApiKeyLookupCharts } from "./hooks/useApiKeyLookupCharts";
 import { usePublicLogFilters } from "./hooks/usePublicLogFilters";
@@ -208,7 +207,6 @@ export function ApiKeyLookupPage() {
   useEffect(() => {
     if (!portalTabAvailable(activeTab, Boolean(portalUser), portalGrants)) setActiveTab("usage");
   }, [activeTab, portalUser, portalGrants]);
-  const [quickImportReloadToken, setQuickImportReloadToken] = useState(0);
 
   // ── Logs state (server-side pagination) ──
   const [rawItems, setRawItems] = useState<PublicLogItem[]>([]);
@@ -471,7 +469,7 @@ export function ApiKeyLookupPage() {
     [t],
   );
 
-  // Account usage is bound to portal authentication; models / quick import still use an operational key.
+  // Account usage is bound to portal authentication; models still use an operational key.
   useEffect(() => {
     if (initialLookupKey && !portalUser && !restoredLookupFetchedRef.current) return;
     if (activeTab === "usage" && usageSubject) {
@@ -860,8 +858,6 @@ export function ApiKeyLookupPage() {
       void fetchChartDataFn(usageSubject, timeRange, { force: true });
     } else if (activeTab === "models" && queriedKey) {
       void fetchModelsFn(queriedKey, { force: true });
-    } else if (activeTab === "quickImport" && queriedKey) {
-      setQuickImportReloadToken((value) => value + 1);
     } else if (activeTab === "logs" && usageSubject) {
       void fetchQuotaLimits(usageSubject);
       fetchLogs(usageSubject, 1);
@@ -1101,13 +1097,7 @@ export function ApiKeyLookupPage() {
                 </Reveal>
               ) : null}
 
-              {activeTab === "quickImport" && queriedKey ? (
-                <Reveal>
-                  <QuickImportTabContent apiKey={queriedKey} reloadToken={quickImportReloadToken} />
-                </Reveal>
-              ) : null}
-
-              {(activeTab === "models" || activeTab === "quickImport") && !queriedKey && portalUser ? (
+              {activeTab === "models" && !queriedKey && portalUser ? (
                 <OperationalKeyRequired t={t} />
               ) : null}
             </>
