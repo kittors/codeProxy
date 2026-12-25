@@ -44,6 +44,20 @@
   color: #86868b;
   user-select: none;
 }
+/* 首屏没加载完时换上的重试按钮，见 bootAssets.ts 的 entryRetryScript。 */
+.rl-retry {
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(120 120 128 / 0.14);
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+.rl-retry:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 2px;
+}
 /* 区块里的短等待不闪：晚 150ms 才淡入。整页不用它，整页必须第一帧就有图案。 */
 .rl-show {
   animation: rl-show 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;

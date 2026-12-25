@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router-dom";
 import { setup as setupSatin } from "satin-ui";
 import { AppRouter } from "@/app/AppRouter";
 import { dismissAppLoader } from "@/app/bootstrap/dismissAppLoader";
+import { markEntryStarted } from "@/app/bootstrap/entryStarted";
 import { preloadInitialPage } from "@/app/bootstrap/preloadInitialPage";
 import { appStylesReady } from "@/app/bootstrap/stylesReady";
 import { installChunkLoadRecoveryHandlers } from "@pages/chunkLoadRecovery";
@@ -34,4 +35,5 @@ createRoot(rootElement).render(
   </StrictMode>,
 );
 
+markEntryStarted();
 dismissAppLoader(true);
