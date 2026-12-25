@@ -4,12 +4,16 @@ import { render } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { PageLoader } from "@code-proxy/ui";
-import { LOADER_TEXT } from "@code-proxy/ui/feedback/loader/loaderText";
+import { LOADER_RETRY_TEXT, LOADER_TEXT } from "@code-proxy/ui/feedback/loader/loaderText";
 import {
+  ENTRY_RETRY_DELAYS_MS,
+  ENTRY_RETRY_KEY,
   bootLanguageScript,
+  entryRetryScript,
   inlineLoader,
   unblockStylesheets,
 } from "../../../../../../tooling/vite-plugins/bootAssets";
+import { markEntryStarted } from "../entryStarted";
 import { appStylesReady } from "../stylesReady";
 
 const LOCALES = { "zh-CN": "/manage/assets/zh.js", en: "/manage/assets/en.js", ru: "/manage/assets/ru.js" };
@@ -94,6 +98,81 @@ describe("appStylesReady", () => {
     expect(await settled(ready)).toBe(false);
     link.dispatchEvent(new Event(event));
     expect(await settled(ready)).toBe(true);
+  });
+});
+
+describe("入口脚本没下完整时重试", () => {
+  let listeners: [string, EventListener, boolean | undefined][] = [];
+  const reload = vi.fn();
+
+  /** 相当于重新打开一次页面：DOM 是新的，sessionStorage 还在。 */
+  const openPage = (lang = "zh-CN") => {
+    closePage();
+    document.body.innerHTML = `<div id="app-loader"><span class="rl-text" lang="${lang}"></span></div><div id="root"></div><script type="module"></script><script id="other"></script>`;
+    const listen = (type: string, listener: EventListener, capture?: boolean) => {
+      listeners.push([type, listener, capture]);
+      window.addEventListener(type, listener, capture);
+    };
+    new Function("location", "addEventListener", entryRetryScript())({ reload }, listen);
+  };
+  const closePage = () => {
+    for (const [type, listener, capture] of listeners) window.removeEventListener(type, listener, capture);
+    listeners = [];
+  };
+  const breakEntry = () =>
+    document.querySelector('script[type="module"]')?.dispatchEvent(new Event("error"));
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    sessionStorage.clear();
+    reload.mockReset();
+  });
+  afterEach(() => {
+    closePage();
+    document.body.innerHTML = "";
+    sessionStorage.clear();
+    vi.useRealTimers();
+  });
+
+  test("自动重新加载几次，还不行就换成手动重试", () => {
+    ENTRY_RETRY_DELAYS_MS.forEach((delay, index) => {
+      openPage("en");
+      breakEntry();
+      breakEntry();
+      vi.advanceTimersByTime(delay);
+      expect(reload).toHaveBeenCalledTimes(index + 1);
+      expect(document.querySelector(".rl-retry")).toBeNull();
+    });
+
+    openPage("en");
+    breakEntry();
+    vi.runAllTimers();
+    expect(reload).toHaveBeenCalledTimes(ENTRY_RETRY_DELAYS_MS.length);
+    const button = document.querySelector<HTMLButtonElement>("button.rl-retry");
+    expect(button?.textContent).toBe(LOADER_RETRY_TEXT.en);
+    button?.click();
+    expect(reload).toHaveBeenCalledTimes(ENTRY_RETRY_DELAYS_MS.length + 1);
+  });
+
+  test("语言包没下来也算：它挡在应用代码前面", () => {
+    openPage();
+    window.dispatchEvent(
+      new ErrorEvent("error", { message: "Uncaught TypeError: Failed to fetch dynamically imported module: x.js" }),
+    );
+    vi.runAllTimers();
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  test("别的脚本出错、或应用已经启动之后，都不插手", () => {
+    openPage();
+    document.getElementById("other")?.dispatchEvent(new Event("error"));
+    window.dispatchEvent(new ErrorEvent("error", { message: "Script error." }));
+    sessionStorage.setItem(ENTRY_RETRY_KEY, JSON.stringify({ n: 1, t: Date.now() }));
+    markEntryStarted();
+    breakEntry();
+    vi.runAllTimers();
+    expect(reload).not.toHaveBeenCalled();
+    expect(sessionStorage.getItem(ENTRY_RETRY_KEY)).toBeNull();
   });
 });
 
