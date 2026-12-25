@@ -54,7 +54,8 @@ export function ProviderModelChips({
               style={brand.style}
               className={`inline-flex h-5 min-w-0 max-w-full cursor-default items-center rounded-md px-1.5 text-2xs font-semibold leading-none ${brand.className}`}
             >
-              <span className="min-w-0 truncate">{modelLabel}</span>
+              {/* truncate 会裁掉行框外的笔画，外层 leading-none 时 g、y 的下半截就没了。 */}
+              <span className="min-w-0 truncate leading-5">{modelLabel}</span>
             </span>
           </OverflowTooltip>
         );

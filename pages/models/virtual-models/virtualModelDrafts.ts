@@ -24,6 +24,8 @@ export interface VirtualModelMemberDraft {
   model: string;
   /** 文本框里的原样输入，空等于 0。 */
   weight: string;
+  /** 只在配置文件里能设的限制，编辑器不显示，原样写回。 */
+  textOnly?: boolean;
 }
 
 export interface VirtualModelDraft {
@@ -62,6 +64,7 @@ export function toDraft(vm?: RoutingVirtualModel): VirtualModelDraft {
       group: member.group ?? "",
       model: member.model,
       weight: member.weight ? String(member.weight) : "",
+      textOnly: member["text-only"] === true,
     })),
   };
 }
@@ -81,6 +84,7 @@ export function fromDraft(draft: VirtualModelDraft): RoutingVirtualModel {
       ...(group ? { group } : {}),
       model: member.model.trim(),
       ...(weight > 0 ? { weight } : {}),
+      ...(member.textOnly ? { "text-only": true } : {}),
     };
   });
   const description = draft.description.trim();

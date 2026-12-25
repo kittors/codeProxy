@@ -303,14 +303,12 @@ export function ProvidersPage() {
     if (autoRefreshProviderUsageInFlightRef.current) return;
 
     const provider = tab;
-    const items =
-      provider === "opencode-go"
-        ? openCodeGoKeys
-        : provider === "cline"
-          ? clineKeys
-          : provider === "ollama-cloud"
-            ? ollamaCloudKeys
-            : commandCodeKeys;
+    const items = {
+      "opencode-go": openCodeGoKeys,
+      cline: clineKeys,
+      "ollama-cloud": ollamaCloudKeys,
+      commandcode: commandCodeKeys,
+    }[provider];
     if (items.length === 0) return;
 
     const staleKeys = items
@@ -349,6 +347,7 @@ export function ProvidersPage() {
     loading,
     canTestProviders,
     clineKeys,
+    commandCodeKeys,
     ollamaCloudKeys,
     openCodeGoKeys,
     openCodeGoUsageStore,

@@ -249,6 +249,29 @@ function renderPage() {
 }
 
 describe("ChannelGroupsPage", () => {
+  test("a failed first load offers a retry, never an empty editor that could overwrite the config", async () => {
+    const user = userEvent.setup();
+    const answer = mockedApiGet.getMockImplementation();
+    mockedApiGet.mockImplementation((path: string, options?: unknown) =>
+      path === "/routing-config"
+        ? Promise.reject(new Error("upstream timed out"))
+        : (answer?.(path, options as never) ?? Promise.resolve({})),
+    );
+    renderPage();
+
+    const add = screen.getByRole("button", { name: i18n.t("channel_groups_page.add_group") });
+    expect(await screen.findByText("upstream timed out")).toBeInTheDocument();
+    expect(add).toBeDisabled();
+    expect(screen.queryByRole("grid")).toBeNull();
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(mockedApiPut).not.toHaveBeenCalled();
+
+    mockedApiGet.mockImplementation(answer!);
+    await user.click(screen.getByRole("button", { name: i18n.t("common.retry") }));
+    await waitFor(() => expect(add).toBeEnabled());
+    expect(screen.queryByText("upstream timed out")).toBeNull();
+  });
+
   beforeEach(async () => {
     await i18n.changeLanguage("zh-CN");
     window.localStorage.clear();

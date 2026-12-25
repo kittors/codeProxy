@@ -23,6 +23,11 @@ describe("Satin Solar icons registry", () => {
     expect(missing).toEqual([]);
   });
 
+  test("启用 / 停用和测延迟在同一张卡片上，图标不能一样", () => {
+    expect(SatinIcons.Power.satinName).toBe("power");
+    expect(SatinIcons.Zap.satinName).not.toBe(SatinIcons.Power.satinName);
+  });
+
   test("没有图标映射到「旋转手机屏幕」：刷新、重试、重置一律是圆形箭头", () => {
     const screenRotation = Object.entries(SatinIcons)
       .filter(([, value]) => typeof value === "function")

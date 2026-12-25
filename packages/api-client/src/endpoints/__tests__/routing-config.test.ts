@@ -120,7 +120,10 @@ describe("readRoutingVirtualModels", () => {
         {
           name: " smart ",
           description: " GPT first ",
-          members: [{ group: " team ", model: " gpt-5 ", weight: 0 }, { model: "claude-opus-4" }],
+          members: [
+            { group: " team ", model: " gpt-5 ", weight: 0, "text-only": true },
+            { model: "claude-opus-4", "text-only": false },
+          ],
         },
         { name: "fast", strategy: "weighted", members: [{ model: "gpt-5-mini", weight: 2.7 }] },
         // An unknown strategy reads as in order, which is what the backend does with it.
@@ -133,7 +136,7 @@ describe("readRoutingVirtualModels", () => {
       {
         name: "smart",
         description: "GPT first",
-        members: [{ group: "team", model: "gpt-5" }, { model: "claude-opus-4" }],
+        members: [{ group: "team", model: "gpt-5", "text-only": true }, { model: "claude-opus-4" }],
       },
       { name: "fast", strategy: "weighted", members: [{ model: "gpt-5-mini", weight: 2 }] },
       { name: "odd", members: [{ model: "o3" }] },
