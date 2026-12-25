@@ -1,5 +1,5 @@
+import { BusyIcon } from "@code-proxy/ui";
 import { Zap } from "@code-proxy/ui/icons";
-import { Loader } from "satin-ui/react";
 import { formatLatency } from "@features/provider-latency";
 
 export interface ProviderLatencyEntry {
@@ -58,7 +58,7 @@ export function ProviderLatencyButton({
       title={label}
     >
       {entry.loading ? (
-        <Loader variant="arc" size={12} label={label} />
+        <BusyIcon size={12} />
       ) : entry.error ? (
         <span>×</span>
       ) : latencyMs !== null ? (

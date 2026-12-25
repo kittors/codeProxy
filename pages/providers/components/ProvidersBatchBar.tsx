@@ -1,11 +1,10 @@
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Button, ConfirmModal } from "@code-proxy/ui";
+import { BusyIcon, Button, ConfirmModal } from "@code-proxy/ui";
 import {
   CircleCheck,
   CircleOff,
   Download,
-  Loader2,
   RefreshCw,
   Timer,
   Trash2,
@@ -113,7 +112,7 @@ export function ProvidersBatchBar({
           .filter((action) => allowed[action])
           .map((action) => {
             const busy = running.has(action);
-            const Icon = busy && action !== "refreshUsage" ? Loader2 : ICONS[action];
+            const Icon = ICONS[action];
             const label = t(LABELS[action]);
             const idle = eligibleForBatchAction(kind, action, selected).length === 0;
             const hint = idle ? NOTHING_TO_DO[action] : undefined;
@@ -129,7 +128,13 @@ export function ProvidersBatchBar({
                 title={hint ? t(hint) : label}
                 onClick={() => trigger(action)}
               >
-                <Icon size={14} className={busy ? "animate-spin" : "lg:max-xl:hidden"} />
+                {!busy ? (
+                  <Icon size={14} className="lg:max-xl:hidden" />
+                ) : action === "refreshUsage" ? (
+                  <RefreshCw size={14} className="animate-spin" />
+                ) : (
+                  <BusyIcon size={14} />
+                )}
                 <span className="max-lg:hidden">{label}</span>
               </Button>
             );

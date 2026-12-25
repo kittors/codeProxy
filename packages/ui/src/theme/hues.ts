@@ -412,8 +412,6 @@ const NEUTRAL_ICONS = new Set([
   "PanelLeftClose",
   "PanelLeftOpen",
   "PanelRight",
-  "Loader",
-  "Loader2",
   "LoaderCircle",
   "Dot",
 ]);

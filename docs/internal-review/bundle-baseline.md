@@ -16,7 +16,7 @@ bun run build
 | `vendor-echarts`        | 585.36 kB | 199.96 kB | 迁移至按需引入 `echarts/core` 并移除 `echarts-for-react`（较 375.96 kB gzip 净降 -176.00 kB / -46.8%） |
 | `vendor-satin`          | 127.36 kB |  43.99 kB | Satin UI 核心引擎（含 `NumberFlow` 单字符静止态基线修复与微动效三档收敛） |
 | `vendor-satin-markdown` |  35.88 kB |  14.56 kB | 按需懒加载的零依赖 Satin Markdown 渲染器（已修复 `bundle-diff.mjs` 前缀吞并并强化 CSS 注释/iframe 沙箱） |
-| `index`                 | 320.34 kB | 101.98 kB | 主入口脚本（清理死代码与未使用 `zustand`，较 109.99 kB gzip 净降 -8.01 kB / -7.3%） |
+| `index`                 | 337.19 kB | 108.25 kB | 主入口脚本（12-25：较 12-05 的 101.98 kB gzip 增 6.27 kB，其中约 3.9 kB 是此前各 PR 的累积；约 2.4 kB 来自整页加载图案与首屏预加载，它们必须随入口到达才能避免登录后白屏） |
 | `index.css`             | 738.04 kB | 132.51 kB | 入口样式表（移除未使用的 `charts.css` 与重复 `media.css` 引入，较 134.78 kB gzip 净降 -2.27 kB） |
 | `ConfigPage`            | 142.29 kB |  42.62 kB | 系统配置页（已拆出 `useGroupDraftEditor` 与 `GroupEditorModal`）；低于 `< 80 kB gzip` 页面预算 |
 | `AuthFilesPage`         | 266.86 kB |  78.08 kB | AI 账号页（已降至 756 行移出超长文件基线，低频弹窗按需懒加载）；距 `< 80 kB gzip` 页面预算余 1.92 kB |

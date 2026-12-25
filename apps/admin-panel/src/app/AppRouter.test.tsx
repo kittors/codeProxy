@@ -116,6 +116,7 @@ vi.mock("@app/update/AutoUpdatePrompt", () => ({
 
 vi.mock("@/app/bootstrap/dismissAppLoader", () => ({
   dismissAppLoader: vi.fn(),
+  hasAppLoader: () => false,
 }));
 
 vi.mock("@pages/registry", async () => {

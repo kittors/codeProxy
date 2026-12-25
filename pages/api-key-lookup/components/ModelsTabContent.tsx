@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Check, Copy, Layers, RefreshCw, Search, Store } from "@code-proxy/ui/icons";
+import { Check, Copy, Layers, Search, Store } from "@code-proxy/ui/icons";
 import { VendorIcon } from "@code-proxy/assets";
 import {
   Callout,
@@ -15,6 +15,7 @@ import {
   copyTextToClipboard,
   iconHueClass,
   useToast,
+  SectionLoader,
 } from "@code-proxy/ui";
 import { formatModelPriceAmount, hasModelPricing } from "@features/model-availability";
 import {
@@ -329,10 +330,7 @@ export function ModelsTabContent({
         ) : null}
 
         {loading && models.length === 0 ? (
-          <div className="flex items-center justify-center py-16 text-sm text-sn-label3">
-            <RefreshCw size={14} className="mr-2 animate-spin" />
-            {t("model_plaza.loading")}
-          </div>
+          <SectionLoader text={t("model_plaza.loading")} />
         ) : filteredModels.length > 0 ? (
           <div
             className="grid auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"

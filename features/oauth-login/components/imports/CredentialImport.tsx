@@ -1,8 +1,8 @@
-import { ArrowUpRight, Check, KeyRound, Loader2, RotateCcw, ShieldCheck, X } from "@code-proxy/ui/icons";
+import { ArrowUpRight, Check, KeyRound, RotateCcw, ShieldCheck, X } from "@code-proxy/ui/icons";
 import { useMemo, useState, type ComponentProps } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import type { ProxyPoolEntry } from "@code-proxy/api-client";
-import { Button, Callout, Textarea, ScrollFade } from "@code-proxy/ui";
+import { Button, Callout, Textarea, ScrollFade, BusyIcon } from "@code-proxy/ui";
 import type { ProxyPoolSelect } from "@features/proxy-pool";
 import type { AccountProvider } from "../../model/catalog";
 import {
@@ -40,7 +40,7 @@ const maskCredential = (value: string): string =>
 function RowIcon({ status }: { status: ImportRow["status"] }) {
   if (status === "ok") return <Check size={14} aria-hidden="true" />;
   if (status === "error") return <X size={14} aria-hidden="true" />;
-  if (status === "running") return <Loader2 size={14} className="animate-spin" aria-hidden="true" />;
+  if (status === "running") return <BusyIcon size={14} />;
   return <span className="inline-block h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />;
 }
 

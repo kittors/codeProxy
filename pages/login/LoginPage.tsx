@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { ArrowBigUpDash } from "@code-proxy/ui/icons";
@@ -24,6 +24,7 @@ import {
   type LoginFailure,
 } from "@features/login-lock";
 import { LoginNetwork } from "./LoginNetwork";
+import { preloadPageRoute } from "../registry";
 import { RotatingModelName } from "./RotatingModelName";
 import { describeLoginFailure } from "./loginErrors";
 
@@ -94,6 +95,11 @@ export function LoginPage() {
             ? t("login.session_unavailable")
             : "";
 
+  // 趁用户输入账号密码，先把登录后要去的页面代码下好。
+  useEffect(() => {
+    preloadPageRoute(redirect).catch(() => undefined);
+  }, [redirect]);
+
   const handleSubmit = useCallback(
     async (event: FormEvent<HTMLFormElement>) => {
       event.preventDefault();
@@ -123,17 +129,17 @@ export function LoginPage() {
           rememberPassword,
         });
         setFailure(null);
+        const target = principal.user.must_change_password ? "/change-password" : redirect;
+        // 目标页代码到了再离开登录页。成功后不把 loading 放回 false：表单要一直留在屏幕上
+        // （见下面的 isAuthenticated 分支），直到路由切换提交、本页卸载，否则中间那段是整屏白。
+        await preloadPageRoute(target).catch(() => undefined);
         notify({ type: "success", message: t("login.login_success") });
-        navigate(principal.user.must_change_password ? "/change-password" : redirect, {
-          replace: true,
-          viewTransition: true,
-        });
+        navigate(target, { replace: true, viewTransition: true });
       } catch (error) {
         const next = describeLoginFailure(t, error, { username: trimmedUsername });
         setFailure(next);
         notify({ type: "error", message: next.message });
         shake();
-      } finally {
         setLoading(false);
       }
     },
@@ -141,7 +147,8 @@ export function LoginPage() {
   );
 
   if (isRestoring) return null;
-  if (isAuthenticated) {
+  // 正在提交的登录由 handleSubmit 自己跳转；这里只管「已登录还打开登录页」。
+  if (isAuthenticated && !loading) {
     return (
       <Navigate to={principal?.user.must_change_password ? "/change-password" : redirect} replace />
     );

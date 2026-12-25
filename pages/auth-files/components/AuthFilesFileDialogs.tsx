@@ -1,4 +1,4 @@
-import { FileJson, Layers, Loader2, Upload } from "@code-proxy/ui/icons";
+import { FileJson, Layers, Upload } from "@code-proxy/ui/icons";
 import { useTranslation } from "react-i18next";
 import {
   Button,
@@ -15,6 +15,7 @@ import {
   Textarea,
   ToggleSwitch,
   type SearchableSelectOption,
+  BusyIcon,
 } from "@code-proxy/ui";
 
 /**
@@ -72,7 +73,7 @@ export function UploadProgressDialog({
         <div>
           <div className="flex items-baseline justify-between gap-3">
             <p className="flex min-w-0 items-center gap-2 text-sm font-medium text-sn-label">
-              <Loader2 size={16} className="shrink-0 animate-spin text-sn-label3" aria-hidden="true" />
+              <BusyIcon className="text-sn-label3" />
               <span className="truncate" data-testid="auth-files-upload-progress-title">
                 {title}
               </span>
@@ -183,7 +184,7 @@ export function PasteJsonDialog({
         />
       </FormField>
       {uploading && !error ? (
-        <Callout tone="info" className="mt-3" icon={<Loader2 className="animate-spin" />} title={uploadTitle}>
+        <Callout tone="info" className="mt-3" icon={<BusyIcon />} title={uploadTitle}>
           <span data-testid="auth-files-json-upload-progress">{uploadDescription}</span>
         </Callout>
       ) : null}

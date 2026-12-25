@@ -3,13 +3,12 @@ import type { TFunction } from "i18next";
 import {
   BarChart3,
   ClipboardPaste,
-  Loader2,
   Plus,
   RefreshCw,
   Upload,
   Zap,
 } from "@code-proxy/ui/icons";
-import { Button, HoverTooltip, MaskToggleButton, Select } from "@code-proxy/ui";
+import { Button, HoverTooltip, MaskToggleButton, Select, BusyIcon } from "@code-proxy/ui";
 import { AuthFilesQuotaSortMenu } from "./AuthFilesQuotaSortMenu";
 
 export type AuthFilesToolbarActionsProps = {
@@ -72,7 +71,7 @@ export function AuthFilesToolbarActions({
           title={t("auth_files.group_overview_button")}
         >
           {groupOverviewLoading ? (
-            <Loader2 size={16} className="animate-spin" />
+            <BusyIcon />
           ) : (
             <BarChart3 size={16} />
           )}
@@ -103,7 +102,7 @@ export function AuthFilesToolbarActions({
           title={t("auth_files.paste_json")}
         >
           {uploading ? (
-            <Loader2 size={16} className="animate-spin" />
+            <BusyIcon />
           ) : (
             <ClipboardPaste size={16} />
           )}
@@ -161,7 +160,7 @@ export function AuthFilesToolbarActions({
           title={t("auth_files.upload")}
         >
           {uploading ? (
-            <Loader2 size={16} className="animate-spin" />
+            <BusyIcon />
           ) : (
             <Upload size={16} />
           )}

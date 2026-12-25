@@ -535,12 +535,9 @@ html.theme-transition-lock *::after {
     radial-gradient(circle at 72% 62%, rgb(255 255 255 / 0.06), transparent 24%);
 }
 
-/* 全屏加载占位与首屏 HTML 保持零色差 */
+/* 样式表到达后，首屏 HTML 给 body 的底色换成工作板的颜色 */
 :root {
   --pl-bg: var(--sn-workspace);
-  --pl-ring-track: var(--sn-line);
-  --pl-ring: var(--sn-label);
-  --pl-text: var(--sn-label3);
 }
 
 @keyframes landing-marquee {

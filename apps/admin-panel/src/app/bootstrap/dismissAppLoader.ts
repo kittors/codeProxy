@@ -1,4 +1,5 @@
 import { createPortal } from "react-dom";
+import { loadFallbackLanguages } from "@code-proxy/i18n";
 
 /** DOM element used for both the HTML pre-hydration loader and the React portal target. */
 export const APP_LOADER_ID = "app-loader" as const;
@@ -9,6 +10,15 @@ function getAppLoader(): HTMLElement | null {
 
 export function hasAppLoader(): boolean {
   return getAppLoader() !== null;
+}
+
+/** 加载画面露面后至少待这么久再开始淡出，加上 320ms 的淡出共约半秒，快的时候不会一闪而过。 */
+const MIN_HOLD_MS = 180;
+
+/** 还要再待多久；首次绘制之前就就绪了（或环境没有这个指标）时不用等。 */
+function remainingHoldMs(): number {
+  const paint = performance.getEntriesByName?.("first-contentful-paint")[0];
+  return paint ? paint.startTime + MIN_HOLD_MS - performance.now() : 0;
 }
 
 /** Removes the HTML pre-hydration loader with a fade-out transition.
@@ -33,9 +43,20 @@ export function dismissAppLoader(expectReactLoader = false): boolean {
     return false;
   }
 
-  loader.classList.add("fade-out");
-  loader.addEventListener("transitionend", () => loader.remove(), { once: true });
-  setTimeout(() => loader.remove(), 500);
+  // 首屏已经出来了，这时再补回退语言包，不和首屏抢带宽。
+  void loadFallbackLanguages();
+
+  if (loader.dataset.dismissing !== undefined) return true;
+  loader.dataset.dismissing = "";
+
+  const fadeOut = () => {
+    loader.classList.add("fade-out");
+    loader.addEventListener("transitionend", () => loader.remove(), { once: true });
+    setTimeout(() => loader.remove(), 500);
+  };
+  const hold = remainingHoldMs();
+  if (hold > 0) setTimeout(fadeOut, hold);
+  else fadeOut();
   return true;
 }
 

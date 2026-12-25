@@ -180,7 +180,7 @@ describe("ProxiesPage", () => {
     expect(await screen.findByText(/44 ms/i)).toBeInTheDocument();
   });
 
-  test("spins the row refresh icon while a proxy check is in progress", async () => {
+  test("shows the busy icon on the row while a proxy check is in progress", async () => {
     let resolveNextCheck: ((value: unknown) => void) | undefined;
     mocks.apiPost
       .mockResolvedValueOnce({ ok: true, status_code: 204, latency_ms: 31 })
@@ -199,7 +199,7 @@ describe("ProxiesPage", () => {
 
     await waitFor(() => {
       const button = screen.getByRole("button", { name: /check hk proxy/i });
-      expect(button.querySelector("svg")).toHaveClass("animate-spin");
+      expect(button.querySelector("svg")).toHaveClass("rl-mini");
     });
 
     resolveNextCheck?.({ ok: true, status_code: 204, latency_ms: 44 });

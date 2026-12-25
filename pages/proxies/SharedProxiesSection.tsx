@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { CheckCircle2, RefreshCw } from "@code-proxy/ui/icons";
+import { CheckCircle2 } from "@code-proxy/ui/icons";
 import {
   egressStatusFor,
   type ProxyEgressListing,
@@ -15,6 +15,7 @@ import {
   Tag,
   gridRowActionsColumn,
   type DataGridColumn,
+  BusyIcon,
 } from "@code-proxy/ui";
 import {
   proxyEndpoint,
@@ -150,7 +151,7 @@ export function SharedProxiesSection({
                   key: "check",
                   label,
                   tooltip: entry.overridden ? t("proxies.shared_overridden_tooltip") : label,
-                  icon: checking ? <RefreshCw className="animate-spin" /> : <CheckCircle2 />,
+                  icon: checking ? <BusyIcon /> : <CheckCircle2 />,
                   disabled: checking || entry.overridden,
                   onClick: () => onCheck(entry),
                 },

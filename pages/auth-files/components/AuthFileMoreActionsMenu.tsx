@@ -7,9 +7,8 @@ import {
   Share2,
   Tags,
 } from "@code-proxy/ui/icons";
-import { Loader } from "satin-ui/react";
 import type { AuthFileItem } from "@code-proxy/api-client";
-import { Button, DropdownMenu, HoverTooltip, buttonClassName } from "@code-proxy/ui";
+import { Button, DropdownMenu, HoverTooltip, buttonClassName, BusyIcon } from "@code-proxy/ui";
 import {
   isRuntimeOnlyAuthFile,
   normalizeProviderKey,
@@ -159,7 +158,7 @@ export function AuthFileMoreActionsMenu({
               onSelect={() => void clearAuthFileStatus(file)}
             >
               {clearStatusBusy ? (
-                <Loader variant="arc" size={16} label={t("common.loading")} />
+                <BusyIcon label={t("common.loading")} />
               ) : (
                 <CircleOff size={16} />
               )}

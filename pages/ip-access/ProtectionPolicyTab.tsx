@@ -12,7 +12,6 @@ import {
   Button,
   ConfirmModal,
   DataGrid,
-  PageLoader,
   Select,
   TextInput,
   ToggleSwitch,
@@ -20,6 +19,7 @@ import {
   ScrollFade,
   surface,
   type DataGridColumn,
+  SectionLoader,
 } from "@code-proxy/ui";
 import { PermissionGate } from "@app/providers/PermissionGate";
 
@@ -120,11 +120,7 @@ export function ProtectionPolicyTab({ status, onPolicySaved }: ProtectionPolicyT
   };
 
   if (loading || !policy) {
-    return (
-      <div className="py-10">
-        <PageLoader />
-      </div>
-    );
+    return <SectionLoader />;
   }
 
   const lockdownBlocked = !status?.trusted || status?.self_allowed === false;

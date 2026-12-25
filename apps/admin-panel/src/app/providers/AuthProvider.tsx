@@ -140,6 +140,20 @@ export function isTransientRestoreError(error: unknown): boolean {
   return false;
 }
 
+/**
+ * 恢复登录态时网络抖一下就再试一次。
+ *
+ * 以前这次重试是顺带得来的：失败后跳到登录页，那边另一个 AuthProvider 会重新恢复一遍。现在两边
+ * 共用一个，得自己重试，否则链路一抖，明明还登录着却被留在登录页。
+ */
+async function retryTransientRestore<T>(request: () => Promise<T>): Promise<T> {
+  try {
+    return await request();
+  } catch (error) {
+    if (!isTransientRestoreError(error)) throw error;
+    return request();
+  }
+}
 
 const parseExpiryMs = (value?: string | null): number | undefined => {
   if (!value) return undefined;
@@ -292,7 +306,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
     try {
       if (!resolvedToken.startsWith("cps_")) {
-        await configApi.getConfig();
+        await retryTransientRestore(() => configApi.getConfig());
         if (!isCurrent()) return false;
         const legacy = legacyServicePrincipal();
         setPrincipal(legacy);
@@ -305,7 +319,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       }
       let restoredPrincipal: ManagementPrincipal;
       try {
-        restoredPrincipal = (await identityApi.me()).principal;
+        restoredPrincipal = (await retryTransientRestore(() => identityApi.me())).principal;
       } catch (overrideError) {
         // Only drop a persisted override when the server says it is invalid.
         // Transient network/timeout/5xx must keep the override and surface as

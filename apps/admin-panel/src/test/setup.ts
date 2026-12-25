@@ -1,7 +1,10 @@
 import "@testing-library/jest-dom/vitest";
 import { afterEach } from "vitest";
 import { cleanup } from "@testing-library/react";
-import "@code-proxy/i18n";
+import { loadFallbackLanguages } from "@code-proxy/i18n";
+
+// 测试没有「首屏出来之后」这一步，直接补齐回退语言。
+void loadFallbackLanguages();
 
 let satinCleanupPromise: Promise<{ hideTip: () => void; dismissAllToasts: (instant?: boolean) => void }> | null = null;
 
