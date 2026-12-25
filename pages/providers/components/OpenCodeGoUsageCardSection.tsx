@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Gauge, RefreshCcw } from "@code-proxy/ui/icons";
+import { Gauge, RefreshCw } from "@code-proxy/ui/icons";
 import { useTranslation } from "react-i18next";
 import { formatNumber } from "@code-proxy/domain";
 import type { OpenCodeGoUsageItem } from "@code-proxy/api-client";
@@ -370,7 +370,7 @@ export function OpenCodeGoUsageRefreshButton({
       aria-label={refreshLabel}
       title={refreshLabel}
     >
-      <RefreshCcw size={14} className={loading ? "animate-spin" : ""} />
+      <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
     </button>
   );
 }
