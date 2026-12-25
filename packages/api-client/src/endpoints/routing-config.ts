@@ -122,6 +122,11 @@ export interface RoutingVirtualModelMember {
   model: string;
   /** Share of first picks under the weighted strategy; 0 is only ever a fallback. */
   weight?: number;
+  /**
+   * Set in the config file: the member only takes plain, non-streaming text requests. The panel has
+   * no control for it, but must send it back, or saving would lift the restriction.
+   */
+  "text-only"?: boolean;
 }
 
 /** `order` tries the members as listed; `weighted` picks the first one by weight. */
@@ -201,7 +206,12 @@ const readMember = (value: unknown): RoutingVirtualModelMember | null => {
   if (!raw || !model) return null;
   const group = typeof raw.group === "string" ? raw.group.trim() : "";
   const weight = typeof raw.weight === "number" && raw.weight > 0 ? Math.floor(raw.weight) : 0;
-  return { ...(group ? { group } : {}), model, ...(weight > 0 ? { weight } : {}) };
+  return {
+    ...(group ? { group } : {}),
+    model,
+    ...(weight > 0 ? { weight } : {}),
+    ...(raw["text-only"] === true ? { "text-only": true } : {}),
+  };
 };
 
 /**

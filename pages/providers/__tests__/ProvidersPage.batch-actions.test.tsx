@@ -215,6 +215,20 @@ describe("供应商页批量刷新用量与测延迟", () => {
     expect(backend.saves).toHaveLength(0);
   });
 
+  test("Command Code：列表变了以后，没查过的那几条会自动去查", async () => {
+    const user = userEvent.setup();
+    await openPage("commandcode");
+    await waitFor(() => expect(backend.usage).toHaveBeenCalledTimes(3));
+    backend.usage.mockClear();
+
+    // 删掉第一条，后面两条的序号前移，用量按新序号重新归属，要自动补查。
+    const bar = await pick(user, "One");
+    await user.click(within(bar).getByRole("button", { name: "Delete" }));
+    await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: /Delete/ }));
+    await waitFor(() => expect(backend.saves).toHaveLength(1));
+    await waitFor(() => expect(backend.usage).toHaveBeenCalledTimes(2));
+  });
+
   test("Command Code：有失败时报成功与失败各几条", async () => {
     const user = userEvent.setup();
     await openPage("commandcode");

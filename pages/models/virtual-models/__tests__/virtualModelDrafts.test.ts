@@ -34,6 +34,20 @@ function draftOf(patch: Partial<VirtualModelDraft>, members: Array<[string, stri
 }
 
 describe("virtual model drafts", () => {
+  test("keeps a member's text-only restriction, which the editor does not show", () => {
+    const stored: RoutingVirtualModel = {
+      name: "smart",
+      members: [{ group: "team", model: "gpt-5", "text-only": true }, { model: "claude-opus-4" }],
+    };
+    const draft = toDraft(stored);
+    expect(fromDraft(draft)).toEqual(stored);
+    // Reordering moves the restriction with its member.
+    expect(fromDraft({ ...draft, members: [...draft.members].reverse() }).members).toEqual([
+      stored.members[1],
+      stored.members[0],
+    ]);
+  });
+
   test("round-trips a virtual model, lowercasing groups and dropping weights when in order", () => {
     const draft = toDraft({
       name: "smart",
