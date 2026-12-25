@@ -25,6 +25,7 @@ import {
   Tag,
   useToast,
   type DataGridColumn,
+  BusyIcon,
 } from "@code-proxy/ui";
 import {
   emptyProxyDraft,
@@ -394,7 +395,7 @@ export function ProxiesPage() {
                 {
                   key: "check",
                   label: t("proxies.check_label", { name: entry.name }),
-                  icon: result?.checking ? <RefreshCw className="animate-spin" /> : <CheckCircle2 />,
+                  icon: result?.checking ? <BusyIcon /> : <CheckCircle2 />,
                   disabled: result?.checking,
                   onClick: () => void checkEntry(entry),
                 },

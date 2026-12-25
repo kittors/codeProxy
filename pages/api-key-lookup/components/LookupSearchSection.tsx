@@ -1,5 +1,5 @@
 import { Search } from "@code-proxy/ui/icons";
-import { Button } from "@code-proxy/ui";
+import { Button, BusyIcon } from "@code-proxy/ui";
 import { Card } from "@code-proxy/ui";
 import { TextInput } from "@code-proxy/ui";
 
@@ -41,12 +41,7 @@ export function LookupSearchSection({
           disabled={!apiKeyInput.trim() || loading}
           className="shrink-0 px-5"
         >
-          {loading ? (
-            <span
-              className="h-4 w-4 rounded-full border-2 border-sn-on-primary/30 border-t-accent-fg motion-reduce:animate-none motion-safe:animate-spin"
-              aria-hidden="true"
-            />
-          ) : null}
+          {loading ? <BusyIcon /> : null}
           {t("apikey_lookup.query")}
         </Button>
       </form>

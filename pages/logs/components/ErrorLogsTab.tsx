@@ -3,7 +3,7 @@ import { Download, RefreshCw } from "@code-proxy/ui/icons";
 import { formatInteger } from "@code-proxy/domain";
 import type { ErrorLogItem } from "../logsHelpers";
 import { LOG_NEUTRAL_BADGE, getStatusStyles } from "../logsHelpers";
-import { Button, ScrollFade } from "@code-proxy/ui";
+import { Button, ScrollFade, SectionLoader } from "@code-proxy/ui";
 import { Card } from "@code-proxy/ui";
 import { EmptyState } from "@code-proxy/ui";
 import { TextInput } from "@code-proxy/ui";
@@ -216,9 +216,7 @@ export function ErrorLogsTab({
 
           <ScrollFade className="mt-3 md:min-h-0 md:flex-1 md:overflow-y-auto">
             {errorLogsLoading ? (
-              <div className="text-sm text-sn-label2">
-                {t("logs_page.loading")}
-              </div>
+              <SectionLoader text={t("logs_page.loading")} />
             ) : errorLogs.length === 0 ? (
               <EmptyState
                 title={t("logs_page.no_error_logs")}

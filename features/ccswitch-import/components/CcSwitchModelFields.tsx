@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, LoaderCircle, Trash2 } from "@code-proxy/ui/icons";
+import { ArrowRight, Trash2 } from "@code-proxy/ui/icons";
 import {
   Button,
   FormField,
@@ -9,6 +9,7 @@ import {
   SearchableSelect,
   TextInput,
   type SearchableSelectOption,
+  BusyIcon,
 } from "@code-proxy/ui";
 import {
   CC_SWITCH_CLAUDE_TIER_ROLES,
@@ -128,7 +129,7 @@ export function CcSwitchModelFields({
       actions={
         modelsLoading ? (
           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-sn-label3">
-            <LoaderCircle size={12} className="animate-spin" aria-hidden="true" />
+            <BusyIcon size={12} />
             {t("ccswitch.import_model_loading")}
           </span>
         ) : null

@@ -1,7 +1,7 @@
-import { Loader2, RotateCcw } from "@code-proxy/ui/icons";
+import { RotateCcw } from "@code-proxy/ui/icons";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@code-proxy/ui";
+import { Button, BusyIcon } from "@code-proxy/ui";
 import type { OAuthLoginPhase } from "../hooks/useOAuthLogin";
 import { useLoginProblemText } from "../hooks/useLoginProblemText";
 
@@ -87,7 +87,7 @@ export function LoginStatusBar({
             <span className={`relative h-2 w-2 rounded-full ${dot}`} />
           </>
         ) : (
-          <Loader2 size={14} className="animate-spin text-sn-label2" />
+          <BusyIcon size={14} className="text-sn-label2" />
         )}
       </span>
       <p

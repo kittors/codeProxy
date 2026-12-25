@@ -1,7 +1,7 @@
 import { useRef } from "react";
-import { Eye, EyeOff, KeyRound, Loader2, UserRound } from "@code-proxy/ui/icons";
+import { Eye, EyeOff, KeyRound, UserRound } from "@code-proxy/ui/icons";
 import { LogoMark } from "@code-proxy/assets";
-import { Callout, FormField, TextInput, rules, useFormValidation } from "@code-proxy/ui";
+import { Callout, FormField, TextInput, rules, useFormValidation, BusyIcon } from "@code-proxy/ui";
 import {
   isFailureForUsername,
   LoginLockMessage,
@@ -152,7 +152,7 @@ export function PortalLoginForm({
         <LandingButton type="submit" disabled={busy || locked} className="mt-1 h-12 w-full">
           {busy ? (
             <>
-              <Loader2 size={16} className="animate-spin" aria-hidden />
+              <BusyIcon />
               {t("common.loading", { defaultValue: "登录中…" })}
             </>
           ) : (

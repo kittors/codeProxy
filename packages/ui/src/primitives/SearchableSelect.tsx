@@ -10,6 +10,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "satin-ui/react";
+import { BusyIcon } from "../feedback/loader/BusyIcon";
 import {
   cn,
   getSelectTriggerBase,
@@ -613,11 +614,7 @@ export function SearchableSelect({
                   spellCheck={false}
                 />
                 {loading ? (
-                  <Icon
-                    name="loader-circle"
-                    size={14}
-                    className="shrink-0 animate-spin text-[var(--sn-label3)]"
-                  />
+                  <BusyIcon size={14} className="text-[var(--sn-label3)]" />
                 ) : query ? (
                   <button
                     type="button"
@@ -643,7 +640,7 @@ export function SearchableSelect({
               >
                 {loading && filtered.length === 0 ? (
                   <div className={cn(selectEmptyState, "inline-flex w-full items-center justify-center gap-2")}>
-                    <Icon name="loader-circle" size={14} className="animate-spin" />
+                    <BusyIcon size={14} />
                     <span>{t("ui.loading")}</span>
                   </div>
                 ) : filtered.length === 0 && !canCreate ? (
@@ -741,7 +738,7 @@ export function SearchableSelect({
                   </span>
                   {loadingMore ? (
                     <span className="inline-flex items-center gap-1 text-[var(--sn-label2)]">
-                      <Icon name="loader-circle" size={12} className="animate-spin" />
+                      <BusyIcon size={12} />
                       {t("ui.loading")}
                     </span>
                   ) : hasMore && onLoadMore ? (

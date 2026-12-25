@@ -1,10 +1,9 @@
 import { memo, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Eye, Gauge, Power, RefreshCw } from "@code-proxy/ui/icons";
-import { Loader } from "satin-ui/react";
 import type { AuthFileItem } from "@code-proxy/api-client";
 import { VendorIcon } from "@code-proxy/assets";
-import { Button, EntityCard, HoverTooltip, ProviderTag, Tag, ToggleSwitch, iconHueClass } from "@code-proxy/ui";
+import { Button, EntityCard, HoverTooltip, ProviderTag, Tag, ToggleSwitch, iconHueClass, BusyIcon } from "@code-proxy/ui";
 import {
   formatCompactNumber,
   formatInteger,
@@ -460,11 +459,7 @@ export const AuthFileCard = memo(function AuthFileCard({
                   aria-label={t("auth_files.reset_credit_consume")}
                 >
                   {resetCreditBusy ? (
-                    <Loader
-                      variant="arc"
-                      size={actionIconSize}
-                      label={t("common.loading")}
-                    />
+                    <BusyIcon size={actionIconSize} label={t("common.loading")} />
                   ) : (
                     <Gauge size={actionIconSize} />
                   )}

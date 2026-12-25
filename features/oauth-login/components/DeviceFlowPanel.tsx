@@ -1,4 +1,4 @@
-import { Check, Copy, ExternalLink, Loader2 } from "@code-proxy/ui/icons";
+import { Check, Copy, ExternalLink } from "@code-proxy/ui/icons";
 import { useState, type ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
 import type { ProxyPoolEntry } from "@code-proxy/api-client";
@@ -10,6 +10,7 @@ import {
   ScrollFade,
   copyTextToClipboard,
   usePrefersReducedMotion,
+  BusyIcon,
 } from "@code-proxy/ui";
 import type { ProxyPoolSelect } from "@features/proxy-pool";
 import { useOAuthLogin } from "../hooks/useOAuthLogin";
@@ -181,7 +182,7 @@ export function DeviceFlowPanel({
             description={
               live ? (
                 <span className="inline-flex items-center gap-1.5">
-                  <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+                  <BusyIcon size={14} />
                   {t("add_account.device.finish_waiting")}
                 </span>
               ) : (
