@@ -20,7 +20,6 @@ export const ADMIN_PAGE_ROUTES = [
   "/access/end-users",
   "/access/api-key-permissions",
   "/access/content-moderation",
-  "/access/ccswitch-import-settings",
   "/access/api-keys",
   "/models/plaza",
   "/models/catalog",

@@ -112,25 +112,4 @@ describe("ModelsTabContent", () => {
     expect(spacer).toHaveClass("flex-1", "min-h-10");
     expect(spacer).toContainElement(clamp);
   });
-
-  test("does not render the CC Switch import action inside available models", async () => {
-    await i18n.changeLanguage("en");
-
-    render(
-      <ThemeProvider>
-        <ToastProvider>
-          <ModelsTabContent
-            models={[model("claude-sonnet-4-5"), model("gpt-5.3-codex"), model("gemini-2.5-pro")]}
-            loading={false}
-            error={null}
-            searchFilter=""
-            onSearchChange={() => {}}
-          />
-        </ToastProvider>
-      </ThemeProvider>,
-    );
-
-    expect(screen.queryByText(/import to cc switch/i)).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /import codex/i })).not.toBeInTheDocument();
-  });
 });

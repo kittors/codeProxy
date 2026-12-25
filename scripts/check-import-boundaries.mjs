@@ -14,7 +14,6 @@ const FORBIDDEN_IMPORTS = [
 ];
 
 const FEATURE_IMPORT_ALLOWLIST = new Set([
-  "features/ccswitch-import->features/model-availability",
   "features/oauth-login->features/proxy-pool",
   // Release notes are markdown; the viewer already owns that renderer.
   "features/online-update->features/log-content-viewer",

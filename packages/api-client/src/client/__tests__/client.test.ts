@@ -14,7 +14,7 @@ import {
 
 describe("API base normalization", () => {
   test("normalizes full management panel URLs back to the service root", () => {
-    expect(normalizeApiBase("https://relay.example.com/manage/ccswitch-import-settings")).toBe(
+    expect(normalizeApiBase("https://relay.example.com/manage/api-keys")).toBe(
       "https://relay.example.com",
     );
     expect(normalizeApiBase("https://relay.example.com/manage/login?next=/config#section")).toBe(
@@ -26,7 +26,7 @@ describe("API base normalization", () => {
   });
 
   test("preserves deployment prefixes before the management panel path", () => {
-    expect(normalizeApiBase("https://example.com/relay/manage/ccswitch-import-settings")).toBe(
+    expect(normalizeApiBase("https://example.com/relay/manage/api-keys")).toBe(
       "https://example.com/relay",
     );
     expect(computeManagementApiBase("https://example.com/relay/v0/management/config")).toBe(

@@ -16,8 +16,8 @@ describe("channelGroupsApi.list", () => {
     mocks.get.mockReset();
   });
 
-  // CC Switch builds its model picker from this list. Dropping the exclusions
-  // offered models the group refuses, and the saved mapping then got a 403.
+  // Model pickers read this list: dropping the exclusions offers models the
+  // group refuses with a 403.
   test("keeps a group's excluded models next to its allow list", async () => {
     mocks.get.mockResolvedValue({
       items: [

@@ -38,7 +38,6 @@ type CreateApiKeyColumnsOptions = {
   onToggleDisable: (index: number) => void;
   onViewUsage: (entry: ApiKeyEntry) => void;
   onCopy: (key: string) => void;
-  onImportToCcSwitch: (entry: ApiKeyEntry) => void;
   onRotate: (index: number) => void;
   onEdit: (index: number) => void;
   onDelete: (index: number) => void;
@@ -115,7 +114,6 @@ export const createApiKeyColumns = ({
   onToggleDisable,
   onViewUsage,
   onCopy,
-  onImportToCcSwitch,
   onRotate,
   onEdit,
   onDelete,
@@ -428,7 +426,6 @@ export const createApiKeyColumns = ({
           : t("api_keys_page.click_disable");
         const viewUsageLabel = t("api_keys_page.view_usage");
         const copyKeyLabel = t("api_keys_page.copy_key");
-        const importLabel = t("ccswitch.import_to_ccswitch");
         const rotateKeyLabel = t("end_users.rotate_key", { defaultValue: "轮换密钥" });
         const editLabel = t("common.edit");
         const deleteLabel = t("common.delete");
@@ -467,13 +464,6 @@ export const createApiKeyColumns = ({
                 label: copyKeyLabel,
                 icon: <Copy size={16} />,
                 onClick: () => onCopy(row.key),
-              },
-              {
-                key: "import",
-                label: importLabel,
-                icon: <Upload size={16} />,
-                className: "icon-hue:hover:text-cyan-600 icon-hue:dark:hover:text-cyan-400",
-                onClick: () => onImportToCcSwitch(row),
               },
               {
                 key: "rotate",
