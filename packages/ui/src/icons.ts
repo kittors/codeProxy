@@ -160,8 +160,6 @@ export const ListChecks = /*#__PURE__*/ makeSatinIcon("square-check-big", "ListC
 export const ListFilter = /*#__PURE__*/ makeSatinIcon("list-filter", "ListFilter");
 export const ListOrdered = /*#__PURE__*/ makeSatinIcon("list", "ListOrdered");
 export const ListPlus = /*#__PURE__*/ makeSatinIcon("plus", "ListPlus");
-export const Loader = /*#__PURE__*/ makeSatinIcon("loader-circle", "Loader");
-export const Loader2 = /*#__PURE__*/ makeSatinIcon("loader-circle", "Loader2");
 export const LoaderCircle = /*#__PURE__*/ makeSatinIcon("loader-circle", "LoaderCircle");
 export const Lock = /*#__PURE__*/ makeSatinIcon("lock", "Lock");
 export const LockKeyhole = /*#__PURE__*/ makeSatinIcon("lock", "LockKeyhole");
@@ -194,13 +192,15 @@ export const PowerOff = /*#__PURE__*/ makeSatinIcon("circle-x", "PowerOff");
 export const Puzzle = /*#__PURE__*/ makeSatinIcon("blocks", "Puzzle");
 export const QrCode = /*#__PURE__*/ makeSatinIcon("scan", "QrCode");
 export const RadioTower = /*#__PURE__*/ makeSatinIcon("audio-lines", "RadioTower");
-export const RefreshCcw = /*#__PURE__*/ makeSatinIcon("rotate-ccw", "RefreshCcw");
+// satin 的 rotate-ccw / rotate-cw 画的是「旋转手机屏幕」（竖矩形加弯箭头，灯箱旋转图片用），不是 lucide 那种
+// 圆形箭头。面板里这几个名字全是刷新、重试、重置、轮换的意思，一律用圆形的 refresh-cw。
+export const RefreshCcw = /*#__PURE__*/ makeSatinIcon("refresh-cw", "RefreshCcw");
 export const RefreshCw = /*#__PURE__*/ makeSatinIcon("refresh-cw", "RefreshCw");
 export const Regex = /*#__PURE__*/ makeSatinIcon("code-xml", "Regex");
 export const Repeat = /*#__PURE__*/ makeSatinIcon("refresh-cw", "Repeat");
 export const Replace = /*#__PURE__*/ makeSatinIcon("refresh-cw", "Replace");
-export const RotateCcw = /*#__PURE__*/ makeSatinIcon("rotate-ccw", "RotateCcw");
-export const RotateCw = /*#__PURE__*/ makeSatinIcon("rotate-cw", "RotateCw");
+export const RotateCcw = /*#__PURE__*/ makeSatinIcon("refresh-cw", "RotateCcw");
+export const RotateCw = /*#__PURE__*/ makeSatinIcon("refresh-cw", "RotateCw");
 export const Route = /*#__PURE__*/ makeSatinIcon("git-fork", "Route");
 export const Save = /*#__PURE__*/ makeSatinIcon("check", "Save");
 export const ScanSearch = /*#__PURE__*/ makeSatinIcon("scan-eye", "ScanSearch");

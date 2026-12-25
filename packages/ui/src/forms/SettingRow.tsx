@@ -134,7 +134,7 @@ export function SettingRow({
                 onClick={onReset}
                 className="sn-btn sn-ghost sn-xs text-[var(--sn-label3)]"
               >
-                <Icon name="rotate-ccw" size={12} />
+                <Icon name="undo-2" size={12} />
                 {t("common.revert", { defaultValue: "撤销" })}
               </button>
             ) : null}

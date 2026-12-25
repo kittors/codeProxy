@@ -22,4 +22,20 @@ describe("Satin Solar icons registry", () => {
 
     expect(missing).toEqual([]);
   });
+
+  test("没有图标映射到「旋转手机屏幕」：刷新、重试、重置一律是圆形箭头", () => {
+    const screenRotation = Object.entries(SatinIcons)
+      .filter(([, value]) => typeof value === "function")
+      .filter(([, value]) =>
+        ["rotate-ccw", "rotate-cw"].includes(
+          (value as SatinIcons.SatinIconComponent).satinName ?? "",
+        ),
+      )
+      .map(([name]) => name);
+
+    expect(screenRotation).toEqual([]);
+    for (const icon of [SatinIcons.RefreshCcw, SatinIcons.RotateCcw, SatinIcons.RotateCw]) {
+      expect(icon.satinName).toBe("refresh-cw");
+    }
+  });
 });

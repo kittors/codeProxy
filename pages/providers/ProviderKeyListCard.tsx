@@ -39,7 +39,7 @@ import { useOptionalAuth } from "@app/providers/AuthProvider";
  * where it reads as padding rather than as a hole in the grid.
  */
 export const CARD_GRID_CLASS = [
-  "-mx-3 min-h-0 flex-1 content-start px-3 pt-1 pb-4",
+  "-mx-3 min-h-0 flex-1 content-start px-3 pt-1 pb-4 group-data-[selecting]/providers:pb-20",
   entityCardGridClass({ columns: 3, dense: true }),
 ].join(" ");
 

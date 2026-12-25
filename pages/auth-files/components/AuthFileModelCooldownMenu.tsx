@@ -1,6 +1,6 @@
-import { ChevronDown, Loader2, RotateCw, Timer } from "@code-proxy/ui/icons";
+import { ChevronDown, RotateCw, Timer } from "@code-proxy/ui/icons";
 import { useTranslation } from "react-i18next";
-import { DropdownMenu } from "@code-proxy/ui";
+import { DropdownMenu, BusyIcon } from "@code-proxy/ui";
 import {
   formatCooldownRemaining,
   type AuthFileCooldownReason,
@@ -100,7 +100,7 @@ export function AuthFileModelCooldownMenu({
                 onSelect={() => onRetry(cooldown.model)}
               >
                 {retrying ? (
-                  <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+                  <BusyIcon size={14} />
                 ) : (
                   <RotateCw size={14} aria-hidden="true" />
                 )}

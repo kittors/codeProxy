@@ -58,7 +58,7 @@ export function AppearanceButton({ className }: { className?: string }) {
         footer={
           <>
             <Button size="sm" className="mr-auto" onClick={reset} disabled={isDefault}>
-              <Icon name="rotate-ccw" size={14} />
+              <Icon name="undo-2" size={14} />
               {t("appearance.reset")}
             </Button>
             <Button size="sm" variant="primary" onClick={() => setOpen(false)}>

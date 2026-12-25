@@ -6,7 +6,6 @@ import {
   Eye,
   Gauge,
   KeyRound,
-  Loader2,
   RefreshCw,
   Tags,
   Zap,
@@ -17,7 +16,7 @@ import { canReauthorizeAuthFile } from "../components/AuthFileMoreActionsMenu";
 import { AuthFileSuccessRateCell } from "../components/AuthFileSuccessRateCell";
 import { AuthFilePlanBadge } from "../components/AuthFilePlanBadge";
 import { AuthFileSubscriptionBadge } from "../components/AuthFileSubscriptionBadge";
-import { ProviderTag, Tabs, TabsList, TabsTrigger, Tag } from "@code-proxy/ui";
+import { ProviderTag, Tabs, TabsList, TabsTrigger, Tag, BusyIcon } from "@code-proxy/ui";
 import { GRID_ROW_ACTIONS_COLUMN, GRID_WIDTH, GridRowActions, HoverTooltip } from "@code-proxy/ui";
 import { Checkbox, Skeleton, ToggleSwitch, type DataGridColumn } from "@code-proxy/ui";
 import {
@@ -539,7 +538,7 @@ export function useAuthFilesFilesPresentation({
               ) : state?.latencyMs != null ? (
                 <span className="font-medium">{formatLatency(state.latencyMs)}</span>
               ) : state?.loading ? (
-                <Loader2 size={12} className="animate-spin" />
+                <BusyIcon size={12} />
               ) : (
                 <Zap size={12} />
               )}
@@ -721,7 +720,7 @@ export function useAuthFilesFilesPresentation({
                   key: "reset-credit",
                   label: resetCreditTitle,
                   icon: resetCreditBusy ? (
-                    <Loader2 size={16} className="animate-spin" />
+                    <BusyIcon />
                   ) : (
                     <Gauge size={16} />
                   ),

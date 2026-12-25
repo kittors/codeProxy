@@ -14,6 +14,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
+import { BusyIcon } from "../feedback/loader/BusyIcon";
 import { TooltipBubble, TooltipTriggerContext, type TooltipPlacement } from "../overlays/Tooltip";
 
 type ButtonVariant =
@@ -236,7 +237,9 @@ export function Button({
           <>
             <span className="sn-sheen" aria-hidden="true" />
             <span className="sn-label">
-              <span className="sn-spin" aria-hidden="true" />
+              <span className="sn-spin rl-busy" aria-hidden="true">
+                <BusyIcon />
+              </span>
               <svg
                 className="sn-tick"
                 viewBox="0 0 16 16"

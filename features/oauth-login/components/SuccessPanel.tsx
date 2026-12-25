@@ -1,7 +1,7 @@
-import { Loader2, Plus } from "@code-proxy/ui/icons";
+import { Plus } from "@code-proxy/ui/icons";
 import { useTranslation } from "react-i18next";
 import { VendorIcon } from "@code-proxy/assets";
-import { Button, ResultPanel } from "@code-proxy/ui";
+import { Button, ResultPanel, BusyIcon } from "@code-proxy/ui";
 
 /**
  * The end of a login says which account arrived, instead of a toast that
@@ -50,7 +50,7 @@ export function SuccessPanel({
             <span className="truncate font-medium">{account}</span>
           ) : (
             <span className="inline-flex items-center gap-1.5 text-sn-label3">
-              <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+              <BusyIcon size={14} />
               {t("add_account.success.resolving")}
             </span>
           )}

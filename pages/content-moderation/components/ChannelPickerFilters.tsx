@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
-import { Loader2, Search, Tags, X } from "@code-proxy/ui/icons";
+import { Search, Tags, X } from "@code-proxy/ui/icons";
 import type { ContentModerationTagMode } from "@code-proxy/api-client";
-import { Button, Select, Tag, TextInput, surface, iconHueClass } from "@code-proxy/ui";
+import { Button, Select, Tag, TextInput, surface, iconHueClass, BusyIcon } from "@code-proxy/ui";
 
 export type PickerTab = "auth" | "provider";
 export type ProviderScope = "provider_key" | "provider";
@@ -167,7 +167,7 @@ export function ChannelPickerFilters({
           </div>
           <Button size="sm" onClick={onTagBind} disabled={!canTagBind}>
             {tagScanning ? (
-              <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+              <BusyIcon size={14} />
             ) : (
               <Tags size={14} aria-hidden="true" />
             )}

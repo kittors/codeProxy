@@ -1,11 +1,11 @@
 import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, ArrowUpCircle, CheckCircle2, RefreshCw, TriangleAlert } from "@code-proxy/ui/icons";
+import { ArrowRight, ArrowUpCircle, CheckCircle2, TriangleAlert } from "@code-proxy/ui/icons";
 import type {
   UpdateCheckResponse,
   UpdateProgressResponse,
 } from "@code-proxy/api-client/endpoints/update";
-import { Button, Callout, Modal, SkeletonLines } from "@code-proxy/ui";
+import { Button, Callout, Modal, SkeletonLines, BusyIcon } from "@code-proxy/ui";
 import type { UpdateLinkState } from "../progress/progressStream";
 import { UpdateProgressPanel } from "./UpdateProgressPanel";
 import { selectLocalizedReleaseNotes } from "../model/releaseNotes";
@@ -272,7 +272,7 @@ export function UpdateModal({
                 onClick={onApply}
                 disabled={checking || updating || !canUpdate}
               >
-                {updating ? <RefreshCw size={14} className="animate-spin" /> : null}
+                {updating ? <BusyIcon size={14} /> : null}
                 {updating ? t("auto_update.updating") : t("auto_update.update_now")}
               </Button>
             ) : null}

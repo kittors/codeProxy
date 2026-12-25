@@ -4,6 +4,8 @@ import { HashRouter } from "react-router-dom";
 import { setup as setupSatin } from "satin-ui";
 import { AppRouter } from "@/app/AppRouter";
 import { dismissAppLoader } from "@/app/bootstrap/dismissAppLoader";
+import { preloadInitialPage } from "@/app/bootstrap/preloadInitialPage";
+import { appStylesReady } from "@/app/bootstrap/stylesReady";
 import { installChunkLoadRecoveryHandlers } from "@pages/chunkLoadRecovery";
 import { GlobalIconButtonTooltip } from "@code-proxy/ui";
 import "@/styles/index.css";
@@ -19,6 +21,9 @@ const rootElement = document.getElementById("root");
 if (!rootElement) {
   throw new Error("Root element #root not found");
 }
+
+preloadInitialPage(window.location.hash.replace(/^#/, "") || "/");
+await appStylesReady();
 
 createRoot(rootElement).render(
   <StrictMode>

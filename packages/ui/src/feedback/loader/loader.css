@@ -1,0 +1,802 @@
+/*
+ * 全面板唯一的一套加载动画：小路由器接信、眨眼、把信分到三条线路，对面点亮后回信。
+ * 整页 .rl-page（scene.svg）、区块 .rl-card（SectionLoader）、行内与按钮 .rl-mini（BusyIcon）。
+ *
+ * 不进应用样式表：tooling/vite-plugins/bootAssets.ts 把它整份写进两个入口 HTML 的 <head>，首屏在
+ * 样式表和脚本到达之前就画得出来，之后应用里的组件接着用这一份。它因此不在任何 @layer 里，会盖过
+ * Tailwind 工具类，所以这里不写外边距，也不写行内图标的尺寸和颜色。
+ *
+ * T 是一封信的周期，三条线路轮流走，一整圈 3T；错拍用负延迟，第一帧就是循环中的一格。
+ */
+/* 底色写死，不跟应用的变量走：样式表到达的那一刻不能变色。 */
+.rl-page {
+  --rl-bg: #f8f8fa;
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--rl-bg);
+  transition:
+    opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.32s ease;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", system-ui, sans-serif;
+}
+.dark .rl-page {
+  --rl-bg: #0b0b0e;
+}
+.rl-page.fade-out {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.rl-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+.rl-text {
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+  color: #86868b;
+  user-select: none;
+}
+/* 区块里的短等待不闪：晚 150ms 才淡入。整页不用它，整页必须第一帧就有图案。 */
+.rl-show {
+  animation: rl-show 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+}
+@keyframes rl-show {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.rl {
+  --T: 2.1s;
+  --rl-ink: #26262b;
+  --rl-mute: #b9bac2;
+  --c1: #e8793a;
+  --c2: #3f7cf0;
+  --c3: #1fa971;
+  display: inline-block;
+  line-height: 0;
+}
+.dark .rl {
+  --rl-ink: #ececf1;
+  --rl-mute: #55565f;
+  --c1: #ff9a5f;
+  --c2: #7aa7ff;
+  --c3: #4fd39b;
+}
+.rl svg {
+  display: block;
+  overflow: visible;
+  stroke: var(--rl-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rl-scene {
+  width: 320px;
+  max-width: 78vw;
+  height: auto;
+}
+.rl-card {
+  width: 104px;
+  height: 54px;
+}
+.rl svg .rl-m {
+  stroke: var(--rl-mute);
+  stroke-width: 1.6;
+}
+.rl-fill,
+.rl-ring {
+  fill: var(--rl-bg);
+}
+.rl-dots {
+  stroke-width: 2.4;
+  stroke: var(--rl-mute);
+}
+.rl svg .rl-thin {
+  stroke-width: 1.7;
+}
+/* —— 背景小动静 —— */
+.rl-cloud {
+  animation: rl-cloud calc(var(--T) * 3) ease-in-out infinite;
+}
+@keyframes rl-cloud {
+  0%,
+  100% {
+    transform: translateX(-3px);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+}
+.rl-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rl-star calc(var(--T) * 1.5) ease-in-out infinite;
+}
+@keyframes rl-star {
+  0%,
+  100% {
+    transform: scale(0.4);
+    opacity: 0.25;
+  }
+  50% {
+    transform: none;
+    opacity: 1;
+  }
+}
+.rl-steam {
+  stroke-dasharray: 6 20;
+  stroke-dashoffset: 6;
+  animation: rl-steam var(--T) linear infinite;
+}
+@keyframes rl-steam {
+  0% {
+    stroke-dashoffset: 6;
+  }
+  100% {
+    stroke-dashoffset: -11;
+  }
+}
+.rl svg .rl-s2 {
+  animation-delay: calc(var(--T) * -0.55);
+}
+/* —— 每封信一次（周期 T）—— */
+.rl-in {
+  animation: rl-in-x var(--T) linear infinite;
+}
+.rl-in .rl-mail {
+  animation: rl-in-y var(--T) infinite;
+}
+.rl-in .rl-mail {
+  fill: var(--rl-bg);
+  stroke-width: 1.7;
+}
+@keyframes rl-in-x {
+  0% {
+    transform: translate(66px, 90px);
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  40% {
+    transform: translate(121px, 84px);
+    opacity: 1;
+  }
+  45%,
+  100% {
+    transform: translate(134px, 84px);
+    opacity: 0;
+  }
+}
+@keyframes rl-in-y {
+  0% {
+    transform: translateY(0) rotate(-14deg);
+    animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1);
+  }
+  20% {
+    transform: translateY(-27px) rotate(2deg);
+    animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333);
+  }
+  40% {
+    transform: translateY(0) rotate(12deg);
+  }
+  46%,
+  100% {
+    transform: translateY(0) rotate(0) scale(0.3);
+  }
+}
+.rl-scene .rl-bot {
+  transform-origin: 160px 132px;
+  animation: rl-bot var(--T) ease-in-out infinite;
+}
+.rl-card .rl-bot {
+  transform-origin: 52px 44px;
+  animation: rl-bot var(--T) ease-in-out infinite;
+}
+@keyframes rl-bot {
+  0%,
+  38%,
+  66%,
+  100% {
+    transform: none;
+  }
+  43% {
+    transform: scale(1.05, 0.93);
+  }
+  50% {
+    transform: translateY(-3px) scale(0.97, 1.05);
+  }
+  58% {
+    transform: scale(1.02, 0.98);
+  }
+}
+.rl-face {
+  animation: rl-face var(--T) cubic-bezier(0.6, 0, 0.3, 1) infinite;
+}
+@keyframes rl-face {
+  0%,
+  8% {
+    transform: none;
+  }
+  16%,
+  36% {
+    transform: translateX(-3px);
+  }
+  48% {
+    transform: none;
+  }
+  58%,
+  84% {
+    transform: translate(3.5px, -1px);
+  }
+  96%,
+  100% {
+    transform: none;
+  }
+}
+.rl-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rl-blink var(--T) linear infinite;
+  stroke-width: 2.6;
+}
+@keyframes rl-blink {
+  0%,
+  40%,
+  48%,
+  100% {
+    transform: none;
+  }
+  44% {
+    transform: scaleY(0.12);
+  }
+}
+.rl-blush {
+  stroke: var(--c1);
+  stroke-width: 1.5;
+  opacity: 0.55;
+}
+.rl-l {
+  transform-origin: 132px 88px;
+  animation: rl-l var(--T) ease-in-out infinite;
+}
+.rl-r {
+  transform-origin: 188px 88px;
+  animation: rl-r var(--T) ease-in-out infinite;
+}
+@keyframes rl-l {
+  0%,
+  10% {
+    transform: rotate(-8deg);
+  }
+  34% {
+    transform: rotate(14deg);
+  }
+  42% {
+    transform: rotate(-14deg);
+  }
+  60%,
+  100% {
+    transform: rotate(-8deg);
+  }
+}
+@keyframes rl-r {
+  0%,
+  38% {
+    transform: rotate(10deg);
+  }
+  45% {
+    transform: rotate(26deg);
+  }
+  53% {
+    transform: rotate(-20deg);
+  }
+  72%,
+  100% {
+    transform: rotate(10deg);
+  }
+}
+.rl-wave {
+  stroke-width: 1.6;
+  opacity: 0;
+  animation: rl-wave var(--T) ease-out infinite;
+}
+.rl svg .rl-wave.rl-s2 {
+  animation-delay: 0.14s;
+}
+@keyframes rl-wave {
+  0%,
+  42% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.9;
+  }
+  72%,
+  100% {
+    opacity: 0;
+  }
+}
+.rl-cur {
+  animation: rl-cur 1.05s steps(1) infinite;
+}
+@keyframes rl-cur {
+  50% {
+    opacity: 0;
+  }
+}
+/* —— 每条线路一次（周期 3T，三条错开 T）—— */
+.rl-bulb {
+  fill: var(--c1);
+  fill-opacity: 0;
+  animation: rl-bulb calc(var(--T) * 3) linear infinite;
+}
+@keyframes rl-bulb {
+  0%,
+  14% {
+    fill: var(--c1);
+    fill-opacity: 0;
+  }
+  16%,
+  27% {
+    fill: var(--c1);
+    fill-opacity: 1;
+  }
+  31% {
+    fill: var(--c1);
+    fill-opacity: 0;
+  }
+  32%,
+  47% {
+    fill: var(--c2);
+    fill-opacity: 0;
+  }
+  49%,
+  60% {
+    fill: var(--c2);
+    fill-opacity: 1;
+  }
+  64% {
+    fill: var(--c2);
+    fill-opacity: 0;
+  }
+  65%,
+  80% {
+    fill: var(--c3);
+    fill-opacity: 0;
+  }
+  82%,
+  93% {
+    fill: var(--c3);
+    fill-opacity: 1;
+  }
+  97%,
+  100% {
+    fill: var(--c3);
+    fill-opacity: 0;
+  }
+}
+.rl-lane *,
+.rl-out,
+.rl-out *,
+.rl-reply,
+.rl-row {
+  animation-duration: calc(var(--T) * 3);
+  animation-iteration-count: infinite;
+}
+.rl-track {
+  stroke: var(--c);
+  stroke-dasharray: 100 200;
+  stroke-dashoffset: 100;
+  animation-name: rl-track;
+  animation-timing-function: linear;
+}
+@keyframes rl-track {
+  0%,
+  15.5% {
+    stroke-dashoffset: 100;
+    opacity: 0;
+  }
+  16% {
+    opacity: 1;
+  }
+  30.5% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  36% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  46%,
+  100% {
+    stroke-dashoffset: -101;
+    opacity: 0;
+  }
+}
+.rl-out {
+  opacity: 0;
+  animation-name: rl-out-x;
+  animation-timing-function: linear;
+}
+@keyframes rl-out-x {
+  0%,
+  15% {
+    transform: translate(200px, 82px);
+    opacity: 0;
+  }
+  17% {
+    opacity: 1;
+  }
+  29.5% {
+    opacity: 1;
+  }
+  30.5%,
+  100% {
+    transform: translate(259px, 82px);
+    opacity: 0;
+  }
+}
+.rl-out > path {
+  animation-name: rl-out-y;
+  animation-timing-function: cubic-bezier(0.333, 0, 0.667, 1);
+}
+@keyframes rl-out-y {
+  0%,
+  15% {
+    transform: none;
+  }
+  30.5%,
+  100% {
+    transform: translateY(var(--y));
+  }
+}
+.rl-out .rl-mail {
+  stroke: var(--c);
+  fill: color-mix(in srgb, var(--c) 16%, var(--rl-bg));
+  stroke-width: 1.7;
+}
+.rl-node {
+  animation-name: rl-node;
+  animation-timing-function: ease-out;
+}
+@keyframes rl-node {
+  0%,
+  29.5%,
+  42%,
+  100% {
+    transform: none;
+  }
+  33% {
+    transform: scale(1.15);
+  }
+  37% {
+    transform: scale(0.97);
+  }
+}
+.rl-ring {
+  animation-name: rl-ring;
+}
+@keyframes rl-ring {
+  0%,
+  30%,
+  62%,
+  100% {
+    stroke: var(--rl-ink);
+    fill: var(--rl-bg);
+  }
+  32%,
+  50% {
+    stroke: var(--c);
+    fill: color-mix(in srgb, var(--c) 14%, var(--rl-bg));
+  }
+}
+.rl-glyph {
+  stroke-width: 1.7;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-name: rl-glyph;
+  animation-timing-function: cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+@keyframes rl-glyph {
+  0%,
+  30% {
+    transform: none;
+    stroke: var(--rl-ink);
+  }
+  32% {
+    stroke: var(--c);
+  }
+  44% {
+    transform: rotate(360deg);
+    stroke: var(--c);
+  }
+  62%,
+  100% {
+    transform: rotate(360deg);
+    stroke: var(--rl-ink);
+  }
+}
+.rl-ray {
+  stroke: var(--c);
+  stroke-width: 1.7;
+  stroke-dasharray: 5;
+  stroke-dashoffset: 5;
+  opacity: 0;
+  animation-name: rl-ray;
+  animation-timing-function: ease-out;
+}
+@keyframes rl-ray {
+  0%,
+  30.5% {
+    stroke-dashoffset: 5;
+    opacity: 1;
+  }
+  35% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  40%,
+  100% {
+    stroke-dashoffset: -5;
+    opacity: 0;
+  }
+}
+.rl-reply {
+  stroke: var(--c);
+  stroke-dasharray: 9 200;
+  stroke-dashoffset: 9;
+  opacity: 0;
+  animation-name: rl-reply;
+  animation-timing-function: linear;
+}
+@keyframes rl-reply {
+  0%,
+  37% {
+    stroke-dashoffset: 9;
+    opacity: 0;
+  }
+  38% {
+    opacity: 1;
+  }
+  54% {
+    opacity: 1;
+  }
+  56%,
+  100% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+}
+.rl-row {
+  stroke: var(--c);
+  stroke-width: 2.2;
+  stroke-dasharray: 34;
+  animation-name: rl-row;
+  animation-timing-function: ease-out;
+}
+@keyframes rl-row {
+  0%,
+  46% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  52% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+  53% {
+    stroke-dashoffset: 34;
+    opacity: 0;
+  }
+  55% {
+    stroke-dashoffset: 34;
+    opacity: 1;
+  }
+  65%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+/* 线路配色与错拍 */
+.rl .a {
+  --c: var(--c1);
+}
+.rl .b {
+  --c: var(--c2);
+}
+.rl .c {
+  --c: var(--c3);
+}
+.rl .b,
+.rl .b * {
+  animation-delay: calc(var(--T) * -2);
+}
+.rl .c,
+.rl .c * {
+  animation-delay: calc(var(--T) * -1);
+}
+/* —— 卡片 —— */
+.rl-ci {
+  stroke-dasharray: 26 200;
+  stroke-dashoffset: 26;
+  animation: rl-ci var(--T) linear infinite;
+}
+@keyframes rl-ci {
+  0% {
+    stroke-dashoffset: 26;
+    opacity: 1;
+  }
+  40% {
+    stroke-dashoffset: -100;
+    opacity: 1;
+  }
+  41%,
+  100% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+}
+.rl .rl-stop {
+  stroke: var(--rl-mute);
+  stroke-width: 1.7;
+  fill: var(--c);
+  fill-opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-name: rl-stop;
+  animation-timing-function: ease-out;
+}
+@keyframes rl-stop {
+  0%,
+  29.5% {
+    transform: none;
+    stroke: var(--rl-mute);
+    fill-opacity: 0;
+  }
+  33% {
+    transform: scale(1.45);
+    stroke: var(--c);
+    fill-opacity: 1;
+  }
+  40% {
+    transform: none;
+    stroke: var(--c);
+    fill-opacity: 1;
+  }
+  62%,
+  100% {
+    transform: none;
+    stroke: var(--rl-mute);
+    fill-opacity: 0;
+  }
+}
+/* 小尺寸会放在各种底色的卡片上，不能拿整页底色去垫。 */
+.rl-card .rl-fill {
+  fill: none;
+}
+/* —— 行内 / 按钮：跟随文字颜色，尺寸由 BusyIcon 的 size 决定 —— */
+.rl-mini {
+  flex-shrink: 0;
+  overflow: visible;
+  stroke: currentColor;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rl-mb {
+  opacity: 0.3;
+}
+.rl-mr {
+  stroke-dasharray: 52 200;
+  stroke-dashoffset: 52;
+  animation: rl-mr 1.7s cubic-bezier(0.45, 0.1, 0.55, 0.9) infinite;
+}
+@keyframes rl-mr {
+  0% {
+    stroke-dashoffset: 52;
+  }
+  50%,
+  100% {
+    stroke-dashoffset: -101;
+  }
+}
+.rl-md {
+  fill: currentColor;
+  stroke: none;
+  opacity: 0.3;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rl-md 1.7s ease-out infinite;
+}
+@keyframes rl-md {
+  0%,
+  30% {
+    opacity: 0.3;
+    transform: none;
+  }
+  42% {
+    opacity: 1;
+    transform: scale(1.5);
+  }
+  70%,
+  100% {
+    opacity: 0.3;
+    transform: none;
+  }
+}
+.rl-mr:nth-of-type(3),
+.rl-md:nth-of-type(2) {
+  animation-delay: -0.85s;
+}
+/* 按钮忙碌：位置和淡入沿用 Satin 的 .sn-spin，只把圆环换成上面的图案。 */
+.sn-btn .rl-busy {
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  border: 0;
+  border-radius: 0;
+  animation: none;
+}
+.sn-btn:not(.sn-block) .rl-busy {
+  margin-left: -8px;
+}
+/* 减少动态效果：停在「信正送往模型」的一格，只留很慢的明暗呼吸 */
+@media (prefers-reduced-motion: reduce) {
+  .rl *,
+  .rl-mini * {
+    animation: none !important;
+  }
+  .rl svg,
+  .rl-mini {
+    animation: rl-breath 3.2s ease-in-out infinite !important;
+  }
+  .rl-in,
+  .rl-wave,
+  .rl-ray,
+  .rl-reply,
+  .rl-steam {
+    opacity: 0;
+  }
+  .rl .a .rl-track {
+    stroke-dashoffset: 0;
+  }
+  .rl .a .rl-ring {
+    stroke: var(--c);
+    fill: color-mix(in srgb, var(--c) 14%, var(--rl-bg));
+  }
+  .rl .a .rl-stop {
+    stroke: var(--c);
+    fill-opacity: 1;
+  }
+  .rl .a .rl-glyph {
+    stroke: var(--c);
+  }
+  .rl-bulb {
+    fill-opacity: 1;
+  }
+  .rl-out.a {
+    opacity: 1;
+    transform: translate(233px, 56px);
+  }
+  .rl-mr:nth-of-type(2) {
+    stroke-dasharray: none;
+  }
+}
+@keyframes rl-breath {
+  50% {
+    opacity: 0.55;
+  }
+}

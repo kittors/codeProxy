@@ -81,12 +81,15 @@ describe("AppRouter", () => {
     expect(manageEntrySource).toContain("dismissAppLoader(true)");
     expect(mainSource).toContain("installChunkLoadRecoveryHandlers()");
     expect(manageEntrySource).toContain("installChunkLoadRecoveryHandlers()");
-    expect(routerSource).toContain("const RouteFallback = () => null");
     expect(routerSource).toContain("ChunkLoadErrorBoundary");
     expect(routerSource).not.toContain("PageLoader");
     expect(routerSource).not.toContain('variant="initial"');
     expect(routerSource).not.toContain('variant="inline"');
-    expect(protectedRouteSource).toContain("if (hasAppLoader()) return null");
+    // HTML 加载层还在时回退不再画一层；它撤掉之后回退必须有画面，不能是空的。
+    const fallbackSource = readAppModule("app/bootstrap/FullPageFallback.tsx");
+    expect(fallbackSource).toContain("hasAppLoader() ? null :");
+    expect(routerSource).not.toMatch(/fallback=\{null\}/);
+    expect(protectedRouteSource).toContain("if (isRestoring) return <FullPageFallback />");
     expect(routerSource).not.toContain(
       '<Route path="*" element={<Navigate to="/dashboard" replace />} />',
     );

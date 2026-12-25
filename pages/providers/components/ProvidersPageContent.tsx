@@ -67,7 +67,11 @@ import {
   type OpenCodeGoUsageState,
   type ProviderUsageProvider,
 } from "../provider-usage-config";
+import { loadProviderList, saveProviderList, type ProviderListItem } from "../provider-batch";
+import { useProviderBatchActions } from "../hooks/useProviderBatchActions";
+import { useProviderSelection } from "../hooks/useProviderSelection";
 import { ProviderUsageTabContent } from "./ProviderUsageTabContent";
+import { ProvidersBatchBar } from "./ProvidersBatchBar";
 import { ProvidersToolbar } from "./ProvidersToolbar";
 import { ProviderTabsWithCounts } from "./ProviderTabsWithCounts";
 import type { ProviderTabId } from "./ProviderTabsWithCounts";
@@ -113,20 +117,6 @@ function saveProviderTab(tab: ProviderTab): void {
     // ignore
   }
 }
-
-const getProviderSelectionKey = (
-  kind: ProviderImportKind,
-  item: ProviderSimpleConfig | BedrockProviderConfig | OpenAIProvider,
-  index: number,
-) =>
-  kind === "openai"
-    ? `${String((item as OpenAIProvider).name ?? "")
-        .trim()
-        .toLowerCase()}:${index}`
-    : `${String((item as ProviderSimpleConfig).apiKey ?? "")
-        .trim()
-        .toLowerCase()}:${index}`;
-
 
 /**
  * Seed list state from the active tenant bucket only.
@@ -208,8 +198,8 @@ export function ProvidersPage() {
       provider: ProviderUsageProvider,
       item: ProviderSimpleConfig,
       index: number,
-    ) => {
-      if (!hasProviderUsageQuery(provider, item)) return;
+    ): Promise<boolean> => {
+      if (!hasProviderUsageQuery(provider, item)) return false;
 
       const cacheKey = getProviderUsageCacheKey(provider, item, index);
       openCodeGoUsageStore.setLoading(cacheKey, true);
@@ -247,6 +237,7 @@ export function ProvidersPage() {
           };
         });
         openCodeGoUsageStore.setLoading(cacheKey, false);
+        return true;
       } catch (err: unknown) {
         openCodeGoUsageStore.updateEntry(cacheKey, (existing) => ({
           sourceId: existing?.sourceId,
@@ -258,6 +249,7 @@ export function ProvidersPage() {
               : t("providers.channel_usage_query_failed"),
         }));
         openCodeGoUsageStore.setLoading(cacheKey, false);
+        return false;
       }
     },
     [openCodeGoUsageStore, t],
@@ -411,7 +403,6 @@ export function ProvidersPage() {
     filename: string;
   } | null>(null);
   const [importing, setImporting] = useState(false);
-  const [selectedExportKeys, setSelectedExportKeys] = useState<string[]>([]);
 
   // Clean up stale usage cache entries when config lists change
   useEffect(() => {
@@ -439,107 +430,66 @@ export function ProvidersPage() {
     openCodeGoUsageStore,
   ]);
 
+  const applyProviderList = useCallback(
+    (kind: ProviderImportKind, items: ProviderListItem[]) => {
+      const setters: Record<ProviderImportKind, (next: never[]) => void> = {
+        gemini: setGeminiKeys,
+        claude: setClaudeKeys,
+        codex: setCodexKeys,
+        "opencode-go": setOpenCodeGoKeys,
+        cline: setClineKeys,
+        "ollama-cloud": setOllamaCloudKeys,
+        commandcode: setCommandCodeKeys,
+        vertex: setVertexKeys,
+        bedrock: setBedrockKeys,
+        openai: setOpenaiProviders,
+      };
+      setters[kind](items as never[]);
+      setCachedData(PROVIDER_LIST_CACHE_SLOTS[kind], items);
+    },
+    [],
+  );
+
   const loadProviderTab = useCallback(async (tabId: ProviderTab) => {
     // Cold paint already seeds from tenant cache in useState. Overlaying that
     // cache again on every refresh races the optimistic list written by Save:
     // a 7-day-old snapshot can wipe a just-added card until GET returns, and
     // if GET is empty/slow the card never comes back.
-    switch (tabId) {
-      case "gemini": {
-        const freshG = await providersApi.getGeminiKeys();
-        setGeminiKeys(freshG);
-        setCachedData("gemini", freshG);
-        break;
-      }
-      case "claude": {
-        const freshC = await providersApi.getClaudeConfigs();
-        setClaudeKeys(freshC);
-        setCachedData("claude", freshC);
-        break;
-      }
-      case "codex": {
-        const freshX = await providersApi.getCodexConfigs();
-        setCodexKeys(freshX);
-        setCachedData("codex", freshX);
-        break;
-      }
-      case "opencode-go": {
-        const freshO = await providersApi.getOpenCodeGoConfigs();
-        setOpenCodeGoKeys(freshO);
-        setCachedData("opencode-go", freshO);
-        break;
-      }
-      case "cline": {
-        const freshCl = await providersApi.getClineConfigs();
-        setClineKeys(freshCl);
-        setCachedData("cline", freshCl);
-        break;
-      }
-      case "ollama-cloud": {
-        const freshOl = await providersApi.getOllamaCloudConfigs();
-        setOllamaCloudKeys(freshOl);
-        setCachedData("ollama-cloud", freshOl);
-        break;
-      }
-      case "commandcode": {
-        const freshCc = await providersApi.getCommandCodeConfigs();
-        setCommandCodeKeys(freshCc);
-        setCachedData("commandcode", freshCc);
-        break;
-      }
-      case "vertex": {
-        const freshV = await providersApi.getVertexConfigs();
-        setVertexKeys(freshV);
-        setCachedData("vertex", freshV);
-        break;
-      }
-      case "bedrock": {
-        const freshB = await providersApi.getBedrockConfigs();
-        setBedrockKeys(freshB);
-        setCachedData("bedrock", freshB);
-        break;
-      }
-      case "openai": {
-        const freshA = await providersApi.getOpenAIProviders();
-        setOpenaiProviders(freshA);
-        setCachedData("openai", freshA);
-        break;
-      }
-      case "ampcode": {
-        const [amp, ampMap] = await Promise.all([
-          ampcodeApi.getAmpcode(),
-          ampcodeApi.getModelMappings(),
-        ]);
-        const ampObj =
-          amp && typeof amp === "object" && !Array.isArray(amp)
-            ? (amp as Record<string, unknown>)
-            : {};
-        setAmpcode(ampObj);
-        setAmpUpstreamUrl(readString(ampObj, "upstreamUrl", "upstream-url"));
-        setAmpForceMappings(
-          readBool(ampObj, "forceModelMappings", "force-model-mappings"),
-        );
-
-        const mappings = Array.isArray(ampMap) ? ampMap : [];
-        const entries: AmpMappingEntry[] = mappings
-          .map((item, idx) => {
-            if (!item || typeof item !== "object") return null;
-            const record = item as Record<string, unknown>;
-            const from = String(record.from ?? "").trim();
-            const to = String(record.to ?? "").trim();
-            if (!from || !to) return null;
-            return { id: `map-${idx}-${from}`, from, to };
-          })
-          .filter(Boolean) as AmpMappingEntry[];
-        setAmpMappings(
-          entries.length
-            ? entries
-            : [{ id: `map-${Date.now()}`, from: "", to: "" }],
-        );
-        break;
-      }
+    if (tabId !== "ampcode") {
+      applyProviderList(tabId, await loadProviderList(tabId));
+      return;
     }
-  }, []);
+    const [amp, ampMap] = await Promise.all([
+      ampcodeApi.getAmpcode(),
+      ampcodeApi.getModelMappings(),
+    ]);
+    const ampObj =
+      amp && typeof amp === "object" && !Array.isArray(amp)
+        ? (amp as Record<string, unknown>)
+        : {};
+    setAmpcode(ampObj);
+    setAmpUpstreamUrl(readString(ampObj, "upstreamUrl", "upstream-url"));
+    setAmpForceMappings(
+      readBool(ampObj, "forceModelMappings", "force-model-mappings"),
+    );
+
+    const mappings = Array.isArray(ampMap) ? ampMap : [];
+    const entries: AmpMappingEntry[] = mappings
+      .map((item, idx) => {
+        if (!item || typeof item !== "object") return null;
+        const record = item as Record<string, unknown>;
+        const from = String(record.from ?? "").trim();
+        const to = String(record.to ?? "").trim();
+        if (!from || !to) return null;
+        return { id: `map-${idx}-${from}`, from, to };
+      })
+      .filter(Boolean) as AmpMappingEntry[];
+    setAmpMappings(
+      entries.length
+        ? entries
+        : [{ id: `map-${Date.now()}`, from: "", to: "" }],
+    );
+  }, [applyProviderList]);
 
   const refreshTab = useCallback(
     async (tabId: typeof tab) => {
@@ -761,7 +711,6 @@ export function ProvidersPage() {
         provider === "vertex" ||
         provider === "bedrock"
       ) {
-        setSelectedExportKeys([]);
         setTab(provider);
         await refreshTab(provider);
         if (!canWriteProviders) return;
@@ -777,7 +726,6 @@ export function ProvidersPage() {
       }
 
       if (provider === "openai") {
-        setSelectedExportKeys([]);
         setTab("openai");
         await refreshTab("openai");
         if (!canWriteProviders) return;
@@ -793,7 +741,6 @@ export function ProvidersPage() {
       }
 
       if (provider === "ampcode" && isSystemTenant) {
-        setSelectedExportKeys([]);
         setTab("ampcode");
         await refreshTab("ampcode");
       }
@@ -922,28 +869,14 @@ export function ProvidersPage() {
     () => (currentImportKind ? getCurrentItems(currentImportKind) : []),
     [currentImportKind, getCurrentItems],
   );
-  const currentSelectableKeys = useMemo(
-    () =>
-      currentImportKind
-        ? currentTabItems.map((item, index) =>
-            getProviderSelectionKey(
-              currentImportKind,
-              item as
-                ProviderSimpleConfig | BedrockProviderConfig | OpenAIProvider,
-              index,
-            ),
-          )
-        : [],
-    [currentImportKind, currentTabItems],
-  );
-  const selectedExportKeySet = useMemo(
-    () => new Set(selectedExportKeys),
-    [selectedExportKeys],
-  );
-  const selectedExportCount = selectedExportKeys.length;
-  const allCurrentSelected =
-    currentSelectableKeys.length > 0 &&
-    currentSelectableKeys.every((key) => selectedExportKeySet.has(key));
+  const {
+    selected: selectedItems,
+    selectedKeys: selectedKeySet,
+    allSelected: allCurrentSelected,
+    toggle: toggleSelection,
+    selectAll: selectAllCurrentItems,
+    clear: clearSelection,
+  } = useProviderSelection(currentImportKind, currentTabItems);
 
   const tabCounts = useMemo<Record<ProviderTab, number | null>>(() => {
     const ampcodeCount =
@@ -978,85 +911,6 @@ export function ProvidersPage() {
     ampMappings,
   ]);
 
-  const saveImportedItems = useCallback(
-    async (
-      kind: ProviderImportKind,
-      items:
-        ProviderSimpleConfig[] | BedrockProviderConfig[] | OpenAIProvider[],
-    ) => {
-      switch (kind) {
-        case "gemini":
-          await providersApi.saveGeminiKeys(items as ProviderSimpleConfig[]);
-          return;
-        case "claude":
-          await providersApi.saveClaudeConfigs(items as ProviderSimpleConfig[]);
-          return;
-        case "codex":
-          await providersApi.saveCodexConfigs(items as ProviderSimpleConfig[]);
-          return;
-        case "opencode-go":
-          await providersApi.saveOpenCodeGoConfigs(
-            items as ProviderSimpleConfig[],
-          );
-          return;
-        case "cline":
-          await providersApi.saveClineConfigs(items as ProviderSimpleConfig[]);
-          return;
-        case "ollama-cloud":
-          await providersApi.saveOllamaCloudConfigs(
-            items as ProviderSimpleConfig[],
-          );
-          return;
-        case "commandcode":
-          await providersApi.saveCommandCodeConfigs(
-            items as ProviderSimpleConfig[],
-          );
-          return;
-        case "vertex":
-          await providersApi.saveVertexConfigs(items as ProviderSimpleConfig[]);
-          return;
-        case "bedrock":
-          await providersApi.saveBedrockConfigs(
-            items as BedrockProviderConfig[],
-          );
-          return;
-        case "openai":
-          await providersApi.saveOpenAIProviders(items as OpenAIProvider[]);
-          return;
-      }
-    },
-    [],
-  );
-
-  useEffect(() => {
-    if (selectedExportKeys.length === 0) return;
-    const selectableKeySet = new Set(currentSelectableKeys);
-    const next = selectedExportKeys.filter((key) => selectableKeySet.has(key));
-    if (next.length !== selectedExportKeys.length) {
-      setSelectedExportKeys(next);
-    }
-  }, [currentSelectableKeys, selectedExportKeys]);
-
-  const toggleExportSelection = useCallback((key: string, checked: boolean) => {
-    setSelectedExportKeys((prev) => {
-      const next = new Set(prev);
-      if (checked) next.add(key);
-      else next.delete(key);
-      return Array.from(next);
-    });
-  }, []);
-
-  const selectAllCurrentItems = useCallback(
-    (checked: boolean) => {
-      if (!checked) {
-        setSelectedExportKeys([]);
-        return;
-      }
-      setSelectedExportKeys(currentSelectableKeys);
-    },
-    [currentSelectableKeys],
-  );
-
   const handleExport = useCallback(() => {
     const kind = currentImportKind;
     if (!kind) return;
@@ -1068,26 +922,22 @@ export function ProvidersPage() {
 
   const handleExportSelected = useCallback(() => {
     const kind = currentImportKind;
-    if (!kind || selectedExportCount === 0) return;
-    const selectedItems = currentTabItems.filter((item, index) =>
-      selectedExportKeySet.has(
-        getProviderSelectionKey(
-          kind,
-          item as ProviderSimpleConfig | BedrockProviderConfig | OpenAIProvider,
-          index,
-        ),
-      ),
-    );
+    if (!kind || selectedItems.length === 0) return;
     downloadTextAsFile(
-      createProviderExportText(kind, selectedItems as never),
+      createProviderExportText(kind, selectedItems.map(({ item }) => item) as never),
       `${kind}-providers-selected.json`,
     );
-  }, [
-    currentImportKind,
-    currentTabItems,
-    selectedExportCount,
-    selectedExportKeySet,
-  ]);
+  }, [currentImportKind, selectedItems]);
+
+  const { running: runningBatchActions, run: runBatchAction } = useProviderBatchActions({
+    kind: currentImportKind,
+    selected: selectedItems,
+    clearSelection,
+    applyList: applyProviderList,
+    reload: refreshTab,
+    refreshUsage: refreshProviderUsage,
+    checkLatency,
+  });
 
   const handleImportFile = useCallback(
     async (file: File | null) => {
@@ -1130,7 +980,7 @@ export function ProvidersPage() {
     if (!importPreview || !importPreview.diff.hasChanges) return;
     setImporting(true);
     try {
-      await saveImportedItems(importPreview.kind, importPreview.nextItems);
+      await saveProviderList(importPreview.kind, importPreview.nextItems);
       notify({
         type: "success",
         message: t("providers.import_success", {
@@ -1152,7 +1002,6 @@ export function ProvidersPage() {
     importPreview,
     notify,
     refreshAll,
-    saveImportedItems,
     startTransition,
     t,
   ]);
@@ -1181,7 +1030,7 @@ export function ProvidersPage() {
         actions={
           <ProvidersToolbar
             currentImportKind={currentImportKind} currentTabItemsCount={currentTabItems.length}
-            selectedExportCount={selectedExportCount} allCurrentSelected={allCurrentSelected}
+            selectedExportCount={selectedItems.length} allCurrentSelected={allCurrentSelected}
             loading={loading || refreshing} onImportClick={() => importInputRef.current?.click()}
             onExport={handleExport} onExportSelected={handleExportSelected}
             onSelectAll={selectAllCurrentItems} onRefresh={() => void refreshAll()}
@@ -1195,7 +1044,6 @@ export function ProvidersPage() {
         onValueChange={(next) => {
           const nextTab = next as typeof tab;
           if (nextTab === tab) return;
-          setSelectedExportKeys([]);
           setTab(nextTab);
           void refreshTab(nextTab);
         }}
@@ -1240,7 +1088,11 @@ export function ProvidersPage() {
           ]}
           value={tab}
         />
-        <div className="mt-4 flex min-h-0 flex-1 flex-col gap-4">
+        <div
+          // 批量条浮在列表底部；选中时列表多留一截底部空白，最后一行卡片才滚得出来。
+          data-selecting={selectedItems.length > 0 || undefined}
+          className="group/providers relative mt-4 flex min-h-0 flex-1 flex-col gap-4"
+        >
           <TabsContent value="gemini" className="min-h-0 flex flex-1 flex-col">
             <ProviderKeyListCard
               items={geminiKeys}
@@ -1256,8 +1108,8 @@ export function ProvidersPage() {
               getStatusBar={getSimpleStatusBar}
               getLatencyEntry={getLatencyEntry}
               checkLatency={checkLatency}
-              selectedKeys={selectedExportKeySet}
-              onToggleSelected={toggleExportSelection}
+              selectedKeys={selectedKeySet}
+              onToggleSelected={toggleSelection}
             />
           </TabsContent>
 
@@ -1276,8 +1128,8 @@ export function ProvidersPage() {
               getStatusBar={getSimpleStatusBar}
               getLatencyEntry={getLatencyEntry}
               checkLatency={checkLatency}
-              selectedKeys={selectedExportKeySet}
-              onToggleSelected={toggleExportSelection}
+              selectedKeys={selectedKeySet}
+              onToggleSelected={toggleSelection}
             />
           </TabsContent>
 
@@ -1296,8 +1148,8 @@ export function ProvidersPage() {
               getStatusBar={getSimpleStatusBar}
               getLatencyEntry={getLatencyEntry}
               checkLatency={checkLatency}
-              selectedKeys={selectedExportKeySet}
-              onToggleSelected={toggleExportSelection}
+              selectedKeys={selectedKeySet}
+              onToggleSelected={toggleSelection}
             />
           </TabsContent>
 
@@ -1328,8 +1180,8 @@ export function ProvidersPage() {
               onRefreshUsage={(item, idx) =>
                 void refreshProviderUsage(provider, item, idx)
               }
-              selectedKeys={selectedExportKeySet}
-              onToggleSelected={toggleExportSelection}
+              selectedKeys={selectedKeySet}
+              onToggleSelected={toggleSelection}
               {...rest}
             />
           ))}
@@ -1346,8 +1198,8 @@ export function ProvidersPage() {
               getStatusBar={getSimpleStatusBar}
               getLatencyEntry={getLatencyEntry}
               checkLatency={checkLatency}
-              selectedKeys={selectedExportKeySet}
-              onToggleSelected={toggleExportSelection}
+              selectedKeys={selectedKeySet}
+              onToggleSelected={toggleSelection}
             />
           </TabsContent>
 
@@ -1370,8 +1222,8 @@ export function ProvidersPage() {
               getStatusBar={getSimpleStatusBar}
               getLatencyEntry={getLatencyEntry}
               checkLatency={checkLatency}
-              selectedKeys={selectedExportKeySet}
-              onToggleSelected={toggleExportSelection}
+              selectedKeys={selectedKeySet}
+              onToggleSelected={toggleSelection}
             />
           </TabsContent>
 
@@ -1397,8 +1249,8 @@ export function ProvidersPage() {
                   enabled,
                 )
               }
-              selectedKeys={selectedExportKeySet}
-              onToggleSelected={toggleExportSelection}
+              selectedKeys={selectedKeySet}
+              onToggleSelected={toggleSelection}
             />
           </TabsContent>
 
@@ -1422,6 +1274,19 @@ export function ProvidersPage() {
                 setAmpMappings={setAmpMappings}
               />
             </TabsContent>
+          ) : null}
+          {currentImportKind ? (
+            <ProvidersBatchBar
+              kind={currentImportKind}
+              selected={selectedItems}
+              running={runningBatchActions}
+              canWrite={canWriteProviders}
+              canQueryUsage={canTestProviders}
+              canTestLatency={canTestProviders && isSystemTenant}
+              onRun={(action) => void runBatchAction(action)}
+              onExport={handleExportSelected}
+              onClear={clearSelection}
+            />
           ) : null}
         </div>
       </Tabs>

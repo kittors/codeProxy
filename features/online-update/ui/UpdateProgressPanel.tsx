@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import { Check, ChevronDown, CircleAlert, Loader, Minus, Terminal, WifiOff } from "@code-proxy/ui/icons";
+import { Check, ChevronDown, CircleAlert, Minus, Terminal, WifiOff } from "@code-proxy/ui/icons";
 import type { UpdateProgressResponse } from "@code-proxy/api-client/endpoints/update";
-import { Button } from "@code-proxy/ui";
+import { Button, BusyIcon } from "@code-proxy/ui";
 import type { UpdateLinkState } from "../progress/progressStream";
 import { formatBytes, progressPercent } from "../model/updateModel";
 
@@ -56,7 +56,7 @@ function StageTimeline({ progress }: { progress?: UpdateProgressResponse | null 
           ) : state === "skipped" ? (
             <Minus size={12} className="text-sn-label3" />
           ) : state === "active" ? (
-            <Loader size={12} className="animate-spin text-sn-accent-ink colorful:text-sky-600 colorful:dark:text-sky-300" />
+            <BusyIcon size={14} className="text-sn-accent-ink colorful:text-sky-600 colorful:dark:text-sky-300" />
           ) : (
             <span className="h-1.5 w-1.5 rounded-full bg-sn-label-off" />
           );

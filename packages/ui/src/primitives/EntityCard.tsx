@@ -61,7 +61,8 @@ export interface EntityCardProps {
  *
  * The selection checkbox is hidden until the card is hovered on pointer
  * devices, and always visible once selected or below `md`, where there is no
- * hover.
+ * hover. A list marks itself `data-selecting` once anything in it is selected,
+ * which keeps every checkbox in it visible for picking the rest.
  */
 export function EntityCard({
   title,
@@ -132,7 +133,7 @@ export function EntityCard({
                   "flex h-6 w-6 items-center justify-center transition-opacity",
                   selected
                     ? "opacity-100 pointer-events-auto"
-                    : "opacity-100 pointer-events-auto md:opacity-0 md:pointer-events-none md:group-hover/card:opacity-100 md:group-focus-within/card:opacity-100 md:group-hover/card:pointer-events-auto md:group-focus-within/card:pointer-events-auto",
+                    : "opacity-100 pointer-events-auto md:opacity-0 md:pointer-events-none md:group-hover/card:opacity-100 md:group-focus-within/card:opacity-100 md:group-hover/card:pointer-events-auto md:group-focus-within/card:pointer-events-auto md:in-data-[selecting]:opacity-100 md:in-data-[selecting]:pointer-events-auto",
                 ].join(" ")}
               >
                 <Checkbox

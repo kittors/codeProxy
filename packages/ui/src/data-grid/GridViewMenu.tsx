@@ -191,7 +191,7 @@ export function GridViewMenu<T>({
               }}
               className="inline-flex h-8 w-full items-center gap-2 rounded-lg px-2 text-xs font-medium text-sn-label2 transition-colors hover:bg-sn-hover hover:text-sn-label"
             >
-              <Icon name="rotate-ccw" size={14} />
+              <Icon name="undo-2" size={14} />
               {t("data_grid.reset_view")}
             </button>
           </div>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Clapperboard, Loader2 } from "@code-proxy/ui/icons";
+import { Clapperboard } from "@code-proxy/ui/icons";
 import { useTranslation } from "react-i18next";
 import {
   videoGenerationApi,
@@ -19,6 +19,7 @@ import {
   TextInput,
   useFormValidation,
   type Rule,
+  BusyIcon,
 } from "@code-proxy/ui";
 import { VIDEO_ASPECT_RATIOS, VIDEO_RESOLUTIONS, type VideoEndpointDoc } from "./apiDocs";
 
@@ -327,7 +328,7 @@ export function VideoGenerationTestModal({
         </div>
 
         {test.running ? (
-          <Callout tone="info" icon={<Loader2 className="animate-spin" />} role="status">
+          <Callout tone="info" icon={<BusyIcon />} role="status">
             {t("video_generation.test_running_hint")}
             {test.phase ? ` · ${test.phase}` : ""}
           </Callout>

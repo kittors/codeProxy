@@ -1,6 +1,14 @@
 import { Suspense, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Navigate, Route, Routes, createPath, useLocation, useNavigate } from "react-router-dom";
+import {
+  Navigate,
+  Outlet,
+  Route,
+  Routes,
+  createPath,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
 import { AuthProvider, useAuth } from "@app/providers/AuthProvider";
 import { ProtectedRoute } from "@/app/guards/ProtectedRoute";
 import { DashboardLayout } from "@app/layout/DashboardLayout";
@@ -9,14 +17,31 @@ import { Icon, SatinProvider } from "satin-ui/react";
 import { OnlineUpdateProvider } from "@features/online-update";
 import { ChunkLoadErrorBoundary } from "@/app/bootstrap/ChunkLoadErrorBoundary";
 import { dismissAppLoader } from "@/app/bootstrap/dismissAppLoader";
+import { FullPageFallback } from "@/app/bootstrap/FullPageFallback";
 import { pageRoutes, type PageRoute } from "@pages/registry";
 import { resolveLegacyLocation } from "@pages/routeResolution";
 import { ForbiddenPage } from "@pages/forbidden/ForbiddenPage";
 import { EmbedPage } from "@pages/embed/EmbedPage";
 
-// Keep fallback empty so route transitions stay shell-only; chunk failures are
-// recovered by ChunkLoadErrorBoundary / hard reload instead of a second loader.
-const RouteFallback = () => null;
+/**
+ * 登录页和登录后的页面共用这一个 AuthProvider 和这一层 Suspense。
+ *
+ * 以前两边各包一个 AuthProvider：登录成功一跳转，新的那个从头恢复登录态，再问一次 /auth/me，
+ * 之后才去下仪表盘代码；而登录后那一侧的 Suspense 是跟着新挂载的，transition 留不住旧画面，
+ * 直接露出空回退——登录后那段整屏白就是这么来的（12-25）。共用之后登录态直接沿用，Suspense
+ * 早就显示过内容，React 会把登录页留在屏幕上，直到目标页准备好。
+ */
+function AuthSession() {
+  return (
+    <AuthProvider>
+      <ChunkLoadErrorBoundary>
+        <Suspense fallback={<FullPageFallback />}>
+          <Outlet />
+        </Suspense>
+      </ChunkLoadErrorBoundary>
+    </AuthProvider>
+  );
+}
 
 function InitialRouteReady({ children }: { children: React.ReactElement }) {
   useEffect(() => {
@@ -146,55 +171,51 @@ function AuthenticatedRoutes() {
     <OnlineUpdateProvider
       enabled={state.isAuthenticated && !state.isRestoring && can("system.status.read")}
     >
-      <ChunkLoadErrorBoundary>
-        <Suspense fallback={<RouteFallback />}>
-          <Routes location={routeLocation}>
-            {/* 公开页的旧地址：目标在 AppRouter 顶层，不经这里的布局，照旧用 <Navigate>。 */}
-            {publicRoutes.flatMap((route) =>
-              (route.redirects ?? []).map((rd) => (
-                <Route key={rd.from} path={rd.from} element={<Navigate to={rd.to} replace />} />
-              )),
-            )}
-            <Route path="/login" element={<Navigate to="/dashboard" replace />} />
-            <Route element={<ProtectedRoute />}>
-              {authStandaloneRoutes.map((route) => (
+      <Routes location={routeLocation}>
+        {/* 公开页的旧地址：目标在 AppRouter 顶层，不经这里的布局，照旧用 <Navigate>。 */}
+        {publicRoutes.flatMap((route) =>
+          (route.redirects ?? []).map((rd) => (
+            <Route key={rd.from} path={rd.from} element={<Navigate to={rd.to} replace />} />
+          )),
+        )}
+        <Route path="/login" element={<Navigate to="/dashboard" replace />} />
+        <Route element={<ProtectedRoute />}>
+          {authStandaloneRoutes.map((route) => (
+            <Route
+              key={route.path}
+              path={route.path}
+              element={<AuthorizedPage route={route} />}
+            />
+          ))}
+          <Route element={<DashboardLayout />}>
+            {authDashboardRoutes.map((route) => (
+              <Route
+                key={route.path}
+                path={route.path}
+                element={<AuthorizedPage route={route} />}
+              />
+            ))}
+            {/* 旧地址（页面的 redirects、前缀旧地址、根地址）已在上面换算成现地址，这里不再挂路由。 */}
+            {embedMenus.map((menu) => (
+              <Route
+                key={`embed:${menu.code}`}
+                path={menu.path}
+                element={<AuthorizedEmbedPage path={menu.path} />}
+              />
+            ))}
+            {authDashboardRoutes
+              .filter((r) => r.hasWildcard)
+              .map((route) => (
                 <Route
-                  key={route.path}
-                  path={route.path}
+                  key={`${route.path}-wildcard`}
+                  path={`${route.path}/*`}
                   element={<AuthorizedPage route={route} />}
                 />
               ))}
-              <Route element={<DashboardLayout />}>
-                {authDashboardRoutes.map((route) => (
-                  <Route
-                    key={route.path}
-                    path={route.path}
-                    element={<AuthorizedPage route={route} />}
-                  />
-                ))}
-                {/* 旧地址（页面的 redirects、前缀旧地址、根地址）已在上面换算成现地址，这里不再挂路由。 */}
-                {embedMenus.map((menu) => (
-                  <Route
-                    key={`embed:${menu.code}`}
-                    path={menu.path}
-                    element={<AuthorizedEmbedPage path={menu.path} />}
-                  />
-                ))}
-                {authDashboardRoutes
-                  .filter((r) => r.hasWildcard)
-                  .map((route) => (
-                    <Route
-                      key={`${route.path}-wildcard`}
-                      path={`${route.path}/*`}
-                      element={<AuthorizedPage route={route} />}
-                    />
-                  ))}
-                <Route path="*" element={readyRoute(<StaleRoutePage />)} />
-              </Route>
-            </Route>
-          </Routes>
-        </Suspense>
-      </ChunkLoadErrorBoundary>
+            <Route path="*" element={readyRoute(<StaleRoutePage />)} />
+          </Route>
+        </Route>
+      </Routes>
     </OnlineUpdateProvider>
   );
 }
@@ -216,30 +237,20 @@ export function AppRouter() {
           <ToastProvider>
             <div className="font-sans antialiased">
               <ChunkLoadErrorBoundary>
-                <Suspense fallback={<RouteFallback />}>
+                <Suspense fallback={<FullPageFallback />}>
                   <Routes>
                     {standalonePublicRoutes.map((route) => (
                       <Route key={route.path} path={route.path} element={readyRoute(route.element)} />
                     ))}
-                    {loginRoute ? (
-                      <Route
-                        path={loginRoute.path}
-                        element={
-                          <AuthProvider>
-                            <LoginRouteReady>{loginRoute.element}</LoginRouteReady>
-                          </AuthProvider>
-                        }
-                      />
-                    ) : null}
-
-                    <Route
-                      path="*"
-                      element={
-                        <AuthProvider>
-                          <AuthenticatedRoutes />
-                        </AuthProvider>
-                      }
-                    />
+                    <Route element={<AuthSession />}>
+                      {loginRoute ? (
+                        <Route
+                          path={loginRoute.path}
+                          element={<LoginRouteReady>{loginRoute.element}</LoginRouteReady>}
+                        />
+                      ) : null}
+                      <Route path="*" element={<AuthenticatedRoutes />} />
+                    </Route>
                   </Routes>
                 </Suspense>
               </ChunkLoadErrorBoundary>

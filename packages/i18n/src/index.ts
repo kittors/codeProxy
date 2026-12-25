@@ -84,10 +84,16 @@ if (!i18n.isInitialized) {
 }
 
 loadedLanguages.add(initialLanguage);
-// Load fallback languages in the background without delaying first paint.
-(["en", "zh-CN"] as Language[])
-  .filter((language) => language !== initialLanguage)
-  .forEach((language) => void ensureLanguageResources(language));
+/**
+ * 在后台补上回退语言包。由调用方在首屏出来之后再触发：它有 140 KB，以前一启动就下，
+ * 慢链路上会和首屏要用的页面代码、登录态接口抢带宽。
+ */
+export const loadFallbackLanguages = (): Promise<void> =>
+  Promise.all(
+    (["en", "zh-CN"] as Language[])
+      .filter((language) => language !== initialLanguage)
+      .map((language) => ensureLanguageResources(language).catch(() => undefined)),
+  ).then(() => undefined);
 
 const originalChangeLanguage = i18n.changeLanguage.bind(i18n);
 i18n.changeLanguage = (async (

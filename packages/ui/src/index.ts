@@ -8,9 +8,10 @@ export type {
   NumberFlowToken,
 } from "./feedback/NumberFlow";
 export { EmptyState } from "./feedback/EmptyState";
-export { PageLoader } from "./feedback/PageLoader";
+export { BusyIcon } from "./feedback/loader/BusyIcon";
+export { PageLoader } from "./feedback/loader/PageLoader";
+export { SectionLoader } from "./feedback/loader/SectionLoader";
 export { Skeleton, SkeletonLines, SkeletonSection } from "./feedback/Skeleton";
-export type { PageLoaderVariant } from "./feedback/PageLoader";
 export { Reveal } from "./feedback/Reveal";
 export { StatusTag } from "./feedback/StatusTag";
 export type { StatusTagProps, StatusTagTone } from "./feedback/StatusTag";
@@ -32,7 +33,6 @@ export {
   EmptyArt,
   Icon,
   Lightbox as SatinLightbox,
-  Loader,
   Menu as SatinMenu,
   Otp as SatinOtp,
   Pager as SatinPager,
@@ -41,7 +41,6 @@ export {
   Progress,
   Segmented as SatinSegmented,
   Slider,
-  Spinner,
   Stepper,
   Steps as SatinSteps,
   Tabs as SatinTabs,
