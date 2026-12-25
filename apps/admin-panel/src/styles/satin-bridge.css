@@ -528,6 +528,16 @@
     --sn-bg: var(--sn-b-danger-soft-active);
     --sn-fg: var(--sn-danger);
   }
+  /* 批量条在浅色主题下也是黑底，危险按钮要用深色主题那档亮红，否则暗红压在黑底上看不清。 */
+  .sn-bulk .sn-btn.sn-danger-soft {
+    --sn-bg: rgba(255, 105, 97, 0.16);
+    --sn-fg: #ff6961;
+  }
+  @media (hover: hover) {
+    .sn-bulk .sn-btn.sn-danger-soft:hover {
+      --sn-bg: rgba(255, 105, 97, 0.26);
+    }
+  }
   .sn-btn.sn-success-fill {
     --sn-bg: var(--sn-success);
     --sn-fg: #fff;
