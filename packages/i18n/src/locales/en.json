@@ -88,6 +88,11 @@
     "grid_search_chip": "Search “{{query}}”",
     "grid_filters_in_effect": "Filters in effect:",
     "grid_clear_filters": "Clear filters",
+    "actions": "Actions",
+    "done": "Done",
+    "clear_filters": "Clear filters",
+    "no_results": "No matches",
+    "select_time": "Pick a time",
     "logout": "Logout",
     "back": "Back",
     "cancel": "Cancel",
@@ -2711,6 +2716,7 @@
     "cmdk_empty": "No matching results"
   },
   "proxies": {
+    "latency_untested": "Untested",
     "title": "Outbound Proxies",
     "description": "Manage reusable outbound proxies for AI providers and auth files that need a specific egress IP.",
     "add": "New proxy",
