@@ -137,7 +137,7 @@ export function StatusColorInput({
 /**
  * 基于 Satin `.sn-slider` 的精准滑块：
  * - 视觉完全由 Satin `.sn-rail` / `.sn-fillbar` / `.sn-knob` / `.sn-bubble` 绘制，
- *   悬停旋钮轻放大 1.12×、拖动放大 1.25× 并弹出反色读数气泡；
+ *   悬停旋钮轻放大 1.12×、拖动放大 1.25× 并弹出读数气泡；
  * - 内部叠加透明原生 `<input type="range">` 承载完整键盘步进、无障碍与自动测试 `.fill()` 语义。
  */
 export function RangeControl({

@@ -1,0 +1,359 @@
+/* ── 钥匙牌：彩色挂头、打孔、穿过孔的织带 ── */
+
+.dk-tags {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 1.75rem;
+}
+/*
+ * 牌子以孔为支点晃，所以支点放在孔的位置。左边一截彩色挂头和织带上的条纹按 Key 取色，
+ * 同一把 Key 每次来都是同一种颜色。
+ */
+.dk-tag {
+  --hole: 1.125rem;
+  --hole-x: 1.75rem;
+  --hole-y: 1.875rem;
+  --head: 3.5rem;
+  --tilt: -9deg;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  transform-origin: var(--hole-x) var(--hole-y);
+}
+/* 牌子挖了孔，投影得由底下这层来投：盒阴影不会漏进孔里，滚动时也比滤镜省。 */
+.dk-tag:not([data-blank])::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: var(--dk-r-card);
+  box-shadow: var(--dk-lift);
+}
+@media (hover: hover) {
+  .dk-tag:not([data-blank]):hover {
+    animation: dk-swing 1.1s ease-in-out;
+  }
+  .dk-tag:hover > .dk-strap {
+    animation: dk-strap-lag 1.1s ease-in-out;
+  }
+}
+@keyframes dk-swing {
+  18% {
+    rotate: 1.1deg;
+  }
+  42% {
+    rotate: -0.8deg;
+  }
+  66% {
+    rotate: 0.4deg;
+  }
+  84% {
+    rotate: -0.15deg;
+  }
+}
+/* 织带是软的，跟得慢半拍。 */
+@keyframes dk-strap-lag {
+  24% {
+    rotate: calc(var(--tilt) - 3.2deg);
+  }
+  50% {
+    rotate: calc(var(--tilt) + 2.2deg);
+  }
+  74% {
+    rotate: calc(var(--tilt) - 1deg);
+  }
+}
+
+/* ── 织带 ── */
+
+.dk-strap {
+  position: absolute;
+  top: calc(var(--hole-y) - 3rem);
+  left: calc(var(--hole-x) - 1.25rem);
+  z-index: 1;
+  width: 2.5rem;
+  height: 3.5rem;
+  overflow: visible;
+  rotate: var(--tilt);
+  transform-origin: 50% 85.7%;
+  pointer-events: none;
+}
+.dk-strap[data-layer="back"] {
+  z-index: -1;
+}
+.dk-strap-tape {
+  fill: #f1ecdf;
+}
+.dk-strap-ribs {
+  fill: none;
+  stroke: rgb(70 55 25 / 0.15);
+  stroke-width: 16;
+  stroke-dasharray: 0.75;
+}
+.dk-strap-hem {
+  fill: #faf7ef;
+}
+.dk-strap-stripe {
+  fill: var(--brand);
+}
+.dark .dk-strap-tape {
+  fill: #ddd8cb;
+}
+.dark .dk-strap-hem {
+  fill: #ebe7dc;
+}
+
+/* 孔是真的挖空：底下透出来的是页面。 */
+.dk-tag-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 12.5rem;
+  padding: 1.125rem 1.25rem 1.125rem calc(var(--head) + 1.375rem);
+  overflow: hidden;
+  border-radius: var(--dk-r-card);
+  background: linear-gradient(
+      90deg,
+      var(--brand) var(--head),
+      color-mix(in srgb, var(--brand) 9%, var(--dk-paper)) var(--head),
+      var(--dk-paper) calc(var(--head) + 5.5rem)
+    )
+    var(--dk-paper);
+  mask: radial-gradient(circle calc(var(--hole) / 2) at var(--hole-x) var(--hole-y), transparent 97%, #000);
+}
+/* 织带落在牌面上的影子。画在牌子里面，不会投到牌子外的空处。 */
+.dk-tag-card::before {
+  content: "";
+  position: absolute;
+  top: -0.25rem;
+  left: calc(var(--hole-x) - 0.1875rem);
+  width: 0.6875rem;
+  height: calc(var(--hole-y) - 0.125rem);
+  border-radius: 0 0 0.3125rem 0.3125rem;
+  background: rgb(6 14 44 / 0.38);
+  filter: blur(2.5px);
+  rotate: var(--tilt);
+  transform-origin: 50% 100%;
+}
+/* 孔口的一圈压边。 */
+.dk-tag-hole {
+  position: absolute;
+  top: calc(var(--hole-y) - var(--hole) / 2 - 0.25rem);
+  left: calc(var(--hole-x) - var(--hole) / 2 - 0.25rem);
+  width: calc(var(--hole) + 0.5rem);
+  height: calc(var(--hole) + 0.5rem);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 0.25rem rgb(255 255 255 / 0.24);
+}
+.dk-tag-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+.dk-tag-name {
+  overflow: hidden;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.625rem;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dk-tag-head code {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--dk-ink3);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+.dk-tag-acts {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.125rem;
+  margin: -0.125rem -0.5rem 0 auto;
+}
+.dk-tag-spent {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2.25rem;
+  margin-block: 0.875rem 0.75rem;
+}
+.dk-tag-spent dt {
+  color: var(--dk-ink3);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+.dk-tag-spent dd {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.875rem;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.dk-tag-quota {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.625rem;
+  margin-bottom: 0.875rem;
+}
+.dk-tag-quota > .grid {
+  width: 100%;
+}
+/* 折成一列时，上一条的说明别贴着下一条的标题。 */
+:is(.dk-tag-quota, .dk-share) > .grid {
+  row-gap: 0.875rem;
+}
+.dk-tag-quota > p {
+  color: var(--dk-ink3);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+.dk-tag-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-top: auto;
+  color: var(--dk-ink3);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+.dk-tag-foot [data-tone="warn"] {
+  color: var(--dk-amber-ink);
+  font-weight: 600;
+}
+.dk-tag-foot [data-tone="bad"] {
+  color: var(--dk-red-ink);
+  font-weight: 600;
+}
+/* 停用：颜色褪掉，盖一个戳。戳跟在脚注后面排，放不下就自己占一行，不会压住日期。 */
+.dark .dk-tag[data-off],
+.dk-tag[data-off] {
+  --brand: var(--dk-idle);
+}
+.dk-tag[data-off] :is(.dk-tag-name, .dk-tag-spent dd) {
+  color: var(--dk-ink3);
+}
+.dk-tag-stamp {
+  margin: -0.375rem 0.125rem 0 auto;
+  padding: 0.0625rem 0.625rem;
+  border: 2px solid currentcolor;
+  border-radius: var(--sn-r-md);
+  font-size: 0.875rem;
+  font-weight: 700;
+  rotate: -8deg;
+}
+/* 空着的挂位：虚线圈出一张牌子，点它就是新建。 */
+.dk-tag[data-blank] button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  gap: 0 1rem;
+  min-height: 12.5rem;
+  padding: 1.25rem 1.5rem;
+  border: 2px dashed var(--dk-line2);
+  border-radius: var(--dk-r-card);
+  color: var(--dk-ink3);
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+  text-align: left;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    scale 0.4s var(--dk-spring);
+}
+.dk-tag[data-blank]:only-child {
+  grid-column: 1 / -1;
+}
+.dk-tag[data-blank]:only-child button {
+  min-height: 9rem;
+}
+.dk-tag[data-blank] strong {
+  color: var(--dk-ink);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.625rem;
+}
+.dk-tag-plus {
+  display: grid;
+  grid-row: span 2;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--dk-blue-soft);
+  color: var(--dk-blue-ink);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    rotate 0.6s var(--dk-spring);
+}
+.dk-tag[data-blank] button:not(:disabled):hover {
+  border-color: var(--dk-blue);
+  background: color-mix(in srgb, var(--dk-blue-soft) 50%, transparent);
+}
+.dk-tag[data-blank] button:not(:disabled):hover .dk-tag-plus {
+  background: var(--dk-blue);
+  color: #ffffff;
+  rotate: 90deg;
+}
+.dk-tag[data-blank] button:not(:disabled):active {
+  scale: 0.98;
+}
+
+@media (max-width: 47.99rem) {
+  .dk-tags {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+  .dk-tag {
+    --hole-x: 1.4375rem;
+    --head: 2.875rem;
+  }
+  .dk-tag-card {
+    min-height: 0;
+    padding: 1.125rem 1.125rem 1.125rem calc(var(--head) + 1.125rem);
+  }
+  .dk-tag[data-blank] button {
+    min-height: 6.5rem;
+  }
+  .dk-tag-acts :is(button) {
+    min-height: 2.25rem;
+  }
+  /* 只留铅笔：俄语的「编辑」有十三个字母，会把整张牌撑出屏幕。读屏念的是 aria-label。 */
+  .dk-tag-acts .sn-btn span:not(:has(svg)) {
+    display: none;
+  }
+}
+
+/* 牌子里一排放不下两条额度时，一条一行，金额不截断。 */
+@media (max-width: 26rem) {
+  .dk-tag-quota > .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* 最窄的手机：Key 的头尾都要看得见，收一点字距；共用额度也一条一行。 */
+@media (max-width: 22rem) {
+  .dk-tag-head code {
+    letter-spacing: -0.04em;
+  }
+  .dk-share > .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* 小标签看着小，手指点得到的范围往外放一圈。 */
+.dk-tag button.h-5 {
+  position: relative;
+}
+.dk-tag button.h-5::after {
+  content: "";
+  position: absolute;
+  inset: -0.625rem -0.375rem;
+}

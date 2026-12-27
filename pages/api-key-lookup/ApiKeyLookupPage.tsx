@@ -11,7 +11,7 @@ import {
 } from "@code-proxy/api-client";
 import type { LoginFailure } from "@features/login-lock";
 import { describeLoginFailure } from "../login/loginErrors";
-import { Button, Callout, GitHubRepoLink, Modal, SecretRevealModal } from "@code-proxy/ui";
+import { Button, Callout, GitHubRepoLink, Modal, SecretRevealModal, useToast } from "@code-proxy/ui";
 import { FileText, Gauge, Key, Layers, ShieldAlert, ShieldCheck, Wallet } from "@code-proxy/ui/icons";
 import { PortalAccessFreezes } from "@features/access-freeze";
 import type { TimeRange } from "@features/monitor-widgets/monitor-constants";
@@ -31,6 +31,7 @@ import {
   useIsPhone,
   useQuietRefresh,
   useScrubKeyFromUrl,
+  useQuotaResets,
   useServiceStatus,
   type DeskNavItem,
 } from "@features/portal-desk";
@@ -61,7 +62,7 @@ import { PortalLoginForm } from "./components/PortalLoginForm";
 import { PortalRouteTimeline } from "./components/PortalRouteTimeline";
 import { PortalSelfServiceTabs } from "./components/PortalSelfServiceTabs";
 import { UsageTab } from "./components/UsageTab";
-import { NO_PORTAL_GRANTS, portalGrantsOf, portalTabAvailable, type PortalGrants } from "./portalGrants";
+import { NO_PORTAL_GRANTS, portalGrantsOf, portalTabAvailable, publicSubjectOf, type PortalGrants } from "./portalGrants";
 import { switchableAccounts } from "./switchableAccounts";
 import { isPinnedLookupTab, type ApiKeyLookupTab } from "./tabs";
 import "./styles/portal.css";
@@ -112,6 +113,7 @@ export function ApiKeyLookupPage() {
   const [resetSpendingTarget, setResetSpendingTarget] = useState<EndUserAPIKey | null>(null);
   const [deleteKeyTarget, setDeleteKeyTarget] = useState<EndUserAPIKey | null>(null);
   const [portalKeysBusy, setPortalKeysBusy] = useState(false);
+  const { notify } = useToast();
   const [portalKeysLoading, setPortalKeysLoading] = useState(false);
 
   const usageSubject = useMemo<UsageLookupSubject | null>(() => {
@@ -149,7 +151,6 @@ export function ApiKeyLookupPage() {
   const [quotaReady, setQuotaReady] = useState(false);
   // 额度、节奏、到期都按上次读到数据的时刻算；用渲染时刻的话每次重绘都会变。
   const [readAt, setReadAt] = useState(() => Date.now());
-  const [deckVisible, setDeckVisible] = useState(false);
   const chartCacheRef = useRef<Record<string, ChartDataResponse>>({});
   const portalKeySyncIdRef = useRef(0);
   const chartAbortControllerRef = useRef<AbortController | null>(null);
@@ -734,9 +735,10 @@ export function ApiKeyLookupPage() {
           }
           await refreshPortalKeys();
         })
+        .catch((err) => notify({ type: "error", message: localizeLookupError(t, err, "apikey_lookup.rotate_key_failed") }))
         .finally(() => setPortalKeysBusy(false));
     },
-    [refreshPortalKeys],
+    [notify, refreshPortalKeys, t],
   );
 
   const syncPortalKeys = useCallback(async (): Promise<boolean> => {
@@ -837,15 +839,10 @@ export function ApiKeyLookupPage() {
   }, []);
 
   const readings = useMemo(() => buildQuotaReadings(quotaLimits, quotaScopes, readAt), [quotaLimits, quotaScopes, readAt]);
-  const [status, readStatus] = useServiceStatus(
-    portalUser
-      ? portalUser.must_change_password
-        ? null
-        : { apiKey: "", portal: true, accountId: portalUser.id }
-      : queriedKey
-        ? { apiKey: queriedKey, portal: false }
-        : null,
-  );
+  const publicSubject = publicSubjectOf(portalUser, queriedKey);
+  const [status, readStatus] = useServiceStatus(publicSubject);
+  // 账号没有这项权限就不问；用 Key 查询时不知道有没有，问了才知道。
+  const [resets, readResets] = useQuotaResets(!portalUser || portalGrants.quotaResets ? publicSubject : null);
 
   /** 不出声地把当前标签重读一遍，返回读成没有。后台每分钟的更新和下拉刷新都走它。 */
   const billingRef = useRef<{ refresh: () => Promise<boolean> } | null>(null);
@@ -924,7 +921,7 @@ export function ApiKeyLookupPage() {
       >
         {signedIn ? (
           <>
-            <QuotaChip readings={readings} visible={!deckVisible} onClick={() => openTab("usage")} />
+            <QuotaChip readings={readings} onClick={() => openTab("usage")} />
             {displayName ? (
               <AccountMenu
                 displayName={displayName}
@@ -948,6 +945,7 @@ export function ApiKeyLookupPage() {
           signedIn && !pinned
             ? () => {
                 readStatus();
+                readResets();
                 return readQuietly();
               }
             : undefined
@@ -967,7 +965,7 @@ export function ApiKeyLookupPage() {
                 </Callout>
               ) : null}
               {portalUser ? <PortalAccessFreezes enabled={portalCaps.accessFreezes} accountId={portalUser.id} /> : null}
-              {activeTab === "usage" || activeTab === "logs" ? <ServiceNotice status={status} /> : null}
+              {activeTab === "usage" || activeTab === "logs" ? <ServiceNotice status={status} unreadOnly={activeTab === "logs"} /> : null}
             </div>
 
             {activeTab === "usage" ? (
@@ -982,11 +980,11 @@ export function ApiKeyLookupPage() {
                 timeRange={timeRange}
                 onTimeRangeChange={setTimeRange}
                 status={status}
+                resets={portalUser ? resets : (resets ?? null)}
                 expiresAt={portalUser?.expires_at}
                 showKeys={account}
                 onRefresh={handleRefresh}
                 onRenew={portalUser && portalGrants.billing ? () => openTab("billing") : undefined}
-                onDeckVisibleChange={setDeckVisible}
               />
             ) : null}
 
@@ -1020,6 +1018,7 @@ export function ApiKeyLookupPage() {
                 onRefresh={() => void syncPortalKeys()}
                 account={portalUser}
                 accessPolicy={portalCaps.accessPolicy}
+                manageable={portalGrants.manageKeys}
                 onCreate={() => setKeyEditor({ mode: "create" })}
                 onRotate={rotateOwnedKey}
                 onEdit={(key) => setKeyEditor({ mode: "edit", key })}

@@ -13,6 +13,7 @@ export function ManageKeysTabContent({
   keys,
   account,
   accessPolicy = false,
+  manageable = true,
   busy = false,
   loading = false,
   onRefresh,
@@ -28,6 +29,8 @@ export function ManageKeysTabContent({
   account?: EndUser | null;
   /** 后端支持访问策略时显示完整矩阵、按模型规则。 */
   accessPolicy?: boolean;
+  /** 管理员让不让这个账号自己增删改 Key；不让时只能看和复制。 */
+  manageable?: boolean;
   busy?: boolean;
   loading?: boolean;
   onRefresh: () => void;
@@ -47,12 +50,15 @@ export function ManageKeysTabContent({
           <h3 className="dk-title">{t("portal_desk.nav.keys")}</h3>
           <div className="dk-head-end">
             <RefreshButton busy={loading || busy} onClick={onRefresh} />
-            <Button size="sm" variant="primary" onClick={onCreate} disabled={busy}>
-              <Plus size={14} />
-              {t("apikey_lookup.create_key")}
-            </Button>
+            {manageable ? (
+              <Button size="sm" variant="primary" onClick={onCreate} disabled={busy}>
+                <Plus size={14} />
+                {t("apikey_lookup.create_key")}
+              </Button>
+            ) : null}
           </div>
         </header>
+        {manageable ? null : <p className="dk-dim">{t("portal_desk.keys.managed")}</p>}
         {accessPolicy && account ? (
           <div className="dk-card dk-share">
             <p>{t("portal_desk.keys.shared")}</p>
@@ -85,6 +91,7 @@ export function ManageKeysTabContent({
                 key={row.id}
                 row={row}
                 accessPolicy={accessPolicy}
+                manageable={manageable}
                 busy={busy}
                 deletable={keys.length > 1}
                 onEdit={() => onEdit(row)}
@@ -94,7 +101,7 @@ export function ManageKeysTabContent({
               />
             ))}
             {/* 两列排不满时最后一格空着：虚线圈出一张空卡，点它就是新建。 */}
-            {keys.length % 2 === 1 || keys.length === 0 ? (
+            {manageable && (keys.length % 2 === 1 || keys.length === 0) ? (
               <li className="dk-tag" data-blank="">
                 <button type="button" disabled={busy} onClick={onCreate}>
                   <span className="dk-tag-plus" aria-hidden="true">

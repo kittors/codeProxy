@@ -15,6 +15,7 @@ import {
   RangeSwitch,
   RequestLedger,
   ServiceNotice,
+  ResetPanel,
   ServicePanel,
   SpendSection,
   buildQuotaReadings,
@@ -25,10 +26,11 @@ import {
   readKeyFromUrl,
   recentDailySpend,
   useDeskSkin,
+  useDeckInView,
   useIsPhone,
-  useOutOfView,
   useQuietRefresh,
   useScrubKeyFromUrl,
+  useQuotaResets,
   useServiceStatus,
   type DeskNavItem,
 } from "@features/portal-desk";
@@ -102,7 +104,7 @@ const writeStoredUsageKey = (value: StoredUsageKey | null): void => {
 };
 
 export function ApiKeyUsagePage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   useDeskSkin();
   const isPhone = useIsPhone();
 
@@ -394,7 +396,7 @@ export function ApiKeyUsagePage() {
     billingOverview && (billingOverview.enabled || billingOverview.has_billing_info),
   );
   const now = lastUpdatedAt ?? Date.now();
-  const expiry = describeExpiry(billingOverview?.target?.expires_at, now, t);
+  const expiry = describeExpiry(billingOverview?.target?.expires_at, now, t, i18n.language);
   const readings = useMemo(() => buildQuotaReadings(quotaLimits, quotaScopes, now), [quotaLimits, quotaScopes, now]);
   const spend = useMemo(() => {
     const today = localDateKey(new Date(now));
@@ -403,8 +405,9 @@ export function ApiKeyUsagePage() {
       recentDaily: recentDailySpend(chartData?.heatmap_series, now),
     };
   }, [chartData, now]);
-  const [status, readStatus] = useServiceStatus(queriedKey && lastUpdatedAt !== null ? { apiKey: queriedKey, portal: false } : null);
-  const deckOutOfView = useOutOfView(deckRef, `${activeTab}|${queriedKey}`);
+  const publicSubject = queriedKey && lastUpdatedAt !== null ? { apiKey: queriedKey, portal: false } : null;
+  const [status, readStatus] = useServiceStatus(publicSubject);
+  const [resets, readResets] = useQuotaResets(publicSubject);
 
   // 一次都没查成功过（Key 无效、网络不通）就留在输入页，把原因说在那里；别进到一个空的结果页。
   const settled = Boolean(queriedKey) && lastUpdatedAt !== null && quotaReady;
@@ -417,6 +420,8 @@ export function ApiKeyUsagePage() {
     else if (settled) setEntered(true);
   }, [failed, missing, settled]);
   const hasResult = Boolean(queriedKey) && entered;
+  // 水箱要等查到结果才出现，所以要把它算进去，否则量不到，顶栏那格读数会一直挂着。
+  useDeckInView(deckRef, `${activeTab}|${queriedKey}|${hasResult}`);
 
   const billingRef = useRef<{ refresh: () => Promise<boolean> } | null>(null);
   const readDeck = async () =>
@@ -427,6 +432,7 @@ export function ApiKeyUsagePage() {
   /** 下拉刷新：把当前标签整页重读一遍。 */
   const pullRefresh = async () => {
     readStatus();
+    readResets();
     if (activeTab === "billing") return (await billingRef.current?.refresh()) ?? true;
     return (await Promise.all([readDeck(), readLedger()])).every(Boolean);
   };
@@ -451,7 +457,6 @@ export function ApiKeyUsagePage() {
           <>
             <QuotaChip
               readings={readings}
-              visible={deckOutOfView}
               onClick={() => {
                 setActiveTab("usage");
                 window.scrollTo({ top: 0, behavior: "smooth" });
@@ -502,7 +507,7 @@ export function ApiKeyUsagePage() {
               {t("portal_desk.key_disabled")}
             </Callout>
           ) : null}
-          <ServiceNotice status={status} />
+          <ServiceNotice status={status} unreadOnly={activeTab !== "usage"} />
           </div>
 
           {activeTab === "usage" ? (
@@ -534,6 +539,7 @@ export function ApiKeyUsagePage() {
                 </div>
                 {status?.enabled ? <ServicePanel status={status} /> : null}
               </div>
+              {resets ? <ResetPanel resets={resets} now={now} /> : null}
               <SpendSection
                 data={chartData}
                 loading={chartLoading || (loading && !chartData)}

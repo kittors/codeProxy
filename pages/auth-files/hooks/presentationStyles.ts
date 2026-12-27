@@ -1,17 +1,5 @@
 import type { IdentityFingerprintFieldSource } from "@code-proxy/api-client";
 
-export const KNOWN_QUOTA_TEXT_KEYS = new Set([
-  "missing_auth_index",
-  "no_model_quota",
-  "request_failed",
-  "missing_account_id",
-  "parse_codex_failed",
-  "parse_xai_failed",
-  "empty_data",
-  "missing_project_id",
-  "parse_kiro_failed",
-]);
-
 /**
  * 卡片与列表里的状态标签：只有淡底、不描边（描边的小胶囊堆在一张卡上，读起来是一排框）。
  *

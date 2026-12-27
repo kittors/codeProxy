@@ -1,7 +1,7 @@
 import { chartAxisStyle, chartPalette, chartTooltipStyle, escapeChartHtml } from "@code-proxy/ui";
 
 /**
- * 监控中心图表的公共部分：提示框与坐标轴沿用全局 chartTheme（深色实心气泡、只留最浅的横向网格），
+ * 监控中心图表的公共部分：提示框与坐标轴沿用全局 chartTheme（跟随明暗的气泡、只留最浅的横向网格），
  * 这里只补监控页共用的提示框排版。
  */
 

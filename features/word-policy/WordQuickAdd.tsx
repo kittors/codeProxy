@@ -85,14 +85,14 @@ export function WordQuickAdd({ rules, limits, disabled = false, onAdd, onAddRege
         <div className="min-w-0 flex-1">
           <Textarea
             value={text}
-            // 平时和单行按钮（32px）严丝合缝同高同中线；粘贴进多行时跟着长高（最多 6 行，再多就在框里滚动）。
+            // 平时和旁边的单行按钮（控制台 32px，门户 36px）严丝合缝同高同中线；粘贴进多行时跟着长高（最多 6 行，再多就在框里滚动）。
             rows={Math.min(6, Math.max(1, text.split("\n").length))}
             disabled={disabled}
             aria-label={t("content_moderation.words.quick_add_label")}
             placeholder={t("content_moderation.words.quick_add_placeholder")}
             className={[
-              "w-full !resize-none !py-1 leading-5",
-              text.includes("\n") ? "!min-h-8 overflow-y-auto" : "!h-8 !min-h-8 overflow-hidden",
+              "w-full !resize-none !py-[calc((var(--field-h,2rem)-1.5rem)/2)] leading-5",
+              text.includes("\n") ? "!min-h-[var(--field-h,2rem)] overflow-y-auto" : "!h-[var(--field-h,2rem)] !min-h-[var(--field-h,2rem)] overflow-hidden",
             ].join(" ")}
             onChange={(event) => {
               setText(event.currentTarget.value);

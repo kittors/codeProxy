@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { ThemeProvider, ToastProvider } from "@code-proxy/ui";
 import i18n from "@code-proxy/i18n";
@@ -75,5 +75,85 @@ describe("ManageKeysTabContent", () => {
         "Spend · Daily: $5 used of $20, plus $2 reserved by requests in flight",
       ),
     ).toHaveLength(2);
+  });
+
+  test("each key hangs from its own strap, and a disabled one loses its color and gets a stamp", () => {
+    const key = (id: string, disabled: boolean) =>
+      normalizeEndUserAPIKey({
+        id,
+        tenant_id: "t1",
+        end_user_id: "user-1",
+        name: id,
+        key_masked: "sk-****1111",
+        disabled,
+        is_default: false,
+        "quota-limits": emptyQuotaMatrix(),
+        "model-rules": [],
+      });
+    render(
+      <ThemeProvider>
+        <ToastProvider>
+          <ManageKeysTabContent
+            t={t}
+            keys={[key("laptop", false), key("old-box", true)]}
+            account={null}
+            accessPolicy
+            onRefresh={vi.fn()}
+            onCreate={vi.fn()}
+            onRotate={vi.fn()}
+            onDelete={vi.fn()}
+            onEdit={vi.fn()}
+            onResetPeriodSpending={vi.fn()}
+          />
+        </ToastProvider>
+      </ThemeProvider>,
+    );
+    const [on, off] = screen.getAllByTestId("portal-key-tag");
+    for (const tag of [on, off]) expect(tag.querySelectorAll("svg.dk-strap")).toHaveLength(2);
+    expect(on.getAttribute("style")).toBeTruthy();
+    expect(within(on).queryByText(t("common.disabled"))).toBeNull();
+    expect(off.getAttribute("style")).toBeNull();
+    expect(within(off).getByText(t("common.disabled"))).toHaveClass("dk-tag-stamp");
+  });
+
+  test("a user whose administrator manages the keys can still look and copy, not change", () => {
+    const row = normalizeEndUserAPIKey({
+      id: "k1",
+      tenant_id: "t1",
+      end_user_id: "user-1",
+      name: "laptop",
+      key_masked: "sk-****1111",
+      disabled: false,
+      is_default: false,
+      "quota-limits": emptyQuotaMatrix(),
+      "model-rules": [],
+    });
+    const view = (manageable: boolean) => (
+      <ThemeProvider>
+        <ToastProvider>
+          <ManageKeysTabContent
+            t={t}
+            keys={[row]}
+            account={null}
+            accessPolicy
+            manageable={manageable}
+            onRefresh={vi.fn()}
+            onCreate={vi.fn()}
+            onRotate={vi.fn()}
+            onDelete={vi.fn()}
+            onEdit={vi.fn()}
+            onResetPeriodSpending={vi.fn()}
+          />
+        </ToastProvider>
+      </ThemeProvider>
+    );
+    const names = () => screen.getAllByRole("button").map((item) => item.getAttribute("aria-label") ?? item.textContent);
+    const { rerender } = render(view(true));
+    const all = names();
+    rerender(view(false));
+    expect(screen.getByText(t("portal_desk.keys.managed"))).toBeInTheDocument();
+    expect(screen.queryByText(t("apikey_lookup.create_key"))).not.toBeInTheDocument();
+    expect(names().length).toBeLessThan(all.length);
+    expect(names().some((name) => /copy/i.test(name ?? ""))).toBe(true);
   });
 });

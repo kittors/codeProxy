@@ -84,7 +84,7 @@ export function OptionsFilterEditor({
           startAdornment={<Icon name="search" size={14} className="text-sn-label3" />}
         />
       ) : null}
-      <div className="flex items-center justify-between px-2 pt-0.5 text-xs text-sn-label3">
+      <div className="flex items-center justify-between px-2 pt-1.5 text-xs text-sn-label3">
         <span aria-live="polite">
           {values.length > 0
             ? t("data_grid.selected_count", { count: values.length })
@@ -93,14 +93,14 @@ export function OptionsFilterEditor({
         <span className="flex items-center gap-3">
           <button
             type="button"
-            className="rounded-md font-medium text-sn-label2 transition-colors hover:text-sn-label"
+            className="relative rounded-md font-medium text-sn-label2 transition-colors before:absolute before:-inset-x-1.5 before:-inset-y-2 hover:text-sn-label"
             onClick={selectVisible}
           >
             {normalizedQuery ? t("data_grid.select_matching") : t("data_grid.select_all")}
           </button>
           <button
             type="button"
-            className="rounded-md font-medium text-sn-label2 transition-colors hover:text-sn-label disabled:opacity-40"
+            className="relative rounded-md font-medium text-sn-label2 transition-colors before:absolute before:-inset-x-1.5 before:-inset-y-2 hover:text-sn-label disabled:opacity-40"
             onClick={() => onChange([])}
             disabled={values.length === 0}
           >
@@ -118,7 +118,7 @@ export function OptionsFilterEditor({
             return (
               <label
                 key={option.value}
-                className="group/option relative flex h-8 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm text-sn-label2 transition-colors hover:bg-sn-hover hover:text-sn-label has-[:checked]:text-sn-label"
+                className="group/option relative flex h-8 cursor-pointer items-center gap-2 rounded-menu-item px-2 text-sm text-sn-label2 transition-colors hover:bg-sn-hover hover:text-sn-label has-[:checked]:text-sn-label"
               >
                 {/* 占比条：一眼看出哪个取值占大头，筛之前就知道会剩多少行。 */}
                 {share > 0 ? (

@@ -1,0 +1,149 @@
+/* 公告：一封信。没看过时摊开，点「知道了」折成一行。 */
+
+.dk-letter {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.875rem 1.25rem;
+  border-radius: var(--dk-r-block);
+  background: var(--dk-violet-soft);
+  color: var(--dk-ink);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.5rem;
+  outline: none;
+  transition:
+    padding 0.4s var(--dk-ease),
+    background-color 0.3s ease;
+  animation: dk-letter-in 0.5s var(--dk-spring) backwards;
+}
+@keyframes dk-letter-in {
+  from {
+    opacity: 0;
+    translate: 0 -0.5rem;
+  }
+}
+.dk-letter svg {
+  width: 2rem;
+  fill: var(--dk-paper);
+  stroke: var(--dk-violet);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: width 0.4s var(--dk-spring);
+}
+.dk-letter:hover svg {
+  animation: dk-tilt 0.6s var(--dk-spring);
+}
+.dk-letter p {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+.dk-letter-end {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-right: -0.5rem;
+}
+.dk-letter time {
+  margin-right: 0.5rem;
+  color: var(--dk-violet-ink);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dk-letter button {
+  min-height: 2rem;
+  padding-inline: 0.75rem;
+  border-radius: var(--dk-r-pill);
+  color: var(--dk-violet-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 0.18s ease,
+    scale 0.35s var(--dk-spring);
+}
+.dk-letter button:hover {
+  background: color-mix(in srgb, var(--dk-violet) 12%, transparent);
+}
+.dk-letter button:active {
+  scale: 0.95;
+}
+.dk-letter button[data-main] {
+  background: var(--dk-paper);
+}
+.dk-letter button[data-main]:hover {
+  background: color-mix(in srgb, var(--dk-violet) 10%, var(--dk-paper));
+}
+
+/* 长的：信封和按钮一直跟着第一行，展开收起时不跳。 */
+.dk-letter[data-long]:not([data-read]) {
+  align-items: start;
+}
+.dk-letter[data-long]:not([data-read]) .dk-letter-end {
+  margin-block: -0.25rem;
+}
+
+/* 看过了：一行，不再抢眼；每次打开页面也不再有入场动作。 */
+.dk-letter[data-read] {
+  padding-block: 0.375rem;
+  animation: none;
+  background: var(--dk-sunk);
+  color: var(--dk-ink2);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+.dk-letter[data-read] svg {
+  width: 1.25rem;
+}
+.dk-letter[data-read] p {
+  -webkit-line-clamp: 1;
+}
+.dk-letter[data-read] time {
+  color: var(--dk-ink3);
+}
+.dk-letter[data-open] p {
+  display: block;
+}
+.dk-letter[data-read][data-open] {
+  align-items: start;
+}
+.dk-letter[data-read][data-open] p {
+  padding-block: 0.375rem;
+}
+.dk-letter[data-read][data-open] svg {
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 47.99rem) {
+  .dk-letter {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 0.25rem 0.75rem;
+    padding: 0.875rem 1rem;
+  }
+  .dk-letter-end,
+  .dk-letter[data-long]:not([data-read]) .dk-letter-end {
+    grid-column: 2;
+    margin-block: 0;
+  }
+  .dk-letter time {
+    margin-right: auto;
+  }
+  .dk-letter[data-read]:not([data-open]) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .dk-letter[data-read]:not([data-open]) .dk-letter-end {
+    grid-column: 3;
+  }
+  .dk-letter[data-read]:not([data-open]) time {
+    display: none;
+  }
+}

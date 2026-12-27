@@ -146,7 +146,7 @@ export function QuotaTank({
   const pace = active ? quotaPace(active, now, spend.recentDaily) : null;
   const tone = active && !loading ? quotaTone(active) : "ok";
   const amount = useCountUp(active ? active.remaining : (spend.today ?? 0), !loading);
-  useThumb(periods, '[aria-pressed="true"]', active?.key);
+  useThumb(periods, '[aria-pressed="true"]', [active?.key, ...readings.map((item) => item.key)].join());
   // 一排摆不下时，选中的那格要滑进视野；只动这一排，不动整页。
   useEffect(() => {
     const row = periods.current;
@@ -274,7 +274,7 @@ export function QuotaTank({
                 onClick={() => {
                   setPicked(item.key);
                   // 已经选中的再点一下，水也要有反应。
-                  if (item.key === active?.key) tank.current?.splash(0.2, 9);
+                  if (item.key === active?.key) tank.current?.splash(0.2, 4);
                 }}
               >
                 <i className="dk-vial" aria-hidden="true">
@@ -306,7 +306,7 @@ export function QuotaTank({
           className="dk-icon-btn"
           data-refresh=""
           onClick={() => {
-            tank.current?.splash(0.5, 8);
+            tank.current?.splash(0.5, 4);
             onRefresh();
           }}
           disabled={refreshing}

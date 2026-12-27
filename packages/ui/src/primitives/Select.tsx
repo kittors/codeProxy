@@ -259,7 +259,7 @@ export function Select({
               <div
                 ref={listFade.ref}
                 style={{ maxHeight: Math.min(320, floating.availableHeight) }}
-                className="space-y-0.5 overflow-y-auto overscroll-contain p-1.5"
+                className="space-y-0.5 overflow-y-auto overscroll-contain p-[var(--sn-menu-pad)]"
               >
                 {options.map((opt) => {
                   const selected = opt.value === value;

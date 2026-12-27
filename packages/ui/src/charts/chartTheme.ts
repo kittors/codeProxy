@@ -235,20 +235,20 @@ export function chartGradient(
 }
 
 /**
- * 统一的 tooltip：和界面里的提示气泡同一种深色实心块（深色模式反转成浅色），
- * 无描边、圆角 10px、柔和投影。调用方展开后可以再覆盖 formatter 等字段。
+ * 统一的 tooltip：和界面里的提示气泡（satin-bridge.css 的 `--sn-tip-*`）同一套配色，
+ * 浅色界面白底深字、深色界面深灰底浅字；圆角 10px，细边和投影一起画。调用方展开后可以再覆盖 formatter 等字段。
  */
 export const chartTooltipStyle = (isDark: boolean) => {
   const palette = chartPalette(isDark);
   return {
-    backgroundColor: isDark ? "#3a3a3c" : "#1d1d1f",
+    backgroundColor: isDark ? "#3a3a3c" : "#ffffff",
     borderWidth: 0,
     padding: [8, 12],
-    textStyle: { color: "#f5f5f7", fontSize: 12 },
+    textStyle: { color: palette.ink, fontSize: 12 },
     extraCssText: `border-radius: 10px; box-shadow: ${
       isDark
         ? "0 10px 30px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.09)"
-        : "0 10px 30px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.08)"
+        : "0 0 0 1px rgba(0, 0, 0, 0.07), 0 2px 4px rgba(0, 0, 0, 0.04), 0 10px 28px rgba(0, 0, 0, 0.13)"
     };`,
     axisPointer: {
       lineStyle: { color: palette.axis },

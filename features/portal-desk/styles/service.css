@@ -3,7 +3,7 @@
 .dk-service {
   align-self: stretch;
   padding: 1.5rem 1.5rem 0.75rem;
-  border-radius: 2rem;
+  border-radius: var(--dk-r-card);
   background: var(--dk-paper);
   box-shadow: var(--dk-lift);
 }
@@ -48,10 +48,13 @@
   inset: 0;
   border-radius: inherit;
   background: var(--lamp);
-  animation: dk-ping 2.6s var(--dk-ease) infinite;
+  opacity: 0;
+  /* 正常时闪三下报个平安就停；出问题时一直闪，直到恢复。 */
+  animation: dk-ping 2.6s var(--dk-ease) 3;
 }
 .dk-service-title > .dk-lamp:is([data-state="down"], [data-state="degraded"])::after {
-  animation-duration: 1.2s;
+  animation-duration: 1.6s;
+  animation-iteration-count: infinite;
 }
 @keyframes dk-ping {
   from {
@@ -69,7 +72,7 @@
 .dk-load {
   margin: 1.125rem 0 0.75rem;
   padding: 0.75rem 0.875rem 0.625rem;
-  border-radius: 1.125rem;
+  border-radius: var(--dk-r-block);
   background: var(--dk-sunk);
 }
 .dk-load-bars {
@@ -82,7 +85,7 @@
 .dk-load-bars i {
   flex: 1;
   max-width: 0.75rem;
-  border-radius: 999px;
+  border-radius: var(--dk-r-pill);
   background: var(--dk-line2);
   transform-origin: bottom;
   transition: background-color 0.4s ease calc(var(--i) * 14ms);
@@ -122,7 +125,7 @@
   margin-inline: -0.75rem;
 }
 .dk-vendor {
-  border-radius: 1.25rem;
+  border-radius: var(--dk-r-block);
   transition: background-color 0.25s ease;
 }
 .dk-vendor[data-open] {
@@ -136,7 +139,7 @@
   width: 100%;
   min-height: 4.25rem;
   padding: 0.625rem 0.75rem;
-  border-radius: 1.25rem;
+  border-radius: var(--dk-r-block);
   text-align: left;
   transition:
     background-color 0.18s ease,
@@ -154,7 +157,7 @@
 .dk-vendor-icon {
   width: 2.625rem;
   height: 2.625rem;
-  border-radius: 0.875rem;
+  border-radius: var(--dk-r-item);
 }
 .dk-vendor > button:hover .dk-vendor-icon {
   scale: 1.08;
@@ -218,7 +221,7 @@
 }
 :is(.dk-vendor-spark, .dk-strip-bars) i {
   flex: 1;
-  border-radius: 999px;
+  border-radius: var(--dk-r-pill);
   background: var(--dk-green);
   transform-origin: bottom;
 }
@@ -327,7 +330,7 @@
 .dk-pool-bar {
   height: 0.625rem;
   overflow: hidden;
-  border-radius: 999px;
+  border-radius: var(--dk-r-pill);
   background: color-mix(in srgb, var(--drop) 16%, transparent);
 }
 .dk-pool-bar i {
@@ -363,46 +366,10 @@
   padding-block: 1rem;
 }
 
-/* ── 公告：一封信 ── */
-
-.dk-letter {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.875rem;
-  padding: 0.875rem 1.25rem;
-  border-radius: 1.25rem;
-  background: var(--dk-violet-soft);
-  color: var(--dk-ink);
-  font-size: 0.9375rem;
-  font-weight: 500;
-  line-height: 1.5rem;
-}
-.dk-letter svg {
-  width: 2rem;
-  fill: var(--dk-paper);
-  stroke: var(--dk-violet);
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.dk-letter:hover svg {
-  animation: dk-tilt 0.6s var(--dk-spring);
-}
-.dk-letter p {
-  overflow-wrap: anywhere;
-  white-space: pre-line;
-}
-.dk-letter time {
-  color: var(--dk-violet-ink);
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
-}
-
 @media (max-width: 47.99rem) {
   .dk-service {
     padding: 1.25rem 1.125rem 0.625rem;
-    border-radius: 1.75rem;
+    border-radius: var(--dk-r-card);
   }
   .dk-vendor > button {
     grid-template-columns: auto minmax(0, 1fr) 5.5rem auto;
@@ -410,14 +377,6 @@
   }
   .dk-vendor-spark {
     gap: 1px;
-  }
-  .dk-letter {
-    grid-template-columns: auto minmax(0, 1fr);
-    padding: 0.875rem 1rem;
-  }
-  .dk-letter time {
-    grid-column: 2;
-    margin-top: -0.625rem;
   }
 }
 

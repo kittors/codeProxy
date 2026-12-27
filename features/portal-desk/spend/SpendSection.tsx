@@ -44,7 +44,7 @@ function DayBars({
   const active = days.find((day) => day.date === picked) ?? days[days.length - 1];
   const top = Math.max(...days.map((day) => day[metric]), 0);
   // 日期只写首尾和中间几处，30 天时一根柱一个日期会挤成一片。
-  const every = Math.max(1, Math.ceil(days.length / 7));
+  const every = Math.max(1, Math.ceil(days.length / (days.length > 14 ? 5 : 7)));
   const shortDay = new Intl.DateTimeFormat(language, { month: "numeric", day: "numeric" });
   return (
     <div className="dk-days" data-metric={metric}>
@@ -66,6 +66,7 @@ function DayBars({
       <div
         className="dk-bars"
         data-dense={days.length > 14 ? "" : undefined}
+        style={{ "--days": days.length } as CSSProperties}
         onPointerLeave={(event) => event.pointerType === "mouse" && setPicked(null)}
       >
         {days.map((day, index) => (

@@ -141,7 +141,7 @@ export function ModelTargetInput({
               role="listbox"
               aria-label={ariaLabel}
               style={style}
-              className={cn(floatingPanelSurface, "overflow-y-auto p-1.5")}
+              className={cn(floatingPanelSurface, "overflow-y-auto")}
               onMouseDown={(event) => event.preventDefault()}
             >
               {suggestions.map((option, index) => (
@@ -151,7 +151,7 @@ export function ModelTargetInput({
                   role="option"
                   aria-selected={index === active}
                   className={cn(
-                    "flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-xs",
+                    "flex cursor-pointer items-center gap-2 rounded-menu-item px-2 py-1.5 text-xs",
                     index === active ? "bg-sn-hover text-sn-label" : "text-sn-label2",
                   )}
                   onMouseEnter={() => setActive(index)}

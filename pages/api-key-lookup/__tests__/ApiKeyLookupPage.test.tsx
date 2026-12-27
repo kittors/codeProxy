@@ -971,6 +971,27 @@ describe("ApiKeyLookupPage", () => {
     });
   });
 
+  test("says so when rotating a key fails", async () => {
+    const { portalApi } = await import("@code-proxy/api-client");
+    vi.mocked(portalApi.login).mockResolvedValue({
+      user: { id: "u1", tenant_id: "t1", username: "alice", display_name: "Alice", status: "active", must_change_password: false },
+      access_token: "cpt_test",
+      refresh_token: "cpr_test",
+      must_change_password: false,
+    } as never);
+    vi.mocked(portalApi.listKeys).mockResolvedValue({
+      items: [{ id: "k1", tenant_id: "t1", end_user_id: "u1", name: "primary", key_masked: "sk-****1", disabled: false, is_default: true }],
+    } as never);
+    vi.mocked(portalApi.keySecret).mockResolvedValue({ id: "k1", key: "sk-primary" });
+    vi.mocked(portalApi.rotateKey).mockRejectedValue(new Error("key is locked"));
+    renderPage();
+    await signIn();
+    await openTab("My keys");
+    await userEvent.click(await screen.findByRole("button", { name: "More actions" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: i18n.t("end_users.rotate_key") }));
+    expect(await screen.findByText("key is locked")).toBeInTheDocument();
+  });
+
   test("logs out from the header menu and returns to the landing page", async () => {
     window.history.replaceState({}, "", "/manage/apikey-lookup?api_key=sk-restored-key");
 

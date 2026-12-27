@@ -145,10 +145,10 @@
   transition: background-color 0.15s ease;
 }
 .dk-row td:first-child {
-  border-radius: 1.125rem 0 0 1.125rem;
+  border-radius: var(--dk-r-block) 0 0 var(--dk-r-block);
 }
 .dk-row td:last-child {
-  border-radius: 0 1.125rem 1.125rem 0;
+  border-radius: 0 var(--dk-r-block) var(--dk-r-block) 0;
 }
 .dk-row:hover td {
   background: var(--dk-hover);
@@ -157,10 +157,10 @@
   background: var(--dk-sunk);
 }
 .dk-row[data-open] td:first-child {
-  border-radius: 1.375rem 0 0;
+  border-radius: var(--dk-r-block) 0 0;
 }
 .dk-row[data-open] td:last-child {
-  border-radius: 0 1.375rem 0 0;
+  border-radius: 0 var(--dk-r-block) 0 0;
 }
 .dk-row:hover .dk-tile {
   scale: 1.1;
@@ -206,7 +206,7 @@
   width: 4.25rem;
   max-width: 100%;
   overflow: hidden;
-  border-radius: 999px;
+  border-radius: var(--dk-r-pill);
   background: var(--dk-green-soft);
 }
 .dk-cached b {
@@ -232,7 +232,7 @@
 }
 .dk-took-bar i {
   height: 100%;
-  border-radius: 999px;
+  border-radius: var(--dk-r-pill);
   background: var(--dk-blue);
 }
 .dk-took-bar i[data-wait] {
@@ -269,7 +269,7 @@
 
 .dk-row-detail > td {
   padding: 0.25rem 1.5rem 1.75rem;
-  border-radius: 0 0 1.375rem 1.375rem;
+  border-radius: 0 0 var(--dk-r-block) var(--dk-r-block);
   background: var(--dk-sunk);
 }
 .dk-detail {
@@ -292,7 +292,7 @@
   inset: 0 0 auto;
   z-index: 1;
   height: 6px;
-  border-radius: 999px;
+  border-radius: var(--dk-r-pill);
   background: linear-gradient(180deg, #0d1a38, #27406f);
 }
 .dark .dk-receipt-slot::before {
@@ -379,14 +379,18 @@
 }
 .dk-stamp {
   position: absolute;
-  top: 5.25rem;
-  right: 1.25rem;
-  padding: 0.125rem 0.75rem;
+  /* 盖在合计那一行中间的空处：左边是字、右边是钱，都不压。 */
+  bottom: 1.875rem;
+  left: 48%;
+  translate: -50% 0;
+  padding: 0.125rem 0.625rem;
   border: 2.5px solid currentcolor;
-  border-radius: 0.5rem;
+  border-radius: var(--sn-r-md);
   color: var(--dk-red);
-  font-size: 1.125rem;
+  font-size: 1rem;
   font-weight: 750;
+  line-height: 1.5rem;
+  white-space: nowrap;
   rotate: -11deg;
   opacity: 0.9;
   mix-blend-mode: multiply;
@@ -437,7 +441,7 @@
 .dk-fail {
   margin-bottom: 1rem;
   padding: 0.75rem 1rem;
-  border-radius: 1rem;
+  border-radius: var(--dk-r-block);
   background: var(--dk-red-soft);
   color: var(--dk-red-ink);
   font-size: 0.875rem;
@@ -552,12 +556,6 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
   }
-  .dk-filters > .dk-seg-switch button {
-    flex: 1;
-    min-width: 0;
-    height: 2.25rem;
-    padding-inline: 0.5rem;
-  }
   .dk-filters .dk-filters-toggle {
     position: relative;
     display: inline-flex;
@@ -572,7 +570,7 @@
     right: -0.125rem;
     min-width: 1rem;
     padding-inline: 0.25rem;
-    border-radius: 0.5rem;
+    border-radius: var(--dk-r-pill);
     background: var(--dk-blue);
     color: #ffffff;
     font-size: 0.6875rem;
@@ -625,7 +623,7 @@
     gap: 0 0.625rem;
     margin-inline: -0.625rem;
     padding: 0.625rem;
-    border-radius: 1.25rem;
+    border-radius: var(--dk-r-block);
     transition:
       background-color 0.15s ease,
       scale 0.35s var(--dk-spring);
@@ -634,7 +632,7 @@
     scale: 0.985;
   }
   .dk-row[data-open] {
-    border-radius: 1.25rem 1.25rem 0 0;
+    border-radius: var(--dk-r-block) var(--dk-r-block) 0 0;
     background: var(--dk-sunk);
   }
   .dk-row td,
@@ -722,7 +720,7 @@
   .dk-row[data-open] .dk-c-more button {
     width: 100%;
     height: 100%;
-    border-radius: 1.25rem;
+    border-radius: var(--dk-r-block);
     background: none;
   }
   .dk-c-more svg {
@@ -743,7 +741,7 @@
   }
   .dk-row-detail > td {
     padding: 0.25rem 0.75rem 1.25rem;
-    border-radius: 0 0 1.25rem 1.25rem;
+    border-radius: 0 0 var(--dk-r-block) var(--dk-r-block);
   }
   .dk-detail {
     grid-template-columns: minmax(0, 1fr);

@@ -284,29 +284,3 @@ export function ServicePanel({ status }: { status: ServiceStatus }) {
     </section>
   );
 }
-
-/** 管理员写给大家的话：一封信，和加载画面里小路由器送的是同一种。 */
-export function ServiceNotice({ status }: { status: ServiceStatus | null }) {
-  const { t, i18n } = useTranslation();
-  const text = status?.notice?.trim();
-  if (!text) return null;
-  const at = status?.notice_at ? Date.parse(status.notice_at) : Number.NaN;
-  return (
-    <aside
-      className="dk-letter"
-      data-testid="portal-service-notice"
-      aria-label={t("portal_desk.notice_label")}
-    >
-      <svg viewBox="0 0 34 24" aria-hidden="true">
-        <path d="M2.5 2.5c9.6-.8 19.3-.8 29 0 .7 6.3.7 12.7 0 19-9.7.8-19.4.8-29 0-.7-6.3-.7-12.7 0-19Z" />
-        <path d="M3.5 3.5c4 4 8.5 7.5 13.5 10.2 5-2.7 9.5-6.2 13.5-10.2" />
-      </svg>
-      <p>{text}</p>
-      {Number.isFinite(at) ? (
-        <time dateTime={status?.notice_at}>
-          {formatMoment(at, Date.now(), i18n.resolvedLanguage)}
-        </time>
-      ) : null}
-    </aside>
-  );
-}

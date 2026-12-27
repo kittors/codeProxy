@@ -11,6 +11,7 @@ import type { Page } from "@playwright/test";
 export const ADMIN_PAGE_ROUTES = [
   "/dashboard",
   "/runtime/monitor",
+  "/runtime/usage-board",
   "/runtime/request-logs",
   "/runtime/logs",
   "/runtime/privacy-masking",
@@ -113,6 +114,9 @@ export const mockEmptyAdminApi = async (page: Page) => {
         channel_latency: [],
         active_concurrency: [],
       });
+    }
+    if (url.pathname.endsWith("/usage-board") || url.pathname.endsWith("/daily-consumers")) {
+      return json({ generated_at: new Date(0).toISOString(), days: ["1970-01-01"], accounts: [], consumers: [], rows: [] });
     }
     // 仪表盘直接读 kpi/counts 的字段，给不出结构会落进错误边界，量不到布局
     if (url.pathname.endsWith("/dashboard-summary")) {

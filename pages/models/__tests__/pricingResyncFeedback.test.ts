@@ -19,6 +19,7 @@ const form = (patch: Partial<ModelFormState> = {}): ModelFormState => ({
   inputPrice: "2",
   outputPrice: "10",
   cachedPrice: "0.1",
+  cacheWritePrice: "",
   pricePerCall: "",
   ...patch,
 });

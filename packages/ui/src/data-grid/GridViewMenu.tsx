@@ -96,8 +96,8 @@ export function GridViewMenu<T>({
         align="end"
         label={t("data_grid.view")}
       >
-        <div className="flex w-64 flex-col p-2">
-          <p className="px-1.5 pb-1.5 pt-0.5 text-xs font-semibold text-[var(--sn-label)]">
+        <div className="flex w-64 flex-col p-[var(--sn-menu-pad)]">
+          <p className="px-2 pt-1.5 pb-1.5 text-xs font-semibold text-[var(--sn-label)]">
             {t("data_grid.density")}
           </p>
           <SegmentedControl
@@ -156,7 +156,7 @@ export function GridViewMenu<T>({
                 <label
                   key={column.id}
                   className={[
-                    "flex h-8 items-center gap-2 rounded-lg px-2 text-sm transition-colors",
+                    "flex h-8 items-center gap-2 rounded-menu-item px-2 text-sm transition-colors",
                     locked
                       ? "cursor-default text-sn-label3"
                       : "cursor-pointer text-sn-label2 hover:bg-sn-hover hover:text-sn-label",
@@ -189,7 +189,7 @@ export function GridViewMenu<T>({
                 onReset();
                 setAnchor(null);
               }}
-              className="inline-flex h-8 w-full items-center gap-2 rounded-lg px-2 text-xs font-medium text-sn-label2 transition-colors hover:bg-sn-hover hover:text-sn-label"
+              className="inline-flex h-8 w-full items-center gap-2 rounded-menu-item px-2 text-xs font-medium text-sn-label2 transition-colors hover:bg-sn-hover hover:text-sn-label"
             >
               <Icon name="undo-2" size={14} />
               {t("data_grid.reset_view")}

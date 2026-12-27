@@ -321,7 +321,7 @@ export function MultiSelect({
             role="listbox"
             aria-multiselectable="true"
             aria-label={ariaLabel}
-            className="min-h-0 flex-1 space-y-0.5 overflow-y-auto overscroll-contain p-1.5"
+            className="min-h-0 flex-1 space-y-0.5 overflow-y-auto overscroll-contain p-[var(--sn-menu-pad)]"
           >
             {/* Select All option */}
             <button

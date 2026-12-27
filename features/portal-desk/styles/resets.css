@@ -1,0 +1,433 @@
+/* Codex 额度重置：一张横条。左边一口小井，水位就是账号池回满了多少；右边近三周，一天一格。 */
+
+.dk-resets,
+.dk-resets-wait {
+  margin-top: 1.75rem;
+  border-radius: var(--dk-r-card);
+}
+.dk-resets-wait {
+  height: 11.25rem;
+}
+.dk-resets {
+  padding: 1.5rem;
+  background: var(--dk-paper);
+  box-shadow: var(--dk-lift);
+}
+.dk-resets-main {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 28rem);
+  align-items: center;
+  gap: 1.25rem;
+}
+
+/* ── 井 ── */
+
+.dk-reset-well {
+  position: relative;
+  width: 4.5rem;
+  height: 4.5rem;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--dk-blue-soft);
+  isolation: isolate;
+}
+/* 水面用两个慢慢错开的椭圆角方块转出来，不用路径动画。 */
+.dk-reset-well::before,
+.dk-reset-well::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: calc(100% - var(--level) * 0.72);
+  left: 50%;
+  width: 10rem;
+  height: 10rem;
+  border-radius: 42%;
+  background: var(--dk-blue);
+  translate: -50% 0;
+  transition: top 1s var(--dk-ease);
+}
+.dk-reset-well::before {
+  background: var(--dk-sky);
+  opacity: 0.6;
+  rotate: 24deg;
+}
+.dk-resets:not([data-recent]) .dk-reset-well {
+  filter: saturate(0.55);
+}
+.dk-reset-well svg {
+  position: absolute;
+  top: 0.75rem;
+  left: 50%;
+  width: 1rem;
+  fill: var(--dk-blue);
+  translate: -50% 0;
+}
+.dk-reset-well i {
+  position: absolute;
+  top: calc(100% - var(--level) * 0.72);
+  left: 50%;
+  width: 1.75rem;
+  height: 0.5rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  opacity: 0;
+  translate: -50% -50%;
+}
+/* 刚重置过：滴三滴就停；指着卡片再滴一次。 */
+.dk-resets[data-recent] .dk-reset-well svg {
+  animation: dk-reset-fall 1.5s 0.3s cubic-bezier(0.5, 0, 0.9, 0.6) 3 both;
+}
+.dk-resets[data-recent] .dk-reset-well i {
+  animation: dk-reset-ring 1.5s 0.3s ease-out 3 both;
+}
+.dk-resets:hover .dk-reset-well::after {
+  animation: dk-reset-sway 2.4s ease-in-out;
+}
+@keyframes dk-reset-fall {
+  from {
+    opacity: 0;
+    translate: -50% -1.75rem;
+    scale: 0.7;
+  }
+  20% {
+    opacity: 1;
+  }
+  52% {
+    opacity: 1;
+    translate: -50% 0.25rem;
+    scale: 1;
+  }
+  60%,
+  to {
+    opacity: 0;
+    translate: -50% 0.75rem;
+    scale: 1.2 0.5;
+  }
+}
+@keyframes dk-reset-ring {
+  from,
+  50% {
+    opacity: 0;
+    scale: 0.3;
+  }
+  60% {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+    scale: 1.7;
+  }
+}
+@keyframes dk-reset-sway {
+  50% {
+    rotate: 40deg;
+  }
+}
+
+/* ── 说什么 ── */
+
+.dk-resets-say h3 {
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.875rem;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.dk-resets-say p {
+  margin-top: 0.125rem;
+  color: var(--dk-ink2);
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+}
+.dk-resets-say .dk-reset-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.625rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--dk-r-pill);
+  background: var(--dk-amber-soft);
+  color: var(--dk-amber-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+}
+.dk-reset-next i {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--dk-amber);
+}
+
+/* ── 近三周 ── */
+
+.dk-reset-days {
+  --cell: calc(100% / 21);
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 3rem;
+  touch-action: pan-y;
+}
+/* 这些天都在同一条水面线上。 */
+.dk-reset-days::before {
+  content: "";
+  position: absolute;
+  inset-inline: calc(var(--cell) / 2);
+  top: calc(50% - 1px);
+  height: 2px;
+  border-radius: var(--dk-r-pill);
+  background: var(--dk-line);
+}
+.dk-reset-days > span {
+  position: relative;
+  display: grid;
+  flex: 1;
+  place-items: center;
+  height: 100%;
+}
+.dk-reset-days > span::before {
+  content: "";
+  grid-area: 1 / 1;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: var(--dk-line2);
+  transition: scale 0.35s var(--dk-spring);
+}
+.dk-reset-days > span[data-today]::before {
+  width: 0.625rem;
+  height: 0.625rem;
+  background: var(--dk-paper);
+  box-shadow: 0 0 0 2px var(--dk-ink3);
+}
+.dk-reset-days > span[data-kind]::before {
+  opacity: 0;
+}
+.dk-reset-days > span[data-active]:not([data-kind])::before {
+  scale: 1.8;
+}
+.dk-reset-days svg {
+  z-index: 1;
+  grid-area: 1 / 1;
+  width: min(1.375rem, 130%);
+  overflow: visible;
+  stroke: var(--dk-paper);
+  stroke-width: 2.5;
+  paint-order: stroke;
+  transition: scale 0.4s var(--dk-spring);
+  animation: dk-reset-land 0.7s calc(var(--i) * 22ms) var(--dk-spring) backwards;
+}
+.dk-reset-days > span[data-kind] {
+  cursor: pointer;
+}
+.dk-reset-days > span[data-active] svg {
+  scale: 1.35;
+}
+.dk-reset-days > span[data-today] svg {
+  filter: drop-shadow(0 4px 8px color-mix(in srgb, var(--dk-blue) 45%, transparent));
+}
+@keyframes dk-reset-land {
+  from {
+    opacity: 0;
+    translate: 0 -1.5rem;
+  }
+}
+svg[data-kind="direct"] {
+  fill: var(--dk-blue);
+}
+svg[data-kind="card"] {
+  fill: var(--dk-violet);
+}
+.dk-reset-read {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--dk-ink3);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+.dk-reset-read span:last-child {
+  text-align: right;
+}
+
+/* ── 每一次 ── */
+
+/* 每行自带内边距，往外让出这一截，图标才和上面的井对齐。 */
+.dk-reset-more {
+  display: grid;
+  margin-inline: -0.75rem;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.45s var(--dk-ease),
+    opacity 0.25s ease;
+}
+.dk-resets[data-open] .dk-reset-more {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.dk-reset-more > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.dk-reset-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.25rem 0.75rem;
+  margin-top: 1rem;
+}
+.dk-reset-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: start;
+  padding: 0.75rem;
+  border-radius: var(--dk-r-block);
+  transition: background-color 0.18s ease;
+}
+.dk-reset-list li:hover {
+  background: var(--dk-hover);
+}
+.dk-reset-icon {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--dk-r-item);
+  background: var(--dk-blue-soft);
+}
+.dk-reset-icon[data-kind="card"] {
+  background: var(--dk-violet-soft);
+}
+.dk-reset-icon svg {
+  width: 1rem;
+}
+.dk-reset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+.dk-reset-row strong {
+  font-weight: 650;
+}
+.dk-reset-row span {
+  color: var(--dk-ink2);
+}
+.dk-reset-row .dk-reset-proof {
+  color: var(--dk-ink3);
+  font-variant-numeric: tabular-nums;
+}
+.dk-reset-detail {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 0.125rem;
+  color: var(--dk-ink3);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.dk-resets-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.25rem;
+  margin-top: 1rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--dk-line);
+  color: var(--dk-ink3);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+.dk-resets-foot a {
+  color: var(--dk-blue-ink);
+  font-weight: 550;
+  text-decoration: underline transparent;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.2s ease;
+}
+.dk-resets-foot a:hover {
+  text-decoration-color: currentColor;
+}
+.dk-resets-foot button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: var(--dk-ctl);
+  margin-right: -0.75rem;
+  padding-inline: 0.75rem;
+  border-radius: var(--dk-r-pill);
+  color: var(--dk-ink2);
+  font-weight: 600;
+  transition:
+    background-color 0.18s ease,
+    scale 0.35s var(--dk-spring);
+}
+.dk-resets-foot button:hover {
+  background: var(--dk-hover);
+}
+.dk-resets-foot button:active {
+  scale: 0.96;
+}
+.dk-resets-foot button svg {
+  transition: rotate 0.4s var(--dk-spring);
+}
+.dk-resets[data-open] .dk-resets-foot button svg {
+  rotate: 180deg;
+}
+
+@media (max-width: 64rem) {
+  .dk-resets-main {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .dk-reset-strip {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 47.99rem) {
+  .dk-resets {
+    padding: 1.25rem 1.125rem 0.625rem;
+  }
+  .dk-resets-wait {
+    height: 19rem;
+  }
+  .dk-resets-main {
+    gap: 1rem;
+    align-items: start;
+  }
+  .dk-reset-well {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+  .dk-reset-well svg {
+    top: 0.5rem;
+    width: 0.875rem;
+  }
+  .dk-resets-say h3 {
+    font-size: 1.25rem;
+    line-height: 1.625rem;
+  }
+  .dk-reset-days svg {
+    width: min(1.25rem, 150%);
+  }
+  .dk-reset-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dk-resets-foot {
+    flex-direction: column;
+    align-items: stretch;
+    padding-top: 0.75rem;
+  }
+  .dk-resets-foot button {
+    justify-content: center;
+    margin-right: 0;
+  }
+}

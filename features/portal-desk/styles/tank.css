@@ -1,6 +1,6 @@
 /*
  * 水箱：水位就是剩余额度。箱子是玻璃的，水有前后两层，机器人泡在中间；
- * 文字水上一份、水下一份，由 WaterTank 按水面曲线裁开。
+ * 文字水上一份、水下一份，由 WaterTank 沿静水面裁开。
  */
 
 .dk-tank {
@@ -9,6 +9,7 @@
   --water-b: #2467ef;
   --water-c: #1c4fd6;
   --water-crest: #b9e2ff;
+  --water-shine: #58c4ff;
   --wet: #ffffff;
   --glass-a: #f2f8ff;
   --glass-b: #e3eeff;
@@ -17,7 +18,7 @@
   --glow: rgb(36 103 239 / 0.34);
   position: relative;
   height: 25rem;
-  border-radius: 2rem;
+  border-radius: var(--dk-r-card);
   cursor: pointer;
   touch-action: pan-y;
   user-select: none;
@@ -29,6 +30,7 @@
   --water-b: #ff9a1f;
   --water-c: #ff7e0d;
   --water-crest: #ffe7c2;
+  --water-shine: #ffd27a;
   --wet: #4a1d00;
   --glass-a: #fffaf2;
   --glass-b: #fff0db;
@@ -41,6 +43,7 @@
   --water-b: #ff5a5a;
   --water-c: #f64545;
   --water-crest: #ffdcdc;
+  --water-shine: #ffa3a3;
   --wet: #4d0008;
   --glass-a: #fff7f7;
   --glass-b: #ffe9e9;
@@ -64,6 +67,7 @@
   --water-a: #ffb04a;
   --water-b: #ff971f;
   --water-c: #ee7407;
+  --water-crest: #ffdca6;
   --bot-line: #ffe2bd;
   --bot-fill: #5a2c05;
   --glass-a: #211a12;
@@ -75,6 +79,7 @@
   --water-a: #ff6f6f;
   --water-b: #f65454;
   --water-c: #d93a3f;
+  --water-crest: #ffc9c9;
   --bot-line: #ffd6d6;
   --bot-fill: #5c1219;
   --glass-a: #231518;
@@ -115,68 +120,24 @@
   opacity: 0.16;
 }
 
+/* 两块画布，WaterTank 往上画水；颜色取自上面的 --water-* 变量。 */
 .dk-tank-water {
   position: absolute;
   inset: 0;
-  overflow: hidden;
+  width: 100%;
+  height: 100%;
   border-radius: inherit;
   pointer-events: none;
 }
-.dk-tank-water > svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.dk-tank path,
-.dk-tank stop {
-  transition:
-    fill 0.6s ease,
-    stop-color 0.6s ease,
-    stroke 0.6s ease;
-}
-.dk-water-back {
-  fill: var(--water-back);
-}
-.dk-water-a {
-  stop-color: var(--water-a);
-  stop-opacity: 0.9;
-}
-.dk-water-b {
-  stop-color: var(--water-b);
-  stop-opacity: 0.96;
-}
-.dk-water-c {
-  stop-color: var(--water-c);
-}
-.dk-water-shine {
-  stop-color: var(--water-shine, #58c4ff);
-}
-.dk-tank[data-tone="low"] {
-  --water-shine: #ffd27a;
-}
-.dk-tank[data-tone="out"] {
-  --water-shine: #ffa3a3;
-}
-.dk-water-crest {
-  fill: none;
-  stroke: var(--water-crest);
-  stroke-width: 2.5;
-}
-.dk-bubbles {
-  fill: rgb(255 255 255 / 0.2);
-}
-.dk-drops {
-  fill: var(--water-a);
-}
 /* 水面以下靠玻璃的那一圈反光。 */
-.dk-tank-water:last-of-type::after {
-  content: "";
+.dk-tank-rim {
   position: absolute;
   inset: 0;
   border-radius: inherit;
   box-shadow:
     inset 0 -10px 22px -10px rgb(255 255 255 / 0.32),
     inset 0 0 0 1.5px rgb(255 255 255 / 0.2);
+  pointer-events: none;
 }
 
 .dk-tank-bot {
@@ -272,14 +233,14 @@
   margin-top: 1rem;
 }
 .dk-periods {
-  --thumb-r: 1rem;
+  --thumb-r: calc(var(--dk-r-block) - 4px);
   position: relative;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   max-width: 100%;
   padding: 4px;
-  border-radius: 1.25rem;
+  border-radius: var(--dk-r-block);
   background: color-mix(in srgb, var(--dk-ink) 5%, transparent);
 }
 /* 额度道数多到一排摆不下就折行，选中块跟着换行。 */
@@ -305,7 +266,7 @@
   min-width: 7.25rem;
   height: 3.25rem;
   padding: 0 0.875rem 0 0.625rem;
-  border-radius: 1rem;
+  border-radius: calc(var(--dk-r-block) - 4px);
   color: var(--dk-ink2);
   font-size: 0.875rem;
   font-weight: 650;
@@ -394,10 +355,11 @@
 }
 .dk-plan {
   display: flex;
+  flex: 1 1 auto;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: 0.5rem 1rem;
-  margin-left: auto;
 }
 .dk-expiry {
   color: var(--dk-ink2);
@@ -434,21 +396,15 @@
 .dk-eye {
   transform-box: fill-box;
   transform-origin: center;
-  animation: dk-blink 5.2s infinite;
+  transition: scale 0.08s ease-out;
+}
+/* 眨眼由 RouterFace 隔几秒标一下，不用常驻动画：SVG 里的动画每帧都要主线程重画。 */
+.dk-bot[data-blink] .dk-eye {
+  scale: 1 0.08;
 }
 .dk-eye-dot {
   fill: currentcolor;
   stroke: none;
-}
-@keyframes dk-blink {
-  0%,
-  94%,
-  100% {
-    scale: 1 1;
-  }
-  97% {
-    scale: 1 0.08;
-  }
 }
 .dk-gaze {
   translate: var(--gaze-x, 0) var(--gaze-y, 0);
@@ -485,12 +441,13 @@
 }
 .dk-zzz {
   stroke-width: 1.8;
-  animation: dk-zzz 3s ease-in-out infinite;
+  opacity: 0.6;
+  animation: dk-zzz 3s ease-in-out 4;
 }
 @keyframes dk-zzz {
   0%,
   100% {
-    opacity: 0.25;
+    opacity: 0.6;
     translate: 0 2px;
   }
   50% {
@@ -508,28 +465,24 @@
   gap: 0.5rem;
   height: 2.25rem;
   padding-inline: 0.625rem 0.875rem;
-  border-radius: 1.125rem;
+  border-radius: var(--dk-r-pill);
   background: var(--dk-paper);
   box-shadow: var(--dk-pill);
   color: var(--dk-ink);
   font-size: 0.875rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  /* 顶栏是滚动时唯一不动的参照物，它里面的东西只淡入淡出，不位移、不弹。 */
   opacity: 0;
-  scale: 0.8;
-  translate: 0 8px;
   transition:
     opacity 0.2s ease,
-    scale 0.45s var(--dk-spring),
-    translate 0.45s var(--dk-spring);
+    scale 0.3s var(--dk-ease);
 }
 .dk-chip[data-visible] {
   opacity: 1;
-  scale: 1;
-  translate: 0 0;
 }
 .dk-chip[data-visible]:active {
-  scale: 0.93;
+  scale: 0.96;
 }
 .dk-chip[data-tone="low"] {
   --drop: var(--dk-amber);
@@ -548,7 +501,7 @@
 @media (max-width: 47.99rem) {
   .dk-tank {
     height: 21.5rem;
-    border-radius: 1.75rem;
+    border-radius: var(--dk-r-card);
   }
   .dk-tank-text {
     padding: 1.375rem 1.375rem 1.25rem;
@@ -598,8 +551,19 @@
     width: 0.875rem;
     height: 1.75rem;
   }
+  /* 到期说明和按钮留在一行：字长了自己折，按钮不掉下去。 */
   .dk-plan {
+    flex-wrap: nowrap;
     flex-basis: 100%;
-    justify-content: space-between;
+  }
+  .dk-plan > .sn-btn {
+    flex: none;
+  }
+}
+/* 最窄的手机上金额占去大半行，小机器人缩一号，天线不碰数字。 */
+@media (max-width: 22rem) {
+  .dk-tank-bot {
+    left: 85%;
+    width: 5.5rem;
   }
 }

@@ -70,4 +70,55 @@ describe("Satin CSS cascade layer production guard", () => {
     expect(bridge).toContain("padding-block: 8px;");
     expect(bridge).toContain("white-space: normal;");
   });
+
+  test("menus and floating panels take their corners from the --sn-menu tokens", () => {
+    const read = (file: string) => fs.readFileSync(path.join(adminPanelRoot, file), "utf8");
+    const bridge = read("src/styles/satin-bridge.css");
+    // 外框 = 条目圆角 + 留白左右，看着才是一套；数值只在这里定一次。
+    expect(bridge).toContain("--sn-menu-r: 1.125rem;");
+    expect(bridge).toContain("--sn-menu-pad: 0.375rem;");
+    expect(bridge).toContain("--sn-item-r: 0.5rem;");
+    expect(read("src/styles/index.css")).toContain("--radius-menu: var(--sn-menu-r);");
+    const surface = read("../../packages/ui/src/utils/selectStyles.ts");
+    expect(surface).toContain("rounded-menu ");
+    expect(surface).toContain("p-[var(--sn-menu-pad)]");
+  });
+
+  test("tooltips follow the interface theme while the bulk bar stays dark", () => {
+    const bridge = fs.readFileSync(
+      path.join(adminPanelRoot, "src/styles/satin-bridge.css"),
+      "utf8",
+    );
+    const block = (selector: string) => {
+      const start = bridge.indexOf(`${selector} {`);
+      expect(start).toBeGreaterThan(-1);
+      return bridge.slice(start, bridge.indexOf("}", start));
+    };
+    const light = block('[data-theme="light"]');
+    expect(light).toContain("--sn-tip-bg: var(--sn-overlay);");
+    expect(light).toContain("--sn-tip-fg: var(--sn-label);");
+    // 浅色那块写在 :root 上，深色这块必须把三个值都写回去，不然深色界面会拿到浅色投影。
+    const dark = block('[data-theme="dark"],\n.dark');
+    expect(dark).toContain("--sn-tip-bg: #3a3a3c;");
+    expect(dark).toContain("--sn-tip-fg: #f5f5f7;");
+    expect(dark).toContain("--sn-tip-shadow:");
+    expect(block("  .sn-bulk")).toContain("--sn-tip-bg: #1d1d1f;");
+  });
+
+  test("portal styles take their corners from the --dk-r scale", () => {
+    const root = path.join(adminPanelRoot, "../..");
+    const dirs = ["features/portal-desk/styles", "pages/api-key-lookup/styles"];
+    const stray = dirs.flatMap((dir) =>
+      fs
+        .readdirSync(path.join(root, dir))
+        .filter((file) => file.endsWith(".css"))
+        .flatMap((file) =>
+          [...fs.readFileSync(path.join(root, dir, file), "utf8").matchAll(/border-radius:\s*([^;]+);/g)]
+            // 小于 0.5rem 的是柱子、格子这类图形；带斜杠或多个值的是试管、标签这类特殊形状。
+            .filter(([, value]) => /^[\d.]+rem$/.test(value) && Number.parseFloat(value) >= 0.5)
+            .map(([line]) => `${file}: ${line}`),
+        ),
+    );
+    expect(stray).toEqual([]);
+  });
 });

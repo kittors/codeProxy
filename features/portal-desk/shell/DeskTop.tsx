@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { LogoMark } from "@code-proxy/assets";
 import { LanguageSelector, ThemeToggleButton } from "@code-proxy/ui";
 import { PhoneSettings } from "./SideSheet";
@@ -8,7 +8,7 @@ import { useIsPhone } from "./useDeskSkin";
  * 名字、导航、账号一行放不放得下。标签多少看账号权限，长短看语言（俄语的七个标签要一千多像素），
  * 屏宽断点说不准，所以量出来再决定：放不下时导航落到第二行。
  */
-function useStacked() {
+function useStacked(hasNav: boolean) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [stacked, setStacked] = useState(false);
   useLayoutEffect(() => {
@@ -29,8 +29,29 @@ function useStacked() {
     for (const child of row.children) observer.observe(child);
     measure();
     return () => observer.disconnect();
-  });
+  }, [hasNav]);
   return { ref, stacked };
+}
+
+/**
+ * 滚下去以后给顶栏铺一层玻璃。状态直接写到元素上：滚动途中不该为了一层底色重新渲染顶栏。
+ * 铺上和撤掉的位置错开几像素，停在边界上时不会一闪一闪。
+ */
+function useStuck() {
+  const ref = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    let stuck = false;
+    const update = () => {
+      const next = window.scrollY > (stuck ? 2 : 10);
+      if (next === stuck) return;
+      stuck = next;
+      ref.current?.toggleAttribute("data-stuck", next);
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+  return ref;
 }
 
 /**
@@ -52,16 +73,10 @@ export function DeskTop({
   children?: ReactNode;
 }) {
   const isPhone = useIsPhone();
-  const [stuck, setStuck] = useState(false);
-  const { ref: rowRef, stacked } = useStacked();
-  useEffect(() => {
-    const onScroll = () => setStuck(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  const headerRef = useStuck();
+  const { ref: rowRef, stacked } = useStacked(Boolean(center));
   return (
-    <header className="dk-top" data-stuck={stuck ? "" : undefined} data-testid={testId}>
+    <header ref={headerRef} className="dk-top" data-testid={testId}>
       <div className="dk-wrap">
         <div ref={rowRef} className="dk-top-row" data-stacked={stacked ? "" : undefined}>
           <span className="dk-brand" data-compact={compact ? "" : undefined}>

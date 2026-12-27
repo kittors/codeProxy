@@ -28,7 +28,6 @@ import {
   isRuntimeOnlyAuthFile,
   maskSensitiveIdentity,
   normalizeAuthIndexValue,
-  parseAdditionalQuotaWindowLabel,
   resolveAuthFileDisplayName,
   resolveAuthFilePlanType,
   resolveAuthFileSupplementalTags,
@@ -38,10 +37,9 @@ import {
   resolveFileType,
   shouldShowAuthFileDisplayTag,
   shouldShowAuthFilePlanBadge,
-  translateParameterizedQuotaLabel,
-  translateXaiQuotaLabel,
   type AuthFileCycleBudgetStats,
 } from "@code-proxy/domain";
+import { translateQuotaText as translateQuotaLabel } from "@features/quota-preview/quotaText";
 import { resolveQuotaProvider, type QuotaProvider } from "@features/quota-preview/quota-fetch";
 import { quotaMetaHasMoney, resolveDisplayableQuotaMeta } from "@features/quota-preview/quota-meta";
 import { useStickyDisplayPlans } from "./useStickyDisplayPlans";
@@ -49,7 +47,6 @@ import { useAuthFileRestrictionBadges } from "./useAuthFileRestrictionBadges";
 import { AuthFileQuotaCell } from "../components/AuthFileQuotaCell";
 import { useQuotaBarRenderer } from "./quotaBar";
 import type { QuotaItem, QuotaState } from "@features/quota-preview/quota-helpers";
-import { KNOWN_QUOTA_TEXT_KEYS } from "./presentationStyles";
 
 interface UseAuthFilesFilesPresentationOptions {
   filesViewMode: FilesViewMode;
@@ -120,26 +117,7 @@ export function useAuthFilesFilesPresentation({
   const resolveStickyDisplayPlanType = useStickyDisplayPlans();
   const { t, i18n } = useTranslation();
 
-  const translateQuotaText = useCallback(
-    (text: string) => {
-      if (!text) return text;
-      if (text.startsWith("xai_quota.")) return translateXaiQuotaLabel(t, text);
-      if (text.startsWith("m_quota.")) return t(text);
-      if (text.startsWith("auth_files.")) return t(text);
-      if (text.startsWith("common.")) return t(text);
-      if (text.startsWith("claude_quota.")) return translateParameterizedQuotaLabel(t, text);
-      if (text.startsWith("antigravity_quota.")) return t(text);
-      if (KNOWN_QUOTA_TEXT_KEYS.has(text)) return t(`m_quota.${text}`);
-      const additionalQuota = parseAdditionalQuotaWindowLabel(text);
-      if (additionalQuota) {
-        return t(`m_quota.additional_${additionalQuota.window}`, {
-          name: additionalQuota.name,
-        });
-      }
-      return text;
-    },
-    [t],
-  );
+  const translateQuotaText = useCallback((text: string) => translateQuotaLabel(t, text), [t]);
 
   const { renderRestrictionBadges } = useAuthFileRestrictionBadges({
     nowMs,

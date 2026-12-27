@@ -27,7 +27,9 @@ const FORM_ID = "model-config-form";
 /** 价格的比较键：计费方式和各项单价（按数值比，"2" 与 "2.0" 相同）。 */
 function pricingSignature(form: ModelFormState): string {
   const num = (value: string) => (value.trim() === "" ? 0 : Number(value));
-  return [form.mode, num(form.inputPrice), num(form.outputPrice), num(form.cachedPrice), num(form.pricePerCall)].join("|");
+  return [form.mode, form.inputPrice, form.outputPrice, form.cachedPrice, form.cacheWritePrice, form.pricePerCall]
+    .map((value, index) => (index === 0 ? value : num(value)))
+    .join("|");
 }
 
 /** 价格：非负数，最多 6 位小数（与列表里的价格格式一致）。 */
@@ -72,6 +74,7 @@ export function ModelFormModal({
     inputPrice: "",
     outputPrice: "",
     cachedPrice: "",
+    cacheWritePrice: "",
   };
   const perCall = form?.mode === "call";
   const validation = useFormValidation(values as ModelFormState, {
@@ -80,14 +83,17 @@ export function ModelFormModal({
     inputPrice: perCall ? [] : [PRICE],
     outputPrice: perCall ? [] : [PRICE],
     cachedPrice: perCall ? [] : [PRICE],
+    cacheWritePrice: perCall ? [] : [PRICE],
   });
   const { reset } = validation;
   const open = form !== null;
   // 打开时的价格：只有改了价格才问要不要重算历史费用。
   const openedPricing = useRef("");
+  const openedPriceAuto = useRef<boolean | undefined>(undefined);
   useEffect(() => {
     if (open) reset();
     openedPricing.current = form ? pricingSignature(form) : "";
+    openedPriceAuto.current = form?.priceAuto;
     // 只在打开时记一次；之后的输入不改它。
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, reset]);
@@ -96,6 +102,13 @@ export function ModelFormModal({
   useEffect(() => {
     if (!pricingEdited && form?.resyncHistory) onUpdateForm({ resyncHistory: false });
   }, [pricingEdited, form?.resyncHistory, onUpdateForm]);
+
+  // 自己填的价格不该在下次核对时被换掉：改了就关掉自动更新，改回原样再恢复。
+  const updatePricing = (patch: Partial<ModelFormState>) => {
+    if (!form || form.priceAuto === undefined) return onUpdateForm(patch);
+    const edited = pricingSignature({ ...form, ...patch }) !== openedPricing.current;
+    onUpdateForm({ ...patch, priceAuto: edited ? false : openedPriceAuto.current });
+  };
 
   const submit = () => {
     if (!validation.validate()) {
@@ -107,7 +120,7 @@ export function ModelFormModal({
 
   const reusable = Boolean(form && !form.originalId && activeTab === "library");
   const priceField = (
-    key: "pricePerCall" | "inputPrice" | "outputPrice" | "cachedPrice",
+    key: "pricePerCall" | "inputPrice" | "outputPrice" | "cachedPrice" | "cacheWritePrice",
     id: string,
     labelKey: string,
     placeholder: string,
@@ -117,7 +130,7 @@ export function ModelFormModal({
       <TextInput
         inputMode="decimal"
         value={form?.[key] ?? ""}
-        onChange={(event) => onUpdateForm({ [key]: event.target.value } as Partial<ModelFormState>)}
+        onChange={(event) => updatePricing({ [key]: event.target.value })}
         {...validation.bind(key)}
         placeholder={placeholder}
         startAdornment={<span className="text-xs text-sn-label3">$</span>}
@@ -212,7 +225,7 @@ export function ModelFormModal({
                       role="listbox"
                       data-state="open"
                       data-side="bottom"
-                      className={`absolute left-0 right-0 top-full z-30 mt-2 max-h-64 overflow-y-auto p-1 ${floatingPanelSurface}`}
+                      className={`absolute left-0 right-0 top-full z-30 mt-2 max-h-64 overflow-y-auto ${floatingPanelSurface}`}
                     >
                       {reusableModelCandidates.map((model) => (
                         <button
@@ -222,7 +235,7 @@ export function ModelFormModal({
                           aria-selected={form.id === model.id}
                           onMouseDown={(event) => event.preventDefault()}
                           onClick={() => onApplyReusableModel(model)}
-                          className="flex w-full min-w-0 items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-sn-hover"
+                          className="flex w-full min-w-0 items-center justify-between gap-3 rounded-menu-item px-2 py-2 text-left text-sm transition-colors hover:bg-sn-hover"
                         >
                           <span className="min-w-0 flex-1">
                             <span className="block truncate font-medium text-sn-label">{model.id}</span>
@@ -299,7 +312,7 @@ export function ModelFormModal({
                 size="sm"
                 ariaLabel={t("models_page.pricing_mode")}
                 value={form.mode}
-                onChange={(mode) => onUpdateForm({ mode: mode as ModelPricingMode })}
+                onChange={(mode) => updatePricing({ mode: mode as ModelPricingMode })}
                 options={[
                   { value: "token", label: t("models_page.mode_token") },
                   { value: "call", label: t("models_page.mode_call") },
@@ -312,7 +325,7 @@ export function ModelFormModal({
                 {priceField("pricePerCall", "model-config-price-per-call", "models_page.price_per_call", "0.04")}
               </div>
             ) : (
-              <div className="grid gap-4 sm:grid-cols-3">
+              <div className="grid gap-4 sm:grid-cols-2">
                 {priceField(
                   "inputPrice",
                   "model-config-input-price",
@@ -332,8 +345,31 @@ export function ModelFormModal({
                   t("models_page.cache_price_placeholder"),
                   t("models_page.cache_price_hint"),
                 )}
+                {priceField(
+                  "cacheWritePrice",
+                  "model-config-cache-write-price",
+                  "models_page.cache_write_token_price",
+                  t("models_page.cache_write_price_placeholder"),
+                  t("models_page.cache_write_price_hint"),
+                )}
               </div>
             )}
+            {form.priceAuto !== undefined && form.mode === "token" ? (
+              <SettingGroup className="mt-3">
+                <SettingRow
+                  label={t("models_page.price_follow")}
+                  description={form.priceAuto ? t("models_page.price_follow_on_hint") : t("models_page.price_follow_off_hint")}
+                  controlWidth="auto"
+                  control={
+                    <ToggleSwitch
+                      checked={form.priceAuto}
+                      onCheckedChange={(priceAuto) => onUpdateForm({ priceAuto })}
+                      ariaLabel={t("models_page.price_follow")}
+                    />
+                  }
+                />
+              </SettingGroup>
+            ) : null}
             {pricingEdited ? (
               <CheckboxField
                 className="mt-3"
