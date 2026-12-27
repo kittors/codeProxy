@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useState, type Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollFade, SkeletonSection } from "@code-proxy/ui";
 import type { PortalGrants } from "../portalGrants";
@@ -30,10 +30,13 @@ export function PortalSelfServiceTabs({
   activeTab,
   grants,
   onOrderFulfilled,
+  billingRef,
 }: {
   activeTab: ApiKeyLookupTab;
   grants: PortalGrants;
   onOrderFulfilled?: () => void;
+  /** 下拉刷新要能叫充值页重读一遍。敏感词有没保存的草稿，不给下拉。 */
+  billingRef?: Ref<{ refresh: () => Promise<boolean> }>;
 }) {
   const { t } = useTranslation();
   const [privacyOpened, setPrivacyOpened] = useState(false);
@@ -47,6 +50,7 @@ export function PortalSelfServiceTabs({
         <div hidden={activeTab !== "billing"}>
           <Suspense fallback={<SkeletonSection rows={4} label={t("common.loading")} />}>
             <PortalBillingTab
+              ref={billingRef}
               active={activeTab === "billing"}
               onOrderFulfilled={onOrderFulfilled}
             />

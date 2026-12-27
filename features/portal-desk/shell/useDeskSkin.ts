@@ -1,6 +1,7 @@
 import { useLayoutEffect, useSyncExternalStore } from "react";
 import "../styles/desk.css";
 import "../styles/shared.css";
+import "../styles/phone.css";
 
 let mounted = 0;
 

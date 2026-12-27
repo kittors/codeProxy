@@ -78,8 +78,11 @@ export function DeskDock<T extends string>({ label, items, active, onChange }: D
   const shown = overflow ? items.slice(0, DOCK_SLOTS - 1) : items;
   const rest = overflow ? items.slice(DOCK_SLOTS - 1) : [];
   const restActive = rest.find((item) => item.id === active);
+  const ref = useRef<HTMLElement | null>(null);
+  useThumb(ref, '[aria-selected="true"], [data-current]', active);
   return (
-    <nav className="dk-dock" aria-label={label} data-testid="portal-dock">
+    <nav ref={ref} className="dk-dock" aria-label={label} data-testid="portal-dock">
+      <span className="dk-thumb" aria-hidden="true" />
       <div role="tablist" aria-label={label} className="contents" onKeyDown={(event) => moveFocus(event, shown, active, onChange)}>
         {shown.map((item) => {
           const Icon = item.icon;

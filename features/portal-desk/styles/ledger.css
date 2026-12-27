@@ -16,6 +16,13 @@
 .dk-filters .dk-more {
   margin: 0 0 0 0.375rem;
 }
+/* 桌面放得下：几个筛选直接摆在状态旁边，不需要那颗筛选键。 */
+.dk-facets {
+  display: contents;
+}
+.dk-filters .dk-filters-toggle {
+  display: none;
+}
 .dk-ledger-wait {
   display: grid;
   gap: 0.5rem;
@@ -529,19 +536,64 @@
 
 /* ── 手机：一条两行，点开是整宽的小票 ── */
 
-@media (max-width: 47.99rem) {
-  .dk-filters {
-    flex-wrap: nowrap;
-    margin-inline: -1rem;
-    padding: 0.25rem 1rem;
-    overflow-x: auto;
-    scrollbar-width: none;
+@keyframes dk-facets-in {
+  from {
+    opacity: 0;
+    translate: 0 -0.5rem;
   }
-  .dk-filters::-webkit-scrollbar {
+}
+
+@media (max-width: 47.99rem) {
+  /* 状态占满一行，右边一颗筛选键，和上一行的时间段、刷新键对齐；其余筛选点开才出现。 */
+  .dk-head:has(+ .dk-filters) {
+    margin-bottom: 0.5rem;
+  }
+  .dk-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .dk-filters > .dk-seg-switch button {
+    flex: 1;
+    min-width: 0;
+    height: 2.25rem;
+    padding-inline: 0.5rem;
+  }
+  .dk-filters .dk-filters-toggle {
+    position: relative;
+    display: inline-flex;
+  }
+  .dk-filters-toggle[aria-expanded="true"] {
+    background: var(--dk-blue-soft);
+    color: var(--dk-blue-ink);
+  }
+  .dk-filters-toggle b {
+    position: absolute;
+    top: -0.125rem;
+    right: -0.125rem;
+    min-width: 1rem;
+    padding-inline: 0.25rem;
+    border-radius: 0.5rem;
+    background: var(--dk-blue);
+    color: #ffffff;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    line-height: 1rem;
+    text-align: center;
+  }
+  .dk-facets {
     display: none;
   }
-  .dk-filters > * {
-    flex: none;
+  .dk-facets[data-open] {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+    gap: 0.5rem;
+    animation: dk-facets-in 0.4s var(--dk-spring);
+  }
+  .dk-facets > .sn-btn {
+    flex: 1 1 auto;
+    justify-content: space-between;
+    height: 2.25rem;
   }
   /* 手机上不再套卡片：屏幕本来就窄，两边的内边距留给内容。 */
   .dk-ledger-card {
@@ -610,9 +662,10 @@
   }
   .dk-row .dk-model-name {
     display: flex;
-    grid-area: 1 / 2 / 2 / 5;
+    grid-area: 1 / 2 / 2 / 6;
     align-items: baseline;
     gap: 0.5rem;
+    margin-right: 4.75rem;
     font-size: 0.9375rem;
     line-height: 1.375rem;
   }
@@ -622,14 +675,16 @@
   .dk-row .dk-model-name > small {
     flex: 0 1 auto;
   }
-  .dk-row .dk-model-name > small[data-bad] {
-    flex: none;
+  /* 后面跟着说明时先挤说明：要的是哪个模型得看得全，说明点开还有。名字实在太长才给它让一点。 */
+  .dk-row .dk-model-name > span:has(+ small) {
+    flex-shrink: 0;
+    max-width: calc(100% - 3.5rem);
   }
   .dk-table .dk-row .dk-c-cost {
-    grid-area: 1 / 5;
+    grid-area: 1 / 2 / 2 / 6;
+    justify-self: end;
     font-size: 0.9375rem;
     line-height: 1.375rem;
-    text-align: right;
   }
   /* 第二行：时间、输入、输出、用时在一行里，列宽固定，上下几条能对着看。 */
   .dk-row :is(.dk-c-time, .dk-c-in, .dk-c-out, .dk-c-took) {
@@ -649,7 +704,7 @@
   }
   .dk-table .dk-row .dk-c-took {
     grid-column: 5;
-    text-align: right;
+    justify-self: end;
   }
   .dk-row .dk-took {
     justify-content: flex-end;
@@ -717,5 +772,19 @@
   .dk-pager-go {
     width: 100%;
     justify-content: space-between;
+  }
+}
+
+/* 360 宽的安卓机：第二行刚好排得下，列距收一点。 */
+@media (max-width: 24rem) {
+  .dk-row {
+    grid-template-columns: 2.5rem 3.625rem 4.875rem 4.375rem minmax(0, 1fr);
+    column-gap: 0.5rem;
+  }
+}
+/* 再窄就放不下四样，用时留到展开的小票里看。 */
+@media (max-width: 22rem) {
+  .dk-table .dk-row .dk-c-took {
+    display: none;
   }
 }

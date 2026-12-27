@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { SegSwitch, vendorTint, VendorMark } from "@features/portal-desk";
 import { CopyLine } from "./CopyLine";
@@ -100,7 +100,7 @@ export function QuickStart() {
         <pre tabIndex={0} aria-label={SNIPPET_LABEL[active]}>
           <code key={active}>
             {lines.map(([text, changed], index) => (
-              <span key={index} data-changed={changed ? "" : undefined}>
+              <span key={index} data-changed={changed ? "" : undefined} style={{ "--in": `${text.search(/\S|$/)}ch` } as CSSProperties}>
                 {text ? tint(text) : "\u200b"}
               </span>
             ))}

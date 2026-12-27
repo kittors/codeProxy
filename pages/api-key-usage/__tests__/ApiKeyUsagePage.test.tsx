@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, test, vi } from "vitest";
@@ -366,5 +366,43 @@ describe("ApiKeyUsagePage", () => {
       });
     });
     expect(await screen.findByText("扫码完成支付")).toBeInTheDocument();
+  });
+
+  test("keeps itself fresh without a spinner, and keeps the last data when a background read fails", async () => {
+    window.localStorage.setItem("apiKeyUsage.lastApiKey.v1", JSON.stringify({ apiKey: "sk-demo" }));
+    renderPage();
+    const ledger = await screen.findByTestId("portal-ledger");
+    await waitFor(() => expect(ledger).toHaveTextContent("gpt-test"));
+    await waitFor(() => expect(screen.getByTestId("portal-quota")).toHaveTextContent("8.75"));
+
+    const start = Date.now();
+    const clock = vi.spyOn(Date, "now").mockReturnValue(start + 30_000);
+    const comeBack = async () => {
+      const before = mocks.fetchPublicLogs.mock.calls.length;
+      act(() => {
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
+      await waitFor(() => expect(mocks.fetchPublicLogs.mock.calls.length).toBe(before + 1));
+    };
+    try {
+      mocks.fetchPublicUsageSummary.mockRejectedValue(new Error("offline"));
+      mocks.fetchPublicChartData.mockRejectedValue(new Error("offline"));
+      mocks.fetchPublicLogs.mockRejectedValueOnce(new Error("offline"));
+      await comeBack();
+      expect(screen.getByTestId("portal-ledger")).toHaveTextContent("gpt-test");
+      expect(screen.getByTestId("portal-quota")).toHaveTextContent("8.75");
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+
+      clock.mockReturnValue(start + 60_000);
+      mocks.fetchPublicUsageSummary.mockResolvedValue({
+        found: true,
+        limits: { "daily-spending-limit": 10, "daily-spending-used": 4.25 },
+        "quota-scopes": [],
+      });
+      await comeBack();
+      await waitFor(() => expect(screen.getByTestId("portal-quota")).toHaveTextContent("5.75"));
+    } finally {
+      clock.mockRestore();
+    }
   });
 });

@@ -29,7 +29,7 @@ export {
   setGridFilter,
   sortGridRows,
 } from "./gridModel";
-export { readRootScale } from "./useGridViewport";
+export { readRootScale, useNarrowViewport } from "./useGridViewport";
 export {
   formatClock,
   formatCompactNumber,

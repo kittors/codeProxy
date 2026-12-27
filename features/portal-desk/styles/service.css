@@ -420,3 +420,9 @@
     margin-top: -0.625rem;
   }
 }
+
+@media (max-width: 22rem) {
+  .dk-vendor > button {
+    grid-template-columns: auto minmax(0, 1fr) 4rem auto;
+  }
+}

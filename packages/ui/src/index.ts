@@ -241,7 +241,7 @@ export type {
   StatusRole,
   StylePresetId,
 } from "./theme/appearance";
-export { LanguageSelector } from "./theme/LanguageSelector";
+export { LanguageSelector, useLanguagePreference } from "./theme/LanguageSelector";
 
 export { useCapsLock } from "./hooks/useCapsLock";
 export { useInterval } from "./hooks/useInterval";

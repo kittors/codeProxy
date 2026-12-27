@@ -1,5 +1,8 @@
 export { useDeskSkin, useIsPhone } from "./shell/useDeskSkin";
 export { DeskTop } from "./shell/DeskTop";
+export { DeskMain } from "./shell/DeskMain";
+export { DeskAvatar } from "./shell/DeskAvatar";
+export { SideRow, SideSheet } from "./shell/SideSheet";
 export { DeskNav, DeskDock, type DeskNavItem } from "./shell/DeskNav";
 export { RangeSwitch } from "./shell/RangeSwitch";
 export { RefreshButton } from "./shell/RefreshButton";
@@ -18,4 +21,6 @@ export { SpendSection } from "./spend/SpendSection";
 export { localDateKey } from "./spend/spendSeries";
 export { RequestLedger } from "./ledger/RequestLedger";
 export { useServiceStatus } from "./data/useServiceStatus";
+export { useQuietRefresh } from "./data/useQuietRefresh";
+export { readKeyFromUrl, useScrubKeyFromUrl } from "./data/useScrubKeyFromUrl";
 export { localizeLookupError } from "./data/lookupError";
