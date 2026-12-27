@@ -1,7 +1,8 @@
 export { useDeskSkin, useIsPhone } from "./shell/useDeskSkin";
 export { DeskTop } from "./shell/DeskTop";
 export { DeskMain } from "./shell/DeskMain";
-export { PhonePreferences } from "./shell/PhonePreferences";
+export { DeskAvatar } from "./shell/DeskAvatar";
+export { SideRow, SideSheet } from "./shell/SideSheet";
 export { DeskNav, DeskDock, type DeskNavItem } from "./shell/DeskNav";
 export { RangeSwitch } from "./shell/RangeSwitch";
 export { RefreshButton } from "./shell/RefreshButton";

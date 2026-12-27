@@ -230,7 +230,7 @@
   gap: 0.5rem;
   max-width: 14rem;
   height: 2.5rem;
-  padding-inline: 0.875rem;
+  padding-inline: 0.375rem 0.875rem;
   border-radius: 1.25rem;
   color: var(--dk-ink);
   font-size: 0.875rem;
@@ -246,18 +246,50 @@
 .dk-who:active {
   scale: 0.96;
 }
-.dk-who > span {
+.dk-who > span:last-child {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.dk-who > svg:last-child {
+/* 头像、钥匙图标块：同一种渐变，圆的是人，方的是东西。深色下品牌色偏亮，压深一点白字才看得清。 */
+.dk-avatar {
+  --size: 1.75rem;
+  display: grid;
   flex: none;
-  color: var(--dk-ink3);
-  transition: rotate 0.35s var(--dk-spring);
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, var(--brand) 84%, #ffffff),
+    color-mix(in oklab, var(--brand) 88%, #101a4a)
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    0 6px 12px -6px color-mix(in srgb, var(--brand) 70%, transparent);
+  color: #ffffff;
+  font-size: calc(var(--size) * 0.46);
+  font-weight: 700;
+  line-height: 1;
 }
-.dk-who[data-state="open"] > svg:last-child {
-  rotate: 180deg;
+.dark .dk-avatar {
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, var(--brand) 92%, #101a4a),
+    color-mix(in oklab, var(--brand) 72%, #101a4a)
+  );
+}
+.dk-avatar[data-size="lg"] {
+  --size: 3.25rem;
+}
+.dk-avatar[data-size="lg"] svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.dk-avatar[data-shape="tile"] {
+  --size: 2.75rem;
+  border-radius: 0.875rem;
 }
 
 /*
@@ -701,7 +733,7 @@
   }
   .dk-who {
     max-width: 9.5rem;
-    padding-inline: 0.5rem;
+    padding-inline: 0.25rem 0.5rem;
   }
   /* 放得下切换条或搜索框才换行占满；只有一两颗键时留在标题那一行。 */
   .dk-head-end:has(.dk-seg-switch, .dk-search) {

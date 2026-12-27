@@ -241,104 +241,36 @@
 .dk-tags {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2rem 1.75rem;
+  gap: 1.5rem;
 }
-/*
- * 钥匙环和牌子一起以孔为支点晃，所以旋转加在外层、支点放在孔的位置。
- * 左边一截彩色挂头按 Key 取色，同一把 Key 每次来都是同一种颜色。
- */
+/* 左上角的图标块和它晕开的那片底色按 Key 取色，同一把 Key 每次来都是同一种颜色。 */
 .dk-tag {
-  --hole: 1.125rem;
-  --hole-x: 1.75rem;
-  --hole-y: 1.875rem;
-  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
-  transform-origin: var(--hole-x) var(--hole-y);
-  filter: drop-shadow(0 0 1px rgb(20 40 90 / 0.16)) drop-shadow(0 16px 18px rgb(20 50 120 / 0.1));
 }
-.dark .dk-tag {
-  filter: drop-shadow(0 0 1px rgb(255 255 255 / 0.22));
-}
-@media (hover: hover) {
-  .dk-tag:not([data-blank]):hover {
-    animation: dk-swing 1.1s ease-in-out;
-  }
-}
-@keyframes dk-swing {
-  18% {
-    rotate: 1.1deg;
-  }
-  42% {
-    rotate: -0.8deg;
-  }
-  66% {
-    rotate: 0.4deg;
-  }
-  84% {
-    rotate: -0.15deg;
-  }
-}
-/* 穿过孔的钥匙环：环底落在孔里，环顶露在牌子外面。粗的一道是金属，细的一道是高光。 */
-.dk-tag-ring {
-  --metal: #8593ad;
-  --shine: #f3f6fc;
-  position: absolute;
-  top: calc(var(--hole-y) - 2.625rem);
-  left: calc(var(--hole-x) - 1.25rem);
-  z-index: 1;
-  width: 2.5rem;
-  height: 2.5rem;
-  overflow: visible;
-  fill: none;
-  stroke: var(--metal);
-  stroke-width: 3.25;
-  filter: drop-shadow(0 1px 1px rgb(8 20 60 / 0.3));
-  pointer-events: none;
-}
-.dk-tag-ring[data-layer="back"] {
-  z-index: -1;
-  filter: none;
-}
-.dk-tag-ring > :last-child {
-  stroke: var(--shine);
-  stroke-width: 1.25;
-}
-.dark .dk-tag-ring {
-  --metal: #6d7a96;
-  --shine: #d9e1f1;
-}
-/* 孔是真的挖空：底下透出来的是页面。 */
 .dk-tag-card {
-  position: relative;
   display: flex;
   flex-direction: column;
   min-height: 12.5rem;
-  padding: 1.125rem 1.25rem 1.125rem 4.875rem;
+  padding: 1.25rem 1.375rem;
   border-radius: 1.5rem;
-  background: linear-gradient(
-      90deg,
-      var(--brand) 3.5rem,
-      color-mix(in srgb, var(--brand) 9%, var(--dk-paper)) 3.5rem,
-      var(--dk-paper) 9rem
-    )
+  background:
+    radial-gradient(22rem 11rem at 0 0, color-mix(in srgb, var(--brand) 15%, transparent), transparent) no-repeat,
     var(--dk-paper);
-  mask: radial-gradient(circle calc(var(--hole) / 2) at var(--hole-x) var(--hole-y), transparent 97%, #000);
+  box-shadow: var(--dk-lift);
 }
-/* 孔口的一圈压边。 */
-.dk-tag-hole {
-  position: absolute;
-  top: calc(var(--hole-y) - var(--hole) / 2 - 4px);
-  left: calc(var(--hole-x) - var(--hole) / 2 - 4px);
-  width: calc(var(--hole) + 8px);
-  height: calc(var(--hole) + 8px);
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 4px rgb(255 255 255 / 0.24);
+.dk-tag .dk-avatar svg {
+  transition: rotate 0.6s var(--dk-spring);
+}
+@media (hover: hover) {
+  .dk-tag:hover .dk-avatar svg {
+    rotate: -18deg;
+  }
 }
 .dk-tag-head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 0.75rem;
 }
 .dk-tag-name {
@@ -364,7 +296,7 @@
   flex: none;
   align-items: center;
   gap: 0.125rem;
-  margin: -0.125rem -0.5rem 0 auto;
+  margin: 0 -0.5rem 0 auto;
 }
 .dk-tag-spent {
   display: flex;
@@ -420,7 +352,7 @@
   color: var(--dk-red-ink);
   font-weight: 600;
 }
-/* 停用：颜色褪掉，盖一个戳。 */
+/* 停用：颜色褪掉。 */
 .dark .dk-tag[data-off],
 .dk-tag[data-off] {
   --brand: var(--dk-idle);
@@ -428,22 +360,14 @@
 .dk-tag[data-off] :is(.dk-tag-name, .dk-tag-spent dd) {
   color: var(--dk-ink3);
 }
-.dk-tag-stamp {
-  position: absolute;
-  right: 1.375rem;
-  bottom: 1.125rem;
-  padding: 0.125rem 0.75rem;
-  border: 2px solid currentcolor;
-  border-radius: 0.5rem;
-  color: var(--dk-ink3);
-  font-size: 0.9375rem;
-  font-weight: 700;
-  rotate: -8deg;
+.dk-tag-off {
+  padding-inline: 0.625rem;
+  border-radius: 0.625rem;
+  background: var(--dk-sunk);
+  color: var(--dk-ink2);
+  font-weight: 600;
 }
-/* 空着的挂位：虚线圈出一张牌子，点它就是新建。 */
-.dk-tag[data-blank] {
-  filter: none;
-}
+/* 空着的一格：虚线圈出一张卡，点它就是新建。 */
 .dk-tag[data-blank] button {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -832,21 +756,11 @@
   }
   .dk-tags {
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.5rem;
-  }
-  .dk-tag {
-    --hole-x: 1.4375rem;
+    gap: 1rem;
   }
   .dk-tag-card {
     min-height: 0;
-    padding: 1.125rem 1.125rem 1.125rem 4rem;
-    background: linear-gradient(
-        90deg,
-        var(--brand) 2.875rem,
-        color-mix(in srgb, var(--brand) 9%, var(--dk-paper)) 2.875rem,
-        var(--dk-paper) 8rem
-      )
-      var(--dk-paper);
+    padding: 1.125rem;
   }
   .dk-tag[data-blank] button {
     min-height: 6.5rem;
@@ -854,13 +768,7 @@
   .dk-tag-acts :is(button) {
     min-height: 2.25rem;
   }
-  /* 牌子窄，歪着盖在角上会压住建立日期：让它自己占一行。 */
-  .dk-tag-stamp {
-    position: static;
-    align-self: flex-end;
-    margin-top: 0.375rem;
-  }
-  /* 只留铅笔：俄语的「编辑」有十三个字母，会把整张牌撑出屏幕。读屏念的是 aria-label。 */
+  /* 只留铅笔：俄语的「编辑」有十三个字母，会把整张卡撑出屏幕。读屏念的是 aria-label。 */
   .dk-tag-acts .sn-btn span:not(:has(svg)) {
     display: none;
   }

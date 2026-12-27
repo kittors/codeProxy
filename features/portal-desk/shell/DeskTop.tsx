@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { LogoMark } from "@code-proxy/assets";
 import { LanguageSelector, ThemeToggleButton } from "@code-proxy/ui";
-import { PhonePreferencesMenu } from "./PhonePreferences";
+import { PhoneSettings } from "./SideSheet";
 import { useIsPhone } from "./useDeskSkin";
 
 /**
@@ -35,7 +35,7 @@ function useStacked() {
 
 /**
  * 顶栏：左边是名字，中间是导航，右边是当前账号（或 Key）、语言、主题。滚动时留在顶上。
- * 手机上语言和主题不占顶栏：有账号菜单就在那里面，没有的页面收进一颗「更多」。
+ * 手机上语言和主题不占顶栏：都在侧边栏里，点头像打开；没有账号的页面留一颗设置键。
  */
 export function DeskTop({
   title,
@@ -72,7 +72,7 @@ export function DeskTop({
           <div className="dk-top-end">
             {children}
             {isPhone ? (
-              compact ? null : <PhonePreferencesMenu />
+              compact ? null : <PhoneSettings />
             ) : (
               <>
                 <LanguageSelector size="sm" />

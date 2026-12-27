@@ -1,10 +1,11 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { useState } from "react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import i18n from "@code-proxy/i18n";
-import { DropdownMenu, ThemeProvider } from "@code-proxy/ui";
+import { ThemeProvider } from "@code-proxy/ui";
 import { DeskTop } from "../DeskTop";
-import { PhonePreferences } from "../PhonePreferences";
+import { SideSheet } from "../SideSheet";
 
 const viewport = (phone: boolean) =>
   vi.spyOn(window, "matchMedia").mockImplementation(
@@ -12,25 +13,32 @@ const viewport = (phone: boolean) =>
       ({ matches: phone && query.includes("max-width"), addEventListener: vi.fn(), removeEventListener: vi.fn() }) as unknown as MediaQueryList,
   );
 
-function renderTop(compact: boolean) {
-  return render(
+function Account() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>
+        Alice
+      </button>
+      <SideSheet
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Alice"
+        note="alice@work"
+        end={<button type="button">Log out</button>}
+      />
+    </>
+  );
+}
+
+const renderTop = (compact: boolean) =>
+  render(
     <ThemeProvider>
       <DeskTop title="Portal" testId="top" compact={compact}>
-        <DropdownMenu.Root>
-          <DropdownMenu.Trigger asChild>
-            <button type="button">Alice</button>
-          </DropdownMenu.Trigger>
-          <DropdownMenu.Portal>
-            <DropdownMenu.Content>
-              <PhonePreferences />
-              <DropdownMenu.Item>Log out</DropdownMenu.Item>
-            </DropdownMenu.Content>
-          </DropdownMenu.Portal>
-        </DropdownMenu.Root>
+        <Account />
       </DeskTop>
     </ThemeProvider>,
   );
-}
 
 const theme = () => i18n.t("theme.dark");
 const language = () => i18n.t("language.switch");
@@ -44,34 +52,38 @@ describe("DeskTop", () => {
     vi.restoreAllMocks();
   });
 
-  test("on a phone, language and theme live in the account menu and switch in place", async () => {
+  test("on a phone, language and theme live in the side sheet and switch in place", async () => {
     viewport(true);
     renderTop(true);
     // 顶栏右边只剩账号。
     expect(screen.getAllByRole("button")).toHaveLength(1);
 
     await userEvent.click(screen.getByRole("button", { name: "Alice" }));
-    await userEvent.click(await screen.findByRole("menuitemradio", { name: theme() }));
+    const sheet = await screen.findByRole("dialog", { name: "Alice" });
+    expect(sheet).toHaveAccessibleDescription("alice@work");
+    await userEvent.click(within(sheet).getByRole("button", { name: theme() }));
     await waitFor(() => expect(document.documentElement).toHaveClass("dark"));
-    // 选了不关菜单，接着换语言。
-    await userEvent.click(screen.getByRole("menuitemradio", { name: "中文" }));
+    // 选了不关，接着换语言。
+    await userEvent.click(within(sheet).getByRole("button", { name: "中文" }));
     await waitFor(() => expect(i18n.language).toBe("zh-CN"));
-    expect(screen.getByRole("menuitemradio", { name: "中文" })).toHaveAttribute("aria-checked", "true");
+    expect(within(sheet).getByRole("button", { name: "中文" })).toHaveAttribute("aria-pressed", "true");
+
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
-  test("a phone page without an account menu keeps them behind one button", async () => {
+  test("a phone page without an account keeps them behind one button", async () => {
     viewport(true);
     renderTop(false);
     await userEvent.click(screen.getByTestId("portal-preferences"));
-    expect(await screen.findByRole("menuitemradio", { name: "Русский" })).toBeInTheDocument();
+    const sheet = await screen.findByRole("dialog", { name: i18n.t("portal_desk.preferences") });
+    expect(within(sheet).getByRole("button", { name: "Русский" })).toBeInTheDocument();
   });
 
-  test("on a desktop they stay in the top bar, not in the menu", async () => {
+  test("on a desktop they stay in the top bar", () => {
     viewport(false);
     renderTop(true);
     expect(screen.getByRole("button", { name: language() })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Alice" }));
-    expect(await screen.findByRole("menuitem", { name: "Log out" })).toBeInTheDocument();
-    expect(screen.queryByRole("menuitemradio")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("portal-preferences")).not.toBeInTheDocument();
   });
 });

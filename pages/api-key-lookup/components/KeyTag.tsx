@@ -30,8 +30,8 @@ function useExpiry(iso: string | null | undefined) {
 }
 
 /**
- * 一把 Key 就是一张钥匙牌：彩色挂头上打了孔，穿在钥匙环上。用户是按「哪台电脑、哪个工具」认它的，
- * 所以名字最醒目，挂头的颜色也按 Key 固定；往下是花了多少和子额度。停用的牌子褪色，盖一个戳。
+ * 一把 Key 一张卡。用户是按「哪台电脑、哪个工具」认它的，所以名字最醒目，左上角图标块的颜色也按 Key
+ * 固定；往下是花了多少和子额度。停用的整张褪色，底下标明「已停用」。
  */
 export function KeyTag({
   row,
@@ -76,18 +76,11 @@ export function KeyTag({
       data-off={row.disabled ? "" : undefined}
       data-testid="portal-key-tag"
     >
-      {/* 同一只环画两遍：整圈垫在牌子后面，左半圈压在牌面上，看着就是从孔里穿过去的。 */}
-      <svg className="dk-tag-ring" data-layer="back" viewBox="0 0 40 40" aria-hidden="true">
-        <circle cx="20" cy="20" r="17" />
-        <circle cx="20" cy="20" r="17" />
-      </svg>
-      <svg className="dk-tag-ring" viewBox="0 0 40 40" aria-hidden="true">
-        <path d="M20 37a17 17 0 0 1 0-34" />
-        <path d="M20 37a17 17 0 0 1 0-34" />
-      </svg>
       <div className="dk-tag-card">
-        <span className="dk-tag-hole" aria-hidden="true" />
         <div className="dk-tag-head">
+          <span className="dk-avatar" data-shape="tile" aria-hidden="true">
+            <KeyRound size={20} />
+          </span>
           <div className="min-w-0">
             <p role="heading" aria-level={4} className="dk-tag-name" title={row.name}>
               {row.name || t("api_keys_page.unnamed")}
@@ -152,6 +145,7 @@ export function KeyTag({
           {hasRules ? <PolicyBadges rules={row["model-rules"]} usage={row["quota-usage"]} /> : null}
         </div>
         <p className="dk-tag-foot">
+          {row.disabled ? <span className="dk-tag-off">{t("common.disabled")}</span> : null}
           {created && !Number.isNaN(created.getTime()) ? (
             <span title={created.toLocaleString()}>
               {t("portal_desk.keys.created", {
@@ -165,7 +159,6 @@ export function KeyTag({
             </span>
           ) : null}
         </p>
-        {row.disabled ? <span className="dk-tag-stamp">{t("common.disabled")}</span> : null}
       </div>
     </li>
   );

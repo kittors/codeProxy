@@ -194,7 +194,7 @@ for (const width of [360, 390]) {
   });
 }
 
-test("API Key Lookup: on a phone, pulling down from the top reads the page again", async ({ browser }) => {
+test("API Key Lookup: on a phone, pull down to read again and swipe the side sheet away", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const page = await context.newPage();
   await openPortal(page, { ...ONE_KEY, "/usage/chart-data": usageOn(latestSundayDateKey()) });
@@ -203,8 +203,8 @@ test("API Key Lookup: on a phone, pulling down from the top reads the page again
   await expect(page.getByTestId("apikey-lookup-header").getByRole("button")).toHaveCount(1);
 
   const cdp = await context.newCDPSession(page);
-  const touch = (type: "touchStart" | "touchMove" | "touchEnd", y = 0) =>
-    cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: 200, y }] });
+  const touch = (type: "touchStart" | "touchMove" | "touchEnd", y = 0, x = 200) =>
+    cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
   const again = page.waitForRequest((request) => request.url().includes("/usage/chart-data"));
   await touch("touchStart", 240);
   for (let y = 260; y <= 460; y += 20) await touch("touchMove", y);
@@ -212,5 +212,16 @@ test("API Key Lookup: on a phone, pulling down from the top reads the page again
   await again;
   await expect(page.locator(".dk-pull")).toHaveAttribute("data-phase", "done");
   await expect(page.locator(".dk-pull")).toHaveAttribute("data-phase", "idle");
+
+  // Language, theme and sign-out are one tap behind the account, in a sheet that follows the finger out.
+  await page.getByTestId("apikey-lookup-account-menu").tap();
+  const sheet = page.getByRole("dialog");
+  await expect(sheet.getByRole("button", { name: "Logout" })).toBeInViewport();
+  await sheet.getByRole("button", { name: "Dark" }).tap();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await touch("touchStart", 600, 150);
+  for (let x = 170; x <= 330; x += 20) await touch("touchMove", 600, x);
+  await touch("touchEnd");
+  await expect(sheet).toHaveCount(0);
   await context.close();
 });

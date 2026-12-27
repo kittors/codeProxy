@@ -1,57 +1,169 @@
 /*
- * 只在手机上出现的两样东西：菜单里的语言、外观开关，和往下拉出来的那颗水珠。
- * 位移、水位由 usePullRefresh 逐帧写进来，这里只管长相和状态切换。
+ * 只在手机上出现的两样东西：点头像滑出来的侧边栏，和往下拉出来的那颗水珠。
+ * 水珠的位移、水位由 usePullRefresh 逐帧写进来，这里只管长相和状态切换。
  */
 
-/* ── 菜单里的开关 ── */
+/* ── 侧边栏 ── */
 
-.dk-menu-pref {
-  display: grid;
-  gap: 0.375rem;
-  width: 15.5rem;
-  max-width: calc(100vw - 2.5rem);
-  padding: 0.5rem 0.5rem 0.625rem;
+/* 四边留一道缝浮在页面上，圆角和屏幕的圆角同心。 */
+[data-skin="desk"] .cp-drawer-panel.dk-side {
+  --gap: 0.5rem;
+  inset: calc(var(--gap) + env(safe-area-inset-top)) var(--gap) calc(var(--gap) + env(safe-area-inset-bottom)) auto;
+  width: min(20rem, 84vw);
+  border-radius: 1.75rem;
+  background: var(--dk-paper);
+  box-shadow: 0 0 0 1px rgb(20 40 90 / 0.05), -24px 0 60px -20px rgb(15 35 90 / 0.3);
+  transition:
+    translate 0.2s cubic-bezier(0.4, 0, 1, 1),
+    visibility 0s linear 0.2s;
 }
-.dk-menu-pref > p {
+[data-skin="desk"].dark .cp-drawer-panel.dk-side {
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.07), -24px 0 60px -20px rgb(0 0 0 / 0.9);
+}
+/* 起步快、收尾长，像推到底轻轻靠住；不回弹，面板边上不会露缝。 */
+[data-skin="desk"] .cp-drawer-panel.dk-side.sn-open {
+  transition:
+    translate 0.5s cubic-bezier(0.32, 0.72, 0, 1),
+    visibility 0s;
+}
+[data-skin="desk"]:has(.dk-side) .cp-drawer-scrim {
+  background: rgb(15 30 70 / 0.22);
+}
+[data-skin="desk"].dark:has(.dk-side) .cp-drawer-scrim {
+  background: rgb(0 0 0 / 0.55);
+}
+/* 头像占两行，右边上面名字、下面小字，关闭键在最右。 */
+.dk-side > :first-child {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0;
+  padding: 1.25rem 1rem 0.5rem 1.25rem;
+}
+.dk-side > :first-child > :first-child,
+.dk-side h2 {
+  display: contents;
+}
+.dk-side h2 > span:not([aria-hidden]) {
+  grid-column: 2;
+  color: var(--dk-ink);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.625rem;
+  letter-spacing: -0.02em;
+}
+.dk-side h2 > span[aria-hidden] {
+  grid-row: 1 / span 2;
+  margin-right: 0.875rem;
+}
+.dk-side > :first-child > div:nth-child(2) {
+  grid-column: 2;
+  overflow: hidden;
   color: var(--dk-ink3);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dk-side > :first-child:not(:has(> div:nth-child(2))) h2 > span[aria-hidden] {
+  grid-row: 1;
+}
+.dk-side > :first-child button {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+}
+.dk-side > :first-child:not(:has(> div:nth-child(2))) button {
+  grid-row: 1;
+}
+/* 只让它上下滚：不写这句，浏览器会把右划当成滚动收走，关不掉侧边栏。 */
+.dk-side,
+.dk-side-body {
+  touch-action: pan-y;
+}
+.dk-side-body {
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem;
+}
+/* 登录前只有两个开关，不用撑满一屏高。 */
+[data-skin="desk"] .cp-drawer-panel.dk-side-short {
+  bottom: auto;
+  padding-bottom: 0.5rem;
+}
+.dk-side-short > :first-child {
+  padding-left: 1.5rem;
+}
+.dk-side-short .dk-side-pref:first-child {
+  margin-top: 0;
+}
+.dk-side-row {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  width: 100%;
+  min-height: 3.125rem;
+  flex: none;
+  padding-inline: 0.5rem 0.75rem;
+  border-radius: 1rem;
+  color: var(--dk-ink);
+  font-size: 1rem;
+  font-weight: 500;
+  text-align: left;
+  transition:
+    background-color 0.15s ease,
+    scale 0.35s var(--dk-spring);
+}
+/* 图标和头像占一样宽的一格，后面的字才对得齐。 */
+.dk-side-row > svg {
+  flex: none;
+  margin-inline: 0.25rem;
+  color: var(--dk-ink2);
+}
+.dk-side-row > span:not(.dk-avatar) {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dk-side-row:active {
+  background: color-mix(in srgb, var(--dk-ink) 6%, transparent);
+  scale: 0.98;
+}
+.dk-side-row[data-danger] {
+  margin-top: auto;
+}
+.dk-side-row[data-danger],
+.dk-side-row[data-danger] > svg {
+  color: var(--dk-red-ink);
+}
+.dk-side-pref {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1.125rem;
+  padding-inline: 0.75rem;
+}
+.dk-side-pref > p {
+  color: var(--dk-ink3);
+  font-size: 0.8125rem;
   font-weight: 600;
 }
-.dk-menu-switch {
-  --inset: 3px;
-  --thumb-r: 0.75rem;
-  position: relative;
-  padding: 3px;
-  border-radius: 0.9375rem;
-  background: color-mix(in srgb, var(--dk-ink) 6%, transparent);
-}
-.dk-menu-switch > [role="group"] {
+.dk-side-pref > .dk-seg-switch {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
 }
-.dk-menu-switch [role="menuitemradio"] {
-  z-index: 1;
-  justify-content: center;
-  height: 2.375rem;
-  min-height: 0;
+.dk-side-pref > .dk-seg-switch button {
+  display: grid;
+  place-items: center;
+  height: 2.5rem;
+  min-width: 0;
   padding: 0;
-  border-radius: 0.75rem;
-  background: none;
-  color: var(--dk-ink2);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  transition:
-    color 0.2s ease,
-    scale 0.35s var(--dk-spring);
+  font-size: 0.875rem;
 }
-.dk-menu-switch [role="menuitemradio"][aria-checked="true"] {
+.dk-side-pref > .dk-seg-switch button[aria-pressed="true"] {
   color: var(--dk-blue-ink);
 }
-.dk-menu-switch [role="menuitemradio"]:active {
-  scale: 0.92;
-}
-.dk-menu-switch [role="menuitemradio"]:focus-visible {
+.dk-side :is(.dk-side-row, .dk-seg-switch button):focus-visible {
   outline: 2px solid var(--dk-blue);
   outline-offset: -2px;
 }
@@ -223,7 +335,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dk-menu-switch * {
+  .cp-drawer-panel.dk-side,
+  .dk-side * {
     transition-duration: 0.01ms !important;
   }
 }

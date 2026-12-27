@@ -93,7 +93,7 @@ export function ManageKeysTabContent({
                 onDelete={() => onDelete(row)}
               />
             ))}
-            {/* 两列排不满时最后一格空着：虚线圈出一个挂位，点它就是新建。 */}
+            {/* 两列排不满时最后一格空着：虚线圈出一张空卡，点它就是新建。 */}
             {keys.length % 2 === 1 || keys.length === 0 ? (
               <li className="dk-tag" data-blank="">
                 <button type="button" disabled={busy} onClick={onCreate}>

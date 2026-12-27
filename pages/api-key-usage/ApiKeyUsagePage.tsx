@@ -1,16 +1,15 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { ChevronDown, Gauge, KeyRound, LogOut, Wallet } from "@code-proxy/ui/icons";
+import { Gauge, Wallet } from "@code-proxy/ui/icons";
 import { apiKeyBillingApi, type APIKeyBillingOverview } from "@code-proxy/api-client";
-import { Button, Callout, DropdownMenu, SkeletonSection } from "@code-proxy/ui";
+import { Button, Callout, SkeletonSection } from "@code-proxy/ui";
 import type { TimeRange } from "@features/monitor-widgets/monitor-constants";
 import {
   DeskDock,
   DeskMain,
   DeskNav,
   DeskTop,
-  PhonePreferences,
   QuotaChip,
   QuotaTank,
   RangeSwitch,
@@ -48,6 +47,7 @@ import type {
 import { usePublicLogFilters } from "@features/portal-desk/data/usePublicLogFilters";
 import { ApiKeyUsageKeyModal } from "./ApiKeyUsageKeyModal";
 import { KeyEntry } from "./KeyEntry";
+import { KeyMenu } from "./KeyMenu";
 
 const KeyBillingPanel = lazy(() =>
   import("@features/portal-billing").then((m) => ({ default: m.KeyBillingPanel })),
@@ -457,34 +457,14 @@ export function ApiKeyUsagePage() {
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }}
             />
-            <DropdownMenu.Root>
-              <DropdownMenu.Trigger asChild>
-                <button type="button" aria-label={displayName} data-testid="apikey-usage-key-menu" className="dk-who">
-                  <span>{displayName}</span>
-                  <ChevronDown size={14} />
-                </button>
-              </DropdownMenu.Trigger>
-              <DropdownMenu.Portal>
-                <DropdownMenu.Content align="end" sideOffset={8} className="min-w-44">
-                  <DropdownMenu.Item
-                    data-testid="apikey-usage-switch-key"
-                    onSelect={() => {
-                      setApiKeyInput("");
-                      setKeyModalOpen(true);
-                    }}
-                  >
-                    <KeyRound size={16} />
-                    {t("apikey_usage.switch_key")}
-                  </DropdownMenu.Item>
-                  <DropdownMenu.Separator />
-                  <PhonePreferences />
-                  <DropdownMenu.Item data-testid="apikey-usage-logout" onSelect={handleLogout}>
-                    <LogOut size={16} />
-                    {t("apikey_usage.logout")}
-                  </DropdownMenu.Item>
-                </DropdownMenu.Content>
-              </DropdownMenu.Portal>
-            </DropdownMenu.Root>
+            <KeyMenu
+              displayName={displayName}
+              onSwitchKey={() => {
+                setApiKeyInput("");
+                setKeyModalOpen(true);
+              }}
+              onLogout={handleLogout}
+            />
           </>
         ) : (
           <Link to="/apikey-lookup" className="dk-who">
