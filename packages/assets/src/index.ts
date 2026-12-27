@@ -1,4 +1,4 @@
-export { LogoMark, type LogoMarkProps, type LogoMarkVariant } from "./brand/LogoMark";
+export { LogoMark, type LogoMarkProps } from "./brand/LogoMark";
 export {
   Wordmark,
   BRAND_NAME,
