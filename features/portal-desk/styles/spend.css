@@ -355,36 +355,40 @@ button.dk-stat:hover .dk-stat-trend {
   font-weight: 700;
   letter-spacing: -0.015em;
 }
-.dk-year-scroll {
-  margin: -0.5rem;
-  padding: 0.5rem;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.dk-year-scroll::-webkit-scrollbar {
-  display: none;
-}
-.dk-year-months,
-.dk-year-grid {
+/* 53 周一字排开；两个半年用 subgrid 落在同一套列上，接缝处看不出来。 */
+.dk-year-map {
+  --weeks: 53;
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0.75rem, 1fr);
+  grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
   gap: 4px;
-  min-width: 52.75rem;
+  touch-action: pan-y;
 }
-.dk-year-months {
-  grid-template-columns: repeat(53, minmax(0.75rem, 1fr));
+.dk-year-half {
+  display: grid;
+  grid-column: span 26;
+  grid-template-columns: subgrid;
+}
+.dk-year-half + .dk-year-half {
+  grid-column: span 27;
+}
+.dk-year-month {
+  grid-row: 1;
+  /* 月名比一格宽：不占列宽，往右伸出去。 */
+  width: 0;
   height: 1.25rem;
   color: var(--dk-ink3);
   font-size: 0.75rem;
   line-height: 1rem;
-}
-.dk-year-months span {
-  grid-row: 1;
   white-space: nowrap;
 }
 .dk-year-grid {
+  display: grid;
+  grid-row: 2;
+  grid-column: 1 / -1;
   grid-template-rows: repeat(7, auto);
+  grid-template-columns: subgrid;
+  grid-auto-flow: column;
+  row-gap: 4px;
 }
 .dk-year-grid i {
   aspect-ratio: 1;
@@ -446,7 +450,7 @@ button.dk-stat:hover .dk-stat-trend {
     align-items: center;
     justify-content: space-between;
     min-height: 0;
-    padding-block: 0.75rem;
+    padding: 0.75rem;
   }
   .dk-stats[data-short] .dk-stat[data-metric="rate"] {
     grid-column: 1 / -1;
@@ -454,8 +458,30 @@ button.dk-stat:hover .dk-stat-trend {
   .dk-stat-label {
     font-size: 0.8125rem;
   }
+  /* 一年折成两行：上面是前半年，下面是到今天为止的后半年。 */
+  .dk-year-map {
+    --weeks: 27;
+    gap: 1rem 3px;
+  }
+  .dk-year-half {
+    grid-column: 2 / -1;
+  }
+  .dk-year-half + .dk-year-half {
+    grid-column: 1 / -1;
+  }
+  .dk-year-grid {
+    row-gap: 3px;
+  }
   .dk-bar {
     min-height: 10rem;
     border-radius: 0.75rem;
+  }
+}
+
+/* 最窄的手机上，名字和数字并排放不下，叠成两行。 */
+@media (max-width: 22rem) {
+  .dk-stat:is([data-metric="rate"], [data-metric="sessions"]) {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }

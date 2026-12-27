@@ -417,6 +417,7 @@ export function GlobalIconButtonTooltip({
 }) {
   const activeRef = useRef<GlobalTooltipState | null>(null);
   const pointerInteractionRef = useRef(false);
+  const touchRef = useRef(false);
   const observerRef = useRef<MutationObserver | null>(null);
 
   const dismiss = useCallback(() => {
@@ -483,7 +484,13 @@ export function GlobalIconButtonTooltip({
   );
 
   useEffect(() => {
-    const handleMouseOver = (event: MouseEvent) => show(event.target);
+    // 手指点一下，浏览器会补发一串鼠标事件：那不是悬停，提示会停在刚点开的东西上不走。
+    const handlePointerOver = (event: PointerEvent) => {
+      touchRef.current = event.pointerType === "touch";
+    };
+    const handleMouseOver = (event: MouseEvent) => {
+      if (!touchRef.current) show(event.target);
+    };
     const handleMouseOut = (event: MouseEvent) => hide(event.relatedTarget);
     const handleFocusIn = (event: FocusEvent) => {
       if (pointerInteractionRef.current) return;
@@ -498,6 +505,7 @@ export function GlobalIconButtonTooltip({
       pointerInteractionRef.current = false;
     };
 
+    document.addEventListener("pointerover", handlePointerOver, true);
     document.addEventListener("mouseover", handleMouseOver);
     document.addEventListener("mouseout", handleMouseOut);
     document.addEventListener("focusin", handleFocusIn);
@@ -507,6 +515,7 @@ export function GlobalIconButtonTooltip({
 
     return () => {
       dismiss();
+      document.removeEventListener("pointerover", handlePointerOver, true);
       document.removeEventListener("mouseover", handleMouseOver);
       document.removeEventListener("mouseout", handleMouseOut);
       document.removeEventListener("focusin", handleFocusIn);

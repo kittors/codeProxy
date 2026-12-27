@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useImperativeHandle, useMemo, useState, type Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "satin-ui/react";
 import { formatUsd } from "@code-proxy/domain";
@@ -22,6 +22,7 @@ import {
   cn,
   gridRowActionsColumn,
   surface,
+  useNarrowViewport,
   useToast,
   type DataGridColumn,
 } from "@code-proxy/ui";
@@ -29,12 +30,18 @@ import { formatExpiryRemaining, formatYuan, orderStatusMeta } from "./billingFor
 import { CheckoutQrModal } from "./CheckoutQrModal";
 import { PlanPickerPanel } from "./PlanPickerPanel";
 
+/** 还没付、又留着付款码或链接的单子，可以接着付。 */
+const isPayable = (order: BillingOrder): boolean =>
+  order.status === "pending" && Boolean(order.qrcode_url || order.pay_url);
+
 export function PortalBillingTab({
   active,
   onOrderFulfilled,
+  ref,
 }: {
   active: boolean;
   onOrderFulfilled?: () => void;
+  ref?: Ref<{ refresh: () => Promise<boolean> }>;
 }) {
   const { t } = useTranslation();
   const { notify } = useToast();
@@ -46,9 +53,12 @@ export function PortalBillingTab({
   const [submitting, setSubmitting] = useState(false);
   const [activeOrder, setActiveOrder] = useState<BillingOrder | null>(null);
 
-  const loadAll = useCallback(async () => {
-    setLoading(true);
-    setError("");
+  /** quiet：下拉刷新用。读不到就留着眼前的内容，由调用方去说；返回读成没有。 */
+  const loadAll = useCallback(async (quiet = false): Promise<boolean> => {
+    if (!quiet) {
+      setLoading(true);
+      setError("");
+    }
     try {
       const [ov, ordRes] = await Promise.all([
         portalBillingApi.overview(),
@@ -60,8 +70,11 @@ export function PortalBillingTab({
         if (prev && ov.targets.some((item) => item.binding_id === prev)) return prev;
         return ov.targets[0]?.binding_id ?? "";
       });
+      setError("");
+      return true;
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("billing.load_failed"));
+      if (!quiet) setError(err instanceof Error ? err.message : t("billing.load_failed"));
+      return false;
     } finally {
       setLoading(false);
     }
@@ -70,6 +83,7 @@ export function PortalBillingTab({
   useEffect(() => {
     if (active) void loadAll();
   }, [active, loadAll]);
+  useImperativeHandle(ref, () => ({ refresh: () => loadAll(true) }), [loadAll]);
 
   const currentTarget = useMemo(
     () =>
@@ -105,7 +119,8 @@ export function PortalBillingTab({
     }
   };
 
-  const orderColumns = useMemo<DataGridColumn<BillingOrder>[]>(
+  const narrow = useNarrowViewport();
+  const wideColumns = useMemo<DataGridColumn<BillingOrder>[]>(
     () => [
       {
         id: "paid_at",
@@ -199,12 +214,67 @@ export function PortalBillingTab({
                 key: "pay",
                 label: t("billing.continue_pay"),
                 icon: <Icon name="scan" size={16} />,
-                unavailable: !(order.status === "pending" && (order.qrcode_url || order.pay_url)),
+                unavailable: !isPayable(order),
                 onClick: () => setActiveOrder(order),
               },
             ]}
           />
         ),
+      },
+    ],
+    [t],
+  );
+  // 手机上七列要横着拖很远才看得全，收成两列：左边是买了什么，右边是多少钱、到哪一步了。
+  const narrowColumns = useMemo<DataGridColumn<BillingOrder>[]>(
+    () => [
+      {
+        id: "plan_name",
+        header: t("billing.col_plan"),
+        width: 200,
+        minWidth: 96,
+        grow: 1,
+        skeleton: "two-line",
+        cell: (order) => (
+          <div className="min-w-0 py-1">
+            <div className="truncate text-sn-label">{order.plan_name}</div>
+            {order.fulfillment_summary ? (
+              <div className="truncate text-2xs text-sn-label3">{order.fulfillment_summary}</div>
+            ) : null}
+            <div className="truncate text-2xs tabular-nums text-sn-label3">
+              {new Date(order.paid_at || order.created_at).toLocaleString()}
+            </div>
+            <div className="truncate font-mono text-2xs text-sn-label3" title={order.order_no}>
+              {order.order_no}
+            </div>
+          </div>
+        ),
+      },
+      {
+        id: "amount_cents",
+        header: t("billing.col_amount"),
+        align: "end",
+        width: 152,
+        minWidth: 152,
+        cell: (order) => {
+          const status = orderStatusMeta(order.status, t);
+          return (
+            <div className="flex flex-col items-end gap-1.5 py-1">
+              <span className="font-mono font-semibold tabular-nums text-sn-label">
+                {formatYuan(order.amount_cents)}
+              </span>
+              {isPayable(order) ? (
+                <Button size="sm" onClick={() => setActiveOrder(order)}>
+                  {t("billing.continue_pay")}
+                </Button>
+              ) : (
+                <span className={`sn-tag sn-sm ${status.tagTone}`}>
+                  <i />
+                  {status.label}
+                </span>
+              )}
+            </div>
+          );
+        },
       },
     ],
     [t],
@@ -320,7 +390,7 @@ export function PortalBillingTab({
                   )}
                 </div>
               </div>
-              <Button size="sm" variant="secondary" onClick={() => void loadAll()} disabled={loading}>
+              <Button size="sm" variant="secondary" data-refresh="" onClick={() => void loadAll()} disabled={loading}>
                 <Icon name="refresh-cw" size={14} className={loading ? "animate-spin" : ""} />
                 {t("common.refresh")}
               </Button>
@@ -353,7 +423,7 @@ export function PortalBillingTab({
           columnReorder={false}
           rowKey={(order) => order.id}
           label={t("billing.my_orders_title")}
-          columns={orderColumns}
+          columns={narrow ? narrowColumns : wideColumns}
           rows={orders}
           empty={{
             scene: "inbox",

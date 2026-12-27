@@ -282,11 +282,17 @@
   border-radius: 1.25rem;
   background: color-mix(in srgb, var(--dk-ink) 5%, transparent);
 }
-/* 额度道数多到一排摆不下：每格保持原宽，横着滑。 */
+/* 额度道数多到一排摆不下就折行，选中块跟着换行。 */
 .dk-periods[data-many] {
-  grid-auto-columns: minmax(max-content, 1fr);
-  overflow-x: auto;
-  scrollbar-width: none;
+  flex: 1 1 calc(100% - 3.75rem);
+  grid-auto-flow: row;
+  grid-template-columns: repeat(auto-fit, minmax(7.25rem, 1fr));
+}
+.dk-periods > .dk-thumb {
+  top: 0;
+  bottom: auto;
+  height: var(--h, 0);
+  translate: var(--x, 0) var(--y, 0);
 }
 .dk-periods button {
   --drop: var(--dk-blue);
@@ -569,17 +575,24 @@
   .dk-tank-glass::after {
     right: 0.75rem;
   }
+  /* 列宽跟着字走，不强求等宽：「This week」比「Today」长一截，等宽就得把它截掉。 */
   .dk-periods {
     flex: 1;
+    min-width: 0;
+    grid-auto-columns: auto;
+  }
+  .dk-periods:has(> button:nth-of-type(4)) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dk-periods:has(> button:nth-of-type(4)) > button:last-child:nth-of-type(odd) {
+    grid-column: 1 / -1;
   }
   .dk-periods button {
     column-gap: 0.4375rem;
     min-width: 0;
     padding: 0 0.375rem 0 0.4375rem;
     font-size: 0.8125rem;
-  }
-  .dk-periods[data-many] button {
-    padding-right: 0.75rem;
   }
   .dk-vial {
     width: 0.875rem;

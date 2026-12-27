@@ -9645,7 +9645,7 @@
       "some-down": "{{names}} is having an outage",
       "all-down": "The service is down"
     },
-    "status_at": "Updated {{time}}, refreshes every minute",
+    "status_at": "Updated {{time}}",
     "name_joiner": ", ",
     "vendor_other": "Other models",
     "state": {
@@ -9757,6 +9757,9 @@
     "no_requests": "No requests in this period",
     "no_requests_hint": "Try another time range. New requests show up here within seconds.",
     "no_match_hint": "Loosen the filters or try another time range.",
+    "filters": "More filters",
+    "preferences": "Language and theme",
+    "pull_failed": "Couldn’t refresh. You’re still looking at the last data.",
     "pager": "{{from}} to {{to}} of {{total}}",
     "per_page": "Per page",
     "prev_page": "Previous",
@@ -9783,7 +9786,10 @@
       "more": "More",
       "billing_full": "Billing",
       "requests_short": "Requests",
-      "models_short": "Models"
+      "models_short": "Models",
+      "keys_short": "Keys",
+      "words_short": "Words",
+      "privacy_short": "Privacy"
     },
     "to_portal": "Sign in",
     "entry": {

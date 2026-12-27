@@ -9568,7 +9568,7 @@
       "some-down": "{{names}} 出故障了",
       "all-down": "服务出故障了"
     },
-    "status_at": "{{time}} 更新，每分钟自动刷新",
+    "status_at": "{{time}} 更新",
     "name_joiner": "、",
     "vendor_other": "其他模型",
     "state": {
@@ -9680,6 +9680,9 @@
     "no_requests": "这段时间没有请求",
     "no_requests_hint": "换个时间范围看看；刚发出的请求几秒后会出现在这里。",
     "no_match_hint": "放宽筛选条件，或换个时间范围。",
+    "filters": "更多筛选",
+    "preferences": "语言和外观",
+    "pull_failed": "没能刷新，现在看到的还是上一次的数据。",
     "pager": "第 {{from}} 到 {{to}} 条，共 {{total}} 条",
     "per_page": "每页",
     "prev_page": "上一页",
@@ -9706,7 +9709,10 @@
       "more": "更多",
       "billing_full": "充值续费",
       "requests_short": "请求",
-      "models_short": "模型"
+      "models_short": "模型",
+      "keys_short": "Key",
+      "words_short": "敏感词",
+      "privacy_short": "脱敏"
     },
     "to_portal": "账号登录",
     "entry": {

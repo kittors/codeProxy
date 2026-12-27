@@ -45,7 +45,7 @@ export function UsageTab({
   now: number;
   timeRange: TimeRange;
   onTimeRangeChange: (value: TimeRange) => void;
-  status: ReturnType<typeof useServiceStatus>;
+  status: ReturnType<typeof useServiceStatus>[0];
   expiresAt?: string | null;
   showKeys: boolean;
   onRefresh: () => void;

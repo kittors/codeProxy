@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import { useThumb } from "./useThumb";
 
 /** 二选一、几选一的小开关。按钮组而不是页签：它改的是同一块内容的口径，不切换面板。 */
@@ -10,7 +10,8 @@ export function SegSwitch<T extends string | number>({
 }: {
   label: string;
   value: T;
-  options: readonly { value: T; label: string }[];
+  /** 给了图标就只画图标，label 念给读屏。 */
+  options: readonly { value: T; label: string; icon?: ReactNode }[];
   onChange: (value: T) => void;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -23,9 +24,10 @@ export function SegSwitch<T extends string | number>({
           key={option.value}
           type="button"
           aria-pressed={option.value === value}
+          aria-label={option.icon ? option.label : undefined}
           onClick={() => onChange(option.value)}
         >
-          {option.label}
+          {option.icon ?? option.label}
         </button>
       ))}
     </div>

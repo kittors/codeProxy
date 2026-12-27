@@ -1,20 +1,11 @@
-import type { MutableRefObject } from "react";
+import { useState, type MutableRefObject } from "react";
 import { useTranslation } from "react-i18next";
 import type { EndUser, SavedPortalAccount } from "@code-proxy/api-client";
 import { DropdownMenu } from "@code-proxy/ui";
-import { Check, ChevronDown, ChevronRight, KeyRound, LogOut, UserPlus, Users } from "@code-proxy/ui/icons";
+import { DeskAvatar, SideRow, SideSheet, useIsPhone } from "@features/portal-desk";
+import { Check, ChevronRight, KeyRound, LogOut, UserPlus, Users } from "@code-proxy/ui/icons";
 
-/** 顶栏右边的账号：切换、改密、加账号、退出。用 API Key 进来的只有退出。 */
-export function AccountMenu({
-  displayName,
-  portalUser,
-  accounts,
-  onLogout,
-  onAddAccount,
-  onChangePassword,
-  onSwitchAccount,
-  suppressFocusRestoreRef,
-}: {
+interface AccountMenuProps {
   displayName: string;
   portalUser: EndUser | null;
   accounts: SavedPortalAccount[];
@@ -23,14 +14,87 @@ export function AccountMenu({
   onChangePassword: () => void;
   onSwitchAccount: (accountKey: string) => void;
   suppressFocusRestoreRef: MutableRefObject<boolean>;
-}) {
+}
+
+const nameOf = ({ user }: SavedPortalAccount) => user.display_name || user.username;
+
+/** 顶栏右边的账号，头像加名字。桌面点开是菜单，手机上滑出侧边栏。用 API Key 进来的只能退出。 */
+export function AccountMenu(props: AccountMenuProps) {
+  return useIsPhone() ? <AccountSheet {...props} /> : <AccountDropdown {...props} />;
+}
+
+function AccountSheet({
+  displayName,
+  portalUser,
+  accounts,
+  onLogout,
+  onAddAccount,
+  onChangePassword,
+  onSwitchAccount,
+}: AccountMenuProps) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const id = portalUser?.id ?? displayName;
+  const others = accounts.filter((account) => account.user.id !== portalUser?.id);
+  /** 先收起再做事：接着弹出来的对话框不会和侧边栏叠在一起。 */
+  const then = (run: () => void) => () => {
+    setOpen(false);
+    run();
+  };
+  return (
+    <>
+      <button type="button" aria-haspopup="dialog" data-testid="apikey-lookup-account-menu" className="dk-who" onClick={() => setOpen(true)}>
+        <DeskAvatar id={id} name={displayName} />
+        <span>{displayName}</span>
+      </button>
+      <SideSheet
+        open={open}
+        onClose={() => setOpen(false)}
+        title={displayName}
+        note={portalUser && portalUser.username !== displayName ? portalUser.username : undefined}
+        avatar={<DeskAvatar id={id} name={displayName} size="lg" />}
+        end={<SideRow icon={LogOut} label={t("common.logout")} danger onClick={then(onLogout)} />}
+      >
+        {portalUser ? (
+          <>
+            {/* 正在用的那个就是最上面的大头像，这里只列能换过去的。 */}
+            <div role="group" aria-label={t("apikey_lookup.switch_account")}>
+              {others.map((account) => (
+                <SideRow
+                  key={account.accountKey}
+                  lead={<DeskAvatar id={account.user.id} name={nameOf(account)} />}
+                  label={nameOf(account)}
+                  testId={`apikey-lookup-switch-${account.user.id}`}
+                  onClick={then(() => onSwitchAccount(account.accountKey))}
+                />
+              ))}
+              <SideRow icon={UserPlus} label={t("apikey_lookup.add_account")} onClick={then(onAddAccount)} />
+            </div>
+            <SideRow icon={KeyRound} label={t("apikey_lookup.change_password")} onClick={then(onChangePassword)} />
+          </>
+        ) : null}
+      </SideSheet>
+    </>
+  );
+}
+
+function AccountDropdown({
+  displayName,
+  portalUser,
+  accounts,
+  onLogout,
+  onAddAccount,
+  onChangePassword,
+  onSwitchAccount,
+  suppressFocusRestoreRef,
+}: AccountMenuProps) {
   const { t } = useTranslation();
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
         <button type="button" aria-label={displayName} data-testid="apikey-lookup-account-menu" className="dk-who">
+          <DeskAvatar id={portalUser?.id ?? displayName} name={displayName} />
           <span>{displayName}</span>
-          <ChevronDown size={14} />
         </button>
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
@@ -78,7 +142,7 @@ export function AccountMenu({
                         }}
                       >
                         <span className="min-w-0 flex-1 truncate">
-                          {account.user.display_name || account.user.username}
+                          {nameOf(account)}
                         </span>
                         {isCurrent ? <Check size={16} className="ml-auto shrink-0" /> : null}
                       </DropdownMenu.Item>

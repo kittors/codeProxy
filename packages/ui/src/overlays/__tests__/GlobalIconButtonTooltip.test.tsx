@@ -17,6 +17,30 @@ describe("GlobalIconButtonTooltip", () => {
     expect(screen.getByRole("tooltip")).toHaveTextContent("Refresh");
   });
 
+  // 手指点完，浏览器会补发 mouseover；当成悬停的话，提示会一直压在刚点开的内容上。
+  test("a finger tap is not a hover, a mouse coming back is", () => {
+    render(
+      <>
+        <GlobalIconButtonTooltip />
+        <button type="button" aria-label="Refresh">
+          <svg aria-hidden="true" />
+        </button>
+      </>,
+    );
+    const button = screen.getByRole("button", { name: "Refresh" });
+    const over = (pointerType: string) => {
+      const event = new Event("pointerover", { bubbles: true });
+      Object.defineProperty(event, "pointerType", { value: pointerType });
+      fireEvent(button, event);
+      fireEvent.mouseOver(button);
+    };
+
+    over("touch");
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    over("mouse");
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Refresh");
+  });
+
   test("stays quiet for buttons whose text is already visible", () => {
     render(
       <>
