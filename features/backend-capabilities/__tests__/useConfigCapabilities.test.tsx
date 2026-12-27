@@ -39,6 +39,7 @@ describe("useConfigCapabilities", () => {
       privacyMasking: false,
       nodeMetrics: false,
       billing: false,
+      serviceStatus: false,
     });
   });
 

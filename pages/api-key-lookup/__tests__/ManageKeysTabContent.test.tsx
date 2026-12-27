@@ -69,7 +69,7 @@ describe("ManageKeysTabContent", () => {
         </ToastProvider>
       </ThemeProvider>,
     );
-    // 顶部账号额度一格、Key 表格一格。
+    // 顶部共用的账号额度一格、钥匙牌上一格。
     expect(
       await screen.findAllByTitle(
         "Spend · Daily: $5 used of $20, plus $2 reserved by requests in flight",

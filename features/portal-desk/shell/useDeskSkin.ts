@@ -1,0 +1,36 @@
+import { useLayoutEffect, useSyncExternalStore } from "react";
+import "../styles/desk.css";
+import "../styles/shared.css";
+
+let mounted = 0;
+
+/**
+ * 页面挂着时给 <html> 加上 data-skin="desk"（样式见 styles/desk.css），离开时去掉。
+ * 加在根上而不是页面容器上：弹窗、菜单都 portal 到 body，只有根上的变量它们才继承得到。
+ * 两页互相跳转时新页先挂、旧页后卸，所以按引用计数，不会在切换那一刻闪回控制台外观。
+ */
+export function useDeskSkin() {
+  useLayoutEffect(() => {
+    mounted += 1;
+    document.documentElement.dataset.skin = "desk";
+    return () => {
+      mounted -= 1;
+      if (mounted === 0) delete document.documentElement.dataset.skin;
+    };
+  }, []);
+}
+
+const PHONE = "(max-width: 47.99rem)";
+
+/** 手机宽度。导航在手机上是底部栏、桌面是顶上一排，两套只渲染一套，读屏不会读到两遍。 */
+export function useIsPhone(): boolean {
+  return useSyncExternalStore(
+    (notify) => {
+      const query = window.matchMedia?.(PHONE);
+      query?.addEventListener?.("change", notify);
+      return () => query?.removeEventListener?.("change", notify);
+    },
+    () => window.matchMedia?.(PHONE).matches ?? false,
+    () => false,
+  );
+}

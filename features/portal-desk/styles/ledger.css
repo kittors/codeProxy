@@ -1,0 +1,721 @@
+/* 请求明细：一张白卡，一行一次请求；点开从下面吐出一张小票。 */
+
+.dk-ledger-sum {
+  color: var(--dk-ink3);
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+  font-variant-numeric: tabular-nums;
+}
+.dk-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.dk-filters .dk-more {
+  margin: 0 0 0 0.375rem;
+}
+.dk-ledger-wait {
+  display: grid;
+  gap: 0.5rem;
+}
+.dk-ledger-card {
+  padding: 0.5rem 0.75rem 0.75rem;
+}
+
+.dk-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  transition: opacity 0.2s ease;
+}
+.dk-table[aria-busy="true"] {
+  opacity: 0.5;
+}
+.dk-table thead th {
+  position: sticky;
+  top: var(--dk-stick, 4.25rem);
+  z-index: 2;
+  height: 2.75rem;
+  padding: 0 0.75rem;
+  background: var(--dk-paper);
+  border-bottom: 1px solid var(--dk-line);
+  color: var(--dk-ink3);
+  font-size: 0.8125rem;
+  font-weight: 550;
+  text-align: left;
+  white-space: nowrap;
+}
+.dk-table td {
+  height: 3.875rem;
+  padding: 0.5rem 0.75rem;
+  vertical-align: middle;
+}
+.dk-table small {
+  display: block;
+  overflow: hidden;
+  color: var(--dk-ink3);
+  font-size: 0.75rem;
+  font-weight: 450;
+  line-height: 1.125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dk-table .dk-num {
+  font-variant-numeric: tabular-nums;
+}
+.dk-table :is(th, td).dk-num {
+  text-align: right;
+}
+.dk-c-time {
+  width: 5.75rem;
+}
+.dk-table td.dk-c-time {
+  color: var(--dk-ink2);
+  font-variant-numeric: tabular-nums;
+}
+.dk-c-key {
+  width: 7.75rem;
+}
+.dk-c-client {
+  width: 7.75rem;
+}
+.dk-table td:is(.dk-c-key, .dk-c-client) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dk-c-in {
+  width: 6.5rem;
+}
+.dk-c-out {
+  width: 5.75rem;
+}
+.dk-c-took {
+  width: 10.25rem;
+}
+.dk-table :is(th, td).dk-c-took {
+  padding-left: 1.75rem;
+}
+.dk-c-cost {
+  width: 5.75rem;
+}
+.dk-table td.dk-c-cost {
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+.dk-c-more {
+  width: 2.5rem;
+}
+.dk-table :is(th, td).dk-c-more {
+  padding-inline: 0 0.5rem;
+  text-align: right;
+}
+.dk-cap {
+  display: none;
+}
+
+.dk-day th {
+  padding: 1.5rem 0.75rem 0.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-align: left;
+}
+.dk-table tbody:first-of-type .dk-day th {
+  padding-top: 1rem;
+}
+
+/* 行没有分隔线，指着时整行亮起一块圆角底。 */
+.dk-row {
+  cursor: pointer;
+}
+.dk-row td {
+  transition: background-color 0.15s ease;
+}
+.dk-row td:first-child {
+  border-radius: 1.125rem 0 0 1.125rem;
+}
+.dk-row td:last-child {
+  border-radius: 0 1.125rem 1.125rem 0;
+}
+.dk-row:hover td {
+  background: var(--dk-hover);
+}
+.dk-row[data-open] td {
+  background: var(--dk-sunk);
+}
+.dk-row[data-open] td:first-child {
+  border-radius: 1.375rem 0 0;
+}
+.dk-row[data-open] td:last-child {
+  border-radius: 0 1.375rem 0 0;
+}
+.dk-row:hover .dk-tile {
+  scale: 1.1;
+}
+.dk-model {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.dk-model-name {
+  min-width: 0;
+  font-weight: 650;
+}
+.dk-model-name > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dk-table small[data-bad] {
+  color: var(--dk-red-ink);
+  font-weight: 650;
+}
+.dk-row[data-failed] .dk-tile::after {
+  content: "";
+  position: absolute;
+  right: -0.1875rem;
+  bottom: -0.1875rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2.5px solid var(--dk-paper);
+  border-radius: 50%;
+  background: var(--dk-red);
+}
+
+/* 缓存命中：字下面一小条绿的，命中越多越长。 */
+.dk-cached i {
+  display: block;
+  height: 3px;
+  margin-top: 0.1875rem;
+  margin-left: auto;
+  width: 4.25rem;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--dk-green-soft);
+}
+.dk-cached b {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--dk-green);
+}
+
+.dk-took {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+/* 一根时间条：浅的是等首字，深的是生成；同一页按最慢的那条对齐。 */
+.dk-took-bar {
+  display: flex;
+  gap: 2px;
+  height: 6px;
+  margin-top: 0.3125rem;
+}
+.dk-took-bar i {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--dk-blue);
+}
+.dk-took-bar i[data-wait] {
+  background: color-mix(in srgb, var(--dk-sky) 62%, var(--dk-paper));
+}
+
+.dk-c-more button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  color: var(--dk-ink3);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+.dk-c-more svg {
+  transition: rotate 0.45s var(--dk-spring);
+}
+.dk-row:hover .dk-c-more button {
+  color: var(--dk-ink);
+}
+.dk-row[data-open] .dk-c-more button {
+  background: var(--dk-paper);
+  color: var(--dk-ink);
+}
+.dk-row[data-open] .dk-c-more svg {
+  rotate: 180deg;
+}
+
+/* ── 小票 ── */
+
+.dk-row-detail > td {
+  padding: 0.25rem 1.5rem 1.75rem;
+  border-radius: 0 0 1.375rem 1.375rem;
+  background: var(--dk-sunk);
+}
+.dk-detail {
+  display: grid;
+  grid-template-columns: 20rem minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+/* 出纸口：一道深色的缝，小票从里面出来。 */
+.dk-receipt-slot {
+  position: relative;
+  overflow: hidden;
+  padding: 3px 0.75rem 1rem;
+  border-radius: 999px 999px 0 0 / 4px 4px 0 0;
+  filter: drop-shadow(0 10px 14px rgb(20 50 120 / 0.12));
+}
+.dk-receipt-slot::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #0d1a38, #27406f);
+}
+.dark .dk-receipt-slot::before {
+  background: #000000;
+}
+.dk-receipt {
+  --tooth: 0.5rem;
+  position: relative;
+  padding: 1.375rem 1.25rem 1.75rem;
+  background: linear-gradient(180deg, rgb(20 40 90 / 0.12), transparent 0.75rem) var(--dk-paper);
+  font-size: 0.8125rem;
+  line-height: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  clip-path: polygon(var(--teeth));
+  animation: dk-print 0.62s linear(0, 0.18 12%, 0.22 18%, 0.46 34%, 0.5 40%, 0.76 58%, 0.8 64%, 1.02 86%, 1) both;
+  --teeth:
+    0 0, 100% 0, 100% calc(100% - var(--tooth)),
+    95% 100%, 90% calc(100% - var(--tooth)), 85% 100%, 80% calc(100% - var(--tooth)),
+    75% 100%, 70% calc(100% - var(--tooth)), 65% 100%, 60% calc(100% - var(--tooth)),
+    55% 100%, 50% calc(100% - var(--tooth)), 45% 100%, 40% calc(100% - var(--tooth)),
+    35% 100%, 30% calc(100% - var(--tooth)), 25% 100%, 20% calc(100% - var(--tooth)),
+    15% 100%, 10% calc(100% - var(--tooth)), 5% 100%, 0 calc(100% - var(--tooth));
+}
+.dark .dk-receipt {
+  background: #262c39;
+}
+@keyframes dk-print {
+  from {
+    translate: 0 -100%;
+  }
+}
+.dk-receipt-model {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.dk-receipt-model > span {
+  overflow-wrap: anywhere;
+}
+.dk-receipt-at {
+  color: var(--dk-ink3);
+  text-align: center;
+}
+.dk-receipt dl {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1.5px dashed var(--dk-line2);
+}
+.dk-receipt-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.dk-receipt-line dt {
+  color: var(--dk-ink2);
+}
+.dk-receipt-line dd {
+  font-weight: 600;
+}
+.dk-receipt-line[data-sub] {
+  padding-left: 0.875rem;
+}
+.dk-receipt-line[data-sub] :is(dt, dd) {
+  color: var(--dk-ink3);
+  font-weight: 400;
+}
+.dk-receipt-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1.5px dashed var(--dk-line2);
+  font-weight: 650;
+}
+.dk-receipt-total strong {
+  color: var(--dk-blue-ink);
+  font-size: 1.5rem;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+.dk-stamp {
+  position: absolute;
+  top: 5.25rem;
+  right: 1.25rem;
+  padding: 0.125rem 0.75rem;
+  border: 2.5px solid currentcolor;
+  border-radius: 0.5rem;
+  color: var(--dk-red);
+  font-size: 1.125rem;
+  font-weight: 750;
+  rotate: -11deg;
+  opacity: 0.9;
+  mix-blend-mode: multiply;
+  animation: dk-stamp 0.3s 0.62s cubic-bezier(0.3, 1.4, 0.6, 1) both;
+}
+.dark .dk-stamp {
+  mix-blend-mode: normal;
+}
+.dk-stamp[data-guard] {
+  color: var(--dk-amber);
+}
+@keyframes dk-stamp {
+  from {
+    scale: 2.4;
+    opacity: 0;
+  }
+}
+
+.dk-facts {
+  min-width: 0;
+  padding-top: 0.75rem;
+}
+.dk-facts > dl {
+  display: grid;
+  gap: 0.5rem;
+}
+.dk-facts > dl > div {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+}
+.dk-facts > dl dt {
+  color: var(--dk-ink3);
+}
+.dk-facts > dl dd {
+  overflow-wrap: anywhere;
+}
+.dk-facts code {
+  color: var(--dk-ink2);
+  font-size: 0.8125rem;
+}
+.dk-facts [data-mismatch] {
+  color: var(--dk-red-ink);
+  font-weight: 650;
+}
+.dk-fail {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 1rem;
+  background: var(--dk-red-soft);
+  color: var(--dk-red-ink);
+  font-size: 0.875rem;
+  font-weight: 550;
+  line-height: 1.375rem;
+}
+.dk-facts > :last-child:not(dl) {
+  margin-top: 1rem;
+}
+.dk-copy {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.375rem;
+  text-align: left;
+  overflow-wrap: anywhere;
+  transition: color 0.15s ease;
+}
+.dk-copy svg {
+  flex: none;
+  margin-top: 0.25rem;
+  color: var(--dk-ink3);
+  transition: scale 0.35s var(--dk-spring);
+}
+.dk-copy:hover {
+  color: var(--dk-blue-ink);
+}
+.dk-copy:hover svg {
+  color: inherit;
+}
+.dk-copy:active svg {
+  scale: 0.75;
+}
+.dk-copy[data-copied] {
+  color: var(--dk-green-ink);
+}
+.dk-copy[data-copied] svg {
+  color: inherit;
+  animation: dk-hop 0.5s var(--dk-spring);
+}
+
+/* ── 翻页、空状态 ── */
+
+.dk-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-top: 0.5rem;
+  padding: 1rem 0.75rem 0.375rem;
+  border-top: 1px solid var(--dk-line);
+  color: var(--dk-ink2);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+.dk-pager-size,
+.dk-pager-go {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.dk-pager-size {
+  margin-left: auto;
+}
+
+.dk-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding-block: 3.5rem;
+  text-align: center;
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+}
+.dk-empty .dk-bot {
+  width: 8rem;
+  margin-bottom: 1rem;
+  color: var(--dk-ink);
+}
+.dk-empty > p:first-of-type {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.dk-empty > :is(button) {
+  margin-top: 1rem;
+}
+
+@media (max-width: 64rem) and (min-width: 48rem) {
+  .dk-c-client,
+  .dk-c-key {
+    display: none;
+  }
+}
+
+/* ── 手机：一条两行，点开是整宽的小票 ── */
+
+@media (max-width: 47.99rem) {
+  .dk-filters {
+    flex-wrap: nowrap;
+    margin-inline: -1rem;
+    padding: 0.25rem 1rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .dk-filters::-webkit-scrollbar {
+    display: none;
+  }
+  .dk-filters > * {
+    flex: none;
+  }
+  /* 手机上不再套卡片：屏幕本来就窄，两边的内边距留给内容。 */
+  .dk-ledger-card {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .dk-table,
+  .dk-table tbody {
+    display: block;
+  }
+  .dk-table thead {
+    display: none;
+  }
+  .dk-day,
+  .dk-day th {
+    display: block;
+  }
+  .dk-day th {
+    padding: 1.25rem 0 0.25rem;
+  }
+  .dk-table tbody:first-of-type .dk-day th {
+    padding-top: 0.5rem;
+  }
+  .dk-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 3.75rem) minmax(0, 5rem) minmax(0, 4.75rem) minmax(0, 1fr);
+    gap: 0 0.625rem;
+    margin-inline: -0.625rem;
+    padding: 0.625rem;
+    border-radius: 1.25rem;
+    transition:
+      background-color 0.15s ease,
+      scale 0.35s var(--dk-spring);
+  }
+  .dk-row:active {
+    scale: 0.985;
+  }
+  .dk-row[data-open] {
+    border-radius: 1.25rem 1.25rem 0 0;
+    background: var(--dk-sunk);
+  }
+  .dk-row td,
+  .dk-row:hover td,
+  .dk-row[data-open] td {
+    background: none;
+  }
+  .dk-table .dk-row td {
+    width: auto;
+    height: auto;
+    padding: 0;
+    text-align: left;
+  }
+  .dk-table .dk-row .dk-c-model {
+    display: contents;
+  }
+  .dk-row .dk-model {
+    display: contents;
+  }
+  .dk-row .dk-tile {
+    grid-area: 1 / 1 / 3 / 2;
+    align-self: center;
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+  .dk-row .dk-model-name {
+    display: flex;
+    grid-area: 1 / 2 / 2 / 5;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+    line-height: 1.375rem;
+  }
+  .dk-row .dk-model-name > span {
+    flex: 0 1 auto;
+  }
+  .dk-row .dk-model-name > small {
+    flex: 0 1 auto;
+  }
+  .dk-row .dk-model-name > small[data-bad] {
+    flex: none;
+  }
+  .dk-table .dk-row .dk-c-cost {
+    grid-area: 1 / 5;
+    font-size: 0.9375rem;
+    line-height: 1.375rem;
+    text-align: right;
+  }
+  /* 第二行：时间、输入、输出、用时在一行里，列宽固定，上下几条能对着看。 */
+  .dk-row :is(.dk-c-time, .dk-c-in, .dk-c-out, .dk-c-took) {
+    grid-row: 2;
+    color: var(--dk-ink3);
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    white-space: nowrap;
+  }
+  .dk-row .dk-c-time {
+    grid-column: 2;
+  }
+  .dk-row .dk-cap {
+    display: inline;
+    margin-right: 0.25rem;
+    font-size: 0.75rem;
+  }
+  .dk-table .dk-row .dk-c-took {
+    grid-column: 5;
+    text-align: right;
+  }
+  .dk-row .dk-took {
+    justify-content: flex-end;
+    font-weight: 450;
+  }
+  .dk-row :is(.dk-c-took, .dk-c-in, .dk-c-out) small {
+    display: none;
+  }
+  /* 整行就是展开按钮：读屏和键盘也能用，不另占地方。 */
+  .dk-table .dk-row .dk-c-more {
+    position: absolute;
+    inset: 0;
+  }
+  .dk-row .dk-c-more button,
+  .dk-row[data-open] .dk-c-more button {
+    width: 100%;
+    height: 100%;
+    border-radius: 1.25rem;
+    background: none;
+  }
+  .dk-c-more svg {
+    display: none;
+  }
+  .dk-row .dk-took-bar,
+  .dk-row .dk-c-key,
+  .dk-row .dk-c-client {
+    display: none;
+  }
+  .dk-row-detail,
+  .dk-row-detail > td {
+    display: block;
+    height: auto;
+  }
+  .dk-row-detail {
+    margin-inline: -0.625rem;
+  }
+  .dk-row-detail > td {
+    padding: 0.25rem 0.75rem 1.25rem;
+    border-radius: 0 0 1.25rem 1.25rem;
+  }
+  .dk-detail {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+  .dk-facts {
+    padding-inline: 0.5rem;
+  }
+  .dk-facts > dl > div {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+  }
+  .dk-copy {
+    min-height: 2rem;
+    align-items: center;
+  }
+  .dk-copy svg {
+    margin-top: 0;
+  }
+  .dk-pager {
+    margin-top: 0.75rem;
+    padding-inline: 0;
+  }
+  .dk-pager-size {
+    display: none;
+  }
+  .dk-pager-go {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

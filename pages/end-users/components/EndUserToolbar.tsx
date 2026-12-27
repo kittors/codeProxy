@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { RotateCcw, Search } from "@code-proxy/ui/icons";
 import type { ApiKeyPermissionProfile } from "@code-proxy/api-client";
 import { Button, Select, TextInput } from "@code-proxy/ui";
+import { PortalStatusSettings } from "./PortalStatusSettings";
 
 export type EndUserStatusFilter = "all" | "active" | "frozen";
 /** "all"、"custom"（单独设置）或某个模板 id。 */
@@ -79,6 +80,7 @@ export function EndUserToolbar({
           {t("end_users.clear_filters")}
         </Button>
       ) : null}
+      <PortalStatusSettings />
     </div>
   );
 }

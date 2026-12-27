@@ -1,6 +1,8 @@
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import i18n from "@code-proxy/i18n";
 import { ApiKeyLookupPage } from "../ApiKeyLookupPage";
 import { ThemeProvider } from "@code-proxy/ui";
 import { ToastProvider } from "@code-proxy/ui";
@@ -9,9 +11,10 @@ import type {
   PublicLogItem,
   PublicLogsResponse,
   PublicUsageSummaryResponse,
-} from "../types";
+} from "@features/portal-desk/data/types";
 
 const mocks = vi.hoisted(() => ({
+  fetchServiceStatus: vi.fn(async (): Promise<unknown> => null),
   fetchPublicLogs: vi.fn(
     async (_params?: Record<string, unknown>): Promise<PublicLogsResponse> => ({
       items: [],
@@ -96,35 +99,15 @@ const chartResponse = (total: number, apiKeyName = "Primary key"): ChartResponse
   },
 });
 
-vi.mock("../api", () => ({
+vi.mock("@features/portal-desk/data/publicUsageApi", () => ({
   fetchPublicLogs: mocks.fetchPublicLogs,
   fetchPublicChartData: mocks.fetchPublicChartData,
   fetchAvailableModels: mocks.fetchAvailableModels,
   fetchPublicUsageSummary: mocks.fetchPublicUsageSummary,
 }));
 
-vi.mock("../components/UsageTabSection", () => ({
-  UsageTabSection: ({
-    chartLoading,
-    chartStats,
-    showApiKeyDistribution,
-  }: {
-    chartLoading: boolean;
-    chartStats?: { total: number };
-    showApiKeyDistribution: boolean;
-  }) => (
-    <div
-      data-testid="usage-tab"
-      data-loading={String(chartLoading)}
-      data-show-api-key-distribution={String(showApiKeyDistribution)}
-    >
-      {chartStats?.total ?? "no-stats"}
-    </div>
-  ),
-}));
-
-vi.mock("@features/log-content-viewer", () => ({
-  LogContentModal: () => null,
+vi.mock("@features/portal-desk/data/serviceStatusApi", () => ({
+  fetchServiceStatus: mocks.fetchServiceStatus,
 }));
 
 vi.mock("@code-proxy/api-client", async (importOriginal) => {
@@ -162,17 +145,46 @@ vi.mock("@code-proxy/api-client", async (importOriginal) => {
   };
 });
 
+const renderPage = () =>
+  render(
+    <MemoryRouter>
+      <ThemeProvider>
+        <ToastProvider>
+          <ApiKeyLookupPage />
+        </ToastProvider>
+      </ThemeProvider>
+    </MemoryRouter>,
+  );
+
+const openTab = async (name: string) =>
+  userEvent.click(await within(await screen.findByTestId("portal-nav")).findByRole("tab", { name }));
+
+/** 落地页上直接登录，不弹窗。 */
+const signIn = async (password = "password123") => {
+  const landing = screen.getByTestId("apikey-lookup-landing");
+  await userEvent.type(within(landing).getByLabelText("Username"), "alice");
+  await userEvent.type(within(landing).getByLabelText("Password"), password);
+  await userEvent.click(within(landing).getByRole("button", { name: "Sign in" }));
+};
+
+/** 用量页那句话：这段时间花了多少、多少次请求。 */
+const summary = () => screen.getByTestId("portal-spend-summary");
+/** 「请求」那一格的数。滚动时每一位都是一列数字，读 aria-label 才是最终值。 */
+const requestCount = () => summary().querySelector('[data-metric="requests"] .sn-nf')?.getAttribute("aria-label");
+
 describe("ApiKeyLookupPage", () => {
   beforeEach(async () => {
     window.sessionStorage.clear();
     window.localStorage.clear();
     window.history.replaceState({}, "", "/manage/apikey-lookup");
     vi.clearAllMocks();
+    await i18n.changeLanguage("en");
+    window.scrollTo = vi.fn();
     const { portalApi } = await import("@code-proxy/api-client");
     vi.mocked(portalApi.loadSession).mockReturnValue(null);
   });
 
-  test("shows landing first, then opens login modal from CTA", async () => {
+  test("signs in on the landing page itself", async () => {
     const { portalApi } = await import("@code-proxy/api-client");
     vi.mocked(portalApi.login).mockResolvedValue({
       user: {
@@ -209,37 +221,15 @@ describe("ApiKeyLookupPage", () => {
     } as never);
     vi.mocked(portalApi.keySecret).mockResolvedValue({ id: "k1", key: "sk-new-key" });
 
-    render(
-      <ThemeProvider>
-        <ToastProvider>
-          <ApiKeyLookupPage />
-        </ToastProvider>
-      </ThemeProvider>,
-    );
+    renderPage();
 
     const landing = screen.getByTestId("apikey-lookup-landing");
-    expect(landing).toBeInTheDocument();
-    expect(landing.closest(".bg-zinc-50")).not.toBeNull();
     // 词标把品牌名拆成两个字重片段，因此断言整块文本而不是单个文本节点。
     expect(screen.getByTestId("apikey-lookup-header").textContent).toContain("CliRelay");
-    expect(
-      within(landing).getByRole("heading", {
-        level: 1,
-        name: /one entry point|一个入口/i,
-      }),
-    ).toBeInTheDocument();
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-
-    await userEvent.click(within(landing).getByRole("button", { name: /^(login|sign in|登录)$/i }));
-
-    const dialog = await screen.findByRole("dialog");
-    expect(dialog).toBeInTheDocument();
-    expect(screen.getByPlaceholderText(/enter username|请输入账号/i)).toBeInTheDocument();
-    expect(screen.queryByPlaceholderText(/enter api key|输入 API 密钥/i)).not.toBeInTheDocument();
-
-    await userEvent.type(screen.getByPlaceholderText(/enter username|请输入账号/i), "alice");
-    await userEvent.type(screen.getByPlaceholderText(/enter password|请输入密码/i), "password123");
-    await userEvent.click(within(dialog).getByRole("button", { name: /^(login|sign in|登录)$/i }));
+    expect(within(landing).getByRole("heading", { level: 1 })).toHaveTextContent("See what is left of your quota");
+    // 只有一把 Key 的人有自己的入口。
+    expect(within(landing).getByRole("link", { name: "Only have a key?" })).toHaveAttribute("href", "/apikey-usage");
+    await signIn();
 
     await waitFor(() => {
       expect(portalApi.login).toHaveBeenCalledWith("alice", "password123", true);
@@ -247,27 +237,19 @@ describe("ApiKeyLookupPage", () => {
     await waitFor(() => {
       expect(screen.queryByTestId("apikey-lookup-landing")).not.toBeInTheDocument();
     });
-    expect(await screen.findByTestId("usage-tab")).toBeInTheDocument();
+    expect(await screen.findByTestId("portal-quota")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  test("allows dismissing the login modal from the landing page", async () => {
-    render(
-      <ThemeProvider>
-        <ToastProvider>
-          <ApiKeyLookupPage />
-        </ToastProvider>
-      </ThemeProvider>,
-    );
-
-    const landing = screen.getByTestId("apikey-lookup-landing");
-    await userEvent.click(within(landing).getByRole("button", { name: /^(login|sign in|登录)$/i }));
-    const dialog = await screen.findByRole("dialog");
-
-    await userEvent.click(within(dialog).getByRole("button", { name: /close/i }));
-    await waitFor(() => {
-      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    });
-    expect(screen.getByTestId("apikey-lookup-landing")).toBeInTheDocument();
+  test("an empty field is flagged in place and gets the focus", async () => {
+    const { portalApi } = await import("@code-proxy/api-client");
+    renderPage();
+    await userEvent.type(screen.getByLabelText("Username"), "alice");
+    await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    await waitFor(() => expect(screen.getByLabelText("Password")).toHaveFocus());
+    expect(screen.getByLabelText("Password")).toBeInvalid();
+    expect(screen.getByLabelText("Password")).toHaveAccessibleDescription(i18n.t("validation.required"));
+    expect(portalApi.login).not.toHaveBeenCalled();
   });
 
   test("localizes invalid credentials on portal login failure", async () => {
@@ -280,39 +262,19 @@ describe("ApiKeyLookupPage", () => {
       }),
     );
 
-    render(
-      <ThemeProvider>
-        <ToastProvider>
-          <ApiKeyLookupPage />
-        </ToastProvider>
-      </ThemeProvider>,
-    );
+    renderPage();
 
-    const landing = screen.getByTestId("apikey-lookup-landing");
-    await userEvent.click(within(landing).getByRole("button", { name: /^(login|sign in|登录)$/i }));
-    const dialog = await screen.findByRole("dialog");
-    await userEvent.type(screen.getByPlaceholderText(/enter username|请输入账号/i), "alice");
-    await userEvent.type(screen.getByPlaceholderText(/enter password|请输入密码/i), "bad-pass");
-    await userEvent.click(within(dialog).getByRole("button", { name: /^(login|sign in|登录)$/i }));
-
-    await waitFor(() => {
-      expect(
-        within(dialog).getByText(/incorrect username or password|用户名或密码错误/i),
-      ).toBeInTheDocument();
-    });
-    expect(within(dialog).queryByText(/invalid credentials/i)).not.toBeInTheDocument();
+    await signIn("bad-pass");
+    expect(await screen.findByRole("alert")).toHaveTextContent(/incorrect username or password/i);
+    expect(screen.queryByText(/invalid credentials/i)).not.toBeInTheDocument();
+    // 输入的东西还在，改一处就能再试。
+    expect(screen.getByLabelText("Username")).toHaveValue("alice");
   });
 
   test("loads an explicit legacy API key from the URL without persisting the secret", async () => {
     window.history.replaceState({}, "", "/manage/apikey-lookup?api_key=sk-restored-key");
 
-    render(
-      <ThemeProvider>
-        <ToastProvider>
-          <ApiKeyLookupPage />
-        </ToastProvider>
-      </ThemeProvider>,
-    );
+    renderPage();
 
     await waitFor(() => {
       expect(mocks.fetchPublicChartData).toHaveBeenCalledWith(
@@ -365,13 +327,7 @@ describe("ApiKeyLookupPage", () => {
     vi.mocked(portalApi.keySecret).mockResolvedValue({ id: "k-empty", key: "sk-empty" });
     mocks.fetchPublicChartData.mockResolvedValueOnce(chartResponse(37, "Alice"));
 
-    render(
-      <ThemeProvider>
-        <ToastProvider>
-          <ApiKeyLookupPage />
-        </ToastProvider>
-      </ThemeProvider>,
-    );
+    renderPage();
 
     // Stored portal session must not flash the public landing before /me resolves.
     expect(screen.queryByTestId("apikey-lookup-landing")).not.toBeInTheDocument();
@@ -381,16 +337,11 @@ describe("ApiKeyLookupPage", () => {
         expect.objectContaining({ apiKey: "", portalAccount: true }),
       );
     });
-    expect(await screen.findByTestId("usage-tab")).toHaveTextContent("37");
-    expect(screen.getByTestId("usage-tab")).toHaveAttribute(
-      "data-show-api-key-distribution",
-      "true",
-    );
+    await screen.findByTestId("portal-spend-summary");
+    expect(requestCount()).toBe("37");
     expect(window.sessionStorage.getItem("apiKeyLookup.lastApiKey.v1")).toBeNull();
 
-    await userEvent.click(
-      await screen.findByRole("tab", { name: /manage api keys|管理 api key/i }),
-    );
+    await openTab("My keys");
     expect(
       screen.queryByRole("button", { name: /set as default|设默认/i }),
     ).not.toBeInTheDocument();
@@ -421,15 +372,9 @@ describe("ApiKeyLookupPage", () => {
       policy: { secrets: true, personal: false, kinds: {}, words: [], words_any_case: false, words_whole: false, rules: [], allow: [], actions: {} },
     });
 
-    render(
-      <ThemeProvider>
-        <ToastProvider>
-          <ApiKeyLookupPage />
-        </ToastProvider>
-      </ThemeProvider>,
-    );
-    await screen.findByRole("tab", { name: /manage api keys|管理 api key/i });
-    const tab = screen.queryByRole("tab", { name: /^(privacy masking|隐私脱敏|Маскирование данных)$/i });
+    renderPage();
+    await screen.findByRole("tab", { name: "My keys" });
+    const tab = screen.queryByRole("tab", { name: i18n.t("apikey_lookup.privacy_tab") });
     if (!supported) {
       // 旧后端没有门户脱敏：不给标签，也不去请求它的接口
       expect(tab).not.toBeInTheDocument();
@@ -443,8 +388,6 @@ describe("ApiKeyLookupPage", () => {
     await act(() => vi.dynamicImportSettled());
     expect(screen.getByRole("tab", { name: /rules in effect|生效的规则/i })).toBeVisible();
     await waitFor(() => expect(privacyMaskingPortalApi.listRecords).toHaveBeenCalled());
-    // 这个标签有自己的刷新，工具栏上的刷新不放（按钮还在，所在的一栏 hidden）
-    expect(screen.getByRole("button", { name: /^(refresh|刷新)$/i }).closest(".hidden")).not.toBeNull();
   });
 
   // 被上游冻结的账号在门户里看到说明：后端在 capabilities 里声明了才去请求，旧后端没有这个接口
@@ -476,14 +419,8 @@ describe("ApiKeyLookupPage", () => {
       },
     ]);
 
-    render(
-      <ThemeProvider>
-        <ToastProvider>
-          <ApiKeyLookupPage />
-        </ToastProvider>
-      </ThemeProvider>,
-    );
-    await screen.findByRole("tab", { name: /manage api keys|管理 api key/i });
+    renderPage();
+    await screen.findByRole("tab", { name: "My keys" });
     if (!supported) {
       expect(screen.queryByTestId("portal-access-freezes")).not.toBeInTheDocument();
       expect(portalAccessFreezesApi.list).not.toHaveBeenCalled();
@@ -492,9 +429,11 @@ describe("ApiKeyLookupPage", () => {
     const card = await screen.findByTestId("portal-access-freezes");
     expect(card).toHaveTextContent("Codex");
     expect(card).toHaveTextContent("本账号的 Codex 使用权限已冻结。");
-    // 说明在结果栏（标签）上面，所有标签页都看得到
-    const toolbar = screen.getByTestId("apikey-lookup-toolbar-sticky");
-    expect(card.compareDocumentPosition(toolbar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // 说明在内容最上面，换到别的标签也还在
+    const deck = screen.getByTestId("portal-quota");
+    expect(card.compareDocumentPosition(deck) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await openTab("My keys");
+    expect(screen.getByTestId("portal-access-freezes")).toBeInTheDocument();
   });
 
   test("hides channel controls and keeps input/output cells non-interactive on public logs", async () => {
@@ -546,15 +485,9 @@ describe("ApiKeyLookupPage", () => {
       },
     });
 
-    render(
-      <ThemeProvider>
-        <ToastProvider>
-          <ApiKeyLookupPage />
-        </ToastProvider>
-      </ThemeProvider>,
-    );
+    renderPage();
 
-    await userEvent.click(await screen.findByRole("tab", { name: /request logs/i }));
+    await openTab("Requests");
     await waitFor(() => {
       expect(mocks.fetchPublicLogs).toHaveBeenCalled();
     });
@@ -628,13 +561,7 @@ describe("ApiKeyLookupPage", () => {
       },
     });
 
-    render(
-      <ThemeProvider>
-        <ToastProvider>
-          <ApiKeyLookupPage />
-        </ToastProvider>
-      </ThemeProvider>,
-    );
+    renderPage();
 
     await waitFor(() => {
       expect(mocks.fetchPublicChartData).toHaveBeenCalledWith(
@@ -643,24 +570,23 @@ describe("ApiKeyLookupPage", () => {
     });
     expect(mocks.fetchPublicLogs).not.toHaveBeenCalled();
 
-    await userEvent.click(screen.getByRole("tab", { name: /request logs/i }));
+    await openTab("Requests");
 
     await waitFor(() => {
       expect(mocks.fetchPublicLogs).toHaveBeenCalledWith(
         expect.objectContaining({ apiKey: "sk-restored-key", page: 1 }),
       );
     });
-    expect(screen.getByRole("columnheader", { name: "Duration" })).toBeInTheDocument();
-    expect(screen.getByRole("columnheader", { name: "Throughput" })).toBeInTheDocument();
+    expect(await screen.findByRole("columnheader", { name: "Time taken" })).toBeInTheDocument();
     expect(screen.queryByText("Codex 主渠道")).not.toBeInTheDocument();
-    expect(screen.getByRole("columnheader", { name: /key name|Key 名称/i })).toBeInTheDocument();
-    expect(screen.queryByText("Alice")).not.toBeInTheDocument();
+    // 只有一把 Key 时不占一列；展开一条，小票上写着是哪把。
+    expect(screen.queryByRole("columnheader", { name: "Key" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /^Open the gpt-5.5 request/ }));
     expect(screen.getByText("Laptop")).toBeInTheDocument();
+    expect(screen.queryByText("Alice")).not.toBeInTheDocument();
 
-    const logsQuota = await screen.findByTestId("apikey-lookup-logs-quota");
-    expect(logsQuota).toHaveTextContent(/daily requests/i);
-    expect(logsQuota.querySelector('.sn-nf[aria-label="25"]')).toBeInTheDocument();
-    expect(logsQuota.querySelector('.sn-nf[aria-label="100"]')).toBeInTheDocument();
+    // 看不到水箱的页面，顶栏接着写还剩多少。
+    expect(await screen.findByTestId("portal-quota-chip")).toHaveTextContent("75");
     expect(mocks.fetchPublicUsageSummary).toHaveBeenCalledTimes(2);
 
     await userEvent.click(screen.getByRole("button", { name: /refresh/i }));
@@ -717,22 +643,16 @@ describe("ApiKeyLookupPage", () => {
         },
       });
 
-    render(
-      <ThemeProvider>
-        <ToastProvider>
-          <ApiKeyLookupPage />
-        </ToastProvider>
-      </ThemeProvider>,
-    );
+    renderPage();
 
-    await userEvent.click(await screen.findByRole("tab", { name: /request logs/i }));
+    await openTab("Requests");
 
-    // 筛选区：状态页签 + 分面按钮（Key 名称、模型）；公开查询不暴露渠道。
-    const search = await screen.findByRole("search");
-    const keyFacet = await within(search).findByRole("button", { name: /^key name/i });
-    expect(within(search).getByRole("button", { name: /^model/i })).toBeInTheDocument();
-    expect(within(search).queryByRole("button", { name: /^channel/i })).not.toBeInTheDocument();
-    expect(within(search).getByRole("tab", { name: "All" })).toHaveAttribute("aria-selected", "true");
+    // 筛选区：状态 + 分面按钮（Key 名称、模型）；公开查询不暴露渠道。
+    const ledger = await screen.findByTestId("portal-ledger");
+    const keyFacet = await within(ledger).findByRole("button", { name: /^key name/i });
+    expect(within(ledger).getByRole("button", { name: /^model/i })).toBeInTheDocument();
+    expect(within(ledger).queryByRole("button", { name: /^channel/i })).not.toBeInTheDocument();
+    expect(within(ledger).getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
 
     await userEvent.click(keyFacet);
     const dialog = await screen.findByRole("dialog");
@@ -784,21 +704,15 @@ describe("ApiKeyLookupPage", () => {
         }),
       );
 
-    render(
-      <ThemeProvider>
-        <ToastProvider>
-          <ApiKeyLookupPage />
-        </ToastProvider>
-      </ThemeProvider>,
-    );
+    renderPage();
 
-    await screen.findByTestId("usage-tab");
-    await userEvent.click(screen.getByRole("tab", { name: /model plaza/i }));
+    await screen.findByTestId("portal-quota");
+    await openTab("Models");
 
     expect(await screen.findByText("gpt-5.3-codex")).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("tab", { name: /usage/i }));
-    await userEvent.click(screen.getByRole("tab", { name: /model plaza/i }));
+    await openTab("Usage");
+    await openTab("Models");
 
     expect(screen.getByText("gpt-5.3-codex")).toBeInTheDocument();
     expect(mocks.fetchAvailableModels).toHaveBeenCalledTimes(2);
@@ -814,13 +728,7 @@ describe("ApiKeyLookupPage", () => {
   test("does not duplicate the current key in the header menu", async () => {
     window.history.replaceState({}, "", "/manage/apikey-lookup?api_key=sk-restored-key");
 
-    render(
-      <ThemeProvider>
-        <ToastProvider>
-          <ApiKeyLookupPage />
-        </ToastProvider>
-      </ThemeProvider>,
-    );
+    renderPage();
 
     await userEvent.click(await screen.findByTestId("apikey-lookup-account-menu"));
     const menu = await screen.findByTestId("apikey-lookup-account-menu-content");
@@ -868,48 +776,15 @@ describe("ApiKeyLookupPage", () => {
       .mockResolvedValueOnce({ id: "k1", key: "sk-old-secret" })
       .mockResolvedValueOnce({ id: "k1", key: "sk-new-secret" });
 
-    render(
-      <ThemeProvider>
-        <ToastProvider>
-          <ApiKeyLookupPage />
-        </ToastProvider>
-      </ThemeProvider>,
-    );
+    renderPage();
 
-    const landing = screen.getByTestId("apikey-lookup-landing");
-    await userEvent.click(within(landing).getByRole("button", { name: /^(login|sign in|登录)$/i }));
-    const loginDialog = await screen.findByRole("dialog");
-    await userEvent.type(screen.getByPlaceholderText(/enter username|请输入账号/i), "alice");
-    await userEvent.type(screen.getByPlaceholderText(/enter password|请输入密码/i), "password123");
-    await userEvent.click(
-      within(loginDialog).getByRole("button", { name: /^(login|sign in|登录)$/i }),
-    );
+    await signIn();
 
-    await userEvent.click(
-      await screen.findByRole("tab", { name: /manage api keys|管理 api key/i }),
-    );
+    await openTab("My keys");
 
     expect(await screen.findByText("sk-new****999")).toBeInTheDocument();
-    expect(
-      screen.queryByText(/manage all api keys under this account|管理本账号下全部 api key/i),
-    ).not.toBeInTheDocument();
-
-    // 「管理 API Key」页签不再包一张卡片：操作行直接落在页面上，与下面的表格靠留白分开，
-    // 不再画分隔线。
-    const cardToolbar = screen.getByTestId("apikey-lookup-keys-card-toolbar");
-    expect(cardToolbar).toHaveClass("pb-3");
-    expect(cardToolbar).not.toHaveClass("border-b");
-    expect(within(cardToolbar).getByRole("button", { name: /refresh|刷新/i })).toBeInTheDocument();
-    expect(
-      within(cardToolbar).getByRole("button", { name: /new key|新建 key/i }),
-    ).toBeInTheDocument();
-
-    // Key 通常就几条：表格按行数收高，不再钉成一屏高的视口（行少时下面是一整屏空框）；
-    // 没有外层卡片后不再留左右内边距，和操作行左右对齐。
-    const tableViewport = screen.getByTestId("apikey-lookup-keys-table-viewport");
-    expect(tableViewport.className).not.toMatch(/100dvh|min-h-\[360px\]/);
-    expect(tableViewport).not.toHaveClass("px-3");
-    expect(tableViewport.querySelector('.sn-tbl-wrap[data-fill="false"]')).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Refresh" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /new key/i })).toBeInTheDocument();
 
     await waitFor(() => {
       expect(portalApi.listKeys).toHaveBeenCalledTimes(2);
@@ -917,7 +792,7 @@ describe("ApiKeyLookupPage", () => {
     });
   });
 
-  test("edits quota and resets selected periods from the shared managed-key table", async () => {
+  test("edits quota and resets selected periods from a key's tag", async () => {
     const { portalApi } = await import("@code-proxy/api-client");
     const user = {
       id: "u1",
@@ -964,30 +839,14 @@ describe("ApiKeyLookupPage", () => {
     vi.mocked(portalApi.updateKey).mockResolvedValue({ ...key, name: "renamed" } as never);
     vi.mocked(portalApi.resetKeyPeriodSpending).mockResolvedValue({ status: "ok" } as never);
 
-    render(
-      <ThemeProvider>
-        <ToastProvider>
-          <ApiKeyLookupPage />
-        </ToastProvider>
-      </ThemeProvider>,
-    );
+    renderPage();
 
-    const landing = screen.getByTestId("apikey-lookup-landing");
-    await userEvent.click(within(landing).getByRole("button", { name: /^(login|sign in|登录)$/i }));
-    const loginDialog = await screen.findByRole("dialog");
-    await userEvent.type(screen.getByPlaceholderText(/enter username|请输入账号/i), "alice");
-    await userEvent.type(screen.getByPlaceholderText(/enter password|请输入密码/i), "password123");
-    await userEvent.click(
-      within(loginDialog).getByRole("button", { name: /^(login|sign in|登录)$/i }),
-    );
-    await userEvent.click(
-      await screen.findByRole("tab", { name: /manage api keys|管理 api key/i }),
-    );
+    await signIn();
+    await openTab("My keys");
 
-    expect(await screen.findByRole("columnheader", { name: "Quota" })).toBeInTheDocument();
-    expect(screen.getByRole("columnheader", { name: "Today" })).toBeInTheDocument();
-    expect(screen.getByRole("columnheader", { name: "Lifetime" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Reset this Key quota" })).toBeInTheDocument();
+    const tag = await screen.findByTestId("portal-key-tag");
+    expect(tag).toHaveTextContent("Spent today$20.00");
+    expect(tag).toHaveTextContent("Spent in total$300.12");
 
     await userEvent.click(screen.getByRole("button", { name: "Edit Key quota" }));
     const editDialog = await screen.findByRole("dialog", { name: "Edit Key quota" });
@@ -1006,7 +865,8 @@ describe("ApiKeyLookupPage", () => {
       });
     });
 
-    await userEvent.click(screen.getByRole("button", { name: "Reset this Key quota" }));
+    await userEvent.click(within(tag).getByRole("button", { name: "More actions" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Reset this Key quota" }));
     const resetDialog = await screen.findByRole("dialog", { name: "Reset Key quota" });
     await userEvent.click(within(resetDialog).getByRole("checkbox", { name: "Reset Day quota" }));
     await userEvent.click(within(resetDialog).getByRole("checkbox", { name: "Reset Week quota" }));
@@ -1069,31 +929,16 @@ describe("ApiKeyLookupPage", () => {
     vi.mocked(portalApi.keySecret).mockResolvedValue({ id: "k1", key: "sk-primary" });
     vi.mocked(portalApi.deleteKey).mockResolvedValue(undefined as never);
 
-    render(
-      <ThemeProvider>
-        <ToastProvider>
-          <ApiKeyLookupPage />
-        </ToastProvider>
-      </ThemeProvider>,
-    );
+    renderPage();
 
-    const landing = screen.getByTestId("apikey-lookup-landing");
-    await userEvent.click(within(landing).getByRole("button", { name: /^(login|sign in|登录)$/i }));
-    const loginDialog = await screen.findByRole("dialog");
-    await userEvent.type(screen.getByPlaceholderText(/enter username|请输入账号/i), "alice");
-    await userEvent.type(screen.getByPlaceholderText(/enter password|请输入密码/i), "password123");
-    await userEvent.click(
-      within(loginDialog).getByRole("button", { name: /^(login|sign in|登录)$/i }),
-    );
+    await signIn();
     await waitFor(() => {
       expect(screen.queryByTestId("apikey-lookup-landing")).not.toBeInTheDocument();
     });
 
-    await userEvent.click(
-      await screen.findByRole("tab", { name: /manage api keys|管理 api key/i }),
-    );
+    await openTab("My keys");
     expect(await screen.findByText("secondary")).toBeInTheDocument();
-    const secondaryRow = screen.getByText("secondary").closest("tr");
+    const secondaryRow = screen.getByText("secondary").closest("li");
     expect(secondaryRow).not.toBeNull();
     await userEvent.click(
       within(secondaryRow as HTMLElement).getByRole("button", { name: "More actions" }),
@@ -1129,13 +974,7 @@ describe("ApiKeyLookupPage", () => {
   test("logs out from the header menu and returns to the landing page", async () => {
     window.history.replaceState({}, "", "/manage/apikey-lookup?api_key=sk-restored-key");
 
-    render(
-      <ThemeProvider>
-        <ToastProvider>
-          <ApiKeyLookupPage />
-        </ToastProvider>
-      </ThemeProvider>,
-    );
+    renderPage();
 
     await userEvent.click(await screen.findByTestId("apikey-lookup-account-menu"));
     await userEvent.click(
@@ -1180,17 +1019,12 @@ describe("ApiKeyLookupPage", () => {
       }),
     );
 
-    render(
-      <ThemeProvider>
-        <ToastProvider>
-          <ApiKeyLookupPage />
-        </ToastProvider>
-      </ThemeProvider>,
-    );
+    renderPage();
 
-    const usageTab = await screen.findByTestId("usage-tab");
-    expect(usageTab).toHaveTextContent("12");
-    expect(usageTab).toHaveAttribute("data-loading", "true");
+    // 先用缓存画出来，水箱旁的刷新键在转。
+    await screen.findByTestId("portal-spend-summary");
+    expect(requestCount()).toBe("12");
+    expect(screen.getByTestId("portal-quota")).toHaveAttribute("data-busy");
 
     resolveChart({
       daily_series: [],
@@ -1206,7 +1040,7 @@ describe("ApiKeyLookupPage", () => {
       },
     });
 
-    await waitFor(() => expect(screen.getByTestId("usage-tab")).toHaveTextContent("24"));
+    await waitFor(() => expect(requestCount()).toBe("24"));
     // After refresh, data is written under the tenant-scoped v2 key.
     expect(window.sessionStorage.getItem("apiKeyLookup.chartCache.v2")).toContain('"total":24');
     expect(window.sessionStorage.getItem("apiKeyLookup.chartCache.v1")).toBeNull();
@@ -1314,15 +1148,9 @@ describe("ApiKeyLookupPage", () => {
       return chartResponse(11, "Alice");
     });
 
-    render(
-      <ThemeProvider>
-        <ToastProvider>
-          <ApiKeyLookupPage />
-        </ToastProvider>
-      </ThemeProvider>,
-    );
+    renderPage();
 
-    await waitFor(() => expect(screen.getByTestId("usage-tab")).toHaveTextContent("11"));
+    await waitFor(() => expect(requestCount()).toBe("11"));
 
     const accountMenuTrigger = await screen.findByTestId("apikey-lookup-account-menu");
     await userEvent.click(accountMenuTrigger);
@@ -1332,14 +1160,13 @@ describe("ApiKeyLookupPage", () => {
     await waitFor(() => expect(accountMenuTrigger).not.toHaveFocus());
 
     // Warm B: paint cached stats immediately (no skeleton / no-stats flash).
-    await waitFor(() => expect(screen.getByTestId("usage-tab")).toHaveTextContent("77"));
-    expect(screen.getByTestId("usage-tab")).not.toHaveTextContent("no-stats");
+    await waitFor(() => expect(requestCount()).toBe("77"));
     // Multi-account chart cache must survive the switch wipe path.
     expect(window.sessionStorage.getItem("apiKeyLookup.chartCache.v2")).toContain("account:u-b|7");
     expect(window.sessionStorage.getItem("apiKeyLookup.chartCache.v2")).toContain('"total":77');
 
     resolveBChart(chartResponse(88, "Bob fresh"));
-    await waitFor(() => expect(screen.getByTestId("usage-tab")).toHaveTextContent("88"));
+    await waitFor(() => expect(requestCount()).toBe("88"));
   });
 
   test("ignores stale chart responses after rapid time range changes", async () => {
@@ -1360,25 +1187,18 @@ describe("ApiKeyLookupPage", () => {
         }),
     );
 
-    render(
-      <ThemeProvider>
-        <ToastProvider>
-          <ApiKeyLookupPage />
-        </ToastProvider>
-      </ThemeProvider>,
-    );
+    renderPage();
 
-    await screen.findByRole("tab", { name: /30/i });
-    await userEvent.click(screen.getByRole("tab", { name: /30/i }));
-    await userEvent.click(screen.getByRole("tab", { name: /today|今天/i }));
-    await userEvent.click(screen.getByRole("tab", { name: /7\s*(days|天)/i }));
+    await userEvent.click(await screen.findByRole("button", { name: "30 days" }));
+    await userEvent.click(screen.getByRole("button", { name: "Today" }));
+    await userEvent.click(screen.getByRole("button", { name: "7 days" }));
 
     await waitFor(() => expect(pending.at(-1)?.days).toBe(7));
     const latest = pending.at(-1);
     if (!latest) throw new Error("missing latest chart request");
 
     latest.resolve(chartResponse(7, "Range 7"));
-    await waitFor(() => expect(screen.getByTestId("usage-tab")).toHaveTextContent("7"));
+    await waitFor(() => expect(requestCount()).toBe("7"));
 
     for (const request of pending) {
       if (request !== latest) {
@@ -1387,87 +1207,42 @@ describe("ApiKeyLookupPage", () => {
     }
 
     await new Promise((resolve) => setTimeout(resolve, 20));
-    expect(screen.getByTestId("usage-tab")).toHaveTextContent("7");
+    expect(requestCount()).toBe("7");
     expect(pending.some((request) => request.days === 30 && request.signal?.aborted)).toBe(true);
   });
 
-  test("pins results toolbar with sticky top offset and collapses header on scroll", async () => {
-    let toolbarTop = 120;
-    const originalGetBoundingClientRect = Element.prototype.getBoundingClientRect;
-    Element.prototype.getBoundingClientRect = function getBoundingClientRect() {
-      const el = this as HTMLElement;
-      if (el.dataset?.testid === "apikey-lookup-toolbar-sticky") {
-        return {
-          x: 0,
-          y: toolbarTop,
-          top: toolbarTop,
-          left: 0,
-          right: 800,
-          bottom: toolbarTop + 48,
-          width: 800,
-          height: 48,
-          toJSON: () => ({}),
-        } as DOMRect;
-      }
-      return originalGetBoundingClientRect.call(this);
-    };
-
+  test("the balance opens the page, and the published service state sits next to it", async () => {
     window.history.replaceState({}, "", "/manage/apikey-lookup?api_key=sk-restored-key");
-
-    try {
-      render(
-        <ThemeProvider>
-          <ToastProvider>
-            <ApiKeyLookupPage />
-          </ToastProvider>
-        </ThemeProvider>,
-      );
-
-      const toolbar = await screen.findByTestId("apikey-lookup-toolbar-sticky");
-      expect(toolbar.className).toMatch(/(?:^|\s)sticky(?:\s|$)/);
-      expect(toolbar.className).toMatch(/(?:^|\s)top-3(?:\s|$)/);
-      // sticky 必须是自身节点，不能再包一层短 relative 切断包含块。
-      expect(toolbar.parentElement?.tagName.toLowerCase()).toBe("main");
-      expect(toolbar).toHaveAttribute("data-stuck", "false");
-      // 没吸顶时完全透明，和页面融为一体：没有细边、没有投影。
-      expect(toolbar.className).not.toMatch(/(?:^|\s)border-sn-line(?:\s|$)/);
-      expect(toolbar.className).toMatch(/(?:^|\s)shadow-none(?:\s|$)/);
-
-      const header = screen.getByTestId("apikey-lookup-header");
-      expect(header).toHaveAttribute("data-collapsed", "false");
-
-      Object.defineProperty(window, "scrollY", {
-        configurable: true,
-        value: 80,
-      });
-      toolbarTop = 12;
-      window.dispatchEvent(new Event("scroll"));
-
-      await waitFor(() => {
-        expect(header).toHaveAttribute("data-collapsed", "true");
-        expect(toolbar).toHaveAttribute("data-stuck", "true");
-      });
-      expect(header.className).toMatch(/-translate-y-full/);
-      expect(header.className).toMatch(/opacity-0/);
-      // 吸顶后浮成一块浮层卡片：Satin 1px 细边 + 浮层投影（shadow-sn-e1），不画 ring 描边。
-      expect(toolbar.className).toMatch(/(?:^|\s)border-sn-line(?:\s|$)/);
-      expect(toolbar.className).toMatch(/(?:^|\s)shadow-sn-e1(?:\s|$)/);
-      expect(toolbar.className).not.toMatch(/ring-/);
-
-      Object.defineProperty(window, "scrollY", {
-        configurable: true,
-        value: 0,
-      });
-      toolbarTop = 120;
-      window.dispatchEvent(new Event("scroll"));
-
-      await waitFor(() => {
-        expect(header).toHaveAttribute("data-collapsed", "false");
-        expect(toolbar).toHaveAttribute("data-stuck", "false");
-      });
-      expect(toolbar.className).not.toMatch(/(?:^|\s)border-sn-line(?:\s|$)/);
-    } finally {
-      Element.prototype.getBoundingClientRect = originalGetBoundingClientRect;
-    }
+    mocks.fetchPublicUsageSummary.mockResolvedValueOnce({
+      found: true,
+      range: "today",
+      stats: { total_calls: 25, quota_cost: 0 },
+      limits: { "daily-spending-limit": 10, "daily-spending-used": 9.5 },
+    });
+    mocks.fetchServiceStatus.mockResolvedValue({
+      enabled: true,
+      pools: true,
+      notice: "Maintenance tonight",
+      state: "down",
+      vendors: [
+        {
+          id: "claude",
+          state: "down",
+          window_minutes: 15,
+          success_rate: 12,
+          hours: [],
+          pools: [{ window_key: "5h", window_seconds: 18_000, remaining_percent: 8 }],
+        },
+      ],
+    });
+    renderPage();
+    const deck = await screen.findByTestId("portal-quota");
+    await waitFor(() => expect(within(deck).getByRole("meter")).toHaveAttribute("aria-valuenow", "5"));
+    expect(deck).toHaveTextContent("Left today");
+    expect(deck).toHaveTextContent("$9.50 used of $10.00");
+    const service = await screen.findByTestId("portal-service-status");
+    expect(service).toHaveTextContent("The service is down");
+    expect(service).toHaveTextContent("What is left in the account pool5 hours8%");
+    expect(screen.getByTestId("portal-service-notice")).toHaveTextContent("Maintenance tonight");
   });
 });

@@ -11,10 +11,7 @@ describe("portal terminology", () => {
     expect(en.shell.page_api_key_permissions).toBe("Portal Account Permissions");
     expect(en.end_users.title).toBe("Portal Accounts");
     expect(en.api_key_permissions_page.title).toBe("Portal Account Permissions");
-    expect(en.apikey_lookup.api_key_distribution).toBe("API Key Usage Share");
-    expect(en.apikey_lookup.api_key_distribution_desc).toBe(
-      "Last {{days}} days · by {{metric}} · Top10",
-    );
+    expect(en.portal_desk.keys_by.cost).toBe("Keys by cost");
   });
 
   test("uses the exact Simplified Chinese monitor, menu, page, and portal chart labels", () => {
@@ -24,10 +21,7 @@ describe("portal terminology", () => {
     expect(zhCN.shell.page_api_key_permissions).toBe("门户账号权限");
     expect(zhCN.end_users.title).toBe("门户账号");
     expect(zhCN.api_key_permissions_page.title).toBe("门户账号权限");
-    expect(zhCN.apikey_lookup.api_key_distribution).toBe("API Key 使用占比");
-    expect(zhCN.apikey_lookup.api_key_distribution_desc).toBe(
-      "最近 {{days}} 天 · 按{{metric}} · Top10",
-    );
+    expect(zhCN.portal_desk.keys_by.cost).toBe("哪把 Key 花得多");
   });
 
   // «Учётные записи» is what the admin Users page calls its accounts, so the portal pages need

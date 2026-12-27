@@ -1,0 +1,461 @@
+/* 花在哪了：选中的口径给整块定颜色，费用是蓝、请求是紫、Token 是青。 */
+
+[data-metric="cost"] {
+  --metric: var(--dk-blue);
+  --metric-ink: var(--dk-blue-ink);
+  --metric-soft: var(--dk-blue-soft);
+  --metric-fill: #2b6ff6;
+}
+[data-metric="requests"] {
+  --metric: var(--dk-violet);
+  --metric-ink: var(--dk-violet-ink);
+  --metric-soft: var(--dk-violet-soft);
+  --metric-fill: #7350fa;
+}
+[data-metric="tokens"] {
+  --metric: var(--dk-teal);
+  --metric-ink: var(--dk-teal-ink);
+  --metric-soft: var(--dk-teal-soft);
+  --metric-fill: #078377;
+}
+
+/* ── 几个总数 ── */
+
+.dk-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1.25fr)) repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 2.75rem;
+}
+.dk-stats[data-short] {
+  grid-template-columns: repeat(3, minmax(0, 1.25fr)) minmax(0, 1fr);
+}
+.dk-stat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  min-height: 7.25rem;
+  padding: 1.125rem 1.25rem;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background: var(--metric-soft, var(--dk-sunk));
+  color: var(--metric-ink, var(--dk-ink));
+  text-align: left;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    box-shadow 0.35s ease,
+    scale 0.45s var(--dk-spring),
+    translate 0.45s var(--dk-spring);
+}
+button.dk-stat:hover {
+  translate: 0 -3px;
+}
+button.dk-stat:active {
+  scale: 0.96;
+  translate: 0 0;
+}
+button.dk-stat[aria-pressed="true"] {
+  background: var(--metric-fill);
+  color: #ffffff;
+  box-shadow: 0 18px 30px -18px color-mix(in srgb, var(--metric-fill) 85%, transparent);
+}
+.dk-stat-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+}
+.dk-stat strong {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(1.5rem, 1rem + 1.1vw, 2.125rem);
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dk-stat-trend {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 2.5rem;
+  fill: currentcolor;
+  opacity: 0.16;
+  transform-origin: bottom;
+  transition: scale 0.6s var(--dk-spring);
+}
+button.dk-stat:hover .dk-stat-trend {
+  scale: 1 1.25;
+}
+.dk-stat[data-metric="rate"][data-tone="ok"] {
+  background: var(--dk-green-soft);
+  color: var(--dk-green-ink);
+}
+.dk-stat[data-metric="rate"][data-tone="low"] {
+  background: var(--dk-amber-soft);
+  color: var(--dk-amber-ink);
+}
+.dk-stat[data-metric="rate"][data-tone="out"] {
+  background: var(--dk-red-soft);
+  color: var(--dk-red-ink);
+}
+.dk-stat[data-metric="sessions"] {
+  background: var(--dk-sunk);
+  color: var(--dk-ink);
+}
+.dk-stat[data-metric="sessions"] .dk-stat-label {
+  color: var(--dk-ink2);
+}
+
+.dk-spend-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
+  gap: 3rem;
+}
+
+/* ── 每天 ── */
+
+/* 柱子撑到和右边的排行一样高，两列底边对齐。 */
+.dk-days {
+  display: flex;
+  flex-direction: column;
+}
+.dk-days-read {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.75rem;
+  min-height: 2.5rem;
+  font-size: 0.9375rem;
+  font-weight: 550;
+  line-height: 1.375rem;
+}
+.dk-days-read strong {
+  font-size: 2rem;
+  font-weight: 750;
+  line-height: 2.5rem;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.dk-days-read .dk-dim {
+  font-weight: 450;
+}
+.dk-bars {
+  display: flex;
+  flex: 1;
+  max-height: 23rem;
+  margin-top: 1rem;
+}
+.dk-bars button {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding-inline: clamp(1px, 7%, 7px);
+}
+/* 每天一条浅槽，柱子是从槽底长上来的胶囊。 */
+.dk-bar {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  flex: 1;
+  min-height: 12rem;
+  overflow: hidden;
+  border-radius: 0.875rem;
+  background: var(--dk-sunk);
+  transition:
+    background-color 0.2s ease,
+    scale 0.45s var(--dk-spring);
+}
+.dk-bars[data-dense] .dk-bar {
+  border-radius: 0.4375rem;
+}
+.dk-bar i {
+  width: 100%;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--metric) 42%, var(--dk-page));
+  transition:
+    height 0.8s var(--dk-spring) calc(var(--i) * 22ms),
+    background-color 0.25s ease;
+}
+.dk-bars[data-dense] .dk-bar i {
+  transition-delay: calc(var(--i) * 9ms), 0s;
+}
+.dk-bars button[data-active] .dk-bar {
+  background: var(--metric-soft);
+  scale: 1.04 1.015;
+}
+.dk-bars button[data-active] .dk-bar i {
+  background: var(--metric);
+}
+.dk-bars button:active .dk-bar {
+  scale: 0.94 0.985;
+}
+.dk-bar-date {
+  display: block;
+  height: 1.5rem;
+  margin-top: 0.5rem;
+  overflow: visible;
+  color: var(--dk-ink3);
+  font-size: 0.75rem;
+  font-weight: 550;
+  line-height: 1.125rem;
+  text-align: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.dk-bars[data-dense] .dk-bar-date {
+  text-align: left;
+}
+.dk-bars button[data-active] .dk-bar-date {
+  color: var(--metric-ink);
+}
+.dk-bars button:focus-visible {
+  border-radius: 0.875rem;
+}
+
+/* ── 排行 ── */
+
+.dk-rank[data-wide] {
+  grid-column: 1 / -1;
+}
+.dk-rank[data-wide] ol {
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  column-gap: 1.5rem;
+}
+.dk-rank h4 {
+  margin-bottom: 0.875rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.5rem;
+  letter-spacing: -0.015em;
+}
+.dk-rank ol {
+  display: grid;
+  gap: 0.375rem;
+}
+.dk-rank li {
+  --base: 0.75rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  height: 2.75rem;
+  padding-inline: 0.875rem;
+  overflow: hidden;
+  border-radius: 0.875rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+/* 有图标的行，条从图标右边开始算长度：占比再小，图标也有一块完整的底色。 */
+.dk-rank li[data-icon] {
+  --base: 2.75rem;
+}
+.dk-rank-bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--base) + (100% - var(--base)) * var(--len));
+  border-radius: 0.875rem;
+  background: color-mix(in srgb, var(--brand) 17%, var(--dk-page));
+  animation: dk-grow-x 0.8s var(--dk-ease) calc(var(--i) * 45ms) backwards;
+  transition:
+    width 0.7s var(--dk-ease),
+    background-color 0.2s ease;
+}
+.dark .dk-rank-bar {
+  background: color-mix(in srgb, var(--brand) 26%, var(--dk-page));
+}
+.dk-rank li:hover .dk-rank-bar {
+  background: color-mix(in srgb, var(--brand) 30%, var(--dk-page));
+}
+@keyframes dk-grow-x {
+  from {
+    width: 0;
+  }
+}
+.dk-rank-name {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+  font-weight: 600;
+}
+.dk-rank-name > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dk-rank-name > svg,
+.dk-rank-name > img {
+  flex: none;
+  transition: scale 0.4s var(--dk-spring);
+}
+.dk-rank li:hover .dk-rank-name > :is(svg, img) {
+  scale: 1.22;
+}
+.dk-rank-value {
+  position: relative;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.dk-rank-value small {
+  display: inline-block;
+  min-width: 2.75rem;
+  color: var(--dk-ink2);
+  font-size: 0.8125rem;
+  font-weight: 550;
+  text-align: right;
+}
+.dk-more {
+  height: 2.25rem;
+  margin-top: 0.625rem;
+  padding-inline: 1rem;
+  border-radius: 1.125rem;
+  background: var(--dk-sunk);
+  color: var(--dk-ink2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    scale 0.35s var(--dk-spring);
+}
+.dk-more:hover {
+  background: var(--dk-line2);
+  color: var(--dk-ink);
+}
+.dk-more:active {
+  scale: 0.95;
+}
+
+/* ── 一年 ── */
+
+.dk-year {
+  margin-top: 3rem;
+}
+.dk-year-read {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.75rem;
+  margin-bottom: 0.875rem;
+  color: var(--dk-ink2);
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+  font-variant-numeric: tabular-nums;
+}
+.dk-year-read strong {
+  color: var(--dk-ink);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.dk-year-scroll {
+  margin: -0.5rem;
+  padding: 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.dk-year-scroll::-webkit-scrollbar {
+  display: none;
+}
+.dk-year-months,
+.dk-year-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0.75rem, 1fr);
+  gap: 4px;
+  min-width: 52.75rem;
+}
+.dk-year-months {
+  grid-template-columns: repeat(53, minmax(0.75rem, 1fr));
+  height: 1.25rem;
+  color: var(--dk-ink3);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+.dk-year-months span {
+  grid-row: 1;
+  white-space: nowrap;
+}
+.dk-year-grid {
+  grid-template-rows: repeat(7, auto);
+}
+.dk-year-grid i {
+  aspect-ratio: 1;
+  border-radius: 30%;
+  background: var(--dk-sunk);
+  transition:
+    scale 0.4s var(--dk-spring),
+    background-color 0.35s ease;
+}
+.dk-year-grid i[data-level="1"] {
+  background: color-mix(in srgb, var(--metric) 22%, var(--dk-page));
+}
+.dk-year-grid i[data-level="2"] {
+  background: color-mix(in srgb, var(--metric) 46%, var(--dk-page));
+}
+.dk-year-grid i[data-level="3"] {
+  background: color-mix(in srgb, var(--metric) 74%, var(--dk-page));
+}
+.dk-year-grid i[data-level="4"] {
+  background: var(--metric);
+}
+/* 指着的那天鼓起来，同一列上下两格跟着让一让。 */
+.dk-year-grid i[data-active] {
+  position: relative;
+  z-index: 1;
+  scale: 1.75;
+  box-shadow: 0 0 0 1.5px var(--dk-page);
+}
+.dk-year-grid i[data-active] + i,
+.dk-year-grid i:has(+ i[data-active]) {
+  scale: 0.82;
+}
+
+@media (max-width: 64rem) {
+  .dk-spend-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+}
+@media (max-width: 47.99rem) {
+  .dk-stats,
+  .dk-stats[data-short] {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin-bottom: 2.25rem;
+  }
+  .dk-stat {
+    grid-column: span 2;
+    min-height: 6rem;
+    padding: 0.875rem;
+    border-radius: 1.25rem;
+  }
+  .dk-stat strong {
+    font-size: 1.25rem;
+  }
+  .dk-stat:is([data-metric="rate"], [data-metric="sessions"]) {
+    grid-column: span 3;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 0;
+    padding-block: 0.75rem;
+  }
+  .dk-stats[data-short] .dk-stat[data-metric="rate"] {
+    grid-column: 1 / -1;
+  }
+  .dk-stat-label {
+    font-size: 0.8125rem;
+  }
+  .dk-bar {
+    min-height: 10rem;
+    border-radius: 0.75rem;
+  }
+}

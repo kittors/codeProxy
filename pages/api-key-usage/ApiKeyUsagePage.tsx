@@ -1,91 +1,62 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CalendarClock, ChevronRight, KeyRound, LogOut, Wallet } from "@code-proxy/ui/icons";
-import { LogoMark } from "@code-proxy/assets";
-import {
-  apiKeyBillingApi,
-  isApiClientError,
-  type APIKeyBillingOverview,
-} from "@code-proxy/api-client";
-import {
-  Button,
-  Callout,
-  DropdownMenu,
-  EmptyState,
-  LanguageSelector,
-  PageBackground,
-  Reveal,
-  SkeletonSection,
-  ThemeToggleButton,
-  cn,
-} from "@code-proxy/ui";
+import { Link } from "react-router-dom";
+import { ChevronDown, Gauge, KeyRound, LogOut, Wallet } from "@code-proxy/ui/icons";
+import { apiKeyBillingApi, type APIKeyBillingOverview } from "@code-proxy/api-client";
+import { Button, Callout, DropdownMenu, SkeletonSection } from "@code-proxy/ui";
 import type { TimeRange } from "@features/monitor-widgets/monitor-constants";
-import { fetchPublicLogs, fetchPublicUsageSummary } from "../api-key-lookup/api";
 import {
-  LookupResultsToolbar,
-  type ApiKeyLookupTab,
-} from "../api-key-lookup/components/LookupResultsToolbar";
-import { PublicLogsSection } from "../api-key-lookup/components/PublicLogsSection";
-import { toLogRow } from "../api-key-lookup/toLogRow";
-import { usePublicLogFilters } from "../api-key-lookup/hooks/usePublicLogFilters";
-import type { PublicLogItem, PublicQuotaScope, PublicUsageLimits } from "../api-key-lookup/types";
+  DeskDock,
+  DeskNav,
+  DeskTop,
+  QuotaChip,
+  QuotaTank,
+  RangeSwitch,
+  RequestLedger,
+  ServiceNotice,
+  ServicePanel,
+  SpendSection,
+  buildQuotaReadings,
+  describeExpiry,
+  localDateKey,
+  localizeLookupError,
+  overallState,
+  recentDailySpend,
+  useDeskSkin,
+  useIsPhone,
+  useOutOfView,
+  useServiceStatus,
+  type DeskNavItem,
+} from "@features/portal-desk";
+import {
+  fetchPublicChartData,
+  fetchPublicLogs,
+  fetchPublicUsageSummary,
+} from "@features/portal-desk/data/publicUsageApi";
+import { toLogRow } from "@features/portal-desk/data/toLogRow";
+import type {
+  ChartDataResponse,
+  PublicLogItem,
+  PublicQuotaScope,
+  PublicUsageLimits,
+} from "@features/portal-desk/data/types";
+import { usePublicLogFilters } from "@features/portal-desk/data/usePublicLogFilters";
 import { ApiKeyUsageKeyModal } from "./ApiKeyUsageKeyModal";
+import { KeyEntry } from "./KeyEntry";
 
 const KeyBillingPanel = lazy(() =>
   import("@features/portal-billing").then((m) => ({ default: m.KeyBillingPanel })),
 );
 
-const DEFAULT_PAGE_SIZE = 50;
+const DEFAULT_PAGE_SIZE = 20;
 // ponytail: plain localStorage key; no multi-account until users ask
 const LAST_API_KEY_STORAGE_KEY = "apiKeyUsage.lastApiKey.v1";
 
-type UsageTab = "logs" | "billing";
+type UsageTab = "usage" | "billing";
 
 type StoredUsageKey = {
   apiKey: string;
   name?: string;
-};
-
-const extractServerErrorMessage = (raw: unknown): string => {
-  if (isApiClientError(raw)) {
-    const data = raw.data;
-    if (data && typeof data === "object" && !Array.isArray(data)) {
-      const record = data as Record<string, unknown>;
-      const errorValue =
-        typeof record.error === "string"
-          ? record.error
-          : typeof record.message === "string"
-            ? record.message
-            : "";
-      if (errorValue.trim()) return errorValue.trim();
-    }
-    return raw.message;
-  }
-  if (raw instanceof Error) return raw.message;
-  if (typeof raw === "string") return raw;
-  return "";
-};
-
-const localizeLookupError = (
-  t: (key: string, options?: Record<string, unknown>) => string,
-  raw: unknown,
-  fallbackKey: string,
-): string => {
-  const message = extractServerErrorMessage(raw);
-  const normalized = message.toLowerCase();
-  if (!message) return t(fallbackKey);
-  if (
-    normalized.includes("invalid api key") ||
-    normalized.includes("invalid apikey") ||
-    normalized.includes("invalid token") ||
-    normalized.includes("unauthorized")
-  ) {
-    return t("apikey_lookup.error_invalid_api_key");
-  }
-  if (normalized.includes("missing management key")) {
-    return t("apikey_lookup.error_missing_management_key");
-  }
-  return message;
 };
 
 const readLookupKeyFromUrl = (): string => {
@@ -135,6 +106,8 @@ const writeStoredUsageKey = (value: StoredUsageKey | null): void => {
 
 export function ApiKeyUsagePage() {
   const { t } = useTranslation();
+  useDeskSkin();
+  const isPhone = useIsPhone();
 
   const bootstrap = useMemo(() => {
     const fromUrl = readLookupKeyFromUrl();
@@ -145,8 +118,8 @@ export function ApiKeyUsagePage() {
   const [apiKeyInput, setApiKeyInput] = useState(bootstrap?.apiKey ?? "");
   const [queriedKey, setQueriedKey] = useState(bootstrap?.apiKey ?? "");
   const [apiKeyName, setApiKeyName] = useState(bootstrap?.name ?? "");
-  const [keyModalOpen, setKeyModalOpen] = useState(!bootstrap?.apiKey);
-  const [activeTab, setActiveTab] = useState<UsageTab>("logs");
+  const [keyModalOpen, setKeyModalOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<UsageTab>("usage");
   const [timeRange, setTimeRange] = useState<TimeRange>(7);
 
   const [rawItems, setRawItems] = useState<PublicLogItem[]>([]);
@@ -171,7 +144,16 @@ export function ApiKeyUsagePage() {
 
   const [quotaLimits, setQuotaLimits] = useState<PublicUsageLimits | null>(null);
   const [quotaScopes, setQuotaScopes] = useState<PublicQuotaScope[]>([]);
+  const [quotaReady, setQuotaReady] = useState(false);
+  // 后端对不存在的 Key 也回 200 加空数据，只有汇总里的 found 说得出它在不在（停用的也是 false）。
+  const [keyFound, setKeyFound] = useState<boolean | null>(null);
+  // 已经进到结果页。从输入页提交时要等查到了才进去，别先闪一下空页面再退回来。
+  const [entered, setEntered] = useState(Boolean(bootstrap?.apiKey));
   const [billingOverview, setBillingOverview] = useState<APIKeyBillingOverview | null>(null);
+  const [chartData, setChartData] = useState<ChartDataResponse | null>(null);
+  const [chartLoading, setChartLoading] = useState(false);
+  const chartAbortControllerRef = useRef<AbortController | null>(null);
+  const deckRef = useRef<HTMLDivElement | null>(null);
   const summaryAbortControllerRef = useRef<AbortController | null>(null);
   const summaryFetchIdRef = useRef(0);
   const billingFetchIdRef = useRef(0);
@@ -179,6 +161,7 @@ export function ApiKeyUsagePage() {
   const resetResults = useCallback(() => {
     abortControllerRef.current?.abort();
     summaryAbortControllerRef.current?.abort();
+    chartAbortControllerRef.current?.abort();
     fetchIdRef.current += 1;
     summaryFetchIdRef.current += 1;
     billingFetchIdRef.current += 1;
@@ -194,7 +177,11 @@ export function ApiKeyUsagePage() {
     setApiKeyName("");
     setQuotaLimits(null);
     setQuotaScopes([]);
+    setQuotaReady(false);
+    setKeyFound(null);
     setBillingOverview(null);
+    setChartData(null);
+    setChartLoading(false);
   }, [logFilters.reset]);
 
   const fetchBillingOverview = useCallback(async (apiKey: string) => {
@@ -227,14 +214,33 @@ export function ApiKeyUsagePage() {
       if (myFetchId !== summaryFetchIdRef.current || controller.signal.aborted) return;
       setQuotaLimits(summary.limits ?? null);
       setQuotaScopes(summary["quota-scopes"] ?? []);
+      setKeyFound(summary.found !== false);
     } catch {
       if (myFetchId !== summaryFetchIdRef.current || controller.signal.aborted) return;
       setQuotaLimits(null);
       setQuotaScopes([]);
     } finally {
-      if (summaryAbortControllerRef.current === controller) {
+      if (summaryAbortControllerRef.current === controller && !controller.signal.aborted) {
         summaryAbortControllerRef.current = null;
+        setQuotaReady(true);
       }
+    }
+  }, []);
+
+  const fetchChart = useCallback(async (apiKey: string, days: number) => {
+    const trimmed = apiKey.trim();
+    if (!trimmed) return;
+    chartAbortControllerRef.current?.abort();
+    const controller = new AbortController();
+    chartAbortControllerRef.current = controller;
+    setChartLoading(true);
+    try {
+      const data = await fetchPublicChartData({ apiKey: trimmed, days, signal: controller.signal });
+      if (!controller.signal.aborted) setChartData(data);
+    } catch {
+      // 图表读不到时保留上一份；Key 本身有没有问题由请求明细那条请求说明。
+    } finally {
+      if (!controller.signal.aborted) setChartLoading(false);
     }
   }, []);
 
@@ -328,12 +334,16 @@ export function ApiKeyUsagePage() {
       setQueriedKey(next);
       // Drop previous key label immediately so a stale localStorage/account name cannot flash.
       setApiKeyName("");
-      setActiveTab("logs");
+      setActiveTab("usage");
       logFilters.reset();
       writeStoredUsageKey({ apiKey: next });
+      setQuotaReady(false);
+      setKeyFound(null);
+      setChartData(null);
       fetchLogs(next, 1);
+      void fetchChart(next, timeRange);
     },
-    [apiKeyInput, fetchLogs, logFilters.reset],
+    [apiKeyInput, fetchChart, fetchLogs, logFilters.reset, timeRange],
   );
 
   const handleLogout = useCallback(() => {
@@ -341,29 +351,36 @@ export function ApiKeyUsagePage() {
     setQueriedKey("");
     setApiKeyInput("");
     resetResults();
-    setKeyModalOpen(true);
+    setEntered(false);
+    setKeyModalOpen(false);
   }, [resetResults]);
 
   const handleRefresh = useCallback(() => {
     if (!queriedKey) return;
     void fetchQuotaLimits(queriedKey);
+    void fetchChart(queriedKey, timeRange);
     fetchLogs(queriedKey, 1);
-  }, [activeTab, fetchLogs, fetchQuotaLimits, queriedKey]);
+  }, [fetchChart, fetchLogs, fetchQuotaLimits, queriedKey, timeRange]);
+
+  // 首次加载由下面恢复上次的 Key 或提交表单触发，这里只管换时间范围、换筛选。
+  const settledRef = useRef(false);
+  useEffect(() => {
+    if (queriedKey && settledRef.current) fetchLogs(queriedKey, 1);
+  }, [timeRange, logFilters.filters]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (queriedKey && activeTab === "logs") {
-      void fetchQuotaLimits(queriedKey);
-      fetchLogs(queriedKey, 1);
-    }
-  }, [timeRange, logFilters.filters]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (queriedKey && settledRef.current) void fetchChart(queriedKey, timeRange);
+    settledRef.current = true;
+  }, [timeRange]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!bootstrap?.apiKey || restoredLookupFetchedRef.current) return;
     restoredLookupFetchedRef.current = true;
     void fetchQuotaLimits(bootstrap.apiKey);
     void fetchBillingOverview(bootstrap.apiKey);
+    void fetchChart(bootstrap.apiKey, timeRange);
     fetchLogs(bootstrap.apiKey, 1);
-  }, [bootstrap, fetchBillingOverview, fetchLogs, fetchQuotaLimits]);
+  }, [bootstrap, fetchBillingOverview, fetchChart, fetchLogs, fetchQuotaLimits, timeRange]);
 
   useEffect(() => {
     try {
@@ -386,234 +403,210 @@ export function ApiKeyUsagePage() {
   const showBillingTab = Boolean(
     billingOverview && (billingOverview.enabled || billingOverview.has_billing_info),
   );
-  const expiryMeta = useMemo(() => {
-    const iso = billingOverview?.target?.expires_at;
-    if (!iso) return null;
-    const ms = Date.parse(iso);
-    if (Number.isNaN(ms)) return null;
-    const diff = ms - Date.now();
-    const expired = diff <= 0;
-    const days = Math.max(1, Math.ceil(diff / (24 * 3600 * 1000)));
+  const now = lastUpdatedAt ?? Date.now();
+  const expiry = describeExpiry(billingOverview?.target?.expires_at, now, t);
+  const readings = useMemo(() => buildQuotaReadings(quotaLimits, quotaScopes, now), [quotaLimits, quotaScopes, now]);
+  const spend = useMemo(() => {
+    const today = localDateKey(new Date(now));
     return {
-      expired,
-      soon: !expired && diff <= 3 * 24 * 3600 * 1000,
-      days,
-      formatted: new Date(ms).toLocaleString(),
+      today: chartData ? (chartData.heatmap_series?.find((point) => point.date === today)?.cost ?? 0) : null,
+      recentDaily: recentDailySpend(chartData?.heatmap_series, now),
     };
-  }, [billingOverview]);
+  }, [chartData, now]);
+  const status = useServiceStatus(queriedKey && lastUpdatedAt !== null ? { apiKey: queriedKey, portal: false } : null);
+  const deckOutOfView = useOutOfView(deckRef, `${activeTab}|${queriedKey}`);
+
+  // 一次都没查成功过（Key 无效、网络不通）就留在输入页，把原因说在那里；别进到一个空的结果页。
+  const settled = Boolean(queriedKey) && lastUpdatedAt !== null && quotaReady;
+  const failed = Boolean(error) && lastUpdatedAt === null;
+  const missing =
+    settled && !loading && keyFound === false && stats.total === 0 && Object.keys(logFilters.filters).length === 0;
+  useEffect(() => {
+    if (missing) writeStoredUsageKey(null);
+    if (missing || failed) setEntered(false);
+    else if (settled) setEntered(true);
+  }, [failed, missing, settled]);
+  const hasResult = Boolean(queriedKey) && entered;
 
   const displayName = apiKeyName || (queriedKey ? t("apikey_lookup.unnamed_key") : "");
-  // 桌面端「请求日志」态锁定整屏高度，对齐控制台请求日志页：内部滚动 + 底部分页条始终贴底，彻底消除整页滚动割裂感。
-  const pinnedLogs = Boolean(queriedKey) && activeTab === "logs";
+  const nav: DeskNavItem<UsageTab>[] = [
+    { id: "usage", label: t("portal_desk.nav.usage"), icon: Gauge },
+    { id: "billing", label: t("apikey_lookup.billing_tab"), icon: Wallet },
+  ];
+  const navProps = { label: t("apikey_usage.title"), items: nav, active: activeTab, onChange: setActiveTab };
+  const showNav = hasResult && showBillingTab;
 
   return (
-    <PageBackground variant="app">
-      <div
-        className={cn(
-          "relative min-h-dvh bg-sn-workspace pt-14",
-          pinnedLogs && "md:flex md:h-dvh md:flex-col md:overflow-hidden",
-        )}
+    <div className="dk-page" data-dock={showNav && isPhone ? "" : undefined}>
+      <DeskTop
+        title={t("apikey_usage.title")}
+        testId="apikey-usage-header"
+        compact={hasResult}
+        center={showNav && !isPhone ? <DeskNav {...navProps} /> : null}
       >
-        <header
-          data-testid="apikey-usage-header"
-          className="fixed inset-x-0 top-0 z-30 border-b border-sn-line bg-sn-workspace"
-        >
-          <div className="mx-auto flex h-14 max-w-screen-xl items-center justify-between gap-3 px-4 sm:px-6">
-            <div className="flex min-w-0 items-center gap-2">
-              <LogoMark size={24} className="shrink-0" />
-              <span className="truncate whitespace-nowrap text-sm font-semibold tracking-tight text-sn-label sm:text-base">
-                {t("apikey_usage.title")}
-              </span>
-            </div>
-            <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-              {queriedKey ? (
-                <DropdownMenu.Root>
-                  <DropdownMenu.Trigger asChild>
-                    <button
-                      type="button"
-                      aria-label={displayName}
-                      data-testid="apikey-usage-key-menu"
-                      className="group inline-flex h-7 max-w-[36vw] items-center gap-1.5 rounded-lg border border-sn-line bg-sn-raised px-2 text-xs font-medium text-sn-label2 transition-[background-color,border-color,color,transform] duration-150 hover:border-sn-line-control hover:bg-sn-hover hover:text-sn-label active:scale-[0.98] sm:max-w-56 sm:text-sm"
-                    >
-                      <KeyRound size={14} className="shrink-0 text-sn-label3 transition-colors group-hover:text-sn-label" />
-                      <span className="min-w-0 truncate">{displayName}</span>
-                      <ChevronRight size={14} className="shrink-0 rotate-90 text-sn-label3 transition-transform duration-150 group-data-[state=open]:-rotate-90" />
-                    </button>
-                  </DropdownMenu.Trigger>
-                  <DropdownMenu.Portal>
-                    <DropdownMenu.Content align="end" sideOffset={8} className="min-w-44">
-                      <DropdownMenu.Item
-                        data-testid="apikey-usage-switch-key"
-                        onSelect={() => {
-                          setApiKeyInput(queriedKey);
-                          setKeyModalOpen(true);
-                        }}
-                      >
-                        <KeyRound size={14} />
-                        {t("apikey_usage.switch_key")}
-                      </DropdownMenu.Item>
-                      <DropdownMenu.Item data-testid="apikey-usage-logout" onSelect={handleLogout}>
-                        <LogOut size={14} />
-                        {t("apikey_usage.logout")}
-                      </DropdownMenu.Item>
-                    </DropdownMenu.Content>
-                  </DropdownMenu.Portal>
-                </DropdownMenu.Root>
-              ) : (
-                <Button
-                  size="sm"
-                  variant="primary"
-                  data-testid="apikey-usage-open-modal"
-                  onClick={() => setKeyModalOpen(true)}
-                >
-                  {t("apikey_lookup.query")}
-                </Button>
-              )}
-              <LanguageSelector size="sm" />
-              <ThemeToggleButton size="sm" />
-            </div>
-          </div>
-        </header>
+        {hasResult ? (
+          <>
+            <QuotaChip
+              readings={readings}
+              visible={deckOutOfView}
+              onClick={() => {
+                setActiveTab("usage");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+            />
+            <DropdownMenu.Root>
+              <DropdownMenu.Trigger asChild>
+                <button type="button" aria-label={displayName} data-testid="apikey-usage-key-menu" className="dk-who">
+                  <span>{displayName}</span>
+                  <ChevronDown size={14} />
+                </button>
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Portal>
+                <DropdownMenu.Content align="end" sideOffset={8} className="min-w-44">
+                  <DropdownMenu.Item
+                    data-testid="apikey-usage-switch-key"
+                    onSelect={() => {
+                      setApiKeyInput("");
+                      setKeyModalOpen(true);
+                    }}
+                  >
+                    <KeyRound size={16} />
+                    {t("apikey_usage.switch_key")}
+                  </DropdownMenu.Item>
+                  <DropdownMenu.Item data-testid="apikey-usage-logout" onSelect={handleLogout}>
+                    <LogOut size={16} />
+                    {t("apikey_usage.logout")}
+                  </DropdownMenu.Item>
+                </DropdownMenu.Content>
+              </DropdownMenu.Portal>
+            </DropdownMenu.Root>
+          </>
+        ) : (
+          <Link to="/apikey-lookup" className="dk-who">
+            <span>{t("portal_desk.to_portal")}</span>
+          </Link>
+        )}
+      </DeskTop>
 
-        <main
-          className={cn(
-            "mx-auto w-full max-w-screen-xl px-4 sm:px-6",
-            pinnedLogs
-              ? "flex flex-col gap-3 py-3 md:min-h-0 md:flex-1"
-              : "space-y-4 py-5",
-          )}
-        >
-          {error && queriedKey ? (
-            <Callout tone="danger" role="alert" className="shrink-0">
+      {!hasResult ? (
+        <main className="dk-wrap dk-main">
+          <KeyEntry
+            value={apiKeyInput}
+            error={error ?? (missing ? t("portal_desk.entry.key_not_found") : null)}
+            loading={loading || (Boolean(queriedKey) && !settled && !failed)}
+            onChange={(value) => {
+              setApiKeyInput(value);
+              if (queriedKey) {
+                setQueriedKey("");
+                resetResults();
+              }
+            }}
+            onSubmit={handleSubmit}
+          />
+        </main>
+      ) : (
+        <main className="dk-wrap dk-main">
+          <div className="dk-notices">
+          {error ? (
+            <Callout tone="danger" role="alert">
               {error}
             </Callout>
           ) : null}
+          {keyFound === false ? (
+            <Callout tone="warning">
+              {t("portal_desk.key_disabled")}
+            </Callout>
+          ) : null}
+          <ServiceNotice status={status} />
+          </div>
 
-          {queriedKey ? (
+          {activeTab === "usage" ? (
             <>
-              <LookupResultsToolbar
-                t={t}
-                activeTab={activeTab as ApiKeyLookupTab}
-                setActiveTab={(value) => {
-                  if (value === "logs" || value === "billing") {
-                    setActiveTab(value);
-                  }
-                }}
-                timeRange={timeRange}
-                setTimeRange={setTimeRange}
-                handleRefresh={handleRefresh}
-                loading={loading}
-                chartLoading={false}
-                modelsLoading={false}
-                quotaLimits={quotaLimits}
-                quotaScopes={quotaScopes}
-                showBillingTab={showBillingTab}
-                tabs={showBillingTab ? ["logs", "billing"] : ["logs"]}
-                pinned={pinnedLogs}
-              />
-
-              {activeTab !== "billing" && (expiryMeta || billingOverview?.enabled) ? (
-                <div data-testid="apikey-usage-billing-banner" className="shrink-0">
-                  <Callout
-                    tone={expiryMeta?.expired ? "danger" : expiryMeta?.soon ? "warning" : "neutral"}
-                    icon={expiryMeta ? <CalendarClock size={16} /> : <Wallet size={16} />}
-                    actions={
+              <div className="dk-hero" data-solo={status?.enabled ? undefined : ""}>
+                <div ref={deckRef}>
+                  <QuotaTank
+                    readings={readings}
+                    spend={spend}
+                    service={keyFound === false ? "down" : overallState(status)}
+                    loading={!quotaReady}
+                    refreshing={loading || chartLoading}
+                    onRefresh={handleRefresh}
+                    expiry={expiry}
+                    now={now}
+                    expiryAction={
                       showBillingTab ? (
                         <Button
-                          size="xs"
-                          variant={expiryMeta?.expired ? "primary" : "secondary"}
+                          size="sm"
+                          variant={expiry?.expired || expiry?.soon ? "primary" : "secondary"}
+                          data-testid="apikey-usage-renew"
                           onClick={() => setActiveTab("billing")}
                         >
-                          <Wallet size={12} />
                           {t("billing.view_plans_and_renew")}
                         </Button>
                       ) : undefined
                     }
-                  >
-                    {expiryMeta
-                      ? expiryMeta.expired
-                        ? t("billing.expiry_banner_expired", { date: expiryMeta.formatted })
-                        : t("billing.expiry_banner_active", {
-                            date: expiryMeta.formatted,
-                            days: expiryMeta.days,
-                          })
-                      : t("billing.key_banner_plans_available", {
-                          count: billingOverview?.target.plans.length ?? 0,
-                        })}
-                  </Callout>
+                  />
                 </div>
-              ) : null}
-
-              {activeTab === "logs" ? (
-                <PublicLogsSection
-                  logFilters={logFilters}
-                  identity="none"
-                  stats={stats}
-                  lastUpdatedAt={lastUpdatedAt}
-                  loading={loading}
-                  rows={rows}
-                  currentPage={currentPage}
-                  totalCount={totalCount}
-                  pageSize={pageSize}
-                  onPageChange={handlePageChange}
-                  onPageSizeChange={handlePageSizeChange}
-                />
-              ) : null}
-
-              {activeTab === "billing" && showBillingTab ? (
-                <Reveal>
-                  <Suspense
-                    fallback={<SkeletonSection rows={4} label={t("common.loading")} />}
-                  >
-                    <KeyBillingPanel
-                      apiKey={queriedKey}
-                      initialOverview={billingOverview}
-                      onOverviewUpdated={setBillingOverview}
-                      onOrderFulfilled={() => {
-                        void fetchBillingOverview(queriedKey);
-                        void fetchQuotaLimits(queriedKey);
-                      }}
-                    />
-                  </Suspense>
-                </Reveal>
-              ) : null}
-
-            </>
-          ) : (
-            <div
-              data-testid="apikey-usage-empty"
-              className="sn-fade-up mx-auto flex min-h-[calc(100dvh-10rem)] max-w-md items-center justify-center"
-            >
-              <EmptyState
-                icon={<LogoMark size={32} className="shrink-0" />}
-                title={t("apikey_usage.empty_title")}
-                description={t("apikey_usage.empty_desc")}
-                action={
-                  <Button variant="primary" onClick={() => setKeyModalOpen(true)}>
-                    {t("apikey_lookup.query")}
-                  </Button>
-                }
+                {status?.enabled ? <ServicePanel status={status} /> : null}
+              </div>
+              <SpendSection
+                data={chartData}
+                loading={chartLoading || (loading && !chartData)}
+                days={timeRange}
+                rangeControl={<RangeSwitch value={timeRange} onChange={setTimeRange} />}
+                showKeys={false}
+                showYear={false}
+                now={now}
               />
-            </div>
-          )}
-        </main>
+              <RequestLedger
+                title={t("portal_desk.ledger_title")}
+                logFilters={logFilters}
+                identity="none"
+                stats={stats}
+                lastUpdatedAt={lastUpdatedAt}
+                loading={loading}
+                rows={rows}
+                page={currentPage}
+                pageSize={pageSize}
+                total={totalCount}
+                onPageChange={handlePageChange}
+                onPageSizeChange={handlePageSizeChange}
+                rangeControl={<RangeSwitch value={timeRange} onChange={setTimeRange} />}
+              />
+            </>
+          ) : null}
 
-        <ApiKeyUsageKeyModal
-          t={t}
-          open={keyModalOpen}
-          value={apiKeyInput}
-          error={error && !queriedKey ? error : null}
-          loading={loading}
-          onChange={(value) => {
-            setApiKeyInput(value);
-            setError(null);
-          }}
-          onSubmit={handleSubmit}
-          // 没有已查询的 Key 时也允许关闭：顶栏和空状态里都有「查询」按钮能再打开，
-          // 以前这里忽略关闭，右上角的关闭按钮点了没有任何反应。
-          onClose={() => setKeyModalOpen(false)}
-        />
-      </div>
-    </PageBackground>
+          {activeTab === "billing" && showBillingTab ? (
+            <Suspense fallback={<SkeletonSection rows={4} label={t("common.loading")} />}>
+              <KeyBillingPanel
+                apiKey={queriedKey}
+                initialOverview={billingOverview}
+                onOverviewUpdated={setBillingOverview}
+                onOrderFulfilled={() => {
+                  void fetchBillingOverview(queriedKey);
+                  void fetchQuotaLimits(queriedKey);
+                }}
+              />
+            </Suspense>
+          ) : null}
+        </main>
+      )}
+
+      {showNav && isPhone ? <DeskDock {...navProps} /> : null}
+
+      <ApiKeyUsageKeyModal
+        t={t}
+        open={keyModalOpen}
+        value={apiKeyInput}
+        error={keyModalOpen ? error : null}
+        loading={loading}
+        onChange={(value) => {
+          setApiKeyInput(value);
+          setError(null);
+        }}
+        onSubmit={handleSubmit}
+        onClose={() => setKeyModalOpen(false)}
+      />
+    </div>
   );
 }

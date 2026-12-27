@@ -27,13 +27,12 @@ const repoViolations = scannedFiles.flatMap((file) =>
  * - 新增代码不得往这里追加条目，应直接按 spec.md 修复。
  */
 const UI_GRID_ALLOWLIST: readonly AllowlistEntry[] = [
-  // --- 规则 1：图标尺寸（12 处，均为空状态、结果弹窗或失效路由大图标） ---
+  // --- 规则 1：图标尺寸（11 处，均为空状态、结果弹窗或失效路由大图标） ---
   { rule: "icon-size", file: "apps/admin-panel/src/app/AppRouter.tsx", match: "<Icon size={48}>", reason: "失效路由提示页顶部大图标" },
   { rule: "icon-size", file: "features/access-policy/components/ModelRoutesEditor.tsx", match: "<Route size={28}>", reason: "EmptyState 空状态插画图标" },
   { rule: "icon-size", file: "features/access-policy/components/ModelRulesEditor.tsx", match: "<Boxes size={28}>", reason: "EmptyState 空状态插画图标" },
   { rule: "icon-size", file: "features/portal-billing/CheckoutQrModal.tsx", match: "<CheckCircle2 size={44}>", reason: "支付成功结果弹窗大图标" },
   { rule: "icon-size", file: "features/portal-billing/CheckoutQrModal.tsx", match: "<XCircle size={40}>", reason: "支付失败/过期结果弹窗大图标" },
-  { rule: "icon-size", file: "pages/api-key-lookup/components/ModelsTabContent.tsx", match: "<Store size={28}>", reason: "EmptyState 空状态插画图标" },
   { rule: "icon-size", file: "pages/api-key-lookup/components/PortalWordsTab.tsx", match: "<ShieldOff size={32}>", reason: "EmptyState 无权限空状态大图标" },
   { rule: "icon-size", file: "pages/billing/BillingPage.tsx", match: "<Wallet size={28}>", reason: "EmptyState 后端不支持提示大图标" },
   { rule: "icon-size", file: "pages/billing/PlansTab.tsx", match: "<Coins size={28}>", reason: "EmptyState 空状态插画图标" },
@@ -41,11 +40,7 @@ const UI_GRID_ALLOWLIST: readonly AllowlistEntry[] = [
   { rule: "icon-size", file: "pages/end-users/components/EndUserEditModal.tsx", match: "<ShieldCheck size={28}>", reason: "EmptyState 空状态插画图标" },
   { rule: "icon-size", file: "pages/model-plaza/ModelPlazaPage.tsx", match: "<Store size={28}>", reason: "EmptyState 空状态插画图标" },
 
-  // --- 规则 4a：pages/ 中直接使用 h1/h2（9 处，均为独立/展示页或配置分组锚点） ---
-  { rule: "page-heading", file: "pages/api-key-lookup/components/landing/LandingClosing.tsx", match: "<h2> <h2", reason: "对外展示型落地页收尾标题，非管理页 PageHeader" },
-  { rule: "page-heading", file: "pages/api-key-lookup/components/landing/LandingHero.tsx", match: "<h1> <h1", reason: "对外展示型落地页首屏主标题，非管理页 PageHeader" },
-  { rule: "page-heading", file: "pages/api-key-lookup/components/landing/LandingSectionHead.tsx", match: "<h2> <h2", reason: "对外展示型落地页分节标题，非管理页 PageHeader" },
-  { rule: "page-heading", file: "pages/api-key-lookup/components/PortalLoginForm.tsx", match: "<h2> <h2", reason: "独立门户登录卡片标题，非管理页 PageHeader" },
+  // --- 规则 4a：pages/ 中直接使用 h1/h2（5 处，均为独立/展示页或配置分组锚点） ---
   { rule: "page-heading", file: "pages/billing-pay/PublicPayPage.tsx", match: "<h1> <h1", reason: "对外独立支付页标题，非管理面板外壳页" },
   { rule: "page-heading", file: "pages/change-password/ChangePasswordPage.tsx", match: "<h1> <h1", reason: "独立改密流程页主标题，非管理面板外壳页" },
   { rule: "page-heading", file: "pages/config/visual/VisualConfigEditor.tsx", match: "<h2> <h2", reason: "可视化配置分组区块标题（aria-labelledby 锚点）" },

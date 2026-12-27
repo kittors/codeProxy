@@ -78,6 +78,8 @@ export interface ConfigCapabilities {
   nodeMetrics: boolean;
   /** 租户级支付与收款配置（/billing/*）。 */
   billing: boolean;
+  /** 向门户用户公开服务状态、账号池剩余和公告（/service-status）。 */
+  serviceStatus: boolean;
 }
 
 export function readConfigCapabilities(
@@ -95,5 +97,6 @@ export function readConfigCapabilities(
     privacyMasking: capabilities["privacy-masking"] === true,
     nodeMetrics: capabilities["node-metrics"] === true,
     billing: capabilities["billing"] === true,
+    serviceStatus: capabilities["service-status"] === true,
   };
 }

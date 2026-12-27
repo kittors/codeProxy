@@ -426,7 +426,7 @@ test.describe("sensitive words in the portal", () => {
     const backend = new FakeWordBackend();
     await mockPortal(page, backend, false);
     await page.goto("/#/apikey-lookup");
-    await expect(page.getByRole("tab", { name: "管理 API Key" })).toBeVisible();
+    await expect(page.getByRole("tab", { name: "我的 Key" })).toBeVisible();
     await expect(page.getByRole("tab", { name: "敏感词" })).toHaveCount(0);
   });
 });

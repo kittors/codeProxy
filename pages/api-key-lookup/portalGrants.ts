@@ -1,4 +1,4 @@
-import type { ApiKeyLookupTab } from "./components/LookupResultsToolbar";
+import type { ApiKeyLookupTab } from "./tabs";
 
 /**
  * 门户账号从 /v0/portal/auth/me 拿到的、和标签有关的两件事。

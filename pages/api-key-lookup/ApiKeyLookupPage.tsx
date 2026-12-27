@@ -11,41 +11,55 @@ import {
 } from "@code-proxy/api-client";
 import type { LoginFailure } from "@features/login-lock";
 import { describeLoginFailure } from "../login/loginErrors";
-import { Callout, Modal, PageBackground, Reveal, SecretRevealModal, useTheme } from "@code-proxy/ui";
+import { Button, Callout, GitHubRepoLink, Modal, SecretRevealModal } from "@code-proxy/ui";
+import { FileText, Gauge, Key, Layers, ShieldAlert, ShieldCheck, Wallet } from "@code-proxy/ui/icons";
 import { PortalAccessFreezes } from "@features/access-freeze";
 import type { TimeRange } from "@features/monitor-widgets/monitor-constants";
+import {
+  DeskDock,
+  DeskNav,
+  DeskTop,
+  QuotaChip,
+  RangeSwitch,
+  RequestLedger,
+  ServiceNotice,
+  buildQuotaReadings,
+  localizeLookupError,
+  useDeskSkin,
+  useIsPhone,
+  useServiceStatus,
+  type DeskNavItem,
+} from "@features/portal-desk";
 import {
   fetchAvailableModels,
   fetchPublicChartData,
   fetchPublicLogs,
   fetchPublicUsageSummary,
   type PublicModelItem,
-} from "./api";
-import { LookupHeader } from "./components/LookupHeader";
-import { PortalChangePasswordModal } from "./components/PortalChangePasswordModal";
-import { PortalDeleteKeyModal } from "./components/PortalDeleteKeyModal";
-import { PortalLoginForm } from "./components/PortalLoginForm";
-import { PortalKeyPeriodQuotaResetModal } from "./components/PortalKeyPeriodQuotaResetModal";
-import { PortalKeyEditor, type PortalKeyEditorState } from "./components/PortalKeyEditor";
-import { LookupEmptyState } from "./components/LookupEmptyState";
-import { LookupResultsToolbar, type ApiKeyLookupTab } from "./components/LookupResultsToolbar";
-import { isPinnedLookupTab, lookupMainClassName, lookupShellClassName } from "./lookupLayout";
-import { ManageKeysTabContent } from "./components/ManageKeysTabContent";
-import { ModelsTabContent } from "./components/ModelsTabContent";
-import { OperationalKeyRequired } from "./components/OperationalKeyRequired";
-import { PortalSelfServiceTabs } from "./components/PortalSelfServiceTabs";
-import { NO_PORTAL_GRANTS, portalGrantsOf, portalTabAvailable, type PortalGrants } from "./portalGrants";
-import { PublicLogsSection } from "./components/PublicLogsSection";
-import { UsageTabSection } from "./components/UsageTabSection";
-import { useApiKeyLookupCharts } from "./hooks/useApiKeyLookupCharts";
-import { usePublicLogFilters } from "./hooks/usePublicLogFilters";
-import { toLogRow } from "./toLogRow";
+} from "@features/portal-desk/data/publicUsageApi";
+import { toLogRow } from "@features/portal-desk/data/toLogRow";
 import type {
   ChartDataResponse,
   PublicLogItem,
   PublicQuotaScope,
   PublicUsageLimits,
-} from "./types";
+} from "@features/portal-desk/data/types";
+import { usePublicLogFilters } from "@features/portal-desk/data/usePublicLogFilters";
+import { AccountMenu } from "./components/AccountMenu";
+import { ManageKeysTabContent } from "./components/ManageKeysTabContent";
+import { ModelsTabContent } from "./components/ModelsTabContent";
+import { PortalChangePasswordModal } from "./components/PortalChangePasswordModal";
+import { PortalDeleteKeyModal } from "./components/PortalDeleteKeyModal";
+import { PortalKeyEditor, type PortalKeyEditorState } from "./components/PortalKeyEditor";
+import { PortalKeyPeriodQuotaResetModal } from "./components/PortalKeyPeriodQuotaResetModal";
+import { PortalLanding } from "./components/PortalLanding";
+import { PortalLoginForm } from "./components/PortalLoginForm";
+import { PortalRouteTimeline } from "./components/PortalRouteTimeline";
+import { PortalSelfServiceTabs } from "./components/PortalSelfServiceTabs";
+import { UsageTab } from "./components/UsageTab";
+import { NO_PORTAL_GRANTS, portalGrantsOf, portalTabAvailable, type PortalGrants } from "./portalGrants";
+import { isPinnedLookupTab, type ApiKeyLookupTab } from "./tabs";
+import "./styles/portal.css";
 import {
   clearStoredChartCache,
   readStoredChartCache,
@@ -55,60 +69,13 @@ import {
   writeStoredModelsCache,
 } from "./lookupCache";
 
-const DEFAULT_PAGE_SIZE = 50;
+const DEFAULT_PAGE_SIZE = 20;
 
 type UsageLookupSubject =
   | { mode: "portal"; apiKey: ""; cacheKey: string }
   | { mode: "legacy"; apiKey: string; cacheKey: string };
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
-
-const extractServerErrorMessage = (raw: unknown): string => {
-  if (raw instanceof Error) return extractServerErrorMessage(raw.message);
-  const text = typeof raw === "string" ? raw.trim() : "";
-  if (!text) return "";
-  try {
-    const parsed = JSON.parse(text) as unknown;
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-      const record = parsed as Record<string, unknown>;
-      const errorValue =
-        typeof record.error === "string"
-          ? record.error
-          : typeof record.message === "string"
-            ? record.message
-            : "";
-      if (errorValue.trim()) return errorValue.trim();
-    }
-  } catch {
-    // ignore JSON parse errors
-  }
-  return text;
-};
-
-const localizeLookupError = (
-  t: (key: string, options?: Record<string, unknown>) => string,
-  raw: unknown,
-  fallbackKey: string,
-): string => {
-  const message = extractServerErrorMessage(raw);
-  const normalized = message.toLowerCase();
-
-  if (!message) return t(fallbackKey);
-
-  if (
-    normalized.includes("invalid api key") ||
-    normalized.includes("invalid apikey") ||
-    normalized.includes("invalid token") ||
-    normalized.includes("unauthorized")
-  ) {
-    return t("apikey_lookup.error_invalid_api_key");
-  }
-
-  if (normalized.includes("missing management key")) {
-    return t("apikey_lookup.error_missing_management_key");
-  }
-  return message;
-};
 
 const readLegacyLookupKeyFromUrl = (): string => {
   try {
@@ -122,49 +89,10 @@ const readLegacyLookupKeyFromUrl = (): string => {
 
 export function ApiKeyLookupPage() {
   const { t } = useTranslation();
-  const {
-    state: { mode },
-  } = useTheme();
-  const isDark = mode === "dark";
-
-  const [compact, setCompact] = useState(() => window.innerWidth < 700);
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 699px)");
-    const handler = (e: MediaQueryListEvent) => setCompact(e.matches);
-    setCompact(mq.matches);
-    mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
-  }, []);
-
-  // 向上滚动内容时顶栏自然收起，给 sticky tabs 让出视口；回到顶部附近再展开。
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
-  useEffect(() => {
-    const HIDE_AFTER = 28;
-    const SHOW_BELOW = 12;
-    let frame = 0;
-    const syncHeader = () => {
-      frame = 0;
-      const y = window.scrollY || document.documentElement.scrollTop || 0;
-      setHeaderCollapsed((prev) => {
-        if (y > HIDE_AFTER) return true;
-        if (y < SHOW_BELOW) return false;
-        return prev;
-      });
-    };
-    const onScroll = () => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(syncHeader);
-    };
-    syncHeader();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (frame) window.cancelAnimationFrame(frame);
-    };
-  }, []);
+  useDeskSkin();
+  const isPhone = useIsPhone();
 
   const initialLookupKey = useMemo(() => readLegacyLookupKeyFromUrl(), []);
-  const [, setApiKeyInput] = useState(initialLookupKey);
   const [queriedKey, setQueriedKey] = useState(initialLookupKey);
   const [operationalKeyId, setOperationalKeyId] = useState("");
   const [apiKeyName, setApiKeyName] = useState("");
@@ -198,7 +126,7 @@ export function ApiKeyLookupPage() {
     return apiKey ? { mode: "legacy", apiKey, cacheKey: apiKey } : null;
   }, [portalUser, queriedKey]);
   const usageReady = usageSubject !== null;
-  // ponytail: landing first; open login only via CTA / header
+  // 添加账号用弹窗；没登录时登录就在落地页上。
   const [loginModalOpen, setLoginModalOpen] = useState(false);
 
   // ── Tab state ──
@@ -222,6 +150,10 @@ export function ApiKeyLookupPage() {
   const [chartLoading, setChartLoading] = useState(false);
   const [quotaLimits, setQuotaLimits] = useState<PublicUsageLimits | null>(null);
   const [quotaScopes, setQuotaScopes] = useState<PublicQuotaScope[]>([]);
+  const [quotaReady, setQuotaReady] = useState(false);
+  // 额度、节奏、到期都按上次读到数据的时刻算；用渲染时刻的话每次重绘都会变。
+  const [readAt, setReadAt] = useState(() => Date.now());
+  const [deckVisible, setDeckVisible] = useState(false);
   const chartCacheRef = useRef<Record<string, ChartDataResponse>>({});
   const portalKeySyncIdRef = useRef(0);
   const chartAbortControllerRef = useRef<AbortController | null>(null);
@@ -298,7 +230,6 @@ export function ApiKeyLookupPage() {
         logFilters.readResponse(resp);
         setLastUpdatedAt(Date.now());
         setApiKeyName(resp.api_key_name?.trim() ?? "");
-        setLoginModalOpen(false);
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return;
         if (myFetchId !== fetchIdRef.current) return;
@@ -341,8 +272,10 @@ export function ApiKeyLookupPage() {
       setQuotaLimits(null);
       setQuotaScopes([]);
     } finally {
-      if (summaryAbortControllerRef.current === controller) {
+      if (summaryAbortControllerRef.current === controller && !controller.signal.aborted) {
         summaryAbortControllerRef.current = null;
+        setReadAt(Date.now());
+        setQuotaReady(true);
       }
     }
   }, []);
@@ -358,7 +291,6 @@ export function ApiKeyLookupPage() {
         const cachedName = cached.api_key_name?.trim() ?? "";
         if (cachedName) setApiKeyName(cachedName);
         setChartData(cached);
-        setLoginModalOpen(false);
       }
 
       chartAbortControllerRef.current?.abort();
@@ -383,7 +315,6 @@ export function ApiKeyLookupPage() {
         const nextName = data.api_key_name?.trim() ?? "";
         if (nextName) setApiKeyName(nextName);
         setChartData(data);
-        setLoginModalOpen(false);
       } catch (err) {
         if (controller.signal.aborted || myFetchId !== chartFetchIdRef.current) return;
         if (!cached) {
@@ -500,11 +431,7 @@ export function ApiKeyLookupPage() {
     );
   }, [fetchChartDataFn, initialLookupKey, portalUser, timeRange]);
 
-  const handleApiKeyInputChange = useCallback((value: string) => {
-    setApiKeyInput(value);
-    setError(null);
-    if (value.trim()) return;
-
+  const clearLookup = useCallback(() => {
     abortControllerRef.current?.abort();
     fetchIdRef.current += 1;
     paginationInFlightRef.current = false;
@@ -522,6 +449,7 @@ export function ApiKeyLookupPage() {
     setChartData(null);
     setQuotaLimits(null);
     setQuotaScopes([]);
+    setQuotaReady(false);
 
     setRawItems([]);
     setTotalCount(0);
@@ -540,9 +468,7 @@ export function ApiKeyLookupPage() {
     const plain = secret.key?.trim();
     if (!plain) return;
     setOperationalKeyId(keyId);
-    setApiKeyInput(plain);
     setQueriedKey(plain);
-    setLoginModalOpen(false);
   }, []);
 
   // Avoid landing flash while a stored portal session is still hydrating.
@@ -687,10 +613,10 @@ export function ApiKeyLookupPage() {
     setPortalUser(null);
     setPortalKeys([]);
     setOperationalKeyId("");
-    handleApiKeyInputChange("");
+    clearLookup();
     setLoginModalOpen(false);
     setSavedPortalAccounts(portalApi.listSavedAccounts());
-  }, [handleApiKeyInputChange]);
+  }, [clearLookup]);
 
   const handleAddAccount = useCallback(() => {
     // Keep current session/UI visible; only open login for the next account.
@@ -721,7 +647,6 @@ export function ApiKeyLookupPage() {
 
       setPortalSessionPending(true);
       setOperationalKeyId("");
-      setApiKeyInput("");
       setQueriedKey("");
       setApiKeyName("");
       setPortalKeys([]);
@@ -738,6 +663,7 @@ export function ApiKeyLookupPage() {
       logFilters.reset();
       setQuotaLimits(null);
       setQuotaScopes([]);
+      setQuotaReady(false);
 
       // Prefill usage from this account's cache; cold accounts still skeleton.
       const nextChartKey = `account:${target.user.id}|${timeRange}`;
@@ -772,7 +698,9 @@ export function ApiKeyLookupPage() {
         portalApi.clearSession();
         setPortalUser(null);
         setChartData(null);
-        setLoginModalOpen(true);
+        // 回到落地页，登录就在那里；把要切过去的账号填好，只差密码。
+        setLoginUsername(target.user.username);
+        setLoginPassword("");
       } finally {
         setPortalSessionPending(false);
         setSavedPortalAccounts(portalApi.listSavedAccounts());
@@ -793,6 +721,24 @@ export function ApiKeyLookupPage() {
     }
   }, []);
 
+  const rotateOwnedKey = useCallback(
+    (key: EndUserAPIKey) => {
+      setPortalKeysBusy(true);
+      void portalApi
+        .rotateKey(key.id)
+        .then(async (res) => {
+          if (res.plaintext_key) {
+            setSecretOnce(res.plaintext_key);
+            setOperationalKeyId(key.id);
+            setQueriedKey(res.plaintext_key);
+          }
+          await refreshPortalKeys();
+        })
+        .finally(() => setPortalKeysBusy(false));
+    },
+    [refreshPortalKeys],
+  );
+
   const syncPortalKeys = useCallback(async () => {
     const syncId = portalKeySyncIdRef.current + 1;
     portalKeySyncIdRef.current = syncId;
@@ -807,28 +753,26 @@ export function ApiKeyLookupPage() {
       const activeKey = items.find((item) => item.id === operationalKeyId && !item.disabled);
       const nextKey = activeKey ?? items.find((item) => !item.disabled);
       if (!nextKey) {
-        handleApiKeyInputChange("");
+        clearLookup();
         return;
       }
       const secret = await portalApi.keySecret(nextKey.id);
       if (syncId !== portalKeySyncIdRef.current) return;
       const plaintext = secret.key?.trim();
       if (!plaintext) {
-        handleApiKeyInputChange("");
+        clearLookup();
         return;
       }
       setOperationalKeyId(nextKey.id);
-      setApiKeyInput(plaintext);
       setQueriedKey(plaintext);
-      setLoginModalOpen(false);
     } catch {
       // Once the authoritative key list was loaded, never retain a secret that
       // could have been revoked by a concurrent management-side mutation.
-      if (syncId === portalKeySyncIdRef.current && listed) handleApiKeyInputChange("");
+      if (syncId === portalKeySyncIdRef.current && listed) clearLookup();
     } finally {
       if (syncId === portalKeySyncIdRef.current) setPortalKeysLoading(false);
     }
-  }, [handleApiKeyInputChange, operationalKeyId]);
+  }, [clearLookup, operationalKeyId]);
 
   useEffect(() => {
     if (activeTab !== "keys" || !portalUser || portalUser.must_change_password) return;
@@ -896,37 +840,11 @@ export function ApiKeyLookupPage() {
     }
   }, [initialLookupKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const {
-    chartStats,
-    apiKeyMetric,
-    setApiKeyMetric,
-    apiKeyDistributionData,
-    apiKeyDistributionOption,
-    apiKeyDistributionLegend,
-    modelMetric,
-    setModelMetric,
-    heatmapSeries,
-    dailyLegendSelected,
-    dailySeries,
-    dailyTrendOption,
-    toggleDailyLegend,
-    dailyLegendAvailability,
-    modelDistributionData,
-    modelDistributionOption,
-    modelDistributionLegend,
-  } = useApiKeyLookupCharts({
-    chartData,
-    compact,
-    isDark,
-    t,
-  });
-
   const displayName =
     portalUser?.display_name ||
     portalUser?.username ||
     apiKeyName ||
     (queriedKey ? t("apikey_lookup.unnamed_key") : "");
-  const extraKeyCount = Math.max(0, portalKeys.length - 1);
   const switchablePortalAccounts = useMemo(() => {
     if (!portalUser) return savedPortalAccounts;
     const currentKey =
@@ -951,260 +869,297 @@ export function ApiKeyLookupPage() {
     return [currentEntry, ...others];
   }, [portalUser, savedPortalAccounts]);
 
-  // Landing CTA opens login; always allow dismiss (backdrop / Esc / X).
-  // Keep results UI when the add-account login modal is open over an active session.
   const closeLoginModal = useCallback(() => {
     setLoginModalOpen(false);
   }, []);
+
+  const readings = useMemo(() => buildQuotaReadings(quotaLimits, quotaScopes, readAt), [quotaLimits, quotaScopes, readAt]);
+  const status = useServiceStatus(
+    portalUser
+      ? portalUser.must_change_password
+        ? null
+        : { apiKey: "", portal: true, accountId: portalUser.id }
+      : queriedKey
+        ? { apiKey: queriedKey, portal: false }
+        : null,
+  );
+
+  // 会话还在恢复时就按登录后的样子画，读到数据再填进去，不先闪一下落地页。
+  const signedIn = Boolean(queriedKey || portalUser || portalSessionPending);
+  const pinned = signedIn && isPinnedLookupTab(activeTab);
+  const openTab = useCallback((tab: ApiKeyLookupTab) => {
+    setActiveTab(tab);
+    window.scrollTo({ top: 0 });
+  }, []);
+
+  const account = Boolean(portalUser) || portalSessionPending;
+  const nav: DeskNavItem<ApiKeyLookupTab>[] = [
+    { id: "usage", label: t("portal_desk.nav.usage"), icon: Gauge },
+    { id: "logs", label: t("portal_desk.nav.requests"), short: t("portal_desk.nav.requests_short"), icon: FileText },
+  ];
+  if (account) nav.push({ id: "keys", label: t("portal_desk.nav.keys"), icon: Key });
+  nav.push({ id: "models", label: t("portal_desk.nav.models"), short: t("portal_desk.nav.models_short"), icon: Layers });
+  if (portalUser && portalGrants.billing) {
+    nav.push({ id: "billing", label: t("portal_desk.nav.billing_full"), short: t("portal_desk.nav.billing"), icon: Wallet });
+  }
+  if (portalUser && portalGrants.words) {
+    nav.push({ id: "words", label: t("apikey_lookup.words_tab"), icon: ShieldAlert });
+  }
+  if (portalUser && portalGrants.privacyMasking) {
+    nav.push({ id: "privacy", label: t("apikey_lookup.privacy_tab"), icon: ShieldCheck });
+  }
+  const navProps = { label: t("apikey_lookup.title"), items: nav, active: activeTab, onChange: openTab };
+
+  const loginForm = (inDialog: boolean) => (
+    <PortalLoginForm
+      t={t}
+      username={loginUsername}
+      password={loginPassword}
+      showPassword={showLoginPassword}
+      error={loginError}
+      busy={loginBusy}
+      autoFocus={inDialog}
+      onUsernameChange={setLoginUsername}
+      onPasswordChange={setLoginPassword}
+      onTogglePassword={() => setShowLoginPassword((value) => !value)}
+      onSubmit={() => void handlePortalLogin()}
+    />
+  );
 
   // ================================================================
   //  Render
   // ================================================================
 
-  const showLanding = !queriedKey && !portalUser && !portalSessionPending && !error;
-  const pinnedTab = isPinnedLookupTab(activeTab);
-
   return (
-    <PageBackground variant={showLanding ? "landing" : "app"}>
-      <div className={lookupShellClassName(showLanding, pinnedTab)}>
-        <LookupHeader
-          t={t}
-          showLanding={showLanding}
-          collapsed={headerCollapsed && !showLanding}
-          scrolled={headerCollapsed}
-          hasAccount={Boolean(queriedKey || portalUser)}
-          displayName={displayName}
-          extraKeyCount={extraKeyCount}
-          portalUser={portalUser}
-          switchablePortalAccounts={switchablePortalAccounts}
-          onLogin={() => setLoginModalOpen(true)}
-          onLogout={handleLogout}
-          onAddAccount={handleAddAccount}
-          onChangePassword={() => setChangePasswordOpen(true)}
-          onSwitchAccount={(accountKey) => void handleSwitchAccount(accountKey)}
-          suppressAccountMenuFocusRestoreRef={suppressAccountMenuFocusRestoreRef}
-        />
-
-        <main
-          className={lookupMainClassName(showLanding, pinnedTab)}
-        >
-          {/* Error */}
-          {error && (
-            <Callout tone="danger" role="alert">
-              {error}
-            </Callout>
-          )}
-
-          {/* Results: portal keys tab can show without an activated key */}
-          {(queriedKey || portalUser) && !error && (
-            <>
-              {portalUser ? <PortalAccessFreezes enabled={portalCaps.accessFreezes} accountId={portalUser.id} /> : null}
-              <LookupResultsToolbar
-                t={t}
-                activeTab={activeTab} setActiveTab={setActiveTab}
-                timeRange={timeRange} setTimeRange={setTimeRange}
-                handleRefresh={handleRefresh}
-                loading={loading || portalKeysLoading} chartLoading={chartLoading} modelsLoading={modelsLoading}
-                quotaLimits={quotaLimits} quotaScopes={quotaScopes}
-                showKeysTab={Boolean(portalUser)}
-                showBillingTab={Boolean(portalUser) && portalGrants.billing}
-                showWordsTab={Boolean(portalUser) && portalGrants.words}
-                showPrivacyTab={Boolean(portalUser) && portalGrants.privacyMasking}
-                pinned={pinnedTab}
+    <div className="dk-page" data-dock={signedIn && isPhone ? "" : undefined} data-pinned={pinned ? "" : undefined}>
+      <DeskTop
+        title="CliRelay"
+        testId="apikey-lookup-header"
+        compact={signedIn}
+        center={signedIn && !isPhone ? <DeskNav {...navProps} /> : null}
+      >
+        {signedIn ? (
+          <>
+            <QuotaChip readings={readings} visible={!deckVisible} onClick={() => openTab("usage")} />
+            {displayName ? (
+              <AccountMenu
+                displayName={displayName}
+                portalUser={portalUser}
+                accounts={switchablePortalAccounts}
+                onLogout={handleLogout}
+                onAddAccount={handleAddAccount}
+                onChangePassword={() => setChangePasswordOpen(true)}
+                onSwitchAccount={(accountKey) => void handleSwitchAccount(accountKey)}
+                suppressFocusRestoreRef={suppressAccountMenuFocusRestoreRef}
               />
+            ) : null}
+          </>
+        ) : null}
+        {isPhone ? null : <GitHubRepoLink variant="topbar" />}
+      </DeskTop>
 
-              {activeTab === "usage" && usageReady ? (
-                <UsageTabSection
-                  t={t} timeRange={timeRange} chartStats={chartStats} chartLoading={chartLoading}
-                  quotaLimits={quotaLimits} quotaScopes={quotaScopes}
-                  expiresAt={portalUser?.expires_at}
-                  showBillingShortcut={Boolean(portalUser) && portalGrants.billing}
-                  onOpenBilling={() => setActiveTab("billing")}
-                  showApiKeyDistribution={Boolean(portalUser)}
-                  apiKeyMetric={apiKeyMetric} setApiKeyMetric={setApiKeyMetric}
-                  apiKeyDistributionData={apiKeyDistributionData} apiKeyDistributionOption={apiKeyDistributionOption}
-                  apiKeyDistributionLegend={apiKeyDistributionLegend}
-                  modelMetric={modelMetric} setModelMetric={setModelMetric}
-                  heatmapSeries={heatmapSeries} modelDistributionData={modelDistributionData}
-                  modelDistributionOption={modelDistributionOption as Record<string, unknown>}
-                  modelDistributionLegend={modelDistributionLegend}
-                  dailySeries={dailySeries} dailyTrendOption={dailyTrendOption as Record<string, unknown>}
-                  dailyLegendAvailability={dailyLegendAvailability} dailyLegendSelected={dailyLegendSelected}
-                  toggleDailyLegend={toggleDailyLegend}
+      <main className="dk-wrap dk-main">
+        {signedIn ? (
+          <>
+            <div className="dk-notices">
+              {error ? (
+                <Callout tone="danger" role="alert">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <span>{error}</span>
+                    <Button size="sm" onClick={handleRefresh}>
+                      {t("common.retry")}
+                    </Button>
+                  </div>
+                </Callout>
+              ) : null}
+              {portalUser ? <PortalAccessFreezes enabled={portalCaps.accessFreezes} accountId={portalUser.id} /> : null}
+              {activeTab === "usage" || activeTab === "logs" ? <ServiceNotice status={status} /> : null}
+            </div>
+
+            {activeTab === "usage" ? (
+              <UsageTab
+                subjectKey={usageSubject?.cacheKey ?? ""}
+                readings={readings}
+                quotaReady={quotaReady}
+                chartData={chartData}
+                refreshing={chartLoading}
+                failed={Boolean(error)}
+                now={readAt}
+                timeRange={timeRange}
+                onTimeRangeChange={setTimeRange}
+                status={status}
+                expiresAt={portalUser?.expires_at}
+                showKeys={account}
+                onRefresh={handleRefresh}
+                onRenew={portalUser && portalGrants.billing ? () => openTab("billing") : undefined}
+                onDeckVisibleChange={setDeckVisible}
+              />
+            ) : null}
+
+            {activeTab === "logs" && usageSubject ? (
+              <RequestLedger
+                title={t("portal_desk.ledger_title")}
+                logFilters={logFilters}
+                identity="key"
+                stats={stats}
+                lastUpdatedAt={lastUpdatedAt}
+                loading={loading}
+                rows={rows}
+                page={currentPage}
+                pageSize={pageSize}
+                total={totalCount}
+                onPageChange={handlePageChange}
+                onPageSizeChange={handlePageSizeChange}
+                rangeControl={<RangeSwitch value={timeRange} onChange={setTimeRange} />}
+                onRefresh={handleRefresh}
+                renderDetailFooter={portalUser ? (row) => <PortalRouteTimeline logId={row.id} /> : undefined}
+              />
+            ) : null}
+
+            {activeTab === "keys" && portalUser ? (
+              <ManageKeysTabContent
+                t={t}
+                keys={portalKeys}
+                busy={portalKeysBusy}
+                loading={portalKeysLoading}
+                onRefresh={() => void syncPortalKeys()}
+                account={portalUser}
+                accessPolicy={portalCaps.accessPolicy}
+                onCreate={() => setKeyEditor({ mode: "create" })}
+                onRotate={rotateOwnedKey}
+                onEdit={(key) => setKeyEditor({ mode: "edit", key })}
+                onResetPeriodSpending={setResetSpendingTarget}
+                onDelete={setDeleteKeyTarget}
+              />
+            ) : null}
+
+            {activeTab === "models" ? (
+              queriedKey ? (
+                <ModelsTabContent
+                  models={availableModels}
+                  loading={modelsLoading}
+                  error={modelsError}
+                  searchFilter={modelsSearchFilter}
+                  onSearchChange={setModelsSearchFilter}
+                  onRefresh={handleRefresh}
                 />
-              ) : null}
+              ) : portalUser && !portalSessionPending ? (
+                // 模型列表要用一把可用的 Key 去问；用量和请求记录不用。
+                <div className="dk-empty">
+                  <p>{t("portal_desk.models.need_key")}</p>
+                  <p className="dk-dim">{t("portal_desk.models.need_key_hint")}</p>
+                  <Button size="sm" variant="primary" onClick={() => openTab("keys")}>
+                    {t("portal_desk.models.go_keys")}
+                  </Button>
+                </div>
+              ) : null
+            ) : null}
 
-              {activeTab === "keys" && portalUser ? (
-                <Reveal>
-                  <ManageKeysTabContent
-                    t={t}
-                    keys={portalKeys}
-                    busy={portalKeysBusy}
-                    loading={portalKeysLoading}
-                    onRefresh={() => void syncPortalKeys()}
-                    account={portalUser}
-                    accessPolicy={portalCaps.accessPolicy}
-                    onCreate={() => setKeyEditor({ mode: "create" })}
-                    onRotate={(key) => {
-                      setPortalKeysBusy(true);
-                      void portalApi
-                        .rotateKey(key.id)
-                        .then(async (res) => {
-                          if (res.plaintext_key) {
-                            setSecretOnce(res.plaintext_key);
-                            setOperationalKeyId(key.id);
-                            setApiKeyInput(res.plaintext_key);
-                            setQueriedKey(res.plaintext_key);
-                          }
-                          await refreshPortalKeys();
-                        })
-                        .finally(() => setPortalKeysBusy(false));
-                    }}
-                    onEdit={(key) => setKeyEditor({ mode: "edit", key })}
-                    onResetPeriodSpending={setResetSpendingTarget}
-                    onDelete={setDeleteKeyTarget}
-                  />
-                </Reveal>
-              ) : null}
+            {portalUser ? (
+              <PortalSelfServiceTabs
+                key={portalUser.id}
+                activeTab={activeTab}
+                grants={portalGrants}
+                onOrderFulfilled={() => {
+                  void hydratePortalSession();
+                  if (usageSubject) void fetchQuotaLimits(usageSubject);
+                }}
+              />
+            ) : null}
+          </>
+        ) : (
+          <PortalLanding>{loginForm(false)}</PortalLanding>
+        )}
+      </main>
 
-              {portalUser ? <PortalSelfServiceTabs key={portalUser.id} activeTab={activeTab} grants={portalGrants} onOrderFulfilled={() => { void hydratePortalSession(); if (usageSubject) void fetchQuotaLimits(usageSubject); }} /> : null}
+      {signedIn && isPhone ? <DeskDock {...navProps} /> : null}
 
-              {activeTab === "logs" && usageReady ? (
-                <PublicLogsSection
-                  logFilters={logFilters}
-                  identity="key" portalAccount={Boolean(portalUser)}
-                  stats={stats}
-                  lastUpdatedAt={lastUpdatedAt}
-                  loading={loading}
-                  rows={rows}
-                  currentPage={currentPage}
-                  totalCount={totalCount}
-                  pageSize={pageSize}
-                  onPageChange={handlePageChange}
-                  onPageSizeChange={handlePageSizeChange}
-                />
-              ) : null}
+      <Modal
+        open={loginModalOpen}
+        title={t("apikey_lookup.add_account")}
+        hideHeader
+        size="md"
+        panelClassName="dk-dialog"
+        bodyClassName="dk-dialog-body !p-0"
+        bodyHeightClassName="max-h-none"
+        onClose={closeLoginModal}
+      >
+        {loginForm(true)}
+      </Modal>
 
-              {activeTab === "models" && queriedKey ? (
-                <Reveal>
-                  <ModelsTabContent
-                    models={availableModels}
-                    loading={modelsLoading}
-                    error={modelsError}
-                    searchFilter={modelsSearchFilter}
-                    onSearchChange={setModelsSearchFilter}
-                  />
-                </Reveal>
-              ) : null}
+      <PortalChangePasswordModal
+        t={t}
+        open={changePasswordOpen}
+        form={pwdForm}
+        setForm={setPwdForm}
+        error={pwdError}
+        busy={portalKeysBusy}
+        forced={Boolean(portalUser?.must_change_password)}
+        onSubmit={submitPortalPasswordChange}
+        onClose={() => setChangePasswordOpen(false)}
+      />
 
-              {activeTab === "models" && !queriedKey && portalUser ? (
-                <OperationalKeyRequired t={t} />
-              ) : null}
-            </>
-          )}
-
-          {showLanding ? <LookupEmptyState t={t} onLogin={() => setLoginModalOpen(true)} /> : null}
-        </main>
-
-        <Modal
-          open={loginModalOpen}
-          title={t("apikey_lookup.login_title", { defaultValue: "账号登录" })}
-          hideHeader
-          size="sm"
-          bodyClassName="!px-7 !py-9 sm:!px-9"
-          // 内容区沿用默认的 overflow-y-auto：面板限高且 overflow-hidden，设成 visible 时窗口一矮就裁掉底部的登录按钮和提示。
-          bodyHeightClassName="max-h-none"
-          onClose={closeLoginModal}
-        >
-          <PortalLoginForm
-            t={t}
-            username={loginUsername}
-            password={loginPassword}
-            showPassword={showLoginPassword}
-            error={loginError}
-            busy={loginBusy}
-            onUsernameChange={setLoginUsername}
-            onPasswordChange={setLoginPassword}
-            onTogglePassword={() => setShowLoginPassword((value) => !value)}
-            onSubmit={() => void handlePortalLogin()}
-          />
-        </Modal>
-
-        <PortalChangePasswordModal
-          t={t}
-          open={changePasswordOpen}
-          form={pwdForm}
-          setForm={setPwdForm}
-          error={pwdError}
-          busy={portalKeysBusy}
-          forced={Boolean(portalUser?.must_change_password)}
-          onSubmit={submitPortalPasswordChange}
-          onClose={() => setChangePasswordOpen(false)}
-        />
-
-        <PortalDeleteKeyModal
-          t={t}
-          target={deleteKeyTarget}
-          busy={portalKeysBusy}
-          isLastKey={portalKeys.length <= 1}
-          describeError={(err) => localizeLookupError(t, err, "apikey_lookup.delete_key_failed")}
-          onClose={() => setDeleteKeyTarget(null)}
-          onConfirm={async (key) => {
-            setPortalKeysBusy(true);
-            try {
-              await portalApi.deleteKey(key.id);
-              setDeleteKeyTarget(null);
-              const items = (await portalApi.listKeys()).items ?? [];
-              setPortalKeys(items);
-              if (operationalKeyId === key.id) {
-                const next = items.find((item) => !item.disabled);
-                if (next) await activateOwnedKey(next.id);
-                else handleApiKeyInputChange("");
-              }
-            } finally {
-              setPortalKeysBusy(false);
+      <PortalDeleteKeyModal
+        t={t}
+        target={deleteKeyTarget}
+        busy={portalKeysBusy}
+        isLastKey={portalKeys.length <= 1}
+        describeError={(err) => localizeLookupError(t, err, "apikey_lookup.delete_key_failed")}
+        onClose={() => setDeleteKeyTarget(null)}
+        onConfirm={async (key) => {
+          setPortalKeysBusy(true);
+          try {
+            await portalApi.deleteKey(key.id);
+            setDeleteKeyTarget(null);
+            const items = (await portalApi.listKeys()).items ?? [];
+            setPortalKeys(items);
+            if (operationalKeyId === key.id) {
+              const next = items.find((item) => !item.disabled);
+              if (next) await activateOwnedKey(next.id);
+              else clearLookup();
             }
-          }}
-        />
+          } finally {
+            setPortalKeysBusy(false);
+          }
+        }}
+      />
 
-        <PortalKeyEditor
-          state={keyEditor}
-          account={portalUser}
-          keys={portalKeys}
-          capabilities={portalCaps}
-          catalog={portalModelCatalog}
-          busy={portalKeysBusy}
-          onBusyChange={setPortalKeysBusy}
-          onClose={() => setKeyEditor(null)}
-          onSaved={refreshPortalKeys}
-          onCreated={async (response) => {
-            if (response.plaintext_key) {
-              setSecretOnce(response.plaintext_key);
-              setOperationalKeyId(response.api_key.id);
-              setApiKeyInput(response.plaintext_key);
-              setQueriedKey(response.plaintext_key);
-            }
-            await refreshPortalKeys();
-          }}
-        />
+      <PortalKeyEditor
+        state={keyEditor}
+        account={portalUser}
+        keys={portalKeys}
+        capabilities={portalCaps}
+        catalog={portalModelCatalog}
+        busy={portalKeysBusy}
+        onBusyChange={setPortalKeysBusy}
+        onClose={() => setKeyEditor(null)}
+        onSaved={refreshPortalKeys}
+        onCreated={async (response) => {
+          if (response.plaintext_key) {
+            setSecretOnce(response.plaintext_key);
+            setOperationalKeyId(response.api_key.id);
+            setQueriedKey(response.plaintext_key);
+          }
+          await refreshPortalKeys();
+        }}
+      />
 
-        <PortalKeyPeriodQuotaResetModal
-          target={resetSpendingTarget} busy={portalKeysBusy} accessPolicy={portalCaps.accessPolicy}
-          onClose={() => setResetSpendingTarget(null)}
-          onReset={refreshPortalKeys} onBusyChange={setPortalKeysBusy}
-        />
+      <PortalKeyPeriodQuotaResetModal
+        target={resetSpendingTarget} busy={portalKeysBusy} accessPolicy={portalCaps.accessPolicy}
+        onClose={() => setResetSpendingTarget(null)}
+        onReset={refreshPortalKeys} onBusyChange={setPortalKeysBusy}
+      />
 
-        <SecretRevealModal
-          open={Boolean(secretOnce)}
-          title={t("apikey_lookup.copy_secret", { defaultValue: "请立即复制" })}
-          secret={secretOnce ?? ""}
-          secretLabel={t("apikey_lookup.api_key_label")}
-          warning={t("apikey_lookup.secret_once_warning", {
-            defaultValue: "离开后无法再查看明文 Key，请立即复制保存。",
-          })}
-          onClose={() => setSecretOnce(null)}
-        />
-      </div>
-    </PageBackground>
+      <SecretRevealModal
+        open={Boolean(secretOnce)}
+        title={t("apikey_lookup.copy_secret", { defaultValue: "请立即复制" })}
+        secret={secretOnce ?? ""}
+        secretLabel={t("apikey_lookup.api_key_label")}
+        warning={t("apikey_lookup.secret_once_warning", {
+          defaultValue: "离开后无法再查看明文 Key，请立即复制保存。",
+        })}
+        onClose={() => setSecretOnce(null)}
+      />
+    </div>
   );
 }

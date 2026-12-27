@@ -1,115 +1,109 @@
-import { render, screen, within } from "@testing-library/react";
+import { useState } from "react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import i18n from "@code-proxy/i18n";
+import { ThemeProvider, ToastProvider } from "@code-proxy/ui";
 import { emptyModelPricing } from "@features/model-availability";
+import type { PublicModelItem } from "@features/portal-desk/data/publicUsageApi";
 import { ModelsTabContent } from "../ModelsTabContent";
-import { ThemeProvider } from "@code-proxy/ui";
-import { ToastProvider } from "@code-proxy/ui";
-import type { PublicModelItem } from "../../api";
 
 const model = (id: string, extras?: Partial<PublicModelItem>): PublicModelItem => ({
   id,
-  description: extras?.description ?? "",
-  ownedBy: extras?.ownedBy ?? "",
-  pricing: extras?.pricing ?? emptyModelPricing(),
-  inputModalities: extras?.inputModalities ?? ["text"],
-  outputModalities: extras?.outputModalities ?? ["text"],
-  supportsVision: extras?.supportsVision ?? false,
+  description: "",
+  ownedBy: "",
+  pricing: emptyModelPricing(),
+  inputModalities: ["text"],
+  outputModalities: ["text"],
+  supportsVision: false,
+  ...extras,
 });
 
+const MODELS = [
+  model("gpt-5.4", {
+    description: "OpenAI flagship",
+    pricing: {
+      ...emptyModelPricing(),
+      inputPricePerMillion: 2.5,
+      outputPricePerMillion: 10,
+      cacheReadPricePerMillion: 0.25,
+    },
+  }),
+  model("gpt-image-2", { pricing: { ...emptyModelPricing(), mode: "call", pricePerCall: 0.04 } }),
+  model("qwen3.5-plus"),
+  model("deepseek-chat"),
+];
+
+function Harness({ models = MODELS, onRefresh = () => {} }: { models?: PublicModelItem[]; onRefresh?: () => void }) {
+  const [search, setSearch] = useState("");
+  return (
+    <ThemeProvider>
+      <ToastProvider>
+        <ModelsTabContent
+          models={models}
+          loading={false}
+          error={null}
+          searchFilter={search}
+          onSearchChange={setSearch}
+          onRefresh={onRefresh}
+        />
+      </ToastProvider>
+    </ThemeProvider>
+  );
+}
+
+const shownModels = () =>
+  screen.getAllByTestId("apikey-lookup-model-card").map((row) => within(row).getAllByRole("button")[0].textContent);
+
 describe("ModelsTabContent", () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
+  beforeEach(async () => {
+    await i18n.changeLanguage("en");
   });
 
-  test("filters available models by vendor tabs and shows plaza-style cards with pricing", async () => {
-    await i18n.changeLanguage("en");
-
-    render(
-      <ThemeProvider>
-        <ToastProvider>
-          <ModelsTabContent
-            models={[
-              model("gpt-5.4", {
-                description: "OpenAI flagship",
-                ownedBy: "openai",
-                pricing: {
-                  ...emptyModelPricing(),
-                  inputPricePerMillion: 2.5,
-                  outputPricePerMillion: 10,
-                  cacheReadPricePerMillion: 0.25,
-                },
-              }),
-              model("qwen3.5-plus", { description: "Qwen plus", ownedBy: "qwen" }),
-              model("deepseek-chat", { description: "DeepSeek chat", ownedBy: "deepseek" }),
-            ]}
-            loading={false}
-            error={null}
-            searchFilter=""
-            onSearchChange={() => {}}
-          />
-        </ToastProvider>
-      </ThemeProvider>,
-    );
-
-    expect(screen.getByText("Model Plaza")).toBeInTheDocument();
-    expect(screen.getByTestId("apikey-lookup-model-grid")).toBeInTheDocument();
-    expect(screen.getByText("gpt-5.4")).toBeInTheDocument();
-    expect(screen.getByText("OpenAI flagship")).toBeInTheDocument();
-    expect(screen.getByText("$2.5")).toBeInTheDocument();
-    expect(screen.getByText("$10")).toBeInTheDocument();
-    expect(screen.getByText("$0.25")).toBeInTheDocument();
-    expect(screen.getByText("qwen3.5-plus")).toBeInTheDocument();
-    expect(screen.getByText("deepseek-chat")).toBeInTheDocument();
-    expect(screen.getByPlaceholderText(/search models/i)).toBeInTheDocument();
-    const sticky = screen.getByTestId("apikey-lookup-model-tabs-sticky");
-    expect(sticky).toHaveClass("sticky", "top-20", "z-10");
-    expect(within(sticky).getByRole("tablist", { name: /filter by vendor/i })).toBeInTheDocument();
-    expect(within(sticky).getByPlaceholderText(/search models/i)).toBeInTheDocument();
-
-    await userEvent.click(screen.getByRole("tab", { name: /qwen/i }));
-
-    expect(screen.getByText("qwen3.5-plus")).toBeInTheDocument();
-    expect(screen.queryByText("gpt-5.4")).not.toBeInTheDocument();
-    expect(screen.queryByText("deepseek-chat")).not.toBeInTheDocument();
-
-    await userEvent.click(screen.getByRole("tab", { name: /all/i }));
-
-    expect(screen.getByText("gpt-5.4")).toBeInTheDocument();
-    expect(screen.getByText("qwen3.5-plus")).toBeInTheDocument();
-    expect(screen.getByText("deepseek-chat")).toBeInTheDocument();
+  test("groups models by vendor, spells vendor names properly and lines the prices up", () => {
+    render(<Harness />);
+    const table = screen.getByTestId("apikey-lookup-model-grid");
+    for (const vendor of ["GPT", "Qwen", "DeepSeek"]) {
+      expect(within(table).getByRole("columnheader", { name: vendor })).toBeInTheDocument();
+    }
+    const flagship = screen.getAllByTestId("apikey-lookup-model-card").find((row) => row.textContent?.includes("gpt-5.4"));
+    expect(flagship).toHaveTextContent("OpenAI flagship");
+    for (const price of ["$2.5", "$10", "$0.25"]) expect(flagship).toHaveTextContent(price);
+    // 按次计费的只有一个价，没有价格的照实写。
+    expect(screen.getByText(/\$0\.04/)).toBeInTheDocument();
+    expect(screen.getAllByText("No price set")).toHaveLength(2);
   });
 
-  test("keeps the two-line clamp separate from the flexible description spacer", async () => {
-    await i18n.changeLanguage("en");
+  test("narrows by vendor and by search, and says so when nothing matches", async () => {
+    render(<Harness />);
+    const vendors = screen.getByRole("group", { name: /filter by vendor/i });
+    await userEvent.click(within(vendors).getByRole("button", { name: /Qwen/ }));
+    expect(shownModels()).toEqual(["qwen3.5-plus"]);
 
-    render(
-      <ThemeProvider>
-        <ToastProvider>
-          <ModelsTabContent
-            models={[
-              model("gpt-5", {
-                description:
-                  "A long model description that must be clamped to exactly two complete lines without painting a partially clipped third line below the ellipsis.",
-                ownedBy: "openai",
-              }),
-            ]}
-            loading={false}
-            error={null}
-            searchFilter=""
-            onSearchChange={() => {}}
-          />
-        </ToastProvider>
-      </ThemeProvider>,
-    );
+    await userEvent.click(within(vendors).getByRole("button", { name: /All/ }));
+    await userEvent.type(screen.getByRole("searchbox"), "deep");
+    expect(shownModels()).toEqual(["deepseek-chat"]);
 
-    const clamp = screen.getByTestId("model-description-clamp");
-    const spacer = screen.getByTestId("model-description-space");
+    await userEvent.type(screen.getByRole("searchbox"), "zzz");
+    expect(screen.queryByTestId("apikey-lookup-model-grid")).not.toBeInTheDocument();
+    expect(screen.getByText(i18n.t("model_plaza.no_match"))).toBeInTheDocument();
+  });
 
-    expect(clamp).toHaveClass("line-clamp-2");
-    expect(clamp).not.toHaveClass("flex-1", "min-h-10");
-    expect(spacer).toHaveClass("flex-1", "min-h-10");
-    expect(spacer).toContainElement(clamp);
+  test("copies a model name in place", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    await user.click(screen.getByRole("button", { name: "Copy model name gpt-5.4" }));
+    expect(await screen.findByRole("status")).toHaveTextContent(i18n.t("model_plaza.copied"));
+    expect(await navigator.clipboard.readText()).toBe("gpt-5.4");
+  });
+
+  test("a vendor that disappears after a refresh falls back to all models", async () => {
+    const onRefresh = vi.fn();
+    const { rerender } = render(<Harness onRefresh={onRefresh} />);
+    await userEvent.click(screen.getByRole("button", { name: /Qwen/ }));
+    await userEvent.click(screen.getByRole("button", { name: i18n.t("common.refresh") }));
+    expect(onRefresh).toHaveBeenCalledTimes(1);
+    rerender(<Harness models={[MODELS[0], MODELS[3]]} onRefresh={onRefresh} />);
+    await waitFor(() => expect(shownModels()).toEqual(["gpt-5.4", "deepseek-chat"]));
   });
 });

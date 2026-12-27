@@ -1,17 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ShieldCheck } from "@code-proxy/ui/icons";
 import { portalApi, type PortalAttempt } from "@code-proxy/api-client";
-import { Card, StatusTag } from "@code-proxy/ui";
+import { Check, X } from "@code-proxy/ui/icons";
+import { describeDevice } from "../describeDevice";
 
 /**
- * The customer-facing half of the attempt log.
+ * 登录记录里给用户自己看的那一半。
  *
- * When an end user asks "was that login me" or "why is my quota gone", the
- * answer should not require a support ticket and an operator running a query.
- * The server derives the account from the session, so this can only ever show
- * the caller's own records, and the addresses arrive partially masked: enough to
- * recognise a location, not enough to hand a stolen session a recon feed.
+ * 「刚才是不是我登的」「额度怎么没了」不该变成一张工单、再由管理员去查库。账号由服务端从会话里认，
+ * 只看得到自己的；地址只给一部分：够认出是哪里，不够让偷到会话的人拿去摸底。
  */
 export function PortalRecentSignIns() {
   const { t, i18n } = useTranslation();
@@ -24,8 +21,7 @@ export function PortalRecentSignIns() {
       const response = await portalApi.attempts({ size: 10 });
       setItems(response.items ?? []);
     } catch {
-      // A failure here must not disturb key management, which is what the user
-      // actually came for; the empty state covers it.
+      // 用户是来管 Key 的，这里读不到不去打扰；空状态就够了。
       setItems([]);
     } finally {
       setLoading(false);
@@ -39,34 +35,31 @@ export function PortalRecentSignIns() {
   if (loading) return null;
 
   return (
-    <Card className="mt-4">
-      <h3 className="flex items-center gap-2 text-sm font-semibold text-sn-label">
-        <ShieldCheck size={16} className="text-sn-label3" aria-hidden="true" />
-        {t("ip_access.portal_recent_logins")}
-      </h3>
-      <p className="mt-1 text-xs text-sn-label3">{t("ip_access.portal_recent_logins_hint")}</p>
-
+    <section data-testid="portal-sign-ins">
+      <header className="dk-head">
+        <h3 className="dk-title">{t("ip_access.portal_recent_logins")}</h3>
+        <p className="dk-dim basis-full text-sm">{t("ip_access.portal_recent_logins_hint")}</p>
+      </header>
       {items.length === 0 ? (
-        <p className="mt-3 text-sm text-sn-label3">{t("ip_access.portal_no_logins")}</p>
+        <p className="dk-dim text-sm">{t("ip_access.portal_no_logins")}</p>
       ) : (
-        <ul className="mt-3 divide-y divide-sn-line">
+        <ul className="dk-card dk-signins">
           {items.map((item, index) => (
-            <li
-              key={`${item.occurred_at}-${index}`}
-              className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 text-sm"
-            >
-              <span className="text-sn-label2">
-                {new Date(item.occurred_at).toLocaleString(i18n.language)}
-              </span>
-              <span className="font-mono text-xs text-sn-label2">{item.ip}</span>
-              <StatusTag tone={item.outcome === "success" ? "ok" : "bad"}>
-                {t(`ip_access.outcome_${item.outcome}`, { defaultValue: item.outcome })}
-              </StatusTag>
-              <span className="max-w-full truncate text-xs text-sn-label3">{item.user_agent}</span>
+            <li key={`${item.occurred_at}-${index}`} data-failed={item.outcome === "success" ? undefined : ""}>
+              <i aria-hidden="true">{item.outcome === "success" ? <Check size={14} /> : <X size={14} />}</i>
+              <time dateTime={item.occurred_at}>
+                {new Date(item.occurred_at).toLocaleString(i18n.resolvedLanguage, {
+                  dateStyle: "medium",
+                  timeStyle: "short",
+                })}
+              </time>
+              <span title={item.user_agent}>{describeDevice(item.user_agent)}</span>
+              <span>{item.ip}</span>
+              <span>{t(`ip_access.outcome_${item.outcome}`, { defaultValue: item.outcome })}</span>
             </li>
           ))}
         </ul>
       )}
-    </Card>
+    </section>
   );
 }
