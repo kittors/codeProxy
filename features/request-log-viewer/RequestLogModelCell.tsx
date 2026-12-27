@@ -41,8 +41,10 @@ function ModelComparisonRow({
       <span className="shrink-0 opacity-70">{label}</span>
       <span
         className={
-          // Satin Tooltip 浅深主题下均为深色高对比气泡（--sn-tip-bg / --sn-tip-fg），强调色取亮红、正文继承 --sn-tip-fg。
-          emphasized ? "font-semibold text-rose-300" : "text-[var(--sn-tip-fg)]"
+          // 提示气泡跟随界面明暗，强调的红也分两档；正文继承气泡的文字色。
+          emphasized
+            ? "font-semibold text-rose-600 dark:text-rose-300"
+            : "text-[var(--sn-tip-fg)]"
         }
       >
         {value || "--"}
@@ -70,7 +72,7 @@ function UpstreamModelMismatchBadge({ row }: { row: RequestLogsRow }) {
       placement="top"
       content={
         <span className="flex flex-col gap-1 text-left text-xs">
-          <span className="font-semibold text-rose-300 dark:text-rose-600">{title}</span>
+          <span className="font-semibold text-rose-600 dark:text-rose-300">{title}</span>
           <ModelComparisonRow label={t("request_logs.sent_upstream_model")} value={sentModel} />
           <ModelComparisonRow
             label={t("request_logs.upstream_response_model")}

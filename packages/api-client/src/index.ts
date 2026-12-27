@@ -208,6 +208,8 @@ export { portalAccessApi } from "./endpoints/portal-access";
 export type * from "./endpoints/portal-access";
 export { poolCapacityApi } from "./endpoints/poolCapacity";
 export type * from "./endpoints/poolCapacity";
+export { usageBoardApi } from "./endpoints/usage-board";
+export type * from "./endpoints/usage-board";
 export { clusterApi } from "./endpoints/cluster";
 export type * from "./endpoints/cluster";
 export { updateApi } from "./endpoints/update";

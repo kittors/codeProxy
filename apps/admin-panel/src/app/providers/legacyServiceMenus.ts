@@ -73,6 +73,17 @@ export const LEGACY_SERVICE_MENUS: MenuIdentity[] = [
     sort_order: 10,
   }),
   menu({
+    code: "runtime.usage-board",
+    parent_code: "group.runtime",
+    type: "menu",
+    path: "/runtime/usage-board",
+    component: "usage-board",
+    label_key: "shell.nav_usage_board",
+    icon: "chart-column",
+    permission_code: "auth_files.read",
+    sort_order: 15,
+  }),
+  menu({
     code: "runtime.request-logs",
     parent_code: "group.runtime",
     type: "menu",

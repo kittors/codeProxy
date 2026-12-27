@@ -7,3 +7,4 @@ export {
 } from "./quota-helpers";
 export { parseIdTokenPayload, type QuotaItem, type QuotaState } from "./quota-helpers";
 export type { QuotaProvider } from "./quota-fetch";
+export { translateQuotaText } from "./quotaText";

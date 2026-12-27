@@ -32,6 +32,7 @@ import { ipAccessRoute } from "./ip-access/route";
 import { menuManagementRoute } from "./menu-management/route";
 import { alertsRoute } from "./alerts/route";
 import { privacyMaskingRoute } from "./privacy-masking/route";
+import { usageBoardRoute } from "./usage-board/route";
 import { billingRoute } from "./billing/route";
 import { publicPayRoute } from "./billing-pay/route";
 import { dataGridLabRoute } from "./data-grid-lab/route";
@@ -65,6 +66,7 @@ export const pageRoutes: PageRoute[] = [
   alertsRoute,
   dashboardRoute,
   monitorRoute,
+  usageBoardRoute,
   requestLogsRoute,
   privacyMaskingRoute,
   contentModerationRoute,

@@ -100,6 +100,11 @@
   --sn-accent-soft: var(--sn-pref-accent-soft, var(--sn-fill-subtle));
   --sn-focus: var(--sn-pref-focus, rgba(0, 0, 0, 0.4));
   --sn-font-scale: var(--sn-pref-text-scale, 1);
+  /* 提示气泡跟随界面明暗：浅色界面是白底深字，靠细边和投影从白色卡片上浮起来。 */
+  --sn-tip-bg: var(--sn-overlay);
+  --sn-tip-fg: var(--sn-label);
+  --sn-tip-shadow: 0 0 0 1px rgba(0, 0, 0, 0.07), 0 2px 4px rgba(0, 0, 0, 0.04),
+    0 10px 28px rgba(0, 0, 0, 0.13);
   --sn-success: var(--color-emerald-500, #248a3d);
   --sn-warning: var(--color-amber-600, #b25000);
   --sn-danger: var(--color-rose-500, #d92d20);
@@ -122,6 +127,9 @@
   --sn-accent-soft: var(--sn-pref-accent-soft-dark, var(--sn-fill-subtle));
   --sn-focus: var(--sn-pref-focus-dark, rgba(255, 255, 255, 0.5));
   --sn-font-scale: var(--sn-pref-text-scale, 1);
+  --sn-tip-bg: #3a3a3c;
+  --sn-tip-fg: #f5f5f7;
+  --sn-tip-shadow: 0 4px 14px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
   --sn-success: var(--color-emerald-400, #30d158);
   --sn-warning: var(--color-amber-400, #ffd60a);
   --sn-danger: var(--color-rose-400, #ff6961);
@@ -763,6 +771,21 @@
   }
   .sn-tip:not(.sn-md-callout) {
     z-index: 10050;
+  }
+  /* 滑块拖动时的读数气泡也是提示，配色跟提示气泡走。 */
+  .sn-slider .sn-bubble {
+    background: var(--sn-tip-bg);
+    color: var(--sn-tip-fg);
+    box-shadow: var(--sn-tip-shadow);
+  }
+  /* 批量操作条借用提示气泡的底色变量，但里面的按钮是按深底画的：它不是提示，两种主题都保持深底。 */
+  .sn-bulk {
+    --sn-tip-bg: #1d1d1f;
+    --sn-tip-fg: #f5f5f7;
+  }
+  [data-theme="dark"] .sn-bulk,
+  .dark .sn-bulk {
+    --sn-tip-bg: #3a3a3c;
   }
 
   /* 桌面端侧边栏固定像素宽幅与平滑收起展开过渡（收敛至三档 240ms；展开 224px ↔ 收起 56px）。 */

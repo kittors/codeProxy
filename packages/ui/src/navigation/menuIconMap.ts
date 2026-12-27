@@ -37,6 +37,7 @@ const ArrowDownToLineIcon = makeSatinMenuIcon("download", "ArrowDownToLine");
 const BellIcon = makeSatinMenuIcon("bell", "Bell");
 const BotIcon = makeSatinMenuIcon("component", "Bot");
 const Building2Icon = makeSatinMenuIcon("house", "Building2");
+const ChartColumnIcon = makeSatinMenuIcon("chart-column", "ChartColumn");
 const CircleFallbackIcon = makeSatinMenuIcon("circle-dashed", "Circle");
 const CpuIcon = makeSatinMenuIcon("cpu", "Cpu");
 const ExternalLinkIcon = makeSatinMenuIcon("external-link", "ExternalLink");
@@ -69,6 +70,7 @@ const ICON_MAP: Record<string, MenuIconComponent> = {
   bell: BellIcon,
   bot: BotIcon,
   "building-2": Building2Icon,
+  "chart-column": ChartColumnIcon,
   cpu: CpuIcon,
   "external-link": ExternalLinkIcon,
   file: FileTextIcon,
