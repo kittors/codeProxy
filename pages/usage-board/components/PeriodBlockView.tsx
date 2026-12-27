@@ -1,4 +1,4 @@
-import type { CSSProperties, FocusEvent, PointerEvent } from "react";
+import { Fragment, type CSSProperties, type FocusEvent, type PointerEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { RotateCcw } from "@code-proxy/ui/icons";
 import { formatCost, formatCount, formatShare, formatSuccess, momentLabel } from "../model/format";
@@ -9,6 +9,17 @@ import {
   type TimeAxis,
 } from "../model/timeline";
 import { TipFacts, type TipRow, type Translate } from "./boardParts";
+
+/** 今天的线：画在所有周期上面，圆点再压在线上，见 usage-board.css 的层级。 */
+export function TodayLine({ axis }: { axis: TimeAxis }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="ub-today"
+      style={{ left: `${axisPercent(axis, axis.nowMs)}%` }}
+    />
+  );
+}
 
 /** 上下各留一点，用满和没用时线条、圆点都不会被边裁掉。 */
 const MARGIN = 9;
@@ -53,14 +64,18 @@ export function PeriodBlockView({
   axis,
   delayMs,
   accountName,
+  selected,
   onPoint,
   onLeave,
   onOpen,
 }: {
   block: PeriodBlock;
   axis: TimeAxis;
-  delayMs: number;
+  /** 进场时排在第几拍；null 是不要进场动画（几百个周期一起动会卡）。 */
+  delayMs: number | null;
   accountName: string;
+  /** 只在能选中某个周期的地方传。 */
+  selected?: boolean;
   onPoint: (anchor: HTMLElement, content: React.ReactNode) => void;
   onLeave: () => void;
   onOpen: () => void;
@@ -94,69 +109,85 @@ export function PeriodBlockView({
     onPoint(event.currentTarget, <TipFacts title={title} rows={facts} note={note} />);
 
   return (
-    <button
-      type="button"
-      className="ub-period"
-      data-testid="usage-period"
-      data-running={block.running || undefined}
-      data-tone={block.running ? block.tone : undefined}
-      data-untracked={block.used === null || undefined}
-      data-cut-left={cutLeft > 0 || undefined}
-      data-cut-right={block.endMs > axis.endMs || undefined}
-      style={
-        {
-          left: `${left}%`,
-          width: `${width}%`,
-          "--ub-delay": `${delayMs}ms`,
-          "--ub-now": nowX === null ? "100%" : `${nowX}%`,
-        } as CSSProperties
-      }
-      aria-label={[accountName, title, ...facts.map((f) => `${f.label} ${f.value}`)].join(", ")}
-      onPointerEnter={point}
-      onPointerLeave={onLeave}
-      onFocus={point}
-      onBlur={onLeave}
-      onClick={onOpen}
-    >
-      {last ? (
-        <svg
-          aria-hidden="true"
-          className="ub-period-curve"
-          viewBox={`${cutLeft} 0 ${visible} 100`}
-          preserveAspectRatio="none"
-        >
-          <path d={area} className="ub-period-area" />
-          <polyline
-            points={line.join(" ")}
-            className="ub-period-line"
-            vectorEffect="non-scaling-stroke"
-          />
-        </svg>
-      ) : null}
-      <span className="ub-period-text" aria-hidden="true">
-        <span className="ub-period-share">
-          {block.used === null
-            ? block.usage
-              ? formatCost(block.usage.cost)
-              : null
-            : formatShare(block.used)}
+    <Fragment>
+      <button
+        type="button"
+        className="ub-period"
+        data-testid="usage-period"
+        data-running={block.running || undefined}
+        data-tone={block.running ? block.tone : undefined}
+        data-untracked={block.used === null || undefined}
+        data-cut-left={cutLeft > 0 || undefined}
+        data-cut-right={block.endMs > axis.endMs || undefined}
+        data-still={delayMs === null || undefined}
+        aria-pressed={selected}
+        style={
+          {
+            left: `${left}%`,
+            width: `${width}%`,
+            "--ub-delay": `${delayMs ?? 0}ms`,
+            "--ub-now": nowX === null ? "100%" : `${nowX}%`,
+            // 刚开始的周期，今天的线正好压着左上角的数字：数字挪到线的右边。
+            ...(nowX !== null && nowX < 34 ? { "--ub-text": `calc(${nowX}% + 0.5rem)` } : null),
+          } as CSSProperties
+        }
+        aria-label={[accountName, title, ...facts.map((f) => `${f.label} ${f.value}`)].join(", ")}
+        onPointerEnter={point}
+        onPointerLeave={onLeave}
+        onFocus={point}
+        onBlur={onLeave}
+        onClick={onOpen}
+      >
+        <span className="ub-period-fill" aria-hidden="true">
+          {last ? (
+            <svg
+              aria-hidden="true"
+              className="ub-period-curve"
+              viewBox={`${cutLeft} 0 ${visible} 100`}
+              preserveAspectRatio="none"
+            >
+              <path d={area} className="ub-period-area" />
+              <polyline
+                points={line.join(" ")}
+                className="ub-period-line"
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
+          ) : null}
         </span>
-        {block.used !== null && block.usage ? (
-          <span className="ub-period-cost">{formatCost(block.usage.cost)}</span>
+        <span className="ub-period-text" aria-hidden="true">
+          <span className="ub-period-share">
+            {block.used === null
+              ? block.usage
+                ? formatCost(block.usage.cost)
+                : null
+              : formatShare(block.used)}
+          </span>
+          {block.used !== null && block.usage ? (
+            <span className="ub-period-cost">{formatCost(block.usage.cost)}</span>
+          ) : null}
+        </span>
+        {block.early ? (
+          <span className="ub-period-early" aria-hidden="true">
+            <RotateCcw size={12} />
+          </span>
         ) : null}
-      </span>
-      {block.early ? (
-        <span className="ub-period-early" aria-hidden="true">
-          <RotateCcw size={12} />
-        </span>
-      ) : null}
+      </button>
       {nowX !== null && last && nowX > 0 && nowX < 100 ? (
         <span
           className="ub-period-now"
           aria-hidden="true"
-          style={{ left: `${nowX}%`, top: `${y(last.y)}%` }}
+          data-tone={block.tone}
+          data-still={delayMs === null || undefined}
+          style={
+            {
+              left: `${left + (width * nowX) / 100}%`,
+              "--ub-y": y(last.y) / 100,
+              "--ub-delay": `${delayMs ?? 0}ms`,
+            } as CSSProperties
+          }
         />
       ) : null}
-    </button>
+    </Fragment>
   );
 }

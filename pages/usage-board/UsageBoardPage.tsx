@@ -1,37 +1,38 @@
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { useSearchParams } from "react-router-dom";
-import { VendorIcon } from "@code-proxy/assets";
 import { maskSensitiveIdentity } from "@code-proxy/domain";
 import {
   Button,
   Callout,
+  Card,
   EmptyState,
   PageHeader,
   SegmentedControl,
-  Select,
   Skeleton,
-  surface,
+  Tabs,
+  TabsList,
+  TabsTrigger,
   useChartAppearanceKey,
   useSensitiveDataMasking,
   useTheme,
 } from "@code-proxy/ui";
-import { ArrowUpCircle, RefreshCw } from "@code-proxy/ui/icons";
+import { ArrowUpCircle, Gauge, RefreshCw, Search } from "@code-proxy/ui/icons";
 import { useOptionalAuth } from "@app/providers/AuthProvider";
-import { providerDisplayName } from "@features/pool-capacity";
+import { AccountDetail } from "./components/AccountDetail";
+import { BoardFilters } from "./components/BoardFilters";
 import { DailyCard } from "./components/DailyCard";
 import { PeriodsCard } from "./components/PeriodsCard";
 import { metricHue } from "./components/boardParts";
+import { BOARD_TABS, RANGES, useBoardView, type BoardTab } from "./hooks/useBoardView";
 import { useUsageBoard } from "./hooks/useUsageBoard";
 import { openBook } from "./model/board";
+import { matcher } from "./model/filter";
 import "./usage-board.css";
-
-const RANGES = ["7", "14", "30", "90"] as const;
-type Range = (typeof RANGES)[number];
+import "./periods.css";
 
 /**
- * 「额度用量」页（运行观测下）：AI 账号的每个重置周期用掉了多少额度，每天又花在哪个账号、哪个
- * 用户身上。范围和服务商写在地址栏里，链接发给别人看到的是同一屏。
+ * 「额度用量」页（运行观测下）：一个标签看每天的额度花在哪个账号、哪个用户身上，另一个标签看 AI
+ * 账号的每个重置周期用掉了多少。两边用同一组筛选；点某个账号能看它全部的周期。
  */
 export function UsageBoardPage() {
   const { t } = useTranslation();
@@ -48,35 +49,34 @@ export function UsageBoardPage() {
     [masked],
   );
 
-  const [params, setParams] = useSearchParams();
-  const asked = params.get("days");
-  const range: Range = RANGES.find((value) => value === asked) ?? "14";
-  const provider = params.get("provider") ?? "";
-  const setParam = (key: string, value: string) =>
-    setParams(
-      (current) => {
-        const next = new URLSearchParams(current);
-        if (value) next.set(key, value);
-        else next.delete(key);
-        return next;
-      },
-      { replace: true },
-    );
-
+  const view = useBoardView();
+  const { range, tab } = view;
   const { data, error, unsupported, loading, reload } = useUsageBoard(
     Number(range),
     canSeeConsumers,
   );
-  const providers = useMemo(
-    () => [...new Set((data?.board.accounts ?? []).map((account) => account.provider))].sort(),
-    [data],
+  const accounts = data?.board.accounts;
+  // 地址栏里带着一个已经没有账号的分类时，当作没筛。
+  const provider = accounts?.some((item) => item.provider === view.filter.provider)
+    ? view.filter.provider
+    : "";
+  const plan = accounts?.some(
+    (item) => item.plan === view.filter.plan && (!provider || item.provider === provider),
+  )
+    ? view.filter.plan
+    : "";
+  const { state } = view.filter;
+  const query = view.deferredQuery;
+  const keep = useMemo(
+    () => matcher({ query, provider, plan, state }),
+    [query, provider, plan, state],
   );
-  // 地址栏里带着一个已经没有账号的服务商时，当作没筛。
-  const activeProvider = providers.includes(provider) ? provider : "";
   const book = useMemo(
-    () => (data ? openBook(data.board, data.consumers, activeProvider) : null),
-    [data, activeProvider],
+    () => (data ? openBook(data.board, data.consumers, keep) : null),
+    [data, keep],
   );
+  const resetKey = `${query}|${provider}|${plan}|${state}|${range}`;
+  const hue = metricHue("share", isDark);
 
   if (unsupported) {
     return (
@@ -98,27 +98,15 @@ export function UsageBoardPage() {
         description={t("usage_board.subtitle")}
         actions={
           <>
-            {providers.length > 1 ? (
-              <div className="w-40">
-                <Select
-                  value={activeProvider}
-                  onChange={(value) => setParam("provider", value)}
-                  aria-label={t("usage_board.provider_aria")}
-                  options={[
-                    { value: "", label: t("usage_board.all_providers") },
-                    ...providers.map((key) => ({
-                      value: key,
-                      label: (
-                        <span className="flex min-w-0 items-center gap-2">
-                          <VendorIcon modelId={key} size={14} />
-                          <span className="truncate">{providerDisplayName(key)}</span>
-                        </span>
-                      ),
-                    })),
-                  ]}
-                />
-              </div>
-            ) : null}
+            <SegmentedControl
+              ariaLabel={t("usage_board.range_aria")}
+              value={range}
+              onChange={view.setRange}
+              options={RANGES.map((value) => ({
+                value,
+                label: t("usage_board.range", { count: Number(value) }),
+              }))}
+            />
             <Button variant="secondary" size="md" onClick={reload} disabled={loading}>
               <RefreshCw
                 size={16}
@@ -130,16 +118,25 @@ export function UsageBoardPage() {
           </>
         }
       >
-        <SegmentedControl
-          size="sm"
-          ariaLabel={t("usage_board.range_aria")}
-          value={range}
-          onChange={(value) => setParam("days", value === "14" ? "" : value)}
-          options={RANGES.map((value) => ({
-            value,
-            label: t("usage_board.range", { count: Number(value) }),
-          }))}
-        />
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <Tabs value={tab} onValueChange={(next) => view.setTab(next as BoardTab)}>
+            <TabsList aria-label={t("shell.nav_usage_board")}>
+              {BOARD_TABS.map((key) => (
+                <TabsTrigger key={key} value={key}>
+                  {t(`usage_board.tab.${key}`)}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+          {accounts && accounts.length > 1 ? (
+            <BoardFilters
+              accounts={accounts}
+              filter={{ ...view.filter, provider, plan }}
+              active={keep !== null}
+              onChange={view.setFilter}
+            />
+          ) : null}
+        </div>
       </PageHeader>
 
       {error ? (
@@ -160,55 +157,98 @@ export function UsageBoardPage() {
 
       {data && book ? (
         <div
-          key={appearanceKey}
-          className="space-y-4 transition-opacity duration-200 motion-reduce:transition-none"
+          key={`${appearanceKey}|${tab}`}
+          className="ub-panel"
           // 换范围时留着旧数据、压暗一点，新的到了再换，不闪骨架屏。
           style={{ opacity: loading && data.board.days.length !== Number(range) ? 0.55 : 1 }}
           aria-busy={loading}
         >
-          <PeriodsCard
-            board={data.board}
-            accounts={book.accounts}
-            nowMs={data.receivedAt}
-            hue={metricHue("share", isDark)}
-            nameOf={nameOf}
-          />
-          <DailyCard
-            book={book}
-            isDark={isDark}
-            canSeeConsumers={canSeeConsumers && data.consumers !== null}
-            nameOf={nameOf}
-          />
+          {book.accounts.length === 0 && (keep !== null || tab === "periods") ? (
+            <Card>
+              {keep ? (
+                <EmptyState
+                  icon={<Search size={20} aria-hidden="true" />}
+                  title={t("usage_board.filter.empty")}
+                  description={t("usage_board.filter.empty_desc")}
+                />
+              ) : (
+                <EmptyState
+                  icon={<Gauge size={20} aria-hidden="true" />}
+                  title={t("usage_board.no_accounts")}
+                  description={t("usage_board.no_accounts_desc")}
+                />
+              )}
+            </Card>
+          ) : tab === "daily" ? (
+            <DailyCard
+              book={book}
+              isDark={isDark}
+              canSeeConsumers={canSeeConsumers && data.consumers !== null}
+              nameOf={nameOf}
+              onOpen={view.openAccount}
+              resetKey={resetKey}
+            />
+          ) : (
+            <PeriodsCard
+              board={data.board}
+              accounts={book.accounts}
+              nowMs={data.receivedAt}
+              hue={hue}
+              nameOf={nameOf}
+              sort={view.sort}
+              onSort={view.setSort}
+              onOpen={view.openAccount}
+              resetKey={resetKey}
+            />
+          )}
         </div>
       ) : error ? null : (
-        <BoardSkeleton />
+        <BoardSkeleton tab={tab} />
       )}
+      {data ? (
+        <AccountDetail
+          account={data.board.accounts.find((item) => item.subject === view.account) ?? null}
+          days={data.board.days}
+          pick={view.pick}
+          stamp={data.receivedAt}
+          nowMs={data.receivedAt}
+          hue={hue}
+          nameOf={nameOf}
+          onClose={view.closeAccount}
+        />
+      ) : null}
     </section>
   );
 }
 
-function BoardSkeleton() {
-  const card = `${surface({ radius: "xl" })} p-4`;
+function BoardSkeleton({ tab }: { tab: BoardTab }) {
+  if (tab === "periods") {
+    return (
+      <Card aria-hidden="true">
+        <div className="space-y-5">
+          <Skeleton className="h-4 w-80 max-w-full" />
+          {Array.from({ length: 6 }, (_, index) => (
+            <div key={index} className="flex items-center gap-6">
+              <Skeleton className="h-9 w-44" rounded="lg" />
+              <Skeleton className="h-9 w-56 max-md:hidden" rounded="lg" />
+              <Skeleton className="h-14 flex-1" rounded="lg" />
+            </div>
+          ))}
+        </div>
+      </Card>
+    );
+  }
   return (
-    <div className="space-y-4" aria-hidden="true">
-      <div className={`${card} space-y-4`}>
-        <Skeleton className="h-4 w-32" />
-        {Array.from({ length: 5 }, (_, index) => (
-          <div key={index} className="flex items-center gap-5">
-            <Skeleton className="h-8 w-44" rounded="lg" />
-            <Skeleton className="h-12 flex-1" rounded="lg" />
-          </div>
-        ))}
-      </div>
-      <div className={`${card} space-y-4`}>
-        <Skeleton className="h-4 w-32" />
+    <Card aria-hidden="true">
+      <div className="space-y-4">
+        <Skeleton className="h-4 w-80 max-w-full" />
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {Array.from({ length: 4 }, (_, index) => (
             <Skeleton key={index} className="h-20" rounded="lg" />
           ))}
         </div>
-        <Skeleton className="h-64" rounded="lg" />
+        <Skeleton className="h-80" rounded="lg" />
       </div>
-    </div>
+    </Card>
   );
 }

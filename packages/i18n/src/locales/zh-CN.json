@@ -8900,7 +8900,6 @@
     "untracked_note": "那时还没有开始记录额度占比，只有费用和请求数",
     "no_running": "目前没有进行中的周期",
     "no_periods": "这段时间没有周期记录",
-    "more_periods": "再看更早的（还有 {{count}} 个）",
     "window_aria": "额度种类",
     "window": {
       "week": "周额度",
@@ -8910,8 +8909,7 @@
       "of": "{{name}}（{{span}}）"
     },
     "periods": {
-      "title": "重置周期",
-      "desc": "一格是一个周期，曲线是额度一路用到了多少，顶到上边就是用完了",
+      "desc": "一格是一个周期，曲线是额度一路用到了多少，顶到上边就是用完了。点开看单个账号",
       "legend_now": "现在"
     },
     "metric_aria": "图表看哪个指标",
@@ -8941,7 +8939,6 @@
     "by_account": "按账号",
     "by_consumer": "按用户",
     "daily": {
-      "title": "每天用了多少",
       "tracked_since": "{{day}} 起才有额度占比的记录",
       "desc_accounts": "颜色越深用得越多，点账号或某一天看是谁用的",
       "desc_consumers": "颜色越深用得越多，点用户或某一天看用了哪些账号",
@@ -8963,6 +8960,38 @@
       "last_days": "最近 {{count}} 天",
       "clear": "取消选择",
       "empty": "没有用量"
+    },
+    "tab": {
+      "daily": "每天用了多少",
+      "periods": "重置周期"
+    },
+    "filter": {
+      "search": "搜索账号，空格隔开多个",
+      "plan_aria": "套餐",
+      "all_plans": "全部套餐",
+      "state_aria": "状态",
+      "all_states": "全部状态",
+      "state": {
+        "tight": "快用完",
+        "steady": "在用",
+        "idle": "没用过",
+        "off": "已停用"
+      },
+      "clear": "清除筛选",
+      "empty": "没有符合条件的账号",
+      "empty_desc": "换个名字或分类再试，也可以清除筛选看全部账号"
+    },
+    "sort_aria": "账号排序",
+    "sort": {
+      "used": "用得最多在前",
+      "reset": "最快重置在前",
+      "cost": "费用最高在前",
+      "name": "按名称"
+    },
+    "open_periods": "看它的重置周期",
+    "detail": {
+      "desc": "最近 90 天的每个重置周期，左右拖动看更早的",
+      "timeline_aria": "周期时间轴，可以左右滚动"
     }
   },
   "privacy_masking": {
@@ -9845,13 +9874,13 @@
       "day_direct": "重置了额度",
       "day_card": "发了一张重置卡",
       "day_pool": "{{time}} 重置，{{percent}}% 的账号回满",
-        "day_pool_all": "{{time}} 重置，账号全部回满",
+      "day_pool_all": "{{time}} 重置，账号全部回满",
       "kind": {
         "direct": "额度重置",
         "card": "发放重置卡"
       },
       "row_pool": "{{time}} 到账，{{percent}}% 的账号回满",
-        "row_pool_all": "{{time}} 到账，账号全部回满",
+      "row_pool_all": "{{time}} 到账，账号全部回满",
       "confirmed": {
         "official": "官方确认",
         "owner": "站长确认"

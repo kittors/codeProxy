@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useMemo, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type {
   UsageBoardAccount,
@@ -6,10 +6,12 @@ import type {
   UsageBoardWindow,
 } from "@code-proxy/api-client";
 import { VendorIcon } from "@code-proxy/assets";
-import { Card, EmptyState, NumberFlow, StatusTag, Tag } from "@code-proxy/ui";
-import { ChevronDown, Gauge, RotateCcw } from "@code-proxy/ui/icons";
+import { Card, DataGridPagination, NumberFlow, Select, StatusTag, Tag } from "@code-proxy/ui";
+import { RotateCcw } from "@code-proxy/ui/icons";
 import { formatRelativeTime } from "@features/pool-capacity";
+import { usePaged } from "../hooks/usePaged";
 import { laneWindows } from "../model/board";
+import { LANE_SORTS, sortAccounts, type LaneSort } from "../model/filter";
 import { dayLabel, formatCost, formatCount, formatShare } from "../model/format";
 import {
   axisPercent,
@@ -21,13 +23,14 @@ import {
   type PeriodBlock,
   type TimeAxis,
 } from "../model/timeline";
-import { Unfold, hueStyle, useTip, windowName } from "./boardParts";
-import { PeriodBlockView } from "./PeriodBlockView";
-import { PeriodTable } from "./PeriodTable";
+import { hueStyle, useTip, windowName } from "./boardParts";
+import { PeriodBlockView, TodayLine } from "./PeriodBlockView";
+
+const PAGE_SIZE = 10;
 
 /**
  * 每个重置周期用了多少额度：一个账号一行，左边是正在跑的周期，右边是共用时间轴上的各个周期。
- * 所有账号对着同一条时间轴，哪天谁重置、谁把额度提前烧完，上下一比就看得出来。
+ * 所有账号对着同一条时间轴，哪天谁重置、谁把额度提前烧完，上下一比就看得出来。点进去看单个账号。
  */
 export function PeriodsCard({
   board,
@@ -35,80 +38,85 @@ export function PeriodsCard({
   nowMs,
   hue,
   nameOf,
+  sort,
+  onSort,
+  onOpen,
+  resetKey,
 }: {
   board: UsageBoardResponse;
   accounts: UsageBoardAccount[];
   nowMs: number;
   hue: string;
   nameOf: (name: string) => string;
+  sort: LaneSort;
+  onSort: (sort: LaneSort) => void;
+  onOpen: (subject: string, period?: string) => void;
+  /** 筛选变了就回到第一页。 */
+  resetKey: string;
 }) {
   const { t, i18n } = useTranslation();
-  const [open, setOpen] = useState<string | null>(null);
   const tip = useTip();
-  const lanes = useMemo(
-    () => accounts.map((account) => ({ account, windows: laneWindows(account) })),
-    [accounts],
-  );
+  const sorted = useMemo(() => sortAccounts(accounts, sort), [accounts, sort]);
+  const { shown, paged, pagination } = usePaged(sorted, PAGE_SIZE, `${resetKey}|${sort}`);
+  // 时间轴按全部账号定，翻页时刻度不跟着变。
   const axis = useMemo(
-    () =>
-      buildAxis(
-        board.days,
-        lanes.flatMap((lane) => lane.windows),
-        nowMs,
-      ),
-    [board.days, lanes, nowMs],
+    () => buildAxis(board.days, accounts.flatMap(laneWindows), nowMs),
+    [accounts, board.days, nowMs],
   );
   const ticks = axisTicks(axis, board.days);
 
   return (
-    <Card
-      title={t("usage_board.periods.title")}
-      description={t("usage_board.periods.desc")}
-      actions={<Legend />}
-    >
-      {accounts.length === 0 ? (
-        <EmptyState
-          icon={<Gauge size={20} aria-hidden="true" />}
-          title={t("usage_board.no_accounts")}
-          description={t("usage_board.no_accounts_desc")}
-        />
-      ) : (
-        <div className="ub-periods" style={hueStyle(hue)}>
-          <div className="ub-lane ub-axis" aria-hidden="true">
-            <div className="ub-timeline">
-              {ticks.map((day, index) => {
-                const today = index === ticks.length - 1;
-                const left = axisPercent(axis, today ? axis.nowMs : dayStartMs(day));
-                return (
-                  <span
-                    key={day}
-                    className="ub-tick"
-                    data-today={today || undefined}
-                    data-edge={left < 2 || undefined}
-                    style={{ left: `${left}%` }}
-                  >
-                    {today ? t("usage_board.today") : dayLabel(day, i18n.language)}
-                  </span>
-                );
-              })}
-            </div>
-          </div>
-          {lanes.map(({ account, windows }, index) => (
-            <AccountLanes
-              key={account.subject}
-              account={account}
-              windows={windows}
-              index={index}
-              axis={axis}
-              name={nameOf(account.name)}
-              open={open === account.subject}
-              onToggle={() => setOpen((now) => (now === account.subject ? null : account.subject))}
-              onPoint={tip.show}
-              onLeave={tip.hide}
-            />
-          ))}
+    <Card bodyClassName="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <p className="min-w-0 flex-1 basis-72 text-sm text-sn-label3">
+          {t("usage_board.periods.desc")}
+        </p>
+        <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2">
+          <Legend />
+          <Select
+            fullWidth={false}
+            className="min-w-40"
+            value={sort}
+            onChange={(value) => onSort(value as LaneSort)}
+            aria-label={t("usage_board.sort_aria")}
+            options={LANE_SORTS.map((value) => ({ value, label: t(`usage_board.sort.${value}`) }))}
+          />
         </div>
-      )}
+      </div>
+      <div className="ub-periods" style={hueStyle(hue)}>
+        <div className="ub-lane ub-axis" aria-hidden="true">
+          <div className="ub-timeline">
+            {ticks.map((day, index) => {
+              const today = index === ticks.length - 1;
+              const left = axisPercent(axis, today ? axis.nowMs : dayStartMs(day));
+              return (
+                <span
+                  key={day}
+                  className="ub-tick"
+                  data-today={today || undefined}
+                  data-edge={left < 2 || undefined}
+                  style={{ left: `${left}%` }}
+                >
+                  {today ? t("usage_board.today") : dayLabel(day, i18n.language)}
+                </span>
+              );
+            })}
+          </div>
+        </div>
+        {shown.map((account, index) => (
+          <AccountLanes
+            key={account.subject}
+            account={account}
+            index={index}
+            axis={axis}
+            name={nameOf(account.name)}
+            onOpen={onOpen}
+            onPoint={tip.show}
+            onLeave={tip.hide}
+          />
+        ))}
+      </div>
+      {paged ? <DataGridPagination {...pagination} pageSizeOptions={[10, 20, 50]} /> : null}
       {tip.bubble}
     </Card>
   );
@@ -132,31 +140,27 @@ function Legend() {
 
 function AccountLanes({
   account,
-  windows,
   index,
   axis,
   name,
-  open,
-  onToggle,
+  onOpen,
   onPoint,
   onLeave,
 }: {
   account: UsageBoardAccount;
-  windows: UsageBoardWindow[];
   index: number;
   axis: TimeAxis;
   name: string;
-  open: boolean;
-  onToggle: () => void;
+  onOpen: (subject: string, period?: string) => void;
   onPoint: (anchor: HTMLElement, content: ReactNode) => void;
   onLeave: () => void;
 }) {
   const { t } = useTranslation();
-  const detailId = `usage-periods-${account.subject}`;
+  const windows = laneWindows(account);
   // 没有任何额度窗口的账号也留一行：它在用，只是上游没报过额度。
   const lanes: Array<UsageBoardWindow | null> = windows.length > 0 ? windows : [null];
   return (
-    <section className="ub-account" data-open={open || undefined} aria-label={name}>
+    <section className="ub-account" aria-label={name}>
       {lanes.map((window, line) => {
         const blocks = (window?.periods ?? []).map((period) => periodBlock(period, axis.nowMs));
         return (
@@ -165,20 +169,12 @@ function AccountLanes({
               {line === 0 ? (
                 <button
                   type="button"
-                  className="ub-lane-toggle"
-                  aria-expanded={open}
-                  aria-controls={detailId}
-                  onClick={onToggle}
+                  className="ub-lane-open"
+                  aria-haspopup="dialog"
+                  onClick={() => onOpen(account.subject)}
                 >
                   <VendorIcon modelId={account.provider} size={16} />
-                  <span className="min-w-0 flex-1 truncate text-sm font-medium text-sn-label">
-                    {name}
-                  </span>
-                  <ChevronDown
-                    size={14}
-                    aria-hidden="true"
-                    className={`shrink-0 text-sn-label3 transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
-                  />
+                  <span className="min-w-0 truncate text-sm font-medium">{name}</span>
                 </button>
               ) : null}
               <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 pl-6 text-xs leading-4 text-sn-label3">
@@ -191,11 +187,6 @@ function AccountLanes({
             </div>
             <RunningPeriod block={blocks.at(-1)} nowMs={axis.nowMs} />
             <div className="ub-timeline" data-testid="usage-timeline">
-              <span
-                aria-hidden="true"
-                className="ub-today"
-                style={{ left: `${axisPercent(axis, axis.nowMs)}%` }}
-              />
               {blocks.map((block, at) => (
                 <PeriodBlockView
                   key={block.id}
@@ -205,18 +196,14 @@ function AccountLanes({
                   delayMs={Math.min(index, 8) * 45 + at * 70}
                   onPoint={onPoint}
                   onLeave={onLeave}
-                  onOpen={onToggle}
+                  onOpen={() => onOpen(account.subject, `${window?.key}|${block.id}`)}
                 />
               ))}
+              <TodayLine axis={axis} />
             </div>
           </div>
         );
       })}
-      <div id={detailId}>
-        <Unfold open={open}>
-          <PeriodTable windows={account.windows} nowMs={axis.nowMs} />
-        </Unfold>
-      </div>
     </section>
   );
 }

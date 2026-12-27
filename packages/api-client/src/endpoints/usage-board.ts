@@ -81,8 +81,21 @@ export interface DailyConsumersResponse {
 }
 
 export const usageBoardApi = {
+  /**
+   * Every account, without the periods of windows shorter than a day: with hundreds of accounts
+   * those would be nearly all of the answer. Older backends send them anyway.
+   */
   accounts: (days: number, options?: { signal?: AbortSignal }) =>
-    apiClient.get<UsageBoardResponse>(`/ai-accounts/usage-board?days=${days}`, options),
+    apiClient.get<UsageBoardResponse>(
+      `/ai-accounts/usage-board?days=${days}&view=overview`,
+      options,
+    ),
+  /** One account with all its periods. Older backends answer with every account. */
+  account: (subject: string, days: number, options?: { signal?: AbortSignal }) =>
+    apiClient.get<UsageBoardResponse>(
+      `/ai-accounts/usage-board?days=${days}&account=${encodeURIComponent(subject)}`,
+      options,
+    ),
   consumers: (days: number, options?: { signal?: AbortSignal }) =>
     apiClient.get<DailyConsumersResponse>(`/usage/daily-consumers?days=${days}`, options),
 };

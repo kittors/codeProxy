@@ -1,0 +1,573 @@
+/* 额度用量页的「重置周期」标签和单账号详情。变量、减弱动态的规则在 usage-board.css。 */
+
+/* ---------- 重置周期 ---------- */
+
+.ub-periods {
+  --ub-name: 13rem;
+  --ub-now-w: 15rem;
+}
+
+.ub-lane {
+  display: grid;
+  grid-template-columns: var(--ub-name) var(--ub-now-w) minmax(0, 1fr);
+  column-gap: 1.5rem;
+  align-items: center;
+}
+
+.ub-account {
+  border-top: 1px solid var(--sn-line);
+}
+
+.ub-account:first-of-type {
+  border-top-color: transparent;
+}
+
+.ub-axis .ub-timeline {
+  grid-column: 3;
+  height: 1.25rem;
+}
+
+.ub-tick {
+  position: absolute;
+  top: 0;
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  white-space: nowrap;
+  color: var(--sn-label3);
+  font-variant-numeric: tabular-nums;
+  transform: translateX(-50%);
+}
+
+.ub-tick[data-edge] {
+  transform: none;
+}
+
+.ub-tick[data-today] {
+  font-weight: 600;
+  color: var(--sn-label);
+}
+
+.ub-lane-name {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.ub-lane-open {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  align-self: flex-start;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: var(--sn-r-sm, 6px);
+  text-align: left;
+  color: var(--sn-label);
+}
+
+.ub-lane-open:hover > span {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+  text-underline-offset: 4px;
+}
+
+.ub-running {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.ub-running-share {
+  font-size: 1.125rem;
+  line-height: 1.5rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--sn-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.ub-running-share[data-tone="danger"] {
+  color: var(--ub-bad);
+}
+
+.ub-gauge {
+  position: relative;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--ub-hue) 16%, var(--ub-surface));
+}
+
+.ub-gauge > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--ub-hue) 72%, white), var(--ub-hue));
+  transition: width 600ms var(--sn-ease-out);
+  animation: ub-grow-x 700ms var(--sn-ease-out) both;
+  transform-origin: left;
+}
+
+/* 时间走到哪了：填充越过这根线，就是用得比匀速快。 */
+.ub-gauge::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  left: var(--ub-elapsed);
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--sn-label);
+  box-shadow: 0 0 0 2px var(--ub-surface);
+}
+
+.ub-timeline {
+  position: relative;
+  height: 4.5rem;
+  overflow: clip;
+  overflow-clip-margin: 2px;
+}
+
+/* 今天：压在所有格子上面，从头到尾一根整线。 */
+.ub-today {
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: color-mix(in oklab, var(--sn-label) 62%, transparent);
+  pointer-events: none;
+}
+
+.ub-key-now {
+  width: 2px;
+  height: 0.75rem;
+  border-radius: 1px;
+  background: color-mix(in oklab, var(--sn-label) 62%, transparent);
+}
+
+/*
+ * 一格是一个按钮：底色和曲线在 .ub-period-fill 里，被时间轴切断的那头只淡掉这一层，文字不跟着淡。
+ * 层级：格子 < 今天的线 < 圆点，圆点因此不在格子里面，和格子并排放在时间轴上。
+ */
+.ub-period {
+  position: absolute;
+  inset-block: 0.5rem;
+  container-type: inline-size;
+  border-radius: var(--sn-r-md, 8px);
+  transition: opacity 160ms var(--sn-ease-out);
+}
+
+.ub-period-fill {
+  --ub-fade-l: 0px;
+  --ub-fade-r: 0px;
+  position: absolute;
+  inset: 0 2px 0 0;
+  overflow: clip;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--ub-hue) 13%, var(--ub-surface)) var(--ub-now),
+    color-mix(in oklab, var(--ub-hue) 5%, var(--ub-surface)) var(--ub-now)
+  );
+  transition: box-shadow 160ms var(--sn-ease-out);
+}
+
+.ub-period:is([data-cut-left], [data-cut-right]) > .ub-period-fill {
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 var(--ub-fade-l),
+    #000 calc(100% - var(--ub-fade-r)),
+    transparent
+  );
+}
+
+.ub-period[data-cut-left] > .ub-period-fill {
+  --ub-fade-l: min(4rem, 70%);
+}
+
+.ub-period[data-cut-right] > .ub-period-fill {
+  --ub-fade-r: min(3rem, 60%);
+  right: 0;
+}
+
+.ub-period[aria-pressed="true"] > .ub-period-fill {
+  box-shadow: inset 0 0 0 2px var(--ub-hue);
+}
+
+/* 那时还没有记录占比：只有费用，用斜纹说明「不知道」，不画成 0%。 */
+.ub-period[data-untracked] > .ub-period-fill {
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in oklab, var(--sn-label) 7%, var(--ub-surface)) 0 4px,
+    color-mix(in oklab, var(--sn-label) 3%, var(--ub-surface)) 4px 8px
+  );
+}
+
+.ub-timeline:has(.ub-period:hover) .ub-period:not(:hover, [aria-pressed="true"]) {
+  opacity: 0.55;
+}
+
+.ub-period-curve {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: ub-wipe 760ms var(--sn-ease-out) var(--ub-delay) both;
+}
+
+.ub-period-area {
+  fill: color-mix(in oklab, var(--ub-hue) 34%, transparent);
+  transition: fill 160ms var(--sn-ease-out);
+}
+
+.ub-period:hover .ub-period-area {
+  fill: color-mix(in oklab, var(--ub-hue) 52%, transparent);
+}
+
+.ub-period-line {
+  fill: none;
+  stroke: var(--ub-hue);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.ub-period-text {
+  position: absolute;
+  inset: 0.25rem auto auto var(--ub-text, 0.5rem);
+  display: none;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-shadow:
+    0 0 3px var(--ub-surface),
+    0 0 3px var(--ub-surface);
+}
+
+.ub-period-share {
+  font-size: 0.75rem;
+  font-weight: 650;
+  color: var(--sn-label);
+}
+
+.ub-period-cost {
+  display: none;
+  font-size: 0.6875rem;
+  line-height: 0.875rem;
+  color: var(--sn-label2);
+}
+
+@container (min-width: 1.875rem) {
+  .ub-period-text {
+    display: flex;
+    inset-inline-start: var(--ub-text, 0.25rem);
+  }
+
+  .ub-period-share {
+    font-size: 0.6875rem;
+  }
+}
+
+@container (min-width: 2.75rem) {
+  .ub-period-text {
+    inset-inline-start: var(--ub-text, 0.5rem);
+  }
+
+  .ub-period-share {
+    font-size: 0.75rem;
+  }
+}
+
+@container (min-width: 4.25rem) {
+  .ub-period-cost {
+    display: block;
+  }
+}
+
+@container (min-width: 5.5rem) {
+  .ub-period[data-cut-left] > .ub-period-text {
+    inset-inline-start: 1.75rem;
+  }
+}
+
+.ub-period-early {
+  position: absolute;
+  inset: 0.25rem 0.25rem auto auto;
+  color: var(--sn-label2);
+}
+
+/* 百分比和图标放不下时只留百分比，提前重置写在悬停提示里。更窄的格子没有文字，图标照常显示。 */
+@container (min-width: 1.875rem) and (max-width: 3.25rem) {
+  .ub-period-early {
+    display: none;
+  }
+}
+
+.ub-period-now {
+  position: absolute;
+  z-index: 2;
+  /* 格子上下各让开 0.5rem，圆点按格子的高度算位置。 */
+  top: calc(0.5rem + (100% - 1rem) * var(--ub-y));
+  width: 0.625rem;
+  height: 0.625rem;
+  margin: -0.3125rem 0 0 -0.3125rem;
+  border-radius: 50%;
+  background: var(--ub-hue);
+  box-shadow: 0 0 0 2px var(--ub-surface);
+  pointer-events: none;
+  animation: ub-appear 300ms var(--sn-ease-out) calc(var(--ub-delay) + 620ms) both;
+}
+
+.ub-period-now[data-still],
+.ub-period[data-still] .ub-period-curve {
+  animation: none;
+}
+
+.ub-period-now::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--ub-hue);
+  animation: ub-ping 2.4s var(--sn-ease-out) calc(var(--ub-delay) + 1s) infinite;
+}
+
+.ub-meter {
+  display: inline-block;
+  width: 4rem;
+  height: 0.375rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--ub-hue) 18%, transparent);
+}
+
+.ub-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ub-hue);
+}
+
+/* ---------- 单个账号 ---------- */
+
+.ub-detail {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.ub-chosen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2.5rem;
+}
+
+.ub-chosen-share {
+  font-size: 1.75rem;
+  line-height: 2rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--sn-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.ub-chosen-share[data-tone="danger"] {
+  color: var(--ub-bad);
+}
+
+.ub-chosen-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+}
+
+.ub-history {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  border-radius: var(--sn-r-md, 8px);
+  cursor: grab;
+  user-select: none;
+}
+
+.ub-history::-webkit-scrollbar {
+  display: none;
+}
+
+.ub-history[data-dragging] {
+  cursor: grabbing;
+}
+
+.ub-history[data-dragging] .ub-period {
+  pointer-events: none;
+}
+
+.ub-history-canvas {
+  position: relative;
+  /* 新的周期和更早的历史到了，画布变宽时不闪。 */
+  contain: layout style;
+}
+
+.ub-history-ticks {
+  position: relative;
+  height: 1.25rem;
+}
+
+.ub-history .ub-timeline {
+  height: 6.5rem;
+}
+
+.ub-history .ub-period {
+  cursor: inherit;
+}
+
+.ub-history-days {
+  position: relative;
+  height: 2.5rem;
+}
+
+.ub-history-day {
+  position: absolute;
+  bottom: 0;
+  height: 100%;
+  padding-inline: 1px;
+}
+
+.ub-history-day::before {
+  content: "";
+  display: block;
+  height: 100%;
+  max-width: 1.5rem;
+  margin-inline: auto;
+  border-radius: 3px 3px 1px 1px;
+  background: color-mix(in oklab, var(--ub-hue) 45%, var(--ub-surface));
+  clip-path: inset(calc((1 - max(var(--h), 0.05)) * 100%) 0 0 0 round 3px 3px 1px 1px);
+  transition: background-color 160ms var(--sn-ease-out);
+}
+
+.ub-history-day:hover::before {
+  background: var(--ub-hue);
+}
+
+.ub-detail-rows {
+  max-height: 17rem;
+  overflow: auto;
+  scroll-behavior: smooth;
+  overscroll-behavior: contain;
+}
+
+.ub-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--ub-surface);
+}
+
+.ub-table tbody tr {
+  cursor: pointer;
+}
+
+.ub-table tbody tr > * {
+  border-top: 1px solid var(--sn-line);
+  transition: background-color 140ms var(--sn-ease-out);
+}
+
+.ub-table tbody tr:hover > * {
+  background: color-mix(in oklab, var(--sn-label) 4%, transparent);
+}
+
+.ub-table tbody tr[data-selected] > * {
+  background: color-mix(in oklab, var(--ub-hue) 12%, transparent);
+}
+
+.ub-table tr > :first-child {
+  border-start-start-radius: var(--sn-r-sm, 6px);
+  border-end-start-radius: var(--sn-r-sm, 6px);
+}
+
+.ub-table tr > :last-child {
+  border-start-end-radius: var(--sn-r-sm, 6px);
+  border-end-end-radius: var(--sn-r-sm, 6px);
+}
+
+.ub-table-pick {
+  border-radius: var(--sn-r-xs, 4px);
+}
+
+:where(.ub-period, .ub-lane-open, .ub-history, .ub-table-pick):focus-visible {
+  outline: 2px solid var(--sn-accent);
+  outline-offset: -2px;
+}
+
+/* ---------- 窄屏 ---------- */
+
+@media (max-width: 1023px) {
+  .ub-periods {
+    --ub-name: minmax(0, 1fr);
+    --ub-now-w: minmax(0, 1.2fr);
+  }
+
+  .ub-lane {
+    grid-template-columns: var(--ub-name) var(--ub-now-w);
+    row-gap: 0.25rem;
+    padding-block: 0.75rem 0.25rem;
+  }
+
+  .ub-lane .ub-timeline {
+    grid-column: 1 / -1;
+  }
+
+  .ub-axis {
+    padding-block: 0;
+  }
+}
+
+@media (max-width: 639px) {
+  .ub-lane {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.5rem;
+  }
+
+  .ub-axis .ub-tick:nth-last-child(even) {
+    display: none;
+  }
+
+  .ub-chosen-facts {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ---------- 动效 ---------- */
+
+@keyframes ub-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes ub-ping {
+  0% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  60%,
+  100% {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}

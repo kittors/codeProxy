@@ -907,10 +907,6 @@ export function ApiKeyLookupPage() {
     />
   );
 
-  // ================================================================
-  //  Render
-  // ================================================================
-
   return (
     <div className="dk-page" data-dock={signedIn && isPhone ? "" : undefined} data-pinned={pinned ? "" : undefined}>
       <DeskTop

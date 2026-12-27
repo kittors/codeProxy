@@ -11,14 +11,14 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { VendorIcon } from "@code-proxy/assets";
-import { Button } from "@code-proxy/ui";
+import { DataGridPagination } from "@code-proxy/ui";
 import { KeyRound, Layers, UserRound } from "@code-proxy/ui/icons";
+import { usePaged } from "../hooks/usePaged";
 import type { BoardMetric, BoardRow, BoardSelection, DayBoard } from "../model/board";
 import { dayLabel, dayTitle, formatCell, formatMetric } from "../model/format";
 import { windowName } from "./boardParts";
 
-/** 用户可能有四五十个：先列用得最多的这些。 */
-const VISIBLE_ROWS = 12;
+const PAGE_SIZE = 20;
 
 /** 刻度取整：最高值和它的一半都写得短，又不让柱子矮掉一大截。 */
 export function niceMax(value: number): number {
@@ -46,6 +46,7 @@ export function DayMatrix({
   onPoint,
   onLeave,
   nameOf,
+  resetKey,
 }: {
   board: DayBoard;
   metric: BoardMetric;
@@ -58,17 +59,20 @@ export function DayMatrix({
   onPoint: (anchor: HTMLElement, content: ReactNode) => void;
   onLeave: () => void;
   nameOf: (row: BoardRow) => string;
+  /** 换了筛选、维度或指标就回到第一页。 */
+  resetKey: string;
 }) {
   const { t, i18n } = useTranslation();
   const { days, rows, totals } = board;
-  const [all, setAll] = useState(false);
   const [hover, setHover] = useState<BoardSelection>({ row: null, day: null });
   const scroller = useRef<HTMLDivElement | null>(null);
   const [scrolled, setScrolled] = useState(false);
-  const shown = all ? rows : rows.slice(0, VISIBLE_ROWS);
+  const { shown, paged, pagination } = usePaged(rows, PAGE_SIZE, resetKey);
   const scale = niceMax(Math.max(pace ?? 0, ...totals.map((value) => value ?? 0)));
+  // 深浅按全部行里的最高值算，翻页时同一个颜色还是同一个量。
   const peak = useMemo(
-    () => Math.max(...rows.flatMap((row) => row.values.map((value) => value ?? 0)), 0),
+    () =>
+      rows.reduce((top, row) => row.values.reduce<number>((m, v) => Math.max(m, v ?? 0), top), 0),
     [rows],
   );
   const every = labelEvery(days.length);
@@ -223,18 +227,7 @@ export function DayMatrix({
           )}
         </div>
       </div>
-      {rows.length > VISIBLE_ROWS ? (
-        <Button
-          size="sm"
-          variant="ghost"
-          className="mt-2"
-          onClick={() => setAll((value) => !value)}
-        >
-          {all
-            ? t("usage_board.daily.fewer")
-            : t("usage_board.daily.all_rows", { count: rows.length })}
-        </Button>
-      ) : null}
+      {paged ? <DataGridPagination {...pagination} className="mt-3" /> : null}
     </div>
   );
 }

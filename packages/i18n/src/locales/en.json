@@ -8973,7 +8973,6 @@
     "untracked_note": "Quota share was not recorded yet, only cost and requests",
     "no_running": "No period is running",
     "no_periods": "No periods in this range",
-    "more_periods": "Show earlier ({{count}} more)",
     "window_aria": "Quota type",
     "window": {
       "week": "Weekly",
@@ -8983,8 +8982,7 @@
       "of": "{{name}} ({{span}})"
     },
     "periods": {
-      "title": "Reset periods",
-      "desc": "Each block is one period. The curve shows quota used so far; touching the top means it ran out.",
+      "desc": "Each block is one period and its curve is how the quota was used up; touching the top means it ran out. Open one to see a single account",
       "legend_now": "Now"
     },
     "metric_aria": "Metric shown in the chart",
@@ -9014,7 +9012,6 @@
     "by_account": "By account",
     "by_consumer": "By user",
     "daily": {
-      "title": "Daily usage",
       "tracked_since": "Quota share is recorded from {{day}}",
       "desc_accounts": "Darker means more. Pick an account or a day to see who used it.",
       "desc_consumers": "Darker means more. Pick a user or a day to see which accounts they used.",
@@ -9036,6 +9033,38 @@
       "last_days": "Last {{count}} days",
       "clear": "Clear",
       "empty": "No usage"
+    },
+    "tab": {
+      "daily": "Daily usage",
+      "periods": "Reset periods"
+    },
+    "filter": {
+      "search": "Search accounts by name",
+      "plan_aria": "Plan",
+      "all_plans": "All plans",
+      "state_aria": "Status",
+      "all_states": "All statuses",
+      "state": {
+        "tight": "Running low",
+        "steady": "In use",
+        "idle": "Unused",
+        "off": "Disabled"
+      },
+      "clear": "Clear filters",
+      "empty": "No matching accounts",
+      "empty_desc": "Try another name or category, or clear the filters to see every account"
+    },
+    "sort_aria": "Sort accounts",
+    "sort": {
+      "used": "Most used first",
+      "reset": "Resets soonest first",
+      "cost": "Highest cost first",
+      "name": "By name"
+    },
+    "open_periods": "See its reset periods",
+    "detail": {
+      "desc": "Every reset period in the last 90 days. Drag sideways for earlier ones",
+      "timeline_aria": "Period timeline, scrolls sideways"
     }
   },
   "privacy_masking": {
@@ -9927,13 +9956,13 @@
       "day_direct": "Quotas were reset",
       "day_card": "A reset card was handed out",
       "day_pool": "Reset at {{time}}, {{percent}}% of accounts full",
-        "day_pool_all": "Reset at {{time}}, every account full",
+      "day_pool_all": "Reset at {{time}}, every account full",
       "kind": {
         "direct": "Quota reset",
         "card": "Reset card"
       },
       "row_pool": "Arrived at {{time}}, {{percent}}% of accounts full",
-        "row_pool_all": "Arrived at {{time}}, every account full",
+      "row_pool_all": "Arrived at {{time}}, every account full",
       "confirmed": {
         "official": "Officially confirmed",
         "owner": "Confirmed by the editor"

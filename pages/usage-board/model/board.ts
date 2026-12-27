@@ -93,25 +93,25 @@ interface UsageBook {
   fraction: (row: DailyConsumerRow, day: number) => number;
 }
 
-/** 按服务商筛过的数据，加上几份查得到的索引；下面几个函数都从它取数。 */
+/**
+ * 筛过的数据，加上几份查得到的索引；下面几个函数都从它取数。keep 为空是没筛：这时不属于任何账号
+ * 的用量也算进来，筛过之后只算留下的那些账号。
+ */
 export function openBook(
   board: UsageBoardResponse,
   consumers: DailyConsumersResponse | null,
-  provider: string,
+  keep: ((account: UsageBoardAccount) => boolean) | null,
 ): UsageBook {
   const days = board.days;
   const dayIndex = new Map(days.map((day, index) => [day, index]));
-  const accounts = provider
-    ? board.accounts.filter((a) => a.provider === provider)
-    : board.accounts;
+  const accounts = keep ? board.accounts.filter(keep) : board.accounts;
   const bySubject = new Map(accounts.map((account) => [account.subject, account]));
   const shares = new Map(accounts.map((a) => [a.subject, accountShares(a, days.length)]));
   const watched = days.map(
     (_, day) => accounts.filter((a) => shares.get(a.subject)?.[day] != null).length,
   );
   const rows = (consumers?.rows ?? []).filter(
-    (row) =>
-      dayIndex.has(row.day) && (!provider || (row.account ? bySubject.has(row.account) : false)),
+    (row) => dayIndex.has(row.day) && (!keep || (row.account ? bySubject.has(row.account) : false)),
   );
 
   // 分母取账号自己的合计和各行之和里大的那个：两张表各记各的，差一点点时份额不会超过 100%。

@@ -1,7 +1,14 @@
 import { useMemo, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
-import { Button, Card, EmptyState, NumberFlow, SegmentedControl } from "@code-proxy/ui";
-import { Gauge, X } from "@code-proxy/ui/icons";
+import {
+  Button,
+  Card,
+  EmptyState,
+  NumberFlow,
+  SegmentedControl,
+  useScrollFade,
+} from "@code-proxy/ui";
+import { Gauge, RotateCcw, X } from "@code-proxy/ui/icons";
 import {
   BOARD_METRICS,
   accountBoard,
@@ -40,11 +47,17 @@ export function DailyCard({
   isDark,
   canSeeConsumers,
   nameOf,
+  onOpen,
+  resetKey,
 }: {
   book: OpenBook;
   isDark: boolean;
   canSeeConsumers: boolean;
   nameOf: (name: string) => string;
+  /** 打开单个账号的详情。 */
+  onOpen: (subject: string) => void;
+  /** 筛选变了就回到第一页。 */
+  resetKey: string;
 }) {
   const { t, i18n } = useTranslation();
   const tip = useTip();
@@ -158,15 +171,16 @@ export function DailyCard({
   };
 
   return (
-    <Card
-      title={t("usage_board.daily.title")}
-      description={t(
-        dimension === "accounts"
-          ? "usage_board.daily.desc_accounts"
-          : "usage_board.daily.desc_consumers",
-      )}
-      actions={
-        canSeeConsumers ? (
+    <Card>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <p className="min-w-0 flex-1 basis-72 text-sm text-sn-label3">
+          {t(
+            dimension === "accounts"
+              ? "usage_board.daily.desc_accounts"
+              : "usage_board.daily.desc_consumers",
+          )}
+        </p>
+        {canSeeConsumers ? (
           <SegmentedControl
             size="sm"
             ariaLabel={t("usage_board.dimension_aria")}
@@ -180,9 +194,8 @@ export function DailyCard({
               { value: "consumers", label: t("usage_board.by_consumer") },
             ]}
           />
-        ) : undefined
-      }
-    >
+        ) : null}
+      </div>
       <MetricStrip
         summaries={summaries}
         metric={metric}
@@ -208,6 +221,7 @@ export function DailyCard({
             onPoint={tip.show}
             onLeave={tip.hide}
             nameOf={labelOf}
+            resetKey={`${resetKey}|${dimension}|${metric}`}
           />
           {canSeeConsumers ? (
             <Breakdown
@@ -238,6 +252,11 @@ export function DailyCard({
                     : t("usage_board.metric.share")
               }
               nameOf={labelOfItem}
+              onOpen={
+                dimension === "accounts" && row?.kind === "account"
+                  ? () => onOpen(row.id.split("|")[0])
+                  : undefined
+              }
               onClear={
                 picked.row !== null || picked.day !== null ? () => setSelection(NOTHING) : undefined
               }
@@ -260,6 +279,7 @@ function Breakdown({
   scope,
   unit,
   nameOf,
+  onOpen,
   onClear,
 }: {
   items: BreakdownItem[];
@@ -269,10 +289,13 @@ function Breakdown({
   /** 占额度时数字本身已经是百分比，写明是什么的百分比，后面不再跟一个占比。 */
   unit?: string;
   nameOf: (item: BreakdownItem) => string;
+  /** 选中的是一个账号时，去看它每个重置周期用了多少。 */
+  onOpen?: () => void;
   onClear?: () => void;
 }) {
   const { t } = useTranslation();
   const [all, setAll] = useState(false);
+  const list = useScrollFade<HTMLOListElement>({ enabled: all });
   const shown = all ? items : items.slice(0, TOP);
   const top = items[0]?.value ?? 0;
   return (
@@ -299,7 +322,7 @@ function Breakdown({
           {t("usage_board.breakdown.empty")}
         </p>
       ) : (
-        <ol className="space-y-3">
+        <ol ref={list.ref} className={all ? "ub-share-list space-y-3" : "space-y-3"}>
           {shown.map((item) => (
             <li key={item.id} className="ub-share-row">
               <span className="flex items-center gap-2 text-xs">
@@ -323,17 +346,22 @@ function Breakdown({
           ))}
         </ol>
       )}
-      {items.length > TOP ? (
-        <Button
-          size="sm"
-          variant="ghost"
-          className="mt-2"
-          onClick={() => setAll((value) => !value)}
-        >
-          {all
-            ? t("usage_board.daily.fewer")
-            : t("usage_board.daily.all_rows", { count: items.length })}
-        </Button>
+      {items.length > TOP || onOpen ? (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          {onOpen ? (
+            <Button size="sm" variant="secondary" onClick={onOpen}>
+              <RotateCcw size={14} aria-hidden="true" />
+              {t("usage_board.open_periods")}
+            </Button>
+          ) : null}
+          {items.length > TOP ? (
+            <Button size="sm" variant="ghost" onClick={() => setAll((value) => !value)}>
+              {all
+                ? t("usage_board.daily.fewer")
+                : t("usage_board.daily.all_rows", { count: items.length })}
+            </Button>
+          ) : null}
+        </div>
       ) : null}
     </aside>
   );
