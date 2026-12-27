@@ -9766,6 +9766,106 @@
     "prev_page": "Previous",
     "next_page": "Next",
     "page_of": "{{page}} / {{pages}}",
+    "resets": {
+      "today": "Today",
+      "headline": {
+        "none": "No recent Codex quota reset",
+        "rolling": "Codex is resetting quotas now",
+        "today": "Codex reset quotas today",
+        "today_at": "Codex reset quotas today at {{time}}",
+        "yesterday": "Codex reset quotas yesterday",
+        "yesterday_at": "Codex reset quotas yesterday at {{time}}",
+        "days_one": "Codex last reset quotas {{count}} day ago",
+        "days_other": "Codex last reset quotas {{count}} days ago"
+      },
+      "echo": {
+        "rolling": "{{percent}}% of the account pool is full again. The rest usually follows within an hour or two.",
+        "full": "Every account in the pool is full again.",
+        "part": "{{percent}}% of the accounts in the pool are full again.",
+        "waiting": "Officially done, but the account pool has not seen it yet.",
+        "official": "Officially confirmed.",
+        "owner": "Confirmed by the editor of Codex Radar."
+      },
+      "due": "On the normal cycle, the pool starts refilling {{time}}.",
+      "upcoming": "Another reset is announced, no time given",
+      "upcoming_by": "Another reset is announced by {{time}}",
+      "upcoming_late": "A reset was announced by {{time}} and is not confirmed yet",
+      "strip_total_one": "{{count}} reset in three weeks",
+      "strip_total_other": "{{count}} resets in three weeks",
+      "strip_cards_one": "{{count}} reset card",
+      "strip_cards_other": "{{count}} reset cards",
+      "day_none": "No reset",
+      "day_direct": "Quotas were reset",
+      "day_card": "A reset card was handed out",
+      "day_pool": "Reset at {{time}}, {{percent}}% of accounts full",
+        "day_pool_all": "Reset at {{time}}, every account full",
+      "kind": {
+        "direct": "Quota reset",
+        "card": "Reset card"
+      },
+      "row_pool": "Arrived at {{time}}, {{percent}}% of accounts full",
+        "row_pool_all": "Arrived at {{time}}, every account full",
+      "confirmed": {
+        "official": "Officially confirmed",
+        "owner": "Confirmed by the editor"
+      },
+      "original": "Open the original post",
+      "not_yours": "This is the quota Codex gives its accounts. Your own limits do not change.",
+      "source": "News from Codex Radar",
+      "checked": "(read {{time}})",
+      "stale": "(nothing new since {{time}})",
+      "show_list": "Show each reset",
+      "hide_list": "Hide"
+    },
+    "access": {
+      "title": "Portal features",
+      "desc": "Choose by permission profile what people can use in the portal and on the key lookup page.",
+      "roles": "Permission profile",
+      "default": "Default",
+      "accounts_one": "{{count}} account",
+      "accounts_other": "{{count}} accounts",
+      "different_one": "{{count}} differs",
+      "different_other": "{{count}} differ",
+      "default_desc_one": "Applies to the {{count}} account without a profile, and to every profile that has no setting of its own.",
+      "default_desc_other": "Applies to the {{count}} accounts without a profile, and to every profile that has no setting of its own.",
+      "role_desc_one": "{{count}} account uses this profile. Features without a setting of their own follow the default.",
+      "role_desc_other": "{{count}} accounts use this profile. Features without a setting of their own follow the default.",
+      "own": "Set separately",
+      "others_one": "{{count}} profile differs",
+      "others_other": "{{count}} profiles differ",
+      "follow_default": "Follow the default again",
+      "words_elsewhere": "Sensitive words are granted per account on the Content Moderation page, under Sensitive words.",
+      "saved": "Saved. People see it after they reload the page",
+      "feature": {
+        "quota-resets": "Codex quota resets",
+        "service-status": "Service status and account pools",
+        "manage-keys": "Manage their own keys",
+        "privacy-masking": "Privacy masking records",
+        "billing": "Top up and renew"
+      },
+      "feature_desc": {
+        "quota-resets": "Whether Codex refilled quotas ahead of schedule, when it arrived, and what is announced.",
+        "service-status": "Whether each upstream works and how much the pools have left. The notice always shows.",
+        "manage-keys": "Create, edit, replace and delete their own keys, and use a reset to restore quota. When off, keys can only be viewed and copied.",
+        "privacy-masking": "See what was masked in their own requests. Turning it off only hides the records; masking goes on.",
+        "billing": "See plans, order and pay. Existing orders can always be looked up."
+      },
+      "not_ready": {
+        "service-status": "Service status is not published yet, so nobody sees it. Publish it on the Portal Accounts page, under Portal status and notice.",
+        "billing": "Self-service payment is not set up yet, so nobody sees it. Set it up under Billing & Payments."
+      },
+      "feed": {
+        "wave_one": "Last early refill of the pool: {{time}}, {{count}} of {{total}} accounts",
+        "wave_other": "Last early refill of the pool: {{time}}, {{count}} of {{total}} accounts",
+        "no_wave_one": "No early refill in the last eight days, {{count}} Codex account",
+        "no_wave_other": "No early refill in the last eight days, {{count}} Codex accounts",
+        "no_accounts": "There are no Codex accounts, so people only see the official news",
+        "idle": "The public page of Codex Radar is read once somebody may see it",
+        "pending": "Reading the public page of Codex Radar",
+        "checked": "Public page of Codex Radar read {{time}}",
+        "failed": "Could not read the public page of Codex Radar at {{time}}. People see what was read before"
+      }
+    },
     "publish": {
       "title": "Portal status and notice",
       "desc": "Shown on the usage page to portal users and to anyone looking up a key.",
@@ -9830,6 +9930,7 @@
       "another": "Create another",
       "another_hint": "Use one per computer or tool to see their costs separately.",
       "no_limit": "No limit of its own; it shares the account quota.",
+      "managed": "Your administrator manages these keys. Ask them to add, change or replace one.",
       "address_hint": "Tools that ask for a key also ask for this address."
     },
     "models": {

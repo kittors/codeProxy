@@ -2,7 +2,7 @@ import { act, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import i18n from "@code-proxy/i18n";
 import { ThemeProvider, ToastProvider } from "@code-proxy/ui";
-import type { PortalGrants } from "../../portalGrants";
+import { NO_PORTAL_GRANTS, type PortalGrants } from "../../portalGrants";
 import type { ApiKeyLookupTab } from "../../tabs";
 import { PortalSelfServiceTabs } from "../PortalSelfServiceTabs";
 
@@ -69,7 +69,7 @@ describe("the portal's self-service tabs", () => {
   });
 
   test("privacy masking asks for nothing until its tab is opened, then stays mounted behind other tabs", async () => {
-    const grants: PortalGrants = { words: true, privacyMasking: true, billing: false };
+    const grants: PortalGrants = { ...NO_PORTAL_GRANTS, words: true, privacyMasking: true };
     const view = render(ui("usage", grants));
     // 等可能发起的 import 都落定再数：脱敏界面就算提前挂上，lazy 加载完之前也不会发请求，
     // 渲染完当场数到 0 说明不了它没挂
@@ -96,7 +96,7 @@ describe("the portal's self-service tabs", () => {
   });
 
   test("an older backend gets no privacy masking at all", () => {
-    render(ui("privacy", { words: false, privacyMasking: false, billing: false }));
+    render(ui("privacy", NO_PORTAL_GRANTS));
     expect(screen.queryByRole("tab", { name: "Rules in effect" })).not.toBeInTheDocument();
     expect(screen.queryByText("sensitive words")).not.toBeInTheDocument();
     expect(asked()).toBe(0);

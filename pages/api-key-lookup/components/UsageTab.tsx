@@ -5,6 +5,7 @@ import type { TimeRange } from "@features/monitor-widgets/monitor-constants";
 import {
   QuotaTank,
   RangeSwitch,
+  ResetPanel,
   ServicePanel,
   SpendSection,
   describeExpiry,
@@ -12,6 +13,7 @@ import {
   overallState,
   recentDailySpend,
   useDeckInView,
+  type useQuotaResets,
   type useServiceStatus,
 } from "@features/portal-desk";
 import type { ChartDataResponse } from "@features/portal-desk/data/types";
@@ -28,6 +30,7 @@ export function UsageTab({
   timeRange,
   onTimeRangeChange,
   status,
+  resets,
   expiresAt,
   showKeys,
   onRefresh,
@@ -45,6 +48,8 @@ export function UsageTab({
   timeRange: TimeRange;
   onTimeRangeChange: (value: TimeRange) => void;
   status: ReturnType<typeof useServiceStatus>[0];
+  /** Codex 额度重置：undefined 正在读（先占住位置），null 不给看。 */
+  resets: ReturnType<typeof useQuotaResets>[0];
   expiresAt?: string | null;
   showKeys: boolean;
   onRefresh: () => void;
@@ -94,6 +99,7 @@ export function UsageTab({
         </div>
         {status?.enabled ? <ServicePanel status={status} /> : null}
       </div>
+      {resets === null ? null : <ResetPanel resets={resets} now={now} />}
       <SpendSection
         data={chartData}
         loading={!chartData && !failed}
