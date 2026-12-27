@@ -63,11 +63,12 @@ One bundle holds three entrances:
 | | |
 | :-- | :-- |
 | 📈 **Monitor center** | A health score that explains each check, per-minute live traffic, the requests in flight and the stage each one is in, P50–P99 latency and time to first token, failure analysis, rankings, a portal user → model → channel traffic flow and an activity heatmap. |
+| 🔋 **Quota usage** | How much of its quota each AI account used in every reset period, drawn as a curve from reset to reset, and how much it used per day in share, cost, requests and tokens. Pick an account or a day to see which users it went to. |
 | 🖥️ **Server nodes** | One card per node and one for the shared PostgreSQL: CPU with the hypervisor's steal shown apart, memory, disks, quota and throttling, egress, replication and WAL. Whatever is off colours its card and is named in the badge; the details open in a side drawer. |
 | 🔔 **Alerts** | Webhook, Feishu and Telegram messages when an account is close to its quota or keeps failing, a key nears its spending limit, an egress proxy trips, or unused quota is about to reset. |
 | 🔑 **Guided account setup** | One "Add AI account" dialog for browser sign-in, device codes and credential import, with the real steps of each provider and checks before anything is sent. Held credentials can be pasted in bulk; providers can be exported and imported as JSON. |
 | 💳 **Keys, quotas and spend** | Portal accounts that own several client keys, reusable permission templates, limits on cost, requests and tokens per 5 hours, day, week, month or in total, per-model rules, rate limits, plans and top-ups. |
-| 🧭 **Models and routing** | A model plaza and catalog with capabilities and pricing, virtual models that fall back from one real model to the next, channel groups with scheduling and pool capacity, a simulator that shows where a request would go, and a shared outbound proxy pool. |
+| 🧭 **Models and routing** | A model plaza and catalog with capabilities and pricing, virtual models that fall back from one real model to the next, channel groups with scheduling and pool capacity, a simulator that shows where a request would go, and a shared outbound proxy pool. Prices follow OpenRouter every 30 minutes, with a list of what changed; prices you set by hand stay. |
 | 🛡️ **What leaves the gateway** | Privacy masking swaps keys, tokens, passwords and personal data for placeholders before a request goes out and puts them back in the reply. Sensitive-word rules apply in order: platform, tenant, key, portal account. |
 | 🏛️ **Multi-tenant governance** | Tenants, users, roles with `resource.action` permissions, per-tenant menus, IP access rules and an audit trail. |
 | 🧩 **Forms that explain themselves** | Consequences spelled out before destructive actions, inline validation, and a config editor that switches between grouped forms and YAML. |
@@ -83,9 +84,10 @@ The portal answers three questions for the people who use the gateway: how much 
 
 - **What is left comes first.** The tank shows the remaining quota of each window, when it resets, and whether it lasts at the current pace.
 - **Is it me or the service?** An optional board shows whether each upstream works now, how the last 24 hours went, how busy the service is and what the account pools have left. It names no account and no channel.
+- **Did Codex refill early?** A card says when the account pool last got its quota back ahead of schedule and when the next refill is due.
 - **Every request has a receipt.** Tokens, cache, time to first token, speed, cost and each retry, in one place.
 - **My keys.** Create, rename, limit, rotate and disable keys; each shows what it spent today and in total.
-- **More tabs when granted.** Billing, sensitive words and privacy masking appear once an administrator turns them on.
+- **More tabs when granted.** Billing, privacy masking, quota resets and the status board can be switched on per permission profile; sensitive words are granted per account.
 - **At home on a phone.** The page keeps itself up to date and refreshes when you pull down. The top bar is just your avatar and name; tap it for a side sheet with other accounts, language, theme and sign-out.
 
 | Requests | My keys |
@@ -105,6 +107,10 @@ These show the current panel with made-up sample data; no real account, key or a
 | Monitor center: rankings, traffic flow, active hours | Dark theme |
 | :-- | :-- |
 | <img src="docs/images/monitor-center-flow.png" width="100%" alt="Channel health, portal user ranking, traffic flow and heatmap" /> | <img src="docs/images/monitor-center-dark.png" width="100%" alt="Monitor center in the dark theme" /> |
+
+| Quota usage by reset period | Quota usage by day |
+| :-- | :-- |
+| <img src="docs/images/usage-board.png" width="100%" alt="Each AI account with its reset periods as usage curves" /> | <img src="docs/images/usage-board-daily.png" width="100%" alt="Daily quota share per account as a heatmap, next to the users behind it" /> |
 
 | Dashboard | Server nodes |
 | :-- | :-- |
