@@ -139,19 +139,20 @@ export function MaskingRecordDrawer({
       }
     >
       <div className="space-y-5">
-        <ol className="grid grid-cols-5 gap-1.5" aria-label={t("privacy_masking.detail.what_happened")}>
+        {/* 手机上五格并排，英文和俄语的步骤名会互相压住：改成一步一行。 */}
+        <ol className="grid gap-2 sm:grid-cols-5 sm:gap-1.5" aria-label={t("privacy_masking.detail.what_happened")}>
           {steps.map((step, index) => (
-            <li key={index} className="relative min-w-0">
+            <li key={index} className="relative flex min-w-0 items-center gap-2 sm:block">
               <div
                 className={[
-                  "mb-2 h-1 rounded-full",
+                  "h-4 w-1 shrink-0 rounded-full sm:mb-2 sm:h-1 sm:w-auto",
                   step.tone === "held" ? "bg-rose-500" : step.tone === "muted" ? "bg-sn-label/[0.08] dark:bg-white/[0.1]" : "bg-violet-500 dark:bg-violet-400",
                 ].join(" ")}
               />
-              <p className={`text-xs font-medium ${step.tone === "held" ? "text-rose-600 dark:text-rose-300" : step.tone === "muted" ? "text-sn-label3" : "text-sn-label"}`}>
+              <p className={`shrink-0 text-xs font-medium ${step.tone === "held" ? "text-rose-600 dark:text-rose-300" : step.tone === "muted" ? "text-sn-label3" : "text-sn-label"}`}>
                 {step.title}
               </p>
-              <p className="mt-0.5 truncate text-2xs text-sn-label3" title={step.sub}>
+              <p className="ml-auto min-w-0 truncate text-xs text-sn-label3 sm:mt-0.5 sm:ml-0 sm:text-2xs" title={step.sub}>
                 {step.sub}
               </p>
             </li>

@@ -10,6 +10,8 @@ import { KeyRound, MoreHorizontal, Pencil, RotateCcw, Trash2 } from "@code-proxy
 import { PolicyBadges, QuotaUsageCell, resettableWindows } from "@features/access-policy";
 import { PeriodSpendingCell, formatQuotaUsdAmount } from "@features/period-spending";
 import { paletteTint } from "@features/portal-desk";
+import { KeyStrap } from "./KeyStrap";
+import "../styles/key-tag.css";
 
 const DAY_MS = 24 * 60 * 60_000;
 
@@ -30,8 +32,8 @@ function useExpiry(iso: string | null | undefined) {
 }
 
 /**
- * 一把 Key 一张卡。用户是按「哪台电脑、哪个工具」认它的，所以名字最醒目，左上角图标块的颜色也按 Key
- * 固定；往下是花了多少和子额度。停用的整张褪色，底下标明「已停用」。
+ * 一把 Key 一张钥匙牌：彩色挂头上打个孔，穿一圈织带。用户是按「哪台电脑、哪个工具」认它的，所以名字
+ * 最醒目，挂头的颜色也按 Key 固定；往下是花了多少和子额度。停用的整张褪色，盖一个「已停用」的戳。
  */
 export function KeyTag({
   row,
@@ -76,11 +78,10 @@ export function KeyTag({
       data-off={row.disabled ? "" : undefined}
       data-testid="portal-key-tag"
     >
+      <KeyStrap />
       <div className="dk-tag-card">
+        <span className="dk-tag-hole" aria-hidden="true" />
         <div className="dk-tag-head">
-          <span className="dk-avatar" data-shape="tile" aria-hidden="true">
-            <KeyRound size={20} />
-          </span>
           <div className="min-w-0">
             <p role="heading" aria-level={4} className="dk-tag-name" title={row.name}>
               {row.name || t("api_keys_page.unnamed")}
@@ -145,7 +146,6 @@ export function KeyTag({
           {hasRules ? <PolicyBadges rules={row["model-rules"]} usage={row["quota-usage"]} /> : null}
         </div>
         <p className="dk-tag-foot">
-          {row.disabled ? <span className="dk-tag-off">{t("common.disabled")}</span> : null}
           {created && !Number.isNaN(created.getTime()) ? (
             <span title={created.toLocaleString()}>
               {t("portal_desk.keys.created", {
@@ -158,6 +158,7 @@ export function KeyTag({
               {expiry.text}
             </span>
           ) : null}
+          {row.disabled ? <span className="dk-tag-stamp">{t("common.disabled")}</span> : null}
         </p>
       </div>
     </li>

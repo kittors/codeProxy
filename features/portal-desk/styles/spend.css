@@ -39,7 +39,7 @@
   min-height: 7.25rem;
   padding: 1.125rem 1.25rem;
   overflow: hidden;
-  border-radius: 1.5rem;
+  border-radius: var(--dk-r-block);
   background: var(--metric-soft, var(--dk-sunk));
   color: var(--metric-ink, var(--dk-ink));
   text-align: left;
@@ -154,7 +154,8 @@ button.dk-stat:hover .dk-stat-trend {
   flex: 1;
   flex-direction: column;
   min-width: 0;
-  padding-inline: clamp(1px, 7%, 7px);
+  /* 留白按一根柱的宽度算。这里的百分比是对整张图说的，不除以天数，30 天光留白就比屏幕宽。 */
+  padding-inline: clamp(1px, 100% / var(--days) * 0.16, 7px);
 }
 /* 每天一条浅槽，柱子是从槽底长上来的胶囊。 */
 .dk-bar {
@@ -164,7 +165,7 @@ button.dk-stat:hover .dk-stat-trend {
   flex: 1;
   min-height: 12rem;
   overflow: hidden;
-  border-radius: 0.875rem;
+  border-radius: var(--dk-r-item);
   background: var(--dk-sunk);
   transition:
     background-color 0.2s ease,
@@ -195,7 +196,8 @@ button.dk-stat:hover .dk-stat-trend {
   scale: 0.94 0.985;
 }
 .dk-bar-date {
-  display: block;
+  display: flex;
+  justify-content: center;
   height: 1.5rem;
   margin-top: 0.5rem;
   overflow: visible;
@@ -203,18 +205,18 @@ button.dk-stat:hover .dk-stat-trend {
   font-size: 0.75rem;
   font-weight: 550;
   line-height: 1.125rem;
-  text-align: center;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-.dk-bars[data-dense] .dk-bar-date {
-  text-align: left;
+/* 柱子比日期窄时，日期往两边探出去；最后一根靠着右边，只能往左探。 */
+.dk-bars[data-dense] > :last-child .dk-bar-date {
+  justify-content: flex-end;
 }
 .dk-bars button[data-active] .dk-bar-date {
   color: var(--metric-ink);
 }
 .dk-bars button:focus-visible {
-  border-radius: 0.875rem;
+  border-radius: var(--dk-r-item);
 }
 
 /* ── 排行 ── */
@@ -247,7 +249,7 @@ button.dk-stat:hover .dk-stat-trend {
   height: 2.75rem;
   padding-inline: 0.875rem;
   overflow: hidden;
-  border-radius: 0.875rem;
+  border-radius: var(--dk-r-item);
   font-size: 0.875rem;
   line-height: 1.25rem;
 }
@@ -259,7 +261,7 @@ button.dk-stat:hover .dk-stat-trend {
   position: absolute;
   inset: 0 auto 0 0;
   width: calc(var(--base) + (100% - var(--base)) * var(--len));
-  border-radius: 0.875rem;
+  border-radius: var(--dk-r-item);
   background: color-mix(in srgb, var(--brand) 17%, var(--dk-page));
   animation: dk-grow-x 0.8s var(--dk-ease) calc(var(--i) * 45ms) backwards;
   transition:
@@ -315,7 +317,7 @@ button.dk-stat:hover .dk-stat-trend {
   height: 2.25rem;
   margin-top: 0.625rem;
   padding-inline: 1rem;
-  border-radius: 1.125rem;
+  border-radius: var(--dk-r-pill);
   background: var(--dk-sunk);
   color: var(--dk-ink2);
   font-size: 0.8125rem;
@@ -439,7 +441,7 @@ button.dk-stat:hover .dk-stat-trend {
     grid-column: span 2;
     min-height: 6rem;
     padding: 0.875rem;
-    border-radius: 1.25rem;
+    border-radius: var(--dk-r-block);
   }
   .dk-stat strong {
     font-size: 1.25rem;
@@ -474,7 +476,7 @@ button.dk-stat:hover .dk-stat-trend {
   }
   .dk-bar {
     min-height: 10rem;
-    border-radius: 0.75rem;
+    border-radius: var(--dk-r-item);
   }
 }
 

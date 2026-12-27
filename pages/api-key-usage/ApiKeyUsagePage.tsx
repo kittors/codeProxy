@@ -25,8 +25,8 @@ import {
   readKeyFromUrl,
   recentDailySpend,
   useDeskSkin,
+  useDeckInView,
   useIsPhone,
-  useOutOfView,
   useQuietRefresh,
   useScrubKeyFromUrl,
   useServiceStatus,
@@ -102,7 +102,7 @@ const writeStoredUsageKey = (value: StoredUsageKey | null): void => {
 };
 
 export function ApiKeyUsagePage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   useDeskSkin();
   const isPhone = useIsPhone();
 
@@ -394,7 +394,7 @@ export function ApiKeyUsagePage() {
     billingOverview && (billingOverview.enabled || billingOverview.has_billing_info),
   );
   const now = lastUpdatedAt ?? Date.now();
-  const expiry = describeExpiry(billingOverview?.target?.expires_at, now, t);
+  const expiry = describeExpiry(billingOverview?.target?.expires_at, now, t, i18n.language);
   const readings = useMemo(() => buildQuotaReadings(quotaLimits, quotaScopes, now), [quotaLimits, quotaScopes, now]);
   const spend = useMemo(() => {
     const today = localDateKey(new Date(now));
@@ -404,7 +404,6 @@ export function ApiKeyUsagePage() {
     };
   }, [chartData, now]);
   const [status, readStatus] = useServiceStatus(queriedKey && lastUpdatedAt !== null ? { apiKey: queriedKey, portal: false } : null);
-  const deckOutOfView = useOutOfView(deckRef, `${activeTab}|${queriedKey}`);
 
   // 一次都没查成功过（Key 无效、网络不通）就留在输入页，把原因说在那里；别进到一个空的结果页。
   const settled = Boolean(queriedKey) && lastUpdatedAt !== null && quotaReady;
@@ -417,6 +416,8 @@ export function ApiKeyUsagePage() {
     else if (settled) setEntered(true);
   }, [failed, missing, settled]);
   const hasResult = Boolean(queriedKey) && entered;
+  // 水箱要等查到结果才出现，所以要把它算进去，否则量不到，顶栏那格读数会一直挂着。
+  useDeckInView(deckRef, `${activeTab}|${queriedKey}|${hasResult}`);
 
   const billingRef = useRef<{ refresh: () => Promise<boolean> } | null>(null);
   const readDeck = async () =>
@@ -451,7 +452,6 @@ export function ApiKeyUsagePage() {
           <>
             <QuotaChip
               readings={readings}
-              visible={deckOutOfView}
               onClick={() => {
                 setActiveTab("usage");
                 window.scrollTo({ top: 0, behavior: "smooth" });

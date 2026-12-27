@@ -234,7 +234,7 @@ export function GridFacetFilter({
         onClose={close}
         label={t("data_grid.filter_column", { column: label })}
       >
-        <div className="flex w-[18.5rem] max-w-[calc(100vw-2rem)] flex-col p-2">
+        <div className="flex w-[18.5rem] max-w-[calc(100vw-2rem)] flex-col p-[var(--sn-menu-pad)]">
           <OptionsFilterEditor
             filter={{ type: "options", options, searchable: options.length > 7 }}
             values={draft}

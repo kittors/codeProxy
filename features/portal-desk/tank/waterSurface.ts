@@ -9,7 +9,7 @@ export const SURFACE_POINTS = 44;
 const TENSION = 0.2;
 /** 每个点自己回到平面的力。 */
 const RESTORE = 0.006;
-const DAMPING = 0.022;
+const DAMPING = 0.04;
 
 export interface WaterSurface {
   /** 每个点偏离静水面的高度，向下为正。 */
@@ -59,19 +59,6 @@ export function surfaceAt({ y }: WaterSurface, at: number): number {
   const position = Math.max(0, Math.min(1, at)) * (y.length - 1);
   const index = Math.min(y.length - 2, Math.floor(position));
   return y[index] + (y[index + 1] - y[index]) * (position - index);
-}
-
-/** 把一排高度连成平滑曲线（过相邻点的中点），返回不含起点命令的路径。 */
-export function curveThrough(heights: readonly number[], width: number): string {
-  const step = width / (heights.length - 1);
-  let path = `${(0).toFixed(1)} ${heights[0].toFixed(1)}`;
-  for (let i = 1; i < heights.length - 1; i += 1) {
-    const x = i * step;
-    const midX = x + step / 2;
-    const midY = (heights[i] + heights[i + 1]) / 2;
-    path += `Q${x.toFixed(1)} ${heights[i].toFixed(1)} ${midX.toFixed(1)} ${midY.toFixed(1)}`;
-  }
-  return `${path}L${width.toFixed(1)} ${heights[heights.length - 1].toFixed(1)}`;
 }
 
 /** 剩余比例换成水面离箱底的比例：见底也留一层水皮，加满也留出机器人露头的地方。 */

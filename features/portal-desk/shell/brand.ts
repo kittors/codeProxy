@@ -8,11 +8,16 @@ const PALETTE = ["blue", "violet", "teal", "amber", "green", "red"] as const;
 const isBlack = (color: string) => /^#(?:[0-3][0-9a-f]){3}$/i.test(color);
 const SLATE = { "--brand-l": "#5d6f94", "--brand-d": "#9fb0d3" } as CSSProperties;
 
-/** 按 id 从色板里取一种。 */
-export function paletteTint(id: string): CSSProperties {
+/** 同一个 id 每次算出来都一样，用来固定颜色和头像。 */
+export function hashOf(id: string): number {
   let hash = 0;
   for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  const color = `var(--dk-${PALETTE[hash % PALETTE.length]})`;
+  return hash;
+}
+
+/** 按 id 从色板里取一种。 */
+export function paletteTint(id: string): CSSProperties {
+  const color = `var(--dk-${PALETTE[hashOf(id) % PALETTE.length]})`;
   return { "--brand-l": color, "--brand-d": color } as CSSProperties;
 }
 

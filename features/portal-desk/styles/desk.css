@@ -7,6 +7,13 @@
  */
 
 :root[data-skin="desk"] {
+  /* 圆角一共四档：卡片、卡片里的块、小块、胶囊。标签和一行高的控件一律胶囊，下拉浮层用 --sn-menu-r。 */
+  --dk-r-card: 1.75rem;
+  --dk-r-block: 1.25rem;
+  --dk-r-item: 0.875rem;
+  --dk-r-pill: 999px;
+  /* 同一行里的控件一样高。 */
+  --dk-ctl: 2.25rem;
   --dk-page: #ffffff;
   --dk-paper: #ffffff;
   --dk-sunk: #f3f5f9;
@@ -115,7 +122,9 @@
   --dk-pill: 0 0 0 1px rgb(255 255 255 / 0.06), 0 2px 8px rgb(0 0 0 / 0.5);
   /* 实心按钮上是白字，用深一档的蓝才压得住。 */
   --sn-accent: #2f6df0;
+  /* 菜单、弹窗、底部弹层是同一种浮层底色；控制台那种暖灰放在蓝夜里发褐。 */
   --sn-menu-bg: #1a1e28;
+  --sn-overlay: #1a1e28;
   --sn-focus: rgb(77 139 255 / 0.6);
 }
 
@@ -124,12 +133,21 @@
 :root[data-skin="desk"] body {
   background: var(--dk-page);
 }
+/*
+ * 滚到头再推，浏览器会让整页橡皮筋回弹，吸在顶上的栏跟着一起跳；触屏上还会触发整页重载，丢掉没保存的草稿。
+ * contain 只拦重载，拦不住回弹，所以是 none。手机的下拉刷新由 usePullRefresh 自己做。
+ */
+:root[data-skin="desk"] {
+  overscroll-behavior-y: none;
+}
 
 .dk-page {
   --dk-stick: 4.25rem;
   position: relative;
   isolation: isolate;
   min-height: 100dvh;
+  /* 万一哪一块超宽，只裁掉它自己，不把整页撑得能左右滑、顶栏跟着错位。clip 不影响吸顶。 */
+  overflow-x: clip;
   color: var(--dk-ink);
   background: var(--dk-page);
 }
@@ -231,7 +249,7 @@
   max-width: 14rem;
   height: 2.5rem;
   padding-inline: 0.375rem 0.875rem;
-  border-radius: 1.25rem;
+  border-radius: var(--dk-r-pill);
   color: var(--dk-ink);
   font-size: 0.875rem;
   font-weight: 600;
@@ -251,46 +269,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* 头像、钥匙图标块：同一种渐变，圆的是人，方的是东西。深色下品牌色偏亮，压深一点白字才看得清。 */
-.dk-avatar {
-  --size: 1.75rem;
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: var(--size);
-  height: var(--size);
-  border-radius: 50%;
-  background: linear-gradient(
-    160deg,
-    color-mix(in oklab, var(--brand) 84%, #ffffff),
-    color-mix(in oklab, var(--brand) 88%, #101a4a)
-  );
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.35),
-    0 6px 12px -6px color-mix(in srgb, var(--brand) 70%, transparent);
-  color: #ffffff;
-  font-size: calc(var(--size) * 0.46);
-  font-weight: 700;
-  line-height: 1;
-}
-.dark .dk-avatar {
-  background: linear-gradient(
-    160deg,
-    color-mix(in oklab, var(--brand) 92%, #101a4a),
-    color-mix(in oklab, var(--brand) 72%, #101a4a)
-  );
-}
-.dk-avatar[data-size="lg"] {
-  --size: 3.25rem;
-}
-.dk-avatar[data-size="lg"] svg {
-  width: 1.5rem;
-  height: 1.5rem;
-}
-.dk-avatar[data-shape="tile"] {
-  border-radius: calc(var(--size) * 0.32);
-}
-
 /*
  * 会滑动的选中块：导航、分段开关、额度周期共用。位置由 useThumb 量好写进 --x / --w，
  * 伸展的那一下让它像被拽过去，而不是瞬移。
@@ -301,7 +279,7 @@
   bottom: var(--inset, 4px);
   left: 0;
   width: var(--w, 0);
-  border-radius: var(--thumb-r, 999px);
+  border-radius: var(--thumb-r, var(--dk-r-pill));
   background: var(--dk-paper);
   box-shadow: var(--dk-pill);
   translate: var(--x, 0) 0;
@@ -326,7 +304,7 @@
   height: 2.75rem;
   padding: 4px;
   overflow-x: auto;
-  border-radius: 1.375rem;
+  border-radius: var(--dk-r-pill);
   background: color-mix(in srgb, var(--dk-ink) 5.5%, transparent);
   scrollbar-width: none;
 }
@@ -338,7 +316,7 @@
   z-index: 1;
   flex: none;
   padding-inline: 1rem;
-  border-radius: 1.125rem;
+  border-radius: var(--dk-r-pill);
   color: var(--dk-ink2);
   font-size: 0.875rem;
   font-weight: 600;
@@ -367,7 +345,7 @@
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   padding: 0.3125rem;
-  border-radius: 1.75rem;
+  border-radius: var(--dk-r-card);
   background: color-mix(in srgb, var(--dk-paper) 78%, transparent);
   backdrop-filter: blur(22px) saturate(1.8);
   box-shadow:
@@ -388,7 +366,7 @@
   gap: 0.1875rem;
   min-width: 0;
   height: 3.25rem;
-  border-radius: 1.4375rem;
+  border-radius: calc(var(--dk-r-card) - 0.3125rem);
   color: var(--dk-ink3);
   font-size: 0.6875rem;
   font-weight: 600;
@@ -399,7 +377,7 @@
 /* 选中的底色在几格之间滑过去，不是这边灭那边亮。 */
 .dk-dock > .dk-thumb {
   --inset: 0.3125rem;
-  --thumb-r: 1.4375rem;
+  --thumb-r: calc(var(--dk-r-card) - 0.3125rem);
   background: var(--dk-blue-soft);
   box-shadow: none;
 }
@@ -447,14 +425,6 @@
   gap: 4.5rem;
   padding-block: 1.75rem 6rem;
 }
-/* 直接落在页面上的旧组件（敏感词、脱敏）用工作区底色铺吸顶栏，这里的工作区就是页面底色。 */
-.dk-main {
-  --sn-workspace: var(--dk-page);
-}
-/* 它们的吸顶栏是实底的，压在天光上会露出一条白边：这两页不要天光。 */
-.dk-page[data-pinned]::before {
-  display: none;
-}
 /* 敏感词、脱敏在桌面上钉满一屏，在自己的滚动区里滚。 */
 @media (min-width: 48rem) {
   .dk-page[data-pinned] {
@@ -485,7 +455,7 @@
 .dk-notices .sn-banner {
   padding: 0.875rem 1.25rem;
   border: 0;
-  border-radius: 1.25rem;
+  border-radius: var(--dk-r-block);
   background: var(--dk-sunk);
   box-shadow: none;
 }
@@ -606,7 +576,7 @@
   place-items: center;
   width: 2.25rem;
   height: 2.25rem;
-  border-radius: 0.75rem;
+  border-radius: var(--dk-r-item);
   background: color-mix(in srgb, var(--brand) 14%, var(--dk-paper));
   transition: scale 0.45s var(--dk-spring);
 }
@@ -619,43 +589,9 @@
 }
 /* 装列表的白卡。 */
 .dk-card {
-  border-radius: 1.75rem;
+  border-radius: var(--dk-r-card);
   background: var(--dk-paper);
   box-shadow: var(--dk-lift);
-}
-
-/* 分段开关。 */
-.dk-seg-switch {
-  --inset: 3px;
-  position: relative;
-  display: inline-flex;
-  padding: 3px;
-  border-radius: 1.125rem;
-  background: var(--dk-sunk);
-}
-.dk-seg-switch button {
-  position: relative;
-  z-index: 1;
-  min-width: 2.75rem;
-  height: 1.875rem;
-  padding-inline: 0.875rem;
-  border-radius: 0.9375rem;
-  color: var(--dk-ink2);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  white-space: nowrap;
-  transition:
-    color 0.2s ease,
-    scale 0.3s var(--dk-spring);
-}
-.dk-seg-switch button:hover {
-  color: var(--dk-ink);
-}
-.dk-seg-switch button:active {
-  scale: 0.93;
-}
-.dk-seg-switch button[aria-pressed="true"] {
-  color: var(--dk-ink);
 }
 
 .dk-page :is(button, a, input, [tabindex="0"]):focus-visible,
@@ -681,7 +617,6 @@
 
 /* 菜单从按钮那一角弹开，越过一点再落稳；收起时照旧利落。 */
 [data-skin="desk"] .sn-menu.sn-float.sn-open {
-  border-radius: 1.125rem;
   transition:
     opacity 0.14s ease,
     scale 0.45s var(--dk-spring),
@@ -733,20 +668,6 @@
   .dk-who {
     max-width: 9.5rem;
     padding-inline: 0.25rem 0.5rem;
-  }
-  /* 放得下切换条或搜索框才换行占满；只有一两颗键时留在标题那一行。 */
-  .dk-head-end:has(.dk-seg-switch, .dk-search) {
-    margin-left: 0;
-    width: 100%;
-  }
-  .dk-head-end > .dk-seg-switch {
-    flex: 1;
-  }
-  .dk-head-end > .dk-seg-switch button {
-    flex: 1;
-    min-width: 0;
-    height: 2.25rem;
-    padding-inline: 0.5rem;
   }
 }
 

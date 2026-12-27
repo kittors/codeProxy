@@ -301,7 +301,7 @@ export function RestrictionMultiSelect({
               </button>
             </div>
           </div>
-          <ScrollFade className="min-h-0 flex-1 space-y-0.5 overflow-y-auto p-1.5">
+          <ScrollFade className="min-h-0 flex-1 space-y-0.5 overflow-y-auto p-[var(--sn-menu-pad)]">
             {filteredOptions.length === 0 ? (
               <div className={selectEmptyState}>{noResultsLabel}</div>
             ) : (

@@ -1,0 +1,113 @@
+/*
+ * 控件的尺寸：分段开关、搜索框、筛选、按钮摆在同一行时一样高（--dk-ctl），
+ * 选中的滑块和轨道同心（轨道是胶囊，滑块也是）。圆角四档定义在 desk.css 顶部。
+ */
+
+/* 分段开关。 */
+.dk-seg-switch {
+  --inset: 3px;
+  position: relative;
+  display: inline-flex;
+  height: var(--dk-ctl);
+  padding: var(--inset);
+  border-radius: var(--dk-r-pill);
+  background: var(--dk-sunk);
+}
+.dk-seg-switch button {
+  position: relative;
+  z-index: 1;
+  min-width: 2.75rem;
+  height: 100%;
+  padding-inline: 0.875rem;
+  border-radius: var(--dk-r-pill);
+  color: var(--dk-ink2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    color 0.2s ease,
+    scale 0.3s var(--dk-spring);
+}
+.dk-seg-switch button:hover {
+  color: var(--dk-ink);
+}
+.dk-seg-switch button:active {
+  scale: 0.93;
+}
+.dk-seg-switch button[aria-pressed="true"] {
+  color: var(--dk-ink);
+}
+
+/* 敏感词、隐私脱敏里的标签是控制台的组件，换成和上面一样的尺寸、底色和字号。 */
+.dk-main .sn-seg {
+  height: 2.25rem;
+  padding: 3px;
+  border-radius: var(--dk-r-pill);
+  background: var(--dk-sunk);
+  box-shadow: none;
+}
+.dk-main .sn-seg > .sn-thumb {
+  inset-block: 3px;
+  left: 3px;
+  border-radius: var(--dk-r-pill);
+  background: var(--dk-paper);
+  box-shadow: var(--dk-pill);
+}
+.dark .dk-main .sn-seg > .sn-thumb {
+  background: #2b3140;
+}
+.dk-main .sn-seg button {
+  padding-inline: 0.875rem;
+  border-radius: var(--dk-r-pill);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+/* 标题行、筛选行、表单行：按钮和输入框跟分段开关同高。表格里的小键不动。 */
+.dk-head-end .sn-btn,
+.dk-filters .sn-btn,
+.dk-main header:has([data-tab-title]) .sn-btn,
+.dk-main .sn-btn:not(.sn-sm, .sn-xs, .sn-ibtn) {
+  --sn-h: 2.25rem;
+  height: 2.25rem;
+}
+.dk-head-end .sn-btn,
+.dk-main header:has([data-tab-title]) .sn-btn {
+  padding-inline: 0.875rem;
+  font-size: 0.8125rem;
+}
+.dk-main :is(input, textarea).sn-input,
+.dk-main .sn-select-trigger {
+  min-height: 2.25rem;
+}
+.dk-main {
+  --field-h: 2.25rem;
+}
+/* 单行时正好是胶囊，多行时四角不会撑成半圆。 */
+.dk-main textarea.sn-input {
+  border-radius: calc(var(--field-h) / 2);
+}
+
+@media (max-width: 47.99rem) {
+  /* 占满一行的控件在手机上到 44 高，拇指好点。 */
+  .dk-page {
+    --dk-ctl: 2.75rem;
+  }
+  /* 放得下切换条或搜索框才换行占满；只有一两颗键时留在标题那一行。 */
+  .dk-head-end:has(.dk-seg-switch, .dk-search) {
+    margin-left: 0;
+    width: 100%;
+  }
+  .dk-head-end > .dk-seg-switch {
+    flex: 1;
+  }
+  :is(.dk-head-end, .dk-filters) > .dk-seg-switch button {
+    flex: 1;
+    min-width: 0;
+    padding-inline: 0.5rem;
+  }
+  :is(.dk-head-end, .dk-filters) > .dk-icon-btn {
+    width: var(--dk-ctl);
+    height: var(--dk-ctl);
+  }
+}

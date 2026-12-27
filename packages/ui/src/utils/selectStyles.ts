@@ -50,10 +50,10 @@ export const selectChevron =
 
 /**
  * 非下拉菜单型浮层（侧栏收起态飞出、建议列表等）共用的 Satin 表面令牌：
- * --sn-menu-bg / --sn-menu-shadow / --sn-r-lg，零旧 FloatingPanel.css 依赖。
+ * --sn-menu-bg / --sn-menu-shadow / --sn-menu-r / --sn-menu-pad，与 `.sn-menu` 同一套圆角和留白。
  */
 export const floatingPanelSurface =
-  "rounded-[var(--sn-r-lg)] bg-[var(--sn-menu-bg,var(--sn-overlay))] text-[var(--sn-label)] shadow-[var(--sn-menu-shadow,var(--sn-e1))]";
+  "rounded-menu p-[var(--sn-menu-pad)] bg-[var(--sn-menu-bg,var(--sn-overlay))] text-[var(--sn-label)] shadow-[var(--sn-menu-shadow,var(--sn-e1))]";
 
 /** Satin 原生浮层下拉菜单底座（配合 useSatinFloatingLayer + sn-open/sn-up/sn-end 驱动原生微动效）。 */
 export const selectPanel = "sn-menu sn-float sn-solid !p-0 overflow-hidden outline-none";

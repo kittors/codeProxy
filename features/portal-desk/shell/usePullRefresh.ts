@@ -185,9 +185,19 @@ export function usePullRefresh(
       else settle();
     };
 
+    // 要能拦下浏览器自己的下拉，所以不能是 passive。但挂着它，浏览器每次滚动都得先等主线程点头，
+    // 所以只在页面停在最顶上时挂，滚下去就摘掉。
+    let armed = false;
+    const arm = () => {
+      const next = window.scrollY <= 0;
+      if (next === armed) return;
+      armed = next;
+      if (next) page.addEventListener("touchmove", onMove, { passive: false });
+      else page.removeEventListener("touchmove", onMove);
+    };
+    arm();
+    window.addEventListener("scroll", arm, { passive: true });
     page.addEventListener("touchstart", onStart, { passive: true });
-    // 要能拦下浏览器自己的下拉回弹，所以不能是 passive；没接管时立刻返回，不拖慢滚动。
-    page.addEventListener("touchmove", onMove, { passive: false });
     page.addEventListener("touchend", onEnd);
     page.addEventListener("touchcancel", onEnd);
     return () => {
@@ -196,6 +206,7 @@ export function usePullRefresh(
       main.style.translate = "";
       drop.removeAttribute("style");
       setPhase("idle");
+      window.removeEventListener("scroll", arm);
       page.removeEventListener("touchstart", onStart);
       page.removeEventListener("touchmove", onMove);
       page.removeEventListener("touchend", onEnd);

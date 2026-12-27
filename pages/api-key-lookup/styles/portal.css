@@ -46,7 +46,7 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.25rem 0.875rem 0.25rem 0.25rem;
-  border-radius: 1.25rem;
+  border-radius: var(--dk-r-block);
   background: color-mix(in srgb, var(--brand) 8%, var(--dk-paper));
   transition: translate 0.45s var(--dk-spring);
 }
@@ -67,7 +67,7 @@
 .dk-start-code {
   min-width: 0;
   overflow: hidden;
-  border-radius: 1.75rem;
+  border-radius: var(--dk-r-card);
   background: linear-gradient(165deg, #14295c, #0c1734 62%);
   box-shadow: 0 30px 60px -32px rgb(20 50 140 / 0.7);
 }
@@ -147,7 +147,7 @@
 /* 手机上弹窗贴着屏幕底边，下面两个角不圆。 */
 @media (max-width: 47.99rem) {
   .dk-dialog .dk-tank {
-    border-radius: 1.75rem 1.75rem 0 0;
+    border-radius: var(--dk-r-card) var(--dk-r-card) 0 0;
   }
 }
 @media (max-height: 34rem) {
@@ -164,7 +164,7 @@
   max-width: 100%;
   min-height: 2.75rem;
   padding: 0.375rem 0.5rem 0.375rem 1.125rem;
-  border-radius: 1.375rem;
+  border-radius: var(--dk-r-pill);
   background: var(--dk-paper);
   box-shadow: var(--dk-pill);
   font-size: 0.875rem;
@@ -201,7 +201,7 @@
   min-width: 2rem;
   height: 2rem;
   padding-inline: 0.5rem;
-  border-radius: 1rem;
+  border-radius: var(--dk-r-pill);
   background: var(--dk-blue-soft);
   color: var(--dk-blue-ink);
   font-size: 0.8125rem;
@@ -223,210 +223,20 @@
   }
 }
 
-/* ── 我的 Key：钥匙牌 ── */
+/* ── 我的 Key（钥匙牌本身在 key-tag.css） ── */
 
 .dk-share {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem 2rem;
-  margin-bottom: 2rem;
+  margin-bottom: 2.25rem;
   padding: 1.125rem 1.5rem;
 }
 .dk-share > p {
   color: var(--dk-ink);
   font-size: 0.875rem;
   font-weight: 600;
-}
-.dk-tags {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.5rem;
-}
-/* 左上角的图标块和它晕开的那片底色按 Key 取色，同一把 Key 每次来都是同一种颜色。 */
-.dk-tag {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  min-width: 0;
-}
-.dk-tag-card {
-  display: flex;
-  flex-direction: column;
-  min-height: 12.5rem;
-  padding: 1.25rem 1.375rem;
-  border-radius: 1.5rem;
-  background:
-    radial-gradient(22rem 11rem at 0 0, color-mix(in srgb, var(--brand) 15%, transparent), transparent) no-repeat,
-    var(--dk-paper);
-  box-shadow: var(--dk-lift);
-}
-.dk-tag .dk-avatar {
-  --size: 2.75rem;
-}
-.dk-tag .dk-avatar svg {
-  transition: rotate 0.6s var(--dk-spring);
-}
-@media (hover: hover) {
-  .dk-tag:hover .dk-avatar svg {
-    rotate: -18deg;
-  }
-}
-.dk-tag-head {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-.dk-tag-name {
-  overflow: hidden;
-  font-size: 1.1875rem;
-  font-weight: 700;
-  line-height: 1.625rem;
-  letter-spacing: -0.02em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.dk-tag-head code {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--dk-ink3);
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
-}
-.dk-tag-acts {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 0.125rem;
-  margin: 0 -0.5rem 0 auto;
-}
-.dk-tag-spent {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 2.25rem;
-  margin-block: 0.875rem 0.75rem;
-}
-.dk-tag-spent dt {
-  color: var(--dk-ink3);
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
-}
-.dk-tag-spent dd {
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.875rem;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-}
-.dk-tag-quota {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.625rem;
-  margin-bottom: 0.875rem;
-}
-.dk-tag-quota > .grid {
-  width: 100%;
-}
-/* 折成一列时，上一条的说明别贴着下一条的标题。 */
-:is(.dk-tag-quota, .dk-share) > .grid {
-  row-gap: 0.875rem;
-}
-.dk-tag-quota > p {
-  color: var(--dk-ink3);
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
-}
-.dk-tag-foot {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
-  margin-top: auto;
-  color: var(--dk-ink3);
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
-}
-.dk-tag-foot [data-tone="warn"] {
-  color: var(--dk-amber-ink);
-  font-weight: 600;
-}
-.dk-tag-foot [data-tone="bad"] {
-  color: var(--dk-red-ink);
-  font-weight: 600;
-}
-/* 停用：颜色褪掉。 */
-.dark .dk-tag[data-off],
-.dk-tag[data-off] {
-  --brand: var(--dk-idle);
-}
-.dk-tag[data-off] :is(.dk-tag-name, .dk-tag-spent dd) {
-  color: var(--dk-ink3);
-}
-.dk-tag-off {
-  padding-inline: 0.625rem;
-  border-radius: 0.625rem;
-  background: var(--dk-sunk);
-  color: var(--dk-ink2);
-  font-weight: 600;
-}
-/* 空着的一格：虚线圈出一张卡，点它就是新建。 */
-.dk-tag[data-blank] button {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-content: center;
-  align-items: center;
-  gap: 0 1rem;
-  min-height: 12.5rem;
-  padding: 1.25rem 1.5rem;
-  border: 2px dashed var(--dk-line2);
-  border-radius: 1.5rem;
-  color: var(--dk-ink3);
-  font-size: 0.875rem;
-  line-height: 1.375rem;
-  text-align: left;
-  transition:
-    border-color 0.2s ease,
-    background-color 0.2s ease,
-    scale 0.4s var(--dk-spring);
-}
-.dk-tag[data-blank]:only-child {
-  grid-column: 1 / -1;
-}
-.dk-tag[data-blank]:only-child button {
-  min-height: 9rem;
-}
-.dk-tag[data-blank] strong {
-  color: var(--dk-ink);
-  font-size: 1.0625rem;
-  font-weight: 700;
-  line-height: 1.625rem;
-}
-.dk-tag-plus {
-  display: grid;
-  grid-row: span 2;
-  place-items: center;
-  width: 3rem;
-  height: 3rem;
-  border-radius: 50%;
-  background: var(--dk-blue-soft);
-  color: var(--dk-blue-ink);
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease,
-    rotate 0.6s var(--dk-spring);
-}
-.dk-tag[data-blank] button:not(:disabled):hover {
-  border-color: var(--dk-blue);
-  background: color-mix(in srgb, var(--dk-blue-soft) 50%, transparent);
-}
-.dk-tag[data-blank] button:not(:disabled):hover .dk-tag-plus {
-  background: var(--dk-blue);
-  color: #ffffff;
-  rotate: 90deg;
-}
-.dk-tag[data-blank] button:not(:disabled):active {
-  scale: 0.98;
 }
 .dk-keys-address {
   display: flex;
@@ -450,7 +260,7 @@
   gap: 0.25rem 1rem;
   align-items: center;
   padding: 0.625rem 0.75rem;
-  border-radius: 1.125rem;
+  border-radius: var(--dk-r-block);
   transition: background-color 0.15s ease;
 }
 .dk-signins li:hover {
@@ -496,9 +306,9 @@
   align-items: center;
   gap: 0.5rem;
   width: 17rem;
-  height: 2.5rem;
+  height: var(--dk-ctl);
   padding-inline: 1rem;
-  border-radius: 1.25rem;
+  border-radius: var(--dk-r-pill);
   background: var(--dk-paper);
   box-shadow: var(--dk-pill);
   color: var(--dk-ink3);
@@ -528,9 +338,9 @@
   flex: none;
   align-items: center;
   gap: 0.5rem;
-  height: 2.5rem;
-  padding: 0 0.875rem 0 0.3125rem;
-  border-radius: 1.25rem;
+  height: 2.25rem;
+  padding: 0 0.875rem 0 0.1875rem;
+  border-radius: var(--dk-r-pill);
   background: color-mix(in srgb, var(--brand) 9%, var(--dk-paper));
   color: var(--dk-ink);
   font-size: 0.875rem;
@@ -594,7 +404,7 @@
   gap: 0 1.25rem;
   margin-inline: 0.5rem;
   padding: 0.75rem 1rem;
-  border-radius: 1.125rem;
+  border-radius: var(--dk-r-block);
   transition: background-color 0.15s ease;
 }
 .dk-menu-row:not(.dk-menu-head):hover {
@@ -608,7 +418,7 @@
   align-items: center;
   margin: 0 0 0.375rem;
   padding: 0.75rem 1.5rem;
-  border-radius: 1.75rem 1.75rem 0 0;
+  border-radius: var(--dk-r-card) var(--dk-r-card) 0 0;
   background: color-mix(in srgb, var(--brand) 9%, var(--dk-paper));
   color: var(--dk-ink2);
   font-size: 0.8125rem;
@@ -749,31 +559,13 @@
   }
   .dk-value {
     min-height: 3rem;
-    border-radius: 1.5rem;
+    border-radius: var(--dk-r-pill);
   }
   .dk-share {
     padding: 1rem 1.125rem;
   }
   .dk-share > * {
     flex-basis: 100%;
-  }
-  .dk-tags {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
-  }
-  .dk-tag-card {
-    min-height: 0;
-    padding: 1.125rem;
-  }
-  .dk-tag[data-blank] button {
-    min-height: 6.5rem;
-  }
-  .dk-tag-acts :is(button) {
-    min-height: 2.25rem;
-  }
-  /* 只留铅笔：俄语的「编辑」有十三个字母，会把整张卡撑出屏幕。读屏念的是 aria-label。 */
-  .dk-tag-acts .sn-btn span:not(:has(svg)) {
-    display: none;
   }
   .dk-signins {
     padding: 0.375rem;
@@ -804,8 +596,6 @@
   }
   .dk-search {
     flex: 1;
-    height: 2.75rem;
-    border-radius: 1.375rem;
   }
   .dk-search input {
     font-size: 1rem;
@@ -832,7 +622,7 @@
   }
   .dk-menu-head {
     padding: 0.75rem 1rem;
-    border-radius: 1.75rem 1.75rem 0 0;
+    border-radius: var(--dk-r-card) var(--dk-r-card) 0 0;
   }
   .dk-menu-head > :not(.dk-menu-vendor) {
     display: none;
@@ -855,12 +645,5 @@
     font-size: 0.75rem;
     font-weight: 400;
     line-height: 1rem;
-  }
-}
-
-/* 牌子里一排放不下两条额度时，一条一行，金额不截断。 */
-@media (max-width: 24rem) {
-  .dk-tag-quota > .grid {
-    grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -15,7 +15,7 @@ export function SegSwitch<T extends string | number>({
   onChange: (value: T) => void;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
-  useThumb(ref, '[aria-pressed="true"]', value);
+  useThumb(ref, '[aria-pressed="true"]', [value, ...options.map((option) => option.value)].join());
   return (
     <div ref={ref} className="dk-seg-switch" role="group" aria-label={label}>
       <span className="dk-thumb" aria-hidden="true" />

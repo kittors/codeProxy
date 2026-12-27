@@ -53,17 +53,17 @@ export function EntryTank({
     if (typed.current === filled) return;
     const grew = filled > typed.current;
     typed.current = filled;
-    tank.current?.splash(0.12 + ((filled * 0.047) % 0.6), grew ? 6 : -3);
+    tank.current?.splash(0.12 + ((filled * 0.047) % 0.6), grew ? 2.6 : -1.4);
   }, [filled]);
 
   const failed = Boolean(error);
   useEffect(() => {
-    if (failed) tank.current?.splash(0.5, 16);
+    if (failed) tank.current?.splash(0.5, 7);
   }, [failed]);
 
   const submit: FormEventHandler = (event) => {
     event.preventDefault();
-    tank.current?.splash(0.5, 14);
+    tank.current?.splash(0.5, 6);
     onSubmit();
   };
 

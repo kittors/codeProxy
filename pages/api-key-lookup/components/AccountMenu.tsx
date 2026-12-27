@@ -44,7 +44,7 @@ function AccountSheet({
   return (
     <>
       <button type="button" aria-haspopup="dialog" data-testid="apikey-lookup-account-menu" className="dk-who" onClick={() => setOpen(true)}>
-        <DeskAvatar id={id} name={displayName} />
+        <DeskAvatar id={id} />
         <span>{displayName}</span>
       </button>
       <SideSheet
@@ -52,7 +52,7 @@ function AccountSheet({
         onClose={() => setOpen(false)}
         title={displayName}
         note={portalUser && portalUser.username !== displayName ? portalUser.username : undefined}
-        avatar={<DeskAvatar id={id} name={displayName} size="lg" />}
+        avatar={<DeskAvatar id={id} size="lg" />}
         end={<SideRow icon={LogOut} label={t("common.logout")} danger onClick={then(onLogout)} />}
       >
         {portalUser ? (
@@ -62,7 +62,7 @@ function AccountSheet({
               {others.map((account) => (
                 <SideRow
                   key={account.accountKey}
-                  lead={<DeskAvatar id={account.user.id} name={nameOf(account)} />}
+                  lead={<DeskAvatar id={account.user.id} />}
                   label={nameOf(account)}
                   testId={`apikey-lookup-switch-${account.user.id}`}
                   onClick={then(() => onSwitchAccount(account.accountKey))}
@@ -93,7 +93,7 @@ function AccountDropdown({
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
         <button type="button" aria-label={displayName} data-testid="apikey-lookup-account-menu" className="dk-who">
-          <DeskAvatar id={portalUser?.id ?? displayName} name={displayName} />
+          <DeskAvatar id={portalUser?.id ?? displayName} />
           <span>{displayName}</span>
         </button>
       </DropdownMenu.Trigger>
@@ -141,9 +141,8 @@ function AccountDropdown({
                           if (!isCurrent) onSwitchAccount(account.accountKey);
                         }}
                       >
-                        <span className="min-w-0 flex-1 truncate">
-                          {nameOf(account)}
-                        </span>
+                        <DeskAvatar id={account.user.id} size="xs" />
+                        <span className="min-w-0 flex-1 truncate">{nameOf(account)}</span>
                         {isCurrent ? <Check size={16} className="ml-auto shrink-0" /> : null}
                       </DropdownMenu.Item>
                     );

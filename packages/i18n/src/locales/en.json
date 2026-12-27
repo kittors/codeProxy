@@ -4466,6 +4466,7 @@
     "delete_key_lead": "This can't be undone.",
     "delete_key_consequence_requests": "Requests using this key will fail immediately.",
     "delete_key_failed": "Couldn't delete the key. Try again later.",
+    "rotate_key_failed": "Couldn't rotate the key. Try again later.",
     "words_tab": "Sensitive words",
     "words_title": "My sensitive words",
     "words_description": "They apply to the requests of all your API keys and are handled the way you choose. The rules your administrator set always apply; here you can only add to them.",
