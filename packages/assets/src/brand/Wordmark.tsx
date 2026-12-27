@@ -1,4 +1,4 @@
-import { LogoMark, type LogoMarkVariant } from "./LogoMark";
+import { LogoMark } from "./LogoMark";
 
 /** 品牌名唯一真源。顶栏、页脚、document.title、OG meta 都从这里取，避免各处写死后漂移。 */
 export const BRAND_NAME = "CliRelay";
@@ -9,7 +9,6 @@ export const BRAND_NAME_SUFFIX = "Relay";
 export interface WordmarkProps {
   /** 标记的像素尺寸；文字大小由外部 className 控制，便于跟随各处排版比例。 */
   markSize?: number;
-  markVariant?: LogoMarkVariant;
   className?: string;
   textClassName?: string;
   /** 词标已经把品牌名以文本呈现，标记本身默认保持装饰性，不重复播报。 */
@@ -18,14 +17,13 @@ export interface WordmarkProps {
 
 export function Wordmark({
   markSize = 26,
-  markVariant = "inline",
   className,
   textClassName,
   markClassName,
 }: WordmarkProps) {
   return (
     <span className={["inline-flex items-center gap-2", className].filter(Boolean).join(" ")}>
-      <LogoMark size={markSize} variant={markVariant} className={markClassName} />
+      <LogoMark size={markSize} className={markClassName} />
       {/*
         品牌名被拆成两个字重不同的片段，读屏会当成两个词分别播报。
         用 aria-label 把它重新收敛成一个完整名称。
