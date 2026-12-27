@@ -9,6 +9,7 @@ import {
 import { apiClient } from "@code-proxy/api-client";
 import { getActiveCacheTenantId } from "@code-proxy/domain";
 import { useOptionalAuth } from "@app/providers/AuthProvider";
+import { CatalogSyncPanel } from "./components/CatalogSyncPanel";
 import { ModelFormModal } from "./components/ModelFormModal";
 import { ModelTestModal } from "./components/ModelTestModal";
 import { ModelsPageTabs } from "./components/ModelsPageTabs";
@@ -28,34 +29,25 @@ import type {
   ModelItem,
   ModelOwnerPreset,
   ModelScope,
-  OpenRouterModelSyncState,
   OwnerFormState,
 } from "./types";
 import {
   buildOwnerPresetDrafts,
-  defaultOpenRouterSyncState,
   emptyForm,
   emptyOwnerForm,
   fetchModelConfigs,
   fetchModelsPageTotalCost,
   fetchOwnerPresets,
-  formatSyncTimestamp,
   getModelsPageSnapshot,
   hasModelPricingData as hasPricing,
   mergeConfiguredModelAvailability,
-  normalizeOpenRouterSyncResult,
-  normalizeOpenRouterSyncState,
   normalizeOwnerPresetItems,
   normalizeOwnerValue,
   patchModelsPageSnapshot,
-  readOpenRouterSyncCache,
   saveModelConfig,
   setModelsPageSnapshot,
-  syncIntervalHoursValue,
-  syncIntervalMinutesFromHours,
   toFormState,
   toOwnerFormState,
-  writeOpenRouterSyncCache,
 } from "./modelsUtils";
 import { useModelsPageTabs } from "./hooks/useModelsPageTabs";
 import { VirtualModelsPanel } from "./virtual-models/VirtualModelsPanel";
@@ -93,22 +85,7 @@ export function ModelsPage() {
   const [togglingModelId, setTogglingModelId] = useState<string | null>(null);
   const modelTest = useModelTestRunner();
   const [selectedModelIds, setSelectedModelIds] = useState<Set<string>>(() => new Set());
-  const cachedOpenRouter = readOpenRouterSyncCache(cacheTenantKey);
-  const [openRouterSyncState, setOpenRouterSyncState] = useState<OpenRouterModelSyncState>(
-    () => cachedOpenRouter ?? defaultOpenRouterSyncState,
-  );
-  // Only set true while fetching without a cached sync state to show.
-  const [openRouterSyncLoading, setOpenRouterSyncLoading] = useState(false);
-  const [openRouterSyncSaving, setOpenRouterSyncSaving] = useState(false);
-  const [openRouterSyncRunning, setOpenRouterSyncRunning] = useState(false);
-  const [openRouterSyncError, setOpenRouterSyncError] = useState<string | null>(null);
   const [modelIdSuggestionsOpen, setModelIdSuggestionsOpen] = useState(false);
-  const [syncIntervalHours, setSyncIntervalHours] = useState(() =>
-    syncIntervalHoursValue(
-      (cachedOpenRouter ?? defaultOpenRouterSyncState).intervalMinutes,
-    ),
-  );
-  const skipSyncIntervalBlurRef = useRef(false);
   const loadSeqRef = useRef(0);
   const modelsRef = useRef(models);
   const ownerPresetsRef = useRef(ownerPresets);
@@ -277,31 +254,6 @@ export function ModelsPage() {
     void loadModels();
   }, [applyScopeSnapshot, loadModels, modelScope]);
 
-  const loadOpenRouterSyncState = useCallback(async () => {
-    const hasCached = Boolean(readOpenRouterSyncCache(cacheTenantKey));
-    // Keep last known sync status visible; only show loading text on cold start.
-    if (!hasCached) setOpenRouterSyncLoading(true);
-    setOpenRouterSyncError(null);
-    try {
-      const state = normalizeOpenRouterSyncState(await apiClient.get("/model-openrouter-sync"));
-      writeOpenRouterSyncCache(cacheTenantKey, state);
-      setOpenRouterSyncState(state);
-      setSyncIntervalHours(syncIntervalHoursValue(state.intervalMinutes));
-    } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : t("models_page.openrouter_sync_load_failed");
-      setOpenRouterSyncError(message);
-    } finally {
-      setOpenRouterSyncLoading(false);
-    }
-  }, [cacheTenantKey, t]);
-
-  useEffect(() => {
-    if (activeTab === "library" && canManageOpenRouterSync) {
-      void loadOpenRouterSyncState();
-    }
-  }, [activeTab, canManageOpenRouterSync, loadOpenRouterSyncState]);
-
   const filteredModels = useMemo(() => {
     const needle = searchFilter.trim().toLowerCase();
     const ownerNeedle = activeTab === "library" ? ownerFilter : "";
@@ -429,7 +381,9 @@ export function ModelsPage() {
   );
 
   const openAddModel = useCallback((ownedBy = "") => {
-    setForm({ ...emptyForm, ownedBy });
+    // 后端给过「手工定价」标记，才有「价格跟随上架价」这个开关。
+    const priceAuto = modelsRef.current.some((model) => model.priceLocked !== undefined) || undefined;
+    setForm({ ...emptyForm, ownedBy, priceAuto });
     setModelIdSuggestionsOpen(false);
   }, []);
 
@@ -450,6 +404,7 @@ export function ModelsPage() {
             inputPrice: template.inputPrice,
             outputPrice: template.outputPrice,
             cachedPrice: template.cachedPrice,
+            cacheWritePrice: template.cacheWritePrice,
             pricePerCall: template.pricePerCall,
           }
         : current,
@@ -674,68 +629,7 @@ export function ModelsPage() {
     }
   }, [deleteOwnerTarget, ownerPresets, persistOwnerPresets]);
 
-  const saveOpenRouterSyncSettings = useCallback(
-    async (enabled: boolean, intervalHours = syncIntervalHours) => {
-      const intervalMinutes = syncIntervalMinutesFromHours(intervalHours);
-      setOpenRouterSyncSaving(true);
-      setOpenRouterSyncError(null);
-      try {
-        const state = normalizeOpenRouterSyncState(
-          await apiClient.put("/model-openrouter-sync", {
-            enabled,
-            interval_minutes: intervalMinutes,
-          }),
-        );
-        writeOpenRouterSyncCache(cacheTenantKey, state);
-        setOpenRouterSyncState(state);
-        setSyncIntervalHours(syncIntervalHoursValue(state.intervalMinutes));
-      } catch (err: unknown) {
-        const message =
-          err instanceof Error ? err.message : t("models_page.openrouter_sync_save_failed");
-        setOpenRouterSyncError(message);
-        notify({ type: "error", message });
-      } finally {
-        setOpenRouterSyncSaving(false);
-      }
-    },
-    [cacheTenantKey, notify, syncIntervalHours, t],
-  );
-
-  const runOpenRouterSync = useCallback(async () => {
-    setOpenRouterSyncRunning(true);
-    setOpenRouterSyncError(null);
-    try {
-      const payload = await apiClient.post<{
-        result?: unknown;
-        state?: unknown;
-      }>("/model-openrouter-sync/run");
-      const result = normalizeOpenRouterSyncResult(payload?.result);
-      const state = normalizeOpenRouterSyncState(payload?.state ?? payload);
-      const nextState: OpenRouterModelSyncState = {
-        ...state,
-        ...(result
-          ? {
-              lastSeen: result.seen,
-              lastAdded: result.added,
-              lastUpdated: result.updated,
-              lastSkipped: result.skipped,
-            }
-          : {}),
-        running: false,
-      };
-      writeOpenRouterSyncCache(cacheTenantKey, nextState);
-      setOpenRouterSyncState(nextState);
-      setSyncIntervalHours(syncIntervalHoursValue(state.intervalMinutes));
-      await loadModels({ force: true });
-    } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : t("models_page.openrouter_sync_run_failed");
-      setOpenRouterSyncError(message);
-      notify({ type: "error", message });
-    } finally {
-      setOpenRouterSyncRunning(false);
-    }
-  }, [cacheTenantKey, loadModels, notify, t]);
+  const reloadCatalog = useCallback(() => loadModels({ force: true }), [loadModels]);
 
   const canDeleteModels = activeTab === "library";
 
@@ -931,112 +825,7 @@ export function ModelsPage() {
               }
             >
               {canManageOpenRouterSync ? (
-                <div
-                  data-testid="openrouter-sync-section"
-                  className="mb-4"
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-sn-label">
-                        <span>{t("models_page.openrouter_sync_title")}</span>
-                        <StatusTag tone={openRouterSyncState.enabled ? "ok" : "neutral"}>
-                          {openRouterSyncState.enabled
-                            ? t("models_page.openrouter_sync_auto_on")
-                            : t("models_page.openrouter_sync_auto_off")}
-                        </StatusTag>
-                      </div>
-                      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-sn-label3">
-                        <span>
-                          {t("models_page.openrouter_sync_last_sync", {
-                            value: formatSyncTimestamp(
-                              openRouterSyncState.lastSyncAt,
-                              t("models_page.openrouter_sync_never"),
-                            ),
-                          })}
-                        </span>
-                        <span>
-                          {t("models_page.openrouter_sync_result", {
-                            seen: openRouterSyncState.lastSeen,
-                            added: openRouterSyncState.lastAdded,
-                            updated: openRouterSyncState.lastUpdated,
-                            skipped: openRouterSyncState.lastSkipped,
-                          })}
-                        </span>
-                        {openRouterSyncLoading ? <span>{t("models_page.loading")}</span> : null}
-                      </div>
-                      {openRouterSyncState.lastError || openRouterSyncError ? (
-                        <Callout tone="danger" role="alert" className="mt-2">
-                          {t("models_page.openrouter_sync_error", {
-                            error: openRouterSyncError || openRouterSyncState.lastError,
-                          })}
-                        </Callout>
-                      ) : null}
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-3">
-                      <div className="flex items-center gap-2">
-                        <label
-                          htmlFor="openrouter-sync-interval"
-                          className="shrink-0 text-xs font-medium text-sn-label2"
-                        >
-                          {t("models_page.openrouter_sync_interval")}
-                        </label>
-                        <TextInput
-                          id="openrouter-sync-interval"
-                          type="number"
-                          className="w-20"
-                          value={syncIntervalHours}
-                          onChange={(e) => setSyncIntervalHours(e.target.value)}
-                          onBlur={() => {
-                            if (skipSyncIntervalBlurRef.current) {
-                              skipSyncIntervalBlurRef.current = false;
-                              return;
-                            }
-                            void saveOpenRouterSyncSettings(openRouterSyncState.enabled);
-                          }}
-                          min={1}
-                          step={1}
-                          size="sm"
-                        />
-                      </div>
-                      <div
-                        onMouseDownCapture={() => {
-                          skipSyncIntervalBlurRef.current = true;
-                        }}
-                        className="flex flex-wrap items-center gap-3"
-                      >
-                        <div className="flex h-7 items-center">
-                          <ToggleSwitch
-                            checked={openRouterSyncState.enabled}
-                            onCheckedChange={(enabled) => void saveOpenRouterSyncSettings(enabled)}
-                            label={t("models_page.openrouter_sync_auto")}
-                            disabled={openRouterSyncSaving}
-                          />
-                        </div>
-                        <Button
-                          variant="primary"
-                          size="sm"
-                          onClick={() => void runOpenRouterSync()}
-                          disabled={
-                            openRouterSyncRunning ||
-                            openRouterSyncState.running ||
-                            openRouterSyncLoading
-                          }
-                        >
-                          <RefreshCw
-                            size={14}
-                            className={
-                              openRouterSyncRunning || openRouterSyncState.running
-                                ? "animate-spin"
-                                : ""
-                            }
-                          />
-                          {t("models_page.openrouter_sync_now")}
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                <CatalogSyncPanel active={activeTab === "library"} onCatalogChanged={reloadCatalog} />
               ) : null}
 
               {modelGrid("models-library")}

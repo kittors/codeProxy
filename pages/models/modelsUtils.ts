@@ -3,6 +3,8 @@ import type {
   ModelOwnerPreset,
   ModelFormState,
   OwnerFormState,
+  ModelPricePoint,
+  ModelPriceRefreshState,
   OpenRouterModelSyncState,
   OpenRouterModelSyncResult,
   ModelScope,
@@ -36,6 +38,7 @@ export const emptyForm: ModelFormState = {
   inputPrice: "",
   outputPrice: "",
   cachedPrice: "",
+  cacheWritePrice: "",
   pricePerCall: "",
 };
 
@@ -69,6 +72,7 @@ export const defaultOpenRouterSyncState: OpenRouterModelSyncState = {
   lastUpdated: 0,
   lastSkipped: 0,
   running: false,
+  priceRefresh: null,
 };
 
 export function parsePriceInput(value: string): number {
@@ -93,6 +97,7 @@ function metadataToModel(item: ModelConfigMetadataItem): ModelItem {
     enabled: item.enabled,
     source: item.source,
     pricing: item.pricing,
+    ...(item.priceLocked === undefined ? {} : { priceLocked: item.priceLocked }),
     inputModalities: item.inputModalities,
     outputModalities: item.outputModalities,
     supportsVision: item.supportsVision,
@@ -297,6 +302,11 @@ export function formatModelSourceLabel(source: {
   return channel || provider || String(source.clientId ?? "").trim() || "-";
 }
 
+/** 缓存读取价：新字段优先，早先的行只有不分读写的「缓存价」。 */
+export function cacheReadPrice(model: ModelItem): number {
+  return model.pricing.cacheReadPricePerMillion || model.pricing.cachedPricePerMillion || 0;
+}
+
 export function toFormState(model: ModelItem): ModelFormState {
   return {
     originalId: model.id,
@@ -311,10 +321,12 @@ export function toFormState(model: ModelItem): ModelFormState {
     outputPrice: model.pricing.outputPricePerMillion
       ? String(model.pricing.outputPricePerMillion)
       : "",
-    cachedPrice: model.pricing.cachedPricePerMillion
-      ? String(model.pricing.cachedPricePerMillion)
+    cachedPrice: cacheReadPrice(model) ? String(cacheReadPrice(model)) : "",
+    cacheWritePrice: model.pricing.cacheWritePricePerMillion
+      ? String(model.pricing.cacheWritePricePerMillion)
       : "",
     pricePerCall: model.pricing.pricePerCall ? String(model.pricing.pricePerCall) : "",
+    ...(model.priceLocked === undefined ? {} : { priceAuto: !model.priceLocked }),
   };
 }
 
@@ -324,6 +336,7 @@ export function buildModelPayload(form: ModelFormState) {
     owned_by: form.ownedBy.trim(),
     description: form.description.trim(),
     enabled: form.enabled,
+    ...(form.priceAuto === undefined ? {} : { price_locked: !form.priceAuto }),
   };
 
   if (form.mode === "call") {
@@ -343,8 +356,8 @@ export function buildModelPayload(form: ModelFormState) {
       input_price_per_million: parsePriceInput(form.inputPrice),
       output_price_per_million: parsePriceInput(form.outputPrice),
       cached_price_per_million: parsePriceInput(form.cachedPrice),
-      cache_read_price_per_million: 0,
-      cache_write_price_per_million: 0,
+      cache_read_price_per_million: parsePriceInput(form.cachedPrice),
+      cache_write_price_per_million: parsePriceInput(form.cacheWritePrice),
     },
   };
 }
@@ -377,6 +390,7 @@ export function payloadToModel(
     enabled: payload.enabled,
     source,
     pricing,
+    ...(payload.price_locked === undefined ? {} : { priceLocked: payload.price_locked }),
     inputModalities: [],
     outputModalities: [],
     supportsVision: false,
@@ -482,6 +496,35 @@ export function normalizeOpenRouterSyncState(payload: unknown): OpenRouterModelS
     lastUpdated: Math.round(asNumber(record.last_updated)),
     lastSkipped: Math.round(asNumber(record.last_skipped)),
     running: record.running === true,
+    priceRefresh: normalizePriceRefreshState(record.price_refresh),
+  };
+}
+
+function normalizePricePoint(value: unknown): ModelPricePoint {
+  const record = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
+  return {
+    input: asNumber(record.input),
+    output: asNumber(record.output),
+    cacheRead: asNumber(record.cache_read),
+    cacheWrite: asNumber(record.cache_write),
+  };
+}
+
+function normalizePriceRefreshState(value: unknown): ModelPriceRefreshState | null {
+  if (!value || typeof value !== "object") return null;
+  const record = value as Record<string, unknown>;
+  return {
+    enabled: record.enabled !== false,
+    intervalMinutes: Math.max(1, Math.round(asNumber(record.interval_minutes) || 30)),
+    checkedAt: String(record.checked_at ?? ""),
+    error: String(record.error ?? ""),
+    changes: (Array.isArray(record.changes) ? record.changes : []).flatMap((item) => {
+      const change = item && typeof item === "object" ? (item as Record<string, unknown>) : {};
+      const modelId = String(change.model_id ?? "");
+      return modelId
+        ? [{ modelId, at: String(change.at ?? ""), before: normalizePricePoint(change.old), after: normalizePricePoint(change.new) }]
+        : [];
+    }),
   };
 }
 
@@ -504,13 +547,6 @@ export function syncIntervalMinutesFromHours(value: string): number {
   const parsed = Number.parseFloat(value);
   if (!Number.isFinite(parsed) || parsed <= 0) return 1440;
   return Math.max(60, Math.round(parsed * 60));
-}
-
-export function formatSyncTimestamp(value: string, emptyLabel: string): string {
-  if (!value) return emptyLabel;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleString();
 }
 
 /** Session-scoped page snapshot so remounts paint immediately (SWR). */

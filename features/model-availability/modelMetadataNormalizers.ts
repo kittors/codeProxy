@@ -52,6 +52,8 @@ export interface ModelConfigMetadataItem {
   enabled: boolean;
   source: string;
   pricing: ModelPricing;
+  /** 手工定价：不跟随上架价自动更新。旧后端没有这个字段。 */
+  priceLocked?: boolean;
   inputModalities: string[];
   outputModalities: string[];
   supportsVision: boolean;
@@ -222,6 +224,7 @@ export const normalizeModelConfigMetadata = (
     enabled: item.enabled === false ? false : true,
     source: String(item.source ?? ""),
     pricing: normalizeModelPricing(item),
+    ...(typeof item.price_locked === "boolean" ? { priceLocked: item.price_locked } : {}),
     inputModalities,
     outputModalities,
     supportsVision: normalizeModelSupportsVision(item, inputModalities),

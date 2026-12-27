@@ -1,6 +1,7 @@
 import type { TFunction } from "i18next";
 import { modelsApi, type PricingResyncJob } from "@code-proxy/api-client";
 import { formatUsd } from "@code-proxy/domain";
+import { cacheReadPrice } from "./modelsUtils";
 import type { ModelFormState, ModelItem } from "./types";
 
 /**
@@ -18,7 +19,7 @@ export function pricingChanged(form: ModelFormState, before?: ModelItem): boolea
   if (!before) {
     return form.mode === "call"
       ? num(form.pricePerCall) > 0
-      : num(form.inputPrice) > 0 || num(form.outputPrice) > 0 || num(form.cachedPrice) > 0;
+      : [form.inputPrice, form.outputPrice, form.cachedPrice, form.cacheWritePrice].some((value) => num(value) > 0);
   }
   const pricing = before.pricing;
   if (form.mode !== pricing.mode) return true;
@@ -26,7 +27,8 @@ export function pricingChanged(form: ModelFormState, before?: ModelItem): boolea
   return (
     num(form.inputPrice) !== (pricing.inputPricePerMillion ?? 0) ||
     num(form.outputPrice) !== (pricing.outputPricePerMillion ?? 0) ||
-    num(form.cachedPrice) !== (pricing.cachedPricePerMillion ?? 0)
+    num(form.cachedPrice) !== cacheReadPrice(before) ||
+    num(form.cacheWritePrice) !== (pricing.cacheWritePricePerMillion ?? 0)
   );
 }
 
