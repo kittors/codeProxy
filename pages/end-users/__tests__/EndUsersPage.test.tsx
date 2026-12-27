@@ -428,7 +428,10 @@ describe("EndUsersPage", () => {
     await userEvent.type(screen.getByRole("textbox", { name: "Search user accounts" }), "missing");
     expect(await screen.findByText("No user accounts match the filters")).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    // One in the toolbar, one in the empty state; the latter once showed its raw translation key.
+    const clearButtons = screen.getAllByRole("button", { name: "Clear filters" });
+    expect(clearButtons).toHaveLength(2);
+    await userEvent.click(clearButtons[1]!);
     expect(await screen.findByText("User 01")).toBeInTheDocument();
     expect(document.querySelector('[data-flow-text="1–20 of 25"]')).toBeInTheDocument();
   });
