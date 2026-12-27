@@ -1,0 +1,592 @@
+/*
+ * 水箱：水位就是剩余额度。箱子是玻璃的，水有前后两层，机器人泡在中间；
+ * 文字水上一份、水下一份，由 WaterTank 按水面曲线裁开。
+ */
+
+.dk-tank {
+  --water-back: #9ccbff;
+  --water-a: #2f7bff;
+  --water-b: #2467ef;
+  --water-c: #1c4fd6;
+  --water-crest: #b9e2ff;
+  --wet: #ffffff;
+  --glass-a: #f2f8ff;
+  --glass-b: #e3eeff;
+  --bot-line: #17305f;
+  --bot-fill: #ffffff;
+  --glow: rgb(36 103 239 / 0.34);
+  position: relative;
+  height: 25rem;
+  border-radius: 2rem;
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.dk-tank[data-tone="low"] {
+  --water-back: #ffd49a;
+  --water-a: #ffae42;
+  --water-b: #ff9a1f;
+  --water-c: #ff7e0d;
+  --water-crest: #ffe7c2;
+  --wet: #4a1d00;
+  --glass-a: #fffaf2;
+  --glass-b: #fff0db;
+  --bot-line: #6b3200;
+  --glow: rgb(255 138 31 / 0.34);
+}
+.dk-tank[data-tone="out"] {
+  --water-back: #ffc4c4;
+  --water-a: #ff7272;
+  --water-b: #ff5a5a;
+  --water-c: #f64545;
+  --water-crest: #ffdcdc;
+  --wet: #4d0008;
+  --glass-a: #fff7f7;
+  --glass-b: #ffe9e9;
+  --bot-line: #7d1420;
+  --glow: rgb(255 75 75 / 0.28);
+}
+.dark .dk-tank {
+  --water-back: #1f4a96;
+  --water-a: #2f78f5;
+  --water-b: #1f5bd8;
+  --water-c: #163fa3;
+  --water-crest: #8fcaff;
+  --glass-a: #161c29;
+  --glass-b: #111726;
+  --bot-line: #d6e6ff;
+  --bot-fill: #17305f;
+  --glow: rgb(36 103 239 / 0.42);
+}
+.dark .dk-tank[data-tone="low"] {
+  --water-back: #7a4a12;
+  --water-a: #ffb04a;
+  --water-b: #ff971f;
+  --water-c: #ee7407;
+  --bot-line: #ffe2bd;
+  --bot-fill: #5a2c05;
+  --glass-a: #211a12;
+  --glass-b: #1c150c;
+  --glow: rgb(255 138 31 / 0.3);
+}
+.dark .dk-tank[data-tone="out"] {
+  --water-back: #6e2329;
+  --water-a: #ff6f6f;
+  --water-b: #f65454;
+  --water-c: #d93a3f;
+  --bot-line: #ffd6d6;
+  --bot-fill: #5c1219;
+  --glass-a: #231518;
+  --glass-b: #1d1013;
+  --glow: rgb(255 75 75 / 0.24);
+}
+
+/* 玻璃：顶上亮、四周一圈内高光，脚下是水透出来的光。 */
+.dk-tank-glass {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, var(--glass-a), var(--glass-b));
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.9),
+    0 0 0 1px rgb(20 60 140 / 0.06),
+    0 34px 54px -34px var(--glow);
+  transition:
+    box-shadow 0.6s ease,
+    background-color 0.6s ease;
+}
+.dark .dk-tank-glass {
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.07),
+    0 34px 60px -30px var(--glow);
+}
+/* 箱壁上的刻度，像量杯；每四分之一一道长的。位置和 WaterTank 的 waterline() 是同一条换算。 */
+.dk-tank-glass::after {
+  content: "";
+  position: absolute;
+  right: 1.125rem;
+  bottom: 3.5%;
+  width: 0.875rem;
+  height: 76.5%;
+  background:
+    repeating-linear-gradient(0deg, var(--dk-ink) 0 1.5px, transparent 1.5px 25%) right / 100% calc(100% + 1.5px) no-repeat,
+    repeating-linear-gradient(0deg, var(--dk-ink) 0 1.5px, transparent 1.5px 5%) right / 45% calc(100% + 1.5px) no-repeat;
+  opacity: 0.16;
+}
+
+.dk-tank-water {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.dk-tank-water > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.dk-tank path,
+.dk-tank stop {
+  transition:
+    fill 0.6s ease,
+    stop-color 0.6s ease,
+    stroke 0.6s ease;
+}
+.dk-water-back {
+  fill: var(--water-back);
+}
+.dk-water-a {
+  stop-color: var(--water-a);
+  stop-opacity: 0.9;
+}
+.dk-water-b {
+  stop-color: var(--water-b);
+  stop-opacity: 0.96;
+}
+.dk-water-c {
+  stop-color: var(--water-c);
+}
+.dk-water-shine {
+  stop-color: var(--water-shine, #58c4ff);
+}
+.dk-tank[data-tone="low"] {
+  --water-shine: #ffd27a;
+}
+.dk-tank[data-tone="out"] {
+  --water-shine: #ffa3a3;
+}
+.dk-water-crest {
+  fill: none;
+  stroke: var(--water-crest);
+  stroke-width: 2.5;
+}
+.dk-bubbles {
+  fill: rgb(255 255 255 / 0.2);
+}
+.dk-drops {
+  fill: var(--water-a);
+}
+/* 水面以下靠玻璃的那一圈反光。 */
+.dk-tank-water:last-of-type::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 -10px 22px -10px rgb(255 255 255 / 0.32),
+    inset 0 0 0 1.5px rgb(255 255 255 / 0.2);
+}
+
+.dk-tank-bot {
+  position: absolute;
+  top: 0;
+  left: 82%;
+  width: 8.75rem;
+  padding: 0;
+  transform-origin: 50% 70%;
+  outline: none !important;
+  will-change: transform;
+}
+.dk-tank-bot .dk-bot {
+  width: 100%;
+  color: var(--bot-line);
+  transition: scale 0.4s var(--dk-spring);
+}
+.dk-tank-bot:hover .dk-bot {
+  scale: 1.05;
+}
+.dk-tank-bot:active .dk-bot {
+  scale: 1.08 0.9;
+}
+
+.dk-tank-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.75rem 2rem 1.625rem;
+  color: var(--dk-ink);
+  pointer-events: none;
+}
+.dk-tank-text[data-wet] {
+  color: var(--wet);
+}
+/* 水面要从字上穿过时，字让开（placeWords 算好的），和水一起慢慢移过去。 */
+.dk-tank-main {
+  translate: 0 var(--main-shift, 0);
+  transition: translate 0.9s var(--dk-ease);
+}
+.dk-tank-title {
+  font-size: 1.125rem;
+  font-weight: 650;
+  line-height: 1.625rem;
+  letter-spacing: -0.01em;
+}
+.dk-tank-amount {
+  margin-block: 0.25rem 0.5rem;
+  font-size: clamp(4rem, 2rem + 4vw, 6.5rem);
+  font-weight: 750;
+  line-height: 1.08;
+  letter-spacing: -0.055em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dk-tank-amount small {
+  margin-left: 0.3em;
+  font-size: 0.26em;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+.dk-tank-amount[data-long] {
+  font-size: clamp(3rem, 1.6rem + 3vw, 5rem);
+}
+.dk-tank-sub {
+  font-size: 0.9375rem;
+  font-weight: 550;
+  line-height: 1.375rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.86;
+}
+.dk-tank-foot {
+  display: grid;
+  translate: 0 var(--foot-shift, 0);
+  transition: translate 0.9s var(--dk-ease);
+  max-width: 68%;
+  font-size: 0.9375rem;
+  font-weight: 550;
+  line-height: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 水箱下面：周期、刷新、到期 ── */
+
+.dk-quota-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: 1rem;
+}
+.dk-periods {
+  --thumb-r: 1rem;
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  max-width: 100%;
+  padding: 4px;
+  border-radius: 1.25rem;
+  background: color-mix(in srgb, var(--dk-ink) 5%, transparent);
+}
+/* 额度道数多到一排摆不下：每格保持原宽，横着滑。 */
+.dk-periods[data-many] {
+  grid-auto-columns: minmax(max-content, 1fr);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.dk-periods button {
+  --drop: var(--dk-blue);
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0.625rem;
+  min-width: 7.25rem;
+  height: 3.25rem;
+  padding: 0 0.875rem 0 0.625rem;
+  border-radius: 1rem;
+  color: var(--dk-ink2);
+  font-size: 0.875rem;
+  font-weight: 650;
+  line-height: 1.125rem;
+  text-align: left;
+  transition:
+    color 0.2s ease,
+    scale 0.35s var(--dk-spring);
+}
+.dk-periods button:hover,
+.dk-periods button[aria-pressed="true"] {
+  color: var(--dk-ink);
+}
+.dk-periods button:active {
+  scale: 0.94;
+}
+.dk-periods button[data-tone="low"] {
+  --drop: var(--dk-amber);
+}
+.dk-periods button[data-tone="out"] {
+  --drop: var(--dk-red);
+}
+/* 每个周期自己的小试管：不点开也看得到哪一格快见底了。 */
+.dk-vial {
+  position: relative;
+  grid-row: 1 / span 2;
+  width: 1.125rem;
+  height: 2rem;
+  overflow: hidden;
+  border-radius: 0.3125rem 0.3125rem 0.5625rem 0.5625rem;
+  background: color-mix(in srgb, var(--drop) 18%, transparent);
+}
+.dk-vial b {
+  position: absolute;
+  inset: auto 0 0;
+  background: var(--drop);
+  transition:
+    height 0.8s var(--dk-spring),
+    background-color 0.3s ease;
+}
+.dk-periods button:hover .dk-vial {
+  animation: dk-tilt 0.6s var(--dk-spring);
+}
+@keyframes dk-tilt {
+  from {
+    rotate: -16deg;
+  }
+}
+.dk-period-name {
+  align-self: end;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dk-period-name small {
+  display: block;
+  color: var(--dk-ink3);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 0.8125rem;
+}
+.dk-period-left {
+  grid-column: 2;
+  align-self: start;
+  color: var(--dk-ink3);
+  font-size: 0.75rem;
+  font-weight: 550;
+  line-height: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.dk-periods button[data-tone="low"] .dk-period-left {
+  color: var(--dk-amber-ink);
+}
+.dk-periods button[data-tone="out"] .dk-period-left {
+  color: var(--dk-red-ink);
+}
+.dk-quota-percent {
+  color: var(--dk-ink2);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.dk-quota-bar > .dk-icon-btn {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+.dk-plan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-left: auto;
+}
+.dk-expiry {
+  color: var(--dk-ink2);
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+}
+.dk-expiry[data-tone="low"] {
+  color: var(--dk-amber-ink);
+  font-weight: 600;
+}
+.dk-expiry[data-tone="out"] {
+  color: var(--dk-red-ink);
+  font-weight: 600;
+}
+
+/* ── 机器人 ── */
+
+.dk-bot {
+  display: block;
+  height: auto;
+  overflow: visible;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dk-bot-body {
+  fill: var(--bot-fill, var(--dk-paper));
+}
+.dk-bulb {
+  fill: currentcolor;
+}
+.dk-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dk-blink 5.2s infinite;
+}
+.dk-eye-dot {
+  fill: currentcolor;
+  stroke: none;
+}
+@keyframes dk-blink {
+  0%,
+  94%,
+  100% {
+    scale: 1 1;
+  }
+  97% {
+    scale: 1 0.08;
+  }
+}
+.dk-gaze {
+  translate: var(--gaze-x, 0) var(--gaze-y, 0);
+  transition: translate 0.12s linear;
+}
+.dk-arm-r {
+  transform-box: view-box;
+  transform-origin: 188px 88px;
+}
+.dk-arm-l {
+  transform-box: view-box;
+  transform-origin: 132px 88px;
+}
+.dk-bot[data-mood="happy"] .dk-arm-r,
+.dk-tank-bot:hover .dk-arm-r {
+  animation: dk-wave 0.42s ease-in-out 4 alternate;
+}
+@keyframes dk-wave {
+  to {
+    rotate: -34deg;
+  }
+}
+.dk-wave {
+  opacity: 0;
+}
+.dk-bot[data-mood="reading"] .dk-wave,
+[data-busy] .dk-bot .dk-wave {
+  animation: dk-signal 1s ease-out infinite;
+}
+@keyframes dk-signal {
+  30% {
+    opacity: 1;
+  }
+}
+.dk-zzz {
+  stroke-width: 1.8;
+  animation: dk-zzz 3s ease-in-out infinite;
+}
+@keyframes dk-zzz {
+  0%,
+  100% {
+    opacity: 0.25;
+    translate: 0 2px;
+  }
+  50% {
+    opacity: 1;
+    translate: 2px -2px;
+  }
+}
+
+/* ── 顶栏里的小读数 ── */
+
+.dk-chip {
+  --drop: var(--dk-blue);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.25rem;
+  padding-inline: 0.625rem 0.875rem;
+  border-radius: 1.125rem;
+  background: var(--dk-paper);
+  box-shadow: var(--dk-pill);
+  color: var(--dk-ink);
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  scale: 0.8;
+  translate: 0 8px;
+  transition:
+    opacity 0.2s ease,
+    scale 0.45s var(--dk-spring),
+    translate 0.45s var(--dk-spring);
+}
+.dk-chip[data-visible] {
+  opacity: 1;
+  scale: 1;
+  translate: 0 0;
+}
+.dk-chip[data-visible]:active {
+  scale: 0.93;
+}
+.dk-chip[data-tone="low"] {
+  --drop: var(--dk-amber);
+  color: var(--dk-amber-ink);
+}
+.dk-chip[data-tone="out"] {
+  --drop: var(--dk-red);
+  color: var(--dk-red-ink);
+}
+.dk-chip .dk-vial {
+  width: 0.75rem;
+  height: 1.25rem;
+  border-radius: 0.1875rem 0.1875rem 0.375rem 0.375rem;
+}
+
+@media (max-width: 47.99rem) {
+  .dk-tank {
+    height: 21.5rem;
+    border-radius: 1.75rem;
+  }
+  .dk-tank-text {
+    padding: 1.375rem 1.375rem 1.25rem;
+  }
+  .dk-tank-title {
+    font-size: 1.0625rem;
+  }
+  .dk-tank-amount {
+    font-size: 4rem;
+  }
+  .dk-tank-amount[data-long] {
+    font-size: 3rem;
+  }
+  .dk-tank-bot {
+    left: 80%;
+    width: 7rem;
+  }
+  .dk-tank-foot {
+    max-width: 67%;
+    text-wrap: balance;
+    font-size: 0.875rem;
+    line-height: 1.375rem;
+  }
+  .dk-tank-glass::after {
+    right: 0.75rem;
+  }
+  .dk-periods {
+    flex: 1;
+  }
+  .dk-periods button {
+    column-gap: 0.4375rem;
+    min-width: 0;
+    padding: 0 0.375rem 0 0.4375rem;
+    font-size: 0.8125rem;
+  }
+  .dk-periods[data-many] button {
+    padding-right: 0.75rem;
+  }
+  .dk-vial {
+    width: 0.875rem;
+    height: 1.75rem;
+  }
+  .dk-plan {
+    flex-basis: 100%;
+    justify-content: space-between;
+  }
+}

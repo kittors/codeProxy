@@ -298,6 +298,7 @@ export function QuotaUsageCell({
   adaptiveColumns = false,
   columnSizing,
   plainUnlimited = false,
+  order = "pressure",
   className,
 }: {
   limits: QuotaMatrix;
@@ -310,6 +311,8 @@ export function QuotaUsageCell({
   columnSizing?: QuotaColumnSizing;
   /** 「不限制」以纯文字展示（与模板卡片里其余纯文字额度对齐）。 */
   plainUnlimited?: boolean;
+  /** pressure：最紧的排最前（列表里一眼看到谁快用完）；period：固定按 5 小时、日、周、月，几张卡片并排时位置一致。 */
+  order?: "pressure" | "period";
   className?: string;
 }) {
   const { t } = useTranslation();
@@ -341,7 +344,7 @@ export function QuotaUsageCell({
 
   const cells = collectCells(limits, usage, inFlight);
   if (cells.length === 0) return <UnlimitedChip label={t("access_policy.unlimited")} plain={plainUnlimited} />;
-  const ordered = usage ? [...cells].sort((a, b) => b.ratio - a.ratio) : cells;
+  const ordered = usage && order === "pressure" ? [...cells].sort((a, b) => b.ratio - a.ratio) : cells;
   const withBar = Boolean(usage);
   const describe = (cell: CellUsage) => {
     if (typeof cell.used !== "number") {

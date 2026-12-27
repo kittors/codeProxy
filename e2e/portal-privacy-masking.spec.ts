@@ -430,7 +430,7 @@ for (const scheme of ["light", "dark"] as const) {
     }) => {
       const seen = await mockPortal(page, null);
       await page.goto("/#/apikey-lookup");
-      await expect(page.getByRole("tab", { name: "管理 API Key" })).toBeVisible();
+      await expect(page.getByRole("tab", { name: "我的 Key" })).toBeVisible();
       await expect(page.getByRole("tab", { name: "隐私脱敏", exact: true })).toHaveCount(0);
       await page.waitForTimeout(500);
       expect(seen.asked).toBe(0);

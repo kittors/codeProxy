@@ -26,7 +26,7 @@ function Harness({ error, onSubmit }: { error: LoginFailure | null; onSubmit: ()
   );
 }
 
-const signInButton = () => screen.getByRole("button", { name: "Login" });
+const signInButton = () => screen.getByRole("button", { name: "Sign in" });
 
 describe("PortalLoginForm attempt limits", () => {
   beforeEach(async () => {

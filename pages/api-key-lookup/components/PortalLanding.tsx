@@ -1,0 +1,34 @@
+import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
+import { GITHUB_PROJECT_URL } from "@code-proxy/ui";
+import { QuickStart } from "./QuickStart";
+
+/** 没登录时看到的页面：左边一句话说清这里能看到什么，右边就是登录；往下是怎么接上。 */
+export function PortalLanding({ children }: { children: ReactNode }) {
+  const { t } = useTranslation();
+  return (
+    <div data-testid="apikey-lookup-landing" className="dk-landing">
+      <section className="dk-entry">
+        <div className="dk-entry-copy">
+          <p role="heading" aria-level={1}>
+            {t("portal_desk.entry.login_heading")}
+          </p>
+          <p>{t("portal_desk.entry.login_lead")}</p>
+          <div className="dk-entry-links">
+            <Link to="/apikey-usage" className="dk-link">
+              {t("portal_desk.entry.only_key")}
+            </Link>
+          </div>
+        </div>
+        {children}
+      </section>
+      <QuickStart />
+      <footer className="dk-foot">
+        <a href={GITHUB_PROJECT_URL} target="_blank" rel="noreferrer" className="dk-link">
+          {t("portal_desk.entry.open_source")}
+        </a>
+      </footer>
+    </div>
+  );
+}

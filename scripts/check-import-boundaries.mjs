@@ -17,6 +17,10 @@ const FEATURE_IMPORT_ALLOWLIST = new Set([
   "features/oauth-login->features/proxy-pool",
   // Release notes are markdown; the viewer already owns that renderer.
   "features/online-update->features/log-content-viewer",
+  // The portal reads the same log rows and model availability as the panel. A
+  // second copy of either would let the two disagree about one request.
+  "features/portal-desk->features/model-availability",
+  "features/portal-desk->features/request-log-viewer",
   "features/request-log-viewer->features/model-tags",
   "features/request-log-viewer->features/monitor-widgets",
   "features/routing-config-editor->features/model-availability",

@@ -1,0 +1,422 @@
+/* 服务状态：一张白卡，和水箱并排、一样高。 */
+
+.dk-service {
+  align-self: stretch;
+  padding: 1.5rem 1.5rem 0.75rem;
+  border-radius: 2rem;
+  background: var(--dk-paper);
+  box-shadow: var(--dk-lift);
+}
+.dk-service-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.875rem;
+  letter-spacing: -0.025em;
+}
+.dk-service-head p {
+  margin: 0.125rem 0 0 1.625rem;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 状态灯：正常时像呼吸一样往外散一圈，出问题时跳得急。 */
+.dk-lamp {
+  --lamp: var(--dk-green);
+  position: relative;
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 50%;
+  background: var(--lamp);
+}
+.dk-lamp[data-state="degraded"] {
+  --lamp: var(--dk-amber);
+}
+.dk-lamp[data-state="down"] {
+  --lamp: var(--dk-red);
+}
+.dk-lamp[data-state="idle"] {
+  --lamp: var(--dk-idle);
+}
+.dk-service-title > .dk-lamp:not([data-state="idle"])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--lamp);
+  animation: dk-ping 2.6s var(--dk-ease) infinite;
+}
+.dk-service-title > .dk-lamp:is([data-state="down"], [data-state="degraded"])::after {
+  animation-duration: 1.2s;
+}
+@keyframes dk-ping {
+  from {
+    opacity: 0.55;
+  }
+  70%,
+  to {
+    opacity: 0;
+    scale: 2.7;
+  }
+}
+
+/* ── 忙闲条 ── */
+
+.dk-load {
+  margin: 1.125rem 0 0.75rem;
+  padding: 0.75rem 0.875rem 0.625rem;
+  border-radius: 1.125rem;
+  background: var(--dk-sunk);
+}
+.dk-load-bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 3px;
+  height: 1.75rem;
+}
+.dk-load-bars i {
+  flex: 1;
+  max-width: 0.75rem;
+  border-radius: 999px;
+  background: var(--dk-line2);
+  transform-origin: bottom;
+  transition: background-color 0.4s ease calc(var(--i) * 14ms);
+}
+.dk-load-bars i[data-on] {
+  background: var(--dk-green);
+}
+.dk-load-bars i[data-on][data-heat="warm"] {
+  background: var(--dk-amber);
+}
+.dk-load-bars i[data-on][data-heat="hot"] {
+  background: var(--dk-red);
+}
+.dk-load:hover .dk-load-bars i {
+  animation: dk-bounce-bar 0.55s var(--dk-spring) calc(var(--i) * 12ms);
+}
+@keyframes dk-bounce-bar {
+  from {
+    scale: 1 0.35;
+  }
+}
+.dk-load figcaption {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.25rem;
+  color: var(--dk-ink3);
+  font-size: 0.75rem;
+  font-weight: 550;
+  line-height: 1rem;
+}
+
+/* ── 每家一行 ── */
+
+.dk-vendors {
+  display: grid;
+  gap: 0.125rem;
+  margin-inline: -0.75rem;
+}
+.dk-vendor {
+  border-radius: 1.25rem;
+  transition: background-color 0.25s ease;
+}
+.dk-vendor[data-open] {
+  background: var(--dk-sunk);
+}
+.dk-vendor > button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 8.5rem auto;
+  align-items: center;
+  gap: 0.875rem;
+  width: 100%;
+  min-height: 4.25rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 1.25rem;
+  text-align: left;
+  transition:
+    background-color 0.18s ease,
+    scale 0.35s var(--dk-spring);
+}
+.dk-vendor > button:hover {
+  background: var(--dk-hover);
+}
+.dk-vendor[data-open] > button:hover {
+  background: transparent;
+}
+.dk-vendor > button:active {
+  scale: 0.985;
+}
+.dk-vendor-icon {
+  width: 2.625rem;
+  height: 2.625rem;
+  border-radius: 0.875rem;
+}
+.dk-vendor > button:hover .dk-vendor-icon {
+  scale: 1.08;
+}
+.dk-vendor-icon > .dk-lamp {
+  position: absolute;
+  right: -0.1875rem;
+  bottom: -0.1875rem;
+  width: 0.8125rem;
+  height: 0.8125rem;
+  border: 2.5px solid var(--dk-paper);
+}
+.dk-vendor[data-open] .dk-lamp {
+  border-color: var(--dk-sunk);
+}
+.dk-vendor-name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1.25rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dk-vendor-name small {
+  display: block;
+  color: var(--dk-ink3);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+.dk-vendor[data-state="degraded"] .dk-vendor-name small {
+  color: var(--dk-amber-ink);
+  font-weight: 650;
+}
+.dk-vendor[data-state="down"] .dk-vendor-name small {
+  color: var(--dk-red-ink);
+  font-weight: 650;
+}
+.dk-vendor > button > svg {
+  color: var(--dk-ink3);
+  transition: rotate 0.4s var(--dk-spring);
+}
+.dk-vendor[data-open] > button > svg {
+  rotate: 180deg;
+}
+
+.dk-vendor-spark,
+.dk-strip-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+.dk-vendor-spark {
+  height: 1.75rem;
+  transition: opacity 0.2s ease;
+}
+.dk-vendor[data-open] .dk-vendor-spark {
+  opacity: 0;
+}
+:is(.dk-vendor-spark, .dk-strip-bars) i {
+  flex: 1;
+  border-radius: 999px;
+  background: var(--dk-green);
+  transform-origin: bottom;
+}
+:is(.dk-vendor-spark, .dk-strip-bars) i[data-state="degraded"] {
+  background: var(--dk-amber);
+}
+:is(.dk-vendor-spark, .dk-strip-bars) i[data-state="down"] {
+  background: var(--dk-red);
+}
+:is(.dk-vendor-spark, .dk-strip-bars) i[data-state="idle"] {
+  height: 4px;
+  background: var(--dk-idle);
+}
+.dk-vendor > button:hover .dk-vendor-spark i {
+  animation: dk-bounce-bar 0.55s var(--dk-spring) calc(var(--i) * 14ms);
+}
+
+/* 展开：高度从 0fr 撑到 1fr。 */
+.dk-vendor-more {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.45s var(--dk-ease),
+    opacity 0.25s ease;
+}
+.dk-vendor[data-open] .dk-vendor-more {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.dk-vendor-more > div {
+  min-height: 0;
+  overflow: hidden;
+  padding-inline: 1rem;
+}
+.dk-vendor-more > div > :last-child {
+  margin-bottom: 1.125rem;
+}
+.dk-vendor-facts {
+  color: var(--dk-ink2);
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+  text-wrap: pretty;
+}
+.dk-strip {
+  margin-top: 0.875rem;
+}
+.dk-strip-bars {
+  gap: 3px;
+  height: 3.5rem;
+  touch-action: pan-y;
+}
+.dk-strip-bars i {
+  transition:
+    scale 0.4s var(--dk-spring),
+    opacity 0.2s ease;
+}
+/* 指着哪根哪根跳起来，两边的跟着起一点，像按琴键。 */
+.dk-strip-bars:hover i {
+  opacity: 0.45;
+}
+.dk-strip-bars i[data-active] {
+  opacity: 1;
+  scale: 1.35 1.14;
+}
+.dk-strip-bars i[data-active] + i,
+.dk-strip-bars i:has(+ i[data-active]) {
+  opacity: 0.8;
+  scale: 1.1 1.06;
+}
+.dk-strip-read {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.375rem;
+  color: var(--dk-ink3);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+.dk-vendor-sub {
+  margin: 0.875rem 0 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  line-height: 1.25rem;
+}
+.dk-pool {
+  --drop: var(--dk-blue);
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr) 2.75rem;
+  align-items: center;
+  gap: 0 0.75rem;
+  padding-block: 0.375rem;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+.dk-pool[data-tone="low"] {
+  --drop: var(--dk-amber);
+}
+.dk-pool[data-tone="out"] {
+  --drop: var(--dk-red);
+}
+.dk-pool-name {
+  color: var(--dk-ink2);
+}
+.dk-pool-bar {
+  height: 0.625rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--drop) 16%, transparent);
+}
+.dk-pool-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--drop);
+  transform-origin: left;
+  transition: scale 0.8s var(--dk-spring);
+}
+.dk-pool-left {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.dk-pool small {
+  grid-column: 2 / -1;
+  color: var(--dk-ink3);
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+}
+.dk-pool small[data-warn] {
+  color: var(--dk-amber-ink);
+  font-weight: 600;
+}
+.dk-vendor-note,
+.dk-service-quiet {
+  color: var(--dk-ink3);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+.dk-service-quiet {
+  padding-block: 1rem;
+}
+
+/* ── 公告：一封信 ── */
+
+.dk-letter {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.875rem 1.25rem;
+  border-radius: 1.25rem;
+  background: var(--dk-violet-soft);
+  color: var(--dk-ink);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.5rem;
+}
+.dk-letter svg {
+  width: 2rem;
+  fill: var(--dk-paper);
+  stroke: var(--dk-violet);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dk-letter:hover svg {
+  animation: dk-tilt 0.6s var(--dk-spring);
+}
+.dk-letter p {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.dk-letter time {
+  color: var(--dk-violet-ink);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 47.99rem) {
+  .dk-service {
+    padding: 1.25rem 1.125rem 0.625rem;
+    border-radius: 1.75rem;
+  }
+  .dk-vendor > button {
+    grid-template-columns: auto minmax(0, 1fr) 5.5rem auto;
+    gap: 0.75rem;
+  }
+  .dk-vendor-spark {
+    gap: 1px;
+  }
+  .dk-letter {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 0.875rem 1rem;
+  }
+  .dk-letter time {
+    grid-column: 2;
+    margin-top: -0.625rem;
+  }
+}

@@ -1,27 +1,20 @@
-import { useRef } from "react";
+import { useId, useRef } from "react";
 import { Eye, EyeOff, KeyRound, UserRound } from "@code-proxy/ui/icons";
-import { LogoMark } from "@code-proxy/assets";
-import { Callout, FormField, TextInput, rules, useFormValidation, BusyIcon } from "@code-proxy/ui";
+import { BusyIcon, rules, useFormValidation } from "@code-proxy/ui";
+import { EntryTank } from "@features/portal-desk";
 import {
   isFailureForUsername,
   LoginLockMessage,
   useLoginLockCountdown,
   type LoginFailure,
 } from "@features/login-lock";
-import { LandingButton } from "./landing/LandingButton";
 
 /**
- * 门户登录表单。
+ * 门户登录：还没亮出数字的水箱（EntryTank）。落地页上直接放着，添加账号时放在弹窗里。
  *
- * 从页面里抽出来单独成组件，一是登录弹窗是访客见到的第一个交互界面，值得单独打磨；
- * 二是这段表单原先散在 1800 行的页面文件里，改动成本高。
- *
- * 弹窗用 hideHeader：顶部是品牌标识 + 大标题，和落地页同一种语气，不是后台那种图标头。
- * 字段用统一的 FormField；账号、密码为空时在字段下就地提示（失焦或点登录后），
- * 不再把按钮置灰让人猜还差什么。服务端的失败原因放在按钮上方的提示条里。
- *
- * 被锁定时提示条改成倒计时，倒计时结束前登录按钮不可点：只写「请 1 分钟后重试」时，
- * 用户仍会隔几秒点一次，每次都以为是自己又输错了。
+ * 水箱上写失败原因；账号、密码为空时在输入框下面就地提示，不把按钮置灰让人猜还差什么。
+ * 被锁定时那句话改成倒计时，倒计时结束前登录键不可按：只写「请 1 分钟后重试」时，用户仍会隔几秒
+ * 点一次，每次都以为是自己又输错了。
  */
 export function PortalLoginForm({
   t,
@@ -30,6 +23,7 @@ export function PortalLoginForm({
   showPassword,
   error,
   busy,
+  autoFocus = false,
   onUsernameChange,
   onPasswordChange,
   onTogglePassword,
@@ -41,12 +35,15 @@ export function PortalLoginForm({
   showPassword: boolean;
   error: LoginFailure | null;
   busy: boolean;
+  /** 弹窗里打开就聚焦；落地页上不抢焦点，手机不会一进来就弹键盘。 */
+  autoFocus?: boolean;
   onUsernameChange: (value: string) => void;
   onPasswordChange: (value: string) => void;
   onTogglePassword: () => void;
   onSubmit: () => void;
 }) {
   const formRef = useRef<HTMLFormElement | null>(null);
+  const fieldId = useId();
   const validation = useFormValidation(
     { username, password },
     { username: [rules.required()], password: [rules.required()] },
@@ -57,121 +54,89 @@ export function PortalLoginForm({
   const lockSeconds = useLoginLockCountdown(errorApplies ? error?.lockedUntil : undefined);
   const locked = lockSeconds > 0;
   // 锁定倒计时走完后，那句「请 N 分钟后重试」已经过时，不再显示。
-  const showError = Boolean(error) && (locked || !error?.lockedUntil);
-
-  const fieldClass = "h-12 rounded-[var(--sn-btn-r)] px-4 text-sm";
-  const adornmentClass = "text-sn-label3";
+  const shown = error && (locked || !error.lockedUntil) ? error : null;
+  const usernameError = validation.error("username");
+  const passwordError = validation.error("password");
 
   return (
-    <div>
-      <div className="flex flex-col items-center pb-8 text-center">
-        <LogoMark size={44} className="mb-5" />
-        <h2 className="font-display text-2xl font-bold tracking-tight text-sn-label">
-          {t("apikey_lookup.login_title", { defaultValue: "登录" })}
-        </h2>
-        <p className="mt-2 text-sm text-sn-label3">
-          {t("apikey_lookup.login_desc", { defaultValue: "使用你的账号登录。" })}
-        </p>
-      </div>
-
-      <form
-        ref={formRef}
-        className="space-y-4"
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault();
-          // 按钮已禁用；在输入框里按回车也不能绕过锁定。
-          if (locked) return;
-          if (!validation.validate()) {
-            validation.focusFirstInvalid(formRef.current);
-            return;
-          }
-          onSubmit();
-        }}
-      >
-        <FormField
-          label={t("apikey_lookup.username", { defaultValue: "账号" })}
-          error={validation.error("username")}
-        >
-          <TextInput
+    <EntryTank
+      title={t("portal_desk.entry.login_prompt")}
+      hint={t("portal_desk.entry.login_prompt_hint")}
+      error={
+        shown ? (
+          locked ? (
+            <LoginLockMessage t={t} seconds={lockSeconds} announcement={shown.message} />
+          ) : (
+            shown.message
+          )
+        ) : null
+      }
+      busy={busy}
+      filled={username.length + password.length}
+      formRef={formRef}
+      testId="portal-login"
+      onSubmit={() => {
+        // 登录键已禁用；在输入框里按回车也不能绕过锁定。
+        if (locked || busy) return;
+        if (!validation.validate()) {
+          validation.focusFirstInvalid(formRef.current);
+          return;
+        }
+        onSubmit();
+      }}
+    >
+      <div className="dk-field">
+        <div className="dk-slot" data-invalid={usernameError ? "" : undefined}>
+          <UserRound size={16} aria-hidden="true" />
+          <input
             value={username}
             onChange={(event) => onUsernameChange(event.target.value)}
             autoComplete="username"
-            autoFocus
-            className={fieldClass}
-            aria-label={t("apikey_lookup.username", { defaultValue: "账号" })}
-            placeholder={t("apikey_lookup.username_placeholder", { defaultValue: "请输入账号" })}
-            startAdornment={<UserRound size={16} className={adornmentClass} />}
+            autoCapitalize="none"
+            spellCheck={false}
+            autoFocus={autoFocus}
+            aria-label={t("apikey_lookup.username")}
+            placeholder={t("apikey_lookup.username_placeholder")}
+            aria-invalid={usernameError ? true : undefined}
+            aria-describedby={usernameError ? `${fieldId}-username` : undefined}
             {...validation.bind("username")}
           />
-        </FormField>
-
-        <FormField
-          label={t("apikey_lookup.password", { defaultValue: "密码" })}
-          error={validation.error("password")}
-        >
-          <TextInput
+        </div>
+        {usernameError ? <p id={`${fieldId}-username`} className="dk-field-error">{usernameError}</p> : null}
+      </div>
+      <div className="dk-field">
+        <div className="dk-slot" data-invalid={passwordError ? "" : undefined}>
+          <KeyRound size={16} aria-hidden="true" />
+          <input
             type={showPassword ? "text" : "password"}
             value={password}
             onChange={(event) => onPasswordChange(event.target.value)}
             autoComplete="current-password"
-            className={fieldClass}
-            aria-label={t("apikey_lookup.password", { defaultValue: "密码" })}
-            placeholder={t("apikey_lookup.password_placeholder", { defaultValue: "请输入密码" })}
-            startAdornment={<KeyRound size={16} className={adornmentClass} />}
-            endAdornment={
-              <button
-                type="button"
-                onClick={onTogglePassword}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full text-sn-label3 transition-colors duration-150 hover:bg-sn-hover hover:text-sn-label"
-                aria-label={
-                  showPassword
-                    ? t("login.hide_key", { defaultValue: "隐藏密码" })
-                    : t("login.show_key", { defaultValue: "显示密码" })
-                }
-              >
-                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-              </button>
-            }
+            aria-label={t("apikey_lookup.password")}
+            placeholder={t("apikey_lookup.password_placeholder")}
+            aria-invalid={passwordError ? true : undefined}
+            aria-describedby={passwordError ? `${fieldId}-password` : undefined}
             {...validation.bind("password")}
           />
-        </FormField>
-
-        {showError && error ? (
-          <div key="login-error" className="sn-fade-up overflow-hidden">
-            <Callout tone="danger" role="alert">
-              {locked ? (
-                <LoginLockMessage t={t} seconds={lockSeconds} announcement={error.message} />
-              ) : (
-                error.message
-              )}
-            </Callout>
-          </div>
-        ) : null}
-
-        <LandingButton type="submit" disabled={busy || locked} className="mt-1 h-12 w-full">
-          {busy ? (
-            <>
-              <BusyIcon />
-              {t("common.loading", { defaultValue: "登录中…" })}
-            </>
-          ) : (
-            t("common.login", { defaultValue: "登录" })
-          )}
-        </LandingButton>
-
-        {/*
-          门户没有自助找回密码，忘了只能请管理员在「门户账号」页重置（会发新密码，并清掉失败次数和冷却）。
-          失败提示只说「用户名或密码错误」，用户看不出该找谁，只会接着试到被锁，所以这里常驻一句出路。
-          它是静态说明，不加 live region，免得和上面的错误条重复播报。
-          俄文这类长文案在弹窗宽度下会折行，text-balance 让两行等长，不把最后一个词单独挤到第二行。
-        */}
-        <p className="text-center text-sm text-balance text-sn-label3">
-          {t("apikey_lookup.forgot_password_hint", {
-            defaultValue: "忘记密码？请联系管理员重置。",
-          })}
-        </p>
-      </form>
-    </div>
+          <button
+            type="button"
+            onClick={onTogglePassword}
+            aria-label={t(showPassword ? "login.hide_key" : "login.show_key")}
+          >
+            {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+          </button>
+        </div>
+        {passwordError ? <p id={`${fieldId}-password`} className="dk-field-error">{passwordError}</p> : null}
+      </div>
+      <button type="submit" className="dk-go" disabled={busy || locked} data-busy={busy ? "" : undefined}>
+        {busy ? <BusyIcon /> : null}
+        {t("portal_desk.entry.login_action")}
+      </button>
+      {/*
+        门户没有自助找回密码，忘了只能请管理员重置。失败提示只说「用户名或密码错误」，用户看不出该
+        找谁，只会接着试到被锁，所以这里常驻一句出路；它不加 live region，免得和上面的错误重复播报。
+      */}
+      <p className="dk-entry-note">{t("apikey_lookup.forgot_password_hint")}</p>
+    </EntryTank>
   );
 }

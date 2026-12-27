@@ -28,6 +28,7 @@ describe("payload rules dry-run", () => {
       privacyMasking: false,
       nodeMetrics: false,
       billing: false,
+      serviceStatus: false,
     });
     for (const config of [
       { capabilities: { "payload-rules-dry-run": "true" } },
@@ -44,6 +45,7 @@ describe("payload rules dry-run", () => {
         privacyMasking: false,
         nodeMetrics: false,
         billing: false,
+        serviceStatus: false,
       });
     }
   });
@@ -59,6 +61,7 @@ describe("payload rules dry-run", () => {
       privacyMasking: false,
       nodeMetrics: false,
       billing: false,
+      serviceStatus: false,
     });
     // Only an explicit true unlocks a page: a truthy string or a camelCase key is not a declaration.
     expect(
@@ -70,6 +73,7 @@ describe("payload rules dry-run", () => {
       privacyMasking: false,
       nodeMetrics: false,
       billing: false,
+      serviceStatus: false,
     });
   });
 
