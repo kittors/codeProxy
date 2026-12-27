@@ -30,7 +30,7 @@ function useExpiry(iso: string | null | undefined) {
 }
 
 /**
- * 一把 Key 就是一张钥匙牌：彩色挂头上打了孔，挂在绳上。用户是按「哪台电脑、哪个工具」认它的，
+ * 一把 Key 就是一张钥匙牌：彩色挂头上打了孔，穿在钥匙环上。用户是按「哪台电脑、哪个工具」认它的，
  * 所以名字最醒目，挂头的颜色也按 Key 固定；往下是花了多少和子额度。停用的牌子褪色，盖一个戳。
  */
 export function KeyTag({
@@ -76,8 +76,14 @@ export function KeyTag({
       data-off={row.disabled ? "" : undefined}
       data-testid="portal-key-tag"
     >
-      <svg className="dk-tag-cord" viewBox="0 0 40 52" aria-hidden="true">
-        <path d="M20 48C8 36 4 14 15 5s23 8 5 43" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+      {/* 同一只环画两遍：整圈垫在牌子后面，左半圈压在牌面上，看着就是从孔里穿过去的。 */}
+      <svg className="dk-tag-ring" data-layer="back" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="20" r="17" />
+        <circle cx="20" cy="20" r="17" />
+      </svg>
+      <svg className="dk-tag-ring" viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M20 37a17 17 0 0 1 0-34" />
+        <path d="M20 37a17 17 0 0 1 0-34" />
       </svg>
       <div className="dk-tag-card">
         <span className="dk-tag-hole" aria-hidden="true" />
@@ -91,7 +97,7 @@ export function KeyTag({
           <div className="dk-tag-acts">
             <Button size="sm" variant="ghost" disabled={busy} aria-label={t("api_keys_page.edit_key_quota")} onClick={onEdit}>
               <Pencil size={14} />
-              {t("common.edit")}
+              <span>{t("common.edit")}</span>
             </Button>
             <DropdownMenu.Root>
               <DropdownMenu.Trigger asChild>

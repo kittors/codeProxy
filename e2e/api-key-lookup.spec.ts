@@ -149,17 +149,68 @@ test("API Key Lookup: pointing at a day in the year calendar reads that day out 
   expect(after!.height).toBeCloseTo(before!.height, 0);
 });
 
-test("API Key Lookup: a phone shows the page without sideways scrolling", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await openPortal(page, {
-    "/usage/chart-data": usageOn(latestSundayDateKey()),
-    "/models": MODELS,
+const LOGS: Json = {
+  items: [{ model: "gemini-3.1-pro-preview" }, { model: "gpt-6-astra", failed: true }].map((row, id) => ({
+    id,
+    timestamp: new Date(Date.now() - id * 60_000).toISOString(),
+    failed: false,
+    latency_ms: 62_400,
+    input_tokens: 164_600,
+    output_tokens: 3_200,
+    cached_tokens: 0,
+    total_tokens: 167_800,
+    cost: 0.0967,
+    ...row,
+  })),
+  total: 2,
+  page: 1,
+  size: 20,
+  stats: { total: 2, success_rate: 50, total_tokens: 335_600, total_cost: 0.19 },
+  filters: { models: ["gpt-6-astra"], channels: [], statuses: ["success", "failed"] },
+};
+
+// 360 is the common Android width, and the one where a request's cost used to slide off the edge.
+for (const width of [360, 390]) {
+  test(`API Key Lookup: a ${width}px phone shows the page without sideways scrolling`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await openPortal(page, {
+      ...ONE_KEY,
+      "/usage/chart-data": usageOn(latestSundayDateKey()),
+      "/usage/logs": LOGS,
+      "/models": MODELS,
+    });
+    await expect(page.getByTestId("portal-year")).toBeVisible();
+    for (const [tab, content] of [
+      ["Requests", "$0.0967"],
+      ["My keys", "MacBook"],
+      ["Models", "gpt-5"],
+    ]) {
+      await page.getByRole("tab", { name: tab }).first().click();
+      await expect(page.getByText(content).first()).toBeVisible();
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+      ).toBe(true);
+    }
   });
+}
+
+test("API Key Lookup: on a phone, pulling down from the top reads the page again", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await openPortal(page, { ...ONE_KEY, "/usage/chart-data": usageOn(latestSundayDateKey()) });
   await expect(page.getByTestId("portal-year")).toBeVisible();
-  for (const name of ["Requests", "Models"]) {
-    await page.getByRole("tab", { name }).first().click();
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
-    ).toBe(true);
-  }
+  // No refresh key, no language or theme key: only the account sits in the top bar.
+  await expect(page.getByTestId("apikey-lookup-header").getByRole("button")).toHaveCount(1);
+
+  const cdp = await context.newCDPSession(page);
+  const touch = (type: "touchStart" | "touchMove" | "touchEnd", y = 0) =>
+    cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: 200, y }] });
+  const again = page.waitForRequest((request) => request.url().includes("/usage/chart-data"));
+  await touch("touchStart", 240);
+  for (let y = 260; y <= 460; y += 20) await touch("touchMove", y);
+  await touch("touchEnd");
+  await again;
+  await expect(page.locator(".dk-pull")).toHaveAttribute("data-phase", "done");
+  await expect(page.locator(".dk-pull")).toHaveAttribute("data-phase", "idle");
+  await context.close();
 });

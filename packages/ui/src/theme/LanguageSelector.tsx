@@ -33,6 +33,36 @@ const LANGUAGE_CODES: Record<Language, string> = {
   ru: "RU",
 };
 
+/** 当前语言和切换动作：资源按需加载，选择写进本地。选择器和自己画开关的页面共用。 */
+export function useLanguagePreference(): {
+  language: Language;
+  setLanguage: (language: Language) => void;
+} {
+  const { i18n } = useTranslation();
+  const current = i18n.language as Language;
+  const language =
+    SUPPORTED_LANGUAGES.find(
+      (lng) => current?.startsWith(lng) || (lng === "zh-CN" && current?.startsWith("zh")),
+    ) ?? SUPPORTED_LANGUAGES[0];
+  const setLanguage = useCallback(
+    (lng: Language) => {
+      void ensureLanguageResources(lng)
+        .then(() => i18n.changeLanguage(lng))
+        .catch(console.error);
+      try {
+        localStorage.setItem(
+          STORAGE_KEY_LANGUAGE,
+          JSON.stringify({ language: lng, state: { language: lng } }),
+        );
+      } catch {
+        // ignore
+      }
+    },
+    [i18n],
+  );
+  return { language, setLanguage };
+}
+
 export interface LanguageSelectorProps {
   className?: string;
   variant?: "ghost" | "secondary";
@@ -50,7 +80,8 @@ export function LanguageSelector({
   variant = "ghost",
   size = "sm",
 }: LanguageSelectorProps) {
-  const { i18n, t } = useTranslation();
+  const { t } = useTranslation();
+  const { language: currentValue, setLanguage } = useLanguagePreference();
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
@@ -69,30 +100,13 @@ export function LanguageSelector({
     },
   });
 
-  const currentLanguage = i18n.language as Language;
-  const currentValue =
-    SUPPORTED_LANGUAGES.find(
-      (lng) =>
-        currentLanguage?.startsWith(lng) || (lng === "zh-CN" && currentLanguage?.startsWith("zh")),
-    ) ?? SUPPORTED_LANGUAGES[0];
-
   const handleLanguageChange = useCallback(
-    (lng: string) => {
-      void ensureLanguageResources(lng)
-        .then(() => i18n.changeLanguage(lng))
-        .catch(console.error);
-      try {
-        localStorage.setItem(
-          STORAGE_KEY_LANGUAGE,
-          JSON.stringify({ language: lng, state: { language: lng } }),
-        );
-      } catch {
-        // ignore
-      }
+    (lng: Language) => {
+      setLanguage(lng);
       setOpen(false);
       triggerRef.current?.focus();
     },
-    [i18n],
+    [setLanguage],
   );
 
   useEffect(() => {

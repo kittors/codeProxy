@@ -2,9 +2,10 @@ import type { MutableRefObject } from "react";
 import { useTranslation } from "react-i18next";
 import type { EndUser, SavedPortalAccount } from "@code-proxy/api-client";
 import { DropdownMenu } from "@code-proxy/ui";
+import { PhonePreferences } from "@features/portal-desk";
 import { Check, ChevronDown, ChevronRight, KeyRound, LogOut, UserPlus, Users } from "@code-proxy/ui/icons";
 
-/** 顶栏右边的账号：切换、改密、加账号、退出。用 API Key 进来的只有退出。 */
+/** 顶栏右边的账号：切换、改密、加账号、退出，手机上还有语言和外观。用 API Key 进来的没有前三项。 */
 export function AccountMenu({
   displayName,
   portalUser,
@@ -101,6 +102,7 @@ export function AccountMenu({
               <DropdownMenu.Separator />
             </>
           ) : null}
+          <PhonePreferences />
           <DropdownMenu.Item onSelect={onLogout} tone="danger">
             <LogOut size={16} />
             {t("common.logout")}

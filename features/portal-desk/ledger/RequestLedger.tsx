@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState, type ReactNode } from "react";
+import { Fragment, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
   formatCompactNumber,
@@ -8,12 +8,13 @@ import {
   formatUsd,
   isDistinctModelIdentity,
 } from "@code-proxy/domain";
-import { Button, GridFacetFilter, Skeleton, setGridFilter, type GridFilters } from "@code-proxy/ui";
-import { ChevronDown, ChevronLeft, ChevronRight } from "@code-proxy/ui/icons";
+import { Button, GridFacetFilter, Skeleton, isGridFilterActive, setGridFilter, type GridFilters } from "@code-proxy/ui";
+import { ChevronDown, ChevronLeft, ChevronRight, ListFilter } from "@code-proxy/ui/icons";
 import { REQUEST_LOG_PAGE_SIZES, type RequestLogsRow } from "@features/request-log-viewer";
 import { computeOutputTokensPerSecond } from "@features/request-log-viewer/requestLogMetrics";
 import { RouterFace } from "../tank/RouterFace";
 import type { PublicLogFilters } from "../data/usePublicLogFilters";
+import { useQuietRefresh } from "../data/useQuietRefresh";
 import { VendorMark } from "../shell/VendorMark";
 import { vendorTint } from "../shell/brand";
 import { formatDayHeading } from "../shell/deskTime";
@@ -33,6 +34,9 @@ function statusOf(filters: GridFilters): StatusTab {
 }
 
 const hasFilters = (filters: GridFilters) => Object.keys(filters).length > 0;
+
+/** 手机上收进筛选键里的那几项；成功、失败一直在外面。 */
+const FACETS = ["model", "identity", "agent"] as const;
 
 /** 花费很小的请求多写两位，否则一整列都是 $0.00。 */
 const formatCost = (value: number) => (value > 0 && value < 0.0001 ? "<$0.0001" : formatUsd(value));
@@ -188,6 +192,7 @@ export function RequestLedger({
   onPageSizeChange,
   rangeControl,
   onRefresh,
+  onQuietRefresh,
   renderDetailFooter,
 }: {
   title: string;
@@ -206,6 +211,8 @@ export function RequestLedger({
   rangeControl?: ReactNode;
   /** 单独成页时给一个刷新键；和水箱同页时用水箱旁边那颗。 */
   onRefresh?: () => void;
+  /** 不出声地重读这一页：不转圈、不变淡，新请求自己出现在最上面。 */
+  onQuietRefresh?: () => Promise<unknown>;
   renderDetailFooter?: (row: RequestLogsRow) => ReactNode;
 }) {
   const { t, i18n } = useTranslation();
@@ -221,13 +228,27 @@ export function RequestLedger({
   const now = lastUpdatedAt ?? Date.now();
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const filtered = hasFilters(filters);
+  const facetsId = useId();
+  const facetCount = FACETS.filter((id) => isGridFilterActive(filters[id])).length;
+  // 只有手机会收起来（见 ledger.css）；带着筛选条件进来时先摊开，免得看不出为什么少了几条。
+  const [facetsOpen, setFacetsOpen] = useState(facetCount > 0);
+  const root = useRef<HTMLElement | null>(null);
+  // 看着展开的小票、翻到了后面几页、已经往下读了一段时都停着：新的行插进来会把正在看的内容顶走。
+  useQuietRefresh(
+    onQuietRefresh && page === 1 && openId === null && !pending
+      ? async () => {
+          if ((root.current?.getBoundingClientRect().top ?? 0) > -120) await onQuietRefresh();
+        }
+      : null,
+    `${lastUpdatedAt ?? 0}`,
+  );
   const go = (next: number) => {
     setOpenId(null);
     onPageChange(next);
   };
 
   return (
-    <section className="dk-ledger" data-testid="portal-ledger" aria-label={title}>
+    <section ref={root} className="dk-ledger" data-testid="portal-ledger" aria-label={title}>
       <header className="dk-head">
         <h3 className="dk-title">{title}</h3>
         {!pending && total > 0 ? (
@@ -257,18 +278,31 @@ export function RequestLedger({
             { value: "failed", label: t("request_logs.status_failed") },
           ]}
         />
-        <GridFacetFilter columnId="model" label={t("request_logs.col_model")} options={options.model} filters={filters} onFiltersChange={setFilters} />
-        {showKey ? (
-          <GridFacetFilter columnId="identity" label={t("request_logs.col_key_name")} options={options.identity} filters={filters} onFiltersChange={setFilters} />
-        ) : null}
-        {showClient ? (
-          <GridFacetFilter columnId="agent" label={t("portal_desk.col.client")} options={options.agent} filters={filters} onFiltersChange={setFilters} />
-        ) : null}
-        {filtered ? (
-          <button type="button" className="dk-more" onClick={() => setFilters({})}>
-            {t("request_logs.clear_filters")}
-          </button>
-        ) : null}
+        <button
+          type="button"
+          className="dk-icon-btn dk-filters-toggle"
+          aria-label={t("portal_desk.filters")}
+          aria-expanded={facetsOpen}
+          aria-controls={facetsId}
+          onClick={() => setFacetsOpen((value) => !value)}
+        >
+          <ListFilter size={16} />
+          {facetCount > 0 ? <b>{facetCount}</b> : null}
+        </button>
+        <div id={facetsId} className="dk-facets" data-open={facetsOpen ? "" : undefined}>
+          <GridFacetFilter columnId="model" label={t("request_logs.col_model")} options={options.model} filters={filters} onFiltersChange={setFilters} />
+          {showKey ? (
+            <GridFacetFilter columnId="identity" label={t("request_logs.col_key_name")} options={options.identity} filters={filters} onFiltersChange={setFilters} />
+          ) : null}
+          {showClient ? (
+            <GridFacetFilter columnId="agent" label={t("portal_desk.col.client")} options={options.agent} filters={filters} onFiltersChange={setFilters} />
+          ) : null}
+          {filtered ? (
+            <button type="button" className="dk-more" onClick={() => setFilters({})}>
+              {t("request_logs.clear_filters")}
+            </button>
+          ) : null}
+        </div>
       </div>
 
       {pending ? (

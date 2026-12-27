@@ -17,6 +17,7 @@ import { PortalAccessFreezes } from "@features/access-freeze";
 import type { TimeRange } from "@features/monitor-widgets/monitor-constants";
 import {
   DeskDock,
+  DeskMain,
   DeskNav,
   DeskTop,
   QuotaChip,
@@ -25,8 +26,11 @@ import {
   ServiceNotice,
   buildQuotaReadings,
   localizeLookupError,
+  readKeyFromUrl,
   useDeskSkin,
   useIsPhone,
+  useQuietRefresh,
+  useScrubKeyFromUrl,
   useServiceStatus,
   type DeskNavItem,
 } from "@features/portal-desk";
@@ -58,6 +62,7 @@ import { PortalRouteTimeline } from "./components/PortalRouteTimeline";
 import { PortalSelfServiceTabs } from "./components/PortalSelfServiceTabs";
 import { UsageTab } from "./components/UsageTab";
 import { NO_PORTAL_GRANTS, portalGrantsOf, portalTabAvailable, type PortalGrants } from "./portalGrants";
+import { switchableAccounts } from "./switchableAccounts";
 import { isPinnedLookupTab, type ApiKeyLookupTab } from "./tabs";
 import "./styles/portal.css";
 import {
@@ -70,20 +75,11 @@ import {
 } from "./lookupCache";
 
 const DEFAULT_PAGE_SIZE = 20;
+const NO_STATS = { total: 0, success_rate: 0, total_tokens: 0, total_cost: 0 };
 
 type UsageLookupSubject =
   | { mode: "portal"; apiKey: ""; cacheKey: string }
   | { mode: "legacy"; apiKey: string; cacheKey: string };
-
-// ── Helpers ─────────────────────────────────────────────────────────────────
-
-const readLegacyLookupKeyFromUrl = (): string => {
-  try {
-    return (new URL(window.location.href).searchParams.get("api_key") || "").trim();
-  } catch {
-    return "";
-  }
-};
 
 // ── Page Component ──────────────────────────────────────────────────────────
 
@@ -92,7 +88,7 @@ export function ApiKeyLookupPage() {
   useDeskSkin();
   const isPhone = useIsPhone();
 
-  const initialLookupKey = useMemo(() => readLegacyLookupKeyFromUrl(), []);
+  const initialLookupKey = useMemo(() => readKeyFromUrl("api_key"), []);
   const [queriedKey, setQueriedKey] = useState(initialLookupKey);
   const [operationalKeyId, setOperationalKeyId] = useState("");
   const [apiKeyName, setApiKeyName] = useState("");
@@ -174,12 +170,7 @@ export function ApiKeyLookupPage() {
   const logFilters = usePublicLogFilters();
 
   // ── Backend stats + filter options ──
-  const [stats, setStats] = useState<{
-    total: number;
-    success_rate: number;
-    total_tokens: number;
-    total_cost: number;
-  }>({ total: 0, success_rate: 0, total_tokens: 0, total_cost: 0 });
+  const [stats, setStats] = useState(NO_STATS);
   const abortControllerRef = useRef<AbortController | null>(null);
   const fetchIdRef = useRef(0);
   const paginationInFlightRef = useRef(false);
@@ -191,17 +182,18 @@ export function ApiKeyLookupPage() {
   // ================================================================
 
   const fetchLogs = useCallback(
-    async (subject: UsageLookupSubject, page: number, size?: number) => {
-      if (paginationInFlightRef.current) return;
-      paginationInFlightRef.current = true;
+    async (subject: UsageLookupSubject, page: number, size?: number, quiet = false): Promise<boolean> => {
+      if (paginationInFlightRef.current) return quiet;
+      // 静默更新不占位：正读着时用户翻页、换筛选，直接顶掉它。
+      paginationInFlightRef.current = !quiet;
 
       abortControllerRef.current?.abort();
       const controller = new AbortController();
       abortControllerRef.current = controller;
       const myFetchId = ++fetchIdRef.current;
 
-      setLoading(true);
-      setError(null);
+      if (!quiet) setLoading(true);
+      if (!quiet) setError(null);
 
       try {
         const resp = await fetchPublicLogs({
@@ -214,34 +206,31 @@ export function ApiKeyLookupPage() {
           signal: controller.signal,
         });
 
-        if (myFetchId !== fetchIdRef.current) return;
+        if (myFetchId !== fetchIdRef.current) return true;
 
+        setError(null);
         setRawItems(resp.items ?? []);
         setTotalCount(resp.total ?? 0);
         setCurrentPage(page);
-        setStats(
-          resp.stats ?? {
-            total: 0,
-            success_rate: 0,
-            total_tokens: 0,
-            total_cost: 0,
-          },
-        );
+        setStats(resp.stats ?? NO_STATS);
         logFilters.readResponse(resp);
         setLastUpdatedAt(Date.now());
         setApiKeyName(resp.api_key_name?.trim() ?? "");
+        return true;
       } catch (err) {
-        if (err instanceof DOMException && err.name === "AbortError") return;
-        if (myFetchId !== fetchIdRef.current) return;
+        // 被更新的一次读取顶掉的不算失败：那一次会把数据带回来。
+        if (err instanceof DOMException && err.name === "AbortError") return true;
+        if (quiet || myFetchId !== fetchIdRef.current) return false;
 
         const message = localizeLookupError(t, err, "apikey_lookup.query_failed");
         setError(message);
         setRawItems([]);
         setTotalCount(0);
-        setStats({ total: 0, success_rate: 0, total_tokens: 0, total_cost: 0 });
+        setStats(NO_STATS);
+        return false;
       } finally {
-        paginationInFlightRef.current = false;
         if (myFetchId === fetchIdRef.current) {
+          paginationInFlightRef.current = false;
           setLoading(false);
         }
       }
@@ -253,7 +242,7 @@ export function ApiKeyLookupPage() {
   //  Chart data fetching (with caching)
   // ================================================================
 
-  const fetchQuotaLimits = useCallback(async (subject: UsageLookupSubject) => {
+  const fetchQuotaLimits = useCallback(async (subject: UsageLookupSubject, quiet = false): Promise<boolean> => {
     summaryAbortControllerRef.current?.abort();
     const controller = new AbortController();
     summaryAbortControllerRef.current = controller;
@@ -264,13 +253,17 @@ export function ApiKeyLookupPage() {
         portalAccount: subject.mode === "portal",
         signal: controller.signal,
       });
-      if (myFetchId !== summaryFetchIdRef.current || controller.signal.aborted) return;
+      if (myFetchId !== summaryFetchIdRef.current || controller.signal.aborted) return true;
       setQuotaLimits(summary.limits ?? null);
       setQuotaScopes(summary["quota-scopes"] ?? []);
+      return true;
     } catch {
-      if (myFetchId !== summaryFetchIdRef.current || controller.signal.aborted) return;
+      // 静默更新读不到就留着上一份，别把水箱清空。
+      if (myFetchId !== summaryFetchIdRef.current || controller.signal.aborted) return true;
+      if (quiet) return false;
       setQuotaLimits(null);
       setQuotaScopes([]);
+      return false;
     } finally {
       if (summaryAbortControllerRef.current === controller && !controller.signal.aborted) {
         summaryAbortControllerRef.current = null;
@@ -281,7 +274,13 @@ export function ApiKeyLookupPage() {
   }, []);
 
   const fetchChartDataFn = useCallback(
-    async (subject: UsageLookupSubject, days: number, options?: { force?: boolean }) => {
+    async (
+      subject: UsageLookupSubject,
+      days: number,
+      options?: { force?: boolean; quiet?: boolean },
+    ): Promise<boolean> => {
+      const quiet = options?.quiet ?? false;
+      if (quiet && chartAbortControllerRef.current) return true;
       const cacheKey = `${subject.cacheKey}|${days}`;
       const cached = options?.force
         ? null
@@ -298,9 +297,9 @@ export function ApiKeyLookupPage() {
       chartAbortControllerRef.current = controller;
       const myFetchId = ++chartFetchIdRef.current;
 
-      setChartLoading(true);
-      setError(null);
-      void fetchQuotaLimits(subject);
+      if (!quiet) setChartLoading(true);
+      if (!quiet) setError(null);
+      const quota = fetchQuotaLimits(subject, quiet);
       try {
         const data = await fetchPublicChartData({
           apiKey: subject.apiKey,
@@ -308,18 +307,21 @@ export function ApiKeyLookupPage() {
           days,
           signal: controller.signal,
         });
-        if (myFetchId !== chartFetchIdRef.current || controller.signal.aborted) return;
+        if (myFetchId !== chartFetchIdRef.current || controller.signal.aborted) return true;
 
         chartCacheRef.current[cacheKey] = data;
         writeStoredChartCache(cacheKey, data);
         const nextName = data.api_key_name?.trim() ?? "";
         if (nextName) setApiKeyName(nextName);
         setChartData(data);
+        setError(null);
+        return quota;
       } catch (err) {
-        if (controller.signal.aborted || myFetchId !== chartFetchIdRef.current) return;
-        if (!cached) {
+        if (controller.signal.aborted || myFetchId !== chartFetchIdRef.current) return true;
+        if (!cached && !quiet) {
           setError(localizeLookupError(t, err, "apikey_lookup.query_failed"));
         }
+        return false;
       } finally {
         if (chartAbortControllerRef.current === controller) {
           chartAbortControllerRef.current = null;
@@ -370,9 +372,9 @@ export function ApiKeyLookupPage() {
 
   // ── Models fetching ──
   const fetchModelsFn = useCallback(
-    async (key: string, options?: { force?: boolean }) => {
+    async (key: string, options?: { force?: boolean; quiet?: boolean }): Promise<boolean> => {
       const trimmedKey = key.trim();
-      if (!trimmedKey) return;
+      if (!trimmedKey) return false;
 
       const cached = options?.force
         ? null
@@ -389,10 +391,12 @@ export function ApiKeyLookupPage() {
         modelsCacheRef.current[trimmedKey] = models;
         writeStoredModelsCache(trimmedKey, models);
         setAvailableModels((prev) => (samePublicModelArray(prev, models) ? prev : models));
+        return true;
       } catch (err: unknown) {
-        if (!cached) {
+        if (!cached && !options?.quiet) {
           setModelsError(localizeLookupError(t, err, "apikey_lookup.load_models_failed"));
         }
+        return false;
       } finally {
         setModelsLoading(false);
       }
@@ -455,7 +459,7 @@ export function ApiKeyLookupPage() {
     setTotalCount(0);
     setCurrentPage(1);
     setLastUpdatedAt(null);
-    setStats({ total: 0, success_rate: 0, total_tokens: 0, total_cost: 0 });
+    setStats(NO_STATS);
     logFilters.reset();
 
     setQueriedKey("");
@@ -470,6 +474,18 @@ export function ApiKeyLookupPage() {
     setOperationalKeyId(keyId);
     setQueriedKey(plain);
   }, []);
+
+  /** 列出名下的 Key，并用第一把没停用的去查可用模型。 */
+  const adoptKeys = useCallback(
+    async (cancelled: () => boolean = () => false) => {
+      const items = (await portalApi.listKeys()).items ?? [];
+      if (cancelled()) return;
+      setPortalKeys(items);
+      const firstUsable = items.find((key) => !key.disabled);
+      if (firstUsable) await activateOwnedKey(firstUsable.id);
+    },
+    [activateOwnedKey],
+  );
 
   // Avoid landing flash while a stored portal session is still hydrating.
   const [portalSessionPending, setPortalSessionPending] = useState(() =>
@@ -498,12 +514,7 @@ export function ApiKeyLookupPage() {
           return;
         }
         try {
-          const keys = await portalApi.listKeys();
-          if (cancelled) return;
-          const items = keys.items ?? [];
-          setPortalKeys(items);
-          const firstUsable = items.find((key) => !key.disabled);
-          if (firstUsable) await activateOwnedKey(firstUsable.id);
+          await adoptKeys(() => cancelled);
         } catch {
           if (!cancelled) setPortalKeys([]);
         }
@@ -533,15 +544,11 @@ export function ApiKeyLookupPage() {
       return;
     }
     try {
-      const keys = await portalApi.listKeys();
-      const items = keys.items ?? [];
-      setPortalKeys(items);
-      const firstUsable = items.find((key) => !key.disabled);
-      if (firstUsable) await activateOwnedKey(firstUsable.id);
+      await adoptKeys();
     } catch {
       setPortalKeys([]);
     }
-  }, [activateOwnedKey]);
+  }, [adoptKeys]);
 
   const handlePortalLogin = useCallback(async () => {
     setLoginBusy(true);
@@ -566,11 +573,7 @@ export function ApiKeyLookupPage() {
         } catch {
           // 拿不到时保持登录响应里的账号，按旧后端的能力显示。
         }
-        const keys = await portalApi.listKeys();
-        const items = keys.items ?? [];
-        setPortalKeys(items);
-        const firstUsable = items.find((key) => !key.disabled);
-        if (firstUsable) await activateOwnedKey(firstUsable.id);
+        await adoptKeys();
       }
     } catch (err) {
       // 结构化保存：表单据此显示剩余次数、锁定倒计时，并在锁定期间禁用登录按钮。
@@ -578,7 +581,7 @@ export function ApiKeyLookupPage() {
     } finally {
       setLoginBusy(false);
     }
-  }, [activateOwnedKey, loginPassword, loginUsername, t]);
+  }, [adoptKeys, loginPassword, loginUsername, t]);
 
   // Owns the session state the dialog has to update on success, so it stays on
   // the page rather than moving into the presentational modal.
@@ -592,10 +595,7 @@ export function ApiKeyLookupPage() {
       .then(async () => {
         setPortalUser((u) => (u ? { ...u, must_change_password: false } : u));
         try {
-          const items = (await portalApi.listKeys()).items ?? [];
-          setPortalKeys(items);
-          const firstUsable = items.find((key) => !key.disabled);
-          if (firstUsable) await activateOwnedKey(firstUsable.id);
+          await adoptKeys();
           setPwdForm({ current: "", next: "" });
           setPwdError(null);
           setChangePasswordOpen(false);
@@ -606,7 +606,7 @@ export function ApiKeyLookupPage() {
       })
       .catch((err) => setPwdError(describe(err)))
       .finally(() => setPortalKeysBusy(false));
-  }, [activateOwnedKey, pwdForm.current, pwdForm.next, t]);
+  }, [adoptKeys, pwdForm.current, pwdForm.next, t]);
 
   const handleLogout = useCallback(() => {
     void portalApi.logout();
@@ -659,7 +659,7 @@ export function ApiKeyLookupPage() {
       setTotalCount(0);
       setCurrentPage(1);
       setLastUpdatedAt(null);
-      setStats({ total: 0, success_rate: 0, total_tokens: 0, total_cost: 0 });
+      setStats(NO_STATS);
       logFilters.reset();
       setQuotaLimits(null);
       setQuotaScopes([]);
@@ -739,14 +739,14 @@ export function ApiKeyLookupPage() {
     [refreshPortalKeys],
   );
 
-  const syncPortalKeys = useCallback(async () => {
+  const syncPortalKeys = useCallback(async (): Promise<boolean> => {
     const syncId = portalKeySyncIdRef.current + 1;
     portalKeySyncIdRef.current = syncId;
     setPortalKeysLoading(true);
     let listed = false;
     try {
       const keys = await portalApi.listKeys();
-      if (syncId !== portalKeySyncIdRef.current) return;
+      if (syncId !== portalKeySyncIdRef.current) return true;
       listed = true;
       const items = keys.items ?? [];
       setPortalKeys(items);
@@ -754,21 +754,23 @@ export function ApiKeyLookupPage() {
       const nextKey = activeKey ?? items.find((item) => !item.disabled);
       if (!nextKey) {
         clearLookup();
-        return;
+        return true;
       }
       const secret = await portalApi.keySecret(nextKey.id);
-      if (syncId !== portalKeySyncIdRef.current) return;
+      if (syncId !== portalKeySyncIdRef.current) return true;
       const plaintext = secret.key?.trim();
       if (!plaintext) {
         clearLookup();
-        return;
+        return true;
       }
       setOperationalKeyId(nextKey.id);
       setQueriedKey(plaintext);
+      return true;
     } catch {
       // Once the authoritative key list was loaded, never retain a secret that
       // could have been revoked by a concurrent management-side mutation.
       if (syncId === portalKeySyncIdRef.current && listed) clearLookup();
+      return false;
     } finally {
       if (syncId === portalKeySyncIdRef.current) setPortalKeysLoading(false);
     }
@@ -818,63 +820,24 @@ export function ApiKeyLookupPage() {
     usageSubject,
   ]);
 
-  // Strip legacy sensitive query params from the URL on mount.
-  useEffect(() => {
-    try {
-      window.sessionStorage.removeItem("apiKeyLookup.lastApiKey.v1");
-      const url = new URL(window.location.href);
-      let changed = false;
-      if (url.searchParams.has("api_key")) {
-        url.searchParams.delete("api_key");
-        changed = true;
-      }
-      if (url.searchParams.has("key")) {
-        url.searchParams.delete("key");
-        changed = true;
-      }
-      if (changed) {
-        window.history.replaceState({}, "", url.toString());
-      }
-    } catch {
-      // ignore
-    }
-  }, [initialLookupKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  useScrubKeyFromUrl();
 
   const displayName =
     portalUser?.display_name ||
     portalUser?.username ||
     apiKeyName ||
     (queriedKey ? t("apikey_lookup.unnamed_key") : "");
-  const switchablePortalAccounts = useMemo(() => {
-    if (!portalUser) return savedPortalAccounts;
-    const currentKey =
-      savedPortalAccounts.find((row) => row.user.id === portalUser.id)?.accountKey ?? "";
-    const currentEntry =
-      savedPortalAccounts.find((row) => row.user.id === portalUser.id) ??
-      ({
-        accountKey: currentKey || `current:${portalUser.id}`,
-        apiBase: "",
-        accessToken: "",
-        refreshToken: "",
-        remember: true,
-        expiresAt: 0,
-        lastUsedAt: Date.now(),
-        user: {
-          id: portalUser.id,
-          username: portalUser.username,
-          display_name: portalUser.display_name || portalUser.username,
-        },
-      } satisfies SavedPortalAccount);
-    const others = savedPortalAccounts.filter((row) => row.user.id !== portalUser.id);
-    return [currentEntry, ...others];
-  }, [portalUser, savedPortalAccounts]);
+  const switchablePortalAccounts = useMemo(
+    () => switchableAccounts(portalUser, savedPortalAccounts),
+    [portalUser, savedPortalAccounts],
+  );
 
   const closeLoginModal = useCallback(() => {
     setLoginModalOpen(false);
   }, []);
 
   const readings = useMemo(() => buildQuotaReadings(quotaLimits, quotaScopes, readAt), [quotaLimits, quotaScopes, readAt]);
-  const status = useServiceStatus(
+  const [status, readStatus] = useServiceStatus(
     portalUser
       ? portalUser.must_change_password
         ? null
@@ -884,29 +847,50 @@ export function ApiKeyLookupPage() {
         : null,
   );
 
+  /** 不出声地把当前标签重读一遍，返回读成没有。后台每分钟的更新和下拉刷新都走它。 */
+  const billingRef = useRef<{ refresh: () => Promise<boolean> } | null>(null);
+  const readQuietly = async (): Promise<boolean> => {
+    if (activeTab === "keys") return syncPortalKeys();
+    if (activeTab === "billing") return (await billingRef.current?.refresh()) ?? true;
+    if (activeTab === "models") return queriedKey ? fetchModelsFn(queriedKey, { force: true, quiet: true }) : true;
+    if (!usageSubject) return true;
+    if (activeTab === "usage") return fetchChartDataFn(usageSubject, timeRange, { force: true, quiet: true });
+    const read = await Promise.all([
+      fetchQuotaLimits(usageSubject, true),
+      fetchLogs(usageSubject, currentPage, undefined, true),
+    ]);
+    return read.every(Boolean);
+  };
+  // 请求明细自己看时机（见 RequestLedger）：正在读的时候不能把行顶走。
+  useQuietRefresh(activeTab === "usage" && usageSubject ? readQuietly : null, `${usageSubject?.cacheKey}|${timeRange}`);
+
   // 会话还在恢复时就按登录后的样子画，读到数据再填进去，不先闪一下落地页。
   const signedIn = Boolean(queriedKey || portalUser || portalSessionPending);
   const pinned = signedIn && isPinnedLookupTab(activeTab);
-  const openTab = useCallback((tab: ApiKeyLookupTab) => {
-    setActiveTab(tab);
-    window.scrollTo({ top: 0 });
-  }, []);
+  const openTab = useCallback(
+    (tab: ApiKeyLookupTab) => {
+      setActiveTab(tab);
+      // 再点一次当前标签是「回到顶上」，滑回去；换标签则直接从头开始。
+      window.scrollTo({ top: 0, behavior: tab === activeTab ? "smooth" : "auto" });
+    },
+    [activeTab],
+  );
 
   const account = Boolean(portalUser) || portalSessionPending;
   const nav: DeskNavItem<ApiKeyLookupTab>[] = [
     { id: "usage", label: t("portal_desk.nav.usage"), icon: Gauge },
     { id: "logs", label: t("portal_desk.nav.requests"), short: t("portal_desk.nav.requests_short"), icon: FileText },
   ];
-  if (account) nav.push({ id: "keys", label: t("portal_desk.nav.keys"), icon: Key });
+  if (account) nav.push({ id: "keys", label: t("portal_desk.nav.keys"), short: t("portal_desk.nav.keys_short"), icon: Key });
   nav.push({ id: "models", label: t("portal_desk.nav.models"), short: t("portal_desk.nav.models_short"), icon: Layers });
   if (portalUser && portalGrants.billing) {
     nav.push({ id: "billing", label: t("portal_desk.nav.billing_full"), short: t("portal_desk.nav.billing"), icon: Wallet });
   }
   if (portalUser && portalGrants.words) {
-    nav.push({ id: "words", label: t("apikey_lookup.words_tab"), icon: ShieldAlert });
+    nav.push({ id: "words", label: t("apikey_lookup.words_tab"), short: t("portal_desk.nav.words_short"), icon: ShieldAlert });
   }
   if (portalUser && portalGrants.privacyMasking) {
-    nav.push({ id: "privacy", label: t("apikey_lookup.privacy_tab"), icon: ShieldCheck });
+    nav.push({ id: "privacy", label: t("apikey_lookup.privacy_tab"), short: t("portal_desk.nav.privacy_short"), icon: ShieldCheck });
   }
   const navProps = { label: t("apikey_lookup.title"), items: nav, active: activeTab, onChange: openTab };
 
@@ -958,7 +942,17 @@ export function ApiKeyLookupPage() {
         {isPhone ? null : <GitHubRepoLink variant="topbar" />}
       </DeskTop>
 
-      <main className="dk-wrap dk-main">
+      <DeskMain
+        // 敏感词有没保存的草稿，脱敏记录自己分页：这两页不接下拉。
+        onRefresh={
+          signedIn && !pinned
+            ? () => {
+                readStatus();
+                return readQuietly();
+              }
+            : undefined
+        }
+      >
         {signedIn ? (
           <>
             <div className="dk-notices">
@@ -1012,6 +1006,7 @@ export function ApiKeyLookupPage() {
                 onPageSizeChange={handlePageSizeChange}
                 rangeControl={<RangeSwitch value={timeRange} onChange={setTimeRange} />}
                 onRefresh={handleRefresh}
+                onQuietRefresh={readQuietly}
                 renderDetailFooter={portalUser ? (row) => <PortalRouteTimeline logId={row.id} /> : undefined}
               />
             ) : null}
@@ -1060,6 +1055,7 @@ export function ApiKeyLookupPage() {
                 key={portalUser.id}
                 activeTab={activeTab}
                 grants={portalGrants}
+                billingRef={billingRef}
                 onOrderFulfilled={() => {
                   void hydratePortalSession();
                   if (usageSubject) void fetchQuotaLimits(usageSubject);
@@ -1070,7 +1066,7 @@ export function ApiKeyLookupPage() {
         ) : (
           <PortalLanding>{loginForm(false)}</PortalLanding>
         )}
-      </main>
+      </DeskMain>
 
       {signedIn && isPhone ? <DeskDock {...navProps} /> : null}
 

@@ -14,6 +14,8 @@ import {
   Tag,
   TextInput,
   ToggleSwitch,
+  gridRowActionsColumn,
+  useNarrowViewport,
   type DataGridColumn,
 } from "@code-proxy/ui";
 import { filterRules, type DraftRule } from "./wordPolicyModel";
@@ -100,13 +102,14 @@ export function WordRuleTable({
   );
   const regexCount = useMemo(() => rules.filter((rule) => rule.kind === "regex").length, [rules]);
 
+  const narrow = useNarrowViewport();
   const columns = useMemo<DataGridColumn<DraftRule>[]>(
     () => [
       {
         id: "pattern",
         header: t("content_moderation.words.col_pattern"),
         width: GRID_WIDTH.composite,
-        minWidth: 200,
+        minWidth: narrow ? 100 : 200,
         grow: 1.5,
         cell: (rule) => {
           const problem = problems.get(rule.key);
@@ -126,6 +129,7 @@ export function WordRuleTable({
                   {rule.pattern}
                 </span>
               </p>
+              {narrow && rule.note ? <p className="truncate text-xs text-sn-label3">{rule.note}</p> : null}
               {rule.ignore_separators || unbounded.has(rule.key) ? (
                 <div className="mt-1 flex flex-wrap gap-1.5">
                   {rule.ignore_separators ? (
@@ -149,15 +153,20 @@ export function WordRuleTable({
           );
         },
       },
-      {
-        id: "note",
-        header: t("content_moderation.words.col_note"),
-        width: GRID_WIDTH.name,
-        minWidth: 120,
-        grow: 1,
-        className: "text-xs text-sn-label2",
-        cell: (rule) => rule.note ?? "",
-      },
+      // 手机上只留规则、开关和操作，三列刚好一屏；备注写在规则下面。
+      ...(narrow
+        ? []
+        : [
+            {
+              id: "note",
+              header: t("content_moderation.words.col_note"),
+              width: GRID_WIDTH.name,
+              minWidth: 120,
+              grow: 1,
+              className: "text-xs text-sn-label2",
+              cell: (rule: DraftRule) => rule.note ?? "",
+            } satisfies DataGridColumn<DraftRule>,
+          ]),
       {
         id: "enabled",
         header: t("content_moderation.words.col_enabled"),
@@ -178,7 +187,7 @@ export function WordRuleTable({
             {
               id: "actions",
               header: t("content_moderation.actions"),
-              ...GRID_ROW_ACTIONS_COLUMN,
+              ...(narrow ? gridRowActionsColumn(2) : GRID_ROW_ACTIONS_COLUMN),
               cell: (rule: DraftRule) => (
                 <GridRowActions
                   moreLabel={t("content_moderation.more_actions")}
@@ -202,7 +211,7 @@ export function WordRuleTable({
             } satisfies DataGridColumn<DraftRule>,
           ]),
     ],
-    [onDelete, onEdit, onToggle, problems, readOnly, t, unbounded],
+    [narrow, onDelete, onEdit, onToggle, problems, readOnly, t, unbounded],
   );
 
   return (

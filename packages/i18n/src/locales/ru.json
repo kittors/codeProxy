@@ -9456,7 +9456,7 @@
       "some-down": "{{names}}: сбой",
       "all-down": "Сервис не работает"
     },
-    "status_at": "Обновлено в {{time}}, раз в минуту",
+    "status_at": "Обновлено в {{time}}",
     "name_joiner": ", ",
     "vendor_other": "Другие модели",
     "state": {
@@ -9568,6 +9568,9 @@
     "no_requests": "За этот период запросов нет",
     "no_requests_hint": "Выберите другой период. Новые запросы появляются здесь за несколько секунд.",
     "no_match_hint": "Ослабьте фильтры или выберите другой период.",
+    "filters": "Другие фильтры",
+    "preferences": "Язык и тема",
+    "pull_failed": "Не удалось обновить. Показаны прежние данные.",
     "pager": "{{from}}–{{to}} из {{total}}",
     "per_page": "На странице",
     "prev_page": "Назад",
@@ -9594,7 +9597,10 @@
       "more": "Ещё",
       "billing_full": "Оплата",
       "requests_short": "Запросы",
-      "models_short": "Модели"
+      "models_short": "Модели",
+      "keys_short": "Ключи",
+      "words_short": "Слова",
+      "privacy_short": "Защита"
     },
     "to_portal": "Войти",
     "entry": {

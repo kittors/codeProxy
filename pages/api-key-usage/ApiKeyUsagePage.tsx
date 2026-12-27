@@ -7,8 +7,10 @@ import { Button, Callout, DropdownMenu, SkeletonSection } from "@code-proxy/ui";
 import type { TimeRange } from "@features/monitor-widgets/monitor-constants";
 import {
   DeskDock,
+  DeskMain,
   DeskNav,
   DeskTop,
+  PhonePreferences,
   QuotaChip,
   QuotaTank,
   RangeSwitch,
@@ -21,10 +23,13 @@ import {
   localDateKey,
   localizeLookupError,
   overallState,
+  readKeyFromUrl,
   recentDailySpend,
   useDeskSkin,
   useIsPhone,
   useOutOfView,
+  useQuietRefresh,
+  useScrubKeyFromUrl,
   useServiceStatus,
   type DeskNavItem,
 } from "@features/portal-desk";
@@ -49,6 +54,7 @@ const KeyBillingPanel = lazy(() =>
 );
 
 const DEFAULT_PAGE_SIZE = 20;
+const NO_STATS = { total: 0, success_rate: 0, total_tokens: 0, total_cost: 0 };
 // ponytail: plain localStorage key; no multi-account until users ask
 const LAST_API_KEY_STORAGE_KEY = "apiKeyUsage.lastApiKey.v1";
 
@@ -57,15 +63,6 @@ type UsageTab = "usage" | "billing";
 type StoredUsageKey = {
   apiKey: string;
   name?: string;
-};
-
-const readLookupKeyFromUrl = (): string => {
-  try {
-    const url = new URL(window.location.href);
-    return (url.searchParams.get("api_key") || url.searchParams.get("key") || "").trim();
-  } catch {
-    return "";
-  }
 };
 
 const readStoredUsageKey = (): StoredUsageKey | null => {
@@ -110,7 +107,7 @@ export function ApiKeyUsagePage() {
   const isPhone = useIsPhone();
 
   const bootstrap = useMemo(() => {
-    const fromUrl = readLookupKeyFromUrl();
+    const fromUrl = readKeyFromUrl("api_key", "key");
     if (fromUrl) return { apiKey: fromUrl } satisfies StoredUsageKey;
     return readStoredUsageKey();
   }, []);
@@ -119,6 +116,8 @@ export function ApiKeyUsagePage() {
   const [queriedKey, setQueriedKey] = useState(bootstrap?.apiKey ?? "");
   const [apiKeyName, setApiKeyName] = useState(bootstrap?.name ?? "");
   const [keyModalOpen, setKeyModalOpen] = useState(false);
+  const keyModalOpenRef = useRef(false);
+  keyModalOpenRef.current = keyModalOpen;
   const [activeTab, setActiveTab] = useState<UsageTab>("usage");
   const [timeRange, setTimeRange] = useState<TimeRange>(7);
 
@@ -129,12 +128,7 @@ export function ApiKeyUsagePage() {
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const [error, setError] = useState<string | null>(null);
   const [lastUpdatedAt, setLastUpdatedAt] = useState<number | null>(null);
-  const [stats, setStats] = useState({
-    total: 0,
-    success_rate: 0,
-    total_tokens: 0,
-    total_cost: 0,
-  });
+  const [stats, setStats] = useState(NO_STATS);
   const logFilters = usePublicLogFilters();
 
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -172,7 +166,7 @@ export function ApiKeyUsagePage() {
     setTotalCount(0);
     setCurrentPage(1);
     setLastUpdatedAt(null);
-    setStats({ total: 0, success_rate: 0, total_tokens: 0, total_cost: 0 });
+    setStats(NO_STATS);
     logFilters.reset();
     setApiKeyName("");
     setQuotaLimits(null);
@@ -199,9 +193,11 @@ export function ApiKeyUsagePage() {
     }
   }, []);
 
-  const fetchQuotaLimits = useCallback(async (apiKey: string) => {
+  // 三个读取都返回读成没有。quiet 是后台更新和下拉刷新：不转圈，读不到就留着上一份，由调用方决定说不说；
+  // 被更新的一次读取顶掉的不算失败，那一次会把数据带回来。
+  const fetchQuotaLimits = useCallback(async (apiKey: string, quiet = false): Promise<boolean> => {
     const trimmed = apiKey.trim();
-    if (!trimmed) return;
+    if (!trimmed) return false;
     summaryAbortControllerRef.current?.abort();
     const controller = new AbortController();
     summaryAbortControllerRef.current = controller;
@@ -211,14 +207,17 @@ export function ApiKeyUsagePage() {
         apiKey: trimmed,
         signal: controller.signal,
       });
-      if (myFetchId !== summaryFetchIdRef.current || controller.signal.aborted) return;
+      if (myFetchId !== summaryFetchIdRef.current || controller.signal.aborted) return true;
       setQuotaLimits(summary.limits ?? null);
       setQuotaScopes(summary["quota-scopes"] ?? []);
       setKeyFound(summary.found !== false);
+      return true;
     } catch {
-      if (myFetchId !== summaryFetchIdRef.current || controller.signal.aborted) return;
+      if (myFetchId !== summaryFetchIdRef.current || controller.signal.aborted) return true;
+      if (quiet) return false;
       setQuotaLimits(null);
       setQuotaScopes([]);
+      return false;
     } finally {
       if (summaryAbortControllerRef.current === controller && !controller.signal.aborted) {
         summaryAbortControllerRef.current = null;
@@ -227,36 +226,41 @@ export function ApiKeyUsagePage() {
     }
   }, []);
 
-  const fetchChart = useCallback(async (apiKey: string, days: number) => {
+  const fetchChart = useCallback(async (apiKey: string, days: number, quiet = false): Promise<boolean> => {
     const trimmed = apiKey.trim();
-    if (!trimmed) return;
+    if (!trimmed) return false;
     chartAbortControllerRef.current?.abort();
     const controller = new AbortController();
     chartAbortControllerRef.current = controller;
-    setChartLoading(true);
+    if (!quiet) setChartLoading(true);
     try {
       const data = await fetchPublicChartData({ apiKey: trimmed, days, signal: controller.signal });
       if (!controller.signal.aborted) setChartData(data);
+      return true;
     } catch {
       // 图表读不到时保留上一份；Key 本身有没有问题由请求明细那条请求说明。
+      return controller.signal.aborted;
     } finally {
       if (!controller.signal.aborted) setChartLoading(false);
     }
   }, []);
 
   const fetchLogs = useCallback(
-    async (apiKey: string, page: number, size?: number) => {
+    async (apiKey: string, page: number, size?: number, quiet = false): Promise<boolean> => {
       const trimmed = apiKey.trim();
-      if (!trimmed || paginationInFlightRef.current) return;
-      paginationInFlightRef.current = true;
+      if (!trimmed || paginationInFlightRef.current) return quiet;
+      // 静默更新不占位：正读着时用户翻页、换筛选，直接顶掉它。
+      paginationInFlightRef.current = !quiet;
 
       abortControllerRef.current?.abort();
       const controller = new AbortController();
       abortControllerRef.current = controller;
       const myFetchId = ++fetchIdRef.current;
 
-      setLoading(true);
-      setError(null);
+      if (!quiet) {
+        setLoading(true);
+        setError(null);
+      }
 
       try {
         const resp = await fetchPublicLogs({
@@ -269,39 +273,41 @@ export function ApiKeyUsagePage() {
           clientNames: logFilters.query.clientNames,
           signal: controller.signal,
         });
-        if (myFetchId !== fetchIdRef.current) return;
+        if (myFetchId !== fetchIdRef.current) return true;
 
         const nextName = resp.api_key_name?.trim() ?? "";
         setRawItems(resp.items ?? []);
         setTotalCount(resp.total ?? 0);
         setCurrentPage(page);
-        setStats(
-          resp.stats ?? {
-            total: 0,
-            success_rate: 0,
-            total_tokens: 0,
-            total_cost: 0,
-          },
-        );
+        setStats(resp.stats ?? NO_STATS);
         logFilters.readResponse(resp);
         setLastUpdatedAt(Date.now());
         setApiKeyName(nextName);
         writeStoredUsageKey({ apiKey: trimmed, ...(nextName ? { name: nextName } : {}) });
+        if (quiet) {
+          // 用户可能正开着「换一把 Key」在输入，别替他关掉。
+          setError((prev) => (keyModalOpenRef.current ? prev : null));
+          return true;
+        }
         setKeyModalOpen(false);
         void fetchQuotaLimits(trimmed);
         void fetchBillingOverview(trimmed);
+        return true;
       } catch (err) {
-        if (err instanceof DOMException && err.name === "AbortError") return;
-        if (myFetchId !== fetchIdRef.current) return;
+        if (err instanceof DOMException && err.name === "AbortError") return true;
+        if (quiet || myFetchId !== fetchIdRef.current) return false;
         setError(localizeLookupError(t, err, "apikey_lookup.query_failed"));
         setRawItems([]);
         setTotalCount(0);
-        setStats({ total: 0, success_rate: 0, total_tokens: 0, total_cost: 0 });
+        setStats(NO_STATS);
         setQuotaLimits(null);
         setQuotaScopes([]);
+        return false;
       } finally {
-        paginationInFlightRef.current = false;
-        if (myFetchId === fetchIdRef.current) setLoading(false);
+        if (myFetchId === fetchIdRef.current) {
+          paginationInFlightRef.current = false;
+          setLoading(false);
+        }
       }
     },
     [fetchBillingOverview, fetchQuotaLimits, logFilters.query, logFilters.readResponse, pageSize, t, timeRange],
@@ -382,23 +388,7 @@ export function ApiKeyUsagePage() {
     fetchLogs(bootstrap.apiKey, 1);
   }, [bootstrap, fetchBillingOverview, fetchChart, fetchLogs, fetchQuotaLimits, timeRange]);
 
-  useEffect(() => {
-    try {
-      const url = new URL(window.location.href);
-      let changed = false;
-      if (url.searchParams.has("api_key")) {
-        url.searchParams.delete("api_key");
-        changed = true;
-      }
-      if (url.searchParams.has("key")) {
-        url.searchParams.delete("key");
-        changed = true;
-      }
-      if (changed) window.history.replaceState({}, "", url.toString());
-    } catch {
-      // ignore
-    }
-  }, []);
+  useScrubKeyFromUrl();
 
   const showBillingTab = Boolean(
     billingOverview && (billingOverview.enabled || billingOverview.has_billing_info),
@@ -413,7 +403,7 @@ export function ApiKeyUsagePage() {
       recentDaily: recentDailySpend(chartData?.heatmap_series, now),
     };
   }, [chartData, now]);
-  const status = useServiceStatus(queriedKey && lastUpdatedAt !== null ? { apiKey: queriedKey, portal: false } : null);
+  const [status, readStatus] = useServiceStatus(queriedKey && lastUpdatedAt !== null ? { apiKey: queriedKey, portal: false } : null);
   const deckOutOfView = useOutOfView(deckRef, `${activeTab}|${queriedKey}`);
 
   // 一次都没查成功过（Key 无效、网络不通）就留在输入页，把原因说在那里；别进到一个空的结果页。
@@ -427,6 +417,19 @@ export function ApiKeyUsagePage() {
     else if (settled) setEntered(true);
   }, [failed, missing, settled]);
   const hasResult = Boolean(queriedKey) && entered;
+
+  const billingRef = useRef<{ refresh: () => Promise<boolean> } | null>(null);
+  const readDeck = async () =>
+    (await Promise.all([fetchQuotaLimits(queriedKey, true), fetchChart(queriedKey, timeRange, true)])).every(Boolean);
+  const readLedger = () => fetchLogs(queriedKey, currentPage, undefined, true);
+  // 请求明细自己看时机（见 RequestLedger）：正在读的时候不能把行顶走。
+  useQuietRefresh(hasResult && activeTab === "usage" ? readDeck : null, `${queriedKey}|${timeRange}`);
+  /** 下拉刷新：把当前标签整页重读一遍。 */
+  const pullRefresh = async () => {
+    readStatus();
+    if (activeTab === "billing") return (await billingRef.current?.refresh()) ?? true;
+    return (await Promise.all([readDeck(), readLedger()])).every(Boolean);
+  };
 
   const displayName = apiKeyName || (queriedKey ? t("apikey_lookup.unnamed_key") : "");
   const nav: DeskNavItem<UsageTab>[] = [
@@ -473,6 +476,8 @@ export function ApiKeyUsagePage() {
                     <KeyRound size={16} />
                     {t("apikey_usage.switch_key")}
                   </DropdownMenu.Item>
+                  <DropdownMenu.Separator />
+                  <PhonePreferences />
                   <DropdownMenu.Item data-testid="apikey-usage-logout" onSelect={handleLogout}>
                     <LogOut size={16} />
                     {t("apikey_usage.logout")}
@@ -505,7 +510,7 @@ export function ApiKeyUsagePage() {
           />
         </main>
       ) : (
-        <main className="dk-wrap dk-main">
+        <DeskMain onRefresh={pullRefresh}>
           <div className="dk-notices">
           {error ? (
             <Callout tone="danger" role="alert">
@@ -572,6 +577,7 @@ export function ApiKeyUsagePage() {
                 onPageChange={handlePageChange}
                 onPageSizeChange={handlePageSizeChange}
                 rangeControl={<RangeSwitch value={timeRange} onChange={setTimeRange} />}
+                onQuietRefresh={readLedger}
               />
             </>
           ) : null}
@@ -579,6 +585,7 @@ export function ApiKeyUsagePage() {
           {activeTab === "billing" && showBillingTab ? (
             <Suspense fallback={<SkeletonSection rows={4} label={t("common.loading")} />}>
               <KeyBillingPanel
+                ref={billingRef}
                 apiKey={queriedKey}
                 initialOverview={billingOverview}
                 onOverviewUpdated={setBillingOverview}
@@ -589,7 +596,7 @@ export function ApiKeyUsagePage() {
               />
             </Suspense>
           ) : null}
-        </main>
+        </DeskMain>
       )}
 
       {showNav && isPhone ? <DeskDock {...navProps} /> : null}

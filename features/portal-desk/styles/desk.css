@@ -115,6 +115,7 @@
   --dk-pill: 0 0 0 1px rgb(255 255 255 / 0.06), 0 2px 8px rgb(0 0 0 / 0.5);
   /* 实心按钮上是白字，用深一档的蓝才压得住。 */
   --sn-accent: #2f6df0;
+  --sn-menu-bg: #1a1e28;
   --sn-focus: rgb(77 139 255 / 0.6);
 }
 
@@ -362,8 +363,14 @@
   font-weight: 600;
   transition:
     color 0.2s ease,
-    background-color 0.25s ease,
     scale 0.35s var(--dk-spring);
+}
+/* 选中的底色在几格之间滑过去，不是这边灭那边亮。 */
+.dk-dock > .dk-thumb {
+  --inset: 0.3125rem;
+  --thumb-r: 1.4375rem;
+  background: var(--dk-blue-soft);
+  box-shadow: none;
 }
 .dk-dock button:active {
   scale: 0.9;
@@ -377,7 +384,6 @@
 }
 .dk-dock button[aria-selected="true"],
 .dk-dock button[data-current] {
-  background: var(--dk-blue-soft);
   color: var(--dk-blue-ink);
 }
 .dk-dock button[aria-selected="true"] > svg,
@@ -389,6 +395,17 @@
     scale: 0.6;
     translate: 0 5px;
   }
+}
+
+/* 底部栏后面垫一层页面底色往上淡出：内容滑到这里就收掉，不从栏的下沿露出半行字。 */
+.dk-page[data-dock]::after {
+  content: "";
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 39;
+  height: calc(5.5rem + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--dk-page) 30%, transparent);
+  pointer-events: none;
 }
 
 /* ── 正文分区 ── */
@@ -631,6 +648,20 @@
   scale: 0.96;
 }
 
+/* 菜单从按钮那一角弹开，越过一点再落稳；收起时照旧利落。 */
+[data-skin="desk"] .sn-menu.sn-float.sn-open {
+  border-radius: 1.125rem;
+  transition:
+    opacity 0.14s ease,
+    scale 0.45s var(--dk-spring),
+    translate 0.45s var(--dk-spring);
+}
+@starting-style {
+  [data-skin="desk"] .sn-menu.sn-float.sn-open {
+    scale: 0.88;
+  }
+}
+
 @media (max-width: 64rem) {
   .dk-hero {
     grid-template-columns: minmax(0, 1fr);
@@ -689,6 +720,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  [data-skin="desk"] .sn-menu.sn-float.sn-open {
+    transition: none;
+  }
   .dk-page *,
   .dk-page *::before,
   .dk-page *::after,

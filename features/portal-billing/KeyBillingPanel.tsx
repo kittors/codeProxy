@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useImperativeHandle, useMemo, useState, type Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "satin-ui/react";
 import { formatUsd } from "@code-proxy/domain";
@@ -33,11 +33,13 @@ export function KeyBillingPanel({
   initialOverview,
   onOverviewUpdated,
   onOrderFulfilled,
+  ref,
 }: {
   apiKey: string;
   initialOverview?: APIKeyBillingOverview | null;
   onOverviewUpdated?: (overview: APIKeyBillingOverview) => void;
   onOrderFulfilled?: () => void;
+  ref?: Ref<{ refresh: () => Promise<boolean> }>;
 }) {
   const { t } = useTranslation();
   const { notify } = useToast();
@@ -52,11 +54,14 @@ export function KeyBillingPanel({
     if (initialOverview) setOverview(initialOverview);
   }, [initialOverview]);
 
-  const loadAll = useCallback(async () => {
+  /** quiet：下拉刷新用。读不到就留着眼前的内容，由调用方去说；返回读成没有。 */
+  const loadAll = useCallback(async (quiet = false): Promise<boolean> => {
     const trimmed = apiKey.trim();
-    if (!trimmed) return;
-    setLoading(true);
-    setError("");
+    if (!trimmed) return false;
+    if (!quiet) {
+      setLoading(true);
+      setError("");
+    }
     try {
       const [ov, ordRes] = await Promise.all([
         apiKeyBillingApi.overview(trimmed),
@@ -65,8 +70,11 @@ export function KeyBillingPanel({
       setOverview(ov);
       setOrders(ordRes.items ?? []);
       onOverviewUpdated?.(ov);
+      setError("");
+      return true;
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("billing.load_failed"));
+      if (!quiet) setError(err instanceof Error ? err.message : t("billing.load_failed"));
+      return false;
     } finally {
       setLoading(false);
     }
@@ -75,6 +83,7 @@ export function KeyBillingPanel({
   useEffect(() => {
     void loadAll();
   }, [loadAll]);
+  useImperativeHandle(ref, () => ({ refresh: () => loadAll(true) }), [loadAll]);
 
   const handleCheckout = async (payload: {
     plan: PortalBillingPlan;
@@ -293,7 +302,7 @@ export function KeyBillingPanel({
                 )}
               </div>
             </div>
-            <Button size="sm" variant="secondary" onClick={() => void loadAll()} disabled={loading}>
+            <Button size="sm" variant="secondary" data-refresh="" onClick={() => void loadAll()} disabled={loading}>
               <Icon name="refresh-cw" size={14} className={loading ? "animate-spin" : ""} />
               {t("common.refresh")}
             </Button>
