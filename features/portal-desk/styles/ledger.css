@@ -45,7 +45,7 @@
 }
 .dk-table thead th {
   position: sticky;
-  top: var(--dk-stick, 4.25rem);
+  top: var(--dk-stick);
   z-index: 2;
   height: 2.75rem;
   padding: 0 0.75rem;

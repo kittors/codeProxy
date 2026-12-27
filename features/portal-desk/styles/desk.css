@@ -142,7 +142,7 @@
 }
 
 .dk-page {
-  --dk-stick: 4.25rem;
+  --dk-stick: 3.5rem;
   position: relative;
   isolation: isolate;
   min-height: 100dvh;
@@ -176,57 +176,52 @@
   top: 0;
   z-index: 30;
 }
-/* 停在最上面时是透明的，露出天光；滚下去才有一层玻璃。 */
+/* 停在最上面时是透明的，露出天光；滚下去才有一层玻璃，底下一道软影子，不画硬线。 */
 .dk-top::before {
   content: "";
   position: absolute;
-  inset: 0;
+  /* 左右各探出去一截：影子在屏幕边上不收角。 */
+  inset: 0 -2rem;
   z-index: -1;
-  background: color-mix(in srgb, var(--dk-page) 82%, transparent);
-  backdrop-filter: blur(18px) saturate(1.6);
-  box-shadow: 0 1px 0 var(--dk-line);
+  background: color-mix(in srgb, var(--dk-page) 86%, transparent);
+  backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow: 0 8px 20px -14px rgb(20 50 120 / 0.32);
   opacity: 0;
   transition: opacity 0.25s ease;
+}
+.dark .dk-top::before {
+  box-shadow: 0 10px 24px -14px #000;
 }
 .dk-top[data-stuck]::before {
   opacity: 1;
 }
+/* 永远一行。中间那格只拿剩下的宽度，放不下几个标签由 DeskNav 自己收。 */
 .dk-top-row {
   display: grid;
-  grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 1rem;
-  height: 4.25rem;
-}
-/* 一行放不下名字、导航和账号时，导航落到第二行（DeskTop 量出来的）。 */
-.dk-top-row[data-stacked] {
-  grid-template-columns: minmax(0, 1fr) auto;
-  row-gap: 0.5rem;
-  height: auto;
-  padding-block: 0.625rem;
-}
-.dk-top-row[data-stacked] > .dk-top-end {
-  grid-column: 2;
-  grid-row: 1;
-}
-.dk-top-row[data-stacked] > .dk-nav {
-  grid-row: 2;
-  grid-column: 1 / -1;
-  justify-self: start;
-}
-.dk-page:has(.dk-top-row[data-stacked]) {
-  --dk-stick: 7rem;
+  gap: 1.25rem;
+  height: var(--dk-stick);
 }
 .dk-brand {
   display: inline-flex;
-  justify-self: start;
   align-items: center;
   gap: 0.5rem;
   min-width: 0;
+  border-radius: var(--dk-r-item);
   font-size: 1rem;
   font-weight: 700;
   letter-spacing: -0.015em;
   white-space: nowrap;
+}
+.dk-brand > svg {
+  transition: scale 0.35s var(--dk-spring);
+}
+button.dk-brand:hover > svg {
+  scale: 1.06;
+}
+button.dk-brand:active > svg {
+  scale: 0.92;
 }
 .dk-brand > span {
   overflow: hidden;
@@ -248,6 +243,8 @@
   gap: 0.5rem;
   max-width: 14rem;
   height: 2.5rem;
+  /* 名字和下面内容的右边对齐，悬停时的底色往外探。 */
+  margin-right: -0.875rem;
   padding-inline: 0.375rem 0.875rem;
   border-radius: var(--dk-r-pill);
   color: var(--dk-ink);
@@ -296,26 +293,24 @@
   transition: none;
 }
 
+/* 没有底槽，就是一排字：顶栏是陪衬，只有当前页那一块带颜色，和手机底部栏一样。 */
 .dk-nav {
+  --inset: 0px;
   position: relative;
   display: flex;
   gap: 0.125rem;
-  max-width: 100%;
-  height: 2.75rem;
-  padding: 4px;
-  overflow-x: auto;
-  border-radius: var(--dk-r-pill);
-  background: color-mix(in srgb, var(--dk-ink) 5.5%, transparent);
-  scrollbar-width: none;
-}
-.dk-nav::-webkit-scrollbar {
-  display: none;
+  min-width: 0;
+  height: 2.25rem;
 }
 .dk-nav button {
   position: relative;
   z-index: 1;
+  display: inline-flex;
   flex: none;
-  padding-inline: 1rem;
+  align-items: center;
+  gap: 0.25rem;
+  height: 100%;
+  padding-inline: 0.8125rem;
   border-radius: var(--dk-r-pill);
   color: var(--dk-ink2);
   font-size: 0.875rem;
@@ -325,14 +320,54 @@
     color 0.2s ease,
     scale 0.3s var(--dk-spring);
 }
-.dk-nav button:hover {
+.dk-nav button[data-over] {
+  position: absolute;
+  visibility: hidden;
+}
+.dk-nav button > svg {
+  margin-right: -0.25rem;
+  opacity: 0.6;
+  transition: rotate 0.35s var(--dk-spring);
+}
+.dk-nav button[data-state="open"] > svg {
+  rotate: 180deg;
+}
+.dk-nav button:is(:hover, [data-state="open"]) {
   color: var(--dk-ink);
 }
 .dk-nav button:active {
   scale: 0.95;
 }
-.dk-nav button[aria-selected="true"] {
-  color: var(--dk-ink);
+.dk-nav button:is([aria-selected="true"], [data-current]) {
+  color: var(--dk-blue-ink);
+}
+.dk-nav > .dk-thumb {
+  background: color-mix(in srgb, var(--dk-blue) 13%, transparent);
+  box-shadow: none;
+}
+.dark .dk-nav > .dk-thumb {
+  background: color-mix(in srgb, var(--dk-blue) 26%, transparent);
+}
+/* 鼠标底下的那一块，跟着手在标签之间滑。 */
+.dk-nav-ghost {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: var(--hw, 0);
+  border-radius: var(--dk-r-pill);
+  background: color-mix(in srgb, var(--dk-ink) 6%, transparent);
+  opacity: 0;
+  translate: var(--hx, 0) 0;
+  transition: opacity 0.18s ease;
+  pointer-events: none;
+}
+.dk-nav[data-hover] > .dk-nav-ghost {
+  opacity: 1;
+}
+.dk-nav[data-glide] > .dk-nav-ghost {
+  transition:
+    translate 0.32s var(--dk-ease),
+    width 0.32s var(--dk-ease);
 }
 
 /* ── 手机底部导航 ── */
@@ -475,7 +510,7 @@
 @media (min-width: 64.01rem) {
   .dk-hero:not([data-solo]) > :first-child {
     position: sticky;
-    top: calc(var(--dk-stick, 4.25rem) + 0.75rem);
+    top: calc(var(--dk-stick) + 0.75rem);
   }
 }
 /* 服务状态读到之后才从右边让出位置：水箱收窄，水跟着晃一下，不是整块跳一下。 */
@@ -641,13 +676,9 @@
   }
   .dk-top-row {
     grid-template-columns: auto minmax(0, 1fr);
-    height: 3.75rem;
   }
   .dk-top-end {
     grid-column: 2;
-  }
-  .dk-page {
-    --dk-stick: 3.75rem;
   }
   .dk-brand[data-compact] > span {
     display: none;
@@ -667,6 +698,7 @@
   }
   .dk-who {
     max-width: 9.5rem;
+    margin-right: 0;
     padding-inline: 0.25rem 0.5rem;
   }
 }

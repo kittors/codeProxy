@@ -917,6 +917,7 @@ export function ApiKeyLookupPage() {
         title="CliRelay"
         testId="apikey-lookup-header"
         compact={signedIn}
+        onHome={signedIn ? () => openTab("usage") : undefined}
         center={signedIn && !isPhone ? <DeskNav {...navProps} /> : null}
       >
         {signedIn ? (
@@ -936,7 +937,7 @@ export function ApiKeyLookupPage() {
             ) : null}
           </>
         ) : null}
-        {isPhone ? null : <GitHubRepoLink variant="topbar" />}
+        {isPhone || signedIn ? null : <GitHubRepoLink variant="topbar" />}
       </DeskTop>
 
       <DeskMain
