@@ -9679,6 +9679,11 @@
     "pool_available": "{{percent}}% of the accounts are available now. The rest are cooling down or waiting for quota.",
     "no_vendors": "No requests in the last day.",
     "notice_label": "Notice from the administrator",
+    "notice": {
+      "got_it": "Got it",
+      "more": "Show all",
+      "less": "Show less"
+    },
     "spend_title": "Where it went",
     "metric_label": "Count by",
     "stat_success": "Success rate",
@@ -9875,7 +9880,11 @@
       "pools_desc": "The percentage each account pool has left and when it resets. Needs service status to be published.",
       "notice": "Notice",
       "notice_placeholder": "For example: maintenance tonight at 23:00 for 10 minutes. Requests will fail during that time.",
-      "notice_hint": "It stays at the top of the usage page until you clear it.",
+      "notice_hint": "Shown at the top of the portal and the key lookup page. It folds into one line after somebody presses Got it, and opens again only for a new notice. Clear it to take it down.",
+      "notice_live": "Showing now, published {{time}}",
+      "notice_quiet": "Small correction: do not show it again to people who pressed Got it",
+      "notice_changed": "Somebody just changed the notice to “{{notice}}”. Save again to replace it with yours.",
+      "notice_removed": "Somebody just took the notice down. Save again to publish yours.",
       "saved": "Saved. Users see it within a minute or two"
     },
     "nav": {

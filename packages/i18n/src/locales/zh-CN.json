@@ -9602,6 +9602,11 @@
     "pool_available": "池里 {{percent}}% 的账号现在可用，其余在冷却或等额度恢复。",
     "no_vendors": "最近一天还没有请求经过。",
     "notice_label": "管理员公告",
+    "notice": {
+      "got_it": "知道了",
+      "more": "展开",
+      "less": "收起"
+    },
     "spend_title": "花在哪了",
     "metric_label": "按什么统计",
     "stat_success": "请求成功率",
@@ -9788,7 +9793,11 @@
       "pools_desc": "每家账号池还剩百分之几、什么时候恢复。要先公开服务状态。",
       "notice": "公告",
       "notice_placeholder": "例如：今晚 23:00 维护 10 分钟，期间请求会失败。",
-      "notice_hint": "填了就显示在用量页顶部，清空就撤下。",
+      "notice_hint": "显示在门户和 Key 查询页的顶部。用户点「知道了」后折成一行，换了新公告才会再摊开。清空就撤下。",
+      "notice_live": "正在显示，{{time}} 发布",
+      "notice_quiet": "只是小改，点过「知道了」的人不用再看一遍",
+      "notice_changed": "公告刚被别人改过，现在写的是「{{notice}}」，要换成你写的，再点一次保存。",
+      "notice_removed": "公告刚被别人撤下了。要发布你写的，再点一次保存。",
       "saved": "已保存，用户一两分钟内就能看到"
     },
     "nav": {

@@ -507,7 +507,7 @@ export function ApiKeyUsagePage() {
               {t("portal_desk.key_disabled")}
             </Callout>
           ) : null}
-          <ServiceNotice status={status} />
+          <ServiceNotice status={status} unreadOnly={activeTab !== "usage"} />
           </div>
 
           {activeTab === "usage" ? (

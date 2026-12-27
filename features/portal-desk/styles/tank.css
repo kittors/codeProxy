@@ -560,3 +560,10 @@
     flex: none;
   }
 }
+/* 最窄的手机上金额占去大半行，小机器人缩一号，天线不碰数字。 */
+@media (max-width: 22rem) {
+  .dk-tank-bot {
+    left: 85%;
+    width: 5.5rem;
+  }
+}

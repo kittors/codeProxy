@@ -965,7 +965,7 @@ export function ApiKeyLookupPage() {
                 </Callout>
               ) : null}
               {portalUser ? <PortalAccessFreezes enabled={portalCaps.accessFreezes} accountId={portalUser.id} /> : null}
-              {activeTab === "usage" || activeTab === "logs" ? <ServiceNotice status={status} /> : null}
+              {activeTab === "usage" || activeTab === "logs" ? <ServiceNotice status={status} unreadOnly={activeTab === "logs"} /> : null}
             </div>
 
             {activeTab === "usage" ? (

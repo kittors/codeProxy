@@ -366,42 +366,6 @@
   padding-block: 1rem;
 }
 
-/* ── 公告：一封信 ── */
-
-.dk-letter {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.875rem;
-  padding: 0.875rem 1.25rem;
-  border-radius: var(--dk-r-block);
-  background: var(--dk-violet-soft);
-  color: var(--dk-ink);
-  font-size: 0.9375rem;
-  font-weight: 500;
-  line-height: 1.5rem;
-}
-.dk-letter svg {
-  width: 2rem;
-  fill: var(--dk-paper);
-  stroke: var(--dk-violet);
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.dk-letter:hover svg {
-  animation: dk-tilt 0.6s var(--dk-spring);
-}
-.dk-letter p {
-  overflow-wrap: anywhere;
-  white-space: pre-line;
-}
-.dk-letter time {
-  color: var(--dk-violet-ink);
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
-}
-
 @media (max-width: 47.99rem) {
   .dk-service {
     padding: 1.25rem 1.125rem 0.625rem;
@@ -413,14 +377,6 @@
   }
   .dk-vendor-spark {
     gap: 1px;
-  }
-  .dk-letter {
-    grid-template-columns: auto minmax(0, 1fr);
-    padding: 0.875rem 1rem;
-  }
-  .dk-letter time {
-    grid-column: 2;
-    margin-top: -0.625rem;
   }
 }
 
