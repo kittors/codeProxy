@@ -641,7 +641,7 @@ export function SearchableCheckboxMultiSelect({
                 className="min-h-0 flex-1 [&_[data-scroll-area-scrollbar='y']]:right-1"
                 viewportClassName="!h-auto"
                 viewportStyle={{ maxHeight: listMaxHeight }}
-                contentClassName="space-y-0.5 p-1.5"
+                contentClassName="space-y-0.5 p-[var(--sn-menu-pad)]"
                 scrollbarVisibility="always"
                 scrollbarTrackInset={4}
                 edgeFade={24}

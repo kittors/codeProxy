@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@code-proxy/ui";
 import type { TimeRange } from "@features/monitor-widgets/monitor-constants";
@@ -11,7 +11,7 @@ import {
   localDateKey,
   overallState,
   recentDailySpend,
-  useOutOfView,
+  useDeckInView,
   type useServiceStatus,
 } from "@features/portal-desk";
 import type { ChartDataResponse } from "@features/portal-desk/data/types";
@@ -32,7 +32,6 @@ export function UsageTab({
   showKeys,
   onRefresh,
   onRenew,
-  onDeckVisibleChange,
 }: {
   /** 换了账号，水箱要从头来，不带着上一个账号选中的周期。 */
   subjectKey: string;
@@ -51,16 +50,10 @@ export function UsageTab({
   onRefresh: () => void;
   /** 能自助充值时才有。 */
   onRenew?: () => void;
-  /** 水箱滚出屏幕后，顶栏接着显示额度。 */
-  onDeckVisibleChange: (visible: boolean) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const deckRef = useRef<HTMLDivElement | null>(null);
-  const outOfView = useOutOfView(deckRef, subjectKey);
-  useEffect(() => {
-    onDeckVisibleChange(!outOfView);
-    return () => onDeckVisibleChange(false);
-  }, [onDeckVisibleChange, outOfView]);
+  useDeckInView(deckRef, subjectKey);
 
   const spend = useMemo(() => {
     const today = localDateKey(new Date(now));
@@ -69,7 +62,7 @@ export function UsageTab({
       recentDaily: recentDailySpend(chartData?.heatmap_series, now),
     };
   }, [chartData, now]);
-  const expiry = describeExpiry(expiresAt, now, t);
+  const expiry = describeExpiry(expiresAt, now, t, i18n.language);
 
   return (
     <>

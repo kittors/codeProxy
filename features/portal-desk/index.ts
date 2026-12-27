@@ -12,7 +12,7 @@ export { paletteTint, vendorTint } from "./shell/brand";
 export { VendorMark } from "./shell/VendorMark";
 export { EntryTank } from "./tank/EntryTank";
 export { QuotaTank, type TankExpiry, type TankSpend } from "./tank/QuotaTank";
-export { QuotaChip, useOutOfView } from "./tank/QuotaChip";
+export { QuotaChip, useDeckInView } from "./tank/QuotaChip";
 export { buildQuotaReadings, recentDailySpend } from "./tank/quotaReadings";
 export { describeExpiry } from "./tank/expiry";
 export { ServiceNotice, ServicePanel } from "./service/ServicePanel";

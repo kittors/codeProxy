@@ -115,7 +115,7 @@
   gap: 0.75rem;
   height: 3.5rem;
   padding-inline: 1.25rem 0.625rem;
-  border-radius: 1.75rem;
+  border-radius: var(--dk-r-card);
   color: var(--dk-ink);
   background: var(--dk-paper);
   box-shadow: 0 10px 22px -12px rgb(6 24 80 / 0.55);
@@ -185,7 +185,7 @@
   justify-self: start;
   margin-left: 0.75rem;
   padding: 0.125rem 0.625rem;
-  border-radius: 0.75rem;
+  border-radius: var(--dk-r-item);
   background: var(--dk-red-soft);
   color: var(--dk-red-ink);
   font-size: 0.8125rem;
@@ -210,7 +210,7 @@
   width: 100%;
   height: 3.5rem;
   margin-top: 0.25rem;
-  border-radius: 1.75rem;
+  border-radius: var(--dk-r-card);
   color: #ffffff;
   font-size: 1.0625rem;
   font-weight: 700;

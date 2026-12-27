@@ -1,5 +1,6 @@
 import { useLayoutEffect, useSyncExternalStore } from "react";
 import "../styles/desk.css";
+import "../styles/controls.css";
 import "../styles/shared.css";
 import "../styles/phone.css";
 

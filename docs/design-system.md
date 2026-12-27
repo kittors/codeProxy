@@ -58,7 +58,7 @@ All sizes are expressed in pixels at the default `16px` root font size (`font-si
   - Page-level cards, table frames, log views, code blocks, callouts: `12px`
   - Nested sub-containers inside a card: `8px`
   - Modals and drawers: `16px`
-  - Menus and popovers: `12px` (items inside: `8px`)
+  - Menus, selects and popovers: outer `18px` (`--sn-menu-r`), padding `6px` (`--sn-menu-pad`), items `8px` (`--sn-item-r`). Use the tokens or `rounded-menu` / `rounded-menu-item`; never hard-code these values
   - Inline code/path chips: `4px`
   - Badges and status tags: `full`
 - **Padding & gaps:** Card padding is `16px` (`default`) or `12px` (`compact`); cards in the same group match. Modal padding is `20px`. Gap between sibling cards is `12px`; gap between major page sections is `16px`. Cards in the same row share equal height.

@@ -11,7 +11,7 @@ import {
 } from "@code-proxy/api-client";
 import type { LoginFailure } from "@features/login-lock";
 import { describeLoginFailure } from "../login/loginErrors";
-import { Button, Callout, GitHubRepoLink, Modal, SecretRevealModal } from "@code-proxy/ui";
+import { Button, Callout, GitHubRepoLink, Modal, SecretRevealModal, useToast } from "@code-proxy/ui";
 import { FileText, Gauge, Key, Layers, ShieldAlert, ShieldCheck, Wallet } from "@code-proxy/ui/icons";
 import { PortalAccessFreezes } from "@features/access-freeze";
 import type { TimeRange } from "@features/monitor-widgets/monitor-constants";
@@ -112,6 +112,7 @@ export function ApiKeyLookupPage() {
   const [resetSpendingTarget, setResetSpendingTarget] = useState<EndUserAPIKey | null>(null);
   const [deleteKeyTarget, setDeleteKeyTarget] = useState<EndUserAPIKey | null>(null);
   const [portalKeysBusy, setPortalKeysBusy] = useState(false);
+  const { notify } = useToast();
   const [portalKeysLoading, setPortalKeysLoading] = useState(false);
 
   const usageSubject = useMemo<UsageLookupSubject | null>(() => {
@@ -149,7 +150,6 @@ export function ApiKeyLookupPage() {
   const [quotaReady, setQuotaReady] = useState(false);
   // 额度、节奏、到期都按上次读到数据的时刻算；用渲染时刻的话每次重绘都会变。
   const [readAt, setReadAt] = useState(() => Date.now());
-  const [deckVisible, setDeckVisible] = useState(false);
   const chartCacheRef = useRef<Record<string, ChartDataResponse>>({});
   const portalKeySyncIdRef = useRef(0);
   const chartAbortControllerRef = useRef<AbortController | null>(null);
@@ -734,9 +734,10 @@ export function ApiKeyLookupPage() {
           }
           await refreshPortalKeys();
         })
+        .catch((err) => notify({ type: "error", message: localizeLookupError(t, err, "apikey_lookup.rotate_key_failed") }))
         .finally(() => setPortalKeysBusy(false));
     },
-    [refreshPortalKeys],
+    [notify, refreshPortalKeys, t],
   );
 
   const syncPortalKeys = useCallback(async (): Promise<boolean> => {
@@ -924,7 +925,7 @@ export function ApiKeyLookupPage() {
       >
         {signedIn ? (
           <>
-            <QuotaChip readings={readings} visible={!deckVisible} onClick={() => openTab("usage")} />
+            <QuotaChip readings={readings} onClick={() => openTab("usage")} />
             {displayName ? (
               <AccountMenu
                 displayName={displayName}
@@ -986,7 +987,6 @@ export function ApiKeyLookupPage() {
                 showKeys={account}
                 onRefresh={handleRefresh}
                 onRenew={portalUser && portalGrants.billing ? () => openTab("billing") : undefined}
-                onDeckVisibleChange={setDeckVisible}
               />
             ) : null}
 

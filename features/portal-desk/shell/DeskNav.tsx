@@ -19,6 +19,9 @@ interface DeskNavProps<T extends string> {
   onChange: (id: T) => void;
 }
 
+const thumbKey = (items: readonly DeskNavItem<string>[], active: string) =>
+  [active, ...items.map((item) => item.id)].join();
+
 /** 左右方向键在标签之间走，和系统的标签页习惯一致。 */
 function moveFocus<T extends string>(
   event: React.KeyboardEvent<HTMLElement>,
@@ -39,7 +42,7 @@ function moveFocus<T extends string>(
 export function DeskNav<T extends string>({ label, items, active, onChange }: DeskNavProps<T>) {
   const ref = useRef<HTMLDivElement | null>(null);
 
-  useThumb(ref, '[aria-selected="true"]', active);
+  useThumb(ref, '[aria-selected="true"]', thumbKey(items, active));
 
   return (
     <div
@@ -79,7 +82,7 @@ export function DeskDock<T extends string>({ label, items, active, onChange }: D
   const rest = overflow ? items.slice(DOCK_SLOTS - 1) : [];
   const restActive = rest.find((item) => item.id === active);
   const ref = useRef<HTMLElement | null>(null);
-  useThumb(ref, '[aria-selected="true"], [data-current]', active);
+  useThumb(ref, '[aria-selected="true"], [data-current]', thumbKey(items, active));
   return (
     <nav ref={ref} className="dk-dock" aria-label={label} data-testid="portal-dock">
       <span className="dk-thumb" aria-hidden="true" />

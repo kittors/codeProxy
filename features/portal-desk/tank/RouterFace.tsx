@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { prefersReducedMotion } from "../shell/motion";
 
 /**
  * 加载画面里那台小路由器（packages/ui/src/feedback/loader/scene.svg 的 rl-bot，轮廓用同一份路径），
@@ -61,12 +62,42 @@ function Face({ mood }: { mood: RouterMood }) {
   }
 }
 
+/** 隔几秒眨一下眼，只在看得见的时候。 */
+const BLINK_EVERY_MS = 4_200;
+const BLINK_MS = 130;
+
 /** 眼珠最多偏这么多（SVG 单位），再多就贴到屏幕边框上了。 */
 const GAZE_X = 5;
 const GAZE_Y = 3.5;
 
 export function RouterFace({ mood, className }: { mood: RouterMood; className?: string }) {
   const ref = useRef<SVGSVGElement | null>(null);
+  const seen = useRef(true);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || typeof IntersectionObserver === "undefined") return undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      seen.current = entry.isIntersecting;
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || prefersReducedMotion()) return undefined;
+    let open = 0;
+    const blink = window.setInterval(() => {
+      if (!seen.current || document.hidden) return;
+      node.toggleAttribute("data-blink", true);
+      open = window.setTimeout(() => node.toggleAttribute("data-blink", false), BLINK_MS);
+    }, BLINK_EVERY_MS);
+    return () => {
+      window.clearInterval(blink);
+      window.clearTimeout(open);
+    };
+  }, []);
 
   useEffect(() => {
     const node = ref.current;
@@ -75,7 +106,7 @@ export function RouterFace({ mood, className }: { mood: RouterMood; className?: 
     if (!window.matchMedia?.("(hover: hover)").matches) return undefined;
     let frame = 0;
     const onMove = (event: PointerEvent) => {
-      if (frame) return;
+      if (frame || !seen.current) return;
       frame = window.requestAnimationFrame(() => {
         frame = 0;
         const box = node.getBoundingClientRect();

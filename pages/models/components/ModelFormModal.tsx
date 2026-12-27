@@ -212,7 +212,7 @@ export function ModelFormModal({
                       role="listbox"
                       data-state="open"
                       data-side="bottom"
-                      className={`absolute left-0 right-0 top-full z-30 mt-2 max-h-64 overflow-y-auto p-1 ${floatingPanelSurface}`}
+                      className={`absolute left-0 right-0 top-full z-30 mt-2 max-h-64 overflow-y-auto ${floatingPanelSurface}`}
                     >
                       {reusableModelCandidates.map((model) => (
                         <button
@@ -222,7 +222,7 @@ export function ModelFormModal({
                           aria-selected={form.id === model.id}
                           onMouseDown={(event) => event.preventDefault()}
                           onClick={() => onApplyReusableModel(model)}
-                          className="flex w-full min-w-0 items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-sn-hover"
+                          className="flex w-full min-w-0 items-center justify-between gap-3 rounded-menu-item px-2 py-2 text-left text-sm transition-colors hover:bg-sn-hover"
                         >
                           <span className="min-w-0 flex-1">
                             <span className="block truncate font-medium text-sn-label">{model.id}</span>

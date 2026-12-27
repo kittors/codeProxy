@@ -4786,6 +4786,7 @@
     "delete_key_lead": "删除后无法恢复。",
     "delete_key_consequence_requests": "使用这把 Key 的请求会立即失败。",
     "delete_key_failed": "删除 Key 失败，请稍后重试",
+    "rotate_key_failed": "更换 Key 失败，请稍后重试",
     "words_tab": "敏感词",
     "words_title": "我的敏感词",
     "words_description": "对你名下所有 API Key 的请求生效，命中后按你选择的方式处理。管理员设置的规则始终有效，这里只能额外添加。",

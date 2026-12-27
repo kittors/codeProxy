@@ -289,7 +289,7 @@ export function ModelPatternInput({
               role="listbox"
               aria-label={ariaLabel}
               style={style}
-              className={cn(floatingPanelSurface, "overflow-y-auto p-1.5")}
+              className={cn(floatingPanelSurface, "overflow-y-auto")}
               // 点选项时不让输入框失焦：失焦会把正在输入的文字当成一个标签提交。
               onMouseDown={(event) => event.preventDefault()}
             >
@@ -300,7 +300,7 @@ export function ModelPatternInput({
                   role="option"
                   aria-selected={index === active}
                   className={cn(
-                    "flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-xs",
+                    "flex cursor-pointer items-center gap-2 rounded-menu-item px-2 py-1.5 text-xs",
                     index === active ? "bg-sn-hover text-sn-label" : "text-sn-label2",
                   )}
                   onMouseEnter={() => setActive(index)}

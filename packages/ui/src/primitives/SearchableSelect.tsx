@@ -636,7 +636,7 @@ export function SearchableSelect({
                 id={listboxId}
                 onScroll={virtualList.handleScroll}
                 data-virtualized={virtualList.virtualized ? "true" : undefined}
-                className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1.5"
+                className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-[var(--sn-menu-pad)]"
               >
                 {loading && filtered.length === 0 ? (
                   <div className={cn(selectEmptyState, "inline-flex w-full items-center justify-center gap-2")}>

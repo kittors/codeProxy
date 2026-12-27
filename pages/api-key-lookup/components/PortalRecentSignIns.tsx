@@ -49,8 +49,12 @@ export function PortalRecentSignIns() {
               <i aria-hidden="true">{item.outcome === "success" ? <Check size={14} /> : <X size={14} />}</i>
               <time dateTime={item.occurred_at}>
                 {new Date(item.occurred_at).toLocaleString(i18n.resolvedLanguage, {
-                  dateStyle: "medium",
-                  timeStyle: "short",
+                  // 只留最近 30 天的，不用写年份；写了在手机上会被截掉几点几分。
+                  month: "short",
+                  day: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  hourCycle: "h23",
                 })}
               </time>
               <span title={item.user_agent}>{describeDevice(item.user_agent)}</span>

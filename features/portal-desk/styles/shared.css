@@ -6,7 +6,7 @@
 .dk-main :is(section, div).bg-sn-raised.border,
 .dk-main .sn-tbl-wrap {
   border-color: transparent;
-  border-radius: 1.5rem;
+  border-radius: var(--dk-r-card);
   background: var(--dk-paper);
   box-shadow: var(--dk-lift);
 }
@@ -18,18 +18,29 @@
 .dk-main .sn-tbl-wrap :is(thead th, .sn-tbl-foot) {
   background: var(--dk-paper);
 }
+.dk-main [data-tab-title] {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 2rem;
+  letter-spacing: -0.025em;
+}
+/* 吸顶的子标签栏带着控制台的实底，压在天光上是一条白边：在这里跟着内容走，不吸顶也不铺底。 */
+.dk-main .bg-sn-workspace.sticky {
+  position: static;
+  background: transparent;
+}
 .dk-main .font-mono.tabular-nums {
   font-family: inherit;
   letter-spacing: -0.015em;
 }
 .dk-main .bg-sn-inset {
-  border-radius: 1.25rem;
+  border-radius: var(--dk-r-block);
 }
 
 .dk-main .billing-plan {
   padding: 1.25rem 1.5rem;
   border: 0;
-  border-radius: 1.5rem;
+  border-radius: var(--dk-r-card);
   background: var(--dk-paper);
   box-shadow: var(--dk-lift);
   transition:
@@ -58,4 +69,13 @@
   .dk-main .billing-plan[aria-pressed="false"]:hover {
     translate: 0 -3px;
   }
+}
+
+/* 中文按字折行，末行常常只剩一个字；让浏览器把最后两行匀一匀。 */
+:where(.dk-page) p {
+  text-wrap: pretty;
+}
+.dk-plan p,
+.dk-plan > span {
+  text-wrap: balance;
 }

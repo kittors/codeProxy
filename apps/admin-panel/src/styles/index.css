@@ -205,6 +205,10 @@
   --color-err: var(--sn-danger);
   --color-info: var(--color-sky-500);
 
+  /* 浮层与其中条目的圆角（见 satin-bridge.css 的 --sn-menu-r / --sn-item-r）。 */
+  --radius-menu: var(--sn-menu-r);
+  --radius-menu-item: var(--sn-item-r);
+
   --shadow-sn-card: var(--sn-card-shadow);
   --shadow-sn-e1: var(--sn-e1);
   --shadow-sn-e2: var(--sn-e2);

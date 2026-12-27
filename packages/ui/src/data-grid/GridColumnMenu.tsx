@@ -100,8 +100,8 @@ export function GridColumnMenu<T>({
   };
 
   return (
-    <div className="flex w-[18.5rem] max-w-[calc(100vw-2rem)] flex-col p-2">
-      <div className="flex min-h-7 items-center justify-between gap-2 px-1.5 pb-1.5">
+    <div className="flex w-[18.5rem] max-w-[calc(100vw-2rem)] flex-col p-[var(--sn-menu-pad)]">
+      <div className="flex min-h-7 items-center justify-between gap-2 px-2 pb-1.5">
         <span className="truncate text-xs font-semibold text-[var(--sn-label)]">{column.header}</span>
         {onHide ? (
           <button
