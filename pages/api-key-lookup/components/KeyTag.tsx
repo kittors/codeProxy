@@ -38,6 +38,7 @@ function useExpiry(iso: string | null | undefined) {
 export function KeyTag({
   row,
   accessPolicy,
+  manageable,
   busy,
   deletable,
   onEdit,
@@ -48,6 +49,8 @@ export function KeyTag({
   row: EndUserAPIKey;
   /** 后端支持访问策略：显示完整额度矩阵和按模型规则。 */
   accessPolicy: boolean;
+  /** 能不能自己改、换、删；不能时整组按钮都不出现。 */
+  manageable: boolean;
   busy: boolean;
   /** 至少要留一把 Key。 */
   deletable: boolean;
@@ -88,36 +91,38 @@ export function KeyTag({
             </p>
             <code>{row.key_masked || row.id}</code>
           </div>
-          <div className="dk-tag-acts">
-            <Button size="sm" variant="ghost" disabled={busy} aria-label={t("api_keys_page.edit_key_quota")} onClick={onEdit}>
-              <Pencil size={14} />
-              <span>{t("common.edit")}</span>
-            </Button>
-            <DropdownMenu.Root>
-              <DropdownMenu.Trigger asChild>
-                <button type="button" className="dk-icon-btn" aria-label={t("common.more_actions")} disabled={busy}>
-                  <MoreHorizontal size={16} />
-                </button>
-              </DropdownMenu.Trigger>
-              <DropdownMenu.Portal>
-                <DropdownMenu.Content align="end" sideOffset={6} className="min-w-44">
-                  <DropdownMenu.Item disabled={!resettable} onSelect={onReset}>
-                    <RotateCcw size={16} />
-                    {t(resettable ? "api_keys_page.reset_period_spending" : "api_keys_page.reset_period_spending_disabled")}
-                  </DropdownMenu.Item>
-                  <DropdownMenu.Item onSelect={onRotate}>
-                    <KeyRound size={16} />
-                    {t("end_users.rotate_key")}
-                  </DropdownMenu.Item>
-                  <DropdownMenu.Separator />
-                  <DropdownMenu.Item disabled={!deletable} tone="danger" onSelect={onDelete}>
-                    <Trash2 size={16} />
-                    {t(deletable ? "common.delete" : "apikey_lookup.keep_one_key")}
-                  </DropdownMenu.Item>
-                </DropdownMenu.Content>
-              </DropdownMenu.Portal>
-            </DropdownMenu.Root>
-          </div>
+          {manageable ? (
+            <div className="dk-tag-acts">
+              <Button size="sm" variant="ghost" disabled={busy} aria-label={t("api_keys_page.edit_key_quota")} onClick={onEdit}>
+                <Pencil size={14} />
+                <span>{t("common.edit")}</span>
+              </Button>
+              <DropdownMenu.Root>
+                <DropdownMenu.Trigger asChild>
+                  <button type="button" className="dk-icon-btn" aria-label={t("common.more_actions")} disabled={busy}>
+                    <MoreHorizontal size={16} />
+                  </button>
+                </DropdownMenu.Trigger>
+                <DropdownMenu.Portal>
+                  <DropdownMenu.Content align="end" sideOffset={6} className="min-w-44">
+                    <DropdownMenu.Item disabled={!resettable} onSelect={onReset}>
+                      <RotateCcw size={16} />
+                      {t(resettable ? "api_keys_page.reset_period_spending" : "api_keys_page.reset_period_spending_disabled")}
+                    </DropdownMenu.Item>
+                    <DropdownMenu.Item onSelect={onRotate}>
+                      <KeyRound size={16} />
+                      {t("end_users.rotate_key")}
+                    </DropdownMenu.Item>
+                    <DropdownMenu.Separator />
+                    <DropdownMenu.Item disabled={!deletable} tone="danger" onSelect={onDelete}>
+                      <Trash2 size={16} />
+                      {t(deletable ? "common.delete" : "apikey_lookup.keep_one_key")}
+                    </DropdownMenu.Item>
+                  </DropdownMenu.Content>
+                </DropdownMenu.Portal>
+              </DropdownMenu.Root>
+            </div>
+          ) : null}
         </div>
         <dl className="dk-tag-spent">
           <div>

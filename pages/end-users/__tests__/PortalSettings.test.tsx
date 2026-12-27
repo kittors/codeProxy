@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import i18n from "@code-proxy/i18n";
 import { ThemeProvider, ToastProvider } from "@code-proxy/ui";
-import { PortalStatusSettings } from "../components/PortalStatusSettings";
+import { PortalSettings } from "../components/PortalSettings";
 
 const mocks = vi.hoisted(() => ({
   getConfig: vi.fn(),
@@ -26,14 +26,14 @@ const renderButton = () =>
   render(
     <ThemeProvider>
       <ToastProvider>
-        <PortalStatusSettings />
+        <PortalSettings />
       </ToastProvider>
     </ThemeProvider>,
   );
 
 const open = async () => userEvent.click(await screen.findByRole("button", { name: "Portal status and notice" }));
 
-describe("PortalStatusSettings", () => {
+describe("PortalSettings", () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await i18n.changeLanguage("en");
@@ -105,5 +105,12 @@ describe("PortalStatusSettings", () => {
     await open();
     expect(await screen.findByRole("switch", { name: "Publish service status" })).toBeDisabled();
     expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument();
+  });
+
+  test("which features people get has its own entry, on a backend that knows it", async () => {
+    mocks.getConfig.mockResolvedValue({ capabilities: { "portal-access": true } });
+    renderButton();
+    expect(await screen.findByRole("button", { name: "Portal features" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Portal status and notice" })).not.toBeInTheDocument();
   });
 });

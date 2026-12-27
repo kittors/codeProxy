@@ -80,6 +80,10 @@ export interface ConfigCapabilities {
   billing: boolean;
   /** 向门户用户公开服务状态、账号池剩余和公告（/service-status）。 */
   serviceStatus: boolean;
+  /** 按权限模板决定门户用户有哪些功能（/portal-access）。 */
+  portalAccess: boolean;
+  /** Codex 额度重置情况（/quota-resets）。 */
+  quotaResets: boolean;
 }
 
 export function readConfigCapabilities(
@@ -98,5 +102,7 @@ export function readConfigCapabilities(
     nodeMetrics: capabilities["node-metrics"] === true,
     billing: capabilities["billing"] === true,
     serviceStatus: capabilities["service-status"] === true,
+    portalAccess: capabilities["portal-access"] === true,
+    quotaResets: capabilities["quota-resets"] === true,
   };
 }

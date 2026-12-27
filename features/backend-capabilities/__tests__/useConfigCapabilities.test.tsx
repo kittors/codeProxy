@@ -40,6 +40,8 @@ describe("useConfigCapabilities", () => {
       nodeMetrics: false,
       billing: false,
       serviceStatus: false,
+      portalAccess: false,
+      quotaResets: false,
     });
   });
 

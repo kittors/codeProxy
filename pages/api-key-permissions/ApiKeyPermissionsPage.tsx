@@ -28,9 +28,12 @@ import {
   useToast,
   type MultiSelectOption,
 } from "@code-proxy/ui";
+import { useOptionalAuth } from "@app/providers/AuthProvider";
+import { useConfigCapabilities } from "@features/backend-capabilities";
 import { PolicyBadges, QuotaUsageCell, formatAccessPolicyError, formatQuotaAmount } from "@features/access-policy";
 import { useApiKeyPermissionOptions } from "@features/api-key-restrictions";
 import { formatQuotaValidationError } from "@features/period-spending";
+import { PortalAccessButton } from "@features/portal-access";
 import { PermissionProfileFormModal } from "./PermissionProfileFormModal";
 import {
   boundProfileCount,
@@ -70,6 +73,15 @@ function ScopeLine({ profile }: { profile: ApiKeyPermissionProfile }) {
       {parts.length > 0 ? parts.join(" · ") : t("access_policy.scope_unrestricted")}
     </p>
   );
+}
+
+/** 旧后端没有按模板开关门户功能的接口，没声明就不显示入口。 */
+function PortalFeatures() {
+  const auth = useOptionalAuth();
+  const state = useConfigCapabilities();
+  if (state.status !== "ready" || !state.capabilities.portalAccess) return null;
+  if (!(auth?.can("tenant_settings.read") ?? true)) return null;
+  return <PortalAccessButton canWrite={auth?.can("tenant_settings.write") ?? true} />;
 }
 
 /**
@@ -224,6 +236,7 @@ export function ApiKeyPermissionsPage() {
               <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
               {t("api_key_permissions_page.refresh")}
             </Button>
+            <PortalFeatures />
             <Button variant="primary" onClick={() => openEditor(emptyDraft())}>
               <Plus size={16} />
               {t("api_key_permissions_page.create")}

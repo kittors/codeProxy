@@ -9689,6 +9689,96 @@
     "prev_page": "上一页",
     "next_page": "下一页",
     "page_of": "{{page}} / {{pages}}",
+    "resets": {
+      "today": "今天",
+      "headline": {
+        "none": "Codex 最近没有重置额度",
+        "rolling": "Codex 正在重置额度",
+        "today": "Codex 今天重置了额度",
+        "today_at": "Codex 今天 {{time}} 重置了额度",
+        "yesterday": "Codex 昨天重置了额度",
+        "yesterday_at": "Codex 昨天 {{time}} 重置了额度",
+        "days": "Codex 上次重置额度是 {{count}} 天前"
+      },
+      "echo": {
+        "rolling": "账号池已有 {{percent}}% 回满，其余一般一两个小时内到。",
+        "full": "账号池里的账号都回满了。",
+        "part": "账号池里 {{percent}}% 的账号回满了。",
+        "waiting": "官方说已经完成，账号池还没看到回满。",
+        "official": "官方已确认。",
+        "owner": "由 Codex 雷达站长确认。"
+      },
+      "due": "按正常周期，账号池 {{time}} 起陆续恢复。",
+      "upcoming": "官方预告还会重置一次，没说时间",
+      "upcoming_by": "官方预告最迟{{time}} 再重置",
+      "upcoming_late": "预告在 {{time}} 前重置，还没确认完成",
+      "strip_total": "近三周重置 {{count}} 次",
+      "strip_cards": "发重置卡 {{count}} 次",
+      "day_none": "没有重置",
+      "day_direct": "重置了额度",
+      "day_card": "发了一张重置卡",
+      "day_pool": "{{time}} 重置，{{percent}}% 的账号回满",
+        "day_pool_all": "{{time}} 重置，账号全部回满",
+      "kind": {
+        "direct": "额度重置",
+        "card": "发放重置卡"
+      },
+      "row_pool": "{{time}} 到账，{{percent}}% 的账号回满",
+        "row_pool_all": "{{time}} 到账，账号全部回满",
+      "confirmed": {
+        "official": "官方确认",
+        "owner": "站长确认"
+      },
+      "original": "查看原帖",
+      "not_yours": "这里说的是 Codex 官方给账号的额度，你自己的限额不受影响。",
+      "source": "消息来自 Codex 雷达",
+      "checked": "（{{time}} 读取）",
+      "stale": "（{{time}} 之后没读到新内容）",
+      "show_list": "看每一次",
+      "hide_list": "收起"
+    },
+    "access": {
+      "title": "门户功能",
+      "desc": "按权限模板决定用户在门户和 Key 查询页能用哪些功能。",
+      "roles": "权限模板",
+      "default": "默认",
+      "accounts": "{{count}} 个账号",
+      "different": "{{count}} 项不同",
+      "default_desc": "没绑模板的 {{count}} 个账号按这里来；模板里没单独设置的功能也跟着这里走。",
+      "role_desc": "{{count}} 个账号绑了这个模板。没单独设置的功能跟着「默认」走。",
+      "own": "单独设置",
+      "others": "{{count}} 个模板不同",
+      "follow_default": "改回跟随默认",
+      "words_elsewhere": "敏感词按账号授权，在「内容审核」的「敏感词」里设置。",
+      "saved": "已保存，用户刷新页面后生效",
+      "feature": {
+        "quota-resets": "Codex 额度重置",
+        "service-status": "服务状态与账号池",
+        "manage-keys": "自己管理 Key",
+        "privacy-masking": "隐私脱敏记录",
+        "billing": "充值续费"
+      },
+      "feature_desc": {
+        "quota-resets": "Codex 官方有没有提前回满额度、什么时候到的、有没有预告。",
+        "service-status": "每家上游是否正常、账号池还剩多少。公告不受影响，始终显示。",
+        "manage-keys": "新建、修改、更换、删除自己的 Key，用重置次数恢复额度。关掉后只能查看和复制。",
+        "privacy-masking": "看自己的请求里哪些内容被遮住了。关掉只是不给看，遮盖照常进行。",
+        "billing": "看套餐、下单付款。已有的订单始终能查。"
+      },
+      "not_ready": {
+        "service-status": "还没公开服务状态，用户现在看不到。先到「门户账号」页的「门户状态与公告」里公开。",
+        "billing": "还没开通自助充值，用户现在看不到。先到「支付与收款」里开通。"
+      },
+      "feed": {
+        "wave": "账号池最近一次提前回满：{{time}}，{{count}}/{{total}} 个账号",
+        "no_wave": "账号池最近八天没有提前回满，一共 {{count}} 个 Codex 账号",
+        "no_accounts": "没有 Codex 账号，用户只能看到官方消息",
+        "idle": "有人能看之后，才开始读 Codex 雷达的公开页面",
+        "pending": "正在读 Codex 雷达的公开页面",
+        "checked": "Codex 雷达的公开页面 {{time}} 读过",
+        "failed": "{{time}} 没读到 Codex 雷达的公开页面，用户看到的是上一次的内容"
+      }
+    },
     "publish": {
       "title": "门户状态与公告",
       "desc": "登录门户的用户和用 Key 查用量的人会在用量页看到。",
@@ -9753,6 +9843,7 @@
       "another": "再建一把",
       "another_hint": "每台电脑、每个工具各用一把，花费就能分开看。",
       "no_limit": "没有单独设限，和其他 Key 共用账号额度。",
+      "managed": "Key 由管理员统一管理。要新建、修改或更换，请联系管理员。",
       "address_hint": "在工具里填 Key 的地方，还要填这个地址。"
     },
     "models": {

@@ -5,6 +5,7 @@ import { serviceStatusSettingsApi, type ServiceStatusSettings } from "@code-prox
 import { Button, Callout, Modal, SettingRow, Skeleton, Textarea, ToggleSwitch, useToast } from "@code-proxy/ui";
 import { Activity } from "@code-proxy/ui/icons";
 import { useConfigCapabilities } from "@features/backend-capabilities";
+import { PortalAccessButton } from "@features/portal-access";
 
 type Draft = Pick<ServiceStatusSettings, "enabled" | "show_pools" | "notice">;
 
@@ -149,29 +150,34 @@ function PortalStatusDialog({ canWrite, onClose }: { canWrite: boolean; onClose:
   );
 }
 
-function DeclaredPortalStatusSettings({ canWrite }: { canWrite: boolean }) {
+function DeclaredPortalSettings({ canWrite }: { canWrite: boolean }) {
   const { t } = useTranslation();
-  const capabilities = useConfigCapabilities();
+  const state = useConfigCapabilities();
   const [open, setOpen] = useState(false);
-  // 旧后端没有这个接口：没声明就不显示入口，也不发请求。
-  if (capabilities.status !== "ready" || !capabilities.capabilities.serviceStatus) return null;
+  // 旧后端没有这些接口：没声明就不显示入口，也不发请求。
+  const { serviceStatus, portalAccess } =
+    state.status === "ready" ? state.capabilities : { serviceStatus: false, portalAccess: false };
+  if (!serviceStatus && !portalAccess) return null;
   return (
-    <>
-      <Button size="sm" className="self-start sm:ml-auto" onClick={() => setOpen(true)}>
-        <Activity size={14} aria-hidden="true" />
-        {t("portal_desk.publish.title")}
-      </Button>
+    <div className="flex flex-wrap gap-2 self-start sm:ml-auto sm:flex-nowrap">
+      {portalAccess ? <PortalAccessButton size="sm" canWrite={canWrite} /> : null}
+      {serviceStatus ? (
+        <Button size="sm" onClick={() => setOpen(true)}>
+          <Activity size={14} aria-hidden="true" />
+          {t("portal_desk.publish.title")}
+        </Button>
+      ) : null}
       {open ? <PortalStatusDialog canWrite={canWrite} onClose={() => setOpen(false)} /> : null}
-    </>
+    </div>
   );
 }
 
 /**
- * 用户页上的「门户状态与公告」：决定登录门户的用户和拿 Key 查用量的人能看到什么。默认都不公开，
- * 账号池剩多少属于运营信息，单独一个开关。
+ * 用户页上管门户的两个入口。「门户功能」决定哪些用户能用什么；「门户状态与公告」决定公开的内容，
+ * 默认都不公开，账号池剩多少属于运营信息，单独一个开关。
  */
-export function PortalStatusSettings() {
+export function PortalSettings() {
   const auth = useOptionalAuth();
   if (!(auth?.can("tenant_settings.read") ?? true)) return null;
-  return <DeclaredPortalStatusSettings canWrite={auth?.can("tenant_settings.write") ?? true} />;
+  return <DeclaredPortalSettings canWrite={auth?.can("tenant_settings.write") ?? true} />;
 }

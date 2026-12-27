@@ -115,4 +115,45 @@ describe("ManageKeysTabContent", () => {
     expect(off.getAttribute("style")).toBeNull();
     expect(within(off).getByText(t("common.disabled"))).toHaveClass("dk-tag-stamp");
   });
+
+  test("a user whose administrator manages the keys can still look and copy, not change", () => {
+    const row = normalizeEndUserAPIKey({
+      id: "k1",
+      tenant_id: "t1",
+      end_user_id: "user-1",
+      name: "laptop",
+      key_masked: "sk-****1111",
+      disabled: false,
+      is_default: false,
+      "quota-limits": emptyQuotaMatrix(),
+      "model-rules": [],
+    });
+    const view = (manageable: boolean) => (
+      <ThemeProvider>
+        <ToastProvider>
+          <ManageKeysTabContent
+            t={t}
+            keys={[row]}
+            account={null}
+            accessPolicy
+            manageable={manageable}
+            onRefresh={vi.fn()}
+            onCreate={vi.fn()}
+            onRotate={vi.fn()}
+            onDelete={vi.fn()}
+            onEdit={vi.fn()}
+            onResetPeriodSpending={vi.fn()}
+          />
+        </ToastProvider>
+      </ThemeProvider>
+    );
+    const names = () => screen.getAllByRole("button").map((item) => item.getAttribute("aria-label") ?? item.textContent);
+    const { rerender } = render(view(true));
+    const all = names();
+    rerender(view(false));
+    expect(screen.getByText(t("portal_desk.keys.managed"))).toBeInTheDocument();
+    expect(screen.queryByText(t("apikey_lookup.create_key"))).not.toBeInTheDocument();
+    expect(names().length).toBeLessThan(all.length);
+    expect(names().some((name) => /copy/i.test(name ?? ""))).toBe(true);
+  });
 });

@@ -15,6 +15,7 @@ import {
   RangeSwitch,
   RequestLedger,
   ServiceNotice,
+  ResetPanel,
   ServicePanel,
   SpendSection,
   buildQuotaReadings,
@@ -29,6 +30,7 @@ import {
   useIsPhone,
   useQuietRefresh,
   useScrubKeyFromUrl,
+  useQuotaResets,
   useServiceStatus,
   type DeskNavItem,
 } from "@features/portal-desk";
@@ -403,7 +405,9 @@ export function ApiKeyUsagePage() {
       recentDaily: recentDailySpend(chartData?.heatmap_series, now),
     };
   }, [chartData, now]);
-  const [status, readStatus] = useServiceStatus(queriedKey && lastUpdatedAt !== null ? { apiKey: queriedKey, portal: false } : null);
+  const publicSubject = queriedKey && lastUpdatedAt !== null ? { apiKey: queriedKey, portal: false } : null;
+  const [status, readStatus] = useServiceStatus(publicSubject);
+  const [resets, readResets] = useQuotaResets(publicSubject);
 
   // 一次都没查成功过（Key 无效、网络不通）就留在输入页，把原因说在那里；别进到一个空的结果页。
   const settled = Boolean(queriedKey) && lastUpdatedAt !== null && quotaReady;
@@ -428,6 +432,7 @@ export function ApiKeyUsagePage() {
   /** 下拉刷新：把当前标签整页重读一遍。 */
   const pullRefresh = async () => {
     readStatus();
+    readResets();
     if (activeTab === "billing") return (await billingRef.current?.refresh()) ?? true;
     return (await Promise.all([readDeck(), readLedger()])).every(Boolean);
   };
@@ -534,6 +539,7 @@ export function ApiKeyUsagePage() {
                 </div>
                 {status?.enabled ? <ServicePanel status={status} /> : null}
               </div>
+              {resets ? <ResetPanel resets={resets} now={now} /> : null}
               <SpendSection
                 data={chartData}
                 loading={chartLoading || (loading && !chartData)}

@@ -1,12 +1,13 @@
 import type { ApiKeyLookupTab } from "./tabs";
 
 /**
- * 门户账号从 /v0/portal/auth/me 拿到的、和标签有关的两件事。
+ * 门户账号从 /v0/portal/auth/me 拿到的权限。
  *
  * - 敏感词：只给管理员允许的账号。
  * - 隐私脱敏：后端在 capabilities 里声明了 `privacy-masking` 就有这个标签，而且一律只读——要不要
  *   脱敏、遮什么由管理员决定，门户只让用户知道脱敏怎么做、自己的请求遮了什么。旧后端不声明，也没有
  *   门户脱敏接口，就既不给标签、也不发任何请求——面板会自动更新到仍是旧后端的部署上。
+ * - 其余按管理员给权限模板设的开关（features）。旧后端没有这些开关，原有的功能一律可用。
  */
 export interface PortalGrants {
   words: boolean;
@@ -14,20 +15,45 @@ export interface PortalGrants {
   privacyMasking: boolean;
   /** 后端与当前租户开放了自助支付充值。 */
   billing: boolean;
+  /** 新建、修改、更换、删除自己的 Key。没有时仍能看到和复制。 */
+  manageKeys: boolean;
+  /** 看 Codex 额度重置的消息。 */
+  quotaResets: boolean;
 }
 
-export const NO_PORTAL_GRANTS: PortalGrants = { words: false, privacyMasking: false, billing: false };
+export const NO_PORTAL_GRANTS: PortalGrants = {
+  words: false,
+  privacyMasking: false,
+  billing: false,
+  manageKeys: true,
+  quotaResets: false,
+};
 
 /** 字段缺省按旧后端处理（单测里 me() 的假数据也常常不带它们）。 */
 export const portalGrantsOf = (me: {
   wordPolicyAllowed?: boolean;
   privacyMasking?: boolean;
   billingEnabled?: boolean;
+  features?: Record<string, boolean> | null;
 }): PortalGrants => ({
   words: me.wordPolicyAllowed === true,
-  privacyMasking: me.privacyMasking === true,
+  privacyMasking: me.privacyMasking === true && me.features?.["privacy-masking"] !== false,
   billing: me.billingEnabled === true,
+  manageKeys: me.features?.["manage-keys"] !== false,
+  quotaResets: me.features?.["quota-resets"] === true,
 });
+
+/**
+ * 服务状态、额度重置这类公开数据按谁的身份去读：登录了就是账号，没登录就是查询的那把 Key。
+ * 账号还没改初始密码时后端什么都不给，先不问。
+ */
+export function publicSubjectOf(
+  user: { id: string; must_change_password?: boolean } | null,
+  queriedKey: string,
+): { apiKey: string; portal: boolean; accountId?: string } | null {
+  if (user) return user.must_change_password ? null : { apiKey: "", portal: true, accountId: user.id };
+  return queriedKey ? { apiKey: queriedKey, portal: false } : null;
+}
 
 /** 当前账号还有没有这个标签：退出、切换账号、权限被收回后不再停在没有的标签上。 */
 export function portalTabAvailable(
