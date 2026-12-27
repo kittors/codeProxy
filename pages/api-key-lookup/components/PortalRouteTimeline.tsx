@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { formatDurationMs } from "@code-proxy/domain";
 import { Tag, type TagTone } from "@code-proxy/ui";
-import { fetchPortalLogRoute, type PortalRouteAttempt, type PortalRouteTrace } from "../api";
+import { fetchPortalLogRoute, type PortalRouteAttempt, type PortalRouteTrace } from "@features/portal-desk/data/publicUsageApi";
 
 const KNOWN_REASONS = new Set([
   "rate_limited",

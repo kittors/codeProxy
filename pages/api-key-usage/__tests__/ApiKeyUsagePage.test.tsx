@@ -1,5 +1,6 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import i18n from "@code-proxy/i18n";
 import { ThemeProvider } from "@code-proxy/ui";
@@ -9,6 +10,8 @@ import { ApiKeyUsagePage } from "../ApiKeyUsagePage";
 const mocks = vi.hoisted(() => ({
   fetchPublicLogs: vi.fn(),
   fetchPublicUsageSummary: vi.fn(),
+  fetchPublicChartData: vi.fn(),
+  fetchServiceStatus: vi.fn(),
   apiKeyBillingApi: {
     overview: vi.fn(),
     createOrder: vi.fn(),
@@ -22,20 +25,29 @@ vi.mock("@code-proxy/api-client", async (importOriginal) => ({
   apiKeyBillingApi: mocks.apiKeyBillingApi,
 }));
 
-vi.mock("../../api-key-lookup/api", () => ({
+vi.mock("@features/portal-desk/data/publicUsageApi", () => ({
   fetchPublicLogs: mocks.fetchPublicLogs,
   fetchPublicUsageSummary: mocks.fetchPublicUsageSummary,
+  fetchPublicChartData: mocks.fetchPublicChartData,
+}));
+
+vi.mock("@features/portal-desk/data/serviceStatusApi", () => ({
+  fetchServiceStatus: mocks.fetchServiceStatus,
 }));
 
 function renderPage() {
   return render(
-    <ThemeProvider>
-      <ToastProvider>
-        <ApiKeyUsagePage />
-      </ToastProvider>
-    </ThemeProvider>,
+    <MemoryRouter>
+      <ThemeProvider>
+        <ToastProvider>
+          <ApiKeyUsagePage />
+        </ToastProvider>
+      </ThemeProvider>
+    </MemoryRouter>,
   );
 }
+
+const keyInput = () => screen.getByLabelText(i18n.t("apikey_lookup.api_key_label"));
 
 describe("ApiKeyUsagePage", () => {
   beforeEach(async () => {
@@ -44,6 +56,15 @@ describe("ApiKeyUsagePage", () => {
     window.localStorage.clear();
     mocks.fetchPublicLogs.mockReset();
     mocks.fetchPublicUsageSummary.mockReset();
+    mocks.fetchPublicChartData.mockReset();
+    mocks.fetchPublicChartData.mockResolvedValue({
+      daily_series: [],
+      heatmap_series: [],
+      model_distribution: [],
+      api_key_distribution: [],
+    });
+    mocks.fetchServiceStatus.mockReset();
+    mocks.fetchServiceStatus.mockResolvedValue(null);
     mocks.apiKeyBillingApi.overview.mockReset();
     mocks.apiKeyBillingApi.createOrder.mockReset();
     mocks.apiKeyBillingApi.listOrders.mockReset();
@@ -91,33 +112,20 @@ describe("ApiKeyUsagePage", () => {
     });
   });
 
-  test("opens a key modal, stores the key in localStorage, and supports logout", async () => {
+  test("takes the key on the page itself, remembers it, and signs out", async () => {
     renderPage();
 
     expect(screen.getByTestId("apikey-usage-header")).toHaveTextContent("API 密钥用量查询");
-    expect(screen.getByTestId("apikey-usage-empty")).toBeInTheDocument();
-    expect(screen.getByPlaceholderText(/输入 API 密钥|Enter API Key/i)).toBeInTheDocument();
-
-    await userEvent.type(screen.getByPlaceholderText(/输入 API 密钥|Enter API Key/i), "sk-demo");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await userEvent.type(keyInput(), "sk-demo");
     await userEvent.click(screen.getByTestId("apikey-usage-submit"));
 
-    await waitFor(() => {
-      expect(mocks.fetchPublicLogs).toHaveBeenCalled();
-    });
-    expect(mocks.fetchPublicLogs.mock.calls[0][0]).toMatchObject({
-      apiKey: "sk-demo",
-      page: 1,
-    });
-    expect(await screen.findByText("请求日志")).toBeInTheDocument();
-    expect(screen.getByText("张军宝")).toBeInTheDocument();
-    expect(screen.queryByText("使用统计")).not.toBeInTheDocument();
-    expect(screen.queryByRole("columnheader", { name: /KEY 名称|Key name/i })).not.toBeInTheDocument();
-    await waitFor(() => {
-      expect(mocks.fetchPublicUsageSummary).toHaveBeenCalledWith(
-        expect.objectContaining({ apiKey: "sk-demo" }),
-      );
-    });
-    expect(await screen.findByTestId("apikey-lookup-logs-quota")).toBeInTheDocument();
+    expect(await screen.findByTestId("portal-ledger")).toHaveTextContent("gpt-test");
+    expect(mocks.fetchPublicLogs.mock.calls[0][0]).toMatchObject({ apiKey: "sk-demo", page: 1 });
+    expect(mocks.fetchPublicUsageSummary).toHaveBeenCalledWith(expect.objectContaining({ apiKey: "sk-demo" }));
+    // 水箱给出今天还剩多少；页头是这把 Key 的名字。
+    expect(screen.getByTestId("portal-quota")).toHaveTextContent("8.75");
+    expect(screen.getByTestId("apikey-usage-key-menu")).toHaveTextContent("张军宝");
     expect(JSON.parse(window.localStorage.getItem("apiKeyUsage.lastApiKey.v1") || "{}")).toEqual({
       apiKey: "sk-demo",
       name: "张军宝",
@@ -125,25 +133,69 @@ describe("ApiKeyUsagePage", () => {
 
     await userEvent.click(screen.getByTestId("apikey-usage-key-menu"));
     await userEvent.click(await screen.findByTestId("apikey-usage-logout"));
-
     expect(window.localStorage.getItem("apiKeyUsage.lastApiKey.v1")).toBeNull();
     expect(await screen.findByTestId("apikey-usage-empty")).toBeInTheDocument();
-    expect(screen.getByPlaceholderText(/输入 API 密钥|Enter API Key/i)).toBeInTheDocument();
+    expect(keyInput()).toHaveValue("");
   });
 
-  test("flags an empty key in place, and the dialog can be dismissed and reopened", async () => {
+  test("flags an empty key in place", async () => {
     renderPage();
-
-    const dialog = screen.getByRole("dialog", { name: "输入 API 密钥" });
     await userEvent.click(screen.getByTestId("apikey-usage-submit"));
     expect(mocks.fetchPublicLogs).not.toHaveBeenCalled();
-    expect(within(dialog).getByText("这一项必填")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("这一项必填");
+    await waitFor(() => expect(keyInput()).toHaveFocus());
+    expect(keyInput()).toBeInvalid();
+  });
 
-    // 没有已查询的 Key 时也能关掉：顶栏和空状态都有入口再打开。
-    await userEvent.click(within(dialog).getByRole("button", { name: "关闭" }));
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-    await userEvent.click(screen.getByTestId("apikey-usage-open-modal"));
-    expect(await screen.findByRole("dialog", { name: "输入 API 密钥" })).toBeInTheDocument();
+  test("an unknown key stays on the entry page with the reason and is not remembered", async () => {
+    mocks.fetchPublicLogs.mockResolvedValue({
+      items: [],
+      total: 0,
+      page: 1,
+      size: 50,
+      stats: { total: 0, success_rate: 0, total_tokens: 0, total_cost: 0 },
+      filters: { api_key_ids: [], api_key_id_names: {}, models: [], channels: [], statuses: [] },
+    });
+    mocks.fetchPublicUsageSummary.mockResolvedValue({ found: false });
+    renderPage();
+    await userEvent.type(keyInput(), "sk-typo");
+    await userEvent.click(screen.getByTestId("apikey-usage-submit"));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(i18n.t("portal_desk.entry.key_not_found"));
+    expect(screen.getByTestId("apikey-usage-empty")).toBeInTheDocument();
+    expect(screen.queryByTestId("portal-ledger")).not.toBeInTheDocument();
+    expect(window.localStorage.getItem("apiKeyUsage.lastApiKey.v1")).toBeNull();
+  });
+
+  test("a disabled key still shows its history, and says that it is off", async () => {
+    mocks.fetchPublicUsageSummary.mockResolvedValue({ found: false });
+    window.localStorage.setItem("apiKeyUsage.lastApiKey.v1", JSON.stringify({ apiKey: "sk-off" }));
+    renderPage();
+    expect(await screen.findByText(i18n.t("portal_desk.key_disabled"))).toBeInTheDocument();
+    expect(screen.getByTestId("portal-ledger")).toHaveTextContent("gpt-test");
+  });
+
+  test("shows the published service state and the operator's notice next to the balance", async () => {
+    mocks.fetchServiceStatus.mockResolvedValue({
+      enabled: true,
+      pools: true,
+      notice: "今晚 23:00 维护 10 分钟",
+      state: "degraded",
+      vendors: [
+        {
+          id: "codex",
+          state: "degraded",
+          window_minutes: 15,
+          success_rate: 91,
+          hours: [],
+          pools: [{ window_key: "5h", window_seconds: 18_000, remaining_percent: 42 }],
+        },
+      ],
+    });
+    window.localStorage.setItem("apiKeyUsage.lastApiKey.v1", JSON.stringify({ apiKey: "sk-demo" }));
+    renderPage();
+    expect(await screen.findByTestId("portal-service-notice")).toHaveTextContent("今晚 23:00 维护 10 分钟");
+    expect(screen.getByTestId("portal-service-status")).toHaveTextContent("42%");
   });
 
   test("restores the last API key from localStorage", async () => {
@@ -161,11 +213,12 @@ describe("ApiKeyUsagePage", () => {
       apiKey: "sk-restored",
       page: 1,
     });
-    expect(await screen.findByText("张军宝")).toBeInTheDocument();
+    expect(await screen.findByTestId("portal-ledger")).toBeInTheDocument();
+    expect(screen.getByTestId("apikey-usage-key-menu")).toHaveTextContent("张军宝");
     expect(screen.queryByTestId("apikey-usage-empty")).not.toBeInTheDocument();
   });
 
-  test("shows subscription expiry banner, billing tab, plans, and payment history for a bound key", async () => {
+  test("shows when the subscription ends, the billing tab, plans, and payment history for a bound key", async () => {
     const expiresIso = new Date(Date.now() + 34 * 24 * 3600 * 1000).toISOString();
     mocks.apiKeyBillingApi.overview.mockResolvedValue({
       enabled: true,
@@ -294,17 +347,12 @@ describe("ApiKeyUsagePage", () => {
     );
     renderPage();
 
-    // Expiry banner and Billing tab appear immediately without leaving the usage page.
-    expect(await screen.findByTestId("apikey-usage-billing-banner")).toHaveTextContent(/剩余约 34 天/);
-    expect(screen.getByRole("tab", { name: "充值续费" })).toBeInTheDocument();
-    const navTablist = screen.getAllByRole("tablist")[0];
-    expect(within(navTablist).getAllByRole("tab").map((el) => el.textContent)).toEqual([
-      "请求日志",
-      "充值续费",
-    ]);
+    // The expiry date sits on the quota deck, with the way to renew right next to it.
+    expect(await screen.findByTestId("portal-expiry")).toHaveTextContent(/34 天/);
+    const nav = screen.getByTestId("portal-nav");
+    expect(within(nav).getAllByRole("tab").map((el) => el.textContent)).toEqual(["用量", "充值续费"]);
 
-    // Click shortcut button to enter Billing tab and view plans + historical payment records.
-    await userEvent.click(screen.getByRole("button", { name: /套餐与充值/ }));
+    await userEvent.click(screen.getByTestId("apikey-usage-renew"));
     expect(await screen.findByText("codex 套餐1")).toBeInTheDocument();
     expect(await screen.findByText("ORD20261026120000MANUAL01")).toBeInTheDocument();
     expect(screen.getByText("¥400.00")).toBeInTheDocument();

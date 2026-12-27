@@ -126,6 +126,8 @@ export function PlanPickerPanel({
                 }
               }}
               className={cn(
+                // billing-plan：对外查询页按自己的外观画这几张卡（portal-desk/styles/shared.css）。
+                "billing-plan",
                 surface({ tone: "card", radius: "xl", bordered: !active }),
                 "group relative flex text-left transition-[background-color,box-shadow] duration-150",
                 isSinglePlan

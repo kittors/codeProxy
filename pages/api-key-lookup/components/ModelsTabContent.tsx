@@ -1,355 +1,243 @@
-import { useCallback, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Check, Copy, Layers, Search, Store } from "@code-proxy/ui/icons";
-import { VendorIcon } from "@code-proxy/assets";
-import {
-  Callout,
-  Card,
-  EmptyState,
-  NumberFlow,
-  Tabs,
-  TabsList,
-  TabsTrigger,
-  Tag,
-  TextInput,
-  copyTextToClipboard,
-  iconHueClass,
-  useToast,
-  SectionLoader,
-} from "@code-proxy/ui";
+import { Callout, SectionLoader, copyTextToClipboard, useToast } from "@code-proxy/ui";
+import { Check, Copy, Search } from "@code-proxy/ui/icons";
 import { formatModelPriceAmount, hasModelPricing } from "@features/model-availability";
-import {
-  buildModelVendorStats,
-  getModelVendorKey,
-  ModelOwnerTag,
-  ModelVendorTile,
-  type ModelVendorKey,
-} from "@features/model-tags";
+import { buildModelVendorStats, getModelVendorKey, type ModelVendorKey } from "@features/model-tags";
+import { RefreshButton, vendorTint, VendorMark } from "@features/portal-desk";
+import type { PublicModelItem } from "@features/portal-desk/data/publicUsageApi";
 import { ModelCapabilityBadges } from "../../models/components/ModelCapabilityBadges";
-import type { PublicModelItem } from "../api";
 
 type VendorFilter = "all" | ModelVendorKey;
 
-/** 一项价格：标签 + 等宽数值。没有定价的项数值淡一档，不再各套一个描边小框。 */
-function PriceChip({
-  label,
-  value,
-  muted = false,
-}: {
-  label: string;
-  value: string;
-  muted?: boolean;
-}) {
-  return (
-    <div className="min-w-0">
-      <div className="text-2xs font-medium text-sn-label3">{label}</div>
-      <div
-        className={[
-          "mt-0.5 truncate font-mono text-xs font-semibold tabular-nums",
-          muted ? "text-sn-label3" : "text-sn-label",
-        ].join(" ")}
-      >
-        {value}
-      </div>
-    </div>
-  );
-}
+/** 厂商键是小写的代号；这里给人看，用他们自己的写法。表里没有的照原样显示。 */
+const MAKER_NAMES: Partial<Record<ModelVendorKey, string>> = {
+  gpt: "GPT",
+  claude: "Claude",
+  gemini: "Gemini",
+  deepseek: "DeepSeek",
+  qwen: "Qwen",
+  kimi: "Kimi",
+  llama: "Llama",
+  mistral: "Mistral",
+  glm: "GLM",
+  minimax: "MiniMax",
+  grok: "Grok",
+  hunyuan: "Hunyuan",
+  mimo: "MiMo",
+};
 
-/* 价格区与卡片正文用 1px 极细线分隔，保持卡片通透纯白/深石墨底色。 */
-const PRICE_GRID = "border-t border-sn-line pt-2";
+const price = (amount: number): string | null =>
+  Number.isFinite(amount) && amount > 0 ? `$${formatModelPriceAmount(amount)}` : null;
 
-function formatPriceCell(amount: number, notPriced: string): string {
-  if (!Number.isFinite(amount) || amount <= 0) return notPriced;
-  return `$${formatModelPriceAmount(amount)}`;
-}
-
-function ModelPlazaCard({ model, onCopied }: { model: PublicModelItem; onCopied: (ok: boolean) => void }) {
+function Price({ label, amount }: { label: string; amount: number }) {
   const { t } = useTranslation();
-  const [copied, setCopied] = useState(false);
-  const priced = hasModelPricing(model.pricing);
-  const notPriced = t("model_plaza.not_priced");
-
-  const handleCopy = () => {
-    void copyTextToClipboard(model.id).then((ok) => {
-      onCopied(ok);
-      if (!ok) return;
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1500);
-    });
-  };
-
-  const priceGrid =
-    model.pricing.mode === "call" ? (
-      <div className={`grid grid-cols-1 gap-1.5 ${PRICE_GRID}`}>
-        <PriceChip
-          label={t("model_plaza.price_per_call")}
-          value={formatPriceCell(model.pricing.pricePerCall, notPriced)}
-          muted={model.pricing.pricePerCall <= 0}
-        />
-      </div>
-    ) : (
-      <div className={`grid grid-cols-3 gap-3 ${PRICE_GRID}`}>
-        <PriceChip
-          label={t("model_plaza.input_price")}
-          value={formatPriceCell(model.pricing.inputPricePerMillion, notPriced)}
-          muted={model.pricing.inputPricePerMillion <= 0}
-        />
-        <PriceChip
-          label={t("model_plaza.output_price")}
-          value={formatPriceCell(model.pricing.outputPricePerMillion, notPriced)}
-          muted={model.pricing.outputPricePerMillion <= 0}
-        />
-        <PriceChip
-          label={t("model_plaza.cache_price")}
-          value={formatPriceCell(
-            model.pricing.cacheReadPricePerMillion > 0
-              ? model.pricing.cacheReadPricePerMillion
-              : model.pricing.cachedPricePerMillion,
-            notPriced,
-          )}
-          muted={
-            model.pricing.cacheReadPricePerMillion <= 0 && model.pricing.cachedPricePerMillion <= 0
-          }
-        />
-      </div>
-    );
-
+  const value = price(amount);
   return (
-    <div data-testid="apikey-lookup-model-card" className="h-full min-h-[220px] min-w-0">
-      <Card
-        padding="compact"
-        bodyClassName="mt-0 flex h-full min-h-[196px] min-w-0 flex-col"
-        className="group h-full min-w-0 overflow-hidden transition-shadow hover:shadow-sn-lift"
-      >
-        <div className="flex items-start gap-3">
-          <ModelVendorTile modelId={model.id} />
-          <div className="min-w-0 flex-1">
-            <div className="flex items-start gap-2">
-              <div className="min-w-0 flex-1">
-                <h3
-                  className="truncate font-mono text-sm font-semibold text-sn-label"
-                  title={model.id}
-                >
-                  {model.id}
-                </h3>
-                {model.ownedBy ? (
-                  <ModelOwnerTag owner={model.ownedBy} className="mt-1" />
-                ) : (
-                  <p className="mt-0.5 truncate text-2xs text-sn-label3">
-                    {t("model_plaza.no_owner")}
-                  </p>
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={handleCopy}
-                className="inline-flex shrink-0 items-center justify-center rounded-md p-1.5 text-sn-label3 opacity-100 transition hover:bg-sn-hover hover:text-sn-label sm:opacity-0 sm:group-hover:opacity-100"
-                title={t("model_plaza.copy_id")}
-                aria-label={t("model_plaza.copy_id")}
-              >
-                {copied ? (
-                  <Check size={14} className="text-emerald-500" />
-                ) : (
-                  <Copy size={14} className={`text-sn-label3 ${iconHueClass(Copy)}`} />
-                )}
-              </button>
-            </div>
-            <div className="mt-1.5">
-              <ModelCapabilityBadges
-                model={{
-                  id: model.id,
-                  inputModalities: model.inputModalities,
-                  outputModalities: model.outputModalities,
-                  supportsVision: model.supportsVision,
-                }}
-                size="sm"
-                showUnknown={false}
-              />
-            </div>
-          </div>
-        </div>
+    <span role="cell" className="dk-price" data-none={value ? undefined : ""}>
+      <span className="dk-cap">{label}</span>
+      {value ?? t("model_plaza.not_priced")}
+    </span>
+  );
+}
 
-        <div className="mt-3 min-h-10 min-w-0 flex-1" data-testid="model-description-space">
-          <p
-            className="line-clamp-2 break-words text-xs leading-5 text-sn-label3"
-            data-testid="model-description-clamp"
+/** 价目表里的一行：名字（点一下就复制）、能力、说明，右边三档价格。 */
+function ModelRow({ model }: { model: PublicModelItem }) {
+  const { t } = useTranslation();
+  const { notify } = useToast();
+  const [copied, setCopied] = useState(false);
+  const { pricing } = model;
+  const cache = pricing.cacheReadPricePerMillion > 0 ? pricing.cacheReadPricePerMillion : pricing.cachedPricePerMillion;
+  return (
+    <div role="row" className="dk-menu-row" data-testid="apikey-lookup-model-card">
+      <div role="cell" className="dk-menu-what">
+        <div className="dk-menu-name">
+          <button
+            type="button"
+            data-done={copied ? "" : undefined}
+            aria-label={t("portal_desk.models.copy", { model: model.id })}
+            onClick={() => {
+              void copyTextToClipboard(model.id).then((ok) => {
+                if (!ok) {
+                  notify({ type: "error", message: t("notification.copy_failed") });
+                  return;
+                }
+                setCopied(true);
+                window.setTimeout(() => setCopied(false), 1500);
+              });
+            }}
           >
-            {model.description?.trim() ? model.description : t("model_plaza.no_description")}
+            <span>{model.id}</span>
+            {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+          </button>
+          {copied ? (
+            <small role="status">{t("model_plaza.copied")}</small>
+          ) : (
+            <ModelCapabilityBadges
+              model={{
+                id: model.id,
+                inputModalities: model.inputModalities,
+                outputModalities: model.outputModalities,
+                supportsVision: model.supportsVision,
+              }}
+              size="sm"
+              showUnknown={false}
+              tagClassName="dk-can"
+            />
+          )}
+        </div>
+        {model.description?.trim() ? (
+          <p className="line-clamp-2" title={model.description} data-testid="model-description-clamp">
+            {model.description}
           </p>
-        </div>
-
-        <div className="mt-auto pt-2">
-          <div className="mb-1.5 flex items-center justify-between gap-2">
-            <span className="text-2xs font-medium text-sn-label3">{t("model_plaza.pricing")}</span>
-            {!priced ? (
-              <span className="text-2xs text-sn-label3">{t("model_plaza.not_priced")}</span>
-            ) : model.pricing.mode === "token" ? (
-              <span className="text-2xs text-sn-label3">
-                {t("model_plaza.per_million")}
-              </span>
-            ) : null}
-          </div>
-          {priceGrid}
-        </div>
-      </Card>
+        ) : null}
+      </div>
+      {!hasModelPricing(pricing) ? (
+        <span role="cell" className="dk-price dk-price-wide" data-none="">
+          {t("portal_desk.models.no_price")}
+        </span>
+      ) : pricing.mode === "call" ? (
+        <span role="cell" className="dk-price dk-price-wide">
+          {t("portal_desk.models.per_call", { price: price(pricing.pricePerCall) ?? "$0" })}
+        </span>
+      ) : (
+        <>
+          <Price label={t("model_plaza.input_price")} amount={pricing.inputPricePerMillion} />
+          <Price label={t("model_plaza.output_price")} amount={pricing.outputPricePerMillion} />
+          <Price label={t("model_plaza.cache_price")} amount={cache} />
+        </>
+      )}
     </div>
   );
 }
 
+/**
+ * 可用模型：一张按厂商分组的价目表。用户来这里只为两件事——找到要填的模型名、比一比价格，
+ * 所以名字能直接复制，价格上下对齐。
+ */
 export function ModelsTabContent({
   models,
   loading,
   error,
   searchFilter,
   onSearchChange,
+  onRefresh,
 }: {
   models: PublicModelItem[];
   loading: boolean;
   error: string | null;
   searchFilter: string;
   onSearchChange: (value: string) => void;
+  onRefresh: () => void;
 }) {
   const { t } = useTranslation();
-  const { notify } = useToast();
-  const [selectedVendor, setSelectedVendor] = useState<VendorFilter>("all");
-
-  const modelIds = useMemo(() => models.map((model) => model.id), [models]);
-
-  const vendorStats = useMemo(
-    () => buildModelVendorStats(modelIds, t("common.other")),
-    [modelIds, t],
+  const [vendor, setVendor] = useState<VendorFilter>("all");
+  const vendors = useMemo(
+    () =>
+      buildModelVendorStats(models.map((model) => model.id), t("common.other")).map((item) => ({
+        ...item,
+        label: MAKER_NAMES[item.key] ?? item.label,
+      })),
+    [models, t],
   );
+  // 刷新或换账号后选中的厂商可能没了。
+  const picked = vendors.some((item) => item.key === vendor) ? vendor : "all";
 
-  const filteredModels = useMemo(() => {
+  const groups = useMemo(() => {
     const needle = searchFilter.trim().toLowerCase();
-    return models.filter((model) => {
-      if (selectedVendor !== "all" && getModelVendorKey(model.id) !== selectedVendor) {
-        return false;
-      }
-      if (!needle) return true;
-      return (
-        model.id.toLowerCase().includes(needle) ||
-        model.description.toLowerCase().includes(needle) ||
-        model.ownedBy.toLowerCase().includes(needle)
-      );
-    });
-  }, [models, searchFilter, selectedVendor]);
-
-  const handleCopied = useCallback(
-    (ok: boolean) => {
-      notify(
-        ok
-          ? { type: "success", message: t("model_plaza.copied"), duration: 1200 }
-          : { type: "error", message: t("notification.copy_failed") },
-      );
-    },
-    [notify, t],
-  );
-
-  const isFilterActive = Boolean(searchFilter.trim()) || selectedVendor !== "all";
+    const matches = models.filter(
+      (model) =>
+        !needle ||
+        [model.id, model.description, model.ownedBy].some((text) => text.toLowerCase().includes(needle)),
+    );
+    return vendors
+      .filter((item) => picked === "all" || item.key === picked)
+      .map((item) => ({ ...item, models: matches.filter((model) => getModelVendorKey(model.id) === item.key) }))
+      .filter((item) => item.models.length > 0);
+  }, [models, picked, searchFilter, vendors]);
 
   return (
-    <div className="flex min-w-0 flex-col" data-testid="apikey-lookup-models-scroll-area">
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sn-active">
-            <Store size={16} className={`text-sn-label3 ${iconHueClass(Store)}`} />
-          </div>
-          <div>
-            <h3 className="text-lg font-semibold tracking-tight text-sn-label">
-              {t("model_plaza.title")}
-            </h3>
-            <p className="hidden text-xs text-sn-label3 sm:block">
-              {t("model_plaza.subtitle")}
-            </p>
-          </div>
-          <Tag className="font-semibold text-sn-label">
-            <NumberFlow effect="fade" value={filteredModels.length} format={(v) => String(Math.round(v))} />
-          </Tag>
-          {isFilterActive && filteredModels.length !== models.length ? (
-            <span className="inline-flex items-center gap-0.5 text-2xs tabular-nums text-sn-label3">
-              <span>/</span>
-              <NumberFlow effect="fade" value={models.length} format={(v) => String(Math.round(v))} />
-            </span>
-          ) : null}
+    <section data-testid="apikey-lookup-models-scroll-area">
+      <header className="dk-head">
+        <h3 className="dk-title">{t("portal_desk.nav.models")}</h3>
+        <p className="dk-dim text-sm">{t("portal_desk.models.hint")}</p>
+        <div className="dk-head-end">
+          <label className="dk-search">
+            <Search size={16} aria-hidden="true" />
+            <input
+              type="search"
+              value={searchFilter}
+              onChange={(event) => onSearchChange(event.target.value)}
+              placeholder={t("model_plaza.search")}
+              aria-label={t("model_plaza.search")}
+            />
+          </label>
+          <RefreshButton busy={loading} onClick={onRefresh} />
         </div>
-      </div>
+      </header>
 
-      {vendorStats.length > 0 && !loading ? (
-        <div
-          data-testid="apikey-lookup-model-tabs-sticky"
-          className="sticky top-20 z-10 -mx-1 flex flex-col gap-2 bg-sn-workspace/95 px-1 py-2 backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between"
-        >
-          <Tabs
-            value={selectedVendor}
-            onValueChange={(next) => setSelectedVendor(next as VendorFilter)}
-            size="sm"
-          >
-            <TabsList aria-label={t("model_plaza.vendor_tabs")} className="max-w-full">
-              <TabsTrigger value="all">
-                <Layers size={12} aria-hidden="true" />
-                {t("common.all", { defaultValue: "All" })}
-                <span className="tabular-nums text-sn-label3">
-                  <NumberFlow effect="fade" value={models.length} format={(v) => String(Math.round(v))} />
-                </span>
-              </TabsTrigger>
-              {vendorStats.map((stat) => (
-                <TabsTrigger key={stat.key} value={stat.key}>
-                  <VendorIcon modelId={stat.key} size={12} />
-                  {stat.label}
-                  <span className="tabular-nums text-sn-label3">
-                    <NumberFlow effect="fade" value={stat.count} format={(v) => String(Math.round(v))} />
+      {vendors.length > 1 ? (
+        <div role="group" aria-label={t("model_plaza.vendor_tabs")} className="dk-makers">
+          <button type="button" data-all="" aria-pressed={picked === "all"} onClick={() => setVendor("all")}>
+            {t("model_plaza.filter_all")}
+            <small>{models.length}</small>
+          </button>
+          {vendors.map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              className="dk-branded"
+              style={vendorTint(item.key)}
+              aria-pressed={picked === item.key}
+              onClick={() => setVendor(item.key)}
+            >
+              <span className="dk-tile">
+                <VendorMark id={item.key} size={16} />
+              </span>
+              {item.label}
+              <small>{item.count}</small>
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      {error ? (
+        <Callout tone="danger" role="alert">
+          {error}
+        </Callout>
+      ) : null}
+
+      {loading && models.length === 0 ? (
+        <SectionLoader text={t("model_plaza.loading")} />
+      ) : groups.length > 0 ? (
+        <div role="table" aria-label={t("portal_desk.nav.models")} className="dk-menu" data-testid="apikey-lookup-model-grid">
+          {groups.map((group) => (
+            <div role="rowgroup" key={group.key} className="dk-card dk-branded dk-menu-group" style={vendorTint(group.key)}>
+              <div role="row" className="dk-menu-row dk-menu-head">
+                <span role="columnheader" className="dk-menu-vendor">
+                  <span className="dk-tile">
+                    <VendorMark id={group.key} size={20} />
                   </span>
-                </TabsTrigger>
+                  {group.label}
+                </span>
+                <span role="columnheader">{t("model_plaza.input_price")}</span>
+                <span role="columnheader">{t("model_plaza.output_price")}</span>
+                <span role="columnheader">{t("model_plaza.cache_price")}</span>
+              </div>
+              {group.models.map((model) => (
+                <ModelRow key={model.id} model={model} />
               ))}
-            </TabsList>
-          </Tabs>
-          <TextInput
-            value={searchFilter}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder={t("model_plaza.search")}
-            className="!w-full sm:!w-56 sm:shrink-0"
-            startAdornment={<Search size={14} className="text-sn-label3" />}
-          />
+            </div>
+          ))}
         </div>
-      ) : (
-        <TextInput
-          value={searchFilter}
-          onChange={(e) => onSearchChange(e.target.value)}
-          placeholder={t("model_plaza.search")}
-          className="!w-full sm:!w-56"
-          startAdornment={<Search size={14} className="text-sn-label3" />}
-        />
+      ) : error ? null : (
+        <div className="dk-empty">
+          <p>{t(models.length === 0 ? "model_plaza.no_models" : "model_plaza.no_match")}</p>
+          <p className="dk-dim">
+            {t(models.length === 0 ? "portal_desk.models.none_hint" : "portal_desk.models.no_match_hint")}
+          </p>
+        </div>
       )}
-
-      <div className="mt-4 flex min-w-0 flex-col gap-4">
-        {error ? (
-          <Callout tone="danger" role="alert">
-            {error}
-          </Callout>
-        ) : null}
-
-        {loading && models.length === 0 ? (
-          <SectionLoader text={t("model_plaza.loading")} />
-        ) : filteredModels.length > 0 ? (
-          <div
-            className="grid auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
-            data-testid="apikey-lookup-model-grid"
-          >
-            {filteredModels.map((model) => (
-              <ModelPlazaCard key={model.id} model={model} onCopied={handleCopied} />
-            ))}
-          </div>
-        ) : (
-          <EmptyState
-            icon={<Store size={28} className="opacity-50" />}
-            title={models.length === 0 ? t("model_plaza.no_models") : t("model_plaza.no_match")}
-            description={
-              models.length === 0 ? t("model_plaza.no_models_desc") : t("model_plaza.no_match_desc")
-            }
-          />
-        )}
-      </div>
-    </div>
+    </section>
   );
 }

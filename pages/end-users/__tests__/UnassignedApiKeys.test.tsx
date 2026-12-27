@@ -29,6 +29,7 @@ vi.mock("@app/providers/PermissionGate", () => ({
 
 vi.mock("@app/providers/AuthProvider", () => ({
   useAuth: () => ({ can: (permission: string) => !denied.has(permission) }),
+  useOptionalAuth: () => ({ can: (permission: string) => !denied.has(permission) }),
 }));
 
 vi.mock("@features/api-key-restrictions", async (importOriginal) => ({

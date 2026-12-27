@@ -1,0 +1,61 @@
+/*
+ * 充值、敏感词、隐私脱敏用的是和控制台共用的组件。放进这套外观时：描边卡片换成带影子的白卡，
+ * 等宽字体的金额换回正文字体，方案卡做成能按下去的样子。只管外观，不改结构。
+ */
+
+.dk-main :is(section, div).bg-sn-raised.border,
+.dk-main .sn-tbl-wrap {
+  border-color: transparent;
+  border-radius: 1.5rem;
+  background: var(--dk-paper);
+  box-shadow: var(--dk-lift);
+}
+/* 已经在白卡里的表格不再套一层。 */
+.dk-main .bg-sn-raised .sn-tbl-wrap {
+  border-radius: 0;
+  box-shadow: none;
+}
+.dk-main .sn-tbl-wrap :is(thead th, .sn-tbl-foot) {
+  background: var(--dk-paper);
+}
+.dk-main .font-mono.tabular-nums {
+  font-family: inherit;
+  letter-spacing: -0.015em;
+}
+.dk-main .bg-sn-inset {
+  border-radius: 1.25rem;
+}
+
+.dk-main .billing-plan {
+  padding: 1.25rem 1.5rem;
+  border: 0;
+  border-radius: 1.5rem;
+  background: var(--dk-paper);
+  box-shadow: var(--dk-lift);
+  transition:
+    background-color 0.25s ease,
+    box-shadow 0.25s ease,
+    translate 0.45s var(--dk-spring),
+    scale 0.4s var(--dk-spring);
+}
+.dk-main .billing-plan:active {
+  scale: 0.985;
+}
+.dk-main .billing-plan .text-2xl {
+  font-size: 2rem;
+  font-weight: 750;
+  line-height: 2.5rem;
+  letter-spacing: -0.04em;
+}
+/* 选中的那张整张变蓝，和用量页选中的数字块是同一个样子。 */
+.dk-main .billing-plan[aria-pressed="true"] {
+  background: var(--dk-blue-soft);
+  box-shadow:
+    inset 0 0 0 2px var(--dk-blue),
+    0 18px 34px -20px color-mix(in srgb, var(--dk-blue) 70%, transparent);
+}
+@media (hover: hover) {
+  .dk-main .billing-plan[aria-pressed="false"]:hover {
+    translate: 0 -3px;
+  }
+}

@@ -1,0 +1,700 @@
+/*
+ * 对外查询页（用户门户、Key 自查）的外观。
+ *
+ * 和控制台分开的一套：页面挂着时 <html data-skin="desk">（useDeskSkin），下面的变量才生效，离开就还原。
+ * 底子是白的，颜色都给内容：蓝是水和主操作，绿、橙、红只说状况，紫、青、粉分给不同的数字和厂商。
+ * 只有水箱（tank.css）和小票（ledger.css）做成实物，其余是干净的平面。
+ */
+
+:root[data-skin="desk"] {
+  --dk-page: #ffffff;
+  --dk-paper: #ffffff;
+  --dk-sunk: #f3f5f9;
+  --dk-hover: #f3f6fb;
+  --dk-ink: #15171c;
+  --dk-ink2: #525866;
+  --dk-ink3: #6c7281;
+  --dk-line: #edeff4;
+  --dk-line2: #dbdfe8;
+  --dk-blue: #2b6ff6;
+  --dk-blue-ink: #1f5fe0;
+  --dk-blue-soft: #e9f1ff;
+  --dk-sky: #6cb6ff;
+  --dk-green: #14b872;
+  --dk-green-ink: #0a7d4c;
+  --dk-green-soft: #e3f8ee;
+  --dk-amber: #ff9f1a;
+  --dk-amber-ink: #a35200;
+  --dk-amber-soft: #fff2de;
+  --dk-red: #ff4b4b;
+  --dk-red-ink: #cf2331;
+  --dk-red-soft: #ffecec;
+  --dk-violet: #7b5cff;
+  --dk-violet-ink: #6340ee;
+  --dk-violet-soft: #f0ecff;
+  --dk-teal: #06b3a4;
+  --dk-teal-ink: #067a70;
+  --dk-teal-soft: #dff7f4;
+  --dk-idle: #d3d8e2;
+  --dk-glow: #e3efff;
+  --dk-lift: 0 0 0 1px rgb(20 40 90 / 0.05), 0 1px 2px rgb(20 40 90 / 0.05), 0 18px 40px -22px rgb(20 50 120 / 0.22);
+  --dk-pill: 0 0 0 1px rgb(20 40 90 / 0.05), 0 2px 6px rgb(20 40 90 / 0.12);
+  --dk-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dk-spring: linear(
+    0,
+    0.009,
+    0.035 2.1%,
+    0.141 4.4%,
+    0.723 12.9%,
+    0.938 16.7%,
+    1.017,
+    1.077,
+    1.121,
+    1.149 24.3%,
+    1.159,
+    1.163,
+    1.161,
+    1.154 29.9%,
+    1.129 32.8%,
+    1.051 39.6%,
+    1.017 43.1%,
+    0.991,
+    0.977 51%,
+    0.974 53.8%,
+    0.975 57.1%,
+    0.997 69.8%,
+    1.003 76.9%,
+    1
+  );
+
+  /* Satin 组件跟着换：弹窗、输入框、菜单、按钮都用这套底色和蓝。 */
+  --sn-workspace: var(--dk-paper);
+  --sn-backdrop: var(--dk-page);
+  --sn-accent: var(--dk-blue);
+  --sn-on-primary: #ffffff;
+  --sn-accent-ink: var(--dk-blue-ink);
+  --sn-focus: rgb(43 111 246 / 0.5);
+  --sn-success: var(--dk-green);
+  --sn-warning: var(--dk-amber-ink);
+  --sn-danger: var(--dk-red);
+}
+
+:root[data-skin="desk"].dark,
+:root[data-skin="desk"][data-theme="dark"] {
+  --dk-page: #0b0d12;
+  --dk-paper: #151820;
+  --dk-sunk: #1c202a;
+  --dk-hover: #1d222d;
+  --dk-ink: #f1f3f8;
+  --dk-ink2: #b3b9c7;
+  --dk-ink3: #8e95a6;
+  --dk-line: #20242f;
+  --dk-line2: #323846;
+  --dk-blue: #4d8bff;
+  --dk-blue-ink: #86b1ff;
+  --dk-blue-soft: #15274a;
+  --dk-sky: #7cc0ff;
+  --dk-green: #2fd48d;
+  --dk-green-ink: #5be3a8;
+  --dk-green-soft: #0f3325;
+  --dk-amber: #ffb340;
+  --dk-amber-ink: #ffc46b;
+  --dk-amber-soft: #3a2709;
+  --dk-red: #ff6464;
+  --dk-red-ink: #ff9090;
+  --dk-red-soft: #41191d;
+  --dk-violet: #9a83ff;
+  --dk-violet-ink: #b4a3ff;
+  --dk-violet-soft: #251f4a;
+  --dk-teal: #2dd4c4;
+  --dk-teal-ink: #5fe3d6;
+  --dk-teal-soft: #0c3532;
+  --dk-idle: #3a4150;
+  --dk-glow: #10203f;
+  --dk-lift: 0 0 0 1px rgb(255 255 255 / 0.05), 0 20px 44px -24px rgb(0 0 0 / 0.9);
+  --dk-pill: 0 0 0 1px rgb(255 255 255 / 0.06), 0 2px 8px rgb(0 0 0 / 0.5);
+  /* 实心按钮上是白字，用深一档的蓝才压得住。 */
+  --sn-accent: #2f6df0;
+  --sn-focus: rgb(77 139 255 / 0.6);
+}
+
+/* 滚动条、回弹区露出的也是这个底色，不是控制台的灰壳。 */
+:root[data-skin="desk"],
+:root[data-skin="desk"] body {
+  background: var(--dk-page);
+}
+
+.dk-page {
+  --dk-stick: 4.25rem;
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  color: var(--dk-ink);
+  background: var(--dk-page);
+}
+/* 顶上一片天光，正文往下就是纯白。 */
+.dk-page::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 34rem;
+  background: linear-gradient(180deg, var(--dk-glow), transparent);
+  pointer-events: none;
+}
+
+.dk-wrap {
+  width: 100%;
+  max-width: 74rem;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+
+/* ── 顶栏 ── */
+
+.dk-top {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+/* 停在最上面时是透明的，露出天光；滚下去才有一层玻璃。 */
+.dk-top::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in srgb, var(--dk-page) 82%, transparent);
+  backdrop-filter: blur(18px) saturate(1.6);
+  box-shadow: 0 1px 0 var(--dk-line);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.dk-top[data-stuck]::before {
+  opacity: 1;
+}
+.dk-top-row {
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
+  align-items: center;
+  gap: 1rem;
+  height: 4.25rem;
+}
+/* 一行放不下名字、导航和账号时，导航落到第二行（DeskTop 量出来的）。 */
+.dk-top-row[data-stacked] {
+  grid-template-columns: minmax(0, 1fr) auto;
+  row-gap: 0.5rem;
+  height: auto;
+  padding-block: 0.625rem;
+}
+.dk-top-row[data-stacked] > .dk-top-end {
+  grid-column: 2;
+  grid-row: 1;
+}
+.dk-top-row[data-stacked] > .dk-nav {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+.dk-page:has(.dk-top-row[data-stacked]) {
+  --dk-stick: 7rem;
+}
+.dk-brand {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+.dk-brand > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dk-top-end {
+  display: flex;
+  grid-column: 3;
+  justify-self: end;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.dk-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 14rem;
+  height: 2.5rem;
+  padding-inline: 0.875rem;
+  border-radius: 1.25rem;
+  color: var(--dk-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition:
+    background-color 0.15s ease,
+    scale 0.3s var(--dk-spring);
+}
+.dk-who:hover,
+.dk-who[data-state="open"] {
+  background: color-mix(in srgb, var(--dk-blue) 10%, transparent);
+}
+.dk-who:active {
+  scale: 0.96;
+}
+.dk-who > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dk-who > svg:last-child {
+  flex: none;
+  color: var(--dk-ink3);
+  transition: rotate 0.35s var(--dk-spring);
+}
+.dk-who[data-state="open"] > svg:last-child {
+  rotate: 180deg;
+}
+
+/*
+ * 会滑动的选中块：导航、分段开关、额度周期共用。位置由 useThumb 量好写进 --x / --w，
+ * 伸展的那一下让它像被拽过去，而不是瞬移。
+ */
+.dk-thumb {
+  position: absolute;
+  top: var(--inset, 4px);
+  bottom: var(--inset, 4px);
+  left: 0;
+  width: var(--w, 0);
+  border-radius: var(--thumb-r, 999px);
+  background: var(--dk-paper);
+  box-shadow: var(--dk-pill);
+  translate: var(--x, 0) 0;
+  transition:
+    translate 0.5s var(--dk-spring),
+    width 0.5s var(--dk-spring);
+  pointer-events: none;
+}
+.dark .dk-thumb {
+  background: #2b3140;
+}
+/* 第一次摆放时直接到位，不从最左边飞过来。 */
+[data-fresh] > .dk-thumb {
+  transition: none;
+}
+
+.dk-nav {
+  position: relative;
+  display: flex;
+  gap: 0.125rem;
+  max-width: 100%;
+  height: 2.75rem;
+  padding: 4px;
+  overflow-x: auto;
+  border-radius: 1.375rem;
+  background: color-mix(in srgb, var(--dk-ink) 5.5%, transparent);
+  scrollbar-width: none;
+}
+.dk-nav::-webkit-scrollbar {
+  display: none;
+}
+.dk-nav button {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  padding-inline: 1rem;
+  border-radius: 1.125rem;
+  color: var(--dk-ink2);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    color 0.2s ease,
+    scale 0.3s var(--dk-spring);
+}
+.dk-nav button:hover {
+  color: var(--dk-ink);
+}
+.dk-nav button:active {
+  scale: 0.95;
+}
+.dk-nav button[aria-selected="true"] {
+  color: var(--dk-ink);
+}
+
+/* ── 手机底部导航 ── */
+
+.dk-dock {
+  position: fixed;
+  inset: auto 0.75rem calc(0.75rem + env(safe-area-inset-bottom));
+  z-index: 40;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  padding: 0.3125rem;
+  border-radius: 1.75rem;
+  background: color-mix(in srgb, var(--dk-paper) 78%, transparent);
+  backdrop-filter: blur(22px) saturate(1.8);
+  box-shadow:
+    0 0 0 1px rgb(20 40 90 / 0.06),
+    0 10px 30px -8px rgb(20 50 120 / 0.35);
+}
+.dark .dk-dock {
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.08),
+    0 14px 34px -8px #000;
+}
+.dk-dock button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1875rem;
+  min-width: 0;
+  height: 3.25rem;
+  border-radius: 1.4375rem;
+  color: var(--dk-ink3);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  transition:
+    color 0.2s ease,
+    background-color 0.25s ease,
+    scale 0.35s var(--dk-spring);
+}
+.dk-dock button:active {
+  scale: 0.9;
+}
+.dk-dock button > span {
+  max-width: 100%;
+  padding-inline: 0.125rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dk-dock button[aria-selected="true"],
+.dk-dock button[data-current] {
+  background: var(--dk-blue-soft);
+  color: var(--dk-blue-ink);
+}
+.dk-dock button[aria-selected="true"] > svg,
+.dk-dock button[data-current] > svg {
+  animation: dk-hop 0.5s var(--dk-spring);
+}
+@keyframes dk-hop {
+  from {
+    scale: 0.6;
+    translate: 0 5px;
+  }
+}
+
+/* ── 正文分区 ── */
+
+.dk-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4.5rem;
+  padding-block: 1.75rem 6rem;
+}
+/* 直接落在页面上的旧组件（敏感词、脱敏）用工作区底色铺吸顶栏，这里的工作区就是页面底色。 */
+.dk-main {
+  --sn-workspace: var(--dk-page);
+}
+/* 它们的吸顶栏是实底的，压在天光上会露出一条白边：这两页不要天光。 */
+.dk-page[data-pinned]::before {
+  display: none;
+}
+/* 敏感词、脱敏在桌面上钉满一屏，在自己的滚动区里滚。 */
+@media (min-width: 48rem) {
+  .dk-page[data-pinned] {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  .dk-page[data-pinned] .dk-main {
+    flex: 1;
+    gap: 0.75rem;
+    min-height: 0;
+    padding-block: 1rem;
+  }
+  .dk-page[data-pinned] .dk-notices {
+    margin-bottom: 0;
+  }
+}
+.dk-notices {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: -2.75rem;
+}
+.dk-notices:empty {
+  display: none;
+}
+/* 页面顶上的提示条：一层淡底，不描边。 */
+.dk-notices .sn-banner {
+  padding: 0.875rem 1.25rem;
+  border: 0;
+  border-radius: 1.25rem;
+  background: var(--dk-sunk);
+  box-shadow: none;
+}
+.dk-notices .sn-banner[data-tone="danger"] {
+  background: var(--dk-red-soft);
+}
+.dk-notices .sn-banner[data-tone="warning"] {
+  background: var(--dk-amber-soft);
+}
+.dk-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.34fr) minmax(0, 1fr);
+  gap: 1.75rem;
+  align-items: start;
+}
+/* 状态面板展开后比水箱长，水箱跟着停在旁边，不留一大块空。 */
+@media (min-width: 64.01rem) {
+  .dk-hero:not([data-solo]) > :first-child {
+    position: sticky;
+    top: calc(var(--dk-stick, 4.25rem) + 0.75rem);
+  }
+}
+/* 服务状态读到之后才从右边让出位置：水箱收窄，水跟着晃一下，不是整块跳一下。 */
+@media (min-width: 64.01rem) {
+  .dk-hero {
+    transition:
+      grid-template-columns 0.7s var(--dk-ease),
+      gap 0.7s var(--dk-ease);
+  }
+  .dk-hero[data-solo] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0fr);
+    gap: 0;
+  }
+}
+.dk-hero > .dk-service {
+  animation: dk-arrive 0.6s 0.12s var(--dk-ease) backwards;
+}
+@keyframes dk-arrive {
+  from {
+    opacity: 0;
+    translate: 24px 0;
+  }
+}
+
+.dk-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1.25rem;
+}
+.dk-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 2rem;
+  letter-spacing: -0.025em;
+}
+.dk-head-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+/* 只有图标的小键。 */
+.dk-icon-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  color: var(--dk-ink3);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    scale 0.35s var(--dk-spring);
+}
+.dk-icon-btn:hover,
+.dk-icon-btn[data-state="open"] {
+  background: var(--dk-blue-soft);
+  color: var(--dk-blue-ink);
+}
+.dk-icon-btn:active {
+  scale: 0.86;
+}
+/* 刷新：手指放上去先拧一点，点下去才转起来。 */
+.dk-icon-btn > svg {
+  transition: rotate 0.45s var(--dk-spring);
+}
+.dk-icon-btn[data-refresh]:hover > svg {
+  rotate: 40deg;
+}
+.dk-spin {
+  animation: dk-turn 0.8s linear infinite;
+}
+@keyframes dk-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+.dk-dim {
+  color: var(--dk-ink3);
+}
+/* 带品牌色的块：brandVars() 给两个值，这里按深浅色选一个。 */
+.dk-branded {
+  --brand: var(--brand-l, var(--dk-ink2));
+}
+.dark .dk-branded {
+  --brand: var(--brand-d, var(--dk-ink2));
+}
+/* 图标底：品牌色的浅底方块。 */
+.dk-tile {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--brand) 14%, var(--dk-paper));
+  transition: scale 0.45s var(--dk-spring);
+}
+.dk-mark-any {
+  color: var(--brand);
+}
+/* 滚动的数字逐位裁边；大数字收紧字距后左右会被切掉一条，横向放开，只留上下。 */
+.dk-page .sn-nf :is(.sn-nf-d, .sn-nf-c) {
+  clip-path: inset(0 -0.1em);
+}
+/* 装列表的白卡。 */
+.dk-card {
+  border-radius: 1.75rem;
+  background: var(--dk-paper);
+  box-shadow: var(--dk-lift);
+}
+
+/* 分段开关。 */
+.dk-seg-switch {
+  --inset: 3px;
+  position: relative;
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 1.125rem;
+  background: var(--dk-sunk);
+}
+.dk-seg-switch button {
+  position: relative;
+  z-index: 1;
+  min-width: 2.75rem;
+  height: 1.875rem;
+  padding-inline: 0.875rem;
+  border-radius: 0.9375rem;
+  color: var(--dk-ink2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    color 0.2s ease,
+    scale 0.3s var(--dk-spring);
+}
+.dk-seg-switch button:hover {
+  color: var(--dk-ink);
+}
+.dk-seg-switch button:active {
+  scale: 0.93;
+}
+.dk-seg-switch button[aria-pressed="true"] {
+  color: var(--dk-ink);
+}
+
+.dk-page :is(button, a, input, [tabindex="0"]):focus-visible,
+.dk-dock button:focus-visible {
+  outline: 2px solid var(--dk-blue);
+  outline-offset: 2px;
+}
+
+/* 主按钮是一粒蓝色胶囊，按下去往里收一点再弹回来。 */
+[data-skin="desk"] .sn-btn.sn-primary:not(:disabled) {
+  transition:
+    scale 0.35s var(--dk-spring),
+    filter 0.15s ease,
+    box-shadow 0.25s ease;
+}
+[data-skin="desk"] .sn-btn.sn-primary:not(:disabled):hover {
+  filter: brightness(1.06);
+  box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--dk-blue) 75%, transparent);
+}
+[data-skin="desk"] .sn-btn:not(:disabled):active {
+  scale: 0.96;
+}
+
+@media (max-width: 64rem) {
+  .dk-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .dk-wrap {
+    padding-inline: 1rem;
+  }
+  .dk-top-row {
+    grid-template-columns: auto minmax(0, 1fr);
+    height: 3.75rem;
+  }
+  .dk-top-end {
+    grid-column: 2;
+  }
+  .dk-page {
+    --dk-stick: 3.75rem;
+  }
+  .dk-brand[data-compact] > span {
+    display: none;
+  }
+  .dk-main {
+    gap: 3rem;
+    padding-block: 0.5rem 3rem;
+  }
+  .dk-notices {
+    margin-bottom: -1.75rem;
+  }
+  .dk-page[data-dock] .dk-main {
+    padding-bottom: calc(7rem + env(safe-area-inset-bottom));
+  }
+  .dk-title {
+    font-size: 1.375rem;
+  }
+  .dk-who {
+    max-width: 9.5rem;
+    padding-inline: 0.5rem;
+  }
+  /* 放得下切换条或搜索框才换行占满；只有一两颗键时留在标题那一行。 */
+  .dk-head-end:has(.dk-seg-switch, .dk-search) {
+    margin-left: 0;
+    width: 100%;
+  }
+  .dk-head-end > .dk-seg-switch {
+    flex: 1;
+  }
+  .dk-head-end > .dk-seg-switch button {
+    flex: 1;
+    min-width: 0;
+    height: 2.25rem;
+    padding-inline: 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dk-page *,
+  .dk-page *::before,
+  .dk-page *::after,
+  .dk-dock * {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}

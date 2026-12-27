@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import i18n from "@code-proxy/i18n";
 import { ThemeProvider, ToastProvider } from "@code-proxy/ui";
 import type { PortalGrants } from "../../portalGrants";
-import type { ApiKeyLookupTab } from "../LookupResultsToolbar";
+import type { ApiKeyLookupTab } from "../../tabs";
 import { PortalSelfServiceTabs } from "../PortalSelfServiceTabs";
 
 const portal = vi.hoisted(() => ({

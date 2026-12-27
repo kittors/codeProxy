@@ -4,8 +4,8 @@ import {
   readTenantBucketMapEntry,
   updateTenantBucketMapEntry,
 } from "@code-proxy/domain";
-import type { PublicModelItem } from "./api";
-import type { ChartDataResponse } from "./types";
+import type { PublicModelItem } from "@features/portal-desk/data/publicUsageApi";
+import type { ChartDataResponse } from "@features/portal-desk/data/types";
 
 /**
  * 门户用量页的会话级缓存：图表数据和模型清单按租户分桶存在 sessionStorage 里，
