@@ -8,8 +8,8 @@
  * clipPath 的 id 会互相撞上。
  *
  * favicon.svg、favicon-32/192.png、apple-touch-icon.png 和 og-image.png 都由同一份图形导出
- * （apps/admin-panel/public），改这里的路径时要一起重新导出。apple-touch-icon 用直角底板，
- * iOS 会自己裁圆角。
+ * （apps/admin-panel/public/assets/brand），改这里的路径时要一起重新导出，并把两个入口 HTML 里的
+ * `?v=` 加一（这个目录按一年缓存）。apple-touch-icon 用直角底板，iOS 会自己裁圆角。
  */
 
 const SKY = "#3f82ff";
