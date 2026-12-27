@@ -29,6 +29,8 @@ describe("payload rules dry-run", () => {
       nodeMetrics: false,
       billing: false,
       serviceStatus: false,
+      portalAccess: false,
+      quotaResets: false,
     });
     for (const config of [
       { capabilities: { "payload-rules-dry-run": "true" } },
@@ -46,6 +48,8 @@ describe("payload rules dry-run", () => {
         nodeMetrics: false,
         billing: false,
         serviceStatus: false,
+        portalAccess: false,
+        quotaResets: false,
       });
     }
   });
@@ -62,6 +66,8 @@ describe("payload rules dry-run", () => {
       nodeMetrics: false,
       billing: false,
       serviceStatus: false,
+      portalAccess: false,
+      quotaResets: false,
     });
     // Only an explicit true unlocks a page: a truthy string or a camelCase key is not a declaration.
     expect(
@@ -74,7 +80,19 @@ describe("payload rules dry-run", () => {
       nodeMetrics: false,
       billing: false,
       serviceStatus: false,
+      portalAccess: false,
+      quotaResets: false,
     });
+  });
+
+  test("reads the portal access and quota reset declarations by their kebab-case keys", async () => {
+    const { readConfigCapabilities } = await import("../payload-rules");
+    expect(
+      readConfigCapabilities({ capabilities: { "portal-access": true, "quota-resets": true } }),
+    ).toMatchObject({ portalAccess: true, quotaResets: true });
+    expect(
+      readConfigCapabilities({ capabilities: { portalAccess: true, "quota-resets": "true" } }),
+    ).toMatchObject({ portalAccess: false, quotaResets: false });
   });
 
   test("reads the node metrics declaration by its kebab-case key", async () => {
