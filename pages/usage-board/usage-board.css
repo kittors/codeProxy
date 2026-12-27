@@ -281,6 +281,13 @@
   color: var(--sn-label2);
 }
 
+/* 百分比和图标放不下时只留百分比，提前重置写在悬停提示里。更窄的格子没有文字，图标照常显示。 */
+@container (min-width: 1.875rem) and (max-width: 3.25rem) {
+  .ub-period-early {
+    display: none;
+  }
+}
+
 .ub-period-now {
   position: absolute;
   width: 0.5rem;

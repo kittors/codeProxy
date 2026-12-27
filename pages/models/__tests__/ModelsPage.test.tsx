@@ -1126,7 +1126,7 @@ describe("ModelsPage", () => {
     // 价格框改成带小数键盘的文本框（滚轮不会误改数值），值是字符串。
     expect(within(dialog).getByLabelText(/input price/i)).toHaveValue("3");
     expect(within(dialog).getByLabelText(/output price/i)).toHaveValue("15");
-    expect(within(dialog).getByLabelText(/cache price/i)).toHaveValue("0.3");
+    expect(within(dialog).getByLabelText(/cache read price/i)).toHaveValue("0.3");
   });
 
   test("keeps a model added from the model library after refreshing that tab", async () => {

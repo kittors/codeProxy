@@ -1,10 +1,11 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Edit3, FlaskConical, Power, Trash2 } from "@code-proxy/ui/icons";
+import { Edit3, FlaskConical, Lock, Power, Trash2 } from "@code-proxy/ui/icons";
 import {
   GRID_WIDTH,
   GridRowActions,
   GridTwoLineCell,
+  HoverTooltip,
   OverflowTooltip,
   StatusTag,
   Tag,
@@ -172,7 +173,18 @@ export function useModelColumns({
           }
           return (
             <GridTwoLineCell
-              primary={<span className="font-mono leading-none text-xs text-sn-label2">{primary}</span>}
+              primary={
+                <span className="flex items-center gap-1.5">
+                  <span className="font-mono leading-none text-xs text-sn-label2">{primary}</span>
+                  {row.priceLocked ? (
+                    <HoverTooltip content={t("models_page.price_locked_hint")}>
+                      <span role="img" aria-label={t("models_page.price_locked_hint")} className="text-sn-label3">
+                        <Lock size={12} />
+                      </span>
+                    </HoverTooltip>
+                  ) : null}
+                </span>
+              }
               secondary={
                 secondaryParts.length > 0 ? (
                   <span className="truncate text-xs text-sn-label3">{secondaryParts.join(" · ")}</span>
