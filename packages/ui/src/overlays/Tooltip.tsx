@@ -292,13 +292,13 @@ export function TooltipBubble({
 }
 
 /**
- * 提示气泡里成组展示的小标签（模型名、渠道名、路由路径），对齐 Satin `.sn-tip` 深底高对比反色材质。
+ * 提示气泡里成组展示的小标签（模型名、渠道名、路由路径），底色随界面明暗取浅灰或半透明白。
  */
 export function TooltipChip({ children, mono = false }: { children: ReactNode; mono?: boolean }) {
   return (
     <span
       className={[
-        "inline-flex items-center gap-1 rounded-md bg-white/14 px-2 py-0.5 text-xs text-[var(--sn-tip-fg)]",
+        "inline-flex items-center gap-1 rounded-md bg-sn-label/[0.06] px-2 py-0.5 dark:bg-white/14 text-xs text-[var(--sn-tip-fg)]",
         mono ? "font-mono" : "",
       ].join(" ")}
     >

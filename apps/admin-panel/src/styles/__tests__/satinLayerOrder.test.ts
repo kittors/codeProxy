@@ -84,6 +84,27 @@ describe("Satin CSS cascade layer production guard", () => {
     expect(surface).toContain("p-[var(--sn-menu-pad)]");
   });
 
+  test("tooltips follow the interface theme while the bulk bar stays dark", () => {
+    const bridge = fs.readFileSync(
+      path.join(adminPanelRoot, "src/styles/satin-bridge.css"),
+      "utf8",
+    );
+    const block = (selector: string) => {
+      const start = bridge.indexOf(`${selector} {`);
+      expect(start).toBeGreaterThan(-1);
+      return bridge.slice(start, bridge.indexOf("}", start));
+    };
+    const light = block('[data-theme="light"]');
+    expect(light).toContain("--sn-tip-bg: var(--sn-overlay);");
+    expect(light).toContain("--sn-tip-fg: var(--sn-label);");
+    // 浅色那块写在 :root 上，深色这块必须把三个值都写回去，不然深色界面会拿到浅色投影。
+    const dark = block('[data-theme="dark"],\n.dark');
+    expect(dark).toContain("--sn-tip-bg: #3a3a3c;");
+    expect(dark).toContain("--sn-tip-fg: #f5f5f7;");
+    expect(dark).toContain("--sn-tip-shadow:");
+    expect(block("  .sn-bulk")).toContain("--sn-tip-bg: #1d1d1f;");
+  });
+
   test("portal styles take their corners from the --dk-r scale", () => {
     const root = path.join(adminPanelRoot, "../..");
     const dirs = ["features/portal-desk/styles", "pages/api-key-lookup/styles"];

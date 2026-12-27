@@ -299,7 +299,7 @@ function Breakdown({
           {t("usage_board.breakdown.empty")}
         </p>
       ) : (
-        <ol className="space-y-2.5">
+        <ol className="space-y-3">
           {shown.map((item) => (
             <li key={item.id} className="ub-share-row">
               <span className="flex items-center gap-2 text-xs">

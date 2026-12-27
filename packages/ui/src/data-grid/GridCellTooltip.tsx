@@ -84,7 +84,7 @@ export function GridCellTooltip({
   );
 }
 
-/** 提示气泡里的「标签 — 数值」两列明细。气泡是反色的，文字一律用 canvas 色系。 */
+/** 提示气泡里的「标签 — 数值」两列明细。文字继承气泡的颜色，次要文字只降不透明度，明暗两套都读得清。 */
 export function GridTooltipRows({
   title,
   rows,
