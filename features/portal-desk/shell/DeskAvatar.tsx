@@ -13,7 +13,7 @@ export function DeskAvatar({
 }: {
   id: string;
   name: string;
-  /** 不是人的东西（一把 Key）放图标。 */
+  /** 不是人的东西（一把 Key）放图标，画成方块。 */
   icon?: ReactNode;
   size?: "sm" | "lg";
 }) {
@@ -21,6 +21,7 @@ export function DeskAvatar({
     <span
       className="dk-avatar dk-branded"
       data-size={size}
+      data-shape={icon ? "tile" : undefined}
       style={paletteTint(id)}
       aria-hidden="true"
     >

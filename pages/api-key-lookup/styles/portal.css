@@ -260,6 +260,9 @@
     var(--dk-paper);
   box-shadow: var(--dk-lift);
 }
+.dk-tag .dk-avatar {
+  --size: 2.75rem;
+}
 .dk-tag .dk-avatar svg {
   transition: rotate 0.6s var(--dk-spring);
 }

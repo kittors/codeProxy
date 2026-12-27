@@ -86,14 +86,15 @@ The portal answers three questions for the people who use the gateway: how much 
 - **Every request has a receipt.** Tokens, cache, time to first token, speed, cost and each retry, in one place.
 - **My keys.** Create, rename, limit, rotate and disable keys; each shows what it spent today and in total.
 - **More tabs when granted.** Billing, sensitive words and privacy masking appear once an administrator turns them on.
+- **At home on a phone.** The page keeps itself up to date and refreshes when you pull down. The top bar is just your avatar and name; tap it for a side sheet with other accounts, language, theme and sign-out.
 
 | Requests | My keys |
 | :-- | :-- |
-| <img src="docs/images/portal-requests.png" width="100%" alt="Portal request list with an opened receipt and its retry steps" /> | <img src="docs/images/portal-keys.png" width="100%" alt="Portal keys drawn as tags with limits and spend" /> |
+| <img src="docs/images/portal-requests.png" width="100%" alt="Portal request list with an opened receipt and its retry steps" /> | <img src="docs/images/portal-keys.png" width="100%" alt="Portal keys as cards with their limits and spend" /> |
 
 | Key usage, no sign-in | On a phone |
 | :-- | :-- |
-| <img src="docs/images/api-key-usage.png" width="100%" alt="Key usage page for one API key" /> | <img src="docs/images/portal-mobile.png" width="100%" alt="The portal on three phones: usage, requests and keys" /> |
+| <img src="docs/images/api-key-usage.png" width="100%" alt="Key usage page for one API key" /> | <img src="docs/images/portal-mobile.png" width="100%" alt="The portal on three phones: pulling down to refresh, the request list, and the side sheet with accounts, language and theme" /> |
 
 **To open it for your users:** create an account under **Portal Accounts** in the management panel, then share the portal address, username and password. Accounts marked for a first-time reset are asked to change the password after signing in. The status board and the notice line are off until you turn them on with **Portal status and notice** on the same page.
 

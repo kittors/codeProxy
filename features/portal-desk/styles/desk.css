@@ -288,8 +288,7 @@
   height: 1.5rem;
 }
 .dk-avatar[data-shape="tile"] {
-  --size: 2.75rem;
-  border-radius: 0.875rem;
+  border-radius: calc(var(--size) * 0.32);
 }
 
 /*
