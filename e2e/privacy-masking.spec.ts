@@ -186,16 +186,20 @@ test.describe("privacy masking page", () => {
     await expect(page.getByText("今天").first()).toBeVisible();
     // 致谢 magpie：识别规则与还原做法移植自它
     await expect(page.getByRole("link", { name: "magpie" })).toHaveAttribute("href", "https://github.com/yetone/magpie");
-    await page.waitForTimeout(2600); // 流向图的线画完
     const flow = page.locator("figure").filter({ hasText: "CliRelay 在服务器上把值换成占位符" });
-    const lines = await flow.locator("svg").first().boundingBox();
+    const lines = await flow.locator("canvas").boundingBox();
     const node = await flow.getByRole("button").filter({ hasText: LONG_CHANNEL }).boundingBox();
     expect(node!.x).toBeGreaterThanOrEqual(lines!.x + lines!.width - 1);
     const row = page.locator("li button").filter({ hasText: LONG_CHANNEL }).first();
     expect(await row.getByText("Gemini CLI", { exact: true }).evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
     await shoot(page, "1-overview");
 
-    await page.getByRole("button", { name: "脱敏是怎么工作的" }).click();
+    // 三步说明收在头卡里：点那一行或点流向图中间的门都是同一个开关
+    const explain = page.getByRole("button", { name: "脱敏是怎么工作的" });
+    await expect(explain).toHaveCount(2);
+    await flow.getByRole("button", { name: "脱敏是怎么工作的" }).click();
+    for (const button of await explain.all()) await expect(button).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByText("{{SECRET_n5t7zt53}}")).toBeVisible();
     await shoot(page, "2-explainer");
 
     await page.getByRole("radio", { name: "按值" }).or(page.getByRole("button", { name: "按值" })).first().click();
@@ -286,7 +290,7 @@ test.describe("privacy masking page", () => {
     await mock(page);
     await page.goto("/#/runtime/privacy-masking");
     await expect(page.getByText("60,625")).toBeVisible();
-    await page.waitForTimeout(2600);
+    await page.waitForTimeout(1500); // 带子铺开，标签走到半路
     await shoot(page, "6-overview-dark");
   });
 

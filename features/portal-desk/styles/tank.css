@@ -223,7 +223,85 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ── 水箱下面：周期、刷新、到期 ── */
+.dk-quota {
+  position: relative;
+}
+/* 刷新贴在它刷新的东西上：玻璃箱右上角的一颗小钮，水面以上永远空着的地方。平时只有图标，指着时把上次更新的时间推出来。 */
+.dk-tank-refresh {
+  position: absolute;
+  top: 0.875rem;
+  right: 0.875rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  padding-inline: 0.625rem;
+  border-radius: var(--dk-r-pill);
+  background: rgb(255 255 255 / 0.6);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    0 0 0 1px rgb(20 60 140 / 0.07),
+    0 4px 10px -4px rgb(20 60 140 / 0.22);
+  color: color-mix(in srgb, var(--dk-ink) 62%, transparent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    scale 0.35s var(--dk-spring);
+}
+.dark .dk-tank-refresh {
+  background: rgb(255 255 255 / 0.08);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 0 0 1px rgb(255 255 255 / 0.06);
+}
+.dk-tank-refresh:hover {
+  background: rgb(255 255 255 / 0.92);
+  color: var(--dk-blue-ink);
+}
+.dark .dk-tank-refresh:hover {
+  background: rgb(255 255 255 / 0.16);
+}
+.dk-tank-refresh:active {
+  scale: 0.92;
+}
+.dk-tank-refresh > svg {
+  flex: none;
+  transition: rotate 0.45s var(--dk-spring);
+}
+.dk-tank-refresh:hover > svg {
+  rotate: 40deg;
+}
+/* 列宽从 0 展开到字的宽度，图标原地不动。 */
+.dk-tank-refresh > span {
+  display: grid;
+  grid-template-columns: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-columns 0.36s var(--dk-ease),
+    opacity 0.2s ease;
+}
+.dk-tank-refresh > span > span {
+  min-width: 0;
+  overflow: hidden;
+}
+.dk-tank-refresh > span > span::after {
+  content: "";
+  display: inline-block;
+  width: 0.5rem;
+}
+.dk-tank-refresh:is(:hover, :focus-visible, :disabled) > span {
+  grid-template-columns: 1fr;
+  opacity: 1;
+}
+
+/* ── 水箱下面：周期、到期 ── */
 
 .dk-quota-bar {
   display: flex;
@@ -245,7 +323,7 @@
 }
 /* 额度道数多到一排摆不下就折行，选中块跟着换行。 */
 .dk-periods[data-many] {
-  flex: 1 1 calc(100% - 3.75rem);
+  flex: 1 1 100%;
   grid-auto-flow: row;
   grid-template-columns: repeat(auto-fit, minmax(7.25rem, 1fr));
 }
@@ -348,10 +426,6 @@
   font-size: 0.9375rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-}
-.dk-quota-bar > .dk-icon-btn {
-  width: 2.75rem;
-  height: 2.75rem;
 }
 .dk-plan {
   display: flex;

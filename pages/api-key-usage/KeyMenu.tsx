@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { DropdownMenu } from "@code-proxy/ui";
 import { LogOut, RefreshCw } from "@code-proxy/ui/icons";
-import { DeskAvatar, Preferences, SideRow, SideSheet, useIsPhone } from "@features/portal-desk";
+import { DeskAvatar, SideRow, SideSheet, useIsPhone } from "@features/portal-desk";
 
 interface KeyMenuProps {
   displayName: string;
@@ -78,8 +78,6 @@ export function KeyMenu({ displayName, onSwitchKey, onLogout }: KeyMenuProps) {
             <RefreshCw size={16} />
             {t("apikey_usage.switch_key")}
           </DropdownMenu.Item>
-          <DropdownMenu.Separator />
-          <Preferences inMenu />
           <DropdownMenu.Separator />
           <DropdownMenu.Item data-testid="apikey-usage-logout" onSelect={onLogout}>
             <LogOut size={16} />

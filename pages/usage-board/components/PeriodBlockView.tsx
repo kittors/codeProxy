@@ -1,7 +1,14 @@
 import { Fragment, type CSSProperties, type FocusEvent, type PointerEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { RotateCcw } from "@code-proxy/ui/icons";
-import { formatCost, formatCount, formatShare, formatSuccess, momentLabel } from "../model/format";
+import {
+  formatCell,
+  formatCost,
+  formatCount,
+  formatShare,
+  formatSuccess,
+  momentLabel,
+} from "../model/format";
 import {
   axisPercent,
   projectedAllowance,
@@ -97,6 +104,7 @@ export function PeriodBlockView({
   const area = last ? `M${line[0]} L${line.slice(1).join(" ")} V100 H0 Z` : "";
   const nowX = last && block.running ? ((last.x * 100 - cutLeft) / visible) * 100 : null;
 
+  const cost = block.usage?.cost ?? 0;
   const title = periodSpan(block, i18n.language);
   const facts = periodFacts(t, block);
   const note = block.early
@@ -119,6 +127,8 @@ export function PeriodBlockView({
         data-tone={block.running ? block.tone : undefined}
         data-untracked={block.used === null || undefined}
         data-zero={block.used === 0 || undefined}
+        data-early={block.early || undefined}
+        data-idle={cost <= 0 || undefined}
         data-cut-left={cutLeft > 0 || undefined}
         data-cut-right={block.endMs > axis.endMs || undefined}
         data-still={delayMs === null || undefined}
@@ -130,8 +140,12 @@ export function PeriodBlockView({
             "--ub-delay": `${delayMs ?? 0}ms`,
             "--ub-used": (block.used ?? 0) / 100,
             "--ub-now": nowX === null ? "100%" : `${nowX}%`,
-            // 刚开始的周期，今天的线正好压着左上角的数字：数字挪到线的右边。
-            ...(nowX !== null && nowX < 34 ? { "--ub-text": `calc(${nowX}% + 0.5rem)` } : null),
+            // 数字写在今天那根线的哪一边，看哪边宽；两边都放不下就不写，不让线从数字中间穿过去。
+            ...(nowX === null
+              ? null
+              : nowX < 50
+                ? { "--ub-text": `calc(${nowX}% + 0.5rem)` }
+                : { "--ub-text-end": `calc(${100 - nowX}% + 0.5rem)` }),
           } as CSSProperties
         }
         aria-label={[accountName, title, ...facts.map((f) => `${f.label} ${f.value}`)].join(", ")}
@@ -159,15 +173,17 @@ export function PeriodBlockView({
           ) : null}
         </span>
         <span className="ub-period-text" aria-hidden="true">
-          <span className="ub-period-share">
-            {block.used === null
-              ? block.usage
-                ? formatCost(block.usage.cost)
-                : null
-              : formatShare(block.used)}
-          </span>
-          {block.used !== null && block.usage ? (
-            <span className="ub-period-cost">{formatCost(block.usage.cost)}</span>
+          {block.used === null ? (
+            cost > 0 ? (
+              <CellCost className="ub-period-share" cost={cost} />
+            ) : null
+          ) : (
+            <span className="ub-period-share ub-fit">
+              <span>{formatShare(block.used)}</span>
+            </span>
+          )}
+          {block.used !== null && cost > 0 ? (
+            <CellCost className="ub-period-cost" cost={cost} />
           ) : null}
         </span>
         {block.early ? (
@@ -198,5 +214,15 @@ export function PeriodBlockView({
         </span>
       ) : null}
     </Fragment>
+  );
+}
+
+/** 格子里的费用：宽格子写全，窄格子写「$1.5K」；还放不下就不写，准确的数在悬停提示里。 */
+function CellCost({ className, cost }: { className: string; cost: number }) {
+  return (
+    <span className={`${className} ub-fit`}>
+      <span className="ub-cost-full">{formatCost(cost)}</span>
+      <span className="ub-cost-short">{formatCell("cost", cost)}</span>
+    </span>
   );
 }

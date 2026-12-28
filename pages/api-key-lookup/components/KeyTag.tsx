@@ -79,9 +79,11 @@ export function KeyTag({
       className="dk-tag dk-branded"
       style={row.disabled ? undefined : paletteTint(row.id)}
       data-off={row.disabled ? "" : undefined}
+      data-key-id={row.id}
       data-testid="portal-key-tag"
     >
       <KeyStrap />
+      <span className="dk-tag-back" aria-hidden="true" />
       <div className="dk-tag-card">
         <span className="dk-tag-hole" aria-hidden="true" />
         <div className="dk-tag-head">
@@ -166,6 +168,7 @@ export function KeyTag({
           {row.disabled ? <span className="dk-tag-stamp">{t("common.disabled")}</span> : null}
         </p>
       </div>
+      <span className="dk-tag-shade" aria-hidden="true" />
     </li>
   );
 }

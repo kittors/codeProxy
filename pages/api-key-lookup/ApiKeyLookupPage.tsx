@@ -31,8 +31,7 @@ import {
   useIsPhone,
   useQuietRefresh,
   useScrubKeyFromUrl,
-  useQuotaResets,
-  useServiceStatus,
+  usePublicPanels,
   type DeskNavItem,
 } from "@features/portal-desk";
 import {
@@ -840,9 +839,7 @@ export function ApiKeyLookupPage() {
 
   const readings = useMemo(() => buildQuotaReadings(quotaLimits, quotaScopes, readAt), [quotaLimits, quotaScopes, readAt]);
   const publicSubject = publicSubjectOf(portalUser, queriedKey);
-  const [status, readStatus] = useServiceStatus(publicSubject);
-  // 账号没有这项权限就不问；用 Key 查询时不知道有没有，问了才知道。
-  const [resets, readResets] = useQuotaResets(!portalUser || portalGrants.quotaResets ? publicSubject : null);
+  const { status, resets, periods, readNow } = usePublicPanels(publicSubject, portalUser ? portalGrants : undefined);
 
   /** 不出声地把当前标签重读一遍，返回读成没有。后台每分钟的更新和下拉刷新都走它。 */
   const billingRef = useRef<{ refresh: () => Promise<boolean> } | null>(null);
@@ -920,23 +917,21 @@ export function ApiKeyLookupPage() {
         compact={signedIn}
         onHome={signedIn ? () => openTab("usage") : undefined}
         center={signedIn && !isPhone ? <DeskNav {...navProps} /> : null}
+        lead={
+          signedIn ? <QuotaChip readings={readings} onClick={() => openTab("usage")} /> : null
+        }
       >
-        {signedIn ? (
-          <>
-            <QuotaChip readings={readings} onClick={() => openTab("usage")} />
-            {displayName ? (
-              <AccountMenu
-                displayName={displayName}
-                portalUser={portalUser}
-                accounts={switchablePortalAccounts}
-                onLogout={handleLogout}
-                onAddAccount={handleAddAccount}
-                onChangePassword={() => setChangePasswordOpen(true)}
-                onSwitchAccount={(accountKey) => void handleSwitchAccount(accountKey)}
-                suppressFocusRestoreRef={suppressAccountMenuFocusRestoreRef}
-              />
-            ) : null}
-          </>
+        {signedIn && displayName ? (
+          <AccountMenu
+            displayName={displayName}
+            portalUser={portalUser}
+            accounts={switchablePortalAccounts}
+            onLogout={handleLogout}
+            onAddAccount={handleAddAccount}
+            onChangePassword={() => setChangePasswordOpen(true)}
+            onSwitchAccount={(accountKey) => void handleSwitchAccount(accountKey)}
+            suppressFocusRestoreRef={suppressAccountMenuFocusRestoreRef}
+          />
         ) : null}
         {isPhone || signedIn ? null : <GitHubRepoLink variant="topbar" />}
       </DeskTop>
@@ -944,10 +939,9 @@ export function ApiKeyLookupPage() {
       <DeskMain
         // 敏感词有没保存的草稿，脱敏记录自己分页：这两页不接下拉。
         onRefresh={
-          signedIn && !pinned
+          signedIn && !pinned && activeTab !== "privacy"
             ? () => {
-                readStatus();
-                readResets();
+                readNow();
                 return readQuietly();
               }
             : undefined
@@ -983,6 +977,7 @@ export function ApiKeyLookupPage() {
                 onTimeRangeChange={setTimeRange}
                 status={status}
                 resets={portalUser ? resets : (resets ?? null)}
+                periods={portalUser ? periods : (periods ?? null)}
                 expiresAt={portalUser?.expires_at}
                 showKeys={account}
                 onRefresh={handleRefresh}

@@ -208,6 +208,11 @@
   );
 }
 
+/* 那时连请求都没有：只留一层浅底，不和有费用的抢眼。 */
+.ub-periods .ub-period[data-untracked][data-idle] > .ub-period-fill {
+  background: color-mix(in oklab, var(--sn-label) 4%, var(--ub-surface));
+}
+
 .ub-timeline:has(.ub-period:hover) .ub-period:not(:hover, [aria-pressed="true"]) {
   opacity: 0.55;
 }
@@ -239,10 +244,10 @@
 
 .ub-period-text {
   position: absolute;
-  inset: 0.25rem auto auto var(--ub-text, 0.5rem);
+  inset: 0.25rem var(--ub-text-end, 0.375rem) auto var(--ub-text, 0.5rem);
   display: none;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: stretch;
   line-height: 1rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -251,10 +256,32 @@
     0 0 3px var(--ub-surface);
 }
 
+/*
+ * 放得下才写：字比这一行宽时整个折到第二行，第二行被裁掉。不会写出半截数字，也不会压到隔壁的格子，
+ * 字号和界面语言怎么变都一样。
+ */
+.ub-fit {
+  display: flex;
+  flex-wrap: wrap;
+  height: 1lh;
+  overflow-y: clip;
+}
+
+.ub-fit::before {
+  content: "";
+  flex: none;
+  width: 1px;
+  height: 1lh;
+}
+
 .ub-period-share {
   font-size: 0.75rem;
   font-weight: 650;
   color: var(--sn-label);
+}
+
+.ub-cost-full {
+  display: none;
 }
 
 .ub-period-cost {
@@ -305,9 +332,15 @@
 
   .ub-periods .ub-period > .ub-period-text {
     inset: 0 2px 0 0;
-    align-items: center;
     justify-content: center;
     text-shadow: none;
+  }
+
+  /* 字号跟着格子宽走：同样长的周期一样宽，一行里的数字就一样大，也都写得下。 */
+  .ub-periods .ub-fit {
+    justify-content: center;
+    font-size: clamp(0.625rem, 26cqi, 0.75rem);
+    letter-spacing: -0.01em;
   }
 }
 
@@ -334,11 +367,19 @@
 
 @container (min-width: 4.25rem) {
   .ub-period-cost {
-    display: block;
+    display: flex;
   }
 }
 
 @container (min-width: 5.5rem) {
+  .ub-cost-full {
+    display: block;
+  }
+
+  .ub-cost-short {
+    display: none;
+  }
+
   .ub-period[data-cut-left] > .ub-period-text {
     inset-inline-start: 1.75rem;
   }
@@ -348,6 +389,19 @@
   position: absolute;
   inset: 0.25rem 0.25rem auto auto;
   color: var(--sn-label2);
+}
+
+/* 图标画出来时给它让位；总览里窄于 4.25rem 的格子不画图标。 */
+@container (min-width: 4.25rem) {
+  .ub-period[data-early] > .ub-period-text {
+    inset-inline-end: 1.375rem;
+  }
+}
+
+@container (min-width: 3.25rem) {
+  .ub-history .ub-period[data-early] > .ub-period-text {
+    inset-inline-end: 1.375rem;
+  }
 }
 
 /* 百分比和图标放不下时只留百分比，提前重置写在悬停提示里。更窄的格子没有文字，图标照常显示。 */

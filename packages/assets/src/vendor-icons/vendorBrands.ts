@@ -182,6 +182,20 @@ const ALIBABA = brand(
   ["#b14900", "#ffa973"],
 );
 
+// Plume 和 Lyra 是调用方，不是上游：给流向图和请求日志按客户端上色用。
+const PLUME = brand(
+  ["#6d5cff", "#a49bff"],
+  ["#1fa8ff", "#5cc2ff"],
+  ["#5a48e0", "#0b6fb8"],
+  ["#5640e0", "#bdb6ff"],
+);
+const LYRA = brand(
+  ["#2f8dff", "#6fb1ff"],
+  ["#7cc4ff", "#a3d6ff"],
+  ["#1166d6", "#2370c9"],
+  ["#0a5cc4", "#8fc1ff"],
+);
+
 const VENDOR_BRANDS: Record<string, VendorBrand> = {
   codex: CODEX,
   openai: OPENAI,
@@ -221,6 +235,8 @@ const VENDOR_BRANDS: Record<string, VendorBrand> = {
   "opencode-go": MONOCHROME,
   opencode_go: MONOCHROME,
   cline: MONOCHROME,
+  plume: PLUME,
+  lyra: LYRA,
 };
 
 /** 更长 / 更具体的前缀优先，"gemini-cli" 先于 "gemini"、"opencode-go" 先于 "opencode"。 */

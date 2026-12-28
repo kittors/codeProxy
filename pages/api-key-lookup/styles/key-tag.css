@@ -1,6 +1,8 @@
 /* ── 钥匙牌：彩色挂头、打孔、穿过孔的织带 ── */
 
 .dk-tags {
+  /* 收拢和展开时按它量每张牌的位置（keys/foldTags.ts）。 */
+  position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 2rem 1.75rem;

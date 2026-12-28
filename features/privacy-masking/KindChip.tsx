@@ -1,9 +1,11 @@
+import type { CSSProperties, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { formatInteger } from "@code-proxy/domain";
 import { Tag, type TagTone } from "@code-proxy/ui";
 import { KNOWN_KINDS, kindStyle, maskCategory, type MaskCategory } from "./maskKinds";
+import "./masking.css";
 
-// 脱敏类目色是产品特色：天蓝和琥珀直接映射到 Tag 语义色，紫色和靛蓝通过覆写类完整保留。
+// 脱敏类目色是产品特色：天蓝和琥珀直接映射到 Tag 语义色，紫色和青绿通过覆写类完整保留。
 const CATEGORY_TAG_PROPS: Record<MaskCategory, { tone: TagTone; className?: string }> = {
   secret: {
     tone: "neutral",
@@ -13,7 +15,7 @@ const CATEGORY_TAG_PROPS: Record<MaskCategory, { tone: TagTone; className?: stri
   word: { tone: "warn" },
   rule: {
     tone: "neutral",
-    className: "!bg-indigo-500/10 !text-indigo-700 dark:!bg-indigo-400/15 dark:!text-indigo-200",
+    className: "!bg-teal-500/10 !text-teal-700 dark:!bg-teal-400/15 dark:!text-teal-200",
   },
 };
 
@@ -50,4 +52,28 @@ export function KindChip({ kind, count }: { kind: string; count?: number }) {
 /** 只有类目色圆点。 */
 export function KindDot({ kind }: { kind: string }) {
   return <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${kindStyle(kind).dot}`} />;
+}
+
+/** 正文里的一个值：和流向图上的标签同一种小片，`masked` 是已经换成占位符的样子。 */
+export function MaskValue({
+  kind,
+  masked = false,
+  dim = false,
+  children,
+}: {
+  kind: string;
+  masked?: boolean;
+  dim?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <mark
+      className="pm-value"
+      data-masked={masked ? "" : undefined}
+      data-dim={dim ? "" : undefined}
+      style={{ "--c": kindStyle(kind).stroke } as CSSProperties}
+    >
+      {children}
+    </mark>
+  );
 }

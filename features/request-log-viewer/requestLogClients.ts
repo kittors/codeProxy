@@ -41,6 +41,8 @@ const KNOWN_CLIENTS: Record<string, RequestLogClientDisplay> = {
   cline: { label: "Cline", vendor: "cline" },
   "roo-code": { label: "Roo Code", glyph: "terminal" },
   "kilo-code": { label: "Kilo Code", glyph: "terminal" },
+  plume: { label: "Plume", vendor: "plume" },
+  lyra: { label: "Lyra", vendor: "lyra" },
   "cherry-studio": { label: "Cherry Studio", glyph: "package" },
   browser: { label: "Browser", labelKey: "request_logs.client_browser", glyph: "browser" },
 };

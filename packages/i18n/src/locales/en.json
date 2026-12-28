@@ -28,6 +28,8 @@
     "details": "Details",
     "expand_row": "Show details",
     "collapse_row": "Hide details",
+    "expand_branch": "Expand",
+    "collapse_branch": "Collapse",
     "column_hint": "About “{{column}}”",
     "filter_column": "Filter “{{column}}”",
     "column_menu": "“{{column}}” column options",
@@ -4943,9 +4945,7 @@
     "test_no_video_returned": "The upstream returned no clip.",
     "test_preview_image": "Preview image",
     "test_download_image": "Download image",
-    "test_download_video": "Download clip",
     "test_revised_prompt": "Revised prompt",
-    "test_clip_length": "{{seconds}}s",
     "test_provenance_generator": "Signed by",
     "test_provenance_mismatch": "The content credentials name {{claimed}}, not the requested {{requested}}. This upstream endpoint ignores the model field.",
     "test_request_panel": "Request sent upstream",
@@ -7754,16 +7754,20 @@
     "field_prompt": "Prompt",
     "field_prompt_placeholder": "e.g. ocean waves at sunset, camera slowly pulling back",
     "field_image_url": "Source image URL",
-    "field_duration": "Duration (seconds, max {{max}})",
+    "field_duration": "Duration (s)",
     "field_aspect_ratio": "Aspect ratio",
     "field_resolution": "Resolution",
-    "result_open_original": "Open the original clip in a new tab",
     "no_channel_hint": "This tenant has no usable xAI account, so video generation is unavailable. Add and enable a Grok account under AI Accounts first.",
     "unavailable_suffix": "no account",
     "test_modal_desc": "Pick a model and settings, then write a prompt to try a clip. Generation is asynchronous and usually takes 1–3 minutes.",
     "test_shortcut": "⌘ / Ctrl + Enter to generate",
     "field_mode": "Mode",
-    "field_image_url_hint": "The image used as the first frame: a URL or a data URI."
+    "field_image_url_hint": "The image used as the first frame: a URL or a data URI.",
+    "idle_hint": "Enter a prompt to generate a video",
+    "idle_hint_image": "Add a source image and a prompt to generate a video",
+    "status_queued": "Queued",
+    "status_generating": "Generating video",
+    "test_no_video": "The task finished, but the upstream returned no video link."
   },
   "channel_cooling": {
     "label": "429 / 5xx cooldown",
@@ -9058,7 +9062,8 @@
       "more": "{{count}} more",
       "caption": "CliRelay swaps the values for placeholders on the server",
       "filter_client": "Show only what {{name}} sent",
-      "filter_channel": "Show only what went to {{name}}"
+      "filter_channel": "Show only what went to {{name}}",
+      "swap": "Swapped for placeholders here"
     },
     "client": {
       "other": "Other clients"
@@ -9850,7 +9855,8 @@
       "generate": "Generating",
       "time": "Total time",
       "speed": "Output speed",
-      "total": "Cost"
+      "total": "Cost",
+      "reprint": "Print it again"
     },
     "stamp_failed": "FAILED",
     "stamp_stopped": "STOPPED",
@@ -9926,6 +9932,33 @@
       "show_list": "Show each reset",
       "hide_list": "Hide"
     },
+    "periods": {
+      "title_week": "{{percent}} of the {{name}} pool’s weekly allowance is used",
+      "title_month": "{{percent}} of the {{name}} pool’s monthly allowance is used",
+      "title_plain": "How the {{name}} pool resets",
+      "next": "{{percent}} comes back from {{time}}.",
+      "next_more": "{{percent}} comes back from {{time}}, {{total}} within 7 days.",
+      "next_none": "Nothing is due back in the next 7 days.",
+      "mine_round": "You spent {{cost}} this round, {{requests}}.",
+      "mine_week": "You spent {{cost}} in the last 7 days, {{requests}}.",
+      "requests_one": "{{value}} request",
+      "requests_other": "{{value}} requests",
+      "pool": "Pool used",
+      "mine": "I spent",
+      "reset": "Reset",
+      "reset_some": "{{percent}} of the allowance reset",
+      "reset_early": "{{percent}} reset, {{early}} ahead of schedule",
+      "reset_none": "No reset",
+      "due": "{{percent}} back from {{time}}",
+      "due_none": "Nothing due",
+      "not_yet": "Not yet",
+      "untracked": "No record",
+      "today": "Today",
+      "vendors": "Choose a vendor",
+      "chart": "Daily use and resets of the {{name}} pool",
+      "foot": "Percentages are of the whole shared pool, not of your own limits.",
+      "since": "Records start on {{date}}."
+    },
     "access": {
       "title": "Portal features",
       "desc": "Choose by permission profile what people can use in the portal and on the key lookup page.",
@@ -9950,14 +9983,16 @@
         "service-status": "Service status and account pools",
         "manage-keys": "Manage their own keys",
         "privacy-masking": "Privacy masking records",
-        "billing": "Top up and renew"
+        "billing": "Top up and renew",
+        "reset-periods": "Pool reset periods"
       },
       "feature_desc": {
         "quota-resets": "Whether Codex refilled quotas ahead of schedule, when it arrived, and what is announced.",
         "service-status": "Whether each upstream works and how much the pools have left. The notice always shows.",
         "manage-keys": "Create, edit, replace and delete their own keys, and use a reset to restore quota. When off, keys can only be viewed and copied.",
         "privacy-masking": "See what was masked in their own requests. Turning it off only hides the records; masking goes on.",
-        "billing": "See plans, order and pay. Existing orders can always be looked up."
+        "billing": "See plans, order and pay. Existing orders can always be looked up.",
+        "reset-periods": "How much of each shared pool goes every day and when it comes back, next to the user’s own use. It shows how busy the pool is, never accounts or amounts."
       },
       "not_ready": {
         "service-status": "Service status is not published yet, so nobody sees it. Publish it on the Portal Accounts page, under Portal status and notice.",
@@ -10044,7 +10079,14 @@
       "another_hint": "Use one per computer or tool to see their costs separately.",
       "no_limit": "No limit of its own; it shares the account quota.",
       "managed": "Your administrator manages these keys. Ask them to add, change or replace one.",
-      "address_hint": "Tools that ask for a key also ask for this address."
+      "address_hint": "Tools that ask for a key also ask for this address.",
+      "fold": "Stack",
+      "unfold": "Spread out",
+      "fold_hint": "Stack the keys",
+      "unfold_hint": "Spread all keys out",
+      "flip": "Flip through keys",
+      "prev": "Previous key",
+      "next": "Next key"
     },
     "models": {
       "hint": "Prices are per million tokens. Click a model name to copy it.",
@@ -10071,5 +10113,18 @@
     "filters": "Filters",
     "clear": "Clear",
     "done": "Done"
+  },
+  "media_stage": {
+    "show_image": "Image {{index}}",
+    "download_image": "Download image",
+    "download_video": "Download video",
+    "play": "Play",
+    "pause": "Pause",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "fullscreen": "Full screen",
+    "seek": "Playback position",
+    "open_original": "Open the original",
+    "video_load_failed": "The video was generated but can't play here. Its link may have expired, or the browser may not support the format."
   }
 }

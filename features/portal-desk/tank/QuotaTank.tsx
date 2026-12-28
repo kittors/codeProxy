@@ -13,7 +13,7 @@ import { NumberFlow } from "@code-proxy/ui";
 import { RefreshCw } from "@code-proxy/ui/icons";
 import { formatInteger } from "@code-proxy/domain";
 import type { ServiceState } from "../data/serviceStatusApi";
-import { describeReset, formatMoment } from "../shell/deskTime";
+import { describeReset, formatClock, formatMoment } from "../shell/deskTime";
 import { useThumb } from "../shell/useThumb";
 import type { RouterMood } from "./RouterFace";
 import { WaterTank, type WaterTankHandle } from "./WaterTank";
@@ -137,7 +137,7 @@ export function QuotaTank({
   const periods = useRef<HTMLDivElement | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
   const tightest = useMemo(() => tightestReading(readings), [readings]);
-  const active = readings.find((item) => item.key === picked) ?? tightest;
+  const active = readings.find((item) => item.key === picked) ?? tightest ?? null;
   const bothScopes =
     readings.some((item) => item.scope === "account") &&
     readings.some((item) => item.scope === "key");
@@ -172,10 +172,17 @@ export function QuotaTank({
   const format = active
     ? (value: number) => formatLeft(unit, value)
     : (value: number) => formatSpent("usd", value);
+  // 每次读到新的（包括每分钟自己读的那次）都记下时间，写在刷新键旁边。
+  const [readAt, setReadAt] = useState<number | null>(null);
+  useEffect(() => {
+    if (!loading && !refreshing) setReadAt(Date.now());
+  }, [readings, spend, loading, refreshing]);
   const long = format(active ? active.remaining : (spend.today ?? 0)).length > 8;
 
   const level = loading ? WAITING_LEVEL : active ? active.left : UNLIMITED_LEVEL;
   const placed = useWordPlacement(root, level, loading ? "loading" : (active?.key ?? "unlimited"));
+
+  const hasBar = active !== null || Boolean(expiry) || Boolean(expiryAction);
 
   /** 水上水下各画一遍，读屏只读水上那遍。 */
   const words = (submerged: boolean) =>
@@ -244,6 +251,26 @@ export function QuotaTank({
       >
         {words}
       </WaterTank>
+      <button
+        type="button"
+        className="dk-tank-refresh"
+        data-refresh=""
+        onClick={() => {
+          tank.current?.splash(0.5, 4);
+          onRefresh();
+        }}
+        disabled={refreshing}
+        aria-label={t("common.refresh")}
+      >
+        <span aria-hidden="true">
+          <span>
+            {readAt === null
+              ? t("common.refresh")
+              : t("portal_desk.status_at", { time: formatClock(readAt, language) })}
+          </span>
+        </span>
+        <RefreshCw size={16} className={refreshing ? "dk-spin" : undefined} aria-hidden="true" />
+      </button>
       {active && !loading ? (
         <span
           className="sr-only"
@@ -255,81 +282,69 @@ export function QuotaTank({
         />
       ) : null}
 
-      <div className="dk-quota-bar">
-        {readings.length > 1 ? (
-          <div
-            ref={periods}
-            className="dk-periods"
-            data-many={readings.length > 4 ? "" : undefined}
-            role="group"
-            aria-label={t("portal_desk.keys_label")}
-          >
-            <span className="dk-thumb" aria-hidden="true" />
-            {readings.map((item) => (
-              <button
-                key={item.key}
-                type="button"
-                aria-pressed={item.key === active?.key}
-                data-tone={quotaTone(item)}
-                onClick={() => {
-                  setPicked(item.key);
-                  // 已经选中的再点一下，水也要有反应。
-                  if (item.key === active?.key) tank.current?.splash(0.2, 4);
-                }}
-              >
-                <i className="dk-vial" aria-hidden="true">
-                  <b style={{ height: `${Math.max(item.remaining > 0 ? 12 : 0, item.left * 100)}%` }} />
-                </i>
-                <span className="dk-period-name">
-                  {bothScopes || mixedUnits ? (
-                    <small>
-                      {bothScopes && item.scope ? t(`apikey_lookup.${item.scope}_scope`) : null}
-                      {bothScopes && mixedUnits ? " " : null}
-                      {mixedUnits ? t(`portal_desk.metric.${METRIC[item.unit]}`) : null}
-                    </small>
-                  ) : null}
-                  {t(`portal_desk.period.${item.period}`)}
-                </span>
-                <span className="dk-period-left">
-                  {t("portal_desk.key_left", { percent: Math.floor(item.left * 100) })}
-                </span>
-              </button>
-            ))}
-          </div>
-        ) : active ? (
-          <p className="dk-quota-percent">
-            {t("portal_desk.left_percent", { percent: Math.floor(active.left * 100) })}
-          </p>
-        ) : null}
-        <button
-          type="button"
-          className="dk-icon-btn"
-          data-refresh=""
-          onClick={() => {
-            tank.current?.splash(0.5, 4);
-            onRefresh();
-          }}
-          disabled={refreshing}
-          aria-label={t("common.refresh")}
-          title={t("common.refresh")}
-        >
-          <RefreshCw size={16} className={refreshing ? "dk-spin" : undefined} aria-hidden="true" />
-        </button>
-        {expiry || expiryAction ? (
-          <div className="dk-plan">
-            {expiry ? (
-              <p
-                className="dk-expiry"
-                data-tone={expiry.expired ? "out" : expiry.soon ? "low" : "ok"}
-                data-testid="portal-expiry"
-              >
-                {expiry.text}
-              </p>
-            ) : null}
-            {expiryAction}
-          </div>
-        ) : null}
-      </div>
+      {hasBar ? (
+        <div className="dk-quota-bar">
+          {readings.length > 1 ? (
+            <div
+              ref={periods}
+              className="dk-periods"
+              data-many={readings.length > 4 ? "" : undefined}
+              role="group"
+              aria-label={t("portal_desk.keys_label")}
+            >
+              <span className="dk-thumb" aria-hidden="true" />
+              {readings.map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  aria-pressed={item.key === active?.key}
+                  data-tone={quotaTone(item)}
+                  onClick={() => {
+                    setPicked(item.key);
+                    // 已经选中的再点一下，水也要有反应。
+                    if (item.key === active?.key) tank.current?.splash(0.2, 4);
+                  }}
+                >
+                  <i className="dk-vial" aria-hidden="true">
+                    <b style={{ height: `${Math.max(item.remaining > 0 ? 12 : 0, item.left * 100)}%` }} />
+                  </i>
+                  <span className="dk-period-name">
+                    {bothScopes || mixedUnits ? (
+                      <small>
+                        {bothScopes && item.scope ? t(`apikey_lookup.${item.scope}_scope`) : null}
+                        {bothScopes && mixedUnits ? " " : null}
+                        {mixedUnits ? t(`portal_desk.metric.${METRIC[item.unit]}`) : null}
+                      </small>
+                    ) : null}
+                    {t(`portal_desk.period.${item.period}`)}
+                  </span>
+                  <span className="dk-period-left">
+                    {t("portal_desk.key_left", { percent: Math.floor(item.left * 100) })}
+                  </span>
+                </button>
+              ))}
+            </div>
+          ) : active ? (
+            <p className="dk-quota-percent">
+              {t("portal_desk.left_percent", { percent: Math.floor(active.left * 100) })}
+            </p>
+          ) : null}
+          {expiry || expiryAction ? (
+            <div className="dk-plan">
+              {expiry ? (
+                <p
+                  className="dk-expiry"
+                  data-tone={expiry.expired ? "out" : expiry.soon ? "low" : "ok"}
+                  data-testid="portal-expiry"
+                >
+                  {expiry.text}
+                </p>
+              ) : null}
+              {expiryAction}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
     </section>
   );
 }

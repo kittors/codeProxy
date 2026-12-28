@@ -9,7 +9,7 @@ import {
   formatModelSourceLabel,
 } from "../modelsUtils";
 import type { ModelAvailabilitySource, ModelItem } from "../types";
-import { ModelTestForm, type ModelTestFormState } from "./model-test/ModelTestForm";
+import { ModelTestForm, requestedShape, type ModelTestFormState } from "./model-test/ModelTestForm";
 import { ModelTestInspector } from "./model-test/ModelTestInspector";
 import { ModelTestMediaPane } from "./model-test/ModelTestMediaPane";
 import { ModelTestOutput, ProvenanceWarning } from "./model-test/ModelTestOutput";
@@ -313,6 +313,9 @@ export function ModelTestModal({
             result={displayResult}
             error={displayError}
             durationBadge={durationBadge}
+            {...requestedShape(form, options, videoModel)}
+            expected={form.n}
+            seconds={form.duration}
             className="h-[clamp(220px,38vh,340px)] lg:h-auto lg:min-h-[420px] lg:flex-1"
           />
         </div>

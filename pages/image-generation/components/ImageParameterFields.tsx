@@ -17,6 +17,7 @@ type CountOption = (typeof COUNT_OPTIONS)[number];
  * Gemini 生图模型按「比例 + 分辨率档位」出图，其它模型按「分辨率（宽x高）+ 质量」，两套各自
  * 一行，只显示所选模型认的那一套；「生成数量」两边都有，放在最后。每一格都是 min-w-0：
  * 网格的默认最小宽度是内容宽度，长的选项会把一格撑出去、压到旁边的下拉上。
+ * 标签有的一行有的两行（俄语），靠下对齐，下拉总在同一条线上。
  */
 export function ImageParameterFields({
   shape,
@@ -44,7 +45,7 @@ export function ImageParameterFields({
   const { t } = useTranslation();
 
   return (
-    <div className="grid grid-cols-3 gap-2" data-testid="image-generation-parameters">
+    <div className="grid grid-cols-3 items-end gap-2" data-testid="image-generation-parameters">
       {shape ? (
         <>
           <FormField label={t("image_generation.aspect_ratio_label")} reserveMeta={false} className="min-w-0">

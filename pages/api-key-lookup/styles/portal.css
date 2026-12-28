@@ -395,6 +395,9 @@
   margin-top: 1.5rem;
 }
 .dk-menu-group {
+  /* 圆角交给卡片去裁：表头自己是方的，吸到顶栏下面时两边和卡片齐平，圆角外不会露出卡片的描边。
+     用 clip 不用 hidden，后者会变成滚动容器，表头就吸不住了。 */
+  overflow: clip;
   padding-bottom: 0.5rem;
 }
 .dk-menu-row {
@@ -418,10 +421,18 @@
   align-items: center;
   margin: 0 0 0.375rem;
   padding: 0.75rem 1.5rem;
-  border-radius: var(--dk-r-card) var(--dk-r-card) 0 0;
+  border-radius: 0;
   background: color-mix(in srgb, var(--brand) 9%, var(--dk-paper));
   color: var(--dk-ink2);
   font-size: 0.8125rem;
+}
+.dk-menu-head::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 0.875rem;
+  background: linear-gradient(var(--dk-paper), transparent);
+  pointer-events: none;
 }
 .dk-menu-head > :not(.dk-menu-vendor) {
   text-align: right;
@@ -622,7 +633,6 @@
   }
   .dk-menu-head {
     padding: 0.75rem 1rem;
-    border-radius: var(--dk-r-card) var(--dk-r-card) 0 0;
   }
   .dk-menu-head > :not(.dk-menu-vendor) {
     display: none;

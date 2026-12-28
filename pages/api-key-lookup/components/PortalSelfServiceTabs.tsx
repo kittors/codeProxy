@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState, type Ref } from "react";
 import { useTranslation } from "react-i18next";
-import { ScrollFade, SkeletonSection } from "@code-proxy/ui";
+import { SkeletonSection } from "@code-proxy/ui";
 import type { PortalGrants } from "../portalGrants";
 import type { ApiKeyLookupTab } from "../tabs";
 import { PortalWordsTab } from "./PortalWordsTab";
@@ -63,14 +63,7 @@ export function PortalSelfServiceTabs({
         </div>
       ) : null}
       {grants.privacyMasking && privacyOpened ? (
-        // 桌面上是这个标签自己的滚动区（钉满一屏，见 tabs.ts），和其他内部滚动区一样两端渐隐，
-        // 吸顶的子标签栏自己声明了钉住区。左右各借出 main 的内边距，子标签栏的底色才能铺到边、卡片
-        // 投影不被滚动区裁掉。记录详情是 portal 到 body 的抽屉，不受渐隐的 mask 影响。
-        // overscroll-y-none 同控制台内容区：触控板橡皮筋会把吸顶的子标签栏一起拉走（只对鼠标 / 触控板）。
-        <ScrollFade
-          hidden={activeTab !== "privacy"}
-          className="-mx-4 flex flex-col px-4 md:-mx-6 md:px-6 md:min-h-0 md:flex-1 md:overflow-y-auto md:pointer-fine:overscroll-y-none"
-        >
+        <div hidden={activeTab !== "privacy"}>
           <Suspense fallback={<SkeletonSection rows={4} label={t("common.loading")} />}>
             {/* 门户只读：要不要脱敏、遮什么由管理员决定 */}
             <PrivacyMaskingWorkspace
@@ -79,7 +72,7 @@ export function PortalSelfServiceTabs({
               active={activeTab === "privacy"}
             />
           </Suspense>
-        </ScrollFade>
+        </div>
       ) : null}
     </>
   );

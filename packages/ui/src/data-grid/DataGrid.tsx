@@ -726,8 +726,8 @@ export function DataGrid<T>({
         rowOrderLabel={t("common.row_order")}
         reorderRowLabel={(idx) => t("common.reorder_row", { index: idx + 1 })}
         expandLabel={t("data_grid.details")}
-        expandRowLabel={t("data_grid.expand_row")}
-        collapseRowLabel={t("data_grid.collapse_row")}
+        expandRowLabel={t(expandable ? "data_grid.expand_row" : "data_grid.expand_branch")}
+        collapseRowLabel={t(expandable ? "data_grid.collapse_row" : "data_grid.collapse_branch")}
         onColumnResize={handleColumnResize}
         onColumnResizeBy={handleColumnResizeBy}
         onAutoFitColumn={handleAutoFitColumn}

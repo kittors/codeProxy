@@ -28,6 +28,8 @@
     "details": "详情",
     "expand_row": "展开详情",
     "collapse_row": "收起详情",
+    "expand_branch": "展开",
+    "collapse_branch": "收起",
     "column_hint": "「{{column}}」说明",
     "filter_column": "筛选「{{column}}」",
     "column_menu": "「{{column}}」列选项",
@@ -5471,9 +5473,7 @@
     "test_no_video_returned": "上游没有返回视频。",
     "test_preview_image": "预览图片",
     "test_download_image": "下载图片",
-    "test_download_video": "下载视频",
     "test_revised_prompt": "改写后的提示词",
-    "test_clip_length": "{{seconds}} 秒",
     "test_provenance_generator": "内容凭据",
     "test_provenance_mismatch": "图片内容凭据声明的是 {{claimed}}，不是请求的 {{requested}}。该上游端点会忽略 model 字段。",
     "test_request_panel": "上游请求参数",
@@ -7704,16 +7704,20 @@
     "field_prompt": "提示词",
     "field_prompt_placeholder": "例如：日落时分的海浪，镜头缓慢拉远",
     "field_image_url": "源图地址",
-    "field_duration": "时长（秒，最多 {{max}}）",
+    "field_duration": "时长（秒）",
     "field_aspect_ratio": "画面比例",
     "field_resolution": "分辨率",
-    "result_open_original": "在新标签页打开原始视频",
     "no_channel_hint": "当前租户下没有可用的 xAI 账号，无法生成视频。请先在「AI 账号」里添加并启用一个 Grok 账号。",
     "unavailable_suffix": "无可用账号",
     "test_modal_desc": "选好模型和参数，写一段提示词试生成一段视频。生成是异步的，通常需要 1–3 分钟。",
     "test_shortcut": "⌘ / Ctrl + Enter 开始生成",
     "field_mode": "生成方式",
-    "field_image_url_hint": "作为视频首帧的图片：网址或 data URI。"
+    "field_image_url_hint": "作为视频首帧的图片：网址或 data URI。",
+    "idle_hint": "输入提示词后开始生成视频",
+    "idle_hint_image": "填好源图地址和提示词后开始生成视频",
+    "status_queued": "排队中",
+    "status_generating": "正在生成视频",
+    "test_no_video": "任务完成了，但上游没有返回视频地址。"
   },
   "channel_cooling": {
     "label": "429 / 5xx 冷却",
@@ -8982,7 +8986,8 @@
       "more": "还有 {{count}} 个",
       "caption": "CliRelay 在服务器上把值换成占位符",
       "filter_client": "只看 {{name}} 发出的",
-      "filter_channel": "只看发往「{{name}}」的"
+      "filter_channel": "只看发往「{{name}}」的",
+      "swap": "在这里换成占位符"
     },
     "client": {
       "other": "其他客户端"
@@ -9770,7 +9775,8 @@
       "generate": "生成回答",
       "time": "总用时",
       "speed": "输出速度",
-      "total": "费用"
+      "total": "费用",
+      "reprint": "再打一张"
     },
     "stamp_failed": "失败",
     "stamp_stopped": "已中止",
@@ -9843,6 +9849,32 @@
       "show_list": "看每一次",
       "hide_list": "收起"
     },
+    "periods": {
+      "title_week": "{{name}} 账号池的周额度用了 {{percent}}",
+      "title_month": "{{name}} 账号池的月额度用了 {{percent}}",
+      "title_plain": "{{name}} 账号池的重置周期",
+      "next": "{{time}} 起回来 {{percent}}。",
+      "next_more": "{{time}} 起先回来 {{percent}}，7 天内一共回来 {{total}}。",
+      "next_none": "接下来 7 天没有要到期的额度。",
+      "mine_round": "这一轮你花了 {{cost}}，{{requests}}。",
+      "mine_week": "近 7 天你花了 {{cost}}，{{requests}}。",
+      "requests": "{{value}} 次请求",
+      "pool": "账号池用掉",
+      "mine": "我花了",
+      "reset": "重置",
+      "reset_some": "{{percent}} 的额度重置",
+      "reset_early": "{{percent}} 的额度重置，{{early}} 是提前到的",
+      "reset_none": "没有重置",
+      "due": "{{time}} 起回来 {{percent}}",
+      "due_none": "没有到期的",
+      "not_yet": "还没到",
+      "untracked": "没有记录",
+      "today": "今天",
+      "vendors": "选择厂商",
+      "chart": "{{name}} 账号池每天的用量和重置",
+      "foot": "百分比按大家共用的整个账号池算，和你自己的限额无关。",
+      "since": "{{date}} 起才有记录。"
+    },
     "access": {
       "title": "门户功能",
       "desc": "按权限模板决定用户在门户和 Key 查询页能用哪些功能。",
@@ -9862,14 +9894,16 @@
         "service-status": "服务状态与账号池",
         "manage-keys": "自己管理 Key",
         "privacy-masking": "隐私脱敏记录",
-        "billing": "充值续费"
+        "billing": "充值续费",
+        "reset-periods": "账号池重置周期"
       },
       "feature_desc": {
         "quota-resets": "Codex 官方有没有提前回满额度、什么时候到的、有没有预告。",
         "service-status": "每家上游是否正常、账号池还剩多少。公告不受影响，始终显示。",
         "manage-keys": "新建、修改、更换、删除自己的 Key，用重置次数恢复额度。关掉后只能查看和复制。",
         "privacy-masking": "看自己的请求里哪些内容被遮住了。关掉只是不给看，遮盖照常进行。",
-        "billing": "看套餐、下单付款。已有的订单始终能查。"
+        "billing": "看套餐、下单付款。已有的订单始终能查。",
+        "reset-periods": "每家账号池每天用掉多少、什么时候回来多少，旁边是用户自己的用量。用户能看出账号池忙不忙，看不到账号和金额。"
       },
       "not_ready": {
         "service-status": "还没公开服务状态，用户现在看不到。先到「门户账号」页的「门户状态与公告」里公开。",
@@ -9954,7 +9988,14 @@
       "another_hint": "每台电脑、每个工具各用一把，花费就能分开看。",
       "no_limit": "没有单独设限，和其他 Key 共用账号额度。",
       "managed": "Key 由管理员统一管理。要新建、修改或更换，请联系管理员。",
-      "address_hint": "在工具里填 Key 的地方，还要填这个地址。"
+      "address_hint": "在工具里填 Key 的地方，还要填这个地址。",
+      "fold": "收起",
+      "unfold": "展开",
+      "fold_hint": "把 Key 收成一叠",
+      "unfold_hint": "把 Key 全部铺开",
+      "flip": "翻找 Key",
+      "prev": "上一把",
+      "next": "下一把"
     },
     "models": {
       "hint": "价格按每百万 Token 计，点模型名就能复制。",
@@ -9981,5 +10022,18 @@
     "filters": "筛选",
     "clear": "清除",
     "done": "完成"
+  },
+  "media_stage": {
+    "show_image": "第 {{index}} 张",
+    "download_image": "下载图片",
+    "download_video": "下载视频",
+    "play": "播放",
+    "pause": "暂停",
+    "mute": "静音",
+    "unmute": "取消静音",
+    "fullscreen": "全屏",
+    "seek": "播放进度",
+    "open_original": "打开原视频",
+    "video_load_failed": "视频已生成，但在这里打不开。可能是地址过期，或浏览器不支持这种格式。"
   }
 }

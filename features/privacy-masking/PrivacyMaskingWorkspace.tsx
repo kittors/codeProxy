@@ -9,9 +9,8 @@ import {
   type PrivacyMaskPolicy,
   type PrivacyMaskSettings,
 } from "@code-proxy/api-client";
-import { clientMeta } from "./maskKinds";
+import { CATEGORY_STYLE, clientMeta, type MaskCategory } from "./maskKinds";
 import { MaskingCredit } from "./MaskingCredit";
-import { MaskingExplainer } from "./MaskingExplainer";
 import { MaskingFeed, type FeedMode } from "./MaskingFeed";
 import { MaskingRecordDrawer } from "./MaskingRecordDrawer";
 import { MaskingRulesView } from "./MaskingRulesView";
@@ -23,6 +22,8 @@ import { portalMaskingSource, tenantMaskingSource } from "./source";
 import { useMaskingOverview, useMaskingRecord } from "./useMaskingOverview";
 
 type Tab = "overview" | "settings";
+
+const isCategory = (facet: string): facet is MaskCategory => facet in CATEGORY_STYLE;
 
 /** 设置里要求了任何脱敏：密钥、个人信息，或者有脱敏词、自定义规则（这两样不管开关，单独也会遮）。 */
 const maskingOn = (settings: { policy: PrivacyMaskPolicy } | null) =>
@@ -182,10 +183,10 @@ export function PrivacyMaskingWorkspace({
               onDays={overview.setDays}
               selectedClient={filters.client}
               selectedChannel={filters.channel}
+              category={isCategory(overview.facet) ? overview.facet : null}
               onSelect={(side, id) => setFilters((f) => ({ ...f, [side]: id }))}
               onOpenSettings={() => setTab("settings")}
             />
-            <MaskingExplainer />
             <MaskingFeed
               summary={summary}
               mode={mode}

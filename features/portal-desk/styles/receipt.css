@@ -1,149 +1,32 @@
 /*
  * 小票：热敏打印机吐出来的一张纸。
  *
- * 会动的只有 .dk-receipt-sheet 一层，而且一直是单独的图层：投影、纸纹、锯齿都画在它自己身上，
- * 打印时整层平移，不逐帧重画；打印完也不撤掉图层，字不会因为重新绘制跳一下。
- * 走纸曲线只减速、不越过终点，停住就是停住。
+ * 纸面由 ledger/paper 画在 canvas 上，会弯、会摆；这里管的是字排在哪、纸口的光影，
+ * 以及没有 canvas 时的平纸。字的位置从头到尾由这份排版决定，动画只加 transform，停下来就撤掉，
+ * 所以打印完内容不跳、整块高度不变。
  */
 
 .dk-receipt-slot {
-  --rc-paper: #fdfdfb;
-  --rc-ink: #23262e;
-  --rc-ink2: #4d525e;
-  --rc-faint: rgb(35 38 46 / 0.34);
-  --rc-tooth: 0.625rem;
-  --rc-side: 0.875rem;
-  --rc-feed: 0.9s;
-  /* 机身多高、出纸缝在多高的地方。 */
-  --rc-head: 2.875rem;
-  --rc-mouth: 2rem;
+  /* 给 canvas 用的颜色写成三个数，透明度由它自己加。 */
+  --rc-paper: 250 249 245;
+  --rc-light: 255 255 255;
+  --rc-shade: 58 62 86;
+  --rc-ink: #25272f;
+  --rc-ink2: #51555f;
+  --rc-faint: rgb(37 39 47 / 0.38);
+  --rc-side: 1.125rem;
+  /* 出纸口在机身多高的地方。 */
+  --rc-mouth: 4.25rem;
   position: relative;
+  isolation: isolate;
 }
 /* 夜里开着台灯看的纸：还是白纸黑字，只是暗下来，不发光。 */
 .dark .dk-receipt-slot {
-  --rc-paper: #e3e2de;
-  --rc-ink: #1c1e24;
-  --rc-ink2: #3f434d;
-}
-
-/* ── 打印机 ──
- * 从正面看：上半截是机身，中间一道出纸缝，下半截是托着纸的前唇。纸从缝里出来、搭在前唇上往下走，
- * 所以机身画在纸下面，缝口的影子画在纸上面。
- */
-
-.dk-printer {
-  --pr-top: #fbfcfe;
-  --pr-mid: #eef1f6;
-  --pr-low: #dde2eb;
-  --pr-edge: rgb(52 66 104 / 0.16);
-  --pr-hole: rgb(52 66 104 / 0.3);
-  --pr-shine: #ffffff;
-  --pr-led: #1fc16b;
-  position: absolute;
-  inset: 0 0 auto;
-  display: block;
-  height: var(--rc-head);
-  border-radius: 1.125rem 1.125rem 0.75rem 0.75rem;
-  background:
-    /* 前唇朝外斜，比机身亮一点；和机身之间有一道折线。 */
-    linear-gradient(180deg, var(--pr-top), var(--pr-mid) 70%, var(--pr-low)) 0 100% / 100% calc(var(--rc-head) - var(--rc-mouth)) no-repeat,
-    linear-gradient(180deg, var(--pr-top), var(--pr-mid) 40%, var(--pr-low));
-  box-shadow:
-    inset 0 1px 0 var(--pr-shine),
-    inset 0 0 0 1px var(--pr-edge),
-    inset 0 -2px 3px -1px var(--pr-edge),
-    0 1px 2px rgb(30 45 85 / 0.12),
-    0 10px 18px -8px rgb(30 45 85 / 0.3);
-}
-.dark .dk-printer {
-  --pr-top: #4b505d;
-  --pr-mid: #3b3f4a;
-  --pr-low: #2c2f38;
-  --pr-edge: rgb(0 0 0 / 0.42);
-  --pr-hole: rgb(0 0 0 / 0.55);
-  --pr-shine: rgb(255 255 255 / 0.16);
-  --pr-led: #34d980;
-  box-shadow:
-    inset 0 1px 0 var(--pr-shine),
-    inset 0 -2px 3px -1px var(--pr-edge),
-    0 0 0 1px rgb(0 0 0 / 0.36),
-    0 10px 18px -8px rgb(0 0 0 / 0.7);
-}
-/* 出纸缝：上沿压着一条磨亮的切纸刀，里面越往上越黑。 */
-.dk-printer::before {
-  content: "";
-  position: absolute;
-  top: calc(var(--rc-mouth) - 0.25rem);
-  right: 0.5rem;
-  left: 0.5rem;
-  height: 0.5rem;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #06080d, #161a24 60%, #2a3040);
-  box-shadow:
-    inset 0 1px 2px #000000,
-    0 -1px 0 var(--pr-edge),
-    0 -2.5px 0 -0.5px #aeb7c6,
-    0 1px 0 var(--pr-shine);
-}
-.dark .dk-printer::before {
-  box-shadow:
-    inset 0 1px 2px #000000,
-    0 -1px 0 rgb(0 0 0 / 0.5),
-    0 -2.5px 0 -0.5px #7d8595,
-    0 1px 0 var(--pr-shine);
-}
-/* 散热孔：两排圆孔，每个孔的下沿接住一点光。 */
-.dk-printer-vent,
-.dk-printer-key,
-.dk-printer-led {
-  position: absolute;
-  top: calc((var(--rc-mouth) - 0.375rem) / 2);
-  translate: 0 -50%;
-}
-.dk-printer-vent {
-  left: 1rem;
-  width: 2.8125rem;
-  height: 0.625rem;
-  background:
-    radial-gradient(circle at 50% 42%, var(--pr-hole) 1.25px, transparent 1.75px) 0 0 / 0.3125rem 0.3125rem,
-    radial-gradient(circle at 50% 62%, var(--pr-shine) 1.25px, transparent 1.75px) 0 0 / 0.3125rem 0.3125rem;
-}
-/* 走纸键：机身上唯一一点颜色，和产品标志里那个橙点是同一个。 */
-.dk-printer-key {
-  right: 1rem;
-  width: 0.75rem;
-  height: 0.75rem;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 28%, #ffc06b, #ff9a2e 55%, #ec7f10);
-  box-shadow:
-    inset 0 1px 0.5px rgb(255 255 255 / 0.55),
-    inset 0 -1px 1px rgb(120 56 0 / 0.3),
-    0 0 0 2px color-mix(in srgb, var(--pr-hole) 34%, transparent),
-    0 2px 0 1.5px var(--pr-shine);
-}
-/* 指示灯：嵌在小黑圈里的一颗灯珠。打印时一明一暗，打完常亮；请求没成就亮红灯。 */
-.dk-printer-led {
-  right: 2.4375rem;
-  width: 0.3125rem;
-  height: 0.3125rem;
-  border-radius: 50%;
-  background: radial-gradient(circle at 38% 30%, color-mix(in srgb, var(--pr-led) 35%, #ffffff), var(--pr-led) 62%);
-  box-shadow:
-    0 0 0 1.5px #1a1e28,
-    0 0 0 2.5px var(--pr-shine),
-    0 0 7px 1px color-mix(in srgb, var(--pr-led) 45%, transparent);
-  animation: dk-led calc(var(--rc-feed) / 3) ease-in-out 3;
-}
-.dk-printer[data-failed] {
-  --pr-led: #ff4d55;
-}
-.dk-printer[data-guard] {
-  --pr-led: #ffb020;
-}
-@keyframes dk-led {
-  50% {
-    filter: brightness(0.45) saturate(0.7);
-  }
+  --rc-paper: 216 214 208;
+  --rc-light: 240 238 232;
+  --rc-shade: 34 36 52;
+  --rc-ink: #1b1d23;
+  --rc-ink2: #3e424c;
 }
 
 /* ── 纸 ── */
@@ -151,67 +34,52 @@
 /* 只有上边裁掉：纸从缝里出来，两边和底下的投影不能切。 */
 .dk-receipt-well {
   position: relative;
-  padding: var(--rc-mouth) var(--rc-side) 1.25rem;
-  clip-path: inset(var(--rc-mouth) -2rem -3rem);
-}
-/* 光落在纸上的样子，不跟着纸走：缝口最暗，搭过前唇时亮起来，离开前唇那一折又暗一下。 */
-.dk-receipt-well::after {
-  --lip: calc(var(--rc-head) - var(--rc-mouth));
-  content: "";
-  position: absolute;
-  top: var(--rc-mouth);
-  right: var(--rc-side);
-  left: var(--rc-side);
-  height: calc(var(--lip) + 1.25rem);
-  background: linear-gradient(
-    180deg,
-    rgb(18 24 44 / 0.62),
-    rgb(18 24 44 / 0.2) 0.1875rem,
-    rgb(18 24 44 / 0.05) 0.4375rem,
-    rgb(255 255 255 / 0.5) calc(var(--lip) - 0.1875rem),
-    rgb(18 24 44 / 0.13) calc(var(--lip) + 0.0625rem),
-    rgb(18 24 44 / 0.05) calc(var(--lip) + 0.4375rem),
-    transparent
-  );
-  pointer-events: none;
-}
-.dk-receipt-sheet {
-  filter: drop-shadow(0 1px 1px rgb(30 42 80 / 0.16)) drop-shadow(0 12px 14px rgb(30 42 80 / 0.16));
-  animation: dk-print var(--rc-feed) linear(0, 0.36 28%, 0.71 56%, 0.9 74%, 0.975 88%, 1) backwards;
-  will-change: transform;
-}
-.dark .dk-receipt-sheet {
-  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.5)) drop-shadow(0 12px 14px rgb(0 0 0 / 0.4));
-}
-@keyframes dk-print {
-  from {
-    transform: translate3d(0, -100%, 0);
-  }
+  z-index: 1;
+  padding: var(--rc-mouth) var(--rc-side) 1.75rem;
+  clip-path: inset(var(--rc-mouth) -3rem -4rem);
 }
 .dk-receipt {
   position: relative;
-  padding: 2.25rem 1.25rem 2rem;
-  /* 从上往下叠：两侧微微卷起的暗边、底部翘起的反光、纸的纤维，最底下是纸本身的颜色。 */
-  background:
-    linear-gradient(90deg, rgb(46 56 92 / 0.09), transparent 5%, transparent 95%, rgb(46 56 92 / 0.11)),
-    linear-gradient(
-      180deg,
-      transparent calc(100% - 5rem),
-      rgb(46 56 92 / 0.045) calc(100% - 2.75rem),
-      rgb(255 255 255 / 0.7) calc(100% - 1.625rem),
-      rgb(46 56 92 / 0.13)
-    ),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7 .9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .22 0 0 0 0 .22 0 0 0 0 .28 0 0 0 .22 -.08'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E"),
-    var(--rc-paper);
+  padding: 3rem 1.375rem 2.25rem;
   color: var(--rc-ink);
   font-size: 0.8125rem;
   line-height: 1.5rem;
   font-variant-numeric: tabular-nums;
-  /* 撕下来的锯齿边，和出纸口那排刀齿同一个齿距。 */
-  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--rc-tooth) 100%;
+  background: rgb(var(--rc-paper));
 }
-.dark .dk-receipt {
-  background-blend-mode: normal, soft-light, normal;
+.dk-receipt-slot[data-live] .dk-receipt {
+  background: none;
+}
+.dk-receipt-face {
+  position: absolute;
+  /* 和 paint.ts 里的 BLEED 一致。 */
+  top: 0;
+  left: -36px;
+  width: calc(100% + 72px);
+  height: calc(100% + 36px);
+  pointer-events: none;
+}
+/* 纸挂在台面前面一点：影子又大又软，跟着纸长出来、跟着纸摆。 */
+.dk-receipt-shade {
+  position: absolute;
+  inset: 0 0.25rem;
+  transform-origin: 50% 0;
+  border-radius: 0 0 0.75rem 0.75rem;
+  background: rgb(var(--rc-shade) / 0.36);
+  filter: blur(14px);
+  translate: 0 0.75rem;
+  pointer-events: none;
+}
+.dark .dk-receipt-shade {
+  background: rgb(0 0 0 / 0.6);
+}
+.dk-receipt-slot:not([data-live]) :is(.dk-receipt-face, .dk-receipt-shade) {
+  display: none;
+}
+/* 印在纸上的每一行各是一层，摆动时整层贴着纸走，不逐帧重画。 */
+.dk-receipt [data-ink] {
+  position: relative;
+  will-change: transform;
 }
 .dk-receipt-model {
   display: flex;
@@ -229,9 +97,10 @@
   color: var(--rc-ink2);
   text-align: center;
 }
-.dk-receipt dl {
-  margin-top: 0.75rem;
-  padding-top: 0.75rem;
+.dk-receipt-rule {
+  display: block;
+  height: 1px;
+  margin-block: 0.75rem;
   background: linear-gradient(90deg, var(--rc-faint) 60%, transparent 0) 0 0 / 0.5rem 1px repeat-x;
 }
 /* 名目和数字之间打一排点，眼睛顺着点走过去。 */
@@ -292,7 +161,12 @@
   background: linear-gradient(94deg, rgb(255 214 10 / 0.85), rgb(255 224 60 / 0.6) 12%, rgb(255 220 40 / 0.7) 86%, rgb(255 206 0 / 0.9));
   rotate: -0.8deg;
   transform-origin: 0 50%;
-  animation: dk-marker 0.38s var(--rc-feed) cubic-bezier(0.5, 0, 0.2, 1) backwards;
+  animation: dk-marker 0.42s 0.1s cubic-bezier(0.5, 0, 0.2, 1) backwards;
+}
+/* 打完了才划，打着的时候纸上还没有这一笔，也还没盖章。 */
+.dk-receipt-slot[data-printing] .dk-receipt-total strong::before,
+.dk-receipt-slot[data-printing] .dk-stamp {
+  display: none;
 }
 .dark .dk-receipt-total strong::before {
   opacity: 0.85;
@@ -303,12 +177,21 @@
   }
 }
 
-.dk-barcode {
+.dk-barcode-spot {
   display: block;
   width: 72%;
   height: 2.25rem;
   margin: 1.25rem auto 0;
+}
+.dk-barcode {
+  display: block;
+  width: 100%;
+  height: 100%;
   fill: var(--rc-ink);
+}
+/* 条码印在会卷的那一截上，由 canvas 顺着弯画；这里只占位置。 */
+.dk-receipt-slot[data-live] .dk-barcode {
+  visibility: hidden;
 }
 
 /* ── 没成的请求盖一个章 ── */
@@ -330,12 +213,12 @@
   line-height: 1.5rem;
   white-space: nowrap;
   rotate: -11deg;
+  /* 不用 mix-blend-mode：它会让这一行在摆动时按一倍精度画，字发糊。 */
   opacity: 0.86;
-  mix-blend-mode: multiply;
   /* 印泥没沾匀：几处发白。 */
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cfilter id='i'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.09 .14' numOctaves='3' seed='8'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -5 3.9'/%3E%3C/filter%3E%3Crect width='120' height='60' filter='url(%23i)'/%3E%3C/svg%3E") 0 0 / 120px 60px;
   mask-clip: no-clip;
-  animation: dk-stamp 0.3s var(--rc-feed) cubic-bezier(0.3, 1.4, 0.6, 1) both;
+  animation: dk-stamp 0.3s 0.06s cubic-bezier(0.3, 1.4, 0.6, 1) both;
 }
 .dk-stamp[data-guard] {
   color: #b86200;

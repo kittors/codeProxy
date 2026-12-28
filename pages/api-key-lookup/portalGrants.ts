@@ -19,6 +19,8 @@ export interface PortalGrants {
   manageKeys: boolean;
   /** 看 Codex 额度重置的消息。 */
   quotaResets: boolean;
+  /** 看账号池每天用掉多少、什么时候重置。 */
+  resetPeriods: boolean;
 }
 
 export const NO_PORTAL_GRANTS: PortalGrants = {
@@ -27,6 +29,7 @@ export const NO_PORTAL_GRANTS: PortalGrants = {
   billing: false,
   manageKeys: true,
   quotaResets: false,
+  resetPeriods: false,
 };
 
 /** 字段缺省按旧后端处理（单测里 me() 的假数据也常常不带它们）。 */
@@ -41,6 +44,7 @@ export const portalGrantsOf = (me: {
   billing: me.billingEnabled === true,
   manageKeys: me.features?.["manage-keys"] !== false,
   quotaResets: me.features?.["quota-resets"] === true,
+  resetPeriods: me.features?.["reset-periods"] === true,
 });
 
 /**

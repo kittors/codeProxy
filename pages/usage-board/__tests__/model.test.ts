@@ -204,6 +204,8 @@ describe("数字写法", () => {
     expect(formatCell("share", 4.26)).toBe("4%");
     expect(formatCell("share", 0.43)).toBe("0.4%");
     expect(formatCell("cost", 1_234)).toBe("$1.2K");
+    expect(formatCell("cost", 16_540)).toBe("$17K");
+    expect(formatCell("requests", 2_340_000)).toBe("2.3M");
   });
 
   test("刻度取整", () => {

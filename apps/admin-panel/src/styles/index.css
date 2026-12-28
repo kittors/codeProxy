@@ -412,9 +412,7 @@ html.theme-transition-lock *::after {
 
 @media (prefers-reduced-motion: reduce) {
   .rp,
-  .rp::before,
-  .image-generation-dots-layer,
-  .image-generation-flow-layer {
+  .rp::before {
     animation: none !important;
     transition: none;
   }
@@ -437,8 +435,13 @@ html.theme-transition-lock *::after {
 
 /* 全局默认滚动条放入 @layer base，确保优先级低于 @layer satin（避免覆盖 .sn-tbl-sc 等 Satin 隐藏原生粗滚动条规则）。 */
 @layer base {
-  :root {
-    scrollbar-color: var(--sn-sa-thumb) transparent;
+  /* Chrome 121 起，只要写了 scrollbar-color，下面的 ::-webkit-scrollbar 整套就不生效、退回系统那根粗的。
+     所以标准写法只留给不认 ::-webkit-scrollbar 的浏览器（Firefox）。 */
+  @supports not selector(::-webkit-scrollbar) {
+    :root {
+      scrollbar-color: var(--sn-sa-thumb) transparent;
+      scrollbar-width: thin;
+    }
   }
 
   ::-webkit-scrollbar {
@@ -474,71 +477,6 @@ html.theme-transition-lock *::after {
   }
 }
 
-/* 生图任务进行中的占位动画（仅动 GPU 合成层 transform 与 opacity，避免触发重绘） */
-@keyframes imageGenerationDotsDrift {
-  0% {
-    transform: translate3d(0, 0, 0);
-    opacity: 0.92;
-  }
-  50% {
-    transform: translate3d(5px, -4px, 0);
-    opacity: 0.72;
-  }
-  100% {
-    transform: translate3d(0, 0, 0);
-    opacity: 0.92;
-  }
-}
-
-@keyframes imageGenerationFlowSweep {
-  0% {
-    transform: translate3d(-18%, -8%, 0);
-    opacity: 0.18;
-  }
-  50% {
-    transform: translate3d(12%, 10%, 0);
-    opacity: 0.34;
-  }
-  100% {
-    transform: translate3d(-18%, -8%, 0);
-    opacity: 0.18;
-  }
-}
-
-.image-generation-dots-layer {
-  position: absolute;
-  inset: -20px;
-  pointer-events: none;
-  background-image: radial-gradient(circle, rgb(0 0 0 / 0.14) 1.2px, transparent 1.45px);
-  background-repeat: repeat;
-  background-size: 16px 16px;
-  transform-origin: center;
-  will-change: transform, opacity;
-  animation: imageGenerationDotsDrift 6.8s ease-in-out infinite;
-}
-
-.image-generation-flow-layer {
-  position: absolute;
-  inset: -24%;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 28% 28%, rgb(255 255 255 / 0.55), transparent 28%),
-    radial-gradient(circle at 72% 62%, rgb(0 0 0 / 0.04), transparent 24%);
-  filter: blur(22px);
-  will-change: transform, opacity;
-  animation: imageGenerationFlowSweep 8.2s ease-in-out infinite;
-}
-
-.dark .image-generation-dots-layer {
-  background-image: radial-gradient(circle, rgb(255 255 255 / 0.14) 1.2px, transparent 1.45px);
-}
-
-.dark .image-generation-flow-layer {
-  background:
-    radial-gradient(circle at 28% 28%, rgb(255 255 255 / 0.12), transparent 28%),
-    radial-gradient(circle at 72% 62%, rgb(255 255 255 / 0.06), transparent 24%);
-}
-
 /* 样式表到达后，首屏 HTML 给 body 的底色换成工作板的颜色 */
 :root {
   --pl-bg: var(--sn-workspace);
@@ -565,12 +503,6 @@ html.theme-transition-lock *::after {
   }
   to {
     transform: scaleY(1);
-  }
-}
-
-@keyframes pm-draw {
-  to {
-    stroke-dashoffset: 0;
   }
 }
 

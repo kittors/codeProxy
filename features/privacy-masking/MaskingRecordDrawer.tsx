@@ -5,8 +5,8 @@ import { VendorIcon } from "@code-proxy/assets";
 import { EmptyState, Button, Callout, Drawer, SegmentedControl, SkeletonLines, Tag } from "@code-proxy/ui";
 import type { MaskRecord, MaskRecordDetail, MaskValueHit } from "@code-proxy/api-client";
 import { formatNumber } from "@code-proxy/domain";
-import { FINDER_KEYS, clientMeta, kindStyle, valueShape } from "./maskKinds";
-import { KindDot, useKindLabel } from "./KindChip";
+import { FINDER_KEYS, clientMeta, valueShape } from "./maskKinds";
+import { KindDot, MaskValue, useKindLabel } from "./KindChip";
 
 const PLACEHOLDER = /\{\{[A-Z][A-Z0-9_]*_[a-z2-7]{8}(?:[a-z2-7]{8})?\}\}/g;
 
@@ -90,12 +90,9 @@ export function MaskingRecordDrawer({
       const kind = hit?.kind ?? p.slice(2, p.lastIndexOf("_"));
       const lit = picked === "" || picked === p;
       out.push(
-        <mark
-          key={`${at}-${p}`}
-          className={`rounded px-0.5 transition-opacity ${kindStyle(kind).mark} ${lit ? "" : "opacity-35"}`}
-        >
+        <MaskValue key={`${at}-${p}`} kind={kind} masked={view === "upstream"} dim={!lit}>
           {view === "upstream" ? p : `${valueShape(hit?.head)}${hit ? ` (${hit.len})` : ""}`}
-        </mark>,
+        </MaskValue>,
       );
       last = at + p.length;
     }
@@ -146,7 +143,7 @@ export function MaskingRecordDrawer({
               <div
                 className={[
                   "h-4 w-1 shrink-0 rounded-full sm:mb-2 sm:h-1 sm:w-auto",
-                  step.tone === "held" ? "bg-rose-500" : step.tone === "muted" ? "bg-sn-label/[0.08] dark:bg-white/[0.1]" : "bg-violet-500 dark:bg-violet-400",
+                  step.tone === "held" ? "bg-rose-500" : step.tone === "muted" ? "bg-sn-label/[0.08] dark:bg-white/[0.1]" : "bg-(--pm-a)",
                 ].join(" ")}
               />
               <p className={`shrink-0 text-xs font-medium ${step.tone === "held" ? "text-rose-600 dark:text-rose-300" : step.tone === "muted" ? "text-sn-label3" : "text-sn-label"}`}>
@@ -193,7 +190,7 @@ export function MaskingRecordDrawer({
                     {snippet.role ? <Tag size="compact">{snippet.role}</Tag> : null}
                     <span className="truncate font-mono">{snippet.field}</span>
                   </p>
-                  <p className="font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-sn-label2">{ink(snippet.text)}</p>
+                  <p className="font-mono text-xs leading-6 break-words whitespace-pre-wrap text-sn-label2">{ink(snippet.text)}</p>
                 </li>
               ))}
             </ul>
@@ -206,7 +203,7 @@ export function MaskingRecordDrawer({
           <h3 className="mb-2 text-sm font-medium text-sn-label">
             {t("privacy_masking.detail.values", { count: data.distinct, places: data.places })}
           </h3>
-          <ul className="grid gap-2 sm:grid-cols-2">
+          <ul className="grid gap-2">
             {(detail?.values ?? data.values).map((value, index) => {
               const key = value.placeholder ?? `${value.kind}-${index}`;
               const active = picked !== "" && picked === value.placeholder;
@@ -223,7 +220,7 @@ export function MaskingRecordDrawer({
                         : "bg-sn-subtle hover:bg-sn-hover",
                     ].join(" ")}
                   >
-                    <span className="flex items-center gap-1.5 text-xs">
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-2 text-xs">
                       <KindDot kind={value.kind} />
                       <span className="font-medium text-sn-label">{kindLabel(value.kind)}</span>
                       {value.action ? (
@@ -231,18 +228,24 @@ export function MaskingRecordDrawer({
                           {t(`privacy_masking.action.${value.action}`)}
                         </Tag>
                       ) : null}
-                      <span className="flex-1" />
-                      <span className="text-sn-label3 tabular-nums">×{value.n}</span>
-                    </span>
-                    <span className="mt-2 flex min-w-0 items-center gap-1.5 font-mono text-xs">
-                      <span className="text-sn-label">{valueShape(value.head)}</span>
-                      <span className="text-2xs text-sn-label3">{t("privacy_masking.values.length", { count: value.len })}</span>
-                      <ArrowRight size={12} aria-hidden="true" className="shrink-0 text-sn-label3" />
-                      <span className="truncate text-violet-700 dark:text-violet-300">
-                        {value.action === "warn" ? t("privacy_masking.detail.as_written") : (value.placeholder ?? "{{…}}")}
+                      <span className="ml-auto text-sn-label3 tabular-nums">×{value.n}</span>
+                      {/* 值一定单独一行：开头、长度和占位符都不截断，也不挤成两行。 */}
+                      <span className="flex w-full min-w-0 flex-wrap items-center gap-2 pl-4 font-mono">
+                        <span className="text-sn-label">{valueShape(value.head)}</span>
+                        <span className="text-2xs whitespace-nowrap text-sn-label3">
+                          {t("privacy_masking.values.length", { count: value.len })}
+                        </span>
+                        <ArrowRight size={12} aria-hidden="true" className="shrink-0 text-sn-label3" />
+                        {value.action === "warn" ? (
+                          <span className="text-sn-label2">{t("privacy_masking.detail.as_written")}</span>
+                        ) : (
+                          <MaskValue kind={value.kind} masked>
+                            {value.placeholder ?? "{{…}}"}
+                          </MaskValue>
+                        )}
                       </span>
                     </span>
-                    <span className="mt-2 flex flex-wrap gap-x-3 gap-y-0.5 text-2xs text-sn-label3">
+                    <span className="mt-2 flex flex-wrap gap-x-3 gap-y-1 pl-4 text-2xs text-sn-label3">
                       <span>{t(FINDER_KEYS[value.by])}</span>
                       {value.field ? <span className="truncate font-mono">{value.field}</span> : null}
                       <span>

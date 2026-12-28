@@ -34,7 +34,7 @@
 .dk-seg-switch button:active {
   scale: 0.93;
 }
-.dk-seg-switch button:is([aria-pressed="true"], [aria-checked="true"]) {
+.dk-seg-switch button[aria-pressed="true"] {
   color: var(--dk-ink);
 }
 

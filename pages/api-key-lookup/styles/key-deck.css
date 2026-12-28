@@ -1,0 +1,251 @@
+/* ── 收成一叠的 Key 牌。每张牌的位置由 KeyDeck 逐帧写在行内样式上，这里只管叠着时长什么样 ── */
+
+/* 所有牌子放进同一格，一样宽、都和最高的那张一样高；和铺开时一列一样宽，收拢时字不会重新折行。 */
+.dk-tags[data-folded] {
+  grid-template-columns: calc((100% - 1.75rem) / 2);
+  justify-content: center;
+  padding-top: calc(var(--room, 0rem) + 0.5rem);
+  perspective: 112.5rem;
+  perspective-origin: 50% 60%;
+}
+.dk-tags[data-folded] > .dk-tag {
+  grid-area: 1 / 1;
+  /* 变换本身就分了层；留着 isolate 没有别的作用，只多一次合成。 */
+  isolation: auto;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.dk-tags[data-folded][data-dragging] > .dk-tag {
+  cursor: grabbing;
+}
+/* 叠着的时候不晃：整摞由手来翻。 */
+.dk-tags[data-folded] > .dk-tag,
+.dk-tags[data-folded] > .dk-tag > .dk-strap {
+  animation: none;
+}
+.dk-tags[data-folded] > .dk-tag:not([data-front]) {
+  cursor: pointer;
+}
+.dk-tags[data-folded] .dk-tag-acts {
+  transition: opacity 0.2s ease;
+}
+.dk-tags[data-folded] > .dk-tag:not([data-front]) .dk-tag-acts {
+  opacity: 0;
+}
+/* 后面露头的牌，指着就往上探一点。 */
+@media (hover: hover) {
+  .dk-tags[data-folded] > .dk-tag {
+    transition: translate 0.4s var(--dk-spring);
+  }
+  .dk-tags[data-folded]:not([data-dragging]) > .dk-tag:not([data-front]):hover {
+    translate: 0 -0.5rem;
+  }
+}
+
+/* 翻到半空看到的背面：同一张牌，挂头还在孔这边，纸上压着一圈暗纹。 */
+.dk-tag-back {
+  position: absolute;
+  inset: 0;
+  display: none;
+  border-radius: var(--dk-r-card);
+  background:
+    linear-gradient(90deg, var(--brand) var(--head), transparent var(--head)),
+    repeating-linear-gradient(
+      -52deg,
+      color-mix(in srgb, var(--brand) 9%, transparent) 0 2px,
+      transparent 2px 0.875rem
+    ),
+    color-mix(in srgb, var(--brand) 7%, var(--dk-paper));
+  mask: radial-gradient(circle calc(var(--hole) / 2) at var(--hole-x) var(--hole-y), transparent 97%, #000);
+}
+.dk-tag[data-back] > .dk-tag-back {
+  display: block;
+}
+/* 牌子立起来时背着光，离孔越远越暗；深浅由 KeyDeck 按角度给。 */
+.dk-tag-shade {
+  position: absolute;
+  inset: 0;
+  display: none;
+  border-radius: var(--dk-r-card);
+  background: linear-gradient(90deg, rgb(12 24 60 / 0.06), rgb(12 24 60 / 0.26));
+  pointer-events: none;
+  will-change: opacity;
+}
+.dk-tag[data-air] > .dk-tag-shade {
+  display: block;
+}
+.dk-tag[data-back] > .dk-tag-card {
+  visibility: hidden;
+}
+
+/* ── 侧边的色签 ── */
+
+.dk-rail {
+  display: grid;
+  grid-template-columns: auto minmax(0, auto) auto;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem 0.75rem;
+  margin-top: 1.25rem;
+  animation: dk-rail-in 0.5s 0.25s var(--dk-ease) backwards;
+}
+@keyframes dk-rail-in {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+.dk-rail-track {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-self: center;
+  max-width: 100%;
+  height: 2.75rem;
+  padding-block: 0.75rem;
+  border-radius: var(--dk-r-item);
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.dk-rail-track:focus-visible {
+  outline: 2px solid var(--sn-focus);
+}
+/* 每根左右各留一点缝算在自己身上，指针落在缝里也有归属。 */
+.dk-rail-track > i {
+  flex: 0 1 auto;
+  width: 1.125rem;
+  height: 1.25rem;
+  padding-inline: clamp(0px, 12%, 0.125rem);
+}
+.dk-rail-track > i::before {
+  content: "";
+  display: block;
+  height: 100%;
+  border-radius: 0.1875rem;
+  background: var(--brand);
+  opacity: 0.42;
+  transform-origin: 50% 100%;
+  scale: 1 0.5;
+  transition:
+    scale 0.4s var(--dk-spring),
+    opacity 0.2s ease;
+}
+.dk-rail-track > i[data-off]::before {
+  background: var(--dk-idle);
+  opacity: 0.8;
+}
+.dk-rail-track > i[data-near="2"]::before {
+  scale: 1 0.62;
+}
+.dk-rail-track > i[data-near="1"]::before {
+  scale: 1 0.78;
+}
+.dk-rail-track > i[data-near="0"]::before,
+.dk-rail-track > i[data-current]::before {
+  opacity: 1;
+  scale: 1 1;
+}
+.dk-rail-count {
+  grid-column: 1 / -1;
+  color: var(--dk-ink3);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+/* 名字写在一张小牌上，跟着手指走。 */
+.dk-rail-tip {
+  position: absolute;
+  bottom: calc(100% - 0.375rem);
+  z-index: 1;
+  max-width: 14rem;
+  overflow: hidden;
+  padding: 0.25rem 0.75rem 0.25rem 1.375rem;
+  border-radius: var(--sn-r-md);
+  background: linear-gradient(90deg, var(--brand) 0.75rem, var(--dk-paper) 0.75rem);
+  box-shadow: var(--dk-pill);
+  color: var(--dk-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  translate: -50% 0;
+  animation: dk-rail-tip 0.25s var(--dk-spring);
+}
+.dk-rail-tip[data-off] {
+  --brand: var(--dk-idle);
+}
+@keyframes dk-rail-tip {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+
+/* ── 收起、展开的键 ── */
+
+.dk-fold-mark rect {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transition: transform 0.5s var(--dk-spring);
+}
+/* 铺开时画成一摞：下面一张大的，后面两张只露一条边。 */
+.dk-fold-mark:not([data-folded]) rect:nth-child(1) {
+  transform: translateY(-0.25px) scale(0.5, 0.01);
+}
+.dk-fold-mark:not([data-folded]) rect:nth-child(2) {
+  transform: translateY(-1.75px) scale(0.76, 0.01);
+}
+.dk-fold-mark:not([data-folded]) rect:nth-child(3) {
+  transform: translateY(-2.25px) scale(1, 2.4);
+}
+
+/* 没读到之前也按叠着的样子占位。 */
+.dk-tags-wait {
+  position: relative;
+  width: calc((100% - 1.75rem) / 2);
+  margin-inline: auto;
+  padding-top: 7.625rem;
+}
+.dk-tags-wait > :nth-child(-n + 2) {
+  position: absolute;
+  top: 5rem;
+  right: 1.75%;
+  left: 1.75%;
+}
+.dk-tags-wait > :nth-child(1) {
+  top: 2.125rem;
+  right: 3.4%;
+  left: 3.4%;
+}
+
+@media (max-width: 47.99rem) {
+  .dk-tags[data-folded] {
+    grid-template-columns: minmax(0, 1fr);
+    perspective: 75rem;
+  }
+  .dk-tags-wait {
+    width: 100%;
+  }
+  .dk-rail {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .dk-rail :is(.dk-icon-btn) {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .dk-fold.sn-btn span:not(:has(svg)) {
+    display: none;
+  }
+}

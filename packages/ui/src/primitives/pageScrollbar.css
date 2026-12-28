@@ -1,0 +1,25 @@
+/* 整页的滚动条（PageScrollbar）。滑块、淡入淡出、悬停变粗都用 Satin 滚动区那一套（.sn-sa-*），这里只管放在哪、跟着谁走。 */
+
+:root[data-page-bar] {
+  scrollbar-width: none;
+}
+:root[data-page-bar]::-webkit-scrollbar {
+  display: none;
+}
+.sn-sa.cp-page-bar {
+  --sn-sa-bar: 6px;
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  /* 内容上面、顶栏和弹层下面。 */
+  z-index: 25;
+  width: 14px;
+}
+.cp-page-bar > .sn-sa-bar .sn-sa-thumb {
+  animation-timeline: scroll(root block);
+}
+@supports not (animation-timeline: scroll()) {
+  .cp-page-bar > .sn-sa-bar .sn-sa-thumb {
+    animation: none;
+  }
+}

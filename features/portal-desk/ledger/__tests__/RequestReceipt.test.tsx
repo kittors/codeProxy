@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
 import { ThemeProvider } from "@code-proxy/ui";
@@ -92,13 +90,15 @@ describe("RequestReceipt", () => {
     expect(view.container.querySelector(".dk-stamp")).not.toBeNull();
   });
 
-  test("the paper never feeds past its resting place", () => {
-    // 走纸曲线冲过 1 再退回来，小票打完就会往回缩一下，看着像抖。
-    const css = readFileSync(resolve(__dirname, "../../styles/receipt.css"), "utf8");
-    const curve = css.match(/dk-print var\(--rc-feed\) linear\(([^)]+)\)/)![1];
-    const stops = curve.split(",").map((stop) => Number.parseFloat(stop));
-    expect(stops.at(-1)).toBe(1);
-    expect([...stops].sort((a, b) => a - b)).toEqual(stops);
-    expect(Math.max(...stops)).toBe(1);
+  test("without a canvas the printed state shows straight away", () => {
+    const view = render(
+      <ThemeProvider>
+        <RequestReceipt row={row()} />
+      </ThemeProvider>,
+    );
+    const slot = view.container.querySelector(".dk-receipt-slot")!;
+    expect(slot).not.toHaveAttribute("data-printing");
+    expect(slot).not.toHaveAttribute("data-live");
+    expect(slot.querySelector(".dk-printer-key")).toBeEnabled();
   });
 });

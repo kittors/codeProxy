@@ -21,6 +21,7 @@ import {
 } from "@code-proxy/ui";
 import {
   Activity,
+  CalendarClock,
   EyeOff,
   KeyRound,
   RefreshCw,
@@ -45,6 +46,7 @@ const messageOf = (error: unknown) => (error instanceof Error ? error.message : 
 
 const FEATURE_ICON: Record<PortalFeature, ReactNode> = {
   "quota-resets": <RefreshCw />,
+  "reset-periods": <CalendarClock />,
   "service-status": <Activity />,
   "manage-keys": <KeyRound />,
   "privacy-masking": <EyeOff />,

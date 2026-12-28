@@ -43,9 +43,11 @@ export function formatCell(metric: BoardMetric, value: number): string {
     if (value > 0 && value < 0.1) return "";
     return formatShare(value >= 1 ? Math.round(value) : value);
   }
+  // 只有一位整数时才留小数：「1.5K」和「17K」一样宽，「16.5K」窄格子就写不下了。
+  const lead = value >= 1_000 ? value / 1_000 ** Math.floor(Math.log10(value) / 3) : value;
   const short = formatCompactNumber(value, {
     threshold: 1_000,
-    maximumFractionDigits: value >= 100_000 && value < 1_000_000 ? 0 : 1,
+    maximumFractionDigits: lead < 10 ? 1 : 0,
     minimumFractionDigits: 0,
     standardMaximumFractionDigits: metric === "cost" && value < 1 ? 1 : 0,
   });

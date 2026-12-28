@@ -237,6 +237,17 @@ button.dk-brand:active > svg {
   min-width: 0;
 }
 
+/* 语言和外观：和头像一样高的两个圆键，三样排成一条直线。 */
+.dk-top-end > .dk-tool.sn-btn {
+  --sn-h: 2.25rem;
+  --sn-icon: 18px;
+  --sn-r: 50%;
+  --sn-fg: var(--dk-ink2);
+}
+.dk-top-end > .dk-tool.sn-btn:is(:hover, .sn-is-open) {
+  --sn-bg: color-mix(in srgb, var(--dk-blue) 10%, transparent);
+  --sn-fg: var(--dk-blue-ink);
+}
 .dk-who {
   display: inline-flex;
   align-items: center;

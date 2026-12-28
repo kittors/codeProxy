@@ -3,6 +3,7 @@ import { apiClient } from "../client/client";
 /** 门户里能按权限模板开关的部分（后端 internal/portalaccess）。 */
 export type PortalFeature =
   | "quota-resets"
+  | "reset-periods"
   | "service-status"
   | "manage-keys"
   | "privacy-masking"
