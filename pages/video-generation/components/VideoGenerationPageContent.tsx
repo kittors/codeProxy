@@ -16,6 +16,7 @@ import {
   TabsTrigger,
   type DataGridColumn,
 } from "@code-proxy/ui";
+import { useCan } from "@app/providers/useCan";
 import {
   VIDEO_ENDPOINT_DOCS,
   VIDEO_STATUS_PATH,
@@ -31,6 +32,7 @@ export function VideoGenerationPageContent() {
   const [modelsError, setModelsError] = useState<string | null>(null);
   const [mode, setMode] = useState<VideoEndpointDoc["mode"]>("text");
   const [testOpen, setTestOpen] = useState(false);
+  const canTest = useCan()("video_generation.test");
 
   useEffect(() => {
     let cancelled = false;
@@ -63,14 +65,16 @@ export function VideoGenerationPageContent() {
         title={t("shell.nav_video_generation")}
         description={t("video_generation.call_description")}
         actions={
-          <Button
-            variant="primary"
-            size="md"
-            onClick={() => setTestOpen(true)}
-            disabled={models.length === 0 || !anyModelAvailable}
-          >
-            {t("video_generation.test_button")}
-          </Button>
+          canTest ? (
+            <Button
+              variant="primary"
+              size="md"
+              onClick={() => setTestOpen(true)}
+              disabled={models.length === 0 || !anyModelAvailable}
+            >
+              {t("video_generation.test_button")}
+            </Button>
+          ) : null
         }
       />
 

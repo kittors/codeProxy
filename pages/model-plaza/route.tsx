@@ -15,6 +15,6 @@ export const modelPlazaRoute = {
     { from: "/model-plaza", to: "/models/plaza" },
     { from: "/models/available", to: "/models/plaza" },
   ],
-  requiredPermission: "system.status.read",
+  requiredPermission: "models.read",
   preload: preloadModelPlazaPage,
 };

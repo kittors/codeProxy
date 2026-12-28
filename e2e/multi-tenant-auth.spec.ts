@@ -758,7 +758,7 @@ test("uses a switch for the two user availability states", async ({ page }) => {
   await expect(memberRow.getByRole("button", { name: "Delete" })).toHaveText("");
   await expect(memberRow.getByRole("button", { name: "More actions" })).toHaveCount(0);
   await memberRow.getByRole("switch").click();
-  await expect(page.getByRole("dialog", { name: "Disable user" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Disable member" })).toBeVisible();
 });
 
 test("protects tenant admin role assignment and deletion actions", async ({ page }) => {
@@ -791,11 +791,12 @@ test("protects tenant admin role assignment and deletion actions", async ({ page
 
   await page.goto("/#/roles");
   const tenantAdminRoleRow = page.locator('tr[data-row-key="r-tenant-admin"]');
-  await expect(tenantAdminRoleRow.getByRole("button", { name: "Assign users" })).toBeDisabled();
+  await expect(tenantAdminRoleRow).toBeVisible();
+  await expect(tenantAdminRoleRow.getByRole("button", { name: "Assign members" })).toHaveCount(0);
 
   const operatorRoleRow = page.locator('tr[data-row-key="r-operator"]');
-  await operatorRoleRow.getByRole("button", { name: "Assign users" }).click();
-  const dialog = page.getByRole("dialog", { name: "Assign users to Operator" });
+  await operatorRoleRow.getByRole("button", { name: "Assign members" }).click();
+  const dialog = page.getByRole("dialog", { name: "Assign members to Operator" });
   const tenantAdminCheckbox = dialog.getByRole("checkbox", { name: /Tenant Admin User/ });
   await expect(tenantAdminCheckbox).toBeChecked();
   await expect(tenantAdminCheckbox).toBeDisabled();
@@ -831,7 +832,7 @@ test("edits role permissions and assigns users from action modals", async ({ pag
 
   const roleRow = page.locator('tr[data-row-key="r-operator"]');
   const permissionButton = roleRow.getByRole("button", { name: "Edit permissions" });
-  const assignButton = roleRow.getByRole("button", { name: "Assign users" });
+  const assignButton = roleRow.getByRole("button", { name: "Assign members" });
   await expect(permissionButton).toHaveText("");
   await expect(assignButton).toHaveText("");
   await permissionButton.click();
@@ -842,8 +843,8 @@ test("edits role permissions and assigns users from action modals", async ({ pag
   await expect(permissionDialog.getByRole("checkbox", { name: "Update Users" })).toBeVisible();
   await page.keyboard.press("Escape");
 
-  await roleRow.getByRole("button", { name: "Assign users" }).click();
-  const dialog = page.getByRole("dialog", { name: "Assign users to Operator" });
+  await roleRow.getByRole("button", { name: "Assign members" }).click();
+  const dialog = page.getByRole("dialog", { name: "Assign members to Operator" });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByText("Member User", { exact: true })).toBeVisible();
 });
@@ -1068,7 +1069,7 @@ test("users page does not fetch or expose role assignment without role read perm
   await expect(page.getByRole("heading", { name: "Users" })).toBeVisible();
   await expect(page.getByText("Limited Manager")).toBeVisible();
   await expect(page.getByText("reader")).toBeVisible();
-  await expect(page.getByRole("button", { name: "New user" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Add member" })).toHaveCount(0);
   await expect(page.getByRole("listbox")).toHaveCount(0);
   expect(roleRequests).toBe(0);
 });

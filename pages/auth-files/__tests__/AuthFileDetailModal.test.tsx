@@ -207,7 +207,7 @@ const renderDetailModal = (overrides: Partial<DetailModalProps> = {}) => {
       account_type: "oauth",
     },
     detailLoading: false,
-    detailText: '{"token":"abc","nested":{"enabled":true}}',
+    downloadAuthFile: vi.fn(),
     detailTab: "usage",
     setDetailOpen: vi.fn(),
     setDetailTab: vi.fn(),

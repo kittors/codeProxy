@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { ArrowBigUpDash } from "@code-proxy/ui/icons";
 import { Icon } from "satin-ui/react";
 import { detectApiBaseFromLocation } from "@code-proxy/api-client";
@@ -23,6 +23,7 @@ import {
   useLoginLockCountdown,
   type LoginFailure,
 } from "@features/login-lock";
+import { KEY_USAGE_PATH, PORTAL_PATH } from "@features/portal-links";
 import { LoginNetwork } from "./LoginNetwork";
 import { preloadPageRoute } from "../registry";
 import { RotatingModelName } from "./RotatingModelName";
@@ -36,6 +37,9 @@ interface RedirectState {
 const FIELD_LABEL =
   "block pl-1 text-xs font-medium text-sn-label3 transition-colors duration-200 group-focus-within:text-sn-label";
 const FIELD_ICON = "text-sn-label-off transition-colors duration-200 group-focus-within:text-sn-label";
+
+const WAYFINDING_LINK =
+  "font-medium text-sn-label2 underline decoration-sn-line underline-offset-4 transition-colors duration-200 hover:text-sn-label";
 
 function triggerSatinShake(el: HTMLElement | null) {
   if (!el) return;
@@ -320,6 +324,17 @@ export function LoginPage() {
               </div>
             </form>
           </section>
+          {/* 走错门的人多半是拿到了后台地址的门户用户：在卡片下面给他两条正确的路。 */}
+          <p className="mt-5 text-center text-sm leading-6 text-sn-label3">
+            {t("login.portal_question")}{" "}
+            <Link to={PORTAL_PATH} className={WAYFINDING_LINK}>
+              {t("login.portal_link")}
+            </Link>{" "}
+            {t("login.portal_or")}{" "}
+            <Link to={KEY_USAGE_PATH} className={WAYFINDING_LINK}>
+              {t("login.key_link")}
+            </Link>
+          </p>
         </div>
       </div>
     </PageBackground>

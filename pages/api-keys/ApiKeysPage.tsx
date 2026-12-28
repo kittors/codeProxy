@@ -614,7 +614,7 @@ export function ApiKeysPage({
       {endUserIdFilter && !embed ? (
         <Link to="/access/end-users" className={buttonClassName({ variant: "secondary", size: embed ? "sm" : "md" })}>
           <ArrowLeft size={embed ? 14 : 16} aria-hidden="true" />
-          {t("end_users.back_to_users", { defaultValue: "返回用户账号" })}
+          {t("end_users.back_to_users", { defaultValue: "返回门户用户" })}
         </Link>
       ) : null}
       <RefreshButton size={embed ? "sm" : "md"} onClick={() => void loadEntries()} busy={loading} />
@@ -639,7 +639,7 @@ export function ApiKeysPage({
             const index = entries.findIndex((entry) => entry.id === key.id);
             if (index >= 0) void handleToggleDisable(index);
           },
-          onCopy: (key) => {
+          onCopy: !(auth?.can("api_keys.reveal") ?? true) ? undefined : (key) => {
             if (key.key) void handleCopy(key.key);
           },
           onRotate: (key) => {
@@ -719,7 +719,7 @@ export function ApiKeysPage({
             description={
               endUserIdFilter
                 ? t("end_users.manage_keys_desc", {
-                    defaultValue: "管理该用户账号下的全部 API 密钥（限额、权限、启停等）。",
+                    defaultValue: "管理该门户用户名下的全部 API 密钥（限额、权限、启停等）。",
                   })
                 : t("api_keys_page.description")
             }

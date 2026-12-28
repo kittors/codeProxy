@@ -110,11 +110,15 @@ export function resolveLegacyLocation(
   return match.route.redirect(location, match.params["*"] ?? "");
 }
 
-/** 这个现地址由哪个页面路由渲染（和 AppRouter 一样：页面路径，以及声明了 hasWildcard 的子路径）。 */
+/**
+ * 这个现地址由哪个页面路由渲染（和 AppRouter 一样：页面路径，以及声明了 hasWildcard 的子路径）。
+ * 公开页的旧地址也算它自己的：那里没有先换算成现地址这一步，不认就会当成后台页去预载登录页。
+ */
 export function matchPageRoute(pathname: string, routes: readonly PageRoute[]): PageRoute | null {
   const table = routes.flatMap((route) => [
     { path: route.path, page: route },
     ...(route.hasWildcard ? [{ path: `${route.path}/*`, page: route }] : []),
+    ...(route.auth ? [] : (route.redirects ?? []).map(({ from }) => ({ path: from, page: route }))),
   ]);
   return matchRoutes(table, pathname)?.at(-1)?.route.page ?? null;
 }

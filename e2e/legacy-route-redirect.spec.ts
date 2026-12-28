@@ -109,7 +109,7 @@ test.beforeEach(async ({ page }) => {
 const LEGACY_ADDRESSES = [
   { from: "/auth-files", to: /#\/access\/ai-accounts$/, label: "AI 账号" },
   { from: "/identity-fingerprint", to: /#\/access\/ai-accounts$/, label: "AI 账号" },
-  { from: "/access/api-keys", to: /#\/access\/end-users$/, label: "门户账号" },
+  { from: "/access/api-keys", to: /#\/access\/end-users$/, label: "门户用户" },
 ];
 
 for (const legacy of LEGACY_ADDRESSES) {

@@ -24,6 +24,7 @@ import {
   useToast,
 } from "@code-proxy/ui";
 import { SystemUpdateCard } from "@features/online-update";
+import { keyUsageUrl, portalUrl } from "@features/portal-links";
 
 /* ═══════════════════════════════════════════════════════════
    InfoCard — compact grid card with icon
@@ -134,8 +135,8 @@ function InfoCard({
 export function SystemPage() {
   const { t } = useTranslation();
   const auth = useAuth();
-  const apiKeyPortalUrl = `${window.location.origin}/manage/apikey-lookup`;
-  const apiKeyUsageUrl = `${window.location.origin}/manage/apikey-usage`;
+  const apiKeyPortalUrl = portalUrl();
+  const apiKeyUsageUrl = keyUsageUrl();
 
   return (
     <div className="flex min-w-0 flex-1 flex-col overflow-x-hidden">

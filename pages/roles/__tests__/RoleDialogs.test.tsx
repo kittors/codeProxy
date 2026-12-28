@@ -46,7 +46,20 @@ describe("role dialogs", () => {
   test("new role requires a name and submits trimmed values", async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn();
-    render(<CreateRoleModal open busy={false} onSubmit={onSubmit} onClose={() => undefined} />);
+    render(
+      <CreateRoleModal
+        open
+        from={null}
+        roles={[role]}
+        roleName={(item) => item.name}
+        roleDescription={(item) => item.description}
+        isPartialCopy={() => false}
+        editsNext={false}
+        busy={false}
+        onSubmit={onSubmit}
+        onClose={() => undefined}
+      />,
+    );
 
     const dialog = screen.getByRole("dialog", { name: "New role" });
     await user.click(within(dialog).getByRole("button", { name: "New role" }));
@@ -57,7 +70,11 @@ describe("role dialogs", () => {
     await user.type(name, "  Auditor  ");
     await user.type(within(dialog).getByLabelText(/^Description/), "Read-only reviewers");
     await user.click(within(dialog).getByRole("button", { name: "New role" }));
-    expect(onSubmit).toHaveBeenCalledWith({ name: "Auditor", description: "Read-only reviewers" });
+    expect(onSubmit).toHaveBeenCalledWith({
+      name: "Auditor",
+      description: "Read-only reviewers",
+      startFrom: "",
+    });
   });
 
   test("assigning users is searchable and explains locked rows", async () => {
@@ -66,7 +83,7 @@ describe("role dialogs", () => {
     render(
       <AssignRoleUsersModal
         role={role}
-        title="Assign users to Operator"
+        title="Assign members to Operator"
         users={[
           makeUser({ id: "u-1" }),
           makeUser({
@@ -87,14 +104,14 @@ describe("role dialogs", () => {
       />,
     );
 
-    const dialog = screen.getByRole("dialog", { name: "Assign users to Operator" });
+    const dialog = screen.getByRole("dialog", { name: "Assign members to Operator" });
     const locked = within(dialog).getByRole("checkbox", { name: /Tenant Admin User/ });
     expect(locked).toBeChecked();
     expect(locked).toBeDisabled();
     expect(within(dialog).getByText(/protected role assignment/)).toBeInTheDocument();
-    expect(within(dialog).getByText("1 user selected")).toBeInTheDocument();
+    expect(within(dialog).getByText("1 member selected")).toBeInTheDocument();
 
-    const search = within(dialog).getByRole("textbox", { name: "Search users" });
+    const search = within(dialog).getByRole("textbox", { name: "Search members" });
     await user.type(search, "member");
     expect(within(dialog).queryByText("Tenant Admin User")).toBeNull();
     await user.click(within(dialog).getByRole("checkbox", { name: "Member User" }));
@@ -102,7 +119,7 @@ describe("role dialogs", () => {
 
     await user.clear(search);
     await user.type(search, "nobody");
-    expect(within(dialog).getByText("No matching users")).toBeInTheDocument();
+    expect(within(dialog).getByText("No matching members")).toBeInTheDocument();
   });
 
   test("read-only permissions say why they cannot be edited", () => {
@@ -140,7 +157,7 @@ describe("role dialogs", () => {
 
     const dialog = screen.getByRole("dialog", { name: "Delete role “Operator”?" });
     expect(
-      within(dialog).getByText(/2 users still have this role, so the server will refuse/),
+      within(dialog).getByText(/2 members still have this role, so the server will refuse/),
     ).toBeInTheDocument();
     expect(within(dialog).getByRole("button", { name: "Delete role" })).toBeInTheDocument();
   });

@@ -57,11 +57,14 @@ export const menuFieldsFor = (type: MenuType) => ({
  * 与服务端校验对齐的规则：编码、标题键必填；有地址的类型地址必填且以 / 开头，
  * 挂在带地址的目录下时要落在目录地址之下；内嵌 / 外链必须有链接；排序 0–10000。
  * 权限标识是否存在只有服务端知道，仍由保存时的错误提示兜底。
+ * 系统菜单的地址是固定的，换分组不跟着变（门户用户在「门户与用户」下，地址仍是 /access/end-users），
+ * 所以不检查它和目录的关系。
  */
 export function menuValidationSchema(
   form: MenuWriteBody,
   menus: MenuIdentity[],
   creating: boolean,
+  routeLocked = false,
 ): ValidationSchema<MenuWriteBody> {
   const fields = menuFieldsFor(form.type);
   const parent = form.parent_code ? menus.find((menu) => menu.code === form.parent_code) : null;
@@ -73,7 +76,7 @@ export function menuValidationSchema(
     rules.required(),
     rules.custom<string>((value) => value.trim().startsWith("/") || "path_slash"),
   ];
-  if (prefix) {
+  if (prefix && !routeLocked) {
     pathRules.push((value) => {
       const path = value.trim();
       return path === prefix || path.startsWith(`${prefix}/`)

@@ -19,6 +19,7 @@ import {
   Button,
   MaskToggleButton,
   PageHeader,
+  useLocalStorage,
   useSensitiveDataMasking,
   useToast,
   type GridFilters,
@@ -30,6 +31,7 @@ import {
   useRequestLogGridPrefs,
   DEFAULT_REQUEST_LOG_PAGE_SIZE,
   EMPTY_REQUEST_LOG_KEY_FACET,
+  REQUEST_LOG_FACET_RANK_KEY,
   RequestLogFilterBar,
   RequestLogGrid,
   RequestLogSummary,
@@ -42,13 +44,16 @@ import {
   buildStatusFacetOptions,
   guardFilterVisible,
   guardKindsOfFilter,
+  isRequestLogFacetRank,
   itemsCarryClientFields,
+  rankFacetOptions,
   readRequestLogKeyFacet,
   requestLogQueryFromFilters,
   toRequestLogsRow,
   type GuardFilterValue,
   type RequestLogClientsSupport,
   type RequestLogFacet,
+  type RequestLogFacetRank,
   type RequestLogKeyFacet,
   type RequestLogsRow,
   type TimeRange,
@@ -73,6 +78,7 @@ type FilterOptions = {
   statuses: string[];
   client_names: string[];
   client_name_counts: Record<string, number>;
+  totals?: UsageLogsResponse["filters"]["totals"];
 };
 
 const EMPTY_FILTER_OPTIONS: FilterOptions = {
@@ -91,6 +97,7 @@ const readFilterOptions = (resp: UsageLogsResponse): FilterOptions => ({
   statuses: resp.filters?.statuses ?? ["success", "failed"],
   client_names: resp.filters?.client_names ?? [],
   client_name_counts: resp.filters?.client_name_counts ?? {},
+  totals: resp.filters?.totals,
 });
 
 const readStats = (resp: UsageLogsResponse): UsageLogsResponse["stats"] => ({
@@ -203,20 +210,37 @@ export function RequestLogsPage() {
 
   const rows = useMemo<RequestLogsRow[]>(() => rawItems.map((item) => toRequestLogsRow(item)), [rawItems]);
 
-  const facetOptions = useMemo(
-    () => ({
-      identity: buildKeyFacetOptions(keyFacet, t),
-      model: buildModelFacetOptions(filterOptions.models),
-      channel: buildChannelFacetOptions(
-        filterOptions.channel_options.length > 0
-          ? filterOptions.channel_options
-          : filterOptions.channels.map((value) => ({ value, label: value })),
-      ),
-      agent: buildClientFacetOptions(filterOptions.client_names, filterOptions.client_name_counts, t),
-      status: buildStatusFacetOptions(filterOptions.statuses, t),
-    }),
-    [filterOptions, keyFacet, t],
+  const [storedRank, setFacetRank] = useLocalStorage<RequestLogFacetRank>(
+    REQUEST_LOG_FACET_RANK_KEY,
+    "requests",
   );
+  const facetRank = isRequestLogFacetRank(storedRank) ? storedRank : "requests";
+  const facetOptions = useMemo(() => {
+    const { totals } = filterOptions;
+    return {
+      identity: rankFacetOptions(buildKeyFacetOptions(keyFacet, t), totals?.api_key_ids, facetRank),
+      model: rankFacetOptions(
+        buildModelFacetOptions(filterOptions.models),
+        totals?.models,
+        facetRank,
+      ),
+      channel: rankFacetOptions(
+        buildChannelFacetOptions(
+          filterOptions.channel_options.length > 0
+            ? filterOptions.channel_options
+            : filterOptions.channels.map((value) => ({ value, label: value })),
+        ),
+        totals?.channels,
+        facetRank,
+      ),
+      agent: rankFacetOptions(
+        buildClientFacetOptions(filterOptions.client_names, filterOptions.client_name_counts, t),
+        totals?.client_names,
+        facetRank,
+      ),
+      status: buildStatusFacetOptions(filterOptions.statuses, t),
+    };
+  }, [facetRank, filterOptions, keyFacet, t]);
 
   const columns = useMemo(
     () =>
@@ -433,6 +457,7 @@ export function RequestLogsPage() {
         facets={facets}
         prefs={responsivePrefs}
         onClear={clearFilters}
+        rank={filterOptions.totals && { value: facetRank, onChange: setFacetRank }}
         guard={
           guardVisible
             ? { value: guardFilter, kinds: guardFacet.kinds, onChange: setGuardFilter }

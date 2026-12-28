@@ -240,7 +240,7 @@ describe("EndUsersPage", () => {
 
     const bob = rowOf("Bob");
     expect(within(bob).getByText("Gold")).toBeInTheDocument();
-    expect(within(bob).getByText("Frozen")).toBeInTheDocument();
+    expect(within(bob).getByText("Disabled")).toBeInTheDocument();
     expect(within(bob).getByText("Signed in 3 days ago")).toBeInTheDocument();
     expect(within(bob).getByText("$120 / $300")).toBeInTheDocument();
     expect(within(bob).getByText("200 / 800")).toBeInTheDocument();
@@ -284,8 +284,8 @@ describe("EndUsersPage", () => {
       within(rowOf("Carol")).getByTitle("Spend · Total: $12 used of $100, plus $3 reserved by requests in flight"),
     ).toBeInTheDocument();
 
-    await userEvent.click(within(rowOf("Carol")).getByRole("button", { name: "Edit user account" }));
-    const dialog = await screen.findByRole("dialog", { name: "Edit user account" });
+    await userEvent.click(within(rowOf("Carol")).getByRole("button", { name: "Edit portal user" }));
+    const dialog = await screen.findByRole("dialog", { name: "Edit portal user" });
     await userEvent.click(within(dialog).getByRole("tab", { name: /Quota/ }));
     expect(within(dialog).getByText("$12 used · $3 in flight")).toBeInTheDocument();
   });
@@ -316,7 +316,7 @@ describe("EndUsersPage", () => {
     expect(document.querySelector("[data-grid-selection-bar]")).toHaveTextContent("2 selected");
 
     await userEvent.click(screen.getByRole("button", { name: "Bind template" }));
-    const dialog = await screen.findByRole("dialog", { name: "Bind a permission template to 2 accounts" });
+    const dialog = await screen.findByRole("dialog", { name: "Bind a quota template to 2 accounts" });
     expect(within(dialog).getByRole("radio", { name: /Gold/ })).toHaveAttribute("aria-checked", "true");
     await userEvent.click(within(dialog).getByRole("button", { name: "Bind 2 accounts" }));
 
@@ -385,15 +385,15 @@ describe("EndUsersPage", () => {
   test("saving the editor patches only what changed and refreshes the list", async () => {
     renderPage();
     await screen.findByText("Alice");
-    await userEvent.click(within(rowOf("Alice")).getByRole("button", { name: "Edit user account" }));
-    const dialog = await screen.findByRole("dialog", { name: "Edit user account" });
+    await userEvent.click(within(rowOf("Alice")).getByRole("button", { name: "Edit portal user" }));
+    const dialog = await screen.findByRole("dialog", { name: "Edit portal user" });
 
     await userEvent.click(within(dialog).getByRole("tab", { name: /Rate limits/ }));
     await userEvent.type(within(dialog).getByRole("textbox", { name: "Requests per minute (RPM)" }), "60");
     await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
 
     await waitFor(() => expect(mocks.update).toHaveBeenCalledWith("user-active", { "rpm-limit": 60 }));
-    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Edit user account" })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Edit portal user" })).toBeNull());
     expect(mocks.list).toHaveBeenCalledTimes(2);
   });
 
@@ -401,8 +401,8 @@ describe("EndUsersPage", () => {
     mocks.update.mockRejectedValueOnce(new Error("boom"));
     renderPage();
     await screen.findByText("Alice");
-    await userEvent.click(within(rowOf("Alice")).getByRole("button", { name: "Edit user account" }));
-    const dialog = await screen.findByRole("dialog", { name: "Edit user account" });
+    await userEvent.click(within(rowOf("Alice")).getByRole("button", { name: "Edit portal user" }));
+    const dialog = await screen.findByRole("dialog", { name: "Edit portal user" });
     await userEvent.click(within(dialog).getByRole("tab", { name: /Rate limits/ }));
     await userEvent.type(within(dialog).getByRole("textbox", { name: "Requests per minute (RPM)" }), "5");
     await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
@@ -429,12 +429,12 @@ describe("EndUsersPage", () => {
     expect(document.querySelector('[data-flow-text="1–20 of 25"]')).toBeInTheDocument();
 
     await openFilter(/^Status/);
-    await userEvent.click(screen.getByRole("option", { name: "Frozen" }));
+    await userEvent.click(screen.getByRole("option", { name: "Disabled" }));
     expect(await screen.findByText("User 05")).toBeInTheDocument();
     expect(document.querySelector('[data-flow-text="1–5 of 5"]')).toBeInTheDocument();
 
     await userEvent.type(screen.getByRole("searchbox"), "missing");
-    expect(await screen.findByText("No user accounts match the filters")).toBeInTheDocument();
+    expect(await screen.findByText("No portal users match the filters")).toBeInTheDocument();
 
     // The empty state offers the way back; its button once showed the raw translation key.
     await userEvent.click(screen.getByRole("button", { name: "Clear filters" }));
@@ -482,8 +482,8 @@ describe("EndUsersPage", () => {
       // The account's own status is untouched: this freeze is one upstream's, not the account's.
       expect(within(alice).getByText("Active")).toBeInTheDocument();
       expect(within(rowOf("Carol")).queryByRole("button", { name: /frozen/i })).toBeNull();
-      // Bob's own status reads "Frozen" too, and is a status, not a freeze of an upstream.
-      expect(within(rowOf("Bob")).getByText("Frozen")).toBeInTheDocument();
+      // Bob's own status reads "Disabled", and is a status, not a freeze of an upstream.
+      expect(within(rowOf("Bob")).getByText("Disabled")).toBeInTheDocument();
       expect(within(rowOf("Bob")).queryByRole("button", { name: /frozen/i })).toBeNull();
 
       // The key no portal account owns counts as well: the toolbar button says how many are in effect.

@@ -140,7 +140,7 @@ const mockApis = async (page: Page, capability: boolean) => {
   return releases;
 };
 
-test.describe("portal accounts: upstream freezes", () => {
+test.describe("portal users: upstream freezes", () => {
   test("shows a frozen upstream on the row, in the overview and in the detail, and releases it", async ({
     page,
   }) => {

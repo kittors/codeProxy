@@ -242,7 +242,23 @@ describe("AuthFilesPage identity tab RBAC", () => {
     expect(await screen.findByTestId("auth-file-identity-fingerprint")).toBeInTheDocument();
   });
 
+  test("somebody who may only read opens an account without probing its quota", async () => {
+    render(
+      <MemoryRouter initialEntries={["/auth-files"]}>
+        <ThemeProvider><ToastProvider><AuthFilesPage /></ToastProvider></ThemeProvider>
+      </MemoryRouter>,
+    );
+    await screen.findByText("Codex OAuth");
+    fireEvent.click(screen.getByRole("button", { name: "Details" }));
+    await waitFor(() => expect(mocks.getAuthFileTrend).toHaveBeenCalled());
+    // 现场探测要 auth_files.write，发出去只会换来 403。
+    expect(mocks.startStatusRefresh).not.toHaveBeenCalled();
+  });
+
   test("refreshes the opened detail trend after its quota probe completes", async () => {
+    mocks.can.mockImplementation(
+      (permission: string) => permission === "auth_files.read" || permission === "auth_files.write",
+    );
     render(
       <MemoryRouter initialEntries={["/auth-files"]}>
         <ThemeProvider><ToastProvider><AuthFilesPage /></ToastProvider></ThemeProvider>

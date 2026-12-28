@@ -14,6 +14,9 @@ export {
 
 export type PasswordMode = "auto" | "manual";
 
+/** 可以分配的一个角色：名字加一句话说明，选的人不用先去角色页查它能干什么。 */
+export type RoleOption = { value: string; label: string; description: string };
+
 export type CreateUserForm = {
   username: string;
   displayName: string;

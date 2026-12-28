@@ -244,11 +244,11 @@ test.describe("整页列表：表格占满剩余高度，框不随行数变", ()
 test.describe("敏感词：宽屏两栏钉满一屏", () => {
   test.use({ viewport: { width: 1470, height: 800 } });
 
-  test("门户账号列表滚到底时，顶部标签和左侧清单不动，分页条一直看得见", async ({ page }) => {
+  test("门户用户列表滚到底时，顶部标签和左侧清单不动，分页条一直看得见", async ({ page }) => {
     await mockAdmin(page, { portalUsers: 33 });
     await page.goto("/#/access/content-moderation");
     const rail = page.getByRole("navigation", { name: "规则集" });
-    await rail.getByRole("button", { name: /门户账号/ }).click();
+    await rail.getByRole("button", { name: /门户用户/ }).click();
     await expect(page.locator(ROWS)).toHaveCount(20);
 
     const pageTab = page.getByRole("tab", { name: "敏感词", exact: true });

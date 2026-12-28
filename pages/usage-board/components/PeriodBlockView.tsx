@@ -1,6 +1,5 @@
 import { Fragment, type CSSProperties, type FocusEvent, type PointerEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { RotateCcw } from "@code-proxy/ui/icons";
 import {
   formatCell,
   formatCost,
@@ -127,7 +126,6 @@ export function PeriodBlockView({
         data-tone={block.running ? block.tone : undefined}
         data-untracked={block.used === null || undefined}
         data-zero={block.used === 0 || undefined}
-        data-early={block.early || undefined}
         data-idle={cost <= 0 || undefined}
         data-cut-left={cutLeft > 0 || undefined}
         data-cut-right={block.endMs > axis.endMs || undefined}
@@ -148,7 +146,12 @@ export function PeriodBlockView({
                 : { "--ub-text-end": `calc(${100 - nowX}% + 0.5rem)` }),
           } as CSSProperties
         }
-        aria-label={[accountName, title, ...facts.map((f) => `${f.label} ${f.value}`)].join(", ")}
+        aria-label={[
+          accountName,
+          title,
+          ...(block.early ? [t("usage_board.early")] : []),
+          ...facts.map((f) => `${f.label} ${f.value}`),
+        ].join(", ")}
         onPointerEnter={point}
         onPointerLeave={onLeave}
         onFocus={point}
@@ -186,11 +189,6 @@ export function PeriodBlockView({
             <CellCost className="ub-period-cost" cost={cost} />
           ) : null}
         </span>
-        {block.early ? (
-          <span className="ub-period-early" aria-hidden="true">
-            <RotateCcw size={12} />
-          </span>
-        ) : null}
       </button>
       {nowX !== null && last && nowX > 0 && nowX < 100 ? (
         // 圆点要压在今天的线上面，不能放进格子里；外面这层和格子一样宽，格子窄到不画曲线时它跟着收起。

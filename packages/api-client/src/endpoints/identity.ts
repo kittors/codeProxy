@@ -107,6 +107,8 @@ export interface ManagementPrincipal {
   menus?: MenuIdentity[];
   permissions: string[];
   platform_admin: boolean;
+  /** 后端的权限目录版本；旧后端没有这个字段。见 effectivePermissions。 */
+  permission_version?: number;
   session_id?: string;
   session_expires_at?: string;
 }
@@ -198,7 +200,10 @@ export const identityApi = {
   // would route it back through request() and recurse on its own 401.
   login: (body: { username: string; password: string; remember_me: boolean }) =>
     apiClient.post<LoginResponse>("/../auth/login", body, { auth: "anonymous" }),
-  me: () => apiClient.get<{ principal: ManagementPrincipal }>("/../auth/me"),
+  me: () =>
+    apiClient.get<{ principal: ManagementPrincipal; capabilities?: Record<string, unknown> }>(
+      "/../auth/me",
+    ),
   logout: () => apiClient.post<void>("/../auth/logout"),
   changePassword: (body: { current_password: string; new_password: string }) =>
     apiClient.put<void>("/../auth/password", body),

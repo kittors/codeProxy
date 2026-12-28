@@ -154,6 +154,12 @@ describe("LoginPage toasts", () => {
     authMocks.state.authFailureCode = "";
   });
 
+  test("points people who are at the wrong door to the portal and the key lookup", () => {
+    renderLogin();
+    expect(screen.getByRole("link", { name: "login.portal_link" })).toHaveAttribute("href", "/portal");
+    expect(screen.getByRole("link", { name: "login.key_link" })).toHaveAttribute("href", "/key");
+  });
+
   test("shows username required toast when username is empty", async () => {
     renderLogin();
     fireEvent.click(screen.getByRole("button", { name: "login.submit_button" }));

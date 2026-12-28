@@ -106,6 +106,11 @@ export class ApiClient {
     return this.gate.getState();
   }
 
+  /** 用账号密码登录的会话（令牌以 cps_ 开头），而不是旧的管理密钥：后者没有 /auth/me。 */
+  usesLoginSession(): boolean {
+    return this.gate.getManagementKey().startsWith("cps_");
+  }
+
   isAuthUsable(): boolean {
     return this.gate.isUsable();
   }

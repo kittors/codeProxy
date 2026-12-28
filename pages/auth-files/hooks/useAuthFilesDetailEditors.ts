@@ -13,7 +13,6 @@ import type { AuthFileTrendResponse } from "@code-proxy/api-client/endpoints/usa
 import type { AuthFileItem, IdentityFingerprintAccountDetail } from "@code-proxy/api-client";
 import { useToast } from "@code-proxy/ui";
 import {
-  dateLikeToDateTimeLocalInput,
   dateTimeLocalInputToIso,
   formatFileSize,
   MAX_AUTH_FILE_SIZE,
@@ -32,7 +31,13 @@ import {
   type PrefixProxyEditorState,
   type XAIEndpointEditorState,
 } from "@code-proxy/domain";
-import { coolingModeFromAuthJson, writeCoolingModeToAuthJson } from "@features/channel-cooling";
+import { useSplitPermissions } from "@app/providers/useCan";
+import {
+  applyAuthFileSettings,
+  authFileSettingsChanges,
+  readAuthFileSettingsText,
+  saveAuthFileSettings,
+} from "./authFileSettings";
 import {
   buildCodexImageGenerationBridgeEditorState,
   createCodexImageGenerationBridgeEditorState,
@@ -155,25 +160,6 @@ const buildXAIEndpointEditorState = (file: AuthFileItem): XAIEndpointEditorState
   };
 };
 
-const removeSubscriptionFields = (json: Record<string, unknown>) => {
-  delete json.subscription_started_at;
-  delete json.subscriptionStartedAt;
-  delete json.subscription_start_at;
-  delete json.subscriptionStartAt;
-  delete json.subscription_started_at_ms;
-  delete json.subscriptionStartedAtMs;
-  delete json.subscription_period;
-  delete json.subscriptionPeriod;
-  delete json.subscription_expires_at;
-  delete json.subscriptionExpiresAt;
-  delete json.subscription_expires_at_ms;
-  delete json.subscriptionExpiresAtMs;
-  delete json.subscription_remaining_minutes;
-  delete json.subscriptionRemainingMinutes;
-  delete json.subscription_expired;
-  delete json.subscriptionExpired;
-};
-
 const mergeSavedSubscriptionFields = (
   file: AuthFileItem,
   json: Record<string, unknown>,
@@ -256,6 +242,7 @@ export function useAuthFilesDetailEditors(
 ) {
   const { t } = useTranslation();
   const { notify } = useToast();
+  const splitPermissions = useSplitPermissions();
   // Per-auth-file list cache (any provider).
   const modelsCacheRef = useRef<Map<string, AuthFileModelItem[]>>(new Map());
   // Shared live discovery list for claude/codex/xai/kimi (same-type accounts reuse).
@@ -673,7 +660,7 @@ export function useAuthFilesDetailEditors(
         void refreshDetailTrend(file);
       }
       try {
-        const text = await authFilesApi.downloadText(file.name);
+        const text = await readAuthFileSettingsText(file.name, splitPermissions);
         detailTextCacheRef.current.set(file.name, text);
         if (detailFileRef.current?.name === file.name) {
           setDetailText(text);
@@ -691,7 +678,14 @@ export function useAuthFilesDetailEditors(
         }
       }
     },
-    [identityFingerprintEnabled, loadIdentityFingerprintForDetail, notify, refreshDetailTrend, t],
+    [
+      identityFingerprintEnabled,
+      loadIdentityFingerprintForDetail,
+      notify,
+      refreshDetailTrend,
+      splitPermissions,
+      t,
+    ],
   );
 
   const openPrefixProxyEditor = useCallback(
@@ -733,7 +727,7 @@ export function useAuthFilesDetailEditors(
       });
 
       try {
-        const rawText = await authFilesApi.downloadText(file.name);
+        const rawText = await readAuthFileSettingsText(file.name, splitPermissions);
         detailTextCacheRef.current.set(file.name, rawText);
         if (detailFileRef.current && detailFileRef.current.name !== file.name) return;
         applyParsedText(rawText);
@@ -749,7 +743,7 @@ export function useAuthFilesDetailEditors(
         }));
       }
     },
-    [notify, t],
+    [notify, splitPermissions, t],
   );
 
   const openChannelEditor = useCallback((file: AuthFileItem) => {
@@ -1029,141 +1023,15 @@ export function useAuthFilesDetailEditors(
     xaiEndpointEditor.fileName,
   ]);
 
-  const prefixProxyDirty = useMemo(() => {
-    if (!prefixProxyEditor.json) return false;
-    const originalPrefix =
-      typeof prefixProxyEditor.json.prefix === "string" ? prefixProxyEditor.json.prefix : "";
-    const originalProxyUrl =
-      typeof prefixProxyEditor.json.proxy_url === "string" ? prefixProxyEditor.json.proxy_url : "";
-    const originalProxyId =
-      typeof prefixProxyEditor.json.proxy_id === "string" ? prefixProxyEditor.json.proxy_id : "";
-    const originalSubscriptionStartedAt = dateLikeToDateTimeLocalInput(
-      readSubscriptionStartValue(prefixProxyEditor.json),
-    );
-    const originalSubscriptionPeriod = normalizeAuthFileSubscriptionPeriod(
-      prefixProxyEditor.json.subscription_period ?? prefixProxyEditor.json.subscriptionPeriod,
-    );
-    const rawOriginalConcurrency =
-      prefixProxyEditor.json.concurrency_limit ??
-      prefixProxyEditor.json.concurrency ??
-      prefixProxyEditor.json["concurrency-limit"];
-    const originalConcurrencyLimit =
-      rawOriginalConcurrency !== undefined &&
-      rawOriginalConcurrency !== null &&
-      rawOriginalConcurrency !== ""
-        ? String(rawOriginalConcurrency).trim()
-        : "";
-    return (
-      originalPrefix !== prefixProxyEditor.prefix ||
-      originalProxyUrl !== prefixProxyEditor.proxyUrl ||
-      originalProxyId !== prefixProxyEditor.proxyId ||
-      originalSubscriptionStartedAt !== prefixProxyEditor.subscriptionStartedAt ||
-      originalSubscriptionPeriod !== prefixProxyEditor.subscriptionPeriod ||
-      originalConcurrencyLimit !== prefixProxyEditor.concurrencyLimit.trim() ||
-      coolingModeFromAuthJson(prefixProxyEditor.json) !== prefixProxyEditor.disableCooling ||
-      String(
-        prefixProxyEditor.json.codex_convergence_mode ??
-          prefixProxyEditor.json.convergence_mode ??
-          prefixProxyEditor.json["codex-convergence-mode"] ??
-          "",
-      )
-        .trim()
-        .toLowerCase() !== prefixProxyEditor.codexConvergenceMode.trim().toLowerCase() ||
-      String(
-        prefixProxyEditor.json.codex_service_tier ??
-          prefixProxyEditor.json.service_tier ??
-          prefixProxyEditor.json["codex-service-tier"] ??
-          "",
-      )
-        .trim()
-        .toLowerCase() !== prefixProxyEditor.codexServiceTier.trim().toLowerCase()
-    );
-  }, [
-    prefixProxyEditor.codexConvergenceMode,
-    prefixProxyEditor.codexServiceTier,
-    prefixProxyEditor.concurrencyLimit,
-    prefixProxyEditor.disableCooling,
-    prefixProxyEditor.json,
-    prefixProxyEditor.prefix,
-    prefixProxyEditor.proxyId,
-    prefixProxyEditor.proxyUrl,
-    prefixProxyEditor.subscriptionPeriod,
-    prefixProxyEditor.subscriptionStartedAt,
-  ]);
+  const prefixProxyDirty = useMemo(
+    () => Object.keys(authFileSettingsChanges(prefixProxyEditor)).length > 0,
+    [prefixProxyEditor],
+  );
 
-  const prefixProxyUpdatedText = useMemo(() => {
-    if (!prefixProxyEditor.json) return "";
-    const next = { ...prefixProxyEditor.json };
-
-    const prefix = prefixProxyEditor.prefix.trim();
-    if (prefix) next.prefix = prefix;
-    else delete next.prefix;
-
-    const proxyUrl = prefixProxyEditor.proxyUrl.trim();
-    if (proxyUrl) next.proxy_url = proxyUrl;
-    else delete next.proxy_url;
-
-    const proxyId = prefixProxyEditor.proxyId.trim();
-    if (proxyId) next.proxy_id = proxyId;
-    else delete next.proxy_id;
-
-    const concurrencyLimitStr = prefixProxyEditor.concurrencyLimit.trim();
-    delete next.concurrency;
-    delete next["concurrency-limit"];
-    if (concurrencyLimitStr) {
-      const parsed = parseInt(concurrencyLimitStr, 10);
-      if (!Number.isNaN(parsed) && parsed > 0) {
-        next.concurrency_limit = parsed;
-      } else {
-        delete next.concurrency_limit;
-      }
-    } else {
-      delete next.concurrency_limit;
-    }
-
-    const codexConvergenceMode = prefixProxyEditor.codexConvergenceMode.trim().toLowerCase();
-    delete next.convergence_mode;
-    delete next["codex-convergence-mode"];
-    if (codexConvergenceMode && ["off", "device", "session", "full"].includes(codexConvergenceMode)) {
-      next.codex_convergence_mode = codexConvergenceMode;
-    } else {
-      delete next.codex_convergence_mode;
-    }
-
-    const codexServiceTier = prefixProxyEditor.codexServiceTier.trim().toLowerCase();
-    delete next.service_tier;
-    delete next["codex-service-tier"];
-    if (codexServiceTier && ["pass", "priority", "ultrafast", "flex", "drop"].includes(codexServiceTier)) {
-      next.codex_service_tier = codexServiceTier;
-    } else {
-      delete next.codex_service_tier;
-    }
-
-    writeCoolingModeToAuthJson(next, prefixProxyEditor.disableCooling);
-
-    removeSubscriptionFields(next);
-    const subscriptionStartedAt = prefixProxyEditor.subscriptionStartedAt.trim();
-    if (subscriptionStartedAt) {
-      const isoValue = dateTimeLocalInputToIso(subscriptionStartedAt);
-      if (isoValue) {
-        next.subscription_started_at = isoValue;
-        next.subscription_period = prefixProxyEditor.subscriptionPeriod;
-      }
-    }
-
-    return JSON.stringify(next, null, 2);
-  }, [
-    prefixProxyEditor.codexConvergenceMode,
-    prefixProxyEditor.codexServiceTier,
-    prefixProxyEditor.concurrencyLimit,
-    prefixProxyEditor.disableCooling,
-    prefixProxyEditor.json,
-    prefixProxyEditor.prefix,
-    prefixProxyEditor.proxyId,
-    prefixProxyEditor.proxyUrl,
-    prefixProxyEditor.subscriptionPeriod,
-    prefixProxyEditor.subscriptionStartedAt,
-  ]);
+  const prefixProxyUpdatedText = useMemo(
+    () => applyAuthFileSettings(prefixProxyEditor),
+    [prefixProxyEditor],
+  );
 
   const savePrefixProxy = useCallback(async () => {
     if (!prefixProxyEditor.json) return;
@@ -1181,7 +1049,7 @@ export function useAuthFilesDetailEditors(
 
     const payload = prefixProxyUpdatedText;
     const fileSize = new Blob([payload]).size;
-    if (fileSize > MAX_AUTH_FILE_SIZE) {
+    if (!splitPermissions && fileSize > MAX_AUTH_FILE_SIZE) {
       notify({
         type: "error",
         message: t("auth_files.save_too_large", {
@@ -1194,8 +1062,7 @@ export function useAuthFilesDetailEditors(
     const name = prefixProxyEditor.fileName;
     setPrefixProxyEditor((prev) => ({ ...prev, saving: true }));
     try {
-      const file = new File([payload], name, { type: "application/json" });
-      await authFilesApi.upload(file);
+      await saveAuthFileSettings(prefixProxyEditor, payload, splitPermissions);
       const parsedPayload = JSON.parse(payload) as Record<string, unknown>;
       applySavedAuthFilePatch(name, parsedPayload);
       notify({ type: "success", message: t("auth_files.saved") });
@@ -1227,10 +1094,9 @@ export function useAuthFilesDetailEditors(
     loadAll,
     notify,
     prefixProxyDirty,
-    prefixProxyEditor.fileName,
-    prefixProxyEditor.json,
-    prefixProxyEditor.subscriptionStartedAt,
+    prefixProxyEditor,
     prefixProxyUpdatedText,
+    splitPermissions,
     t,
   ]);
 

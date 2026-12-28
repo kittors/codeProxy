@@ -43,11 +43,13 @@ const CpuIcon = makeSatinMenuIcon("cpu", "Cpu");
 const ExternalLinkIcon = makeSatinMenuIcon("external-link", "ExternalLink");
 const FileTextIcon = makeSatinMenuIcon("file-text", "FileText");
 const FolderTreeIcon = makeSatinMenuIcon("folder", "FolderTree");
+const GaugeIcon = makeSatinMenuIcon("gauge", "Gauge");
 const ImageIcon = makeSatinMenuIcon("image", "Image");
 const InfoIcon = makeSatinMenuIcon("info", "Info");
 const KeyRoundIcon = makeSatinMenuIcon("key-round", "KeyRound");
 const LayersIcon = makeSatinMenuIcon("layers", "Layers");
 const LayoutDashboardIcon = makeSatinMenuIcon("layout-dashboard", "LayoutDashboard");
+const LayoutGridIcon = makeSatinMenuIcon("layout-grid", "LayoutGrid");
 const Link2Icon = makeSatinMenuIcon("link", "Link2");
 const MenuGlyphIcon = makeSatinMenuIcon("menu", "Menu");
 const NetworkIcon = makeSatinMenuIcon("workflow", "Network");
@@ -77,12 +79,14 @@ const ICON_MAP: Record<string, MenuIconComponent> = {
   "file-text": FileTextIcon,
   folder: FolderTreeIcon,
   "folder-tree": FolderTreeIcon,
+  gauge: GaugeIcon,
   image: ImageIcon,
   info: InfoIcon,
   "key-round": KeyRoundIcon,
   layers: LayersIcon,
   dashboard: LayoutDashboardIcon,
   "layout-dashboard": LayoutDashboardIcon,
+  "layout-grid": LayoutGridIcon,
   link: Link2Icon,
   menu: MenuGlyphIcon,
   network: NetworkIcon,

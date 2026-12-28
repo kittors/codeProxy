@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { GITHUB_PROJECT_URL } from "@code-proxy/ui";
+import { KEY_USAGE_PATH } from "@features/portal-links";
 import { QuickStart } from "./QuickStart";
 
 /** 没登录时看到的页面：左边一句话说清这里能看到什么，右边就是登录；往下是怎么接上。 */
@@ -16,7 +17,7 @@ export function PortalLanding({ children }: { children: ReactNode }) {
           </p>
           <p>{t("portal_desk.entry.login_lead")}</p>
           <div className="dk-entry-links">
-            <Link to="/apikey-usage" className="dk-link">
+            <Link to={KEY_USAGE_PATH} className="dk-link">
               {t("portal_desk.entry.only_key")}
             </Link>
           </div>

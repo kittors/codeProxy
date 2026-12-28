@@ -14,6 +14,6 @@ export const imageGenerationRoute = {
   layout: "dashboard",
   nav: { labelKey: "nav.imageGeneration" },
   redirects: [{ from: "/image-generation", to: "/models/image-generation" }],
-  requiredPermission: "system.config.read",
+  requiredPermission: "image_generation.read",
   preload: preloadImageGenerationPage,
 };

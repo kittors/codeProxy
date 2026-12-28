@@ -60,7 +60,7 @@ export { Table as SatinTable } from "satin-ui/react/table";
 
 export * from "./data-grid";
 export { FilterBar } from "./filter-bar/FilterBar";
-export type { FilterField, FilterOption } from "./filter-bar/filterField";
+export type { FilterField, FilterOption, FilterRank } from "./filter-bar/filterField";
 
 export { ChartLegend } from "./charts/ChartLegend";
 export {
@@ -124,6 +124,7 @@ export {
   GITHUB_PANEL_URL,
   GITHUB_PANEL_SLUG,
 } from "./brand/GitHubRepoLink";
+export { DocsLink } from "./brand/DocsLink";
 export type { GitHubRepoLinkProps, GitHubRepoLinkVariant } from "./brand/GitHubRepoLink";
 export type { ModalSize } from "./overlays/Modal";
 export { Drawer } from "./overlays/Drawer";

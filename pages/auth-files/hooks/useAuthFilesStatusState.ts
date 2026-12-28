@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { aiAccountsStatusApi, authFilesApi, extractApiErrorCode, isApiClientError, type AiAccountLatestStatusDto, type AiAccountStatusRefreshJobDto, type AuthFileItem, type EntityStatsResponse } from "@code-proxy/api-client";
 import { AUTH_FILES_QUOTA_AUTO_REFRESH_KEY, getActiveCacheTenantId, normalizeAuthIndexValue, readAndMigrateQuotaAutoRefreshMs, readAuthFilesDataCache, sharedSubscriptionFromStatus, writeAuthFilesDataCache, type AuthFileCycleBudgetStats } from "@code-proxy/domain";
 import { useInterval, useLocalStorage, useToast } from "@code-proxy/ui";
+import { useCan } from "@app/providers/useCan";
 import { type QuotaItem, type QuotaState } from "@features/quota-preview/quota-helpers";
 import { type QuotaProvider } from "@features/quota-preview/quota-fetch";
 import { mergeQuotaState } from "./mergeQuotaState";
@@ -132,6 +133,7 @@ export function useAuthFilesStatusState({
 }: UseAuthFilesStatusStateOptions) {
   const { t } = useTranslation();
   const { notify } = useToast();
+  const canProbe = useCan()("auth_files.write");
   // Read every render so tenant switch (setActiveCacheTenantId) is observed without remount.
   const cacheTenantId = getActiveCacheTenantId();
   const initialDataCache = useMemo(
@@ -823,10 +825,7 @@ export function useAuthFilesStatusState({
             clearFilesLoading(
               targetFiles.filter((file) => pendingNames.has(file.name)),
             );
-            notify({
-              type: "error",
-              message: t("auth_files.status_refresh_job_lost"),
-            });
+            notify({ type: "error", message: t("auth_files.status_refresh_job_lost") });
             return "lost";
           }
           throw error;
@@ -898,13 +897,18 @@ export function useAuthFilesStatusState({
       // Accounts without auth_index never enter loading / batch.
       if (!withAuth.length) return;
 
+      // 现场探测要写权限；只能看的人刷新，就是重读一遍后台探测好的结果。
+      if (!canProbe) {
+        const filesForMerge = withAuth.map((entry) => entry.file);
+        const authIndexes = withAuth.map((entry) => entry.authIndex);
+        await loadStatusSnapshot({ filesForMerge, authIndexes, quiet: true });
+        return;
+      }
+
       // Single-card refresh must not abort an in-flight page job.
       if (kind === "page") {
         if (pageBatchRef.current) {
-          notify({
-            type: "info",
-            message: t("auth_files.status_refresh_in_progress"),
-          });
+          notify({ type: "info", message: t("auth_files.status_refresh_in_progress") });
           return;
         }
       } else if (singleBatchRef.current) {
@@ -982,10 +986,7 @@ export function useAuthFilesStatusState({
         if (isStatusApiUnsupportedError(error)) {
           setStatusApiSupported(false);
           markFilesError(files, t("auth_files.status_batch_unsupported"));
-          notify({
-            type: "error",
-            message: t("auth_files.status_batch_unsupported"),
-          });
+          notify({ type: "error", message: t("auth_files.status_batch_unsupported") });
           return;
         }
         if (isFatalQuotaRefreshError(error)) {
@@ -1007,6 +1008,7 @@ export function useAuthFilesStatusState({
       }
     },
     [
+      canProbe,
       clearFilesLoading,
       haltQuotaAutoRefresh,
       loadStatusSnapshot,
@@ -1061,7 +1063,7 @@ export function useAuthFilesStatusState({
       setReadyVisibleScopeKey(scopeKey);
       // Probe after snapshot so re-entering /access/ai-accounts always refreshes visible cards,
       // even when quota auto-refresh interval is 0.
-      if (pageBatchRef.current) return;
+      if (pageBatchRef.current || !canProbe) return;
       void runBatchStatusRefresh(visibleFiles, {
         force: true,
         showLoading: false,
@@ -1076,6 +1078,7 @@ export function useAuthFilesStatusState({
     tab,
     loading,
     pageItems,
+    canProbe,
     statusApiSupported,
     loadStatusSnapshot,
     cacheTenantId,
@@ -1086,10 +1089,7 @@ export function useAuthFilesStatusState({
   const forceRefreshPage = useCallback(async () => {
     if (tab !== "files" || loading) return;
     if (pageBatchRef.current) {
-      notify({
-        type: "info",
-        message: t("auth_files.status_refresh_in_progress"),
-      });
+      notify({ type: "info", message: t("auth_files.status_refresh_in_progress") });
       return;
     }
     await runBatchStatusRefresh(pageItemsRef.current, {

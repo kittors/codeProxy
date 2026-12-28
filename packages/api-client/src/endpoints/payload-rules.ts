@@ -65,7 +65,7 @@ export const payloadRulesApi = {
 };
 
 /**
- * GET /config 的 `capabilities`：需要后端新接口的页面和工具（配置页的试跑、告警页、池容量卡），
+ * GET /config 与 /auth/me 的 `capabilities`：需要后端新接口的页面和工具（配置页的试跑、告警页、池容量卡），
  * 只在后端声明时才出现。面板跟着最新版本自动更新，后端可能还是旧版。
  */
 export interface ConfigCapabilities {

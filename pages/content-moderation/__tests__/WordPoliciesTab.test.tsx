@@ -413,7 +413,7 @@ describe("sensitive words of one API key", () => {
   });
 });
 
-describe("portal accounts' own words", () => {
+describe("portal users' own words", () => {
   const users = [
     {
       id: "u1",
@@ -445,18 +445,18 @@ describe("portal accounts' own words", () => {
     mocks.profiles.listProfiles.mockResolvedValue({ items: [], capabilities: WITH_WORD_GUARD });
     renderPage();
     await ruleTable();
-    expect(within(rail()).queryByRole("button", { name: /Portal accounts/ })).not.toBeInTheDocument();
+    expect(within(rail()).queryByRole("button", { name: /Portal users/ })).not.toBeInTheDocument();
     expect(mocks.words.portal).not.toHaveBeenCalled();
   });
 
-  test("opens them to every portal account, or allows and denies one account", async () => {
+  test("opens them to every portal user, or allows and denies one account", async () => {
     const user = userEvent.setup();
     renderPage();
     await ruleTable();
 
-    await user.click(within(rail()).getByRole("button", { name: /Portal accounts/ }));
-    expect(await screen.findByRole("heading", { name: "Portal accounts' own sensitive words" })).toBeInTheDocument();
-    await user.click(screen.getByRole("switch", { name: "Allow all portal accounts" }));
+    await user.click(within(rail()).getByRole("button", { name: /Portal users/ }));
+    expect(await screen.findByRole("heading", { name: "Portal users' own sensitive words" })).toBeInTheDocument();
+    await user.click(screen.getByRole("switch", { name: "Allow all portal users" }));
     await waitFor(() => expect(mocks.words.setPortalDefault).toHaveBeenCalledWith(true));
 
     await user.click(screen.getByRole("combobox", { name: "Permission of bob" }));
@@ -469,7 +469,7 @@ describe("portal accounts' own words", () => {
     renderPage();
     await ruleTable();
 
-    await user.click(within(rail()).getByRole("button", { name: /Portal accounts/ }));
+    await user.click(within(rail()).getByRole("button", { name: /Portal users/ }));
     const row = (await screen.findByText("Alice")).closest("tr")!;
     expect(within(row).getByText("Words: 2")).toBeInTheDocument();
     expect(within(row).getByText("Not allowed, not applied")).toBeInTheDocument();
@@ -480,7 +480,7 @@ describe("portal accounts' own words", () => {
     expect(screen.getByText("rival")).toBeInTheDocument();
     expect(screen.getByText(/may not keep sensitive words of its own right now/)).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Back to portal accounts" }));
-    expect(await screen.findByRole("heading", { name: "Portal accounts' own sensitive words" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Back to portal users" }));
+    expect(await screen.findByRole("heading", { name: "Portal users' own sensitive words" })).toBeInTheDocument();
   });
 });

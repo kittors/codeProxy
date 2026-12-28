@@ -310,16 +310,16 @@ test.describe("sensitive words in the admin panel", () => {
     await shot(page, "admin-tenant-saved");
   });
 
-  test("opens sensitive words to portal accounts and per account", async ({ page }) => {
+  test("opens sensitive words to portal users and per account", async ({ page }) => {
     const backend = new FakeWordBackend();
     await mockAdmin(page, backend);
     await page.goto("/#/access/content-moderation");
 
-    await page.getByRole("navigation", { name: "规则集" }).getByRole("button", { name: /门户账号/ }).click();
-    await expect(page.getByRole("heading", { name: "门户账号自定义敏感词" })).toBeVisible();
+    await page.getByRole("navigation", { name: "规则集" }).getByRole("button", { name: /门户用户/ }).click();
+    await expect(page.getByRole("heading", { name: "门户用户自定义敏感词" })).toBeVisible();
     await shot(page, "admin-portal-closed");
 
-    await page.getByRole("switch", { name: "允许所有门户账号自定义" }).click();
+    await page.getByRole("switch", { name: "允许所有门户用户自定义" }).click();
     await expect.poll(() => backend.portalDefault).toBe(true);
 
     // Bob 单独禁止：默认开放也不行。
@@ -333,8 +333,8 @@ test.describe("sensitive words in the admin panel", () => {
     await expect(page.getByRole("heading", { name: "「Alice 工作室」的敏感词" })).toBeVisible();
     await expect(page.getByRole("cell", { name: "竞品", exact: true })).toBeVisible();
     await shot(page, "admin-portal-user");
-    await page.getByRole("button", { name: "返回门户账号列表" }).click();
-    await expect(page.getByRole("heading", { name: "门户账号自定义敏感词" })).toBeVisible();
+    await page.getByRole("button", { name: "返回门户用户列表" }).click();
+    await expect(page.getByRole("heading", { name: "门户用户自定义敏感词" })).toBeVisible();
   });
 
   test("asks before dropping unsaved words when switching rule sets", async ({ page }) => {

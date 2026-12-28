@@ -16,6 +16,7 @@ import type {
 import type { ProxyPoolEntry } from "@code-proxy/api-client/endpoints/proxies";
 import { VendorIcon } from "@code-proxy/assets";
 import { Button, EmptyState, Modal, ScrollFade, Tabs, TabsList, TabsTrigger } from "@code-proxy/ui";
+import { useAuthFilePermissions } from "../hooks/useAuthFilePermissions";
 import { AuthFilePlanBadge } from "./AuthFilePlanBadge";
 import { AuthFileStatusAlert } from "./AuthFileStatusAlert";
 import { AuthFileDetailFieldsTab } from "./detail-modal/AuthFileDetailFieldsTab";
@@ -29,7 +30,6 @@ import { useProxyPoolChecks } from "@features/proxy-pool";
 import { useModerationPermissions } from "@app/providers/useModerationPermissions";
 import {
   canRenameAuthFileChannel,
-  downloadTextAsFile,
   formatPlanBadgeLabel,
   getActiveCacheTenantId,
   normalizeProviderKey,
@@ -56,7 +56,7 @@ interface AuthFileDetailModalProps {
   open: boolean;
   detailFile: AuthFileItem | null;
   detailLoading: boolean;
-  detailText: string;
+  downloadAuthFile: (file: AuthFileItem) => Promise<void>;
   detailTab: DetailTab;
   setDetailOpen: Dispatch<SetStateAction<boolean>>;
   setDetailTab: Dispatch<SetStateAction<DetailTab>>;
@@ -117,7 +117,7 @@ export function AuthFileDetailModal({
   open,
   detailFile,
   detailLoading,
-  detailText,
+  downloadAuthFile,
   detailTab,
   setDetailOpen,
   setDetailTab,
@@ -168,6 +168,7 @@ export function AuthFileDetailModal({
 }: AuthFileDetailModalProps) {
   const { t } = useTranslation();
   const moderationPerms = useModerationPermissions();
+  const { canWrite, canExport } = useAuthFilePermissions();
   const proxyCheckState = useProxyPoolChecks(proxyPoolEntries, open && detailTab === "fields");
 
   const usesMappedModelOwner = Boolean(mappedModelOwnerValue);
@@ -338,10 +339,10 @@ export function AuthFileDetailModal({
           data-testid="auth-file-detail-footer"
         >
           <div className="flex items-center gap-2">
-            {detailFile ? (
+            {detailFile && canExport ? (
               <Button
                 variant="secondary"
-                onClick={() => downloadTextAsFile(detailText, detailFile.name)}
+                onClick={() => void downloadAuthFile(detailFile)}
                 disabled={detailLoading}
               >
                 <Download size={14} />
@@ -351,7 +352,7 @@ export function AuthFileDetailModal({
           </div>
 
           <div className="flex items-center gap-2">
-            {detailTab === "fields" && !prefixProxyEditor.loading ? (
+            {detailTab === "fields" && !prefixProxyEditor.loading && canWrite ? (
               <Button
                 variant={hasUnsavedFieldChanges ? "primary" : "secondary"}
                 onClick={() => void saveFields()}
@@ -423,12 +424,14 @@ export function AuthFileDetailModal({
                   selectIdentityFingerprintProfile={selectIdentityFingerprintProfile}
                   useIdentityFingerprintCLIPreferred={useIdentityFingerprintCLIPreferred}
                   deleteIdentityFingerprintProfile={deleteIdentityFingerprintProfile}
+                  canWrite={canWrite}
                 />
               </div>
             ) : null}
 
             {detailTab === "fields" ? (
-              <div className="pb-1">
+              // 只能看的人照样看得到每一项设的是什么，只是都改不了。
+              <fieldset className="min-w-0 pb-1" disabled={!canWrite}>
                 <AuthFileDetailFieldsTab
                   detailFile={detailFile}
                   moderationCanRead={moderationPerms.canRead}
@@ -448,7 +451,7 @@ export function AuthFileDetailModal({
                   xaiEndpointEditor={xaiEndpointEditor}
                   setXAIEndpointEditor={setXAIEndpointEditor}
                 />
-              </div>
+              </fieldset>
             ) : null}
 
             {detailTab === "models" ? (

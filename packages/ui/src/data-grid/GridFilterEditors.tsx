@@ -139,7 +139,7 @@ export function OptionsFilterEditor({
                 <span className="relative min-w-0 flex-1 truncate">{option.label}</span>
                 {typeof option.count === "number" ? (
                   <span className="relative shrink-0 text-xs tabular-nums text-sn-label3">
-                    {formatInteger(option.count, i18n.resolvedLanguage)}
+                    {option.countLabel ?? formatInteger(option.count, i18n.resolvedLanguage)}
                   </span>
                 ) : null}
               </label>

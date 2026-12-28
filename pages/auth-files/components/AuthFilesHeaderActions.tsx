@@ -22,6 +22,7 @@ import {
   Upload,
   Zap,
 } from "@code-proxy/ui/icons";
+import { useAuthFilePermissions } from "../hooks/useAuthFilePermissions";
 
 export interface AuthFilesHeaderActionsProps {
   masked: boolean;
@@ -54,6 +55,7 @@ const REFRESH_CHOICES: [value: string, label: string | null][] = [
 /** 页头右边：常用的三件（自动刷新、刷新、添加账号）摆出来，导入、总览和各项配置收进「更多」。 */
 export function AuthFilesHeaderActions(props: AuthFilesHeaderActionsProps) {
   const { t } = useTranslation();
+  const { canWrite, canUseOAuth, canWriteModels } = useAuthFilePermissions();
   return (
     <>
       <MaskToggleButton size="md" masked={props.masked} onToggle={props.onToggleMask} />
@@ -93,15 +95,19 @@ export function AuthFilesHeaderActions(props: AuthFilesHeaderActionsProps) {
         </DropdownMenu.Trigger>
         <DropdownMenu.Portal>
           <DropdownMenu.Content align="end" sideOffset={6} className="min-w-56">
-            <DropdownMenu.Item disabled={props.uploading} onSelect={props.onUpload}>
-              <Upload size={16} aria-hidden="true" />
-              {t("auth_files.upload_json")}
-            </DropdownMenu.Item>
-            <DropdownMenu.Item disabled={props.uploading} onSelect={props.onPasteJson}>
-              <ClipboardPaste size={16} aria-hidden="true" />
-              {t("auth_files.paste_json")}
-            </DropdownMenu.Item>
-            <DropdownMenu.Separator />
+            {canWrite ? (
+              <>
+                <DropdownMenu.Item disabled={props.uploading} onSelect={props.onUpload}>
+                  <Upload size={16} aria-hidden="true" />
+                  {t("auth_files.upload_json")}
+                </DropdownMenu.Item>
+                <DropdownMenu.Item disabled={props.uploading} onSelect={props.onPasteJson}>
+                  <ClipboardPaste size={16} aria-hidden="true" />
+                  {t("auth_files.paste_json")}
+                </DropdownMenu.Item>
+                <DropdownMenu.Separator />
+              </>
+            ) : null}
             <DropdownMenu.Item
               disabled={props.groupOverviewLoading}
               onSelect={props.onGroupOverview}
@@ -109,7 +115,7 @@ export function AuthFilesHeaderActions(props: AuthFilesHeaderActionsProps) {
               <BarChart3 size={16} aria-hidden="true" />
               {t("auth_files.group_overview_button")}
             </DropdownMenu.Item>
-            {props.modelOwner ? (
+            {props.modelOwner && canWriteModels ? (
               <DropdownMenu.Item
                 aria-label={t("auth_files.model_owner_group")}
                 onSelect={props.modelOwner.onOpen}
@@ -121,23 +127,27 @@ export function AuthFilesHeaderActions(props: AuthFilesHeaderActionsProps) {
                 </span>
               </DropdownMenu.Item>
             ) : null}
-            {props.onOpenWarmupPolicy ? (
+            {props.onOpenWarmupPolicy && canWrite ? (
               <DropdownMenu.Item onSelect={props.onOpenWarmupPolicy}>
                 <Zap size={16} aria-hidden="true" />
                 {t("antigravity_quota.warmup_policy_title")}
               </DropdownMenu.Item>
             ) : null}
-            <DropdownMenu.Item onSelect={props.onOpenConfig}>
-              <Settings2 size={16} aria-hidden="true" />
-              {t("auth_files_page.config_menu")}
-            </DropdownMenu.Item>
+            {canUseOAuth ? (
+              <DropdownMenu.Item onSelect={props.onOpenConfig}>
+                <Settings2 size={16} aria-hidden="true" />
+                {t("auth_files_page.config_menu")}
+              </DropdownMenu.Item>
+            ) : null}
           </DropdownMenu.Content>
         </DropdownMenu.Portal>
       </DropdownMenu.Root>
-      <Button variant="primary" onClick={props.onAddOAuth}>
-        <Plus size={16} aria-hidden="true" />
-        {t("auth_files_page.add_oauth")}
-      </Button>
+      {canUseOAuth ? (
+        <Button variant="primary" onClick={props.onAddOAuth}>
+          <Plus size={16} aria-hidden="true" />
+          {t("auth_files_page.add_oauth")}
+        </Button>
+      ) : null}
     </>
   );
 }

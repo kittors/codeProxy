@@ -47,6 +47,7 @@ import type {
   PublicUsageLimits,
 } from "@features/portal-desk/data/types";
 import { usePublicLogFilters } from "@features/portal-desk/data/usePublicLogFilters";
+import { PORTAL_PATH } from "@features/portal-links";
 import { ApiKeyUsageKeyModal } from "./ApiKeyUsageKeyModal";
 import { KeyEntry } from "./KeyEntry";
 import { KeyMenu } from "./KeyMenu";
@@ -467,7 +468,7 @@ export function ApiKeyUsagePage() {
             onLogout={handleLogout}
           />
         ) : (
-          <Link to="/apikey-lookup" className="dk-who">
+          <Link to={PORTAL_PATH} className="dk-who">
             <span>{t("portal_desk.to_portal")}</span>
           </Link>
         )}

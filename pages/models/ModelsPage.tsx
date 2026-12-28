@@ -1,21 +1,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Building2, Plus, Trash2 } from "@code-proxy/ui/icons";
+import { Trash2 } from "@code-proxy/ui/icons";
 import {
   Button,
   ConfirmModal,
   DataGrid,
   FilterBar,
   PageHeader,
-  RefreshButton,
   type SearchableSelectOption,
   useToast,
 } from "@code-proxy/ui";
 import { apiClient } from "@code-proxy/api-client";
-import { useOptionalAuth } from "@app/providers/AuthProvider";
-import { CatalogSyncButton } from "./components/CatalogSyncButton";
+import { useCan } from "@app/providers/useCan";
 import { ModelFormModal } from "./components/ModelFormModal";
 import { ModelTestModal } from "./components/ModelTestModal";
+import { ModelsHeaderActions } from "./components/ModelsHeaderActions";
 import { ModelsPageTabs } from "./components/ModelsPageTabs";
 import { ModelsSummary } from "./components/ModelsSummary";
 import { OwnerFormModal } from "./components/OwnerFormModal";
@@ -60,8 +59,8 @@ import { VirtualModelsPanel } from "./virtual-models/VirtualModelsPanel";
 export function ModelsPage() {
   const { t } = useTranslation();
   const { notify } = useToast();
-  const auth = useOptionalAuth();
-  const canManageOpenRouterSync = auth ? auth.can("system.config.read") : true;
+  const can = useCan();
+  const canWrite = can("models.write");
 
   const initialActiveSnapshot = getModelsPageSnapshot("active");
   const [models, setModels] = useState<ModelItem[]>(() => initialActiveSnapshot?.models ?? []);
@@ -616,13 +615,14 @@ export function ModelsPage() {
 
   const reloadCatalog = useCallback(() => loadModels({ force: true }), [loadModels]);
 
-  const canDeleteModels = activeTab === "library";
+  const canDeleteModels = canWrite && activeTab === "library";
   const toggleModel = useCallback(
     (model: ModelItem) => void handleToggleEnabled(model),
     [handleToggleEnabled],
   );
 
   const modelColumns = useModelColumns({
+    canWrite,
     canDeleteModels,
     onEditModel: openEditModel,
     onDeleteModel: setDeleteTarget,
@@ -644,27 +644,15 @@ export function ModelsPage() {
         }
         actions={
           activeTab === "virtual" ? null : (
-            <>
-              {activeTab === "library" ? (
-                <>
-                  {canManageOpenRouterSync ? (
-                    <CatalogSyncButton onCatalogChanged={reloadCatalog} />
-                  ) : null}
-                  <Button variant="secondary" onClick={() => setOwnersOpen(true)}>
-                    <Building2 size={16} />
-                    {t("models_page.tab_owner_management")}
-                  </Button>
-                </>
-              ) : null}
-              <RefreshButton
-                onClick={() => void loadModels({ force: true })}
-                busy={loading || refreshing}
-              />
-              <Button variant="primary" onClick={() => openAddModel(ownerFilter)}>
-                <Plus size={16} />
-                {t("models_page.add_model")}
-              </Button>
-            </>
+            <ModelsHeaderActions
+              library={activeTab === "library"}
+              canSync={can("system.config.read")}
+              canWrite={canWrite}
+              busy={loading || refreshing}
+              onReload={reloadCatalog}
+              onManageOwners={() => setOwnersOpen(true)}
+              onAdd={() => openAddModel(ownerFilter)}
+            />
           )
         }
       >
@@ -731,6 +719,7 @@ export function ModelsPage() {
 
       <OwnersModal
         open={ownersOpen}
+        readOnly={!canWrite}
         owners={libraryOwners}
         counts={ownerModelCounts}
         selected={ownerFilter}

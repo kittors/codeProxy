@@ -365,7 +365,7 @@ export function BillingTargetSelect({
           defaultValue: "搜索并选择具体 API Key",
         })
       : t("billing_admin.target_select_placeholder_user", {
-          defaultValue: "搜索并选择门户账号",
+          defaultValue: "搜索并选择门户用户",
         });
 
   const searchPlaceholder =
@@ -380,7 +380,7 @@ export function BillingTargetSelect({
   const emptyMessage =
     kind === "api_key"
       ? t("billing_admin.target_empty_key", { defaultValue: "未找到匹配的 API Key" })
-      : t("billing_admin.target_empty_user", { defaultValue: "未找到匹配的门户账号" });
+      : t("billing_admin.target_empty_user", { defaultValue: "未找到匹配的门户用户" });
 
   return (
     <SearchableSelect

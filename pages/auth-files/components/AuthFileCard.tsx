@@ -23,6 +23,7 @@ import type { QuotaItem, QuotaState } from "@features/quota-preview/quota-helper
 import type { QuotaProvider } from "@features/quota-preview/quota-fetch";
 import type { QuotaCardSlot } from "../hooks/quotaCardSlots";
 import { shouldShowQuotaPlaceholder } from "../hooks/quotaProbeState";
+import { useAuthFilePermissions } from "../hooks/useAuthFilePermissions";
 import { AuthFileBotFlagBadge } from "./AuthFileBotFlagBadge";
 import { AuthFileCardQuota } from "./AuthFileCardQuota";
 import { AuthFileMoreActionsMenu } from "./AuthFileMoreActionsMenu";
@@ -124,6 +125,7 @@ export const AuthFileCard = memo(function AuthFileCard({
   downloadAuthFile,
 }: AuthFileCardProps) {
   const { t } = useTranslation();
+  const { canWrite, canSelect } = useAuthFilePermissions();
 
   const runtimeOnly = isRuntimeOnlyAuthFile(file);
   const fileDisabled = Boolean(file.disabled);
@@ -248,7 +250,7 @@ export const AuthFileCard = memo(function AuthFileCard({
       muted={runtimeOnly}
       dimmed={fileDisabled}
       onToggleSelected={
-        runtimeOnly ? undefined : (next) => toggleFileSelection(file.name, next)
+        runtimeOnly || !canSelect ? undefined : (next) => toggleFileSelection(file.name, next)
       }
       selectionLabel={t("auth_files.select_file", {
         name: displayTitle || file.name,
@@ -259,7 +261,7 @@ export const AuthFileCard = memo(function AuthFileCard({
             <span className="text-xs leading-none text-sn-label3">
               --
             </span>
-          ) : denseCards ? (
+          ) : !canWrite ? null : denseCards ? (
             <HoverTooltip content={t("auth_files.enable_disable")}>
               <button
                 type="button"
@@ -436,7 +438,7 @@ export const AuthFileCard = memo(function AuthFileCard({
               </HoverTooltip>
             ) : null}
 
-            {provider === "codex" ? (
+            {provider === "codex" && canWrite ? (
               <HoverTooltip content={resetCreditTitle}>
                 <Button
                   variant="ghost"
@@ -455,7 +457,7 @@ export const AuthFileCard = memo(function AuthFileCard({
               </HoverTooltip>
             ) : null}
 
-            {provider === "antigravity" || provider === "codex" ? (
+            {canWrite && (provider === "antigravity" || provider === "codex") ? (
               <AuthFileWarmupButton
                 file={file}
                 actionSize={actionSize}

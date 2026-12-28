@@ -24,6 +24,7 @@ import {
   HUE_GLYPH,
   HUE_SOFT,
   NumberFlowText,
+  DocsLink,
   PageHeader,
   Tag,
   cn,
@@ -32,12 +33,10 @@ import {
   useToast,
   type MultiSelectOption,
 } from "@code-proxy/ui";
-import { useOptionalAuth } from "@app/providers/AuthProvider";
-import { useConfigCapabilities } from "@features/backend-capabilities";
+import { useCan } from "@app/providers/useCan";
 import { PolicyBadges, QuotaUsageCell, formatAccessPolicyError, formatQuotaAmount } from "@features/access-policy";
 import { useApiKeyPermissionOptions } from "@features/api-key-restrictions";
 import { formatQuotaValidationError } from "@features/period-spending";
-import { PortalAccessButton } from "@features/portal-access";
 import { PermissionProfileFormModal } from "./PermissionProfileFormModal";
 import {
   boundProfileCount,
@@ -79,15 +78,6 @@ function ScopeLine({ profile }: { profile: ApiKeyPermissionProfile }) {
   );
 }
 
-/** 旧后端没有按模板开关门户功能的接口，没声明就不显示入口。 */
-function PortalFeatures() {
-  const auth = useOptionalAuth();
-  const state = useConfigCapabilities();
-  if (state.status !== "ready" || !state.capabilities.portalAccess) return null;
-  if (!(auth?.can("tenant_settings.read") ?? true)) return null;
-  return <PortalAccessButton canWrite={auth?.can("tenant_settings.write") ?? true} />;
-}
-
 /**
  * 门户账号的权限模板。模板是成批管理的主入口：一处改动，同步到全部绑定账号。
  *
@@ -98,6 +88,7 @@ function PortalFeatures() {
 export function ApiKeyPermissionsPage() {
   const { t } = useTranslation();
   const { notify } = useToast();
+  const canWrite = useCan()("api_key_profiles.write");
   const [profiles, setProfiles] = useState<ApiKeyPermissionProfile[]>([]);
   const [capabilities, setCapabilities] = useState<AccessPolicyCapabilities>(NO_ACCESS_POLICY_CAPABILITIES);
   const [accounts, setAccounts] = useState<EndUser[]>([]);
@@ -233,15 +224,17 @@ export function ApiKeyPermissionsPage() {
     <div data-page-fill="always" className="flex flex-1 flex-col">
       <PageHeader
         title={t("shell.nav_api_key_permissions")}
+        meta={<DocsLink page="admin/quota-templates" />}
         description={t("access_policy.profiles_page_desc")}
         actions={
           <>
             <RefreshButton onClick={() => void loadPage()} busy={loading} />
-            <PortalFeatures />
-            <Button variant="primary" onClick={() => openEditor(emptyDraft())}>
-              <Plus size={16} />
-              {t("api_key_permissions_page.create")}
-            </Button>
+            {canWrite ? (
+              <Button variant="primary" onClick={() => openEditor(emptyDraft())}>
+                <Plus size={16} />
+                {t("api_key_permissions_page.create")}
+              </Button>
+            ) : null}
           </>
         }
       />
@@ -276,10 +269,12 @@ export function ApiKeyPermissionsPage() {
             title={t("api_key_permissions_page.empty_title")}
             description={t("api_key_permissions_page.empty_desc")}
             action={
-              <Button variant="primary" onClick={() => openEditor(emptyDraft())}>
-                <Plus size={16} />
-                {t("api_key_permissions_page.create")}
-              </Button>
+              canWrite ? (
+                <Button variant="primary" onClick={() => openEditor(emptyDraft())}>
+                  <Plus size={16} />
+                  {t("api_key_permissions_page.create")}
+                </Button>
+              ) : undefined
             }
           />
         ) : (
@@ -313,34 +308,36 @@ export function ApiKeyPermissionsPage() {
                             {profile["system-prompt"] || t("api_key_permissions_page.no_system_prompt")}
                           </span>
                         </span>
-                        <span className="flex shrink-0 items-center gap-1">
-                          <Button
-                            size="xs"
-                            variant="ghost"
-                            aria-label={t("access_policy.duplicate_profile", { name: profile.name })}
-                            onClick={() =>
-                              openEditor(duplicateDraft(profile, t("access_policy.profile_copy_name", { name: profile.name })))
-                            }
-                          >
-                            <Copy size={12} />
-                          </Button>
-                          <Button
-                            size="xs"
-                            variant="ghost"
-                            aria-label={t("access_policy.edit_profile", { name: profile.name })}
-                            onClick={() => openEditor(readDraft(profile))}
-                          >
-                            <Pencil size={12} />
-                          </Button>
-                          <Button
-                            size="xs"
-                            variant="ghost-danger"
-                            aria-label={t("access_policy.delete_profile", { name: profile.name })}
-                            onClick={() => setDeleteTarget(profile)}
-                          >
-                            <Trash2 size={12} />
-                          </Button>
-                        </span>
+                        {canWrite ? (
+                          <span className="flex shrink-0 items-center gap-1">
+                            <Button
+                              size="xs"
+                              variant="ghost"
+                              aria-label={t("access_policy.duplicate_profile", { name: profile.name })}
+                              onClick={() =>
+                                openEditor(duplicateDraft(profile, t("access_policy.profile_copy_name", { name: profile.name })))
+                              }
+                            >
+                              <Copy size={12} />
+                            </Button>
+                            <Button
+                              size="xs"
+                              variant="ghost"
+                              aria-label={t("access_policy.edit_profile", { name: profile.name })}
+                              onClick={() => openEditor(readDraft(profile))}
+                            >
+                              <Pencil size={12} />
+                            </Button>
+                            <Button
+                              size="xs"
+                              variant="ghost-danger"
+                              aria-label={t("access_policy.delete_profile", { name: profile.name })}
+                              onClick={() => setDeleteTarget(profile)}
+                            >
+                              <Trash2 size={12} />
+                            </Button>
+                          </span>
+                        ) : null}
                       </>
                     }
                   >

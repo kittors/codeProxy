@@ -103,11 +103,11 @@ const keys = [
   }),
 ];
 
-function renderModal(onViewKeyUsage = vi.fn(), user = account) {
+function renderModal(onViewKeyUsage = vi.fn(), user = account, usageById = false) {
   render(
     <ThemeProvider>
       <ToastProvider>
-        <EndUserKeysModal user={user} catalog={[]} canWrite onViewKeyUsage={onViewKeyUsage} onClose={vi.fn()} />
+        <EndUserKeysModal user={user} catalog={[]} canWrite canReveal usageById={usageById} onViewKeyUsage={onViewKeyUsage} onClose={vi.fn()} />
       </ToastProvider>
     </ThemeProvider>,
   );
@@ -243,5 +243,15 @@ describe("EndUserKeysModal", () => {
     await userEvent.click(within(rowOf("primary")).getByRole("button", { name: "More actions" }));
     await userEvent.click(await screen.findByRole("menuitem", { name: "View usage" }));
     await waitFor(() => expect(onViewKeyUsage).toHaveBeenCalledWith(keys[0], "sk-plain-1111"));
+  });
+
+  test("a backend that finds usage by id is not asked for the secret", async () => {
+    const onViewKeyUsage = vi.fn();
+    renderModal(onViewKeyUsage, account, true);
+    await screen.findByText("primary");
+    await userEvent.click(within(rowOf("primary")).getByRole("button", { name: "More actions" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "View usage" }));
+    expect(onViewKeyUsage).toHaveBeenCalledWith(keys[0], null);
+    expect(mocks.keySecret).not.toHaveBeenCalled();
   });
 });
