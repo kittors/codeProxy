@@ -9855,8 +9855,7 @@
       "generate": "Generating",
       "time": "Total time",
       "speed": "Output speed",
-      "total": "Cost",
-      "reprint": "Print it again"
+      "total": "Cost"
     },
     "stamp_failed": "FAILED",
     "stamp_stopped": "STOPPED",

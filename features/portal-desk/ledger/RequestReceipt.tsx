@@ -12,7 +12,7 @@ import { formatRate } from "@code-proxy/domain";
 import { Barcode, encodeBarcode } from "./Barcode";
 import { clientLabel, promptUse, timing } from "./ledgerRows";
 import { PrinterJaw, ReceiptPrinter } from "./ReceiptPrinter";
-import { ReceiptPaper, tearOff } from "./paper/ReceiptPaper";
+import { ReceiptPaper } from "./paper/ReceiptPaper";
 
 function CopyText({ value, label, children }: { value: string; label: string; children?: ReactNode }) {
   const { t } = useTranslation();
@@ -85,14 +85,9 @@ export function RequestReceipt({
     : row.timestamp;
   const keyName = row.apiKeyOwnName || row.apiKeyName;
   const slot = useRef<HTMLDivElement | null>(null);
-  const [run, setRun] = useState(0);
   const [printing, setPrinting] = useState(true);
   const bars = useMemo(() => encodeBarcode(row.id), [row.id]);
   const printed = useCallback(() => setPrinting(false), []);
-  const reprint = () => {
-    setPrinting(true);
-    void tearOff(slot.current?.querySelector<HTMLElement>(".dk-receipt") ?? null).then(() => setRun((n) => n + 1));
-  };
 
   return (
     <div className="dk-detail">
@@ -100,9 +95,8 @@ export function RequestReceipt({
         <ReceiptPrinter
           printing={printing}
           outcome={row.guardKind ? "stopped" : row.failed ? "failed" : "ok"}
-          onReprint={reprint}
         />
-        <ReceiptPaper id={row.id} run={run} slot={slot} bars={bars} onPrinted={printed}>
+        <ReceiptPaper id={row.id} slot={slot} bars={bars} onPrinted={printed}>
           <p className="dk-receipt-model" data-ink="">
             <VendorMark id={row.model} size={20} surface="light" />
             <span>{row.displayModel || row.model || "—"}</span>

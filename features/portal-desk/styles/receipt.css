@@ -16,7 +16,7 @@
   --rc-faint: rgb(37 39 47 / 0.38);
   --rc-side: 1.125rem;
   /* 出纸口在机身多高的地方。 */
-  --rc-mouth: 2.25rem;
+  --rc-mouth: 1.875rem;
   position: relative;
   isolation: isolate;
 }

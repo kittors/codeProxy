@@ -9775,8 +9775,7 @@
       "generate": "生成回答",
       "time": "总用时",
       "speed": "输出速度",
-      "total": "费用",
-      "reprint": "再打一张"
+      "total": "费用"
     },
     "stamp_failed": "失败",
     "stamp_stopped": "已中止",

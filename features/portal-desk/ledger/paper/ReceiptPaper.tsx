@@ -7,7 +7,6 @@ import { BLEED, paintPaper, tornEdge, type PaperInk, type PaperPrint } from "./p
 const MAX_DPR = 3;
 /** 停稳以后，隔几秒有一丝气流，末尾那截卷边轻轻动一下。 */
 const BREATH_MS = [4200, 5200] as const;
-const FALL_MS = 420;
 
 function readInk(element: HTMLElement): PaperInk {
   const style = getComputedStyle(element);
@@ -31,15 +30,12 @@ function readInk(element: HTMLElement): PaperInk {
  */
 export function ReceiptPaper({
   id,
-  run,
   slot,
   bars,
   onPrinted,
   children,
 }: {
   id: string;
-  /** 第几次打印；加一就撕掉旧的重打一张。 */
-  run: number;
   /** 整个小票区：鼠标在这里面划过都会带起风。 */
   slot: RefObject<HTMLElement | null>;
   bars: { bars: [number, number][]; width: number };
@@ -65,7 +61,7 @@ export function ReceiptPaper({
       return undefined;
     }
 
-    const motion = new PaperMotion(seeded(`${id}/${run}`));
+    const motion = new PaperMotion(seeded(`${id}/swing`));
     let ink = readInk(paper);
     let print: PaperPrint = { width: 0, barcode: null };
     let edge: [number, number][] = [];
@@ -171,7 +167,6 @@ export function ReceiptPaper({
     };
 
     zone.dataset.live = "";
-    for (const each of paper.getAnimations?.() ?? []) each.cancel();
     measure();
     if (reduced) latest.current.onPrinted();
 
@@ -226,7 +221,7 @@ export function ReceiptPaper({
       seen?.disconnect();
       zone.removeEventListener("pointermove", blow);
     };
-  }, [id, run, reduced, slot]);
+  }, [id, reduced, slot]);
 
   return (
     <div className="dk-receipt-well">
@@ -237,25 +232,4 @@ export function ReceiptPaper({
       </div>
     </div>
   );
-}
-
-/** 撕下来的那张往下掉，掉完了再打新的。 */
-export async function tearOff(paper: HTMLElement | null): Promise<void> {
-  if (!paper?.animate) return;
-  await paper
-    .animate(
-      [
-        { transform: "none", opacity: 1 },
-        {
-          transform: "translate3d(6px, 14px, 0) rotate(1.4deg)",
-          opacity: 1,
-          offset: 0.28,
-          easing: "cubic-bezier(0.5, 0, 0.9, 0.6)",
-        },
-        { transform: "translate3d(26px, 190px, 0) rotate(7deg)", opacity: 0 },
-      ],
-      // 停在掉走的样子，等新的一张开始打时再撤掉，中间不会闪回旧的那张。
-      { duration: FALL_MS, easing: "cubic-bezier(0.2, 0.7, 0.4, 1)", fill: "forwards" },
-    )
-    .finished.catch(() => undefined);
 }

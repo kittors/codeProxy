@@ -99,6 +99,6 @@ describe("RequestReceipt", () => {
     const slot = view.container.querySelector(".dk-receipt-slot")!;
     expect(slot).not.toHaveAttribute("data-printing");
     expect(slot).not.toHaveAttribute("data-live");
-    expect(slot.querySelector(".dk-printer-key")).toBeEnabled();
+    expect(slot.querySelector("button")).toBeNull();
   });
 });

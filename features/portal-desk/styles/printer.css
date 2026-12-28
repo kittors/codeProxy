@@ -7,11 +7,7 @@
   --pr-led: #1fc16b;
   position: absolute;
   inset: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   height: calc(var(--rc-mouth) + 0.75rem);
-  padding: 0 0.75rem 1.125rem 1.125rem;
   border-radius: var(--dk-r-item);
   background: linear-gradient(180deg, #ffffff, #eef1f7);
   box-shadow:
@@ -70,6 +66,9 @@
 
 /* 打印时一明一暗，打完常亮；请求没成亮红灯，被拦下亮黄灯。 */
 .dk-printer-led {
+  position: absolute;
+  top: 0.6875rem;
+  left: 1.125rem;
   width: 0.375rem;
   height: 0.375rem;
   border-radius: 50%;
@@ -91,50 +90,7 @@
   }
 }
 
-/* 重打：平时很安静，指上去才显出底色，按下转一圈。 */
-.dk-printer-key {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  border-radius: 50%;
-  color: rgb(37 45 70 / 0.5);
-  cursor: pointer;
-  transition:
-    color 0.15s ease,
-    background-color 0.15s ease;
-}
-.dark .dk-printer-key {
-  color: rgb(255 255 255 / 0.55);
-}
-/* 手指点得着：看着小，能点的范围大一圈。 */
-.dk-printer-key::after {
-  content: "";
-  position: absolute;
-  inset: -0.5rem;
-}
-.dk-printer-key:hover:not(:disabled) {
-  background: color-mix(in srgb, currentcolor 14%, transparent);
-  color: var(--dk-blue);
-}
-.dk-printer-key:disabled {
-  cursor: default;
-}
-.dk-printer-key:disabled svg {
-  animation: dk-reprint 0.9s linear infinite;
-}
-@keyframes dk-reprint {
-  to {
-    rotate: 1turn;
-  }
-}
-.dk-printer-key:focus-visible {
-  outline: 2px solid var(--dk-blue);
-  outline-offset: 1px;
-}
 @media (prefers-reduced-motion: reduce) {
-  .dk-printer-key:disabled svg,
   .dk-printer[data-printing] .dk-printer-led {
     animation: none;
   }
