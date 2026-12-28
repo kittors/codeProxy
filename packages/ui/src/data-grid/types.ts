@@ -74,6 +74,18 @@ export interface GridCellContext {
   expanded: boolean;
 }
 
+/** 占位行里这一格的形状：和加载完的样子同形，数据到了不跳。 */
+export type GridSkeletonShape =
+  | "text"
+  | "two-line"
+  | "avatar"
+  | "icon"
+  | "number"
+  | "pill"
+  | "switch"
+  | "box"
+  | "actions";
+
 export interface DataGridColumn<T> {
   id: string;
   /** 表头文字。也用于列设置、读屏和筛选芯片，所以必须是纯文本。 */
@@ -112,7 +124,7 @@ export interface DataGridColumn<T> {
   filterValue?: (row: T) => string | number | null | undefined;
   cell: (row: T, context: GridCellContext) => ReactNode;
   /** 骨架屏里这一列的占位形状。 */
-  skeleton?: "text" | "two-line" | "number" | "pill" | "box";
+  skeleton?: GridSkeletonShape;
   /**
    * 内容被截断时悬停显示全文。默认开启：单元格返回纯文本，或返回的元素里只有文字、没有自带提示时，
    * 取出其中的文字作为提示；传函数自己给提示文字；传 false 关掉（单元格自己管提示、或内容是控件）。
@@ -127,10 +139,8 @@ export interface DataGridColumn<T> {
 }
 
 export interface GridEmptyState {
-  /** 不传则展示 Satin 场景 SVG 插画，传 null 不要图标。 */
-  icon?: ReactNode | null;
-  /** 显式指定 Satin EmptyArt 场景插画（仅 icon 未传时生效）。 */
-  scene?: EmptyStateScene;
+  /** 空状态的线条小场景；不传则按文案挑一个，`null` 只留文字。 */
+  scene?: EmptyStateScene | null;
   title: string;
   description?: string;
   action?: ReactNode;
@@ -247,5 +257,10 @@ export interface DataGridProps<T> {
    * （在途请求、自动刷新的请求日志）：离开的行先在原处淡出，下面的行再补上来。
    */
   rowMotion?: "page" | "live";
+  /**
+   * 行数超过一页（50）时在本地分页，默认开：几百上千行一次全画会卡住整个页面。自己带了 footer
+   * （服务端分页）或能拖行排序的表不受影响；必须一次看到全部行的表传 false。
+   */
+  localPages?: boolean;
   className?: string;
 }

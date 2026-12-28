@@ -189,10 +189,11 @@ export function MonitorSparkline({
     for (let index = 0; index < failed.length; index++) {
       const value = failed[index];
       if (!(value > 0) || index >= count) continue;
-      // 失败按与请求同一刻度画；零星失败（看不见、且不到该时段 5%）不画，免得满底红点。
+      // 失败按与请求同一刻度画。只有一两像素高的不画：看不出多少，只剩底边上几粒红点像没擦干净，
+      // 失败次数在成功率那列已经写着；除非这一段几乎全是失败。
       const barHeight = (value / max) * (VIEW_HEIGHT - 4);
       const share = value / Math.max(1, values[index] ?? 0);
-      if (barHeight < 1.5 && share < 0.05) continue;
+      if (barHeight < 2.5 && share < 0.5) continue;
       bars.push({
         index,
         x: (index / (count - 1)) * VIEW_WIDTH - barWidth / 2,

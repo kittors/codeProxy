@@ -10,17 +10,16 @@ import {
 } from "@code-proxy/api-client";
 import {
   Button,
+  FilterBar,
   GRID_WIDTH,
   ConfirmModal,
   confirmDialog,
   DataGrid,
   DataGridPagination,
-  Select,
   StatusTag,
   Tag,
   gridRowActionsColumn,
   GridRowActions,
-  TextInput,
   ToggleSwitch,
   useToast,
   type DataGridColumn,
@@ -372,58 +371,42 @@ export function AccessRulesTab({
 
   return (
     <>
-      <div className="pb-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="w-full min-[480px]:w-auto sm:w-[220px]">
-            <TextInput
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder={t("ip_access.search_placeholder")}
-              size="sm"
-            />
-          </div>
-          <div className="w-full min-[480px]:w-auto sm:w-[140px]">
-            <Select
-              value={effect}
-              onChange={(value) => setEffect(value as IpAccessEffect | "")}
-              options={[
-                { value: "", label: t("ip_access.effect_all") },
-                { value: "deny", label: t("ip_access.effect_deny") },
-                { value: "allow", label: t("ip_access.effect_allow") },
-              ]}
-              size="sm"
-              fullWidth
-              aria-label={t("ip_access.col_effect")}
-            />
-          </div>
-          <div className="w-full min-[480px]:w-auto sm:w-[140px]">
-            <Select
-              value={source}
-              onChange={(value) => setSource(value as IpAccessSource | "")}
-              options={[
-                { value: "", label: t("ip_access.source_all") },
-                { value: "manual", label: t("ip_access.source_manual") },
-                { value: "auto", label: t("ip_access.source_auto") },
-              ]}
-              size="sm"
-              fullWidth
-              aria-label={t("ip_access.col_rule_source")}
-            />
-          </div>
+      <FilterBar
+        className="shrink-0 pb-3"
+        search={{ value: search, onChange: setSearch, placeholder: t("ip_access.search_placeholder") }}
+        filters={[
+          {
+            id: "effect",
+            label: t("ip_access.col_effect"),
+            allLabel: t("ip_access.effect_all"),
+            value: effect,
+            onChange: (value) => setEffect(value as IpAccessEffect | ""),
+            options: [
+              { value: "deny", label: t("ip_access.effect_deny") },
+              { value: "allow", label: t("ip_access.effect_allow") },
+            ],
+          },
+          {
+            id: "source",
+            label: t("ip_access.col_rule_source"),
+            allLabel: t("ip_access.source_all"),
+            value: source,
+            onChange: (value) => setSource(value as IpAccessSource | ""),
+            options: [
+              { value: "manual", label: t("ip_access.source_manual") },
+              { value: "auto", label: t("ip_access.source_auto") },
+            ],
+          },
+        ]}
+        end={
           <PermissionGate permission="platform.ip_access.write">
-            <Button
-              variant="primary"
-              size="sm"
-              className="ml-auto"
-              onClick={() => setFormOpen(true)}
-              aria-label={t("ip_access.add_rule")}
-              title={t("ip_access.add_rule")}
-            >
-              <Plus size={14} aria-hidden="true" />
+            <Button variant="primary" onClick={() => setFormOpen(true)}>
+              <Plus size={16} aria-hidden="true" />
+              {t("ip_access.add_rule")}
             </Button>
           </PermissionGate>
-        </div>
-      </div>
+        }
+      />
 
       <div className="flex min-h-0 flex-1 flex-col">
         <DataGrid<IpAccessRule>

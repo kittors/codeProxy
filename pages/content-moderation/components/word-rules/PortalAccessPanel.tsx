@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ListChecks, Search } from "@code-proxy/ui/icons";
+import { ListChecks } from "@code-proxy/ui/icons";
 import { wordPolicyApi, type WordPortalUser, type WordPortalView } from "@code-proxy/api-client";
 import {
   Button,
@@ -8,15 +8,15 @@ import {
   Callout,
   DataGrid,
   DataGridPagination,
+  FilterBar,
   Select,
   SettingGroup,
   SettingRow,
-  SkeletonLines,
-  TextInput,
   ToggleSwitch,
   useToast,
   type DataGridColumn,
 } from "@code-proxy/ui";
+import { WordPolicySkeleton } from "@features/word-policy";
 
 const PAGE_SIZE = 20;
 /** 权限下拉的取值：跟随租户默认、单独允许、单独禁止。 */
@@ -202,7 +202,7 @@ export function PortalAccessPanel({ canWrite, onOpenUser, onChanged }: PortalAcc
       </Callout>
     );
   }
-  if (!view) return <SkeletonLines rows={5} />;
+  if (!view) return <WordPolicySkeleton label={t("common.loading")} />;
 
   return (
     // 宽屏下上层把这一栏钉满一屏：开关和筛选不动，账号表铺满剩余高度（fill）、在内部滚动，
@@ -230,36 +230,34 @@ export function PortalAccessPanel({ canWrite, onOpenUser, onChanged }: PortalAcc
       </SettingGroup>
 
       <section className="flex min-h-0 flex-1 flex-col gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <h4 className="mr-auto text-sm font-semibold text-sn-label">{t("content_moderation.words.portal_users_title")}</h4>
-          <div className="w-full sm:w-64">
-            <TextInput
-              value={query}
-              startAdornment={<Search size={16} className="text-sn-label3" aria-hidden="true" />}
-              placeholder={t("content_moderation.words.portal_search")}
-              aria-label={t("content_moderation.words.portal_search")}
-              onChange={(event) => {
-                setQuery(event.currentTarget.value);
-                setPage(1);
-              }}
-            />
-          </div>
-          <div className="w-40">
-            <Select
-              value={filter}
-              aria-label={t("content_moderation.words.portal_filter")}
-              options={[
-                { value: "all", label: t("content_moderation.words.portal_filter_all") },
+        <h4 className="text-sm font-semibold text-sn-label">{t("content_moderation.words.portal_users_title")}</h4>
+        <FilterBar
+          search={{
+            value: query,
+            placeholder: t("content_moderation.words.portal_search"),
+            onChange: (next) => {
+              setQuery(next);
+              setPage(1);
+            },
+          }}
+          filters={[
+            {
+              id: "scope",
+              label: t("content_moderation.words.portal_filter"),
+              allLabel: t("content_moderation.words.portal_filter_all"),
+              value: filter,
+              emptyValue: "all",
+              options: [
                 { value: "with_words", label: t("content_moderation.words.portal_filter_with_words") },
                 { value: "allowed", label: t("content_moderation.words.portal_filter_allowed") },
-              ]}
-              onChange={(next) => {
+              ],
+              onChange: (next) => {
                 setFilter(next as typeof filter);
                 setPage(1);
-              }}
-            />
-          </div>
-        </div>
+              },
+            },
+          ]}
+        />
 
         <DataGrid<WordPortalUser>
           fill

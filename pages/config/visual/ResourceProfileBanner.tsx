@@ -87,13 +87,13 @@ export function ResourceProfileBanner({
     // 按钮和「已应用」状态说清；多彩风格叠一层绿→青渐变淡底，和下面白底的设置分区区分开。
     // 叶子图标：图标着色多彩时是绿色图标块（叶子 = 省资源），单色时是无底的中性小图标。
     <section className={surface({ radius: "xl" })}>
-      <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-start">
-        <div className="flex min-w-0 flex-1 items-start gap-3 icon-hue:gap-3">
+      <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
           <DialogIcon tone="emerald" className="hidden icon-hue:grid">
             <Leaf />
           </DialogIcon>
-          <span className="flex h-6 shrink-0 items-center icon-hue:hidden" aria-hidden="true">
-            <Leaf size={16} className="text-sn-label3" aria-hidden="true" />
+          <span className="grid size-5 shrink-0 place-items-center icon-hue:hidden" aria-hidden="true">
+            <Leaf size={20} className="text-sn-label3" aria-hidden="true" />
           </span>
           <div className="flex min-w-0 flex-col items-start">
             <div className="flex flex-wrap items-center gap-2">

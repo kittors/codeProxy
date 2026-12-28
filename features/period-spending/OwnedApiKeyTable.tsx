@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BarChart3, Copy, History, KeyRound, Pencil, Power, RotateCcw, Trash2 } from "@code-proxy/ui/icons";
+import { BarChart3, Copy, History, Pencil, Power, RotateCcw, Trash2 } from "@code-proxy/ui/icons";
 import {
   hasPeriodSpendingLimits,
   normalizePeriodSpendingLimits,
@@ -73,6 +73,7 @@ const buildOwnedApiKeyColumns = ({
 } & OwnedApiKeyColumnOptions): DataGridColumn<EndUserAPIKey>[] => [
   {
     id: "name",
+    skeleton: "two-line",
     header: t("api_keys_page.col_name"),
     // 名称是用户自己起的，还可能带 default 徽章；按数值列的宽度给，「Default」就被截成「Defa…」。
     width: compact ? 184 : GRID_WIDTH.name,
@@ -367,7 +368,7 @@ export function OwnedApiKeysTable({
       empty={{
         title: t("api_keys_page.no_keys"),
         description: t("api_keys_page.no_keys_desc"),
-        icon: <KeyRound size={20} strokeWidth={1.5} aria-hidden="true" />,
+        scene: "idle",
       }}
       rowClassName={(row) => (row.disabled ? DISABLED_ROW : undefined)}
     />

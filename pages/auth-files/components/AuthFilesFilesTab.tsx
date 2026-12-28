@@ -15,7 +15,7 @@ import {
   Card,
   DataGrid,
   DataGridPagination,
-  EmptyState,
+  GridEmpty,
   ScrollArea,
   entityCardGridClass,
   type DataGridColumn,
@@ -401,7 +401,7 @@ export function AuthFilesFilesTab(props: AuthFilesFilesTabProps) {
     <Card
       flat
       className="md:flex md:min-h-0 md:flex-1 md:flex-col"
-      bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
+      bodyClassName="relative md:flex md:min-h-0 md:flex-1 md:flex-col"
     >
       <input
         ref={fileInputRef}
@@ -413,6 +413,7 @@ export function AuthFilesFilesTab(props: AuthFilesFilesTabProps) {
       />
 
       <AuthFilesToolbar
+        actionsSlot={props.actionsSlot}
         filterChips={props.filterChips}
         filter={filter}
         setFilter={setFilter}
@@ -500,32 +501,24 @@ export function AuthFilesFilesTab(props: AuthFilesFilesTabProps) {
         <>
           <div
             className="md:min-h-0 md:flex-1 md:overflow-hidden"
-            // Kept from when this only ever drew table rows: the id names the
-            // list placeholder, whichever view it is drawn for.
             data-testid="auth-files-table-skeleton"
             // The placeholders themselves are hidden from assistive tech, so
             // the region has to be what says the list is still loading.
             aria-busy="true"
           >
             <AuthFilesLoadingSkeleton
-              viewMode={filesViewMode}
               cardColumns={cardColumns}
               dense={denseCards}
-              cards={Math.min(pageSize, cardColumns * 2)}
+              cards={Math.min(pageSize, cardColumns * 3)}
+              label={t("common.loading")}
             />
           </div>
           {paginationBar}
         </>
       ) : pageItems.length === 0 ? (
-        <>
-          <div className="py-4 sm:py-5 md:min-h-0 md:flex-1 md:overflow-hidden">
-            <EmptyState
-              title={t("auth_files_page.no_files")}
-              description={t("auth_files_page.no_files_desc")}
-            />
-          </div>
-          {paginationBar}
-        </>
+        <div className="grid items-center md:min-h-0 md:flex-1">
+          <GridEmpty empty={filesEmpty} fill />
+        </div>
       ) : (
         <>
           <div

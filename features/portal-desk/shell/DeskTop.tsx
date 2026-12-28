@@ -1,37 +1,8 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { LogoMark } from "@code-proxy/assets";
 import { LanguageSelector, ThemeToggleButton } from "@code-proxy/ui";
 import { PhoneSettings } from "./SideSheet";
 import { useIsPhone } from "./useDeskSkin";
-
-/**
- * 名字、导航、账号一行放不放得下。标签多少看账号权限，长短看语言（俄语的七个标签要一千多像素），
- * 屏宽断点说不准，所以量出来再决定：放不下时导航落到第二行。
- */
-function useStacked(hasNav: boolean) {
-  const ref = useRef<HTMLDivElement | null>(null);
-  const [stacked, setStacked] = useState(false);
-  useLayoutEffect(() => {
-    const row = ref.current;
-    if (!row || typeof ResizeObserver === "undefined") return;
-    const measure = () => {
-      const nav = row.querySelector(".dk-nav");
-      if (!nav) return setStacked(false);
-      const gap = Number.parseFloat(getComputedStyle(row).columnGap) || 0;
-      const need = [...row.children].reduce(
-        (sum, child) => sum + (child === nav ? nav.scrollWidth : child.getBoundingClientRect().width) + gap,
-        -gap,
-      );
-      setStacked(need > row.clientWidth + 1);
-    };
-    const observer = new ResizeObserver(measure);
-    observer.observe(row);
-    for (const child of row.children) observer.observe(child);
-    measure();
-    return () => observer.disconnect();
-  }, [hasNav]);
-  return { ref, stacked };
-}
 
 /**
  * 滚下去以后给顶栏铺一层玻璃。状态直接写到元素上：滚动途中不该为了一层底色重新渲染顶栏。
@@ -55,39 +26,52 @@ function useStuck() {
 }
 
 /**
- * 顶栏：左边是名字，中间是导航，右边是当前账号（或 Key）、语言、主题。滚动时留在顶上。
- * 手机上语言和主题不占顶栏：都在侧边栏里，点头像打开；没有账号的页面留一颗设置键。
+ * 顶栏：名字、导航、账号，永远一行。它一直留在屏幕顶上，每多一行都是从内容里拿走的；
+ * 导航放不下时自己收进「更多」（见 DeskNav），不换行。
+ * 语言和外观在点头像打开的菜单（手机上是侧边栏）里；还没有账号的页面才摆在顶栏上。
  */
 export function DeskTop({
   title,
   testId,
   center,
   compact = false,
+  onHome,
   children,
 }: {
   title: string;
   testId: string;
   center?: ReactNode;
-  /** 手机上顶栏右边放了账号或 Key 时只留图标，标题放不下会被截成一个字。 */
+  /** 右边已经有账号或 Key：语言、外观归它的菜单管，手机上名字也只留图标。 */
   compact?: boolean;
+  /** 点名字回到首页顶上。手机有底部栏，不需要第二个入口。 */
+  onHome?: () => void;
   children?: ReactNode;
 }) {
   const isPhone = useIsPhone();
   const headerRef = useStuck();
-  const { ref: rowRef, stacked } = useStacked(Boolean(center));
+  const brand = (
+    <>
+      <LogoMark size={28} className="shrink-0" />
+      <span>{title}</span>
+    </>
+  );
+  const brandProps = { className: "dk-brand", "data-compact": compact ? "" : undefined };
   return (
     <header ref={headerRef} className="dk-top" data-testid={testId}>
       <div className="dk-wrap">
-        <div ref={rowRef} className="dk-top-row" data-stacked={stacked ? "" : undefined}>
-          <span className="dk-brand" data-compact={compact ? "" : undefined}>
-            <LogoMark size={28} className="shrink-0" />
-            <span>{title}</span>
-          </span>
+        <div className="dk-top-row">
+          {onHome && !isPhone ? (
+            <button type="button" {...brandProps} onClick={onHome}>
+              {brand}
+            </button>
+          ) : (
+            <span {...brandProps}>{brand}</span>
+          )}
           {center}
           <div className="dk-top-end">
             {children}
-            {isPhone ? (
-              compact ? null : <PhoneSettings />
+            {compact ? null : isPhone ? (
+              <PhoneSettings />
             ) : (
               <>
                 <LanguageSelector size="sm" />

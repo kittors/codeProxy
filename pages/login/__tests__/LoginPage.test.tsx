@@ -42,7 +42,6 @@ vi.mock("@code-proxy/ui", () => ({
   Callout: ({ children, role }: { children?: React.ReactNode; role?: "alert" | "status" }) => (
     <div role={role}>{children}</div>
   ),
-  Reveal: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   TextInput: ({
     value,
     onChange,

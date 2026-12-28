@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { EmptyState } from "@code-proxy/ui";
 import type { MaskSummary } from "@code-proxy/api-client";
 import { formatCompact } from "./format";
 import { FINDER_KEYS, kindStyle, maskCategory, valueShape } from "./maskKinds";
@@ -24,7 +25,7 @@ export function MaskingValueRanking({
     facet === "" ? true : facet === "warn" || facet === "block" ? false : maskCategory(v.kind) === facet,
   );
   if (values.length === 0) {
-    return <p className="px-5 py-14 text-center text-sm text-sn-label3">{t("privacy_masking.feed.nothing_matches")}</p>;
+    return <EmptyState compact scene="search" title={t("privacy_masking.feed.nothing_matches")} />;
   }
   const max = values[0]?.places || 1;
 

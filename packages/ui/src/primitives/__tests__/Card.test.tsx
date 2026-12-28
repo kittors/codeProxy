@@ -8,7 +8,7 @@ describe("Card and Surface", () => {
     vi.useRealTimers();
   });
 
-  it("renders title 15/24, baseline meta, separate 12/16 description, and centered actions", () => {
+  it("renders title 15/24, meta beside it, separate 12/16 description, and centered actions", () => {
     render(
       <Card
         title="请求趋势"
@@ -23,7 +23,7 @@ describe("Card and Surface", () => {
     const heading = screen.getByRole("heading", { level: 3, name: "请求趋势" });
     expect(heading).toHaveClass("text-base", "leading-6", "font-semibold");
     expect(screen.getByText("最近 7 天")).toHaveClass("text-xs", "leading-4");
-    expect(screen.getByText("按小时聚合请求量")).toHaveClass("mt-1", "text-xs", "leading-4");
+    expect(screen.getByText("按小时聚合请求量")).toHaveClass("mt-0.5", "text-xs", "leading-4");
     expect(screen.getByRole("button", { name: "导出" }).parentElement).toHaveClass(
       "items-center",
     );

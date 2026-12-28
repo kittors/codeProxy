@@ -2,7 +2,8 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import i18n from "@code-proxy/i18n";
 import { normalizeMonitorOverview } from "@code-proxy/api-client";
-import { ModelLeaderboardCard } from "../components/RankingCards";
+import { ModelRanking } from "../components/ModelRanking";
+import { RankingsCard } from "../components/RankingsCard";
 
 // The model ranking reads its first-token and generation-speed columns from the
 // per-request percentiles first, falls back to the rollup means, and shows a dash
@@ -10,10 +11,9 @@ import { ModelLeaderboardCard } from "../components/RankingCards";
 
 function renderCard(raw: unknown) {
   return render(
-    <ModelLeaderboardCard
+    <ModelRanking
       overview={normalizeMonitorOverview(raw)}
       legacy={false}
-      loading={false}
       isDark={false}
       selected={[]}
       onSelect={vi.fn()}
@@ -189,13 +189,23 @@ describe("model ranking performance columns", () => {
   });
 
   test("says where the percentiles start when older details have expired", () => {
-    const { unmount } = renderCard(
-      overviewWith([{ key: "m", label: "m", requests: 1 }], "2026-10-30T14:56:28+08:00"),
-    );
+    const card = (coverage: string) =>
+      render(
+        <RankingsCard
+          overview={normalizeMonitorOverview(
+            overviewWith([{ key: "m", label: "m", requests: 1 }], coverage),
+          )}
+          legacy={false}
+          isDark={false}
+          selected={{ models: [], channels: [], consumers: [] }}
+          onSelect={vi.fn()}
+        />,
+      );
+    const { unmount } = card("2026-10-30T14:56:28+08:00");
     expect(screen.getByText(/分位数基于 10\/30 14:56 之后的请求明细/)).toBeInTheDocument();
     unmount();
     // Details that reach back to the range start need no note.
-    renderCard(overviewWith([{ key: "m", label: "m", requests: 1 }], "2026-10-28T00:10:00+08:00"));
+    card("2026-10-28T00:10:00+08:00");
     expect(screen.queryByText(/分位数基于/)).toBeNull();
   });
 });

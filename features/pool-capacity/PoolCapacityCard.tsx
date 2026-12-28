@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Gauge, RefreshCw } from "@code-proxy/ui/icons";
+import { Gauge } from "@code-proxy/ui/icons";
 import { VendorIcon } from "@code-proxy/assets";
-import { Button, NumberFlow, Skeleton, surface } from "@code-proxy/ui";
+import { NumberFlow, RefreshButton, SectionHeader, Skeleton, SkeletonGroup, surface } from "@code-proxy/ui";
 import {
   KNOWN_WINDOW_KEYS,
   buildPoolRows,
@@ -133,6 +133,36 @@ function PoolRowView({ row, nowMs, locale }: { row: PoolRow; nowMs: number; loca
   );
 }
 
+/** 标题照常，下面三行占位，和收起时的行数一样，数据到了表格不往下跳。 */
+export function PoolCapacityLoading() {
+  const { t } = useTranslation();
+  return (
+    <section className={CARD_CLASS}>
+      <div className="flex items-start gap-2">
+        <span className="flex h-5 shrink-0 items-center" aria-hidden="true">
+          <Gauge size={16} className="text-sn-label3" />
+        </span>
+        <div className="min-w-0">
+          <h3 className="text-sm leading-5 font-semibold text-sn-label">{t("pool_capacity.title")}</h3>
+          <p className="mt-0.5 text-xs text-sn-label3">{t("pool_capacity.description")}</p>
+        </div>
+      </div>
+      <SkeletonGroup label={t("common.loading")} className="mt-3 divide-y divide-sn-line">
+        {["w-64", "w-72", "w-60"].map((width) => (
+          <div key={width} className="flex h-15 items-center gap-3">
+            <Skeleton className="size-4 shrink-0" rounded="sm" />
+            <span className="min-w-0 flex-1 space-y-2">
+              <Skeleton className={`h-3 max-w-full ${width}`} rounded="sm" />
+              <Skeleton className="h-2 w-40 max-w-full opacity-60" rounded="sm" />
+            </span>
+            <Skeleton className="h-2 w-28 shrink-0" rounded="full" />
+          </div>
+        ))}
+      </SkeletonGroup>
+    </section>
+  );
+}
+
 /**
  * 池容量：按服务商和额度窗口，一句话说清「还剩多少、最早什么时候重置、照现在的速度几时用完」。
  *
@@ -151,12 +181,7 @@ export function PoolCapacityCard() {
   const rows = useMemo(() => buildPoolRows(data?.pools ?? [], nowMs), [data, nowMs]);
 
   if (!data && loading) {
-    return (
-      <section aria-busy="true" aria-label={t("pool_capacity.title")} className={CARD_CLASS}>
-        <Skeleton className="h-4 w-24" />
-        <Skeleton className="mt-3 h-4 w-3/5" />
-      </section>
-    );
+    return <PoolCapacityLoading />;
   }
   // 读到了但没有池：不占地方。第一次就失败（data 为空、有 error）才继续往下，给出重试。
   if (data ? rows.length === 0 : !error) return null;
@@ -169,32 +194,18 @@ export function PoolCapacityCard() {
       aria-label={t("pool_capacity.title")}
       className={CARD_CLASS}
     >
-      <header className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 items-start gap-2">
-          <span className="flex h-5 shrink-0 items-center" aria-hidden="true">
-            <Gauge size={16} className="text-sn-label3" />
-          </span>
-          <div className="min-w-0">
-            <h3 className="text-sm leading-5 font-semibold text-sn-label">{t("pool_capacity.title")}</h3>
-            <p className="mt-0.5 text-xs text-sn-label3">{t("pool_capacity.description")}</p>
-          </div>
-        </div>
-        <Button
-          size="xs"
-          variant="ghost"
-          onClick={reload}
-          disabled={loading}
-          aria-busy={loading || undefined}
-          aria-label={t("pool_capacity.refresh")}
-          title={t("pool_capacity.refresh")}
-        >
-          <RefreshCw
-            size={14}
-            className={loading ? "motion-reduce:animate-none motion-safe:animate-spin" : ""}
-            aria-hidden="true"
+      <SectionHeader
+        title={t("pool_capacity.title")}
+        description={t("pool_capacity.description")}
+        actions={
+          <RefreshButton
+            size="sm"
+            onClick={reload}
+            busy={loading}
+            label={t("pool_capacity.refresh")}
           />
-        </Button>
-      </header>
+        }
+      />
 
       {error ? (
         <p className="mt-3 text-xs text-rose-600 dark:text-rose-400">

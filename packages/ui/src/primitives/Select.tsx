@@ -18,6 +18,7 @@ import {
   selectOptionSelected,
   selectPanel,
   selectTriggerChip,
+  selectTriggerGhost,
   selectTriggerState,
 } from "../utils/selectStyles";
 import type { ControlSize } from "../utils/controlStyles";
@@ -56,12 +57,13 @@ export interface SelectProps {
   name?: string;
   /** Extra className on the trigger button */
   className?: string;
-  /** Stretch the default trigger to its container width. Ignored by the compact chip variant. */
+  /** Stretch the default trigger to its container width. Only the default variant does. */
   fullWidth?: boolean;
   /** Disable interactions */
   disabled?: boolean;
   /** Visual style variant */
-  variant?: "default" | "chip";
+  /** ghost：不画框，放在页头和工具栏里，不和旁边的主按钮抢。 */
+  variant?: "default" | "chip" | "ghost";
   /** Shared control size */
   size?: ControlSize;
 }
@@ -207,8 +209,12 @@ export function Select({
           }
         }}
         className={cn(
-          variant === "chip" ? selectTriggerChip : getSelectTriggerBase(size),
-          variant !== "chip" && fullWidth ? "w-full" : null,
+          variant === "chip"
+            ? selectTriggerChip
+            : variant === "ghost"
+              ? cn(selectTriggerGhost, size === "sm" ? null : "!h-8 !px-3 !text-sm")
+              : getSelectTriggerBase(size),
+          variant === "default" && fullWidth ? "w-full" : null,
           className,
         )}
       >

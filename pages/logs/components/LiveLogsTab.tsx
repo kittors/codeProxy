@@ -1,16 +1,17 @@
-import type { Dispatch, SetStateAction } from "react";
 import { formatInteger } from "@code-proxy/domain";
-import { Download, RefreshCw, Search, Trash2 } from "@code-proxy/ui/icons";
+import { ArrowDown } from "@code-proxy/ui/icons";
 import type { LogLevel, ParsedLogLine } from "../logsHelpers";
+import { LOG_NEUTRAL_BADGE, getLevelStyles } from "../logsHelpers";
 import {
-  LOG_NEUTRAL_BADGE,
-  getLevelStyles,
-} from "../logsHelpers";
-import { Button, NumberFlowText, ScrollFade, Tag, surface, type TagTone } from "@code-proxy/ui";
-import { EmptyState } from "@code-proxy/ui";
-import { TextInput } from "@code-proxy/ui";
-import { ToggleSwitch } from "@code-proxy/ui";
-import { Card } from "@code-proxy/ui";
+  EmptyState,
+  NumberFlowText,
+  ScrollFade,
+  SkeletonGroup, SkeletonRows,
+  Tag,
+  buttonClassName,
+  surface,
+  type TagTone,
+} from "@code-proxy/ui";
 
 const INFO_TAG_CLASS =
   "colorful:!bg-sky-50 colorful:!text-sky-700 colorful:dark:!bg-sky-500/10 colorful:dark:!text-sky-200";
@@ -55,26 +56,11 @@ function RequestPath({ children }: { children: string }) {
 export function LiveLogsTab({
   t,
   loading,
-  refreshing,
   filteredLines,
   visibleLines,
   parsedVisibleLines,
   canLoadMore,
-  latestLabel,
-  handleRefresh,
-  handleDownloadLogs,
-  setConfirmClearOpen,
-  search,
-  setSearch,
-  optionsOpen,
-  setOptionsOpen,
-  autoRefresh,
-  setAutoRefresh,
-  hideManagement,
-  setHideManagement,
   showRawLogs,
-  setShowRawLogs,
-  quotaSummary,
   scrollToBottom,
   isAtBottom,
   containerRef,
@@ -82,184 +68,59 @@ export function LiveLogsTab({
 }: {
   t: (key: string, options?: Record<string, unknown>) => string;
   loading: boolean;
-  refreshing: boolean;
   filteredLines: string[];
   visibleLines: string[];
   parsedVisibleLines: ParsedLogLine[];
   canLoadMore: boolean;
-  latestLabel: string;
-  handleRefresh: () => void;
-  handleDownloadLogs: () => void;
-  setConfirmClearOpen: Dispatch<SetStateAction<boolean>>;
-  search: string;
-  setSearch: Dispatch<SetStateAction<string>>;
-  optionsOpen: boolean;
-  setOptionsOpen: Dispatch<SetStateAction<boolean>>;
-  autoRefresh: boolean;
-  setAutoRefresh: Dispatch<SetStateAction<boolean>>;
-  hideManagement: boolean;
-  setHideManagement: Dispatch<SetStateAction<boolean>>;
   showRawLogs: boolean;
-  setShowRawLogs: Dispatch<SetStateAction<boolean>>;
-  quotaSummary: string;
   scrollToBottom: () => void;
   isAtBottom: boolean;
   containerRef: React.RefObject<HTMLDivElement | null>;
   onScroll: () => void;
 }) {
+  const showJump = visibleLines.length > 0 && !isAtBottom;
   return (
-    // 整个页签就是页面本身：标题区、搜索和选项直接落在外壳内容区上（flat），
-    // 只有下面的日志列表是一张卡片——以前是「大卡 → 选项小卡 + 日志淡底块 → 描边列表」三层。
-    // 不加 overflow-hidden：日志卡片贴着页签底边，裁掉的话卡片的投影会被切掉。
-    <Card
-      flat
-      className="md:flex md:min-h-0 md:flex-1 md:flex-col"
-      bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
-      title={t("logs_page.live_logs")}
-      description={
-        <NumberFlowText
-          template={t("logs_page.latest_label", {
-            time: latestLabel,
-            max: "{{max}}",
-          })}
-          tokens={{ max: { value: filteredLines.length, format: (v) => formatInteger(v) } }}
-        />
-      }
-      actions={
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={handleRefresh}
-            disabled={loading || refreshing}
-          >
-            <RefreshCw size={14} aria-hidden="true" />
-            {t("logs_page.refresh")}
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={handleDownloadLogs}
-            disabled={loading || filteredLines.length === 0}
-          >
-            <Download size={14} aria-hidden="true" />
-            {t("logs_page.download")}
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => setConfirmClearOpen(true)}
-            disabled={loading || refreshing}
-          >
-            <Trash2 size={14} aria-hidden="true" />
-            {t("logs_page.clear")}
-          </Button>
-        </div>
-      }
-      loading={loading}
+    // 整个页签只有这一张卡片，日志在卡片里滚动。
+    <div
+      className={[
+        surface({ radius: "xl" }),
+        "relative w-full overflow-hidden md:flex md:min-h-0 md:flex-1 md:flex-col",
+      ].join(" ")}
     >
-      <div className="space-y-2 md:shrink-0">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="min-w-0 flex-1 sm:max-w-md">
-            <TextInput
-              size="sm"
-              value={search}
-              onChange={(e) => setSearch(e.currentTarget.value)}
-              placeholder={t("logs_page.search_placeholder")}
-              type="search"
-              name="log_search"
-              autoComplete="off"
-              spellCheck={false}
-              startAdornment={<Search size={14} className="text-sn-label3" aria-hidden="true" />}
-            />
-          </div>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => setOptionsOpen((prev) => !prev)}
-          >
-            {optionsOpen ? t("logs_page.collapse_options") : t("logs_page.expand_options")}
-          </Button>
-          <div className="ml-auto hidden text-xs text-sn-label2 lg:block">{quotaSummary}</div>
-        </div>
-        <div className="text-xs text-sn-label2 lg:hidden">{quotaSummary}</div>
-
-        {optionsOpen ? (
-          <div className="grid gap-4 pt-1 pb-1 sm:grid-cols-2">
-            <ToggleSwitch
-              label={t("logs_page.auto_refresh")}
-              description={t("logs_page.auto_refresh_desc")}
-              checked={autoRefresh}
-              onCheckedChange={setAutoRefresh}
-              disabled={loading}
-            />
-            <ToggleSwitch
-              label={t("logs_page.hide_mgmt")}
-              description={t("logs_page.hide_mgmt_desc")}
-              checked={hideManagement}
-              onCheckedChange={setHideManagement}
-              disabled={loading}
-            />
-            <ToggleSwitch
-              label={t("logs_page.show_raw")}
-              description={t("logs_page.raw_desc")}
-              checked={showRawLogs}
-              onCheckedChange={setShowRawLogs}
-              disabled={loading}
-            />
-          </div>
+      <p className="flex min-h-10 flex-wrap items-center gap-1 px-4 pt-3 pb-1 text-xs tabular-nums text-sn-label2">
+        <NumberFlowText
+          template={t("logs_page.showing_lines", { visible: "{{visible}}", total: "{{total}}" })}
+          tokens={{
+            visible: { value: visibleLines.length, format: (v) => formatInteger(v) },
+            total: { value: filteredLines.length, format: (v) => formatInteger(v) },
+          }}
+        />
+        {canLoadMore ? (
+          <span className="text-sn-label3">{t("logs_page.scroll_up_hint")}</span>
         ) : null}
-      </div>
-
-      <div
-        className={[
-          surface({ radius: "xl" }),
-          "mt-4 overflow-hidden md:flex md:min-h-0 md:flex-1 md:flex-col",
-        ].join(" ")}
-      >
-        <div className="flex min-h-11 items-center justify-between gap-3 px-4 pt-3 pb-1 text-xs text-sn-label2">
-          <div className="min-w-0">
-            <span className="inline-flex flex-wrap items-center gap-1 tabular-nums">
-              <NumberFlowText
-                template={t("logs_page.showing_lines", {
-                  visible: "{{visible}}",
-                  total: "{{total}}",
-                })}
-                tokens={{
-                  visible: { value: visibleLines.length, format: (v) => formatInteger(v) },
-                  total: { value: filteredLines.length, format: (v) => formatInteger(v) },
-                }}
-              />
-              {canLoadMore ? <span>{t("logs_page.scroll_up_hint")}</span> : null}
-            </span>
-          </div>
-          <div className="shrink-0">
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={scrollToBottom}
-              disabled={visibleLines.length === 0 || isAtBottom}
-              className={
-                visibleLines.length === 0 || isAtBottom ? "pointer-events-none opacity-0" : ""
-              }
-            >
-              {t("logs_page.jump_to_latest")}
-            </Button>
-          </div>
-        </div>
-        {/* 列表上下渐隐：表头行下面不画分隔线，滚上去的日志在这里淡出，而不是被硬生生截断。 */}
+      </p>
+      {loading && visibleLines.length === 0 ? (
+        <SkeletonGroup label={t("logs_page.loading")} className="px-4 md:min-h-0 md:flex-1">
+          <SkeletonRows
+            divided={false}
+            rows={16}
+            columns="9rem 3.5rem minmax(0,1fr)"
+            cells={["text", "pill", "text"]}
+          />
+        </SkeletonGroup>
+      ) : (
+        // 列表上下渐隐：表头行下面不画分隔线，滚上去的日志在这里淡出，而不是被硬生生截断。
         <ScrollFade
           ref={containerRef}
           onScroll={onScroll}
           className="max-h-[480px] overflow-y-auto px-4 pb-3 text-sn-label md:max-h-none md:min-h-0 md:flex-1"
         >
           {visibleLines.length === 0 ? (
-            <div className="px-1 py-4">
-              <EmptyState
-                title={t("logs_page.no_logs")}
-                description={t("logs_page.no_logs_desc")}
-              />
-            </div>
+            <EmptyState
+              fill
+              title={t("logs_page.no_logs")}
+              description={t("logs_page.no_logs_desc")}
+            />
           ) : showRawLogs ? (
             <pre
               spellCheck={false}
@@ -273,23 +134,19 @@ export function LiveLogsTab({
               <div className="min-w-[640px] divide-y divide-sn-line">
                 {parsedVisibleLines.map((line, index) => {
                   const levelStyles = line.level ? getLevelStyles(line.level) : null;
-                  const rowClassName = [
-                    "px-3 py-2",
-                    "hover:bg-sn-hover",
-                    levelStyles?.row,
-                  ]
+                  const rowClassName = ["px-3 py-2", "hover:bg-sn-hover", levelStyles?.row]
                     .filter(Boolean)
                     .join(" ");
 
                   const hasMeta = Boolean(
                     line.level ||
-                      line.source ||
-                      line.requestId ||
-                      typeof line.statusCode === "number" ||
-                      line.latency ||
-                      line.ip ||
-                      line.method ||
-                      line.path,
+                    line.source ||
+                    line.requestId ||
+                    typeof line.statusCode === "number" ||
+                    line.latency ||
+                    line.ip ||
+                    line.method ||
+                    line.path,
                   );
 
                   return (
@@ -316,9 +173,7 @@ export function LiveLogsTab({
                                 <Tag className="font-mono">{line.requestId}</Tag>
                               ) : null}
                               {typeof line.statusCode === "number" ? (
-                                <Tag {...getStatusTagProps(line.statusCode)}>
-                                  {line.statusCode}
-                                </Tag>
+                                <Tag {...getStatusTagProps(line.statusCode)}>{line.statusCode}</Tag>
                               ) : null}
                               {line.latency ? <Tag>{line.latency}</Tag> : null}
                               {line.ip ? <Tag className="font-mono">{line.ip}</Tag> : null}
@@ -343,7 +198,23 @@ export function LiveLogsTab({
             </div>
           )}
         </ScrollFade>
-      </div>
-    </Card>
+      )}
+      {/* 往上翻的时候才浮出来，不占表头的位置。 */}
+      <button
+        type="button"
+        data-show={showJump || undefined}
+        tabIndex={showJump ? undefined : -1}
+        aria-hidden={showJump ? undefined : true}
+        onClick={scrollToBottom}
+        className={buttonClassName({
+          variant: "secondary",
+          className:
+            "!absolute right-4 bottom-4 z-10 shadow-lg transition-[opacity,translate] duration-200 not-data-show:pointer-events-none not-data-show:translate-y-2 not-data-show:opacity-0 motion-reduce:transition-none",
+        })}
+      >
+        <ArrowDown size={14} aria-hidden="true" />
+        {t("logs_page.jump_to_latest")}
+      </button>
+    </div>
   );
 }

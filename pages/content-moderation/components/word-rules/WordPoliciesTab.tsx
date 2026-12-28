@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, KeyRound } from "@code-proxy/ui/icons";
+import { ArrowLeft } from "@code-proxy/ui/icons";
 import {
   apiKeyEntriesApi,
   wordPolicyApi,
@@ -16,7 +16,6 @@ import {
   ConfirmModal,
   EmptyState,
   SearchableSelect,
-  SkeletonLines,
   type SearchableSelectOption,
 } from "@code-proxy/ui";
 import {
@@ -26,6 +25,7 @@ import {
   type WordRuleValidator,
 } from "@features/word-policy";
 import { PortalAccessPanel } from "./PortalAccessPanel";
+import { WordPoliciesSkeleton } from "./WordPoliciesSkeleton";
 import { WordScopeRail, type WordRailItem } from "./WordScopeRail";
 
 export interface WordPoliciesTabProps {
@@ -194,7 +194,7 @@ export function WordPoliciesTab({ canWrite, canTest, portalSupported, onDirtyCha
       </Callout>
     );
   }
-  if (!overview) return <SkeletonLines rows={6} />;
+  if (!overview) return <WordPoliciesSkeleton />;
 
   const scopeTitle = (() => {
     if (!target) return "";
@@ -302,9 +302,10 @@ export function WordPoliciesTab({ canWrite, canTest, portalSupported, onDirtyCha
           />
         ) : selection.rail === "keys" && !selection.keyId ? (
           <EmptyState
+            fill
             title={t("content_moderation.words.key_empty_title")}
             description={t("content_moderation.words.key_empty_description")}
-            icon={<KeyRound size={32} />}
+            scene="idle"
           />
         ) : target ? (
           <WordPolicyEditor

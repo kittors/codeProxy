@@ -7,10 +7,10 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Search, SearchX, X } from "@code-proxy/ui/icons";
+import { Search, X } from "@code-proxy/ui/icons";
 import { useTranslation } from "react-i18next";
 import { isDatabaseSetting, type VisualConfigValues } from "@features/visual-config-editor";
-import { Callout, DialogIcon, EmptyState, HUE_GLYPH, SettingGroup, surface, Tag, TextInput, useScrollFade } from "@code-proxy/ui";
+import { Callout, DialogIcon, EmptyState, HUE_GLYPH, SectionHeader, SettingGroup, SkeletonGroup, SkeletonSettings, surface, Tag, TextInput, useScrollFade } from "@code-proxy/ui";
 import { ConfigFieldRow } from "./ConfigFieldRow";
 import { ConfigGroupTabs, ConfigSectionChips, type ConfigGroupTab } from "./ConfigNavBar";
 import {
@@ -48,27 +48,27 @@ function ConfigSection({
     >
       {/* 分区标题：图标 + 名称 + 说明。图标着色多彩时图标垫一块分区色相的图标块，单色时只是
           中性的线性图标（标题下面的设置组才是卡片）。 */}
-      <header className="flex items-start gap-2 icon-hue:gap-3">
-        <DialogIcon size="sm" tone={section.hue} className="hidden icon-hue:grid">
-          <Icon />
-        </DialogIcon>
-        <span className="flex h-6 shrink-0 items-center icon-hue:hidden" aria-hidden="true">
-          <Icon size={16} className="text-sn-label3" aria-hidden="true" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 id={titleId} className="text-base font-semibold tracking-tight text-sn-label">
-              {t(`config_ui.sections.${section.id}.title`)}
-            </h2>
-            {modifiedCount > 0 ? (
-              <Tag tone="neutral">
-                {t("config_ui.modified_count", { count: modifiedCount })}
-              </Tag>
-            ) : null}
-          </div>
-          <p className="mt-0.5 text-sm text-sn-label3">{t(`config_ui.sections.${section.id}.desc`)}</p>
-        </div>
-      </header>
+      <SectionHeader
+        as="h2"
+        titleId={titleId}
+        title={t(`config_ui.sections.${section.id}.title`)}
+        icon={
+          <>
+            <DialogIcon size="sm" tone={section.hue} className="hidden icon-hue:grid">
+              <Icon />
+            </DialogIcon>
+            <span className="grid size-5 shrink-0 place-items-center icon-hue:hidden" aria-hidden="true">
+              <Icon size={20} className="text-sn-label3" aria-hidden="true" />
+            </span>
+          </>
+        }
+        meta={
+          modifiedCount > 0 ? (
+            <Tag tone="neutral">{t("config_ui.modified_count", { count: modifiedCount })}</Tag>
+          ) : null
+        }
+        description={t(`config_ui.sections.${section.id}.desc`)}
+      />
       {children}
     </section>
   );
@@ -98,6 +98,7 @@ export function VisualConfigEditor({
   loopGuard,
   payloadDryRun = false,
   toolbarEnd,
+  pending = false,
 }: {
   values: VisualConfigValues;
   /** 加载时的值，用来标出「改过的项」；不传时视为没有改动。 */
@@ -125,6 +126,8 @@ export function VisualConfigEditor({
   payloadDryRun?: boolean;
   /** 工具栏最右侧的附加控件（页面把「可视化 / 源码」切换放在这里，省掉单独一行）。 */
   toolbarEnd?: ReactNode;
+  /** 还没读到配置：分组和搜索照常显示，设置行先画占位，不拿默认值冒充当前值。 */
+  pending?: boolean;
 }) {
   const { t } = useTranslation();
   const idPrefix = useId().replace(/:/g, "");
@@ -320,14 +323,22 @@ export function VisualConfigEditor({
         className="table-scrollbar min-h-0 flex-1 space-y-6 overflow-y-auto pt-1 pb-28"
       >
         {/* 推荐档位动的主要是日志、保留与监控：在打开页面看到的「基础」和「日志与数据」两组都放一份。 */}
-        {!searching && (group === "basics" || group === "data") ? (
+        {!pending && !searching && (group === "basics" || group === "data") ? (
           <ResourceProfileBanner values={values} disabled={databaseLocked} onChange={onChange} />
         ) : null}
-        {visibleSections.length === 0 ? (
+        {pending ? (
+          <SkeletonGroup label={t("common.loading")} className="space-y-3">
+            <SkeletonSettings rows={["button"]} />
+            <div className="h-1" />
+            <SkeletonSettings header rows={["input", "input", "input", "switch", "input", "input"]} />
+            <div className="h-1" />
+            <SkeletonSettings header rows={["switch", "input", "switch"]} />
+          </SkeletonGroup>
+        ) : visibleSections.length === 0 ? (
           <div className={surface({ radius: "xl" })}>
             <EmptyState
               compact
-              icon={<SearchX size={20} aria-hidden="true" />}
+              scene="search"
               title={t("config_ui.search_empty_title", { query: deferredQuery.trim() })}
               description={t("config_ui.search_empty_desc")}
             />

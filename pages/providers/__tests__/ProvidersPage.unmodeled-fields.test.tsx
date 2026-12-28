@@ -390,7 +390,9 @@ describe("ProvidersPage keeps the fields it has no input for", () => {
     };
 
     const exportedText = async (user: ReturnType<typeof userEvent.setup>) => {
-      await user.click(screen.getByRole("button", { name: /^Export JSON$/i }));
+      await user.click(
+        within(screen.getByTestId("providers-batch-actions")).getByRole("button", { name: /^More/ }),
+      );
       await user.click(await screen.findByRole("menuitem", { name: /^Export JSON$/i }));
       const blob = createObjectURL.mock.calls[0]?.[0];
       if (!blob) throw new Error("nothing was exported");

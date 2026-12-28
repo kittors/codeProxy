@@ -376,23 +376,30 @@ function errorRow(M) {
   const msg = typeof M.o.error === "string" ? M.o.error : tt("table.errorHint");
   return `<tr class="sn-tbl-empty sn-tbl-err"><td colspan="${M.n}"><div class="sn-tbl-none" role="alert"><span class="sn-art">${icon("circle-alert", 16)}</span><b>${esc(tt("table.error"))}</b><span>${esc(msg)}</span><button type="button" class="sn-btn sn-secondary sn-sm" data-retry>${esc(tt("table.retry"))}</button></div></td></tr>`;
 }
+// 占位和加载完的那一格同形：头像、图标、两行字、胶囊、操作按钮各画各的，数据到了位置不跳
 function skeletonCellHTML(c, i, j) {
   const shape = c.skeleton ?? (c.align === "right" ? "number" : "text");
-  const justify = c.align === "right" ? "justify-content:flex-end;" : c.align === "center" ? "justify-content:center;" : "";
-  if (shape === "box") return `<div style="display:flex;${justify}"><span class="sn-sk" style="display:inline-block;width:16px;height:16px;border-radius:4px;"></span></div>`;
-  if (shape === "pill") return `<div style="display:flex;${justify}"><span class="sn-sk" style="display:inline-block;width:56px;height:20px;border-radius:999px;"></span></div>`;
-  if (shape === "number") return `<div style="display:flex;${justify || "justify-content:flex-end;"}"><span class="sn-sk" style="display:inline-block;height:12px;width:${34 + ((i * 5 + j * 7) % 4) * 6}px;"></span></div>`;
-  if (shape === "two-line") {
-    const w1 = 48 + ((i * 7 + j * 13) % 4) * 8, w2 = 34 + ((i * 5 + j * 11) % 4) * 8;
-    const alignItems = c.align === "right" ? "align-items:flex-end;" : c.align === "center" ? "align-items:center;" : "";
-    return `<div style="display:flex;flex-direction:column;gap:6px;${alignItems}"><span class="sn-sk" style="display:inline-block;height:11px;width:${w1}%;"></span><span class="sn-sk" style="display:inline-block;height:9px;width:${w2}%;opacity:.65;"></span></div>`;
-  }
-  return `<span class="sn-sk" style="display:inline-block;height:12px;width:${48 + ((i * 7 + j * 13) % 4) * 8}%;"></span>`;
+  const end = c.align === "right" || (shape === "number" && c.align !== "center");
+  const at = end ? "sn-sk-end" : c.align === "center" ? "sn-sk-mid" : "";
+  const bar = (w, cls = "") => `<i class="${cx("sn-sk", cls)}" style="width:${w}"></i>`;
+  const w1 = 46 + ((i * 7 + j * 13) % 4) * 10, w2 = 30 + ((i * 5 + j * 11) % 4) * 9;
+  const two = `<span class="${cx("sn-sk-two", at)}">${bar(`${w1}%`)}${bar(`${w2}%`, "sn-sk-sub")}</span>`;
+  const wrap = (html) => `<div class="${cx("sn-sk-cell", at)}">${html}</div>`;
+  if (shape === "box") return wrap(bar("16px", "sn-sk-box"));
+  if (shape === "pill") return wrap(bar(`${48 + ((i + j * 3) % 3) * 8}px`, "sn-sk-pill"));
+  if (shape === "switch") return wrap(bar("34px", "sn-sk-pill"));
+  if (shape === "actions") return wrap(bar("16px", "sn-sk-box") + bar("16px", "sn-sk-box") + bar("16px", "sn-sk-box"));
+  if (shape === "number") return wrap(bar(`${34 + ((i * 5 + j * 7) % 4) * 6}px`));
+  if (shape === "two-line") return wrap(two);
+  if (shape === "avatar") return wrap(bar("26px", "sn-sk-av") + two);
+  if (shape === "icon") return wrap(bar("18px", "sn-sk-ico") + two);
+  return wrap(bar(`${w1}%`));
 }
 function bodyHTML(M, PINS) {
   const { o, st } = M;
   if (o.loading && M.T.top.length === 0) {
-    const sk = Math.max(1, o.skeleton ?? (o.fill ? 10 : 5));
+    // 占满高度的表格按视口画够行数，多出来的裁掉并向下淡出（.sn-tbl-sc:has(.sn-tbl-loading)）
+    const sk = Math.max(1, o.skeleton ?? (o.fill ? Math.ceil((globalThis.innerHeight || 800) / 52) : 5));
     const dummy = { key: "", row: {}, lv: 0, parent: null, kids: [] };
     return `<tbody aria-hidden="true">${Array.from({ length: sk }, (_, j) => `<tr class="sn-tbl-loading">${leadRowHTML(M, dummy, j, false, false, false, false, PINS, true)}${M.dcols.map((c, i) => `<td class="${cx(tdClass(c), pinCls(M, c.key))}"${pinAttr(M, c.key)}${PINS?.has(c.key) ? ` style="${M.pinR.has(c.key) ? "right" : "left"}:${PINS.get(c.key)}px;--sn-pin-x:${PINS.get(c.key)}px"` : ""}>${skeletonCellHTML(c, i, j)}</td>`).join("")}${M.acts ? `<td class="${cx("sn-acts", actsPinCls(M))}"${actsPinAttr(M)}${M.actsPin ? ' style="right:0px;--sn-pin-x:0px"' : ""}></td>` : ""}</tr>`).join("")}</tbody>`;
   }

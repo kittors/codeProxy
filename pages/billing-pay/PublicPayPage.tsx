@@ -140,7 +140,7 @@ export function PublicPayPage() {
           ) : !info || !target ? (
             <Card>
               <EmptyState
-                icon={<Wallet size={24} />}
+                scene="wallet"
                 title={t("billing.portal_unavailable_title")}
                 description={t("billing.portal_unavailable_desc")}
               />

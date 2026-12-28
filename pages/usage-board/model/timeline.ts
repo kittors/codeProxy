@@ -33,6 +33,40 @@ export function axisTicks(axis: TimeAxis, days: string[]): string[] {
   );
 }
 
+/**
+ * 单个账号的时间轴：从第一个周期画起，每个周期都宽得看清曲线，放不下就横着滚。
+ * width 是画布至少多宽；每天多少像素看周期长短，5 小时的一天能有四五格，月额度一天只要一点点。
+ */
+export function buildDetailAxis(
+  days: string[],
+  window: UsageBoardWindow,
+  nowMs: number,
+): { axis: TimeAxis; width: number; perDay: number } {
+  const first = window.periods[0];
+  const axis = buildAxis(days, [window], nowMs);
+  if (first) {
+    const from = new Date(Math.max(axis.startMs, Date.parse(first.started_at)));
+    axis.startMs = from.setHours(0, 0, 0, 0);
+  }
+  const perDay = Math.min(480, Math.max(14, 240 / (window.window_seconds / 86_400)));
+  return { axis, perDay, width: ((axis.endMs - axis.startMs) / DAY_MS) * perDay };
+}
+
+/** 横着滚的时间轴上隔多久写一个刻度：挨得最近也不会叠在一起。返回每个刻度的时刻。 */
+export function detailTicks(axis: TimeAxis, perDay: number): number[] {
+  const hours = [6, 12, 24, 48, 168, 336].find((step) => (step / 24) * perDay >= 72) ?? 336;
+  const ticks: number[] = [];
+  // 按本地时间一格一格往后走：夏令时那天的零点也落在零点上。
+  const at = new Date(axis.startMs);
+  // 最右边那个要是写不下就不写，不留半截日期。
+  const lastMs = axis.endMs - (40 / perDay) * DAY_MS;
+  while (at.getTime() < lastMs) {
+    ticks.push(at.getTime());
+    at.setHours(at.getHours() + hours);
+  }
+  return ticks;
+}
+
 /** 余量分档和额度条一致：用掉不到四成正常，八成以上吃紧。 */
 export type PeriodTone = "healthy" | "warning" | "danger" | "unknown";
 

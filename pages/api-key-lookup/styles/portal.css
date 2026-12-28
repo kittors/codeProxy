@@ -413,7 +413,7 @@
 /* 表头是这家厂商的颜色，滚动时停在顶栏下面，一直看得到是谁家的价。 */
 .dk-menu-head {
   position: sticky;
-  top: var(--dk-stick, 4.25rem);
+  top: var(--dk-stick);
   z-index: 2;
   align-items: center;
   margin: 0 0 0.375rem;

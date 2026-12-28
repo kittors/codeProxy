@@ -162,12 +162,11 @@ export function ProviderKeyListCard({
         </div>
       ) : items.length === 0 ? (
         // 空态要占住整块卡片区域：不撑满的话卡片只有内容那么高，页面底部会空出一大截
-        <div className="flex min-h-0 flex-1 flex-col justify-center">
-          <EmptyState
-            title={t("providers.no_config")}
-            description={t("providers.no_config_desc")}
-          />
-        </div>
+        <EmptyState
+          fill
+          title={t("providers.no_config")}
+          description={t("providers.no_config_desc")}
+        />
       ) : (
         <ScrollFade
           data-testid="providers-tab-scroll"

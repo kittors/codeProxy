@@ -406,6 +406,7 @@ export function MultiSelect({
         aria-describedby={ariaDescribedBy}
         disabled={disabled}
         data-state={selectTriggerState(isOpen)}
+        data-wrap=""
         onClick={() => setOpen((prev) => !prev)}
         onKeyDown={(event) => {
           if ((event.key === "ArrowDown" || event.key === "ArrowUp") && !isOpen) {
@@ -415,11 +416,11 @@ export function MultiSelect({
         }}
         className={cn(
           getSelectTriggerBase(size, "multiline"),
-          "h-auto w-full justify-between py-1 text-left",
+          "h-auto w-full justify-between text-left",
           size === "sm" ? "min-h-7" : size === "lg" ? "min-h-9" : "min-h-8",
         )}
       >
-        <div className="flex min-w-0 flex-1 flex-wrap gap-1">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
           {value.length === 0 ? (
             <span
               className={cn(
@@ -435,7 +436,8 @@ export function MultiSelect({
               return (
                 <span
                   key={v}
-                  className="inline-flex max-w-[180px] items-center gap-1 rounded-md border border-[var(--sn-line)] bg-[var(--sn-fill-subtle)] px-2 py-0.5 text-xs text-[var(--sn-label)]"
+                  data-trigger-tag=""
+                  className="inline-flex max-w-[180px] items-center gap-1 bg-[var(--sn-fill-subtle)] text-xs text-[var(--sn-label)]"
                 >
                   {opt?.icon && <span className="flex-shrink-0">{opt.icon}</span>}
                   <span className="truncate">{labelMap.get(v) || v}</span>
@@ -445,7 +447,7 @@ export function MultiSelect({
                     <span
                       aria-hidden="true"
                       onClick={(e) => removeTag(v, e)}
-                      className="flex-shrink-0 cursor-pointer rounded p-0.5 text-[var(--sn-label3)] hover:bg-[var(--sn-fill-hover)] hover:text-[var(--sn-label)]"
+                      className="-mr-1 flex-shrink-0 cursor-pointer rounded-full p-0.5 text-[var(--sn-label3)] hover:bg-[var(--sn-fill-hover)] hover:text-[var(--sn-label)]"
                     >
                       <Icon name="x" size={12} />
                     </span>

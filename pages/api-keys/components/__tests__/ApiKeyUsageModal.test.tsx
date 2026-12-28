@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, test, vi } from "vitest";
 import i18n from "@code-proxy/i18n";
 import { ThemeProvider } from "@code-proxy/ui";
@@ -92,16 +92,16 @@ describe("ApiKeyUsageModal", () => {
           usageLastUpdatedText="Updated 00:00:00"
           usageKeyQuery=""
           setUsageKeyQuery={vi.fn()}
-          usageKeyOptions={[{ value: "", label: "All Keys" }]}
+          usageKeyOptions={[]}
           usageChannelQuery=""
           setUsageChannelQuery={vi.fn()}
-          usageChannelOptions={[{ value: "", label: "All Channels" }]}
+          usageChannelOptions={[]}
           usageModelQuery=""
           setUsageModelQuery={vi.fn()}
-          usageModelOptions={[{ value: "", label: "All Models" }]}
+          usageModelOptions={[]}
           usageStatusFilter=""
           setUsageStatusFilter={vi.fn()}
-          usageStatusOptions={[{ value: "", label: "All Status" }]}
+          usageStatusOptions={[]}
           usageLogColumns={[{ id: "id", header: "ID", cell: (row) => row.id }]}
           usageRows={[]}
           usageCurrentPage={1}
@@ -110,10 +110,12 @@ describe("ApiKeyUsageModal", () => {
       </ThemeProvider>,
     );
 
-    expect(screen.getByLabelText("Filter by key")).toBeInTheDocument();
-    expect(screen.getByLabelText("Filter by channel")).toBeInTheDocument();
-    expect(screen.getByLabelText("Filter by model")).toBeInTheDocument();
-    expect(screen.getByLabelText("Filter by status")).toBeInTheDocument();
-    expect(screen.queryByLabelText(/channel group/i)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Filters" }));
+    const panel = await screen.findByRole("dialog", { name: "Filters" });
+    expect(
+      within(panel)
+        .getAllByRole("tab")
+        .map((tab) => tab.textContent),
+    ).toEqual(["Key", "Channel", "Model", "Status"]);
   });
 });

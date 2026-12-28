@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, Plus, KeyRound, RefreshCw, RotateCw, Trash2 } from "@code-proxy/ui/icons";
+import { ArrowLeft, Plus, RotateCw, Trash2 } from "@code-proxy/ui/icons";
 import {
   apiKeyEntriesApi,
   apiKeysApi,
@@ -17,7 +17,6 @@ import {
   type ApiKeyPermissionProfile,
 } from "@code-proxy/api-client/endpoints/api-key-permission-profiles";
 import {
-  detectApiBaseFromLocation,
   EMPTY_PERIOD_SPENDING_LIMITS,
   normalizePeriodSpendingLimits,
   type PeriodSpendingLimits,
@@ -26,7 +25,7 @@ import { useOptionalAuth } from "@app/providers/AuthProvider";
 import { generateApiKey, makeEmptyApiKeyForm, maskApiKey } from "./apiKeyPageUtils";
 import { createApiKeyColumns } from "./components/ApiKeyColumns";
 import { DeleteApiKeyModal } from "./components/DeleteApiKeyModal";
-import { Button, Card, ConfirmModal, DataGrid, PageHeader, SecretRevealModal, buttonClassName, copyTextToClipboard, useToast } from "@code-proxy/ui";
+import { Button, Card, ConfirmModal, DataGrid, PageHeader, RefreshButton, SecretRevealModal, buttonClassName, copyTextToClipboard, useToast } from "@code-proxy/ui";
 import { ApiKeyFormModal } from "./components/ApiKeyFormModal";
 import { OwnedApiKeyEditModal } from "./components/OwnedApiKeyEditModal";
 import { ApiKeyPeriodQuotaResetModal } from "./components/ApiKeyPeriodQuotaResetModal";
@@ -618,10 +617,7 @@ export function ApiKeysPage({
           {t("end_users.back_to_users", { defaultValue: "返回用户账号" })}
         </Link>
       ) : null}
-      <Button variant="secondary" size={embed ? "sm" : "md"} onClick={() => void loadEntries()} disabled={loading}>
-        <RefreshCw size={embed ? 14 : 16} className={loading ? "animate-spin" : ""} />
-        {t("api_keys_page.refresh")}
-      </Button>
+      <RefreshButton size={embed ? "sm" : "md"} onClick={() => void loadEntries()} busy={loading} />
       <Button variant="primary" size={embed ? "sm" : "md"} onClick={handleOpenCreate}>
         <Plus size={embed ? 14 : 16} />
         {t("api_keys_page.create_key")}
@@ -683,7 +679,7 @@ export function ApiKeysPage({
       error={loadError}
       onRetry={() => void loadEntries()}
       empty={{
-        icon: <KeyRound aria-hidden="true" />,
+        scene: "idle",
         title: t("api_keys_page.no_keys"),
         description: t("api_keys_page.no_keys_desc"),
       }}

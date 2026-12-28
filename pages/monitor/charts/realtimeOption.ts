@@ -37,9 +37,13 @@ export function createRealtimeOption(
   const requestsColor = palette.metric.requests;
   const last = points.length - 1;
   const categories = points.map((point) => formatMonitorStamp(point.start).slice(6));
-  const fade = (value: number, index: number, color: string) => ({
+  // 被失败压住的那段不画圆角，免得两段之间露出豁口。
+  const fade = (value: number, index: number, color: string, covered = false) => ({
     value,
-    itemStyle: index === last ? { color: chartGradient(color, 0.45, 0.2) } : undefined,
+    itemStyle: {
+      ...(index === last ? { color: chartGradient(color, 0.45, 0.2) } : null),
+      ...(covered ? { borderRadius: 0 } : null),
+    },
   });
 
   return {
@@ -97,7 +101,7 @@ export function createRealtimeOption(
         barCategoryGap: "28%",
         itemStyle: { color: chartGradient(requestsColor, 1, 0.6), borderRadius: [2, 2, 0, 0] },
         emphasis: { itemStyle: { color: chartGradient(requestsColor, 1, 0.88) } },
-        data: points.map((point, index) => fade(point.success, index, requestsColor)),
+        data: points.map((point, index) => fade(point.success, index, requestsColor, point.failed > 0)),
       },
       {
         id: "failed",

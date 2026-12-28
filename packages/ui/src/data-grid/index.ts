@@ -7,6 +7,7 @@ export {
   GridFilterChips,
   GridSearchInput,
 } from "./DataGridToolbar";
+export { GridEmpty } from "./GridStates";
 export { GridViewMenu } from "./GridViewMenu";
 export { GridCellTooltip, GridTooltipRows } from "./GridCellTooltip";
 export { GridTwoLineCell } from "./GridTwoLineCell";
@@ -16,6 +17,7 @@ export { GRID_ROW_ACTIONS_COLUMN, GridRowActions, gridRowActionsColumn } from ".
 export type { GridRowAction } from "./GridRowActions";
 export { GRID_WIDTH } from "./gridWidths";
 export { moveGridRow } from "./gridOrder";
+export { usePaged } from "./usePaged";
 export { getPaginationItems } from "./gridPagination";
 export { describeGridFilter, listGridFilterChips } from "./gridFilterText";
 export {

@@ -222,6 +222,7 @@ export function MenuManagementPage() {
     () => [
       {
         id: "menu",
+        skeleton: "icon",
         header: t("identity_admin.menu"),
         width: 260,
         minWidth: 200,
@@ -232,7 +233,7 @@ export function MenuManagementPage() {
           const Icon = resolveMenuIcon(menu.icon);
           return (
             <div
-              className="flex min-w-0 items-start gap-2"
+              className="flex min-w-0 items-center gap-2"
               style={{ paddingLeft: menu.depth * 24 }}
             >
               {menu.hasChildren ? (

@@ -24,7 +24,7 @@ import {
   useVisualConfig,
   type LiveConfig,
 } from "@features/visual-config-editor";
-import { Button, Callout, Card, PageHeader, SkeletonSection } from "@code-proxy/ui";
+import { Button, Callout, Card, PageHeader } from "@code-proxy/ui";
 import { ConfirmModal } from "@code-proxy/ui";
 import { EmptyState } from "@code-proxy/ui";
 import { TextInput } from "@code-proxy/ui";
@@ -583,13 +583,9 @@ export function ConfigPage() {
                     }
                     payloadDryRun={readConfigCapabilities(live?.config).payloadRulesDryRun}
                     toolbarEnd={modeSwitch}
+                    pending={loading && !live}
                   />
                 </div>
-                {loading && !live ? (
-                  <div className="absolute inset-0 z-10 overflow-hidden rounded-xl bg-sn-workspace p-4">
-                    <SkeletonSection rows={6} label={t("common.loading")} />
-                  </div>
-                ) : null}
               </div>
             </TabsContent>
 
@@ -616,6 +612,7 @@ export function ConfigPage() {
 
                   {!loading && !yamlText ? (
                     <EmptyState
+                      fill
                       title={t("config_page.empty")}
                       description={t("config_page.empty_desc")}
                     />

@@ -237,13 +237,14 @@ export function AuthFileDetailUsageTab({
 
   if (detailTrendError) {
     return (
-      <EmptyState title={t("auth_files.trend_load_failed")} description={detailTrendError} />
+      <EmptyState fill title={t("auth_files.trend_load_failed")} description={detailTrendError} />
     );
   }
 
   if (!detailTrend) {
     return (
       <EmptyState
+        fill
         title={t("auth_files.trend_empty")}
         description={t("auth_files.trend_empty_desc")}
       />

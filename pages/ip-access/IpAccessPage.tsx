@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { RefreshCw } from "@code-proxy/ui/icons";
 import { formatInteger } from "@code-proxy/domain";
 import { ipAccessApi, type IpAccessEffect, type IpAccessStatus } from "@code-proxy/api-client";
 import {
-  Button,
   NumberFlow,
   PageHeader,
+  RefreshButton,
   StatusTag,
   Tabs,
   TabsContent,
@@ -122,19 +121,7 @@ export function IpAccessPage() {
             </>
           }
           actions={
-            <Button
-              variant="secondary"
-              onClick={() => void refreshAll()}
-              disabled={refreshing}
-              aria-busy={refreshing}
-            >
-              <RefreshCw
-                size={16}
-                className={refreshing ? "motion-reduce:animate-none motion-safe:animate-spin" : ""}
-                aria-hidden="true"
-              />
-              {t("ip_access.refresh")}
-            </Button>
+            <RefreshButton onClick={() => void refreshAll()} busy={refreshing} />
           }
         >
           <TabsList aria-label={t("shell.nav_ip_access")} className="max-w-full">

@@ -11,3 +11,4 @@ export {
   type WordSaveOutcome,
 } from "./useWordPolicyDraft";
 export type { WordRuleValidator } from "./wordPolicyModel";
+export { WordPolicySkeleton } from "./WordPolicySkeleton";

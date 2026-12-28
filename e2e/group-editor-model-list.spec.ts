@@ -422,6 +422,10 @@ for (const cfg of [
     expect(metricsTop.tblOverflowX).toBeLessThanOrEqual(0);
     expect(metricsTop.canScrollY).toBe(true);
 
+    // 列表一次画 50 行，模型更多时分页；换成 100 行一页，一次看全。
+    await dialog.getByRole("combobox", { name: "每页" }).click();
+    await page.getByRole("option", { name: /^100/ }).click();
+
     // 已知厂商必须命中官方图标，未知厂商必须使用中性回退图标
     for (const modelId of [
       "claude-opus-4-6",

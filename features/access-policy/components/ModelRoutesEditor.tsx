@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { ArrowDown, ArrowRight, ArrowUp, Plus, Route, Trash2 } from "@code-proxy/ui/icons";
+import { ArrowDown, ArrowRight, ArrowUp, Plus, Trash2 } from "@code-proxy/ui/icons";
 import { Button, EmptyState, HUE_GLYPH, cn } from "@code-proxy/ui";
 import { emptyRouteDraft, type ModelRouteDraft } from "../model/policyDraft";
 import { MAX_MODEL_ROUTES, hasIssueUnder, type PolicyIssues } from "../model/policyValidation";
@@ -46,7 +46,8 @@ export function ModelRoutesEditor({
   if (value.length === 0) {
     return (
       <EmptyState
-        icon={<Route size={28} className={cn("text-sn-label3", HUE_GLYPH.teal)} />}
+        compact
+        scene="route"
         title={t("access_policy.routes_empty_title")}
         description={t(readOnly ? "access_policy.routes_empty_readonly" : "access_policy.routes_empty_desc")}
         action={

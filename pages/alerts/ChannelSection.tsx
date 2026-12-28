@@ -10,7 +10,7 @@ import {
   type SatinIconComponent,
 } from "@code-proxy/ui/icons";
 import type { AlertChannelKind } from "@code-proxy/api-client";
-import { Button, CountBadge, EmptyState, StatusTag, ToggleSwitch, surface } from "@code-proxy/ui";
+import { Button, CountBadge, EmptyState, SectionHeader, StatusTag, ToggleSwitch, surface } from "@code-proxy/ui";
 import { ChannelEditorModal } from "./ChannelEditorModal";
 import { channelHasDestination, newChannelDraft, type ChannelDraft } from "./model";
 import { TestResultLine } from "./TestResultLine";
@@ -79,32 +79,26 @@ export function ChannelSection({
       aria-labelledby="alerts-channels-title"
       className={`p-4 [--sn-inner-radius:var(--radius-lg)] ${surface({ radius: "xl" })}`}
     >
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h3
-            id="alerts-channels-title"
-            className="flex items-center gap-2 text-sm font-semibold text-sn-label"
+      <SectionHeader
+        titleId="alerts-channels-title"
+        title={t("alerts_page.channels.title")}
+        meta={<CountBadge className="ml-0">{`${channels.length} / ${maxChannels}`}</CountBadge>}
+        description={t("alerts_page.channels.desc", { max: maxChannels })}
+        actions={
+          <Button
+            size="sm"
+            variant="primary"
+            disabled={disabled || atLimit}
+            title={
+              atLimit ? t("alerts_page.channels.limit_reached", { max: maxChannels }) : undefined
+            }
+            onClick={() => setEditing({ channel: newChannelDraft(), isNew: true })}
           >
-            {t("alerts_page.channels.title")}
-            <CountBadge className="ml-0">{`${channels.length} / ${maxChannels}`}</CountBadge>
-          </h3>
-          <p className="mt-0.5 text-xs text-sn-label3">
-            {t("alerts_page.channels.desc", { max: maxChannels })}
-          </p>
-        </div>
-        <Button
-          size="sm"
-          variant="primary"
-          disabled={disabled || atLimit}
-          title={
-            atLimit ? t("alerts_page.channels.limit_reached", { max: maxChannels }) : undefined
-          }
-          onClick={() => setEditing({ channel: newChannelDraft(), isNew: true })}
-        >
-          <Plus size={14} aria-hidden="true" />
-          {t("alerts_page.channels.add")}
-        </Button>
-      </header>
+            <Plus size={14} aria-hidden="true" />
+            {t("alerts_page.channels.add")}
+          </Button>
+        }
+      />
 
       {channels.length === 0 ? (
         <EmptyState
@@ -118,7 +112,12 @@ export function ChannelSection({
             const name = channel.name.trim() || t("alerts_page.channel.unnamed");
             const rowError = rowErrors.get(index);
             return (
-              <li key={channel.key} data-testid="alert-channel-row" className="py-3">
+              <li
+                key={channel.key}
+                data-testid="alert-channel-row"
+                data-row-host=""
+                className="py-3 last:pb-0"
+              >
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                   <span
                     aria-hidden="true"
@@ -151,18 +150,18 @@ export function ChannelSection({
                       )
                     }
                   />
-                  <div className="flex items-center gap-1.5">
+                  <div data-row-actions="" className="flex items-center gap-1">
                     <Button
                       size="sm"
-                      variant="secondary"
+                      variant="ghost"
                       disabled={
                         disabled || testPendingKey !== null || !channelHasDestination(channel)
                       }
                       aria-label={t("alerts_page.test.send_named", { name })}
+                      title={t("alerts_page.test.send")}
                       onClick={() => onTest(channel)}
                     >
-                      <Send size={14} aria-hidden="true" />
-                      {t("alerts_page.test.send")}
+                      <Send size={16} aria-hidden="true" />
                     </Button>
                     <Button
                       size="sm"
@@ -172,7 +171,7 @@ export function ChannelSection({
                       title={t("common.edit")}
                       onClick={() => setEditing({ channel, isNew: false })}
                     >
-                      <Pencil size={14} aria-hidden="true" />
+                      <Pencil size={16} aria-hidden="true" />
                     </Button>
                     <Button
                       size="sm"
@@ -182,7 +181,7 @@ export function ChannelSection({
                       title={t("common.delete")}
                       onClick={() => onChange(channels.filter((item) => item.key !== channel.key))}
                     >
-                      <Trash2 size={14} aria-hidden="true" />
+                      <Trash2 size={16} aria-hidden="true" />
                     </Button>
                   </div>
                 </div>

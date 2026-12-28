@@ -124,6 +124,12 @@ function renderPage() {
   );
 }
 
+/** 打开「归属管理」弹窗。 */
+async function openOwners() {
+  await userEvent.click(await screen.findByRole("button", { name: "Owner management" }));
+  return screen.findByRole("dialog", { name: "Owner management" });
+}
+
 describe("ModelsPage", () => {
   let ownerPresetItems: Array<{
     value: string;
@@ -610,9 +616,7 @@ describe("ModelsPage", () => {
 
     expect(await screen.findByText("seed-only-model")).toBeInTheDocument();
     expect(screen.getByText("Seeded model library entry")).toBeInTheDocument();
-    expect(await screen.findByTestId("owner-library-layout")).toBeInTheDocument();
-    expect(screen.getByTestId("owner-sidebar-card")).toHaveTextContent(/model owners/i);
-    expect(screen.getByTestId("model-library-card")).toHaveTextContent(/seed-only-model/i);
+    expect(screen.getByRole("button", { name: "Owner management" })).toBeInTheDocument();
     expect(
       screen.queryByText(/pick an owner to filter the library, or maintain owner presets/i),
     ).not.toBeInTheDocument();
@@ -620,18 +624,26 @@ describe("ModelsPage", () => {
     expect(mocks.apiGet).toHaveBeenCalledWith("/model-configs?scope=library");
   });
 
-  test("filters owner presets from the owner sidebar search", async () => {
+  test("searches owners in the owner manager and filters the list by the one picked", async () => {
     renderPage();
 
     expect(await screen.findByText("gpt-image-2")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("tab", { name: /model library/i }));
 
-    const ownerSidebar = await screen.findByTestId("owner-sidebar-card");
-    await userEvent.type(within(ownerSidebar).getByPlaceholderText(/search owners/i), "acme");
+    const owners = await openOwners();
+    await userEvent.type(within(owners).getByPlaceholderText(/search owners/i), "acme");
 
-    expect(within(ownerSidebar).getByText("Acme AI")).toBeInTheDocument();
-    expect(within(ownerSidebar).queryByText("OpenAI")).not.toBeInTheDocument();
-    expect(within(ownerSidebar).queryByText("Anthropic")).not.toBeInTheDocument();
+    expect(within(owners).getByText("Acme AI")).toBeInTheDocument();
+    expect(within(owners).queryByText("OpenAI")).not.toBeInTheDocument();
+    expect(within(owners).queryByText("Anthropic")).not.toBeInTheDocument();
+
+    // Acme 名下没有模型：列表空掉，条件写在表格上方的标签里，去掉这个条件全回来。
+    await userEvent.click(within(owners).getByRole("button", { name: /^Acme AI/ }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(screen.queryByText("seed-only-model")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Owner.*Acme AI/i })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /clear owner filter/i }));
+    expect(await screen.findByText("seed-only-model")).toBeInTheDocument();
   });
 
   test("formats synced OpenRouter prices without floating point noise or provider prefixes", async () => {
@@ -691,68 +703,6 @@ describe("ModelsPage", () => {
     expect(screen.queryByText("~moonshotai")).not.toBeInTheDocument();
     expect(screen.queryByText("~moonshotai/kimi-latest")).not.toBeInTheDocument();
     expect(screen.queryByText(/\$0\.19999999999999998/)).not.toBeInTheDocument();
-  });
-
-  test("keeps the owner sidebar constrained while the owner list scrolls internally", async () => {
-    ownerPresetItems = Array.from({ length: 32 }, (_, index) => ({
-      value: `owner-${index + 1}`,
-      label: `Owner ${index + 1}`,
-      description: `Owner preset ${index + 1}`,
-    }));
-
-    renderPage();
-
-    expect(await screen.findByText("gpt-image-2")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("tab", { name: /model library/i }));
-
-    const layout = await screen.findByTestId("owner-library-layout");
-    const ownerSidebar = screen.getByTestId("owner-sidebar-card");
-    const modelLibrary = screen.getByTestId("model-library-card");
-    const ownerList = screen.getByTestId("owner-sidebar-list");
-
-    expect(layout).toHaveClass("h-[calc(100dvh-300px)]", "min-h-[28rem]");
-    expect(ownerSidebar).toHaveClass("h-full", "min-h-0");
-    expect(modelLibrary).toHaveClass("h-full", "min-h-0");
-    expect(ownerList).toHaveClass("min-h-0", "flex-1", "overflow-y-auto");
-    expect(ownerList).toHaveClass("-mx-1", "px-1", "py-1", "overflow-x-hidden");
-    expect(within(ownerList).getByText("Owner 32")).toBeInTheDocument();
-  });
-
-  test("reveals owner row actions with a smooth hover treatment", async () => {
-    renderPage();
-
-    expect(await screen.findByText("gpt-image-2")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("tab", { name: /model library/i }));
-
-    const ownerSidebar = await screen.findByTestId("owner-sidebar-card");
-    const editButton = within(ownerSidebar).getByRole("button", { name: /edit anthropic/i });
-    const deleteButton = within(ownerSidebar).getByRole("button", { name: /delete anthropic/i });
-    const ownerRow = editButton.parentElement?.parentElement as HTMLElement | null;
-
-    expect(ownerRow).not.toBeNull();
-    expect(ownerRow).toHaveClass("group/owner", "relative", "overflow-hidden");
-
-    const countBadge = ownerRow!.querySelector('[data-flow-text="0 models"]')?.parentElement as HTMLElement;
-    expect(countBadge).not.toBeNull();
-    expect(countBadge).toHaveClass(
-      "transition-transform",
-      "group-hover/owner:-translate-x-16",
-      "group-focus-within/owner:-translate-x-16",
-    );
-
-    const actionRail = editButton.parentElement as HTMLElement;
-    expect(actionRail).toHaveClass(
-      "absolute",
-      "right-2",
-      "opacity-0",
-      "translate-x-3",
-      "group-hover/owner:opacity-100",
-      "group-hover/owner:translate-x-0",
-      "group-focus-within/owner:opacity-100",
-      "group-focus-within/owner:translate-x-0",
-    );
-    expect(editButton).toHaveClass("transition-[background-color,color,transform]");
-    expect(deleteButton).toHaveClass("transition-[background-color,color,transform]");
   });
 
   test("deletes a model only after confirmation", async () => {
@@ -837,7 +787,8 @@ describe("ModelsPage", () => {
     renderPage();
 
     await userEvent.click(await screen.findByRole("tab", { name: /model library/i }));
-    const libraryCard = await screen.findByTestId("model-library-card");
+    await screen.findByRole("button", { name: "Owner management" });
+    const libraryCard = document.body;
 
     // 勾选列是表格自己的（每行一个「Select row」）：按模型所在的行找它的勾选框。
     const seedRow = within(libraryCard).getByText("seed-only-model").closest("tr") as HTMLElement;
@@ -911,7 +862,8 @@ describe("ModelsPage", () => {
     renderPage();
 
     await userEvent.click(await screen.findByRole("tab", { name: /model library/i }));
-    const libraryCard = await screen.findByTestId("model-library-card");
+    await screen.findByRole("button", { name: "Owner management" });
+    const libraryCard = document.body;
 
     // 表头勾选框只管当前可见（筛选后）的行。
     await userEvent.click(
@@ -1107,9 +1059,10 @@ describe("ModelsPage", () => {
     renderPage();
 
     await userEvent.click(await screen.findByRole("tab", { name: /model library/i }));
-    const ownerSidebar = await screen.findByTestId("owner-sidebar-card");
-    await userEvent.click(within(ownerSidebar).getByRole("button", { name: /^openai/i }));
-    const libraryCard = await screen.findByTestId("model-library-card");
+    const owners = await openOwners();
+    await userEvent.click(within(owners).getByRole("button", { name: /^openai/i }));
+    await screen.findByRole("button", { name: "Owner management" });
+    const libraryCard = document.body;
     await userEvent.click(within(libraryCard).getByRole("button", { name: /new model/i }));
 
     const dialog = await screen.findByRole("dialog", { name: /new model/i });
@@ -1172,7 +1125,8 @@ describe("ModelsPage", () => {
     renderPage();
 
     await userEvent.click(await screen.findByRole("tab", { name: /model library/i }));
-    const libraryCard = await screen.findByTestId("model-library-card");
+    await screen.findByRole("button", { name: "Owner management" });
+    const libraryCard = document.body;
 
     await userEvent.click(within(libraryCard).getByRole("button", { name: /new model/i }));
     const dialog = await screen.findByRole("dialog", { name: /new model/i });
@@ -1210,9 +1164,11 @@ describe("ModelsPage", () => {
     renderPage();
 
     await userEvent.click(await screen.findByRole("tab", { name: /model library/i }));
-    const libraryCard = await screen.findByTestId("model-library-card");
+    await screen.findByRole("button", { name: "Owner management" });
+    const libraryCard = document.body;
 
     expect(mocks.apiGet).toHaveBeenCalledWith("/model-openrouter-sync");
+    await userEvent.click(screen.getByRole("button", { name: /auto update/i }));
     expect(within(libraryCard).getByText(/seen 20/i)).toBeInTheDocument();
 
     const libraryFetchesBeforeSync = mocks.apiGet.mock.calls.filter(
@@ -1251,8 +1207,10 @@ describe("ModelsPage", () => {
     renderPage();
 
     await userEvent.click(await screen.findByRole("tab", { name: /model library/i }));
-    const libraryCard = await screen.findByTestId("model-library-card");
+    await screen.findByRole("button", { name: "Owner management" });
+    const libraryCard = document.body;
 
+    await userEvent.click(screen.getByRole("button", { name: /auto update/i }));
     const intervalInput = await within(libraryCard).findByLabelText(/sync interval/i);
     await userEvent.clear(intervalInput);
     await userEvent.type(intervalInput, "12");
@@ -1285,7 +1243,7 @@ describe("ModelsPage", () => {
     await screen.findByText("gpt-image-2");
     await userEvent.click(screen.getByRole("tab", { name: /model library/i }));
 
-    const ownerSidebar = await screen.findByTestId("owner-sidebar-card");
+    const ownerSidebar = await openOwners();
     expect(within(ownerSidebar).getByText("Acme AI")).toBeInTheDocument();
 
     await userEvent.click(within(ownerSidebar).getByRole("button", { name: /new owner/i }));
@@ -1305,6 +1263,9 @@ describe("ModelsPage", () => {
       );
     });
 
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: /new owner/i })).toBeNull());
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     await userEvent.click(screen.getByRole("tab", { name: /active models/i }));
     await userEvent.click(screen.getByRole("button", { name: /new model/i }));
     const modelDialog = await screen.findByRole("dialog", { name: /new model/i });
@@ -1320,7 +1281,7 @@ describe("ModelsPage", () => {
     await screen.findByText("gpt-image-2");
     await userEvent.click(screen.getByRole("tab", { name: /model library/i }));
 
-    const ownerSidebar = await screen.findByTestId("owner-sidebar-card");
+    const ownerSidebar = await openOwners();
     await userEvent.click(within(ownerSidebar).getByRole("button", { name: /delete acme ai/i }));
 
     const confirmDialog = await screen.findByRole("dialog", {
@@ -1473,7 +1434,7 @@ describe("ModelsPage", () => {
     ).length;
 
     await userEvent.click(screen.getByRole("tab", { name: /model library/i }));
-    await screen.findByTestId("model-library-card");
+    await screen.findByText("seed-only-model");
     await userEvent.click(screen.getByRole("tab", { name: /active models/i }));
     expect(await screen.findByText("gpt-image-2")).toBeInTheDocument();
 

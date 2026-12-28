@@ -5,7 +5,6 @@ import { ipAccessApi, type AuthAttemptWindow, type AuthSourceSummary } from "@co
 import {
   GRID_WIDTH,
   DataGrid,
-  Select,
   StatusTag,
   gridRowActionsColumn,
   GridRowActions,
@@ -13,8 +12,8 @@ import {
   type DataGridColumn,
 } from "@code-proxy/ui";
 import { PermissionGate } from "@app/providers/PermissionGate";
+import { WindowSelect } from "./WindowSelect";
 
-const WINDOW_OPTIONS: AuthAttemptWindow[] = ["1h", "6h", "24h", "7d"];
 
 interface ThreatOverviewTabProps {
   onBan: (cidr: string) => void;
@@ -171,25 +170,9 @@ export function ThreatOverviewTab({
 
   return (
     <>
-      <div className="pb-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="w-full min-[480px]:w-auto sm:w-[140px]">
-            <Select
-              value={window_}
-              onChange={(value) => setWindow(value as AuthAttemptWindow)}
-              options={WINDOW_OPTIONS.map((option) => ({
-                value: option,
-                label: t(`ip_access.window_${option}`),
-              }))}
-              size="sm"
-              fullWidth
-              aria-label={t("ip_access.filter_window")}
-            />
-          </div>
-          <span className="text-xs text-sn-label3">
-            {t("ip_access.overview_description")}
-          </span>
-        </div>
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-6 gap-y-2 pb-3">
+        <p className="text-sm text-sn-label3">{t("ip_access.overview_description")}</p>
+        <WindowSelect value={window_} onChange={setWindow} />
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col">

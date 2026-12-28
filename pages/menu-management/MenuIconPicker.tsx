@@ -58,6 +58,7 @@ import {
 } from "@code-proxy/ui/icons";
 import { useTranslation } from "react-i18next";
 import {
+  EmptyState,
   TextInput,
   cn,
   resolveMenuIcon,
@@ -261,9 +262,12 @@ export function MenuIconPicker({
               </div>
               <ScrollFade className="grid max-h-64 grid-cols-6 gap-1 overflow-y-auto p-2">
                 {icons.length === 0 ? (
-                  <div className="col-span-6 px-2 py-6 text-center text-xs text-[var(--sn-label3)]">
-                    {t("common.no_results", { defaultValue: "无匹配结果" })}
-                  </div>
+                  <EmptyState
+                    compact
+                    scene="search"
+                    className="col-span-6"
+                    title={t("common.no_results", { defaultValue: "无匹配结果" })}
+                  />
                 ) : (
                   icons.map((item) => {
                     const Icon = item.icon;

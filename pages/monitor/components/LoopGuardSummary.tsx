@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { NumberFlow } from "@code-proxy/ui";
+import { Info, ShieldCheck } from "@code-proxy/ui/icons";
+import { HoverTooltip, NumberFlow } from "@code-proxy/ui";
 import type { MonitorLoopGuard } from "@code-proxy/api-client";
 import { formatMonitorCompact, formatMonitorCost } from "../model/monitorFormat";
 
@@ -35,27 +36,34 @@ export function LoopGuardSummary({ guard }: { guard: MonitorLoopGuard }) {
   ].filter((row) => row.value > 0);
 
   return (
-    <section aria-label={t("monitor_center.loop_guard.title")} className="space-y-1">
-      <h4 className="text-xs font-medium text-sn-label3">{t("monitor_center.loop_guard.title")}</h4>
-      <dl className="space-y-1 px-2 text-xs">
+    <section aria-label={t("monitor_center.loop_guard.title")} className="mc-loop">
+      <h4>
+        <ShieldCheck size={14} className="shrink-0 self-center" aria-hidden="true" />
+        {t("monitor_center.loop_guard.title")}
+        <HoverTooltip content={t("monitor_center.loop_guard.hint")}>
+          <span tabIndex={0} role="note" aria-label={t("monitor_center.loop_guard.hint")}>
+            <Info size={12} aria-hidden="true" />
+          </span>
+        </HoverTooltip>
+      </h4>
+      <dl>
         {rows.map((row) => (
-          <div key={row.key} className="flex items-center justify-between gap-3">
-            <dt className="min-w-0 text-sn-label2">{row.label}</dt>
-            <dd className="shrink-0 font-semibold tabular-nums text-amber-600 dark:text-amber-300">
+          <div key={row.key}>
+            <dt>{row.label}</dt>
+            <dd>
               <NumberFlow value={row.value} format={formatMonitorCompact} />
             </dd>
           </div>
         ))}
         {guard.estimated_saved_cost > 0 ? (
-          <div className="flex items-center justify-between gap-3">
-            <dt className="min-w-0 text-sn-label2">{t("monitor_center.loop_guard.saved")}</dt>
-            <dd className="shrink-0 tabular-nums text-sn-label2">
+          <div>
+            <dt>{t("monitor_center.loop_guard.saved")}</dt>
+            <dd>
               <NumberFlow value={guard.estimated_saved_cost} format={formatMonitorCost} />
             </dd>
           </div>
         ) : null}
       </dl>
-      <p className="px-2 text-xs text-sn-label3">{t("monitor_center.loop_guard.hint")}</p>
     </section>
   );
 }

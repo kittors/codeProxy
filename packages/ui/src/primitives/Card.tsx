@@ -1,5 +1,6 @@
 import { useEffect, useState, type PropsWithChildren, type ReactNode } from "react";
 import { Progress } from "satin-ui/react";
+import { SectionHeader } from "../layout/SectionHeader";
 import { useResizeLayoutAnimation } from "../hooks/useResizeLayoutAnimation";
 import { surface } from "./Surface";
 
@@ -79,38 +80,10 @@ export function Card({
         .join(" ")}
       aria-busy={loading}
     >
-      {hasHeader ? (
-        <div className="min-w-0">
-          {hasTitleRow ? (
-            <div className="flex min-h-7 flex-wrap items-center justify-between gap-x-3 gap-y-2">
-              <div className="flex min-w-0 flex-wrap items-baseline gap-2">
-                {title ? (
-                  <h3 className="text-base leading-6 font-semibold tracking-tight text-[var(--sn-label)]">
-                    {title}
-                  </h3>
-                ) : null}
-                {meta ? (
-                  <span className="text-xs leading-4 text-[var(--sn-label3)]">{meta}</span>
-                ) : null}
-              </div>
-              {actions ? (
-                <div className="flex shrink-0 items-center gap-2">{actions}</div>
-              ) : null}
-            </div>
-          ) : null}
-          {description ? (
-            <p
-              className={[
-                hasTitleRow ? "mt-1" : null,
-                "text-xs leading-4 text-[var(--sn-label3)]",
-              ]
-                .filter(Boolean)
-                .join(" ")}
-            >
-              {description}
-            </p>
-          ) : null}
-        </div>
+      {hasTitleRow ? (
+        <SectionHeader title={title} meta={meta} description={description} actions={actions} />
+      ) : description ? (
+        <p className="text-xs leading-4 text-[var(--sn-label3)]">{description}</p>
       ) : null}
       <div
         className={[hasHeader ? "mt-3" : null, "min-w-0", bodyClassName].filter(Boolean).join(" ")}

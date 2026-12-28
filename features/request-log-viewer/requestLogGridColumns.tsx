@@ -151,7 +151,7 @@ export function buildRequestLogGridColumns(
       minWidth: 92,
       grow: 0.8,
       filter: options(opts.facets?.identity),
-      skeleton: "two-line",
+      skeleton: "avatar",
       cell: (row) => <RequestLogIdentityCell row={row} variant={opts.identity === "key" ? "key" : "user"} masked={masked} />,
     });
   }
@@ -162,7 +162,7 @@ export function buildRequestLogGridColumns(
     minWidth: 168,
     grow: 2,
     filter: options(opts.facets?.model),
-    skeleton: "two-line",
+    skeleton: "icon",
     cell: (row) => <RequestLogModelCell row={row} />,
   });
   if (!opts.hideChannel) {
@@ -173,7 +173,7 @@ export function buildRequestLogGridColumns(
       minWidth: 118,
       grow: 0.6,
       filter: options(opts.facets?.channel),
-      skeleton: "two-line",
+      skeleton: "icon",
       cell: (row) => <RequestLogChannelCell row={row} masked={masked} />,
     });
   }
@@ -186,7 +186,7 @@ export function buildRequestLogGridColumns(
       minWidth: 114,
       grow: 0.8,
       filter: opts.clients === "supported" ? options(opts.facets?.agent) : undefined,
-      skeleton: "two-line",
+      skeleton: "icon",
       cell: (row) =>
         opts.clients === "supported" ? <RequestLogAgentCell row={row} /> : <span className="text-sn-label-off">—</span>,
     });

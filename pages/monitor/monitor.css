@@ -1,0 +1,421 @@
+/* 监控中心。每块一张卡，卡里不再套卡：分区靠留白和一条细线。 */
+
+.mc-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.mc-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.mc-pair[data-ratio="3-2"] {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+}
+
+.mc-title {
+  display: flex;
+  min-height: 1.75rem;
+  align-items: center;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+  letter-spacing: -0.01em;
+  color: var(--sn-label);
+}
+
+/* ---------- 现在 ---------- */
+
+.mc-now {
+  --mc-gap: 1.5rem;
+  display: grid;
+  grid-template-columns: 19rem minmax(0, 1fr);
+  padding: 1rem;
+}
+
+.mc-health {
+  --mc-tone: #10b981;
+  min-width: 0;
+  padding-right: var(--mc-gap);
+  border-right: 1px solid var(--sn-line);
+}
+
+.mc-health[data-level="warning"] {
+  --mc-tone: #f59e0b;
+}
+
+.mc-health[data-level="critical"] {
+  --mc-tone: #f43f5e;
+}
+
+/* 刻度尺：亮起的格子高一点，最后一格最高，像指针停在那里。 */
+.mc-scale {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 1.25rem;
+  margin-top: 0.75rem;
+}
+
+.mc-scale > span {
+  width: 2px;
+  height: 50%;
+  border-radius: 1px;
+  background: var(--sn-fill-active);
+  transform-origin: bottom;
+  transition:
+    height 320ms var(--sn-ease-out-strong),
+    background-color 320ms var(--sn-ease-out);
+}
+
+.mc-scale > span[data-lit] {
+  height: 75%;
+  background: color-mix(in oklab, var(--mc-tone) calc(45% + var(--i) * 1.1%), transparent);
+}
+
+.mc-scale > span[data-tip] {
+  height: 100%;
+  background: var(--mc-tone);
+}
+
+.mc-checks {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.5rem 0.75rem;
+  margin-top: 1rem;
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+}
+
+/* 名字列按这一语言里最长的那个取宽，几行的数值才对得齐。 */
+.mc-checks > div {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+.mc-checks dt {
+  display: flex;
+  align-items: center;
+  align-self: start;
+  gap: 0.375rem;
+  height: 1.125rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--sn-label2);
+}
+
+.mc-checks dd {
+  color: var(--sn-label3);
+}
+
+.mc-live {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding-left: var(--mc-gap);
+}
+
+.mc-live-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.75rem 1rem;
+  margin-top: 0.75rem;
+}
+
+.mc-live-stats dt {
+  overflow: hidden;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--sn-label3);
+}
+
+.mc-live-stats dd {
+  margin-top: 0.25rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+}
+
+.mc-live-chart {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 8rem;
+  margin-top: 0.75rem;
+}
+
+/* ---------- 指标条 ---------- */
+
+.mc-metrics {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.25rem;
+  /* 选中的底色让出内边距，格子里的字仍和卡片标题对齐。 */
+  margin: 0 -0.5rem;
+}
+
+.mc-metric {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 0.5rem;
+  border-radius: var(--sn-r-md, 8px);
+  text-align: left;
+  transition: background-color 200ms var(--sn-ease-out);
+}
+
+.mc-metric:disabled {
+  cursor: default;
+}
+
+.mc-metric[aria-checked="true"] {
+  background: color-mix(in oklab, var(--mc-hue) 10%, transparent);
+}
+
+@media (hover: hover) {
+  .mc-metric:not(:disabled, [aria-checked="true"]):hover {
+    background: color-mix(in oklab, var(--mc-hue) 5%, transparent);
+  }
+}
+
+.mc-metric:focus-visible {
+  outline: 2px solid var(--sn-accent);
+  outline-offset: -2px;
+}
+
+/* ---------- 失败分析 ---------- */
+
+/* 四个标签共用同样高的一块地方：五行来源正好放满，切换时下面的卡片不动。 */
+.mc-failure-body {
+  position: relative;
+  display: flex;
+  min-height: 16.5rem;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.mc-sources {
+  margin: 0 -0.5rem;
+}
+
+.mc-sources button {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding: 0.375rem 0.5rem;
+  border-radius: var(--sn-r-sm, 6px);
+  text-align: left;
+  transition: background-color 150ms var(--sn-ease-out);
+}
+
+.mc-sources button > :nth-child(even) {
+  min-width: 7rem;
+  text-align: right;
+}
+
+.mc-sources button[aria-pressed="true"] {
+  background: var(--sn-fill-active);
+}
+
+@media (hover: hover) {
+  .mc-sources button:not(:disabled, [aria-pressed="true"]):hover {
+    background: var(--sn-fill-hover);
+  }
+}
+
+.mc-recent > li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.375rem 0;
+}
+
+.mc-recent > li + li {
+  border-top: 1px solid var(--sn-line);
+}
+
+.mc-recent > li > :first-child {
+  flex: 1 1 auto;
+}
+
+/* 循环保护：平时没有，拦下东西时也只占一行。 */
+.mc-loop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--sn-r-md, 8px);
+  background: color-mix(in oklab, #f59e0b 9%, transparent);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+.mc-loop h4 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  font-weight: 500;
+  color: var(--sn-label);
+}
+
+.mc-loop [role="note"] {
+  display: inline-flex;
+  align-self: center;
+  border-radius: 999px;
+  color: var(--sn-label3);
+}
+
+.mc-loop dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+.mc-loop dl > div {
+  display: flex;
+  gap: 0.375rem;
+}
+
+.mc-loop dt {
+  color: var(--sn-label2);
+}
+
+.mc-loop dd {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--sn-label);
+}
+
+/* ---------- 排行 ---------- */
+
+.mc-tab-alert {
+  display: inline-grid;
+  min-width: 1rem;
+  height: 1rem;
+  place-items: center;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, #f59e0b 18%, transparent);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: #b45309;
+}
+
+:root.dark .mc-tab-alert {
+  color: #fcd34d;
+}
+
+/* ---------- 活跃时段 ---------- */
+
+/* 七行跟着卡片高度撑开，和旁边的流向图底边对齐。 */
+.mc-heat {
+  display: grid;
+  height: 100%;
+  grid-template-columns: auto repeat(24, minmax(0, 1fr));
+  grid-template-rows: repeat(7, minmax(0.875rem, 1fr)) auto auto;
+  gap: 0.25rem;
+}
+
+.mc-heat-tip {
+  position: absolute;
+  z-index: 20;
+  width: max-content;
+  max-width: 16rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  background: var(--sn-tip-bg);
+  box-shadow: var(--sn-tip-shadow);
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  color: var(--sn-tip-fg);
+  pointer-events: none;
+  translate: 0 -100%;
+}
+
+/* ---------- 窄屏 ---------- */
+
+@media (max-width: 1279px) {
+  .mc-pair,
+  .mc-pair[data-ratio="3-2"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mc-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .mc-now {
+    grid-template-columns: 17rem minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 899px) {
+  .mc-now {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.25rem;
+  }
+
+  .mc-health {
+    padding-right: 0;
+    padding-bottom: 1.25rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--sn-line);
+  }
+
+  .mc-live {
+    padding-left: 0;
+  }
+
+  .mc-live-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639px) {
+  .mc-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mc-heat {
+    gap: 0.125rem;
+  }
+}
+
+/* ---------- 动效 ---------- */
+
+@keyframes mc-tick {
+  from {
+    opacity: 0;
+    transform: scaleY(0.2);
+  }
+}
+
+@keyframes mc-swap {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.sn-reduce-motion) .mc-scale > span {
+    animation: mc-tick 360ms var(--sn-ease-out-strong) backwards;
+    animation-delay: calc(var(--i) * 9ms);
+  }
+
+  :root:not(.sn-reduce-motion) :is(.mc-swap, .mc-failure-body) {
+    animation: mc-swap 220ms var(--sn-ease-out-strong);
+  }
+}

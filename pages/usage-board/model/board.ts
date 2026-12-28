@@ -5,6 +5,7 @@ import type {
   UsageBoardResponse,
   UsageBoardWindow,
 } from "@code-proxy/api-client";
+import type { DaySpan } from "./spans";
 
 /**
  * 把后端的两份数据（账号每天和每个周期用了多少、谁每天用了哪个账号）折成页面要画的东西。
@@ -93,25 +94,25 @@ interface UsageBook {
   fraction: (row: DailyConsumerRow, day: number) => number;
 }
 
-/** 按服务商筛过的数据，加上几份查得到的索引；下面几个函数都从它取数。 */
+/**
+ * 筛过的数据，加上几份查得到的索引；下面几个函数都从它取数。keep 为空是没筛：这时不属于任何账号
+ * 的用量也算进来，筛过之后只算留下的那些账号。
+ */
 export function openBook(
   board: UsageBoardResponse,
   consumers: DailyConsumersResponse | null,
-  provider: string,
+  keep: ((account: UsageBoardAccount) => boolean) | null,
 ): UsageBook {
   const days = board.days;
   const dayIndex = new Map(days.map((day, index) => [day, index]));
-  const accounts = provider
-    ? board.accounts.filter((a) => a.provider === provider)
-    : board.accounts;
+  const accounts = keep ? board.accounts.filter(keep) : board.accounts;
   const bySubject = new Map(accounts.map((account) => [account.subject, account]));
   const shares = new Map(accounts.map((a) => [a.subject, accountShares(a, days.length)]));
   const watched = days.map(
     (_, day) => accounts.filter((a) => shares.get(a.subject)?.[day] != null).length,
   );
   const rows = (consumers?.rows ?? []).filter(
-    (row) =>
-      dayIndex.has(row.day) && (!provider || (row.account ? bySubject.has(row.account) : false)),
+    (row) => dayIndex.has(row.day) && (!keep || (row.account ? bySubject.has(row.account) : false)),
   );
 
   // 分母取账号自己的合计和各行之和里大的那个：两张表各记各的，差一点点时份额不会超过 100%。
@@ -258,30 +259,32 @@ export interface BreakdownItem {
 
 export interface BoardSelection {
   row: string | null;
+  /** 图上的第几列；一列是一天还是一周见 daySpans。 */
   day: number | null;
 }
 
 /**
- * 「另一头」是谁：看账号时列出用它的人，看用户时列出用到的账号。没选行就是全部，没选天就是整段
- * 时间。占额度时：选了账号，数是占这个账号额度的份额；没选账号的用户名单按整个池子平均；看整段
- * 时间时再折成每天，和图表那一列「日均」同一个口径。
+ * 「另一头」是谁：看账号时列出用它的人，看用户时列出用到的账号。row 为空是全部，span 为空是整段
+ * 时间。占额度时：选了账号，数是占这个账号额度的份额；没选账号的用户名单按整个池子平均；不止一天
+ * 时再折成每天，和图表那一列「日均」同一个口径。
  */
 export function breakdown(
   book: UsageBook,
   dimension: BoardDimension,
   metric: BoardMetric,
-  selection: BoardSelection,
+  picked: { row: string | null; span: DaySpan | null },
 ): BreakdownItem[] {
   const names = new Map(book.consumers.map((consumer) => [consumer.key, consumer]));
-  const rowSubject = selection.row?.split("|")[0] ?? null;
+  const rowSubject = picked.row?.split("|")[0] ?? null;
+  const { from, to } = picked.span ?? { from: 0, to: book.days.length - 1 };
   const items = new Map<string, BreakdownItem>();
   const spread =
-    metric === "share" && selection.day === null
-      ? Math.max(1, book.watched.filter((count) => count > 0).length)
+    metric === "share"
+      ? Math.max(1, book.watched.slice(from, to + 1).filter((count) => count > 0).length)
       : 1;
   for (const row of book.rows) {
     const day = book.dayIndex.get(row.day) ?? 0;
-    if (selection.day !== null && selection.day !== day) continue;
+    if (day < from || day > to) continue;
     const account = row.account ? book.bySubject.get(row.account) : undefined;
     const consumerId = row.consumer ?? OTHER_ROW;
     const accountId = account?.subject ?? OTHER_ROW;

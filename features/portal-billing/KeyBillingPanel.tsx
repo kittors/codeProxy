@@ -230,7 +230,8 @@ export function KeyBillingPanel({
     return (
       <Card>
         <EmptyState
-          scene="inbox"
+          fill
+          scene="wallet"
           title={t("billing.portal_unavailable_title")}
           description={t("billing.portal_unavailable_desc")}
         />
@@ -337,7 +338,7 @@ export function KeyBillingPanel({
           columns={orderColumns}
           rows={orders}
           empty={{
-            scene: "inbox",
+            scene: "wallet",
             title: t("billing.no_orders_title"),
             description: t("billing.no_orders_desc"),
           }}

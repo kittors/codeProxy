@@ -6,18 +6,17 @@ import type {
   UsageChannelFilterOption,
   UsageLogItem,
 } from "@code-proxy/api-client/endpoints/usage";
-import { useToast, type SearchableSelectOption } from "@code-proxy/ui";
-import { ModelTag } from "@features/model-tags";
+import { useToast } from "@code-proxy/ui";
 import {
-  buildRequestLogKeyOptionsFromFacet,
+  buildChannelFacetOptions,
+  buildKeyFacetOptions,
+  buildModelFacetOptions,
   buildRequestLogGridColumns,
+  buildStatusFacetOptions,
   itemsCarryClientFields,
-  RequestLogFilterCount,
-  ChannelIdentityLabel,
   DEFAULT_REQUEST_LOG_PAGE_SIZE,
   EMPTY_REQUEST_LOG_KEY_FACET,
   readRequestLogKeyFacet,
-  sortRequestLogKeyOptionsByCount,
   toRequestLogsRow,
   type RequestLogClientsSupport,
   type RequestLogKeyFacet,
@@ -37,7 +36,7 @@ const EMPTY_USAGE_SUMMARY: ApiKeyUsageSummary = {
 };
 
 export function useApiKeyUsageView() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { notify } = useToast();
 
   const [usageViewKeys, setUsageViewKeys] = useState<string[]>([]);
@@ -299,86 +298,25 @@ export function useApiKeyUsageView() {
     [openUsageView, t],
   );
 
-  const usageKeyOptions = useMemo<SearchableSelectOption[]>(() => {
-    const opts = buildRequestLogKeyOptionsFromFacet(usageFilterOptions.keyFacet, {
-      allKeys: t("request_logs.all_keys"),
-      systemCall: t("request_logs.system_call"),
-    });
-    return sortRequestLogKeyOptionsByCount(opts, i18n.resolvedLanguage).map((option) => ({
-      value: option.value,
-      label: option.label,
-      triggerLabel: option.label,
-      searchText: option.searchText ?? option.label,
-      trailing: <RequestLogFilterCount count={option.count} />,
-    }));
-  }, [i18n.resolvedLanguage, t, usageFilterOptions.keyFacet]);
+  const usageKeyOptions = useMemo(
+    () => buildKeyFacetOptions(usageFilterOptions.keyFacet, t),
+    [t, usageFilterOptions.keyFacet],
+  );
 
-  const usageChannelOptions = useMemo<SearchableSelectOption[]>(() => {
-    const apiLabel = t("request_logs.auth_type_api");
-    const oauthLabel = t("request_logs.auth_type_oauth");
+  const usageChannelOptions = useMemo(() => {
     const source: UsageChannelFilterOption[] =
       usageFilterOptions.channel_options.length > 0
         ? usageFilterOptions.channel_options
-        : usageFilterOptions.channels.map((ch) => ({
-            value: ch,
-            label: ch,
-          }));
-    return [
-      {
-        value: "",
-        label: t("request_logs.all_channels"),
-        searchText: t("request_logs.all_channels"),
-      },
-      ...source.map((option) => {
-        const provider = String(option.provider ?? "").trim();
-        const authType = String(option.auth_type ?? "").trim();
-        return {
-          value: option.value,
-          label: (
-            <ChannelIdentityLabel
-              name={option.label}
-              provider={option.provider}
-              authType={option.auth_type}
-              apiLabel={apiLabel}
-              oauthLabel={oauthLabel}
-              className="w-full"
-              nameClassName="text-sm font-normal text-inherit"
-            />
-          ),
-          searchText: [option.label, provider, authType, option.value].filter(Boolean).join(" "),
-        };
-      }),
-    ];
-  }, [t, usageFilterOptions.channel_options, usageFilterOptions.channels]);
+        : usageFilterOptions.channels.map((value) => ({ value, label: value }));
+    return buildChannelFacetOptions(source);
+  }, [usageFilterOptions.channel_options, usageFilterOptions.channels]);
 
-  const usageModelOptions = useMemo<SearchableSelectOption[]>(
-    () => [
-      { value: "", label: t("request_logs.all_models"), searchText: t("request_logs.all_models") },
-      ...usageFilterOptions.models.map((model) => ({
-        value: model,
-        label: <ModelTag id={model} size="sm" />,
-        searchText: model,
-      })),
-    ],
-    [t, usageFilterOptions.models],
+  const usageModelOptions = useMemo(
+    () => buildModelFacetOptions(usageFilterOptions.models),
+    [usageFilterOptions.models],
   );
 
-  const usageStatusOptions = useMemo<SearchableSelectOption[]>(
-    () => [
-      { value: "", label: t("request_logs.all_status"), searchText: t("request_logs.all_status") },
-      {
-        value: "success",
-        label: t("request_logs.status_success"),
-        searchText: t("request_logs.status_success"),
-      },
-      {
-        value: "failed",
-        label: t("request_logs.status_failed"),
-        searchText: t("request_logs.status_failed"),
-      },
-    ],
-    [t],
-  );
+  const usageStatusOptions = useMemo(() => buildStatusFacetOptions(["success", "failed"], t), [t]);
 
   const usageLastUpdatedText = useMemo(() => {
     if (usageLoading) return t("request_logs.refreshing");

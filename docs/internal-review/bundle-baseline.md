@@ -1,6 +1,6 @@
 # codeProxy Bundle Baseline
 
-更新时间：2026-12-05 08:13 +0800（锁定按需树摇 `echarts/core`、移除 `echarts-for-react` / `zustand` / `charts.css` 与弹窗懒加载后的全量产物基线，并修复 `scripts/bundle-diff.mjs` 短前缀吞并 `vendor-satin-markdown` 的匹配缺陷；`vendor-echarts` 净降 `-176.00 kB gzip`、`index` 净降 `-8.01 kB gzip`、`index.css` 净降 `-2.27 kB gzip`）
+更新时间：2026-12-28 11:30 +0800（本次只更新 `index` 与 `index.css`；其余为 2026-12-05 锁定按需树摇 `echarts/core`、移除 `echarts-for-react` / `zustand` / `charts.css` 与弹窗懒加载后的全量产物基线，并修复 `scripts/bundle-diff.mjs` 短前缀吞并 `vendor-satin-markdown` 的匹配缺陷；`vendor-echarts` 净降 `-176.00 kB gzip`、`index` 净降 `-8.01 kB gzip`、`index.css` 净降 `-2.27 kB gzip`）
 
 ## 当前构建命令
 
@@ -16,8 +16,8 @@ bun run build
 | `vendor-echarts`        | 585.36 kB | 199.96 kB | 迁移至按需引入 `echarts/core` 并移除 `echarts-for-react`（较 375.96 kB gzip 净降 -176.00 kB / -46.8%） |
 | `vendor-satin`          | 127.36 kB |  43.99 kB | Satin UI 核心引擎（含 `NumberFlow` 单字符静止态基线修复与微动效三档收敛） |
 | `vendor-satin-markdown` |  35.88 kB |  14.56 kB | 按需懒加载的零依赖 Satin Markdown 渲染器（已修复 `bundle-diff.mjs` 前缀吞并并强化 CSS 注释/iframe 沙箱） |
-| `index`                 | 337.19 kB | 108.25 kB | 主入口脚本（12-25：较 12-05 的 101.98 kB gzip 增 6.27 kB，其中约 3.9 kB 是此前各 PR 的累积；约 2.4 kB 来自整页加载图案与首屏预加载，它们必须随入口到达才能避免登录后白屏） |
-| `index.css`             | 738.04 kB | 132.51 kB | 入口样式表（移除未使用的 `charts.css` 与重复 `media.css` 引入，较 134.78 kB gzip 净降 -2.27 kB） |
+| `index`                 | 356.63 kB | 113.76 kB | 主入口脚本（12-28：较 12-25 增 5.51 kB gzip，来自各页共用的筛选条 `FilterBar`、空状态线条插画、与真实布局同形的骨架屏和 `SectionHeader`，它们被多数页面引用，放进入口比每页各带一份小；12-25：较 12-05 的 101.98 kB gzip 增 6.27 kB，其中约 3.9 kB 是此前各 PR 的累积；约 2.4 kB 来自整页加载图案与首屏预加载，它们必须随入口到达才能避免登录后白屏） |
+| `index.css`             | 756.68 kB | 137.06 kB | 入口样式表（12-28：较 12-25 增 4.55 kB gzip，来自同一批共用组件的样式；移除未使用的 `charts.css` 与重复 `media.css` 引入，较 134.78 kB gzip 净降 -2.27 kB） |
 | `ConfigPage`            | 142.29 kB |  42.62 kB | 系统配置页（已拆出 `useGroupDraftEditor` 与 `GroupEditorModal`）；低于 `< 80 kB gzip` 页面预算 |
 | `AuthFilesPage`         | 266.86 kB |  78.08 kB | AI 账号页（已降至 756 行移出超长文件基线，低频弹窗按需懒加载）；距 `< 80 kB gzip` 页面预算余 1.92 kB |
 | `ProvidersPage`         | 126.60 kB |  34.06 kB | AI 供应商页（统一共享 `<VendorIcon>` 与 1440px 11 标签紧凑排版）；低于 `< 80 kB gzip` 页面预算 |

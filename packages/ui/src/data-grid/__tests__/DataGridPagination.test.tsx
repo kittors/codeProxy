@@ -47,11 +47,11 @@ describe("DataGridPagination", () => {
     expect(screen.queryByRole("textbox", { name: tr("data_grid.go_to_page") })).toBeNull();
   });
 
-  test("没有数据时不写「第 0–0 条」，总数未到时显示轻量微骨架而非横线占位", () => {
+  test("没有数据时整条不画，总数未到时显示轻量微骨架而非横线占位", () => {
     const { rerender } = render(
       <DataGridPagination page={1} pageSize={50} total={0} onPageChange={() => undefined} />,
     );
-    expect(screen.getByText(tr("data_grid.page_empty"))).toBeInTheDocument();
+    expect(screen.queryByRole("navigation")).toBeNull();
     rerender(
       <DataGridPagination
         page={1}

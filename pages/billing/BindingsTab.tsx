@@ -422,7 +422,7 @@ export function BindingsTab({
         rows={bindings}
         rowKey={(b) => b.id}
         empty={{
-          scene: "projects",
+          scene: "people",
           title: t("billing_admin.no_bindings_title"),
           description: t("billing_admin.no_bindings_desc"),
           action:

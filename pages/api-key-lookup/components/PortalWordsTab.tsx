@@ -1,6 +1,5 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { ShieldOff } from "@code-proxy/ui/icons";
 import {
   ApiError,
   extractApiErrorCode,
@@ -53,9 +52,10 @@ export function PortalWordsTab() {
   if (isForbidden(editor.loadError)) {
     return (
       <EmptyState
+        fill
         title={t("apikey_lookup.words_forbidden_title")}
         description={t("apikey_lookup.words_forbidden_description")}
-        icon={<ShieldOff size={32} />}
+        scene="lock"
       />
     );
   }

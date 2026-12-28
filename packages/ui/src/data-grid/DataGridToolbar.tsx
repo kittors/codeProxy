@@ -51,7 +51,10 @@ function isTypingTarget(target: EventTarget | null): boolean {
   );
 }
 
-/** 搜索框：按「/」从页面任何地方聚焦（正在输入时不抢），Esc 清空。 */
+/**
+ * 搜索框：按「/」从页面任何地方聚焦（正在输入时不抢），Esc 清空。
+ * 快捷键不画在框里：胶囊形的输入框右端塞一个小方框，看着像没画好的边角。
+ */
 export function GridSearchInput({
   value,
   onChange,
@@ -65,7 +68,6 @@ export function GridSearchInput({
 }) {
   const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [focused, setFocused] = useState(false);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -96,8 +98,6 @@ export function GridSearchInput({
         type="search"
         value={value}
         onChange={(event) => onChange(event.currentTarget.value)}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
         onKeyDown={(event) => {
           if (event.key === "Escape" && value) {
             event.preventDefault();
@@ -106,6 +106,7 @@ export function GridSearchInput({
         }}
         placeholder={placeholder}
         aria-label={placeholder}
+        aria-keyshortcuts="/"
         className="sn-input [&::-webkit-search-cancel-button]:hidden"
       />
       <span className="sn-post">
@@ -121,11 +122,7 @@ export function GridSearchInput({
           >
             <Icon name="x" size={12} />
           </button>
-        ) : focused ? null : (
-          <kbd aria-hidden="true" className="sn-kbd">
-            /
-          </kbd>
-        )}
+        ) : null}
       </span>
     </div>
   );

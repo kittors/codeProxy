@@ -304,7 +304,8 @@ export function PortalBillingTab({
     return (
       <Card>
         <EmptyState
-          scene="inbox"
+          fill
+          scene="wallet"
           title={t("billing.portal_unavailable_title")}
           description={t("billing.portal_unavailable_desc")}
         />
@@ -426,7 +427,7 @@ export function PortalBillingTab({
           columns={narrow ? narrowColumns : wideColumns}
           rows={orders}
           empty={{
-            scene: "inbox",
+            scene: "wallet",
             title: t("billing.no_orders_title"),
             description: t("billing.no_orders_desc"),
           }}

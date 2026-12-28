@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Callout, SectionLoader, copyTextToClipboard, useToast } from "@code-proxy/ui";
+import { Callout, EmptyState, SectionLoader, copyTextToClipboard, useToast } from "@code-proxy/ui";
 import { Check, Copy, Search } from "@code-proxy/ui/icons";
 import { formatModelPriceAmount, hasModelPricing } from "@features/model-availability";
 import { buildModelVendorStats, getModelVendorKey, type ModelVendorKey } from "@features/model-tags";
@@ -177,7 +177,7 @@ export function ModelsTabContent({
       </header>
 
       {vendors.length > 1 ? (
-        <div role="group" aria-label={t("model_plaza.vendor_tabs")} className="dk-makers">
+        <div role="group" aria-label={t("model_plaza.vendor")} className="dk-makers">
           <button type="button" data-all="" aria-pressed={picked === "all"} onClick={() => setVendor("all")}>
             {t("model_plaza.filter_all")}
             <small>{models.length}</small>
@@ -231,12 +231,14 @@ export function ModelsTabContent({
           ))}
         </div>
       ) : error ? null : (
-        <div className="dk-empty">
-          <p>{t(models.length === 0 ? "model_plaza.no_models" : "model_plaza.no_match")}</p>
-          <p className="dk-dim">
-            {t(models.length === 0 ? "portal_desk.models.none_hint" : "portal_desk.models.no_match_hint")}
-          </p>
-        </div>
+        <EmptyState
+          fill
+          scene={models.length === 0 ? "folder" : "search"}
+          title={t(models.length === 0 ? "model_plaza.no_models" : "model_plaza.no_match")}
+          description={t(
+            models.length === 0 ? "portal_desk.models.none_hint" : "portal_desk.models.no_match_hint",
+          )}
+        />
       )}
     </section>
   );

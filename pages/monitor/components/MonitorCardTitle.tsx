@@ -1,6 +1,6 @@
 import type { SatinIconComponent } from "@code-proxy/ui/icons";
 import type { ReactNode } from "react";
-import { HUE_GLYPH, dialogToneClass, iconHueClass, type Hue } from "@code-proxy/ui";
+import { HUE_GLYPH, iconHueClass, type Hue } from "@code-proxy/ui";
 
 /**
  * 卡片标题：线性图标 + 标题，可带一个右侧的小注（比如「最近 60 分钟」）。
@@ -21,11 +21,12 @@ export function MonitorCardTitle({
   note?: ReactNode;
 }) {
   return (
-    <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
-      <span className="inline-flex items-center gap-2">
+    <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+      {/* 图标不参与基线：否则它把标题顶高，右边的小注就落在标题基线下面几像素。 */}
+      <span className="flex min-w-0 items-baseline gap-2">
         <Icon
           size={16}
-          className={`shrink-0 text-sn-label3 ${hue ? HUE_GLYPH[hue] : iconHueClass(Icon)}`}
+          className={`shrink-0 self-center text-sn-label3 ${hue ? HUE_GLYPH[hue] : iconHueClass(Icon)}`}
           aria-hidden="true"
         />
         <span>{label}</span>
@@ -35,30 +36,23 @@ export function MonitorCardTitle({
   );
 }
 
-/**
- * 模块级的「这里没有数据 / 需要升级后端」提示，比 EmptyState 更矮，放进卡片里不撑高度。
- * 图标圆块与 EmptyState 一样按图标取色相（图标着色为单色时是中性淡底）。
- */
-export function MonitorInlineNotice({
+/** 一行写完的「现在没有」：用在平时就常常是空的地方，不值得为它占一大块。 */
+export function MonitorQuietLine({
   icon: Icon,
   title,
   description,
-  className = "py-10",
 }: {
   icon: SatinIconComponent;
   title: string;
   description?: string;
-  className?: string;
 }) {
   return (
-    <div className={`flex flex-col items-center justify-center gap-2 text-center ${className}`}>
-      <span
-        className={`grid size-9 place-items-center rounded-full ${dialogToneClass("auto", <Icon />)}`}
-      >
-        <Icon size={16} aria-hidden="true" />
+    <p className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs leading-5">
+      <span className="flex items-baseline gap-2 font-medium text-sn-label2">
+        <Icon size={14} className="shrink-0 self-center text-sn-label3" aria-hidden="true" />
+        {title}
       </span>
-      <p className="text-sm font-medium text-sn-label2">{title}</p>
-      {description ? <p className="max-w-sm text-xs text-sn-label3">{description}</p> : null}
-    </div>
+      {description ? <span className="text-sn-label3">{description}</span> : null}
+    </p>
   );
 }

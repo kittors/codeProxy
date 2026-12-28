@@ -22,7 +22,6 @@ function renderCard(
     <FailureCard
       overview={overview}
       legacy={legacy}
-      loading={false}
       canViewDetail
       activeFilters={NO_FILTERS}
       onSelect={vi.fn()}
@@ -50,7 +49,9 @@ describe("FailureCard loop protection summary", () => {
     expect(
       within(region).getByText("Upstream cost avoided (estimate)").nextSibling,
     ).toHaveTextContent("$1.23");
-    expect(region).toHaveTextContent(/Stopped on purpose, and counted among the failures/);
+    expect(within(region).getByRole("note")).toHaveAccessibleName(
+      /Stopped on purpose, and counted among the failures/,
+    );
   });
 
   test("leaves out a kind that stopped nothing, and the saving when none could be priced", () => {

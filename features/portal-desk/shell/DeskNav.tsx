@@ -1,7 +1,7 @@
-import { useRef, useState, type ComponentType } from "react";
+import { useLayoutEffect, useRef, useState, type ComponentType, type ReactElement, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { DropdownMenu } from "@code-proxy/ui";
-import { MoreHorizontal } from "@code-proxy/ui/icons";
+import { ChevronDown, MoreHorizontal } from "@code-proxy/ui/icons";
 import { useThumb } from "./useThumb";
 
 export interface DeskNavItem<T extends string> {
@@ -18,6 +18,8 @@ interface DeskNavProps<T extends string> {
   active: T;
   onChange: (id: T) => void;
 }
+
+const SELECTED = '[aria-selected="true"]:not([data-over]), [data-current]';
 
 const thumbKey = (items: readonly DeskNavItem<string>[], active: string) =>
   [active, ...items.map((item) => item.id)].join();
@@ -38,35 +40,129 @@ function moveFocus<T extends string>(
   event.currentTarget.querySelector<HTMLElement>(`[data-id="${next.id}"]`)?.focus();
 }
 
-/** 桌面导航：一条胶囊，选中块滑到当前页。 */
-export function DeskNav<T extends string>({ label, items, active, onChange }: DeskNavProps<T>) {
-  const ref = useRef<HTMLDivElement | null>(null);
+/** 放不下的几项收在一个菜单里，桌面导航和手机底部栏共用。 */
+function MoreMenu<T extends string>({
+  items,
+  active,
+  onChange,
+  side,
+  children,
+}: Omit<DeskNavProps<T>, "label"> & { side: "top" | "bottom"; children: ReactElement }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <DropdownMenu.Root open={open} onOpenChange={setOpen}>
+      <DropdownMenu.Trigger asChild>{children}</DropdownMenu.Trigger>
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content align="end" side={side} sideOffset={side === "top" ? 12 : 8} className="min-w-44">
+          {items.map((item) => {
+            const Icon = item.icon;
+            return (
+              <DropdownMenu.Item
+                key={item.id}
+                className={item.id === active ? "sn-sel" : undefined}
+                onSelect={() => onChange(item.id)}
+              >
+                <Icon size={16} />
+                {item.label}
+              </DropdownMenu.Item>
+            );
+          })}
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Root>
+  );
+}
 
-  useThumb(ref, '[aria-selected="true"]', thumbKey(items, active));
+/**
+ * 一行放得下前几个标签。标签多少看账号权限，长短看语言，屏宽断点说不准，所以量出来再定。
+ * 「更多」按收进去的最长那一项留位置：选中其中任何一项都不会再挤走别的标签。
+ */
+function useFit(ref: RefObject<HTMLElement | null>, key: string) {
+  const [fit, setFit] = useState(Number.POSITIVE_INFINITY);
+  useLayoutEffect(() => {
+    const nav = ref.current;
+    if (!nav || typeof ResizeObserver === "undefined") return undefined;
+    const tabs = [...nav.querySelectorAll<HTMLElement>('[role="tab"]')];
+    const measure = () => {
+      const gap = Number.parseFloat(getComputedStyle(nav).columnGap) || 0;
+      const chevron = 20;
+      const widths = tabs.map((tab) => tab.offsetWidth + gap);
+      let count = widths.length;
+      let used = widths.reduce((sum, width) => sum + width, -gap);
+      while (count > 0 && used > nav.clientWidth) {
+        count -= 1;
+        const shown = widths.slice(0, count).reduce((sum, width) => sum + width, 0);
+        used = shown + Math.max(...widths.slice(count)) - gap + chevron;
+      }
+      setFit(count);
+    };
+    const observer = new ResizeObserver(measure);
+    for (const node of [nav, ...tabs]) observer.observe(node);
+    measure();
+    return () => observer.disconnect();
+  }, [key, ref]);
+  return fit;
+}
+
+/** 指到哪，浅底就滑到哪；刚移进来时原地淡入，不从上次停的地方飞过来。 */
+function trackHover(event: React.PointerEvent<HTMLElement>) {
+  const nav = event.currentTarget;
+  const over = event.pointerType === "mouse" ? (event.target as HTMLElement).closest<HTMLElement>("button") : null;
+  if (!over || !nav.contains(over)) return;
+  nav.toggleAttribute("data-glide", nav.hasAttribute("data-hover"));
+  nav.toggleAttribute("data-hover", true);
+  nav.style.setProperty("--hx", `${over.offsetLeft}px`);
+  nav.style.setProperty("--hw", `${over.offsetWidth}px`);
+}
+function endHover(event: React.PointerEvent<HTMLElement>) {
+  event.currentTarget.removeAttribute("data-hover");
+  event.currentTarget.removeAttribute("data-glide");
+}
+
+/** 桌面导航：一排字，选中的那块底色滑到当前页。永远一行，放不下的收进「更多」。 */
+export function DeskNav<T extends string>({ label, items, active, onChange }: DeskNavProps<T>) {
+  const { t } = useTranslation();
+  const ref = useRef<HTMLDivElement | null>(null);
+  const fit = useFit(ref, items.map((item) => item.id).join());
+  const shown = items.slice(0, fit);
+  const rest = items.slice(shown.length);
+  const restActive = rest.find((item) => item.id === active);
+  useThumb(ref, SELECTED, `${thumbKey(items, active)}|${shown.length}`);
 
   return (
-    <div
-      ref={ref}
-      className="dk-nav"
-      role="tablist"
-      aria-label={label}
-      data-testid="portal-nav"
-      onKeyDown={(event) => moveFocus(event, items, active, onChange)}
-    >
+    <div ref={ref} className="dk-nav" data-testid="portal-nav" onPointerOver={trackHover} onPointerLeave={endHover}>
+      <span className="dk-nav-ghost" aria-hidden="true" />
       <span className="dk-thumb" aria-hidden="true" />
-      {items.map((item) => (
-        <button
-          key={item.id}
-          type="button"
-          role="tab"
-          data-id={item.id}
-          aria-selected={item.id === active}
-          tabIndex={item.id === active ? 0 : -1}
-          onClick={() => onChange(item.id)}
-        >
-          {item.label}
-        </button>
-      ))}
+      <div
+        role="tablist"
+        aria-label={label}
+        className="contents"
+        onKeyDown={(event) => moveFocus(event, shown, active, onChange)}
+      >
+        {items.map((item, index) => (
+          <button
+            key={item.id}
+            type="button"
+            role="tab"
+            data-id={item.id}
+            // 收起来的标签只是看不见，还留在原处：宽度要一直量得到，窗口变宽才知道能不能放回来。
+            data-over={index < shown.length ? undefined : ""}
+            aria-selected={item.id === active}
+            tabIndex={item.id === active || (restActive && index === 0) ? 0 : -1}
+            onClick={() => onChange(item.id)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+      {rest.length > 0 ? (
+        <MoreMenu items={rest} active={active} onChange={onChange} side="bottom">
+          <button type="button" data-current={restActive ? "" : undefined} data-testid="portal-nav-more">
+            {restActive?.label ?? t("portal_desk.nav.more")}
+            <ChevronDown size={16} />
+          </button>
+        </MoreMenu>
+      ) : null}
     </div>
   );
 }
@@ -76,13 +172,12 @@ const DOCK_SLOTS = 5;
 /** 手机底部栏：最多五格，放不下的收进最后一格「更多」。 */
 export function DeskDock<T extends string>({ label, items, active, onChange }: DeskNavProps<T>) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
   const overflow = items.length > DOCK_SLOTS;
   const shown = overflow ? items.slice(0, DOCK_SLOTS - 1) : items;
   const rest = overflow ? items.slice(DOCK_SLOTS - 1) : [];
   const restActive = rest.find((item) => item.id === active);
   const ref = useRef<HTMLElement | null>(null);
-  useThumb(ref, '[aria-selected="true"], [data-current]', thumbKey(items, active));
+  useThumb(ref, SELECTED, thumbKey(items, active));
   return (
     <nav ref={ref} className="dk-dock" aria-label={label} data-testid="portal-dock">
       <span className="dk-thumb" aria-hidden="true" />
@@ -106,27 +201,12 @@ export function DeskDock<T extends string>({ label, items, active, onChange }: D
         })}
       </div>
       {rest.length > 0 ? (
-        <DropdownMenu.Root open={open} onOpenChange={setOpen}>
-          <DropdownMenu.Trigger asChild>
-            <button type="button" data-current={restActive ? "" : undefined} data-testid="portal-dock-more">
-              {restActive ? <restActive.icon size={20} /> : <MoreHorizontal size={20} />}
-              <span>{restActive ? (restActive.short ?? restActive.label) : t("portal_desk.nav.more")}</span>
-            </button>
-          </DropdownMenu.Trigger>
-          <DropdownMenu.Portal>
-            <DropdownMenu.Content align="end" side="top" sideOffset={12} className="min-w-44">
-              {rest.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <DropdownMenu.Item key={item.id} onSelect={() => onChange(item.id)}>
-                    <Icon size={16} />
-                    {item.label}
-                  </DropdownMenu.Item>
-                );
-              })}
-            </DropdownMenu.Content>
-          </DropdownMenu.Portal>
-        </DropdownMenu.Root>
+        <MoreMenu items={rest} active={active} onChange={onChange} side="top">
+          <button type="button" data-current={restActive ? "" : undefined} data-testid="portal-dock-more">
+            {restActive ? <restActive.icon size={20} /> : <MoreHorizontal size={20} />}
+            <span>{restActive ? (restActive.short ?? restActive.label) : t("portal_desk.nav.more")}</span>
+          </button>
+        </MoreMenu>
       ) : null}
     </nav>
   );

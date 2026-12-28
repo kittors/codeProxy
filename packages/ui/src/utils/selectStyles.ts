@@ -1,3 +1,4 @@
+import "../primitives/triggerTag.css";
 import {
   controlHeightBySize,
   controlMultilineSurfaceTrigger,
@@ -46,7 +47,7 @@ export const selectTriggerGhost = [
 ].join(" ");
 
 export const selectChevron =
-  "ml-auto shrink-0 text-[var(--sn-label3)] transition-transform duration-200 ease-[var(--sn-ease-out-strong)]";
+  "sn-select-chevron ml-auto shrink-0 text-[var(--sn-label3)] transition-transform duration-200 ease-[var(--sn-ease-out-strong)]";
 
 /**
  * 非下拉菜单型浮层（侧栏收起态飞出、建议列表等）共用的 Satin 表面令牌：

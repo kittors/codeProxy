@@ -663,9 +663,9 @@ test.describe("Satin billing tables & modals audit regressions", () => {
     await setupBillingPage(page, { dark: true });
     await page.goto("/#/access/ai-accounts");
 
-    const openBtn = page.getByRole("button", { name: "额度预热与错峰策略" });
-    await expect(openBtn).toBeVisible();
-    await openBtn.click();
+    // 不常用的设置收在页头的「更多」菜单里。
+    await page.getByRole("button", { name: /^更多/ }).first().click();
+    await page.getByRole("menuitem", { name: "额度预热与错峰策略" }).click();
 
     const dialog = page.locator('dialog[role="dialog"][open]');
     await waitForSettled(dialog);

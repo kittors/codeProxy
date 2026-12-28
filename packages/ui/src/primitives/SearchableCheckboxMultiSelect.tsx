@@ -28,6 +28,7 @@ import {
 import type { ControlSize } from "../utils/controlStyles";
 import { resolvePortalContainer } from "../overlays/portalContainer";
 import { useSatinFloatingLayer } from "../overlays/useSatinFloatingLayer";
+import { Tag } from "../feedback/Tag";
 import { ScrollArea } from "./ScrollArea";
 
 export interface SearchableCheckboxMultiSelectOption {
@@ -36,6 +37,8 @@ export interface SearchableCheckboxMultiSelectOption {
   searchText?: string;
   /** Full text shown by the native tooltip when the rendered label is truncated. */
   title?: string;
+  /** 选中后写在触发器上的文字；label 不是纯文字时要给，否则写的是 searchText。 */
+  summary?: string;
   /** Optional fixed trailing content, such as a request count. */
   trailing?: ReactNode;
 }
@@ -79,9 +82,12 @@ export interface SearchableCheckboxMultiSelectProps {
   neutralAllSelection?: boolean;
   allSelectionLabel?: string;
   selectionHint?: string;
+  /** 触发器右边的「已选 N 项」；触发器窄、摘要里已经写了「+N」时关掉。 */
+  showCountBadge?: boolean;
 }
 
 function optionText(option: SearchableCheckboxMultiSelectOption): string {
+  if (option.summary) return option.summary;
   if (typeof option.label === "string") return option.label;
   return option.searchText ?? option.value;
 }
@@ -124,6 +130,7 @@ export function SearchableCheckboxMultiSelect({
   neutralAllSelection = false,
   allSelectionLabel = "",
   selectionHint = "",
+  showCountBadge = true,
 }: SearchableCheckboxMultiSelectProps) {
   const listboxId = useId();
   const [open, setOpen] = useState(false);
@@ -177,7 +184,9 @@ export function SearchableCheckboxMultiSelect({
     [activeExplicitValue, implicitAllSelected, neutralAllSelection, options],
   );
 
+  // 筛选用的多选（neutralAllSelection）里，「全部」只指一项都没勾；一项项勾满仍然是勾选，按钮照写选了什么。
   const allOptionsSelectedExplicitly =
+    !neutralAllSelection &&
     !implicitAllSelected && options.length > 0 && activeExplicitValue.length === options.length;
 
   const showAllSelectionSummary = implicitAllSelected || allOptionsSelectedExplicitly;
@@ -269,15 +278,15 @@ export function SearchableCheckboxMultiSelect({
       const unique = normalizeSelection(next);
       const representsAll =
         emptyValueMeansAllSelected &&
-        (nextEmptyMeansAllSelected ||
-          (neutralAllSelection &&
-            (unique.length === 0 || (options.length > 0 && unique.length === options.length))));
+        (nextEmptyMeansAllSelected || (neutralAllSelection && unique.length === 0));
       if (manualApply) {
         setDraftExplicitValue(representsAll ? [] : unique);
         setDraftEmptyMeansAllSelected(representsAll);
         return;
       }
-      onChange(representsAll ? options.map((option) => option.value) : unique);
+      onChange(
+        representsAll && !neutralAllSelection ? options.map((option) => option.value) : unique,
+      );
     },
     [
       emptyValueMeansAllSelected,
@@ -360,7 +369,7 @@ export function SearchableCheckboxMultiSelect({
   const applyDraftSelection = useCallback(() => {
     if (!manualApply) return;
     onChange(
-      draftEmptyMeansAllSelected
+      draftEmptyMeansAllSelected && !neutralAllSelection
         ? options.map((option) => option.value)
         : normalizeSelection(draftExplicitValue),
     );
@@ -370,6 +379,7 @@ export function SearchableCheckboxMultiSelect({
     draftEmptyMeansAllSelected,
     draftExplicitValue,
     manualApply,
+    neutralAllSelection,
     normalizeSelection,
     onChange,
     options,
@@ -403,7 +413,8 @@ export function SearchableCheckboxMultiSelect({
     showAllSelectionSummary,
   ]);
 
-  const showSelectionBadge = activeExplicitValue.length > 0 && !showAllSelectionSummary;
+  const showSelectionBadge =
+    showCountBadge && activeExplicitValue.length > 0 && !showAllSelectionSummary;
 
   const handleClear = useCallback(
     (event: React.MouseEvent) => {
@@ -479,9 +490,7 @@ export function SearchableCheckboxMultiSelect({
           </span>
           <span className="flex shrink-0 items-center gap-2">
             {showSelectionBadge ? (
-              <span className="rounded-md bg-[var(--sn-fill-subtle)] px-1.5 py-0.5 text-xs leading-4 font-medium text-[var(--sn-label)]">
-                {selectedCountLabel(activeExplicitValue.length)}
-              </span>
+              <Tag>{selectedCountLabel(activeExplicitValue.length)}</Tag>
             ) : null}
             <Icon
               name="chevron-down"
