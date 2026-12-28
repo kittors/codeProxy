@@ -361,7 +361,7 @@ for (const scheme of ["light", "dark"] as const) {
         "https://github.com/yetone/magpie",
       );
       await expectReadOnly(page);
-      // 标签自己的滚动区和控制台内容区一样不做橡皮筋回弹，吸顶的子标签栏不会被拉走
+      // 滚动区（有自己的就看自己的，没有就是整页）不做橡皮筋回弹，吸顶的子标签栏不会被拉走
       expect(
         await page
           .locator("[data-scroll-fade-pin='top']")
@@ -369,7 +369,7 @@ for (const scheme of ["light", "dark"] as const) {
           .evaluate((el) => {
             let node = el.parentElement;
             while (node && getComputedStyle(node).overflowY !== "auto") node = node.parentElement;
-            return node ? getComputedStyle(node).overscrollBehaviorY : "no scroller";
+            return getComputedStyle(node ?? document.documentElement).overscrollBehaviorY;
           }),
       ).toBe("none");
       await page.waitForTimeout(2600); // 流向图的线画完
