@@ -517,29 +517,36 @@
   }
 }
 .rl-glyph {
+  color: var(--rl-ink);
+  stroke: currentcolor;
   stroke-width: 1.7;
   transform-box: fill-box;
   transform-origin: center;
   animation-name: rl-glyph;
   animation-timing-function: cubic-bezier(0.3, 1.4, 0.5, 1);
 }
+/* 标志本身是填色的形状，描一点边才和旁边两个线条图标一样粗。 */
+.rl svg .rl-knot {
+  fill: currentcolor;
+  stroke-width: 0.35;
+}
 @keyframes rl-glyph {
   0%,
   30% {
     transform: none;
-    stroke: var(--rl-ink);
+    color: var(--rl-ink);
   }
   32% {
-    stroke: var(--c);
+    color: var(--c);
   }
   44% {
     transform: rotate(360deg);
-    stroke: var(--c);
+    color: var(--c);
   }
   62%,
   100% {
     transform: rotate(360deg);
-    stroke: var(--rl-ink);
+    color: var(--rl-ink);
   }
 }
 .rl-ray {
@@ -796,7 +803,7 @@
     fill-opacity: 1;
   }
   .rl .a .rl-glyph {
-    stroke: var(--c);
+    color: var(--c);
   }
   .rl-bulb {
     fill-opacity: 1;

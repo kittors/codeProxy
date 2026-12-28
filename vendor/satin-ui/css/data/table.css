@@ -252,6 +252,10 @@
 .sn-tbl tbody tr.sn-tbl-detail.sn-open .sn-tbl-detail-bd > .sn-tbl-detail-in { transform: none; }
 .sn-tbl-empty-box { position: sticky; left: 0; width: var(--sn-tbl-vw, 100%); min-height: var(--sn-tbl-empty-h, 180px); display: flex; align-items: center; justify-content: center; white-space: normal; }
 .sn-tbl-empty td:has(> .sn-tbl-empty-box) { height: auto; padding: 0; }
+/* 这两种行横着滚时钉在左边：格子自己不能有左右内边距，不然钉住前后各要先滚过那一截，滚到两头内容会跳。边距留在钉住的那层里面 */
+.sn-tbl tbody tr:is(.sn-tbl-detail, .sn-tbl-empty) > td:has(> :is(.sn-tbl-detail-bd, .sn-tbl-empty-box)) { padding-inline: 0 !important; }
+.sn-tbl-wrap:not(.sn-plain) .sn-tbl-detail-bd > .sn-tbl-detail-in { padding-inline: 16px; }
+.sn-panel.sn-flush > .sn-tbl-wrap.sn-plain .sn-tbl-detail-bd > .sn-tbl-detail-in { padding-inline: var(--sn-sp-20); }
 @media (prefers-reduced-motion: reduce) {
   .sn-tbl-detail-bd, .sn-tbl-detail-bd > .sn-tbl-detail-in { transition: none; transform: none; }
 }

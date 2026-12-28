@@ -6,13 +6,16 @@
  */
 .dk-tags[data-folded] {
   --fan: 1;
+  /* 眼睛离得多远：越近，近大远小越明显。写在每张牌自己的变换里，收起和展开的路上才接得上。 */
+  --eye: 76rem;
+  --edge: #2b4a8f 20%;
+  /* 越靠后，松着的那头退得多快。 */
+  --splay: 1;
   --reach: calc(50% - 0.875rem - var(--hole-x));
   grid-template-columns: calc((100% - 1.75rem) / 2);
   justify-content: center;
   padding-top: calc(1.25rem + var(--reach) * var(--room, 0) * var(--fan) * 0.6);
   padding-bottom: calc(var(--reach) * var(--room, 0) * var(--fan));
-  perspective: 112.5rem;
-  perspective-origin: 50% 40%;
 }
 .dk-tags[data-folded] > .dk-tag {
   grid-area: 1 / 1;
@@ -30,6 +33,45 @@
 /* 叠着的时候不晃：整摞由手来翻。 */
 .dk-tags[data-folded] > .dk-tag {
   animation: none;
+}
+/*
+ * 牌子有厚度：从这个角度看得到朝下和朝左的两条边，挂头那截跟着挂头的颜色。光从左上方来，影子落在
+ * 右下方的下一张上；掀起来的那张离得远，影子又大又散。
+ */
+.dk-tags[data-folded] > .dk-tag::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--dk-r-card);
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--brand) 78%, #0a1230) var(--head),
+    color-mix(in oklab, color-mix(in oklab, var(--brand) 16%, var(--dk-paper)), var(--edge)) var(--head)
+  );
+  mask: radial-gradient(
+    circle calc(var(--hole) / 2) at var(--hole-x) var(--hole-y),
+    transparent 97%,
+    #000
+  );
+  translate: -0.0625rem 0.125rem;
+}
+.dk-tags[data-folded] > .dk-tag::before {
+  box-shadow:
+    0.125rem 0.25rem 0.375rem -0.0625rem rgb(20 40 100 / 0.16),
+    0.625rem 0.875rem 1.25rem -0.75rem rgb(20 40 100 / 0.3),
+    0 2rem 3rem -1.75rem rgb(20 50 120 / 0.3);
+}
+.dk-tags[data-folded] > .dk-tag[data-air]::before {
+  box-shadow: 0 1.5rem 3rem -0.75rem rgb(20 40 100 / 0.38);
+}
+.dark .dk-tags[data-folded] {
+  --edge: #ffffff 16%;
+}
+.dark .dk-tags[data-folded] > .dk-tag::before {
+  box-shadow:
+    0.125rem 0.25rem 0.5rem rgb(0 0 0 / 0.45),
+    0 2rem 3rem -1.5rem rgb(0 0 0 / 0.8);
 }
 /* 后面的牌透一点自己的颜色，散开的边一张张分得清；翻到最上面就褪掉。 */
 .dk-tag-card::after {
@@ -112,17 +154,22 @@
 .dk-tag[data-back] > .dk-tag-back {
   display: block;
 }
-/* 牌子掀起来时背着光，离环越远越暗；深浅由 KeyDeck 按角度给。 */
+/* 牌子掀起来时背着光，压在后面的照不到光，离环越远越暗；深浅由 KeyDeck 给。 */
 .dk-tag-shade {
   position: absolute;
   inset: 0;
   display: none;
   border-radius: var(--dk-r-card);
-  background: linear-gradient(180deg, rgb(12 24 60 / 0.03), rgb(12 24 60 / 0.2));
+  --dim: color-mix(in oklab, var(--brand) 55%, #0c183c);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--dim) 4%, transparent),
+    color-mix(in srgb, var(--dim) 26%, transparent)
+  );
   pointer-events: none;
   will-change: opacity;
 }
-.dk-tag[data-air] > .dk-tag-shade {
+.dk-tag[data-shaded] > .dk-tag-shade {
   display: block;
 }
 .dk-tag[data-back] > .dk-tag-card {
@@ -292,21 +339,29 @@
   transform-origin: var(--hole-x) var(--hole-y);
   box-shadow: 0 0.25rem 1.25rem rgb(6 14 44 / 0.08);
 }
+/* 和读到以后的样子一个角度：REST、AWAY、DIP 见 keys/deckMotion.ts。 */
+.dk-tags[role="status"][data-folded] > * {
+  --view: perspective(var(--eye)) rotateX(9deg) rotateY(5deg);
+  transform: var(--view);
+}
 .dk-tags[role="status"][data-folded] > :nth-child(1) {
-  rotate: calc(var(--fan) * 4.2deg);
+  transform: var(--view) rotateY(calc(var(--splay) * 4.2deg)) rotateX(calc(var(--splay) * -2.6deg))
+    rotate(calc(var(--fan) * 4.2deg));
 }
 .dk-tags[role="status"][data-folded] > :nth-child(2) {
-  rotate: calc(var(--fan) * -2.5deg);
+  transform: var(--view) rotateY(calc(var(--splay) * 2.1deg)) rotateX(calc(var(--splay) * -1.3deg))
+    rotate(calc(var(--fan) * -2.5deg));
 }
 
 @media (max-width: 47.99rem) {
   .dk-tags[data-folded] {
-    --fan: 0.6;
+    --fan: 0.56;
     --reach: calc(100% - 1rem - var(--hole-x));
     grid-template-columns: minmax(0, 1fr);
     /* 两边让一点，散开的角不会伸到屏幕外。 */
     padding-inline: 0.5rem;
-    perspective: 75rem;
+    --eye: 60rem;
+    --splay: 0.35;
   }
   /* 最窄的手机上牌子又窄又高，散开要更收着；宽度全留给 Key。 */
   @media (max-width: 22rem) {
