@@ -33,21 +33,23 @@ describe("生视频的结果画布", () => {
     await i18n.changeLanguage("zh-CN");
   });
   beforeEach(() => {
-    vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function play(
-      this: HTMLMediaElement,
-    ) {
-      fireEvent.play(this);
-      return Promise.resolve();
-    });
-    vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(function pause(
-      this: HTMLMediaElement,
-    ) {
-      fireEvent.pause(this);
-    });
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(
+      function play(this: HTMLMediaElement) {
+        fireEvent.play(this);
+        return Promise.resolve();
+      },
+    );
+    vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(
+      function pause(this: HTMLMediaElement) {
+        fireEvent.pause(this);
+      },
+    );
   });
 
   test("等的时候时间轴按要的秒数画，没有百分比，也还不能拖", () => {
-    render(<VideoResultCanvas {...props} state="generating" src={null} statusText="正在生成视频" />);
+    render(
+      <VideoResultCanvas {...props} state="generating" src={null} statusText="正在生成视频" />,
+    );
     expect(screen.getByText("正在生成视频")).toBeInTheDocument();
     expect(screen.getByText("0:06")).toBeInTheDocument();
     expect(screen.getByText("16:9 · 720p")).toBeInTheDocument();

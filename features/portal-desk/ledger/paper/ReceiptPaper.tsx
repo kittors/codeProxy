@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 import { usePrefersReducedMotion } from "@code-proxy/ui";
 import { EYE, PaperMotion, seeded } from "./motion";
-import { BLEED, paintPaper, paperTexture, tornEdge, type PaperInk, type PaperPrint } from "./paint";
+import { BLEED, paintPaper, tornEdge, type PaperInk, type PaperPrint } from "./paint";
 
 /** 条码的细条在三倍屏上按两倍画会发糊。 */
 const MAX_DPR = 3;
@@ -21,7 +21,7 @@ function readInk(element: HTMLElement): PaperInk {
 }
 
 /**
- * 小票那张纸。纸面（底色、纤维、明暗、锯齿、条码）画在一张 canvas 上，弯折处是连续的，没有接缝；
+ * 小票那张纸。纸面（底色、明暗、锯齿、条码）画在一张 canvas 上，弯折处是连续的，没有接缝；
  * 字还是页面上真正的字，能选能读，各自贴着纸面那一处的位置和角度走。
  *
  * 带 data-ink 的元素就是印在纸上的一行。它们排在哪由 CSS 决定，这里只在动的时候加 transform，
@@ -40,7 +40,7 @@ export function ReceiptPaper({
   id: string;
   /** 第几次打印；加一就撕掉旧的重打一张。 */
   run: number;
-  /** 整个小票区：鼠标在这里面划过都会带起风，走了多长的纸也写在它身上，给打印机的纸卷用。 */
+  /** 整个小票区：鼠标在这里面划过都会带起风。 */
   slot: RefObject<HTMLElement | null>;
   bars: { bars: [number, number][]; width: number };
   onPrinted: () => void;
@@ -68,7 +68,6 @@ export function ReceiptPaper({
     const motion = new PaperMotion(seeded(`${id}/${run}`));
     let ink = readInk(paper);
     let print: PaperPrint = { width: 0, barcode: null };
-    let texture: HTMLCanvasElement | null = null;
     let edge: [number, number][] = [];
     let lines: { element: HTMLElement; at: number }[] = [];
     let dpr = 1;
@@ -77,17 +76,14 @@ export function ReceiptPaper({
     let breath = 0;
     let onScreen = true;
     let printed = false;
-    const feeders = [...zone.querySelectorAll<HTMLElement>("[data-feed]")];
 
     const prepare = () => {
-      const random = seeded(id);
-      edge = tornEdge(print.width, random);
-      texture = paperTexture(print.width, motion.length + 8, dpr, ink, random);
+      edge = tornEdge(print.width, seeded(id));
     };
 
     const draw = () => {
-      if (!texture || print.width === 0) return;
-      paintPaper(pen, dpr, motion, print, texture, edge, ink);
+      if (print.width === 0) return;
+      paintPaper(pen, dpr, motion, print, edge, ink);
       for (const { element, at } of lines) {
         const pose = motion.pose(at);
         const flat = pose.tilt === 0 && pose.yaw === 0 && pose.z === 0;
@@ -104,10 +100,6 @@ export function ReceiptPaper({
       const tip = motion.pose(motion.length);
       if (shade.current) {
         shade.current.style.transform = `translate3d(${(tip.x * 0.5).toFixed(1)}px, 0, 0) scale(${(1 + tip.z / 1600).toFixed(4)}, ${(motion.fed / motion.length).toFixed(4)})`;
-      }
-      for (const element of feeders) {
-        const [ratio, period] = (element.dataset.feed ?? "").split("/").map(Number);
-        element.style.transform = `translate3d(0, ${((motion.fed * ratio) % period).toFixed(2)}px, 0)`;
       }
     };
 
@@ -193,7 +185,6 @@ export function ReceiptPaper({
     sized?.observe(paper);
     const themed = new MutationObserver(() => {
       ink = readInk(paper);
-      prepare();
       draw();
     });
     themed.observe(document.documentElement, {

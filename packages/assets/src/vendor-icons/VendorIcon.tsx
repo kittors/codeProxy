@@ -13,7 +13,8 @@ import iconIflow from "@code-proxy/assets/icons/iflow.svg";
 import iconKimiDark from "@code-proxy/assets/icons/kimi-dark.svg";
 import iconKimiLight from "@code-proxy/assets/icons/kimi-light.svg";
 import iconKiro from "@code-proxy/assets/icons/kiro.svg";
-import iconLyra from "@code-proxy/assets/icons/lyra.webp";
+// 这两张是点阵图，不内联：面板入口每次打开都要下载，图标用到了再取。
+import iconLyra from "@code-proxy/assets/icons/lyra.webp?no-inline";
 import iconMimo from "@code-proxy/assets/icons/mimo.svg";
 import iconMinimax from "@code-proxy/assets/icons/minimax.svg";
 import iconOllama from "@code-proxy/assets/icons/ollama.svg";
@@ -21,7 +22,7 @@ import iconOpencodeDark from "@code-proxy/assets/icons/opencode-dark.svg";
 import iconOpencodeLight from "@code-proxy/assets/icons/opencode-light.svg";
 import iconOpenaiDark from "@code-proxy/assets/icons/openai-dark.svg";
 import iconOpenaiLight from "@code-proxy/assets/icons/openai-light.svg";
-import iconPlume from "@code-proxy/assets/icons/plume.webp";
+import iconPlume from "@code-proxy/assets/icons/plume.webp?no-inline";
 import iconQwen from "@code-proxy/assets/icons/qwen.svg";
 import iconVertex from "@code-proxy/assets/icons/vertex.svg";
 

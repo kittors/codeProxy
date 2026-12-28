@@ -24,6 +24,20 @@ const LAND =
   "linear(0, 0.013 2%, 0.049 4.1%, 0.166 8.2%, 0.507 17.9%, 0.65 22.6%, 0.768 27.5%, 0.861 32.7%, 0.93 38.4%, 0.977 44.7%, 1.004 52%, 1.013 60%, 1.011 71%, 1.002 87%, 1)";
 const SMOOTH = "cubic-bezier(0.22, 1, 0.36, 1)";
 
+/** 织带荡多久才停。 */
+const SWING = 1150;
+/** 牌子从右边 dx 远的地方飞过来，织带先往那边拖，停下时荡过头，再一下比一下小。 */
+const swingOf = (dx: number, rank: number): PropertyIndexedKeyframes => {
+  const push = Math.abs(dx) < 40 ? (rank % 2 === 0 ? 9 : -9) : Math.max(-20, Math.min(20, dx / 16));
+  return {
+    rotate: [0, push, -0.55 * push, 0.3 * push, -0.12 * push, 0].map(
+      (degrees) => `calc(var(--tilt) + ${degrees.toFixed(1)}deg)`,
+    ),
+    offset: [0, 0.2, 0.44, 0.64, 0.82, 1],
+    easing: "ease-in-out",
+  };
+};
+
 const running = new WeakMap<HTMLElement, Animation[]>();
 
 /** 直接到位。手碰到牌子、或者又要重新排时用。 */
@@ -67,7 +81,11 @@ function roomOf(list: HTMLElement): number {
   return list.offsetHeight + px(getComputedStyle(list).marginBottom) + extra;
 }
 
-function play(node: HTMLElement, frames: Keyframe[] | PropertyIndexedKeyframes, options: KeyframeAnimationOptions) {
+function play(
+  node: HTMLElement | SVGElement,
+  frames: Keyframe[] | PropertyIndexedKeyframes,
+  options: KeyframeAnimationOptions,
+) {
   try {
     return node.animate(frames, options);
   } catch {
@@ -113,25 +131,70 @@ export function playFold(list: HTMLElement, before: Snapshot, folded: boolean) {
     };
     const z = folded ? to.z : from.z;
     animations.push(
-      play(node, { transform: [start.toString(), to.matrix.toString()] }, { ...timing, easing: LAND }),
+      play(
+        node,
+        { transform: [start.toString(), to.matrix.toString()] },
+        { ...timing, easing: LAND },
+      ),
       // 藏在最底下的也要画出来，直到叠好；层次在路上保持不变，落定才换。
-      play(node, { visibility: ["visible", "visible"], opacity: [1, 1], zIndex: [z, z] }, { ...timing, delay: 0, duration: DURATION + rank * gap }),
+      play(
+        node,
+        { visibility: ["visible", "visible"], opacity: [1, 1], zIndex: [z, z] },
+        { ...timing, delay: 0, duration: DURATION + rank * gap },
+      ),
       // 飞起来时往去的方向歪一下，落下来摆正。
       play(
         node,
-        { rotate: ["0deg", `${Math.max(-4, Math.min(4, -dx / 110 + (folded ? -1 : 1) * 0.8)).toFixed(2)}deg`, "0deg"], offset: [0, 0.3, 1] },
+        {
+          rotate: [
+            "0deg",
+            `${Math.max(-4, Math.min(4, -dx / 110 + (folded ? -1 : 1) * 0.8)).toFixed(2)}deg`,
+            "0deg",
+          ],
+          offset: [0, 0.3, 1],
+        },
         { ...timing, easing: "ease-in-out" },
       ),
     );
-    if (Math.abs(from.height - to.height) > 1) {
-      // 叠着时大家一样高，铺开后各是各的高度。外边距补上差额，不去推别的牌。
-      const more = from.height - to.height;
+    const straps = (root: ParentNode) => root.querySelectorAll<SVGElement>(":scope > .dk-strap");
+    // 织带是软的：牌子飞起来它拖在后面，停下来再荡两下。
+    const swing = (strap: SVGElement, delay: number) =>
+      play(strap, swingOf(dx, rank), { duration: SWING, delay, fill: "backwards" });
+    if (rank > 0) {
+      for (const strap of straps(node)) {
+        // 快叠上时松开，从孔里往上抽走；展开时离开环以后，自己的那条从上面穿回孔里。
+        animations.push(
+          play(
+            strap,
+            folded
+              ? {
+                  opacity: [1, 1, 0],
+                  translate: ["0 0", "0 0", "0 -1.25rem"],
+                  offset: [0, 0.3, 0.6],
+                }
+              : {
+                  opacity: [0, 0, 1],
+                  translate: ["0 -2rem", "0 -2rem", "0 0"],
+                  offset: [0, 0.3, 0.72],
+                },
+            timing,
+          ),
+          swing(strap, folded ? (timing.delay ?? 0) : (timing.delay ?? 0) + DURATION * 0.3),
+        );
+      }
+      return;
+    }
+    // 最上面那张的织带就是扣住整摞的那个环：路上一直是它自己那条，落定那一刻才换成环，看着是同一条。
+    for (const strap of straps(node)) {
+      const size = folded ? ["1", "1.2"] : ["1.2", "1"];
+      animations.push(play(strap, { scale: size }, { ...timing, easing: LAND }), swing(strap, 0));
+      if (folded) animations.push(play(strap, { opacity: [1, 1] }, { duration: DURATION }));
+    }
+    const loop = folded ? list.querySelector<HTMLElement>(".dk-deck-loop") : null;
+    for (const strap of loop ? straps(loop) : []) {
       animations.push(
-        play(
-          node,
-          { height: [`${from.height}px`, `${to.height}px`], marginBottom: [`${-more}px`, "0px"] },
-          { ...timing, easing: SMOOTH },
-        ),
+        play(strap, { opacity: [0, 0] }, { duration: DURATION - 30 }),
+        swing(strap, 0),
       );
     }
   });
@@ -146,7 +209,11 @@ export function playFold(list: HTMLElement, before: Snapshot, folded: boolean) {
   const blank = list.querySelector<HTMLElement>("[data-blank]");
   if (blank) {
     animations.push(
-      play(blank, { opacity: [0, 1] }, { duration: 320, delay: DURATION * 0.55, fill: "backwards", easing: "ease-out" }),
+      play(
+        blank,
+        { opacity: [0, 1] },
+        { duration: 320, delay: DURATION * 0.55, fill: "backwards", easing: "ease-out" },
+      ),
     );
   }
   running.set(list, animations);

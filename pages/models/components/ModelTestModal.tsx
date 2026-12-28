@@ -13,7 +13,13 @@ import { ModelTestForm, requestedShape, type ModelTestFormState } from "./model-
 import { ModelTestInspector } from "./model-test/ModelTestInspector";
 import { ModelTestMediaPane } from "./model-test/ModelTestMediaPane";
 import { ModelTestOutput, ProvenanceWarning } from "./model-test/ModelTestOutput";
-import { MODE_LABEL_KEY, isImageMode, isVideoMode, resolveModes } from "./model-test/modelTestModes";
+import {
+  MODE_LABEL_KEY,
+  isImageMode,
+  isVideoMode,
+  resolveModes,
+  runningLabelKey,
+} from "./model-test/modelTestModes";
 import type { ModelTestRunInput } from "../hooks/useModelTestRunner";
 
 export type ModelTestChannelOption = {
@@ -278,9 +284,7 @@ export function ModelTestModal({
           </Button>
           <Button variant="primary" onClick={run} disabled={!canRun || noChannels}>
             {running
-              ? phase
-                ? t("models_page.test_running_phase", { phase })
-                : t("models_page.test_running")
+              ? t(runningLabelKey(phase))
               : t("models_page.test_run_mode", { mode: t(MODE_LABEL_KEY[form.mode]) })}
           </Button>
         </>

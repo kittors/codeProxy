@@ -17,13 +17,23 @@ const vendor = (name: string, used: number, cost: number) => ({
   taken: days.map(() => 8),
   reset,
   early: reset.map((value) => value * 0.25),
-  due: [{ day: "2026-12-31", at: new Date(2026, 11, 31, 9, 30).toISOString(), share: 1, returns: used }],
+  due: [
+    { day: "2026-12-31", at: new Date(2026, 11, 31, 9, 30).toISOString(), share: 1, returns: used },
+  ],
   mine: { requests: days.map(() => 10), tokens: days.map(() => 0), cost: days.map(() => cost) },
 });
 const periods: ResetPeriods = {
   enabled: true,
   days,
-  ahead: ["2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03", "2027-01-04"],
+  ahead: [
+    "2026-12-29",
+    "2026-12-30",
+    "2026-12-31",
+    "2027-01-01",
+    "2027-01-02",
+    "2027-01-03",
+    "2027-01-04",
+  ],
   vendors: [vendor("openai", 62, 1), vendor("claude", 35, 2)],
 };
 
@@ -37,7 +47,9 @@ describe("PeriodPanel", () => {
     render(<PeriodPanel periods={periods} now={NOW} />);
     const panel = screen.getByTestId("portal-reset-periods");
     // 先开自己用得多的那家。
-    expect(within(panel).getByRole("heading")).toHaveTextContent("35% of the Claude pool’s weekly allowance is used");
+    expect(within(panel).getByRole("heading")).toHaveTextContent(
+      "35% of the Claude pool’s weekly allowance is used",
+    );
     expect(panel).toHaveTextContent("35% comes back from December 31 09:30.");
     expect(panel).toHaveTextContent("You spent $6.00 this round, 30 requests.");
     fireEvent.click(within(panel).getByRole("button", { name: "OpenAI 62%" }));

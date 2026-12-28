@@ -125,6 +125,7 @@ export function RequestReceipt({
             <Line label={t("portal_desk.receipt.time")} value={time.total > 0 ? formatDurationMs(time.total) : "—"} />
             {speed !== null ? <Line label={t("portal_desk.receipt.speed")} value={formatRate(speed, { unit: " tok/s" })} /> : null}
           </dl>
+          <i className="dk-receipt-rule" data-ink="" />
           <p className="dk-receipt-total" data-ink="">
             <span>{t("portal_desk.receipt.total")}</span>
             <strong>{formatUsd(row.cost, { minimumFractionDigits: 2, maximumFractionDigits: 6 })}</strong>

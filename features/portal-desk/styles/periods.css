@@ -309,7 +309,11 @@
     padding-inline: 0.5rem;
   }
   /* 厂商一多就只留图标，用了多少只写选中的那家。 */
-  .dk-per > header > .dk-seg-switch:has(button:nth-of-type(5)) button:not([aria-pressed="true"]) .dk-per-vendor {
+  .dk-per
+    > header
+    > .dk-seg-switch:has(button:nth-of-type(5))
+    button:not([aria-pressed="true"])
+    .dk-per-vendor {
     gap: 0;
     font-size: 0;
   }

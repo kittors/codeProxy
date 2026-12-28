@@ -4939,7 +4939,7 @@
     "test_count": "Count",
     "test_duration_seconds": "Duration (s)",
     "test_duration_max": "Up to {{seconds}}s",
-    "test_running_phase": "Testing… {{phase}}",
+    "test_queued": "Queued…",
     "test_run_mode": "Run {{mode}}",
     "test_no_image_returned": "The upstream returned no image.",
     "test_no_video_returned": "The upstream returned no clip.",

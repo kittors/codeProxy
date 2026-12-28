@@ -7423,7 +7423,7 @@
     "test_count": "Количество",
     "test_duration_seconds": "Длительность (с)",
     "test_duration_max": "Не больше {{seconds}} с",
-    "test_running_phase": "Тестирование… {{phase}}",
+    "test_queued": "В очереди…",
     "test_run_mode": "Запустить: {{mode}}",
     "test_no_image_returned": "Вышестоящий сервис не вернул изображение.",
     "test_no_video_returned": "Вышестоящий сервис не вернул ролик.",

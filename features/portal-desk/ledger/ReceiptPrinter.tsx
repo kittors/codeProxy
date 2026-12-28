@@ -1,11 +1,7 @@
 import { useTranslation } from "react-i18next";
+import { RefreshCw } from "@code-proxy/ui/icons";
 
-/**
- * 台式热敏打印机的正面：掀盖上开着一扇烟色小窗，看得见里面的纸卷；右边是液晶屏、指示灯和走纸键；
- * 最下面是出纸口，切纸刀压在纸上，前唇托着纸往外走。
- *
- * 带 data-feed 的几处跟着走纸一起转，"比例/一圈多长" 由 ReceiptPaper 每一帧读。
- */
+/** 小票从这里出来：一条横放的出纸口，左边一盏状态灯，右边是重打。 */
 export function ReceiptPrinter({
   printing,
   outcome,
@@ -16,22 +12,9 @@ export function ReceiptPrinter({
   onReprint: () => void;
 }) {
   const { t } = useTranslation();
-  const code = printing ? "PRINT" : { ok: "OK", failed: "ERR", stopped: "STOP" }[outcome];
   return (
     <div className="dk-printer" data-printing={printing ? "" : undefined} data-outcome={outcome}>
-      <span className="dk-printer-body" aria-hidden="true">
-        <i className="dk-printer-window">
-          <i className="dk-printer-roll">
-            <i data-feed="0.6/24" />
-          </i>
-          <i className="dk-printer-glare" />
-        </i>
-        <i className="dk-printer-lcd">
-          <b>{code}</b>
-          <i />
-        </i>
-        <i className="dk-printer-led" />
-      </span>
+      <span className="dk-printer-led" aria-hidden="true" />
       <button
         type="button"
         className="dk-printer-key"
@@ -39,19 +22,14 @@ export function ReceiptPrinter({
         title={t("portal_desk.receipt.reprint")}
         disabled={printing}
         onClick={onReprint}
-      />
-      <span className="dk-printer-knob" aria-hidden="true">
-        <i data-feed="0.5/4" />
-      </span>
+      >
+        <RefreshCw size={14} aria-hidden="true" />
+      </button>
     </div>
   );
 }
 
-/** 出纸口上沿：压着纸的那一截机身和切纸刀，画在纸的上面。 */
+/** 出纸口的上半边，压在纸上面，纸才像是从中间出来的。 */
 export function PrinterJaw() {
-  return (
-    <span className="dk-printer-jaw" aria-hidden="true">
-      <i />
-    </span>
-  );
+  return <span className="dk-printer-jaw" aria-hidden="true" />;
 }

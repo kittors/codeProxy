@@ -1,11 +1,25 @@
-import { useId, useMemo, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import {
+  useId,
+  useMemo,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { formatInteger, formatUsd } from "@code-proxy/domain";
 import { Skeleton } from "@code-proxy/ui";
 import type { ResetPeriods, VendorPeriods } from "../data/resetPeriodsApi";
 import { poolWindow, vendorName } from "../service/serviceView";
 import { vendorTint } from "../shell/brand";
-import { formatClock, formatDay, formatDayHeading, formatMoment, sentenceGap } from "../shell/deskTime";
+import {
+  formatClock,
+  formatDay,
+  formatDayHeading,
+  formatMoment,
+  sentenceGap,
+} from "../shell/deskTime";
 import { SegSwitch } from "../shell/SegSwitch";
 import { useIsPhone } from "../shell/useDeskSkin";
 import { VendorMark } from "../shell/VendorMark";
@@ -27,14 +41,29 @@ const SHOWN = { desk: 30, phone: 14 };
 
 function Drop({ kind, size }: { kind: DropKind; size: number }) {
   return (
-    <svg viewBox="0 0 20 24" data-kind={kind} style={{ "--size": size.toFixed(2) } as CSSProperties} aria-hidden="true">
+    <svg
+      viewBox="0 0 20 24"
+      data-kind={kind}
+      style={{ "--size": size.toFixed(2) } as CSSProperties}
+      aria-hidden="true"
+    >
       <path d="M10 1.5c.9 2.9 7.5 7.6 7.5 13.3a7.5 7.5 0 0 1-15 0C2.5 9.1 9.1 4.4 10 1.5Z" />
     </svg>
   );
 }
 
 /** 选中那天的一项：上面是说的什么，下面是多少。没有的写得浅。 */
-function Reading({ swatch, label, children, none }: { swatch: string; label: string; children: ReactNode; none?: boolean }) {
+function Reading({
+  swatch,
+  label,
+  children,
+  none,
+}: {
+  swatch: string;
+  label: string;
+  children: ReactNode;
+  none?: boolean;
+}) {
   return (
     <div data-none={none ? "" : undefined}>
       <dt>
@@ -84,12 +113,21 @@ function DayReading({ day, vendorHasMine }: { day: PeriodDay; vendorHasMine: boo
             ) : (
               <>
                 {formatUsd(mine.cost)}
-                <small>{t("portal_desk.periods.requests", { count: mine.requests, value: formatInteger(mine.requests) })}</small>
+                <small>
+                  {t("portal_desk.periods.requests", {
+                    count: mine.requests,
+                    value: formatInteger(mine.requests),
+                  })}
+                </small>
               </>
             )}
           </Reading>
         ) : null}
-        <Reading swatch={drop?.kind ?? (ahead ? "due" : "reset")} label={t("portal_desk.periods.reset")} none={!day.reset && !due}>
+        <Reading
+          swatch={drop?.kind ?? (ahead ? "due" : "reset")}
+          label={t("portal_desk.periods.reset")}
+          none={!day.reset && !due}
+        >
           {reset}
         </Reading>
       </dl>
@@ -133,7 +171,10 @@ function PeriodChart({
     event.preventDefault();
   };
   return (
-    <div className="dk-per-chart" style={{ "--count": days.length, "--today": today } as CSSProperties}>
+    <div
+      className="dk-per-chart"
+      style={{ "--count": days.length, "--today": today } as CSSProperties}
+    >
       <div
         className="dk-per-days"
         role="slider"
@@ -161,9 +202,17 @@ function PeriodChart({
               data-active={index === picked ? "" : undefined}
               data-round={startsRound(day) ? "" : undefined}
               data-blank={day.when !== "ahead" && day.taken === null ? "" : undefined}
-              style={{ "--i": index, "--pool": pool[index].toFixed(3), "--mine": mine[index].toFixed(3) } as CSSProperties}
+              style={
+                {
+                  "--i": index,
+                  "--pool": pool[index].toFixed(3),
+                  "--mine": mine[index].toFixed(3),
+                } as CSSProperties
+              }
             >
-              <b>{drop ? <Drop kind={drop.kind} size={0.5 + 0.5 * Math.sqrt(drop.share)} /> : null}</b>
+              <b>
+                {drop ? <Drop kind={drop.kind} size={0.5 + 0.5 * Math.sqrt(drop.share)} /> : null}
+              </b>
               <i data-lane="pool" />
               <i data-lane="mine" />
             </span>
@@ -196,7 +245,10 @@ function VendorSwitch({
       onChange={onChange}
       options={vendors.map((item) => {
         const name = vendorName(item.vendor) ?? t("portal_desk.vendor_other");
-        const used = item.used_percent === undefined ? "" : formatShare(item.used_percent, i18n.resolvedLanguage);
+        const used =
+          item.used_percent === undefined
+            ? ""
+            : formatShare(item.used_percent, i18n.resolvedLanguage);
         return {
           value: item.vendor,
           label: used ? `${name} ${used}` : name,
@@ -250,7 +302,9 @@ export function PeriodPanel({ periods, now }: { periods: ResetPeriods | undefine
           percent: formatShare(summary.used, language),
         });
   const { mine, next } = summary;
-  const since = periods.tracked_since ? new Date(`${periods.tracked_since}T00:00`).getTime() : Number.NaN;
+  const since = periods.tracked_since
+    ? new Date(`${periods.tracked_since}T00:00`).getTime()
+    : Number.NaN;
   return (
     <section
       className="dk-per dk-branded"
@@ -266,22 +320,30 @@ export function PeriodPanel({ periods, now }: { periods: ResetPeriods | undefine
           <h3 id={`${id}-title`}>{title}</h3>
           <p>
             {next
-              ? t(summary.total - next.returns >= 1 ? "portal_desk.periods.next_more" : "portal_desk.periods.next", {
-                  time: formatMoment(next.atMs, now, language),
-                  percent: formatShare(next.returns, language),
-                  total: formatShare(summary.total, language),
-                })
+              ? t(
+                  summary.total - next.returns >= 1
+                    ? "portal_desk.periods.next_more"
+                    : "portal_desk.periods.next",
+                  {
+                    time: formatMoment(next.atMs, now, language),
+                    percent: formatShare(next.returns, language),
+                    total: formatShare(summary.total, language),
+                  },
+                )
               : t("portal_desk.periods.next_none")}
             {mine ? (
               <>
                 {gap}
-                {t(mine.round ? "portal_desk.periods.mine_round" : "portal_desk.periods.mine_week", {
-                  cost: formatUsd(mine.cost),
-                  requests: t("portal_desk.periods.requests", {
-                    count: mine.requests,
-                    value: formatInteger(mine.requests),
-                  }),
-                })}
+                {t(
+                  mine.round ? "portal_desk.periods.mine_round" : "portal_desk.periods.mine_week",
+                  {
+                    cost: formatUsd(mine.cost),
+                    requests: t("portal_desk.periods.requests", {
+                      count: mine.requests,
+                      value: formatInteger(mine.requests),
+                    }),
+                  },
+                )}
               </>
             ) : null}
           </p>
@@ -291,7 +353,12 @@ export function PeriodPanel({ periods, now }: { periods: ResetPeriods | undefine
         ) : null}
       </header>
       <DayReading day={days[index]} vendorHasMine={Boolean(vendor.mine)} />
-      <PeriodChart days={days} picked={index} onPick={setPicked} label={t("portal_desk.periods.chart", { name })} />
+      <PeriodChart
+        days={days}
+        picked={index}
+        onPick={setPicked}
+        label={t("portal_desk.periods.chart", { name })}
+      />
       <p className="dk-per-foot">
         {t("portal_desk.periods.foot")}
         {Number.isFinite(since) && since > days[0].dayMs ? (

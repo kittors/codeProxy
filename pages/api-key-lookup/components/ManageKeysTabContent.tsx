@@ -5,7 +5,8 @@ import { Button, Skeleton } from "@code-proxy/ui";
 import { PolicyBadges, QuotaUsageCell } from "@features/access-policy";
 import { RefreshButton } from "@features/portal-desk";
 import { resolveApiBaseUrl } from "../apiBaseUrl";
-import { liftRoom } from "../keys/deckMotion";
+import { fanRoom } from "../keys/deckMotion";
+import { DeckLoop } from "../keys/DeckLoop";
 import { DeckRail } from "../keys/DeckRail";
 import { FoldButton } from "../keys/FoldButton";
 import { useFoldedKeys } from "../keys/useFoldedKeys";
@@ -13,6 +14,9 @@ import { CopyLine } from "./CopyLine";
 import { KeyTag } from "./KeyTag";
 import { PortalRecentSignIns } from "./PortalRecentSignIns";
 import "../styles/key-deck.css";
+
+/** 叠着时上下要给散开的牌子空出多少，见 key-deck.css。 */
+const roomFor = (count: number) => ({ "--room": fanRoom(count).toFixed(4) }) as CSSProperties;
 
 export function ManageKeysTabContent({
   t,
@@ -51,6 +55,25 @@ export function ManageKeysTabContent({
     accessPolicy && Boolean(account && (account["model-rules"].length > 0 || account["model-routes"].length > 0));
   const ids = useMemo(() => keys.map((row) => row.id), [keys]);
   const { list, deck, folded, wanted, toggle } = useFoldedKeys(ids);
+  // 收起、展开只换摆法，牌子里的内容不用重画；Key 有几百把时，重画一遍要停顿一下才动得起来。
+  const tags = useMemo(
+    () =>
+      keys.map((row) => (
+        <KeyTag
+          key={row.id}
+          row={row}
+          accessPolicy={accessPolicy}
+          manageable={manageable}
+          busy={busy}
+          deletable={keys.length > 1}
+          onEdit={() => onEdit(row)}
+          onRotate={() => onRotate(row)}
+          onReset={() => onResetPeriodSpending(row)}
+          onDelete={() => onDelete(row)}
+        />
+      )),
+    [accessPolicy, busy, keys, manageable, onDelete, onEdit, onResetPeriodSpending, onRotate],
+  );
   return (
     <>
       <section data-testid="portal-keys">
@@ -89,10 +112,16 @@ export function ManageKeysTabContent({
           </div>
         ) : null}
         {loading && keys.length === 0 ? (
-          <div className={wanted ? "dk-tags-wait" : "dk-tags"} role="status" aria-label={t("common.loading")}>
-            {wanted ? <Skeleton className="block h-12 rounded-2xl" /> : null}
-            <Skeleton className={`block rounded-2xl ${wanted ? "h-12" : "h-44"}`} />
-            <Skeleton className="block h-44 rounded-2xl" />
+          <div
+            className="dk-tags"
+            role="status"
+            aria-label={t("common.loading")}
+            data-folded={wanted ? "" : undefined}
+            style={wanted ? roomFor(3) : undefined}
+          >
+            {Array.from({ length: wanted ? 3 : 2 }, (_, index) => (
+              <Skeleton key={index} className="block" />
+            ))}
           </div>
         ) : (
           <ul
@@ -100,22 +129,10 @@ export function ManageKeysTabContent({
             className="dk-tags"
             aria-busy={loading}
             data-folded={folded ? "" : undefined}
-            style={folded ? ({ "--room": `${liftRoom(keys.length)}rem` } as CSSProperties) : undefined}
+            style={folded ? roomFor(keys.length) : undefined}
           >
-            {keys.map((row) => (
-              <KeyTag
-                key={row.id}
-                row={row}
-                accessPolicy={accessPolicy}
-                manageable={manageable}
-                busy={busy}
-                deletable={keys.length > 1}
-                onEdit={() => onEdit(row)}
-                onRotate={() => onRotate(row)}
-                onReset={() => onResetPeriodSpending(row)}
-                onDelete={() => onDelete(row)}
-              />
-            ))}
+            {tags}
+            {folded ? <DeckLoop deck={deck} keys={keys} /> : null}
             {/* 两列排不满时最后一格空着：虚线圈出一张空卡，点它就是新建。 */}
             {!folded && manageable && (keys.length % 2 === 1 || keys.length === 0) ? (
               <li className="dk-tag" data-blank="">

@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import {
   hasPeriodSpendingLimits,
@@ -11,6 +12,7 @@ import { PolicyBadges, QuotaUsageCell, resettableWindows } from "@features/acces
 import { PeriodSpendingCell, formatQuotaUsdAmount } from "@features/period-spending";
 import { paletteTint } from "@features/portal-desk";
 import { KeyStrap } from "./KeyStrap";
+import { TagGuard, TagGuardBack } from "./TagGuard";
 import "../styles/key-tag.css";
 
 const DAY_MS = 24 * 60 * 60_000;
@@ -60,6 +62,7 @@ export function KeyTag({
   onDelete: () => void;
 }) {
   const { t, i18n } = useTranslation();
+  const uid = useId();
   const expiry = useExpiry(row.expires_at);
   const created = row.created_at ? new Date(row.created_at) : null;
   const resettable = accessPolicy
@@ -83,8 +86,11 @@ export function KeyTag({
       data-testid="portal-key-tag"
     >
       <KeyStrap />
-      <span className="dk-tag-back" aria-hidden="true" />
+      <span className="dk-tag-back" aria-hidden="true">
+        <TagGuardBack uid={uid} />
+      </span>
       <div className="dk-tag-card">
+        <TagGuard uid={uid} id={row.id} text={row.key_masked || row.id} />
         <span className="dk-tag-hole" aria-hidden="true" />
         <div className="dk-tag-head">
           <div className="min-w-0">

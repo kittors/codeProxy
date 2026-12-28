@@ -5467,7 +5467,7 @@
     "test_count": "数量",
     "test_duration_seconds": "时长（秒）",
     "test_duration_max": "最长 {{seconds}} 秒",
-    "test_running_phase": "测试中… {{phase}}",
+    "test_queued": "排队中…",
     "test_run_mode": "开始{{mode}}",
     "test_no_image_returned": "上游没有返回图片。",
     "test_no_video_returned": "上游没有返回视频。",

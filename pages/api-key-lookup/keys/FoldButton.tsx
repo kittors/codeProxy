@@ -16,7 +16,14 @@ export function FoldButton({ folded, onClick }: { folded: boolean; onClick: () =
       data-testid="portal-keys-fold"
       onClick={onClick}
     >
-      <svg className="dk-fold-mark" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" data-folded={folded ? "" : undefined}>
+      <svg
+        className="dk-fold-mark"
+        viewBox="0 0 16 16"
+        width="16"
+        height="16"
+        aria-hidden="true"
+        data-folded={folded ? "" : undefined}
+      >
         <rect x="2" y="1.75" width="12" height="3" rx="1.25" />
         <rect x="2" y="6.5" width="12" height="3" rx="1.25" />
         <rect x="2" y="11.25" width="12" height="3" rx="1.25" />

@@ -13,7 +13,10 @@ describe("describeRequestLogClient", () => {
   });
 
   test("a client nobody registered keeps the name it sent; none sent is unknown", () => {
-    expect(describeRequestLogClient("go-http-client")).toMatchObject({ label: "Go-http-client", glyph: "package" });
+    expect(describeRequestLogClient("go-http-client")).toMatchObject({
+      label: "Go-http-client",
+      glyph: "package",
+    });
     expect(describeRequestLogClient("")).toBeNull();
     expect(describeRequestLogClient(UNKNOWN_REQUEST_LOG_CLIENT)).toBeNull();
   });

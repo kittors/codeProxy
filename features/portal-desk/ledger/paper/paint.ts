@@ -32,92 +32,6 @@ export function project(pose: Pose, side: number): [number, number] {
   return [x * near, pose.y * near];
 }
 
-/**
- * 纸面：纤维、细小的凹凸、两侧微微卷起的暗边。只画一次，之后每一帧都是把它一条条贴到弯着的纸上。
- */
-export function paperTexture(
-  width: number,
-  height: number,
-  dpr: number,
-  ink: PaperInk,
-  random: () => number,
-): HTMLCanvasElement | null {
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round(width * dpr));
-  canvas.height = Math.max(1, Math.round(height * dpr));
-  const pen = canvas.getContext("2d");
-  if (!pen) return null;
-  pen.fillStyle = ink.paper;
-  pen.fillRect(0, 0, canvas.width, canvas.height);
-
-  const grain = document.createElement("canvas");
-  grain.width = 192;
-  grain.height = 192;
-  const fine = grain.getContext("2d");
-  if (fine) {
-    const dust = fine.createImageData(192, 192);
-    for (let i = 0; i < dust.data.length; i += 4) {
-      const level = random();
-      dust.data[i] = dust.data[i + 1] = dust.data[i + 2] = level > 0.5 ? 255 : 30;
-      dust.data[i + 3] = Math.abs(level - 0.5) * 26;
-    }
-    fine.putImageData(dust, 0, 0);
-    pen.fillStyle = pen.createPattern(grain, "repeat") ?? ink.paper;
-    pen.fillRect(0, 0, canvas.width, canvas.height);
-  }
-
-  pen.scale(dpr, dpr);
-  // 手摸过的纸不会是一整块平的：几处很淡的起伏。
-  for (let i = 0; i < 9; i += 1) {
-    const cx = random() * width;
-    const cy = random() * height;
-    const reach = 60 + random() * 110;
-    const glow = pen.createRadialGradient(0, 0, 0, 0, 0, reach);
-    const tone = i % 2 ? ink.light : ink.shade;
-    glow.addColorStop(0, fade(tone, i % 2 ? 0.6 : 0.055));
-    glow.addColorStop(1, fade(tone, 0));
-    pen.save();
-    pen.translate(cx, cy);
-    pen.rotate((random() - 0.5) * 0.9);
-    pen.scale(1.7, 0.42);
-    pen.fillStyle = glow;
-    pen.fillRect(-reach, -reach, reach * 2, reach * 2);
-    pen.restore();
-  }
-  // 纸浆里的细纤维，深的浅的都有，短而弯。
-  pen.lineCap = "round";
-  const fibres = Math.round((width * height) / 520);
-  for (let i = 0; i < fibres; i += 1) {
-    const x = random() * width;
-    const y = random() * height;
-    const turn = random() * Math.PI * 2;
-    const long = 2 + random() * 6;
-    pen.strokeStyle = fade(random() > 0.45 ? ink.shade : ink.light, 0.05 + random() * 0.13);
-    pen.lineWidth = 0.3 + random() * 0.4;
-    pen.beginPath();
-    pen.moveTo(x, y);
-    pen.quadraticCurveTo(
-      x + Math.cos(turn) * long * 0.5 + (random() - 0.5) * 3,
-      y + Math.sin(turn) * long * 0.5 + (random() - 0.5) * 3,
-      x + Math.cos(turn) * long,
-      y + Math.sin(turn) * long,
-    );
-    pen.stroke();
-  }
-  const sides = pen.createLinearGradient(0, 0, width, 0);
-  sides.addColorStop(0, fade(ink.shade, 0.2));
-  sides.addColorStop(0.02, fade(ink.shade, 0.09));
-  sides.addColorStop(0.09, fade(ink.shade, 0));
-  sides.addColorStop(0.3, fade(ink.light, 0.35));
-  sides.addColorStop(0.55, fade(ink.light, 0));
-  sides.addColorStop(0.9, fade(ink.shade, 0));
-  sides.addColorStop(0.98, fade(ink.shade, 0.11));
-  sides.addColorStop(1, fade(ink.shade, 0.26));
-  pen.fillStyle = sides;
-  pen.fillRect(0, 0, width, height);
-  return canvas;
-}
-
 /** 撕口的齿：每个齿高低、宽窄都差一点点。 */
 export function tornEdge(width: number, random: () => number): [number, number][] {
   const teeth = Math.round(width / 9);
@@ -138,7 +52,6 @@ export function paintPaper(
   dpr: number,
   motion: PaperMotion,
   print: PaperPrint,
-  texture: HTMLCanvasElement,
   edge: [number, number][],
   ink: PaperInk,
 ): void {
@@ -176,34 +89,6 @@ export function paintPaper(
 
   pen.save();
   pen.clip();
-  // 纸面一条条贴上去：每条都按这一段的倾斜和扭转拉歪，条与条之间压一点，不留缝。
-  for (let i = 0; i < rows.length - 1; i += 1) {
-    const row = rows[i];
-    const next = rows[i + 1];
-    const tall = next.at - row.at;
-    if (tall <= 0) continue;
-    pen.setTransform(
-      (dpr * (row.right[0] - row.left[0])) / width,
-      (dpr * (row.right[1] - row.left[1])) / width,
-      (dpr * (next.left[0] - row.left[0])) / tall,
-      (dpr * (next.left[1] - row.left[1])) / tall,
-      dpr * (originX + row.left[0]),
-      dpr * row.left[1],
-    );
-    pen.drawImage(
-      texture,
-      0,
-      row.at * dpr,
-      texture.width,
-      (tall + 0.5) * dpr,
-      0,
-      0,
-      width,
-      tall + 0.5,
-    );
-  }
-  pen.setTransform(dpr, 0, 0, dpr, dpr * originX, 0);
-
   // 灯在上前方：往上翘的地方亮，往里收的地方暗。拱得急的地方再补一道暗。
   const bottom = Math.max(1, tip.y + 12);
   const bright = pen.createLinearGradient(0, 0, 0, bottom);
@@ -216,7 +101,7 @@ export function paintPaper(
     const lit = Math.cos(pose.tilt) + Math.sin(pose.tilt) * 0.62 - 1;
     const turn = (rows[Math.min(i + 2, rows.length - 1)].pose.tilt - pose.tilt) * 3.4;
     bright.addColorStop(stop, fade(ink.light, clamp(lit * 3.4)));
-    dark.addColorStop(stop, fade(ink.shade, clamp(-lit * 1.5) + clamp(turn) * 0.42));
+    dark.addColorStop(stop, fade(ink.shade, clamp(-lit) + clamp(turn) * 0.16));
   }
   pen.fillStyle = dark;
   pen.fillRect(-half - BLEED, 0, width + BLEED * 2, bottom + 8);
@@ -226,7 +111,7 @@ export function paintPaper(
   const yaw = tip.yaw;
   if (Math.abs(yaw) > 0.001) {
     const across = pen.createLinearGradient(-half, 0, half, 0);
-    across.addColorStop(yaw > 0 ? 1 : 0, fade(ink.shade, clamp(Math.abs(yaw) * 1.6)));
+    across.addColorStop(yaw > 0 ? 1 : 0, fade(ink.shade, clamp(Math.abs(yaw) * 0.8)));
     across.addColorStop(yaw > 0 ? 0 : 1, fade(ink.light, clamp(Math.abs(yaw) * 2.4)));
     pen.fillStyle = across;
     pen.fillRect(-half - BLEED, 0, width + BLEED * 2, bottom + 8);
@@ -235,13 +120,13 @@ export function paintPaper(
   if (print.barcode) paintBarcode(pen, motion, print.barcode, half, ink.ink);
   pen.restore();
 
-  // 纸有厚度：左边迎光一道亮线，右边和下边一道暗线。
+  // 纸有厚度：两边各一道极淡的线。
   pen.lineWidth = 0.6;
-  pen.strokeStyle = fade(ink.shade, 0.34);
+  pen.strokeStyle = fade(ink.shade, 0.16);
   pen.beginPath();
   rows.forEach((row, i) => (i === 0 ? pen.moveTo(...row.right) : pen.lineTo(...row.right)));
   pen.stroke();
-  pen.strokeStyle = fade(ink.shade, 0.2);
+  pen.strokeStyle = fade(ink.shade, 0.1);
   pen.beginPath();
   rows.forEach((row, i) => (i === 0 ? pen.moveTo(...row.left) : pen.lineTo(...row.left)));
   pen.stroke();

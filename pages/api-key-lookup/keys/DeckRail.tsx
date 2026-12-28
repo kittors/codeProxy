@@ -18,7 +18,8 @@ export function DeckRail({ deck, keys }: { deck: KeyDeck; keys: readonly EndUser
   const [seek, setSeek] = useState<{ index: number; held: boolean } | null>(null);
   const count = keys.length;
   const ticks = Math.min(MOST, count);
-  const keyOf = (tick: number) => (ticks === count ? tick : Math.round((tick * (count - 1)) / (ticks - 1)));
+  const keyOf = (tick: number) =>
+    ticks === count ? tick : Math.round((tick * (count - 1)) / (ticks - 1));
   const tickOf = (index: number) =>
     ticks === count ? index : Math.round((index * (ticks - 1)) / (count - 1));
   const nameOf = (index: number) => keys[index]?.name || t("api_keys_page.unnamed");
@@ -31,7 +32,9 @@ export function DeckRail({ deck, keys }: { deck: KeyDeck; keys: readonly EndUser
     return Math.max(0, Math.min(count - 1, Math.floor(part * count)));
   };
   const onKey = (event: KeyboardEvent) => {
-    const by = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, PageDown: 5, PageUp: -5 }[event.key];
+    const by = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, PageDown: 5, PageUp: -5 }[
+      event.key
+    ];
     if (by !== undefined) deck.step(by);
     else if (event.key === "Home") deck.goTo(0);
     else if (event.key === "End") deck.goTo(count - 1);

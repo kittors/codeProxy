@@ -2,7 +2,8 @@ import { describe, expect, test } from "vitest";
 import {
   advance,
   depthAt,
-  liftRoom,
+  fanRoom,
+  leanOf,
   nearest,
   poseOf,
   SHOWN,
@@ -12,7 +13,15 @@ import {
   type Tag,
 } from "../deckMotion";
 
-const tag = (turn: number, depth: number): Tag => ({ id: "a", turn, turnSpeed: 0, depth, depthSpeed: 0 });
+const tag = (turn: number, depth: number): Tag => ({
+  id: "a",
+  side: 1,
+  loose: 0,
+  turn,
+  turnSpeed: 0,
+  depth,
+  depthSpeed: 0,
+});
 const settle = (item: Tag, turns: number, depth: number, count: number) => {
   let frames = 0;
   while (advance(item, turns, depth, count, 1 / 60) && frames < 600) frames += 1;
@@ -73,16 +82,30 @@ describe("how a tag moves", () => {
 });
 
 describe("what it looks like", () => {
-  test("the top tag at rest carries no transform, the rest step up behind it", () => {
-    expect(poseOf(tag(0, 0), 12)).toMatchObject({ lift: 0, scale: 1, angle: 0, opacity: 1, air: false });
-    const poses = [1, 2, 3, 4].map((depth) => poseOf(tag(0, depth), 12));
-    for (const [index, pose] of poses.entries()) {
-      const above = index === 0 ? poseOf(tag(0, 0), 12) : poses[index - 1];
-      expect(pose.lift).toBeGreaterThan(above.lift);
-      expect(pose.scale).toBeLessThan(above.scale);
-      expect(pose.z).toBeLessThan(above.z);
+  test("the top tag at rest is straight, the rest fan out behind it round the ring", () => {
+    expect(poseOf(tag(0, 0), 12)).toMatchObject({
+      tilt: 0,
+      angle: 0,
+      length: 1,
+      opacity: 1,
+      air: false,
+    });
+    const down = [0, 1, 3, 5].map((depth) => poseOf(tag(0, depth), 12));
+    for (const [index, pose] of down.slice(1).entries()) {
+      expect(pose.tilt).toBeGreaterThan(down[index].tilt);
+      expect(pose.z).toBeLessThan(down[index].z);
+      expect(pose.under).toBe(true);
     }
+    const up = poseOf({ ...tag(0, 3), side: -1 }, 12);
+    expect(up.tilt).toBeLessThan(0);
+    expect(-up.tilt).toBeLessThan(down[2].tilt);
     expect(poseOf(tag(0, SHOWN + 3), 12).opacity).toBe(0);
+  });
+
+  test("neighbours lean to opposite sides, and each tag keeps its own lean", () => {
+    expect([0, 1, 2, 3].map((index) => leanOf(index).side)).toEqual([-1, 1, -1, 1]);
+    expect(leanOf(7)).toEqual(leanOf(7));
+    expect(Math.abs(leanOf(7).loose)).toBeLessThan(1);
   });
 
   test("in the air it is above the stack on the way out and behind it on the way back", () => {
@@ -93,15 +116,22 @@ describe("what it looks like", () => {
     expect(poseOf(tag(0.8, 0), 5).z).toBeLessThan(poseOf(tag(0, 4), 5).z);
   });
 
-  test("the room above fits however many edges show", () => {
-    expect(liftRoom(1)).toBe(0);
-    expect(liftRoom(2)).toBeGreaterThan(0);
-    expect(liftRoom(200)).toBe(liftRoom(SHOWN + 1));
+  test("over the top the sheet bends: it looks shorter and shows its back", () => {
+    expect(poseOf(tag(0.25, 0), 5).length).toBeCloseTo(1);
+    expect(poseOf(tag(0.5, 0), 5)).toMatchObject({ angle: 180, back: true });
+    expect(poseOf(tag(0.5, 0), 5).length).toBeLessThan(0.7);
+  });
+
+  test("the room round the stack fits however many tags show", () => {
+    expect(fanRoom(1)).toBe(0);
+    expect(fanRoom(2)).toBeGreaterThan(0);
+    expect(fanRoom(6)).toBeGreaterThan(fanRoom(2));
+    expect(fanRoom(200)).toBe(fanRoom(SHOWN + 1));
   });
 
   test("the pinched point follows the finger", () => {
     expect(turnByPull(0, 300)).toBe(0);
-    // 拖过一条力臂，牌子正好立起来；两条就躺平在左边。
+    // 拖过一条力臂，牌子正好立起来；两条就翻到顶上。
     expect(turnByPull(300, 300)).toBeCloseTo(0.25);
     expect(turnByPull(600, 300)).toBeCloseTo(0.5);
     expect(turnByPull(5000, 300)).toBeCloseTo(0.5);

@@ -51,9 +51,14 @@ const page = (ids: string[], onEdit = noop) => (
   </ThemeProvider>
 );
 const tags = () => screen.getAllByTestId("portal-key-tag");
-const top = () => tags().filter((tag) => tag.hasAttribute("data-front")).map((tag) => tag.dataset.keyId);
+const top = () =>
+  tags()
+    .filter((tag) => tag.hasAttribute("data-front"))
+    .map((tag) => tag.dataset.keyId);
 const reachable = () =>
-  tags().filter((tag) => !tag.querySelector(".dk-tag-card")?.hasAttribute("inert")).map((tag) => tag.dataset.keyId);
+  tags()
+    .filter((tag) => !tag.querySelector(".dk-tag-card")?.hasAttribute("inert"))
+    .map((tag) => tag.dataset.keyId);
 
 describe("keys folded into a stack", () => {
   beforeEach(async () => {
@@ -72,7 +77,8 @@ describe("keys folded into a stack", () => {
     fireEvent.click(screen.getByTestId("portal-keys-fold"));
     expect(screen.queryByRole("slider")).toBeNull();
     expect(reachable()).toEqual(["one", "two", "three"]);
-    for (const tag of tags()) expect(tag.style.transform + tag.style.visibility + tag.style.zIndex).toBe("");
+    for (const tag of tags())
+      expect(tag.style.transform + tag.style.visibility + tag.style.zIndex).toBe("");
   });
 
   test("arrows, buttons and tapping a key behind all flip to it, round and round", () => {

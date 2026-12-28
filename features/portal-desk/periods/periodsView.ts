@@ -22,7 +22,11 @@ const dayMsOf = (day: string): number => {
 };
 
 /** 一天一格：过去 shown 天（含今天），接着将来 7 天。 */
-export function periodDays(periods: ResetPeriods, vendor: VendorPeriods, shown: number): PeriodDay[] {
+export function periodDays(
+  periods: ResetPeriods,
+  vendor: VendorPeriods,
+  shown: number,
+): PeriodDay[] {
   const days = periods.days ?? [];
   const from = Math.max(0, days.length - shown);
   const past = days.slice(from).map((day, offset): PeriodDay => {
@@ -88,7 +92,11 @@ export interface PeriodSummary {
 }
 
 /** 标题下面那几句：接下来回来多少，自己这一轮用了多少。各账号步调不一致时没有「一轮」，按近 7 天算。 */
-export function periodSummary(vendor: VendorPeriods, days: readonly PeriodDay[], now: number): PeriodSummary {
+export function periodSummary(
+  vendor: VendorPeriods,
+  days: readonly PeriodDay[],
+  now: number,
+): PeriodSummary {
   const coming = vendor.due
     .map((due) => ({ atMs: Date.parse(due.at), returns: due.returns }))
     .filter((due) => due.atMs > now && due.returns >= 0.5)
@@ -100,7 +108,10 @@ export function periodSummary(vendor: VendorPeriods, days: readonly PeriodDay[],
   return {
     used: vendor.used_percent,
     next: coming[0],
-    total: Math.min(100, coming.reduce((sum, due) => sum + due.returns, 0)),
+    total: Math.min(
+      100,
+      coming.reduce((sum, due) => sum + due.returns, 0),
+    ),
     mine:
       counted.length > 0
         ? {
@@ -120,7 +131,8 @@ export function barHeights(values: readonly (number | null | undefined)[], floor
 
 /** 先看自己用得最多的那家；都没用过就看第一家。 */
 export function startingVendor(vendors: readonly VendorPeriods[]): string {
-  const spent = (vendor: VendorPeriods) => (vendor.mine?.cost ?? []).reduce((sum, cost) => sum + cost, 0);
+  const spent = (vendor: VendorPeriods) =>
+    (vendor.mine?.cost ?? []).reduce((sum, cost) => sum + cost, 0);
   return vendors.reduce((best, vendor) => (spent(vendor) > spent(best) ? vendor : best)).vendor;
 }
 

@@ -10,7 +10,10 @@ import { useServiceStatus } from "./useServiceStatus";
  */
 export function usePublicPanels(
   subject: PublicSubject | null,
-  allowed: { quotaResets: boolean; resetPeriods: boolean } = { quotaResets: true, resetPeriods: true },
+  allowed: { quotaResets: boolean; resetPeriods: boolean } = {
+    quotaResets: true,
+    resetPeriods: true,
+  },
 ) {
   const [status, readStatus] = useServiceStatus(subject);
   const [resets, readResets] = useQuotaResets(allowed.quotaResets ? subject : null);

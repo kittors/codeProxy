@@ -411,7 +411,9 @@ export class DotEngine {
       const cell = sample ? pixelAt(sample, rect, x, y) : null;
       const glow = hueAt(palette.hues, this.hueOf(rect, x, y) / (HUE_STEPS - 1));
       // 起步时还是光的样子，走着走着才变成画面的颜色。
-      const rgb = cell ? mix(mix(palette.dot, glow, clamp01(level * 2.2)), cell, clamp01(k * 1.6)) : glow;
+      const rgb = cell
+        ? mix(mix(palette.dot, glow, clamp01(level * 2.2)), cell, clamp01(k * 1.6))
+        : glow;
       // 半调：浅底上越暗的地方点越大，深底上反过来；到最后都长满，连成一片。
       const luma = (rgb[0] * 0.299 + rgb[1] * 0.587 + rgb[2] * 0.114) / 255;
       const weight = palette.dark ? luma : 1 - luma;

@@ -13,7 +13,11 @@ const TIMELINE = typeof CSS !== "undefined" && CSS.supports?.("animation-timelin
  *
  * 只给鼠标和触控板用：触屏上系统自己的就是浮着的细条。位置跟着滚动时间线走，不支持的浏览器逐帧写。
  */
-export function PageScrollbar({ top = 0 }: { /** 轨道从哪里开始，给吸顶的栏让位。 */ top?: number }) {
+export function PageScrollbar({
+  top = 0,
+}: {
+  /** 轨道从哪里开始，给吸顶的栏让位。 */ top?: number;
+}) {
   const box = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {

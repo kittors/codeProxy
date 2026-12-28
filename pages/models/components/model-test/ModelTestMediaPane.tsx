@@ -12,7 +12,7 @@ import {
 } from "@features/media-stage";
 import { ModelTestInspector } from "./ModelTestInspector";
 import { ModelTestOutput, ProvenanceWarning, imageSource, sanitizeImageFormat } from "./ModelTestOutput";
-import { formatBytes } from "./modelTestModes";
+import { formatBytes, runningLabelKey } from "./modelTestModes";
 
 /**
  * 媒体模型（生图、生视频）测试弹窗的右栏。
@@ -106,9 +106,7 @@ export function ModelTestMediaPane({
   const canvas = {
     state,
     idleText: t(video ? "models_page.test_result_idle_video" : "models_page.test_result_idle_image"),
-    statusText: phase
-      ? t("models_page.test_running_phase", { phase })
-      : t("models_page.test_running"),
+    statusText: t(runningLabelKey(phase)),
     errorMessage: error ?? nothing ?? undefined,
     // 跑完以后用时写在画布下面那一行。
     elapsedLabel: running ? elapsedLabel : null,

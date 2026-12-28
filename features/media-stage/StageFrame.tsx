@@ -1,4 +1,10 @@
-import { useRef, type CSSProperties, type PointerEvent, type ReactNode, type RefObject } from "react";
+import {
+  useRef,
+  type CSSProperties,
+  type PointerEvent,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { Icon as SatinIcon } from "satin-ui/react";
 import { DotField, type DotFieldHandle } from "./DotField";
 import type { FieldMode, FieldMotion } from "./dotEngine";

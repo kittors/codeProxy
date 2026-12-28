@@ -11,7 +11,15 @@ import {
 
 const NOW = new Date(2026, 11, 28, 15).getTime();
 const days = Array.from({ length: 10 }, (_, index) => `2026-12-${19 + index}`);
-const ahead = ["2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03", "2027-01-04"];
+const ahead = [
+  "2026-12-29",
+  "2026-12-30",
+  "2026-12-31",
+  "2027-01-01",
+  "2027-01-02",
+  "2027-01-03",
+  "2027-01-04",
+];
 const zeros = () => days.map(() => 0);
 const vendor = (change: Partial<VendorPeriods> = {}): VendorPeriods => ({
   vendor: "openai",
@@ -24,14 +32,25 @@ const vendor = (change: Partial<VendorPeriods> = {}): VendorPeriods => ({
   mine: { requests: days.map(() => 2), tokens: zeros(), cost: days.map(() => 1) },
   ...change,
 });
-const answer = (one: VendorPeriods): ResetPeriods => ({ enabled: true, days, ahead, vendors: [one] });
+const answer = (one: VendorPeriods): ResetPeriods => ({
+  enabled: true,
+  days,
+  ahead,
+  vendors: [one],
+});
 const local = (day: number, hour: number) => new Date(2026, 11, day, hour).toISOString();
 
 describe("periodDays", () => {
   test("keeps the newest days, marks today, and puts the next seven after it", () => {
     const list = periodDays(answer(vendor()), vendor(), 4);
     expect(list.map((day) => day.key)).toEqual([...days.slice(-4), ...ahead]);
-    expect(list.map((day) => day.when).slice(0, 5)).toEqual(["past", "past", "past", "today", "ahead"]);
+    expect(list.map((day) => day.when).slice(0, 5)).toEqual([
+      "past",
+      "past",
+      "past",
+      "today",
+      "ahead",
+    ]);
     expect(list[3]).toMatchObject({ taken: 9, mine: { requests: 2, cost: 1 } });
     expect(list[4].taken).toBeNull();
     expect(new Date(list[7].dayMs).getFullYear()).toBe(2027);
@@ -111,11 +130,22 @@ test("the tallest day fills the lane and a little is still visible", () => {
 
 test("opens on the vendor I spend the most on", () => {
   const mine = (cost: number) => ({ requests: zeros(), tokens: zeros(), cost: [cost] });
-  const list = [vendor({ mine: undefined }), vendor({ vendor: "claude", mine: mine(3) }), vendor({ vendor: "grok", mine: mine(1) })];
+  const list = [
+    vendor({ mine: undefined }),
+    vendor({ vendor: "claude", mine: mine(3) }),
+    vendor({ vendor: "grok", mine: mine(1) }),
+  ];
   expect(startingVendor(list)).toBe("claude");
-  expect(startingVendor([vendor({ mine: undefined }), vendor({ vendor: "grok", mine: undefined })])).toBe("openai");
+  expect(
+    startingVendor([vendor({ mine: undefined }), vendor({ vendor: "grok", mine: undefined })]),
+  ).toBe("openai");
 });
 
 test("small shares keep a digit, tiny ones say so", () => {
-  expect([0, 0.4, 4.62, 62.4].map((value) => formatShare(value, "en"))).toEqual(["0%", "<1%", "4.6%", "62%"]);
+  expect([0, 0.4, 4.62, 62.4].map((value) => formatShare(value, "en"))).toEqual([
+    "0%",
+    "<1%",
+    "4.6%",
+    "62%",
+  ]);
 });
