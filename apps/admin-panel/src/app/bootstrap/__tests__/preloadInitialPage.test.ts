@@ -9,7 +9,11 @@ vi.mock("@code-proxy/api-client", () => ({ peekPersistedAuthSnapshot: () => mock
 vi.mock("@pages/registry", () => ({
   pageRoutes: [
     { path: "/login", auth: false },
-    { path: "/key-lookup", auth: false },
+    {
+      path: "/key-lookup",
+      auth: false,
+      redirects: [{ from: "/old-key-lookup", to: "/key-lookup", keepSearch: true }],
+    },
     { path: "/dashboard", auth: true, redirects: [{ from: "/", to: "/dashboard" }] },
     { path: "/runtime/request-logs", auth: true },
   ],
@@ -31,6 +35,7 @@ test.each([
   ["有登录态，打开登录页会被带去仪表盘", true, "/login", "/dashboard"],
   ["没有登录态，任何后台页都先到登录页", false, "/runtime/request-logs", "/login"],
   ["公开页不看登录态", false, "/key-lookup", "/key-lookup"],
+  ["公开页的旧地址也不会去预载登录页", false, "/old-key-lookup", "/old-key-lookup"],
 ])("%s", (_name, signedIn, pathname, expected) => {
   mocks.snapshot = signedIn ? { managementKey: "cps_x" } : null;
   preloadInitialPage(pathname);

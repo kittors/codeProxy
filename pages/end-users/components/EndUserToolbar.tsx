@@ -7,7 +7,7 @@ export type EndUserStatusFilter = "all" | "active" | "frozen";
 /** "all"、"custom"（单独设置）或某个模板 id。 */
 export type EndUserSourceFilter = string;
 
-/** 列表上方的筛选：按名称搜索，按状态、按权限来源（某个模板 / 单独设置）筛选。 */
+/** 列表上方的筛选：按名称搜索，按状态、按额度来源（某个模板 / 单独设置）筛选。 */
 export function EndUserToolbar({
   leading,
   search,

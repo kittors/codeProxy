@@ -8,7 +8,13 @@ import { Modal } from "../overlays/Modal";
 import { Button } from "../primitives/Button";
 import { ScrollFade } from "../primitives/ScrollFade";
 import { FilterPanel } from "./FilterPanel";
-import { selectedValues, writeValues, type FilterField, type FilterOption } from "./filterField";
+import {
+  selectedValues,
+  writeValues,
+  type FilterField,
+  type FilterOption,
+  type FilterRank,
+} from "./filterField";
 import "../layout/quiet.css";
 import "./filterBar.css";
 
@@ -27,6 +33,7 @@ export function FilterBar({
   leading,
   search,
   filters = [],
+  rank,
   end,
   onClear,
   className,
@@ -34,6 +41,8 @@ export function FilterBar({
   leading?: ReactNode;
   search?: { value: string; onChange: (value: string) => void; placeholder: string };
   filters?: readonly FilterField[];
+  /** 选项右边的数字能换着看（请求数、费用）时传；标了 ranked 的筛选才显示。 */
+  rank?: FilterRank;
   end?: ReactNode;
   /** 一次清掉全部筛选；不传就逐个清。几个筛选合在一个状态里的页面要传，免得互相覆盖。 */
   onClear?: () => void;
@@ -83,6 +92,7 @@ export function FilterBar({
       key={panel.only ?? ""}
       fields={shown}
       stacked={panel.sheet}
+      rank={rank}
       selectedOf={selectedOf}
       onPick={(field, values) => {
         pick(field, values);

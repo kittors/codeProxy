@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import { configApi, readConfigCapabilities, type ConfigCapabilities } from "@code-proxy/api-client";
+import {
+  apiClient,
+  configApi,
+  identityApi,
+  readConfigCapabilities,
+  type ConfigCapabilities,
+} from "@code-proxy/api-client";
 
 export type ConfigCapabilitiesState =
   | { status: "loading" }
@@ -7,7 +13,19 @@ export type ConfigCapabilitiesState =
   | { status: "error"; message: string };
 
 /**
- * 后端在 GET /config 里声明的能力。面板会自动更新到最新 release，旧后端也会拿到新面板，所以依赖新接口
+ * GET /config 要 tenant_settings.read，只管用户、渠道或收款的人没有这个权限，也得知道后端有什么功能。
+ * 所以登录会话先问 /auth/me（谁登录了都能读）；旧后端的 /auth/me 不带能力，再读 /config。
+ */
+async function loadCapabilities(): Promise<ConfigCapabilities> {
+  if (apiClient.usesLoginSession()) {
+    const me = await identityApi.me();
+    if (me.capabilities) return readConfigCapabilities(me);
+  }
+  return readConfigCapabilities(await configApi.getConfig());
+}
+
+/**
+ * 后端声明的能力（/auth/me，旧后端是 GET /config）。面板会自动更新到最新 release，旧后端也会拿到新面板，所以依赖新接口
  * 的页面和卡片要先在这里确认「后端声明了」，再发自己的请求，没声明就什么都不请求、也不渲染。
  *
  * 「没声明」和「读不到」不是一回事：前者是旧后端，永远不会好；后者是网络或权限问题，可以重试，
@@ -20,11 +38,10 @@ export function useConfigCapabilities(): ConfigCapabilitiesState & { reload: () 
   useEffect(() => {
     let cancelled = false;
     setState({ status: "loading" });
-    configApi
-      .getConfig()
-      .then((config) => {
+    loadCapabilities()
+      .then((capabilities) => {
         if (cancelled) return;
-        setState({ status: "ready", capabilities: readConfigCapabilities(config) });
+        setState({ status: "ready", capabilities });
       })
       .catch((error: unknown) => {
         if (cancelled) return;

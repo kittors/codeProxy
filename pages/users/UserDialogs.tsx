@@ -5,15 +5,15 @@ import type { UserIdentity } from "@code-proxy/api-client";
 import {
   Button,
   Callout,
+  CheckboxField,
   ConfirmModal,
   FormField,
   Modal,
-  MultiSelect,
   TextInput,
   useFormValidation,
-  type MultiSelectOption,
 } from "@code-proxy/ui";
 import { passwordRules } from "@features/identity-rules";
+import type { RoleOption } from "./userForm";
 
 /** 确认框里的「被操作的人」：显示名 + 等宽用户名，一眼认出是谁。 */
 function UserSubject({ name, username }: { name: string; username: string }) {
@@ -126,9 +126,9 @@ export function ResetPasswordModal({
 }
 
 /**
- * 设置用户角色。只列出当前操作者可以委托的角色（他自己拥有其全部权限的租户角色）；
- * 受保护的账号（自己、超级管理员、租户管理员）整组锁定，并在上方说明锁定原因——
- * 以前只是控件变灰，用户不知道为什么改不了。
+ * 设置成员的角色。只列出当前操作者可以委托的角色（他自己拥有其全部权限），每个都带一句说明；
+ * 至少要留一个——一个角色都没有的人登录后什么都看不到，想拦住他登录应该用「停用」。
+ * 改不了的账号整组锁定，并在上方说明原因。
  */
 export function SetRolesModal({
   user,
@@ -140,7 +140,7 @@ export function SetRolesModal({
 }: {
   user: UserIdentity | null;
   busy: boolean;
-  roleOptions: MultiSelectOption[];
+  roleOptions: RoleOption[];
   /** 不能修改时的原因；null 表示可以修改。 */
   lockedReason: string | null;
   onSubmit: (roleIds: string[]) => void;
@@ -148,6 +148,11 @@ export function SetRolesModal({
 }) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState<string[]>([]);
+  // 锁定时只列出他现在有的角色，剩下的反正也选不了。
+  const shown = lockedReason
+    ? roleOptions.filter((option) => user?.role_ids?.includes(option.value))
+    : roleOptions;
+  const empty = !lockedReason && draft.length === 0;
 
   useEffect(() => {
     if (user) setDraft([...(user.role_ids ?? [])]);
@@ -173,7 +178,7 @@ export function SetRolesModal({
             form="set-user-roles-form"
             variant="primary"
             loading={busy}
-            disabled={Boolean(lockedReason)}
+            disabled={Boolean(lockedReason) || empty}
           >
             {t("identity_admin.save_roles")}
           </Button>
@@ -185,7 +190,7 @@ export function SetRolesModal({
         className="space-y-4"
         onSubmit={(event) => {
           event.preventDefault();
-          if (lockedReason) return;
+          if (lockedReason || empty) return;
           onSubmit(draft);
         }}
       >
@@ -194,24 +199,34 @@ export function SetRolesModal({
             {lockedReason}
           </Callout>
         ) : null}
-        <FormField
-          label={t("identity_admin.roles")}
-          reserveMeta={false}
-          description={
-            roleOptions.length
-              ? t("identity_admin.user_roles_hint")
-              : t("identity_admin.user_roles_none_assignable")
-          }
-        >
-          <MultiSelect
-            options={roleOptions}
-            value={draft}
-            emptyLabel={t("identity_admin.no_role")}
-            selectAllLabel={t("identity_admin.no_role")}
-            disabled={Boolean(lockedReason)}
-            onChange={setDraft}
-          />
-        </FormField>
+        {!lockedReason && !roleOptions.length ? (
+          <Callout tone="neutral">{t("identity_admin.user_roles_none_assignable")}</Callout>
+        ) : null}
+        {shown.length ? (
+          <div role="group" aria-label={t("identity_admin.roles")} className="space-y-2">
+            {shown.map((option) => (
+              <CheckboxField
+                key={option.value}
+                checked={draft.includes(option.value)}
+                disabled={Boolean(lockedReason)}
+                label={option.label}
+                description={option.description}
+                onCheckedChange={(checked) =>
+                  setDraft((previous) =>
+                    checked
+                      ? [...previous, option.value]
+                      : previous.filter((id) => id !== option.value),
+                  )
+                }
+              />
+            ))}
+          </div>
+        ) : null}
+        {!lockedReason && roleOptions.length ? (
+          <p className={`text-xs ${empty ? "text-sn-warning" : "text-sn-label3"}`}>
+            {t(empty ? "identity_admin.roles_empty_hint" : "identity_admin.user_roles_hint")}
+          </p>
+        ) : null}
       </form>
     </Modal>
   );

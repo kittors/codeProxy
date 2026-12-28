@@ -30,6 +30,8 @@ export interface GridFilterOption {
   label: string;
   /** 这个取值当前命中的行数；有数时在筛选面板里画占比条。 */
   count?: number;
+  /** count 不是条数（比如金额）时怎么写；不给就按整数写。 */
+  countLabel?: string;
   icon?: ReactNode;
   /** 搜索时额外匹配的文字（例如别名、厂商名）。 */
   searchText?: string;

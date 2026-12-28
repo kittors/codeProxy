@@ -1,5 +1,6 @@
 export * from "./ChannelIdentityLabel";
 export * from "./requestLogGuard";
+export * from "./requestLogFacetRank";
 export * from "./requestLogKeyFilter";
 export * from "./requestLogsShared";
 export * from "./requestLogsRow";

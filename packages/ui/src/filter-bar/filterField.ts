@@ -6,6 +6,8 @@ export interface FilterOption {
   icon?: ReactNode;
   /** 选了它能看到多少条，写在选项右边。 */
   count?: number;
+  /** count 不是条数（比如金额）时怎么写；不给就按整数写。 */
+  countLabel?: string;
   /** 搜索时额外匹配的文字。 */
   searchText?: string;
 }
@@ -15,6 +17,16 @@ interface FieldBase {
   /** 筛的是什么：「服务商」「状态」。 */
   label: string;
   options: readonly FilterOption[];
+  /** 选项右边的数字跟着 FilterRank 换；页面负责换数字和重新排序。 */
+  ranked?: boolean;
+}
+
+/** 选项右边写哪个数、按哪个从多到少排，写在列表顶上当那一列的表头。 */
+export interface FilterRank {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: readonly { value: string; label: string }[];
 }
 
 /** 只能选一项。 */

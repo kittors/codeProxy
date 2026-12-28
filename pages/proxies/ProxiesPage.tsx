@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowRightLeft, CheckCircle2, Pencil, Plus, Share2, Trash2 } from "@code-proxy/ui/icons";
 import { formatApiError } from "@code-proxy/api-client";
+import { useCan } from "@app/providers/useCan";
 import {
   NO_SHARING_CAPABILITY,
   type ResourceSharingCapability,
@@ -53,6 +54,9 @@ import { useProxySharing } from "./useProxySharing";
 export function ProxiesPage() {
   const { t } = useTranslation();
   const { notify } = useToast();
+  const can = useCan();
+  const canWrite = can("proxies.write");
+  const canTest = can("proxies.test");
   const [entries, setEntries] = useState<ProxyPoolEntry[]>([]);
   const [loading, setLoading] = useState(true);
   // 读取失败写在表格里（给「重试」），不只弹一条会消失的提示。
@@ -103,7 +107,8 @@ export function ProxiesPage() {
   // 按 ID 在服务端检测：自有代理和平台共享代理都一样（共享代理的地址不下发到面板）。
   const refreshCheckResults = useCallback(
     async (ids: string[]) => {
-      if (!ids.length) return;
+      // 没有检测权限时不自动测延迟：每条都会被拒绝，整列变成一片「失败」。
+      if (!ids.length || !canTest) return;
 
       setCheckState((prev) => {
         const next = { ...prev };
@@ -132,7 +137,7 @@ export function ProxiesPage() {
         }),
       );
     },
-    [storeCheckResult, t],
+    [canTest, storeCheckResult, t],
   );
 
   const loadEntries = useCallback(async () => {
@@ -382,11 +387,13 @@ export function ProxiesPage() {
           </p>
         ),
       },
+      ...(canWrite || canTest || sharingManageable
+        ? [
       {
         id: "actions",
         header: t("proxies.actions"),
-        ...gridRowActionsColumn(sharingManageable ? 4 : 3),
-        cell: (entry) => {
+        ...gridRowActionsColumn(sharingManageable ? 4 : canWrite ? 3 : 1),
+        cell: (entry: ProxyPoolEntry) => {
           const result = checkState[entry.id];
           return (
             <GridRowActions
@@ -399,12 +406,14 @@ export function ProxiesPage() {
                   label: t("proxies.check_label", { name: entry.name }),
                   icon: result?.checking ? <BusyIcon /> : <CheckCircle2 />,
                   disabled: result?.checking,
+                  visible: canTest,
                   onClick: () => void checkEntry(entry),
                 },
                 {
                   key: "edit",
                   label: t("proxies.edit_label", { name: entry.name }),
                   icon: <Pencil />,
+                  visible: canWrite,
                   onClick: () => openEdit(entry),
                 },
                 {
@@ -419,7 +428,7 @@ export function ProxiesPage() {
                   label: t("proxies.switch_label", { name: entry.name }),
                   icon: <ArrowRightLeft />,
                   // 只有被覆盖的共享代理才有：不留空位，留了每行就多一个位置，删除会被挤进「更多」。
-                  visible: overriddenSharedKeys.has(proxyIdKey(entry.id)),
+                  visible: canWrite && overriddenSharedKeys.has(proxyIdKey(entry.id)),
                   onClick: () => setSwitchTarget(entry),
                 },
                 {
@@ -427,6 +436,7 @@ export function ProxiesPage() {
                   label: t("proxies.delete_label", { name: entry.name }),
                   icon: <Trash2 />,
                   destructive: true,
+                  visible: canWrite,
                   onClick: () => setDeleteTarget(entry),
                 },
               ]}
@@ -434,8 +444,12 @@ export function ProxiesPage() {
           );
         },
       },
+          ]
+        : []),
     ],
     [
+      canTest,
+      canWrite,
       checkEntry,
       checkState,
       egressKnown,
@@ -481,10 +495,12 @@ export function ProxiesPage() {
               }}
               busy={loading}
             />
-            <Button onClick={openCreate} variant="primary">
-              <Plus size={16} />
-              {t("proxies.add")}
-            </Button>
+            {canWrite ? (
+              <Button onClick={openCreate} variant="primary">
+                <Plus size={16} />
+                {t("proxies.add")}
+              </Button>
+            ) : null}
           </>
         }
       />
@@ -519,7 +535,7 @@ export function ProxiesPage() {
         <SharedProxiesSection
           entries={sharedEntries}
           checkState={checkState}
-          onCheck={checkSharedEntry}
+          onCheck={canTest ? checkSharedEntry : undefined}
           egress={showEgressColumn ? { listing: egressListing, known: egressKnown } : undefined}
         />
       ) : null}

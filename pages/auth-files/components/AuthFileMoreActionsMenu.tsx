@@ -14,6 +14,7 @@ import {
   normalizeProviderKey,
   resolveFileType,
 } from "@code-proxy/domain";
+import { useAuthFilePermissions } from "../hooks/useAuthFilePermissions";
 
 const REAUTHORIZABLE_PROVIDERS = new Set([
   "codex",
@@ -100,8 +101,13 @@ export function AuthFileMoreActionsMenu({
   downloadAuthFile,
 }: AuthFileMoreActionsMenuProps) {
   const { t } = useTranslation();
-  const showReauthorize = Boolean(onReauthorizeFile) && canReauthorizeAuthFile(file);
+  const { canWrite, canExport, canUseOAuth } = useAuthFilePermissions();
+  const showReauthorize =
+    canUseOAuth && Boolean(onReauthorizeFile) && canReauthorizeAuthFile(file);
+  const showShare = Boolean(onShareFiles) && !runtimeOnly;
   const showQuickReauthorize = showReauthorize && needsReauthorizeAuthFile(file);
+
+  if (!canWrite && !canExport && !showReauthorize && !showShare) return null;
 
   return (
     <>
@@ -143,31 +149,37 @@ export function AuthFileMoreActionsMenu({
                 <span>{t("auth_files.reauthorize")}</span>
               </DropdownMenu.Item>
             ) : null}
-            <DropdownMenu.Item onSelect={() => openTagsEditor(file)}>
-              <Tags size={16} />
-              <span>{t("auth_files.edit_tags")}</span>
-            </DropdownMenu.Item>
-            {onShareFiles && !runtimeOnly ? (
+            {canWrite ? (
+              <DropdownMenu.Item onSelect={() => openTagsEditor(file)}>
+                <Tags size={16} />
+                <span>{t("auth_files.edit_tags")}</span>
+              </DropdownMenu.Item>
+            ) : null}
+            {onShareFiles && showShare ? (
               <DropdownMenu.Item onSelect={() => onShareFiles([file.name])}>
                 <Share2 size={16} />
                 <span>{t("resource_sharing.share_action")}</span>
               </DropdownMenu.Item>
             ) : null}
-            <DropdownMenu.Item
-              disabled={clearStatusDisabled}
-              onSelect={() => void clearAuthFileStatus(file)}
-            >
-              {clearStatusBusy ? (
-                <BusyIcon label={t("common.loading")} />
-              ) : (
-                <CircleOff size={16} />
-              )}
-              <span>{t("auth_files.clear_status")}</span>
-            </DropdownMenu.Item>
-            <DropdownMenu.Item onSelect={() => void downloadAuthFile(file)}>
-              <Download size={16} />
-              <span>{t("auth_files.download")}</span>
-            </DropdownMenu.Item>
+            {canWrite ? (
+              <DropdownMenu.Item
+                disabled={clearStatusDisabled}
+                onSelect={() => void clearAuthFileStatus(file)}
+              >
+                {clearStatusBusy ? (
+                  <BusyIcon label={t("common.loading")} />
+                ) : (
+                  <CircleOff size={16} />
+                )}
+                <span>{t("auth_files.clear_status")}</span>
+              </DropdownMenu.Item>
+            ) : null}
+            {canExport ? (
+              <DropdownMenu.Item onSelect={() => void downloadAuthFile(file)}>
+                <Download size={16} />
+                <span>{t("auth_files.download")}</span>
+              </DropdownMenu.Item>
+            ) : null}
           </DropdownMenu.Content>
         </DropdownMenu.Portal>
       </DropdownMenu.Root>

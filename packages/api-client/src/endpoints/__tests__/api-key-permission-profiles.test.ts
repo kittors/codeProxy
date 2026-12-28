@@ -29,7 +29,7 @@ describe("apiKeyPermissionProfilesApi", () => {
     mocks.putRawText.mockReset();
   });
 
-  test("loads permission profiles from the management database endpoint", async () => {
+  test("loads quota templates from the management database endpoint", async () => {
     mocks.get.mockResolvedValue({
       "api-key-permission-profiles": [
         {
@@ -54,7 +54,7 @@ describe("apiKeyPermissionProfilesApi", () => {
     expect(mocks.getText).not.toHaveBeenCalled();
   });
 
-  test("replaces permission profiles through the management database endpoint", async () => {
+  test("replaces quota templates through the management database endpoint", async () => {
     mocks.put.mockResolvedValue({ applied_count: 2 });
 
     await expect(

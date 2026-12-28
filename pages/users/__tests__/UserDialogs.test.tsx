@@ -44,7 +44,7 @@ describe("CreateUserModal", () => {
 
     // 自动生成时没有密码框。
     expect(screen.queryByLabelText(/^Initial password$/)).toBeNull();
-    await user.click(screen.getByRole("button", { name: "New user" }));
+    await user.click(screen.getByRole("button", { name: "Add member" }));
     expect(onSubmit).not.toHaveBeenCalled();
 
     const username = screen.getByLabelText(/^Username/);
@@ -79,7 +79,7 @@ describe("CreateUserModal", () => {
     await user.type(screen.getByLabelText(/^Display name/), "Bob");
     await user.click(screen.getByRole("radio", { name: /^Set manually/ }));
     await user.type(screen.getByLabelText(/^Initial password\*?$/), "Valid-Password-1");
-    await user.click(screen.getByRole("button", { name: "New user" }));
+    await user.click(screen.getByRole("button", { name: "Add member" }));
 
     await waitFor(() =>
       expect(onSubmit).toHaveBeenCalledWith(
@@ -89,6 +89,85 @@ describe("CreateUserModal", () => {
     expect(screen.getByLabelText(/^Initial password\*?$/)).toHaveAccessibleDescription(
       /Rejected by the server policy\./,
     );
+  });
+});
+
+describe("roles when adding or changing a member", () => {
+  const roleOptions = [
+    { value: "r-ops", label: "User Operations", description: "Manages portal users." },
+    { value: "r-view", label: "Viewer", description: "Changes nothing." },
+  ];
+
+  beforeEach(async () => {
+    await i18n.changeLanguage("en");
+  });
+
+  test("a new member cannot be added without a role", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn(async (_form: CreateUserForm): Promise<string | null> => null);
+    render(
+      <CreateUserModal
+        open
+        busy={false}
+        showRoles
+        roleOptions={roleOptions}
+        onSubmit={onSubmit}
+        onClose={() => undefined}
+      />,
+    );
+    await user.type(screen.getByLabelText(/^Username/), "bob");
+    await user.type(screen.getByLabelText(/^Display name/), "Bob");
+    await user.click(screen.getByRole("button", { name: "Add member" }));
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(screen.getByText(/or they will see nothing after signing in/)).toBeInTheDocument();
+
+    // 每个角色都带一句说明，不用先去角色页查。
+    await user.click(screen.getByRole("radio", { name: /Viewer.*Changes nothing/ }));
+    await user.click(screen.getByRole("button", { name: "Add member" }));
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ roleIds: ["r-view"] })),
+    );
+  });
+
+  test("somebody who may not hand out any role can still add the account", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn(async (_form: CreateUserForm): Promise<string | null> => null);
+    render(
+      <CreateUserModal
+        open
+        busy={false}
+        showRoles
+        roleOptions={[]}
+        onSubmit={onSubmit}
+        onClose={() => undefined}
+      />,
+    );
+    expect(screen.getByText(/There is no role you may assign/)).toBeInTheDocument();
+    await user.type(screen.getByLabelText(/^Username/), "bob");
+    await user.type(screen.getByLabelText(/^Display name/), "Bob");
+    await user.click(screen.getByRole("button", { name: "Add member" }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled());
+  });
+
+  test("the last role cannot be taken away; disabling is suggested instead", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    render(
+      <SetRolesModal
+        user={makeUser({ role_ids: ["r-ops"], role_codes: ["tenant_operator"] })}
+        busy={false}
+        roleOptions={roleOptions}
+        lockedReason={null}
+        onSubmit={onSubmit}
+        onClose={() => undefined}
+      />,
+    );
+    await user.click(screen.getByRole("checkbox", { name: /User Operations/ }));
+    expect(screen.getByText(/disable the member instead/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save roles" })).toBeDisabled();
+    await user.click(screen.getByRole("checkbox", { name: /Viewer/ }));
+    await user.click(screen.getByRole("button", { name: "Save roles" }));
+    expect(onSubmit).toHaveBeenCalledWith(["r-view"]);
   });
 });
 
@@ -123,7 +202,7 @@ describe("user dialogs", () => {
       <SetRolesModal
         user={makeUser({ role_codes: ["tenant_admin"] })}
         busy={false}
-        roleOptions={[{ value: "r-1", label: "Operator" }]}
+        roleOptions={[{ value: "r-1", label: "Operator", description: "" }]}
         lockedReason="A tenant administrator's roles are protected and can't be changed here."
         onSubmit={() => undefined}
         onClose={() => undefined}
@@ -147,9 +226,9 @@ describe("user dialogs", () => {
       />,
     );
 
-    const dialog = screen.getByRole("dialog", { name: "Disable user" });
+    const dialog = screen.getByRole("dialog", { name: "Disable member" });
     expect(within(dialog).getByText("alice")).toBeInTheDocument();
     expect(within(dialog).getByText(/re-enable it from the list/)).toBeInTheDocument();
-    expect(within(dialog).getByRole("button", { name: "Disable user" })).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "Disable member" })).toBeInTheDocument();
   });
 });

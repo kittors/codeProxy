@@ -37,6 +37,8 @@ interface AuthFileDetailIdentityTabProps {
   selectIdentityFingerprintProfile: (profileKey: string) => Promise<void>;
   useIdentityFingerprintCLIPreferred: () => Promise<void>;
   deleteIdentityFingerprintProfile: (profileKey: string) => Promise<void>;
+  /** 没有写权限的人只看得到学到的指纹，换不了出站身份。 */
+  canWrite?: boolean;
 }
 
 const hasMeaningfulValue = (value: unknown): boolean =>
@@ -58,6 +60,7 @@ export function AuthFileDetailIdentityTab({
   selectIdentityFingerprintProfile,
   useIdentityFingerprintCLIPreferred,
   deleteIdentityFingerprintProfile,
+  canWrite = true,
 }: AuthFileDetailIdentityTabProps) {
   const { t } = useTranslation();
   const [viewedIdentityProfileKey, setViewedIdentityProfileKey] = useState("");
@@ -274,7 +277,7 @@ export function AuthFileDetailIdentityTab({
                   <Button
                     variant={isCliPreferred ? "secondary" : "ghost"}
                     size="xs"
-                    disabled={identityFingerprintSaving}
+                    disabled={identityFingerprintSaving || !canWrite}
                     onClick={() => void useIdentityFingerprintCLIPreferred()}
                   >
                     {isCliPreferred ? (
@@ -392,7 +395,7 @@ export function AuthFileDetailIdentityTab({
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 pt-1">
+              <div className={canWrite ? "flex flex-wrap items-center gap-2 pt-1" : "hidden"}>
                 <Button
                   variant={isViewedProfileSelected ? "secondary" : "primary"}
                   size="xs"

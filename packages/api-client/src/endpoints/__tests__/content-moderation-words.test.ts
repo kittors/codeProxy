@@ -103,7 +103,7 @@ describe("wordPolicyApi", () => {
   });
 });
 
-describe("wordPolicyApi for portal accounts", () => {
+describe("wordPolicyApi for portal users", () => {
   beforeEach(() => {
     for (const mock of Object.values(mocks)) mock.mockReset();
   });

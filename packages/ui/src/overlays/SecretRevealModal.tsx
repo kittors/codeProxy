@@ -29,6 +29,7 @@ export function SecretRevealModal({
   items,
   warning,
   closeText = "",
+  copyAllText = "",
   onClose,
 }: {
   open: boolean;
@@ -40,6 +41,8 @@ export function SecretRevealModal({
   items?: SecretRevealItem[];
   warning?: string;
   closeText?: string;
+  /** 多个值时「复制全部」按钮的文字。 */
+  copyAllText?: string;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -91,7 +94,7 @@ export function SecretRevealModal({
             {copiedAll
               ? t("common.copied", { defaultValue: "已复制" })
               : values.length > 1
-                ? t("common.copy_all", { defaultValue: "复制全部" })
+                ? copyAllText || t("common.copy_all", { defaultValue: "复制全部" })
                 : t("common.copy", { defaultValue: "复制" })}
           </Button>
           <Button variant="primary" onClick={onClose}>

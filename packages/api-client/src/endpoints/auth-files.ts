@@ -62,6 +62,11 @@ export const authFilesApi = {
   deleteAll: () => apiClient.delete("/auth-files", undefined, { params: { all: true } }),
   downloadText: (name: string) =>
     apiClient.getText("/auth-files/download", { params: { name }, timeoutMs: 60000 }),
+  /** 只有可编辑的设置，不带凭据；旧后端没有这个接口。 */
+  getSettings: (name: string) =>
+    apiClient.get<{ name: string; settings: Record<string, unknown> }>("/auth-files/settings", {
+      params: { name },
+    }),
   downloadBlob: (name: string) =>
     apiClient.getBlob("/auth-files/download", { params: { name }, timeoutMs: 60000 }),
   downloadFile: (name: string) =>
@@ -88,6 +93,8 @@ export const authFilesApi = {
     concurrency_limit?: number;
     codex_convergence_mode?: string;
     codex_service_tier?: string;
+    /** null 清除覆盖，回到全局设置。 */
+    disable_cooling?: boolean | null;
   }) => apiClient.patch("/auth-files/fields", payload),
 
   /**

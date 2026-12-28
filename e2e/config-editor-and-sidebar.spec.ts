@@ -243,7 +243,7 @@ test("Sidebar: single sidebar with folding sections, collapsed flyouts and accou
   await expect.poll(() => aside.evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(220);
 
   // 账号菜单：从侧边栏底部的账号行上方弹出，和语言菜单用同一套浮层表面。
-  const accountTrigger = aside.getByRole("button", { name: "Admin" });
+  const accountTrigger = aside.getByRole("button", { name: "Administrator" });
   const accountTriggerBox = await accountTrigger.boundingBox();
   await accountTrigger.click();
   const accountMenu = page.locator("[data-sidebar-account-menu='true']");

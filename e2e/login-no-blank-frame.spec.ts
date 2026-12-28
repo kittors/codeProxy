@@ -40,11 +40,9 @@ for (const colorScheme of ["light", "dark"] as const) {
     await mockEmptyAdminApi(page);
     // 后注册的脚本后执行：去掉上面写好的登录态，从登录页开始。
     await page.addInitScript(() => localStorage.removeItem("code-proxy-admin-auth"));
-    let meRequests = 0;
-    await page.route("**/v0/auth/me", async (route) => {
-      meRequests += 1;
-      await route.fallback();
-    });
+    // 登录接口已经给了账号信息，界面不该再等一次 /auth/me：这里一直不回，等它的话就到不了仪表盘。
+    // （仪表盘的卡片会自己读里面的后端能力，那不挡界面。）
+    await page.route("**/v0/auth/me", () => {});
     await page.route("**/v0/auth/login", (route) =>
       route.fulfill({
         status: 200,
@@ -89,7 +87,5 @@ for (const colorScheme of ["light", "dark"] as const) {
       frames.slice(start).filter((frame) => frame.covered === ""),
       `${frames.length - start} frames sampled`,
     ).toEqual([]);
-    // 登录接口已经给了账号信息，不该再为它多等一次往返。
-    expect(meRequests).toBe(0);
   });
 }

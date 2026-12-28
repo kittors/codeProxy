@@ -23,6 +23,8 @@ import type { ModelItem } from "../types";
  * 表头全选只管当前可见的行（见 ModelsPage 的 selectable）。
  */
 interface UseModelColumnsOptions {
+  /** 没有写权限时整列操作都不出现：启停、测试、编辑、删除都会被后端拒绝。 */
+  canWrite: boolean;
   canDeleteModels: boolean;
   onEditModel: (modelId: string) => void;
   onDeleteModel: (model: ModelItem) => void;
@@ -32,6 +34,7 @@ interface UseModelColumnsOptions {
 }
 
 export function useModelColumns({
+  canWrite,
   canDeleteModels,
   onEditModel,
   onDeleteModel,
@@ -201,11 +204,11 @@ export function useModelColumns({
           </div>
         ),
       },
-      {
+      ...(!canWrite ? [] : [{
         id: "actions",
         header: t("models_page.col_actions"),
         ...gridRowActionsColumn(actionSlots),
-        cell: (row) => {
+        cell: (row: ModelItem) => {
           const toggleLabel = row.enabled
             ? t("models_page.click_disable")
             : t("models_page.click_enable");
@@ -257,8 +260,8 @@ export function useModelColumns({
             />
           );
         },
-      },
+      }]),
     ],
-    [actionSlots, canDeleteModels, onDeleteModel, onEditModel, onTestModel, onToggleEnabled, t, togglingModelId],
+    [actionSlots, canDeleteModels, canWrite, onDeleteModel, onEditModel, onTestModel, onToggleEnabled, t, togglingModelId],
   );
 }

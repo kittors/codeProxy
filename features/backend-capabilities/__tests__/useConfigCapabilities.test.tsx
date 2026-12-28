@@ -4,16 +4,25 @@ import { useConfigCapabilities } from "@features/backend-capabilities";
 
 const mocks = vi.hoisted(() => ({
   getConfig: vi.fn<() => Promise<Record<string, unknown>>>(),
+  me: vi.fn<() => Promise<Record<string, unknown>>>(),
+  login: false,
 }));
 
 vi.mock("@code-proxy/api-client", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@code-proxy/api-client")>();
-  return { ...actual, configApi: { getConfig: mocks.getConfig } };
+  return {
+    ...actual,
+    apiClient: { usesLoginSession: () => mocks.login },
+    configApi: { getConfig: mocks.getConfig },
+    identityApi: { me: mocks.me },
+  };
 });
 
 describe("useConfigCapabilities", () => {
   beforeEach(() => {
     mocks.getConfig.mockReset();
+    mocks.me.mockReset();
+    mocks.login = false;
   });
 
   test("reports what GET /config declares, and nothing it does not", async () => {
@@ -25,6 +34,26 @@ describe("useConfigCapabilities", () => {
     if (result.current.status !== "ready") throw new Error("expected ready");
     expect(result.current.capabilities.alerts).toBe(true);
     expect(result.current.capabilities.poolCapacity).toBe(false);
+  });
+
+  test("a login session learns them without the permission GET /config takes", async () => {
+    mocks.login = true;
+    mocks.me.mockResolvedValue({ capabilities: { "portal-access": true } });
+    const { result } = renderHook(() => useConfigCapabilities());
+    await waitFor(() => expect(result.current.status).toBe("ready"));
+    if (result.current.status !== "ready") throw new Error("expected ready");
+    expect(result.current.capabilities.portalAccess).toBe(true);
+    expect(mocks.getConfig).not.toHaveBeenCalled();
+  });
+
+  test("an older backend whose /auth/me has none is asked through GET /config", async () => {
+    mocks.login = true;
+    mocks.me.mockResolvedValue({ user: {} });
+    mocks.getConfig.mockResolvedValue({ capabilities: { alerts: true } });
+    const { result } = renderHook(() => useConfigCapabilities());
+    await waitFor(() => expect(result.current.status).toBe("ready"));
+    if (result.current.status !== "ready") throw new Error("expected ready");
+    expect(result.current.capabilities.alerts).toBe(true);
   });
 
   test("an older backend that declares nothing is ready with every capability off", async () => {

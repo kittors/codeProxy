@@ -13,6 +13,7 @@ import {
 import type { AuthFileItem } from "@code-proxy/api-client";
 import { formatLatency } from "@features/provider-latency";
 import { canReauthorizeAuthFile } from "../components/AuthFileMoreActionsMenu";
+import { useAuthFilePermissions } from "./useAuthFilePermissions";
 import { AuthFileSuccessRateCell } from "../components/AuthFileSuccessRateCell";
 import { AuthFilePlanBadge } from "../components/AuthFilePlanBadge";
 import { AuthFileSubscriptionBadge } from "../components/AuthFileSubscriptionBadge";
@@ -116,6 +117,7 @@ export function useAuthFilesFilesPresentation({
 }: UseAuthFilesFilesPresentationOptions) {
   const resolveStickyDisplayPlanType = useStickyDisplayPlans();
   const { t, i18n } = useTranslation();
+  const { canExport, canSelect, canUseOAuth, canWrite } = useAuthFilePermissions();
 
   const translateQuotaText = useCallback((text: string) => translateQuotaLabel(t, text), [t]);
 
@@ -360,7 +362,7 @@ export function useAuthFilesFilesPresentation({
   );
 
   const fileColumns = useMemo<DataGridColumn<AuthFileItem>[]>(() => {
-    return [
+    const columns: DataGridColumn<AuthFileItem>[] = [
       {
         // 勾选列自己画：运行时虚拟账号没有文件、不能批量操作，那一行没有勾选框；
         // 表头勾选框只管当前页可勾选的行（DataGrid 的 selectable 还不支持逐行禁用）。
@@ -677,6 +679,7 @@ export function useAuthFilesFilesPresentation({
                   key: "tags",
                   label: t("auth_files.edit_tags"),
                   icon: <Tags size={16} />,
+                  visible: canWrite,
                   onClick: () => openTagsEditor(file),
                 },
                 {
@@ -692,7 +695,8 @@ export function useAuthFilesFilesPresentation({
                   key: "reauthorize",
                   label: t("auth_files.reauthorize"),
                   icon: <KeyRound size={16} />,
-                  visible: Boolean(onReauthorizeFile) && canReauthorizeAuthFile(file),
+                  visible:
+                    canUseOAuth && Boolean(onReauthorizeFile) && canReauthorizeAuthFile(file),
                   onClick: () => onReauthorizeFile?.(file),
                 },
                 {
@@ -703,7 +707,7 @@ export function useAuthFilesFilesPresentation({
                   ) : (
                     <Gauge size={16} />
                   ),
-                  visible: quotaProvider === "codex",
+                  visible: canWrite && quotaProvider === "codex",
                   disabled: resetCreditDisabled,
                   onClick: () => requestResetCredit(file),
                 },
@@ -711,6 +715,7 @@ export function useAuthFilesFilesPresentation({
                   key: "download",
                   label: t("auth_files.download"),
                   icon: <Download size={16} />,
+                  visible: canExport,
                   onClick: () => void downloadAuthFile(file),
                 },
               ]}
@@ -719,8 +724,15 @@ export function useAuthFilesFilesPresentation({
         },
       },
     ];
+    return columns.filter((column) =>
+      column.id === "select" ? canSelect : column.id === "enabled" ? canWrite : true,
+    );
   }, [
     allPageSelected,
+    canExport,
+    canSelect,
+    canUseOAuth,
+    canWrite,
     checkAuthFileConnectivity,
     connectivityState,
     cycleBudgetByAuthIndex,

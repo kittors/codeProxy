@@ -8,6 +8,8 @@ export interface PermissionTreeNode {
   kind: "directory" | "menu" | "button" | "embed" | "link" | "permission";
   label: string;
   description: string;
+  /** 给出去的后果，只有高危权限有。 */
+  risk?: string;
   permissionCodes: string[];
   children: PermissionTreeNode[];
 }
@@ -17,6 +19,7 @@ interface BuildPermissionTreeOptions {
   permissions: PermissionIdentity[];
   menuLabel: (menu: MenuIdentity) => string;
   permissionLabel: (permission: PermissionIdentity) => string;
+  permissionRisk: (permission: PermissionIdentity) => string;
   resourceLabel: (resource: string) => string;
 }
 
@@ -25,6 +28,7 @@ export function buildPermissionTree({
   permissions,
   menuLabel,
   permissionLabel,
+  permissionRisk,
   resourceLabel,
 }: BuildPermissionTreeOptions): PermissionTreeNode[] {
   const menuByCode = new Map(menus.map((menu) => [menu.code, menu]));
@@ -49,19 +53,22 @@ export function buildPermissionTree({
     }
   }
 
+  const permissionNode = (permission: PermissionIdentity): PermissionTreeNode => ({
+    id: `permission:${permission.code}`,
+    kind: "permission",
+    label: permissionLabel(permission),
+    description: permission.code,
+    risk: permissionRisk(permission),
+    permissionCodes: [permission.code],
+    children: [],
+  });
+
   const buildMenuNode = (menu: MenuIdentity): PermissionTreeNode | null => {
     const mapped = permissionsByMenu.get(menu.code) ?? [];
     const direct = mapped.filter((permission) => permission.code === menu.permission_code);
     const actions = mapped
       .filter((permission) => permission.code !== menu.permission_code)
-      .map((permission) => ({
-        id: `permission:${permission.code}`,
-        kind: "permission" as const,
-        label: permissionLabel(permission),
-        description: permission.code,
-        permissionCodes: [permission.code],
-        children: [],
-      }));
+      .map(permissionNode);
     const children = (childMenus.get(menu.code) ?? [])
       .map(buildMenuNode)
       .filter((node): node is PermissionTreeNode => node !== null);
@@ -94,14 +101,7 @@ export function buildPermissionTree({
       label: resourceLabel(resource),
       description: resource,
       permissionCodes: [],
-      children: resourcePermissions.map((permission) => ({
-        id: `permission:${permission.code}`,
-        kind: "permission",
-        label: permissionLabel(permission),
-        description: permission.code,
-        permissionCodes: [permission.code],
-        children: [],
-      })),
+      children: resourcePermissions.map(permissionNode),
     });
   }
   return roots;
@@ -207,6 +207,9 @@ export function PermissionTree({
               {node.label}
             </span>
             <span className="block truncate font-mono text-xs leading-4 text-sn-label3">{node.description}</span>
+            {node.risk ? (
+              <span className="mt-0.5 block text-xs leading-4 text-sn-warning">{node.risk}</span>
+            ) : null}
           </span>
         </div>
         {hasChildren ? (

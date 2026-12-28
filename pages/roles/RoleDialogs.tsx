@@ -10,6 +10,7 @@ import {
   EmptyState,
   FormField,
   Modal,
+  Select,
   Skeleton,
   TextInput,
   Textarea,
@@ -22,24 +23,39 @@ const ROLE_DESCRIPTION_MAX_BYTES = 1000;
 /** 字数提示按服务端的口径数：UTF-8 字节（Go 的 len），一个汉字算 3 个字节。 */
 const utf8Length = (value: string) => new TextEncoder().encode(value.trim()).length;
 
-export type RoleForm = { name: string; description: string };
-const emptyRoleForm = (): RoleForm => ({ name: "", description: "" });
+/** startFrom 是拿来当底子的角色 id，空串表示从空白开始。 */
+export type RoleForm = { name: string; description: string; startFrom: string };
 
-/** 新建角色：只填名称和描述，权限与成员在列表里分别配置（服务端创建时权限为空）。 */
+/** 新建角色：选一个现成的当底子、起个名字；权限在下一步里调。 */
 export function CreateRoleModal({
   open,
+  from,
+  roles,
+  roleName,
+  roleDescription,
+  isPartialCopy,
+  editsNext,
   busy,
   onSubmit,
   onClose,
 }: {
   open: boolean;
+  /** 从某一行点「复制一份再改」进来的那个角色。 */
+  from: RoleIdentity | null;
+  roles: RoleIdentity[];
+  roleName: (role: RoleIdentity) => string;
+  roleDescription: (role: RoleIdentity) => string;
+  /** 这个角色有带不过去的权限（操作者自己没有，或者只属于平台）。 */
+  isPartialCopy: (role: RoleIdentity) => boolean;
+  /** 建好后会接着打开权限编辑。 */
+  editsNext: boolean;
   busy: boolean;
   onSubmit: (form: RoleForm) => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
   const formRef = useRef<HTMLFormElement | null>(null);
-  const [form, setForm] = useState<RoleForm>(emptyRoleForm);
+  const [form, setForm] = useState<RoleForm>({ name: "", description: "", startFrom: "" });
   const validation = useFormValidation(form, {
     name: [rules.required(), rules.maxBytes(ROLE_NAME_MAX_BYTES)],
     description: [rules.maxBytes(ROLE_DESCRIPTION_MAX_BYTES)],
@@ -48,22 +64,32 @@ export function CreateRoleModal({
 
   useEffect(() => {
     if (!open) return;
-    setForm(emptyRoleForm());
+    setForm({
+      name: from ? t("identity_admin.copy_role_name", { name: roleName(from) }) : "",
+      description: "",
+      startFrom: from?.id ?? "",
+    });
     reset();
-  }, [open, reset]);
+  }, [from, open, reset, roleName, t]);
+
+  const source = roles.find((role) => role.id === form.startFrom);
 
   const submit = () => {
     if (!validation.validate()) {
       validation.focusFirstInvalid(formRef.current);
       return;
     }
-    onSubmit({ name: form.name.trim(), description: form.description.trim() });
+    onSubmit({
+      name: form.name.trim(),
+      description: form.description.trim(),
+      startFrom: form.startFrom,
+    });
   };
 
   return (
     <Modal
       open={open}
-      title={t("identity_admin.new_role")}
+      title={from ? t("identity_admin.copy_role") : t("identity_admin.new_role")}
       description={t("identity_admin.new_role_desc")}
       icon={<ShieldPlus />}
       size="md"
@@ -75,7 +101,7 @@ export function CreateRoleModal({
             {t("common.cancel")}
           </Button>
           <Button type="submit" form="create-role-form" variant="primary" loading={busy}>
-            {t("identity_admin.create_role")}
+            {editsNext ? t("identity_admin.create_role_next") : t("identity_admin.create_role")}
           </Button>
         </>
       }
@@ -90,6 +116,29 @@ export function CreateRoleModal({
           submit();
         }}
       >
+        <FormField
+          label={t("identity_admin.role_start_from")}
+          description={
+            source
+              ? [
+                  roleDescription(source),
+                  t("identity_admin.role_start_hint"),
+                  isPartialCopy(source) ? t("identity_admin.role_start_partial") : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")
+              : undefined
+          }
+        >
+          <Select
+            value={form.startFrom}
+            options={[
+              { value: "", label: t("identity_admin.role_start_blank") },
+              ...roles.map((role) => ({ value: role.id, label: roleName(role) })),
+            ]}
+            onChange={(startFrom) => setForm((previous) => ({ ...previous, startFrom }))}
+          />
+        </FormField>
         <FormField
           label={t("identity_admin.role_name")}
           required
@@ -126,7 +175,7 @@ export function CreateRoleModal({
 }
 
 /**
- * 角色权限树。受保护角色、或当前操作者没有「修改角色」权限时只能查看——以前只是底部按钮
+ * 角色权限树。系统自带的角色、或当前操作者没有「修改角色」权限时只能查看——以前只是底部按钮
  * 变成「关闭」、勾选框全灰，现在在树上方说明为什么只能看。
  */
 export function RolePermissionsModal({
@@ -303,12 +352,7 @@ export function AssignRoleUsersModal({
           <Button onClick={onClose} disabled={busy}>
             {t("common.cancel")}
           </Button>
-          <Button
-            variant="primary"
-            loading={busy}
-            disabled={Boolean(role?.system_protected)}
-            onClick={onSave}
-          >
+          <Button variant="primary" loading={busy} onClick={onSave}>
             {t("identity_admin.save_role_users")}
           </Button>
         </>

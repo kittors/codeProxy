@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { BusyIcon, rules, useFormValidation } from "@code-proxy/ui";
 import { KeyRound } from "@code-proxy/ui/icons";
 import { EntryTank } from "@features/portal-desk";
+import { PORTAL_PATH } from "@features/portal-links";
 
 /**
  * 自查页的入口：把 API Key 贴进水箱。不再先弹一个窗口，页面本身就是输入的地方。
@@ -36,7 +37,7 @@ export function KeyEntry({
         </p>
         <p>{t("portal_desk.entry.key_lead")}</p>
         <div className="dk-entry-links">
-          <Link to="/apikey-lookup" className="dk-link">
+          <Link to={PORTAL_PATH} className="dk-link">
             {t("portal_desk.entry.have_account")}
           </Link>
         </div>

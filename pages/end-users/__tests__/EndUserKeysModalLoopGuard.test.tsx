@@ -114,6 +114,8 @@ function renderModal() {
           user={account}
           catalog={[]}
           canWrite
+          canReveal
+          usageById
           onViewKeyUsage={vi.fn()}
           onClose={vi.fn()}
         />
@@ -138,7 +140,7 @@ async function choose(trigger: HTMLElement, option: string) {
   await userEvent.click(await screen.findByRole("option", { name: option }));
 }
 
-describe("a portal account's key editor and its loop protection", () => {
+describe("a portal user's key editor and its loop protection", () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await i18n.changeLanguage("en");

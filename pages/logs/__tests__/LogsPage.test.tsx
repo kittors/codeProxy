@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import i18n from "@code-proxy/i18n";
@@ -12,6 +12,11 @@ const mocks = vi.hoisted(() => ({
   clearLogs: vi.fn(),
   downloadErrorLog: vi.fn(),
   downloadRequestLogById: vi.fn(),
+  can: vi.fn((_permission: string) => true),
+}));
+
+vi.mock("@app/providers/AuthProvider", () => ({
+  useOptionalAuth: () => ({ can: mocks.can, state: {}, actions: {} }),
 }));
 
 vi.mock("@code-proxy/api-client", async (importOriginal) => {
@@ -43,6 +48,22 @@ describe("LogsPage", () => {
   afterEach(async () => {
     await i18n.changeLanguage("zh-CN");
     vi.clearAllMocks();
+  });
+
+  test("somebody who may only read the logs gets no clear button", async () => {
+    await i18n.changeLanguage("en");
+    mocks.fetchLogs.mockResolvedValue({ lines: ["one line"], "latest-timestamp": null });
+    const clear = { name: i18n.t("logs_page.clear") };
+
+    renderLogsPage();
+    expect(await screen.findByRole("button", clear)).toBeInTheDocument();
+    cleanup();
+
+    mocks.can.mockImplementation((permission) => permission === "system.logs.read");
+    renderLogsPage();
+    await waitFor(() => expect(mocks.fetchLogs).toHaveBeenCalledTimes(2));
+    expect(screen.queryByRole("button", clear)).not.toBeInTheDocument();
+    mocks.can.mockImplementation(() => true);
   });
 
   test("uses a backend-safe limit for the initial log fetch", async () => {

@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { CircleOff, Download, Power, Share2, Trash2, X, Zap } from "@code-proxy/ui/icons";
+import { useAuthFilePermissions } from "../hooks/useAuthFilePermissions";
 
 interface AuthFilesSelectionToolbarProps {
   selectedFileNames: string[];
@@ -33,6 +34,7 @@ export function AuthFilesSelectionToolbar({
   onShareSelection,
 }: AuthFilesSelectionToolbarProps) {
   const { t } = useTranslation();
+  const { canWrite, canExport } = useAuthFilePermissions();
   const open = selectedFileNames.length > 0;
   // 收起的那一下还写着刚才的数量，不先闪成 0。
   const last = useRef(selectedFileNames.length);
@@ -56,33 +58,39 @@ export function AuthFilesSelectionToolbar({
         {t("auth_files.batch_selected", { count })}
       </span>
       <span className="sn-sep shrink-0" aria-hidden="true" />
-      <button
-        type="button"
-        className="sn-bb"
-        onClick={() => onSetSelectionDisabled(names(), false)}
-        disabled={busy}
-      >
-        <Power size={16} aria-hidden="true" />
-        {t("auth_files.batch_enable")}
-      </button>
-      <button
-        type="button"
-        className="sn-bb"
-        onClick={() => onSetSelectionDisabled(names(), true)}
-        disabled={busy}
-      >
-        <CircleOff size={16} aria-hidden="true" />
-        {t("auth_files.batch_disable")}
-      </button>
-      <button
-        type="button"
-        className="sn-bb"
-        onClick={() => onDownloadSelection(names())}
-        disabled={busy}
-      >
-        <Download size={16} aria-hidden="true" />
-        {t("auth_files.batch_download_action", { count })}
-      </button>
+      {canWrite ? (
+        <>
+          <button
+            type="button"
+            className="sn-bb"
+            onClick={() => onSetSelectionDisabled(names(), false)}
+            disabled={busy}
+          >
+            <Power size={16} aria-hidden="true" />
+            {t("auth_files.batch_enable")}
+          </button>
+          <button
+            type="button"
+            className="sn-bb"
+            onClick={() => onSetSelectionDisabled(names(), true)}
+            disabled={busy}
+          >
+            <CircleOff size={16} aria-hidden="true" />
+            {t("auth_files.batch_disable")}
+          </button>
+        </>
+      ) : null}
+      {canExport ? (
+        <button
+          type="button"
+          className="sn-bb"
+          onClick={() => onDownloadSelection(names())}
+          disabled={busy}
+        >
+          <Download size={16} aria-hidden="true" />
+          {t("auth_files.batch_download_action", { count })}
+        </button>
+      ) : null}
       {onShareSelection ? (
         <button
           type="button"
@@ -94,7 +102,7 @@ export function AuthFilesSelectionToolbar({
           {t("resource_sharing.batch_share_action", { count })}
         </button>
       ) : null}
-      {onBatchWarmup ? (
+      {onBatchWarmup && canWrite ? (
         <button
           type="button"
           className="sn-bb"
@@ -105,15 +113,17 @@ export function AuthFilesSelectionToolbar({
           {t("antigravity_quota.warmup_batch_button", { count })}
         </button>
       ) : null}
-      <button
-        type="button"
-        className="sn-bb sn-bad"
-        onClick={() => onDeleteSelection(names())}
-        disabled={busy}
-      >
-        <Trash2 size={16} aria-hidden="true" />
-        {t("auth_files.batch_delete_action", { count })}
-      </button>
+      {canWrite ? (
+        <button
+          type="button"
+          className="sn-bb sn-bad"
+          onClick={() => onDeleteSelection(names())}
+          disabled={busy}
+        >
+          <Trash2 size={16} aria-hidden="true" />
+          {t("auth_files.batch_delete_action", { count })}
+        </button>
+      ) : null}
       <span className="sn-sep shrink-0" aria-hidden="true" />
       <button
         type="button"

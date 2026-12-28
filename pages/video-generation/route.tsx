@@ -13,6 +13,6 @@ export const videoGenerationRoute = {
   auth: true,
   layout: "dashboard",
   nav: { labelKey: "nav.videoGeneration" },
-  requiredPermission: "system.config.read",
+  requiredPermission: "video_generation.read",
   preload: preloadVideoGenerationPage,
 };

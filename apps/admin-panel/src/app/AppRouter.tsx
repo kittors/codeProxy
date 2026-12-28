@@ -17,10 +17,10 @@ import { Icon, SatinProvider } from "satin-ui/react";
 import { OnlineUpdateProvider } from "@features/online-update";
 import { ChunkLoadErrorBoundary } from "@/app/bootstrap/ChunkLoadErrorBoundary";
 import { dismissAppLoader } from "@/app/bootstrap/dismissAppLoader";
+import { ForbiddenRoute } from "@/app/ForbiddenRoute";
 import { FullPageFallback } from "@/app/bootstrap/FullPageFallback";
 import { pageRoutes, type PageRoute } from "@pages/registry";
 import { resolveLegacyLocation } from "@pages/routeResolution";
-import { ForbiddenPage } from "@pages/forbidden/ForbiddenPage";
 import { EmbedPage } from "@pages/embed/EmbedPage";
 
 /**
@@ -91,14 +91,14 @@ function AuthorizedPage({ route }: { route: PageRoute }) {
     !route.requiredPermission ||
     can(route.requiredPermission) ||
     (route.requiredAnyPermissions?.some((p) => can(p)) ?? false);
-  if (!allowed) return readyRoute(<ForbiddenPage />);
-  if (!menuChainEnabled(state.principal?.menus, route.path)) return readyRoute(<ForbiddenPage />);
+  if (!allowed) return readyRoute(<ForbiddenRoute />);
+  if (!menuChainEnabled(state.principal?.menus, route.path)) return readyRoute(<ForbiddenRoute />);
   return readyRoute(route.element);
 }
 
 function AuthorizedEmbedPage({ path }: { path: string }) {
   const { state } = useAuth();
-  if (!menuChainEnabled(state.principal?.menus, path)) return readyRoute(<ForbiddenPage />);
+  if (!menuChainEnabled(state.principal?.menus, path)) return readyRoute(<ForbiddenRoute />);
   return readyRoute(<EmbedPage />);
 }
 
@@ -122,13 +122,18 @@ function StaleRoutePage() {
   );
 }
 
+/** 公开页的旧地址。付款返回、已保存的链接会带查询串，要原样带过去。 */
+function PublicRedirect({ to, keepSearch }: { to: string; keepSearch?: boolean }) {
+  const { search, hash } = useLocation();
+  return <Navigate to={keepSearch ? { pathname: to, search, hash } : to} replace />;
+}
+
 /** Must render Routes itself so embed <Route>s are direct children of <Routes>. */
 function AuthenticatedRoutes() {
   const { state, can } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const routes = pageRoutes;
-  const publicRoutes = routes.filter((r) => !r.auth);
   const authStandaloneRoutes = routes.filter((r) => r.auth && r.layout === "standalone");
   const authDashboardRoutes = routes.filter((r) => r.auth && r.layout === "dashboard");
   const embedMenus = useMemo(
@@ -172,12 +177,6 @@ function AuthenticatedRoutes() {
       enabled={state.isAuthenticated && !state.isRestoring && can("system.status.read")}
     >
       <Routes location={routeLocation}>
-        {/* 公开页的旧地址：目标在 AppRouter 顶层，不经这里的布局，照旧用 <Navigate>。 */}
-        {publicRoutes.flatMap((route) =>
-          (route.redirects ?? []).map((rd) => (
-            <Route key={rd.from} path={rd.from} element={<Navigate to={rd.to} replace />} />
-          )),
-        )}
         <Route path="/login" element={<Navigate to="/dashboard" replace />} />
         <Route element={<ProtectedRoute />}>
           {authStandaloneRoutes.map((route) => (
@@ -242,6 +241,16 @@ export function AppRouter() {
                     {standalonePublicRoutes.map((route) => (
                       <Route key={route.path} path={route.path} element={readyRoute(route.element)} />
                     ))}
+                    {/* 公开页的旧地址在这里就换掉：门户用户没有后台会话，不该先等一次会话恢复。 */}
+                    {publicRoutes.flatMap((route) =>
+                      (route.redirects ?? []).map((rd) => (
+                        <Route
+                          key={rd.from}
+                          path={rd.from}
+                          element={<PublicRedirect to={rd.to} keepSearch={rd.keepSearch} />}
+                        />
+                      )),
+                    )}
                     <Route element={<AuthSession />}>
                       {loginRoute ? (
                         <Route

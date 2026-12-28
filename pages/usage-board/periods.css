@@ -320,8 +320,7 @@
   }
 
   .ub-periods .ub-period-curve,
-  .ub-periods .ub-period-now,
-  .ub-periods .ub-period-early {
+  .ub-periods .ub-period-now {
     display: none;
   }
 
@@ -382,32 +381,6 @@
 
   .ub-period[data-cut-left] > .ub-period-text {
     inset-inline-start: 1.75rem;
-  }
-}
-
-.ub-period-early {
-  position: absolute;
-  inset: 0.25rem 0.25rem auto auto;
-  color: var(--sn-label2);
-}
-
-/* 图标画出来时给它让位；总览里窄于 4.25rem 的格子不画图标。 */
-@container (min-width: 4.25rem) {
-  .ub-period[data-early] > .ub-period-text {
-    inset-inline-end: 1.375rem;
-  }
-}
-
-@container (min-width: 3.25rem) {
-  .ub-history .ub-period[data-early] > .ub-period-text {
-    inset-inline-end: 1.375rem;
-  }
-}
-
-/* 百分比和图标放不下时只留百分比，提前重置写在悬停提示里。更窄的格子没有文字，图标照常显示。 */
-@container (min-width: 1.875rem) and (max-width: 3.25rem) {
-  .ub-period-early {
-    display: none;
   }
 }
 

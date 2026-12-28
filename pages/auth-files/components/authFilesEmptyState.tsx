@@ -10,14 +10,15 @@ export function authFilesEmptyState(
   {
     labels,
     hasFiles,
+    canAdd,
     onClear,
-  }: { labels: readonly string[]; hasFiles: boolean; onClear: () => void },
+  }: { labels: readonly string[]; hasFiles: boolean; canAdd: boolean; onClear: () => void },
 ): GridEmptyState {
   if (labels.length === 0 || !hasFiles) {
     return {
       scene: "folder",
       title: t("auth_files_page.no_files"),
-      description: t("auth_files_page.no_files_desc"),
+      description: canAdd ? t("auth_files_page.no_files_desc") : undefined,
     };
   }
   return {

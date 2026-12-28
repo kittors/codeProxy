@@ -190,7 +190,7 @@ describe("endUsersApi", () => {
     expect(mocks.get).toHaveBeenCalledWith("/end-users/user-1/api-keys/key-1/secret");
   });
 
-  test("the portal account view says whether the backend serves portal privacy masking, only when explicitly true", async () => {
+  test("the portal user view says whether the backend serves portal privacy masking, only when explicitly true", async () => {
     const get = vi.spyOn(portalApi.client, "get");
     get.mockResolvedValueOnce({ user: { id: "u1" }, capabilities: { "access-policy": true, "privacy-masking": true } });
     get.mockResolvedValueOnce({ user: { id: "u1" }, capabilities: { "privacy-masking": "true" } });

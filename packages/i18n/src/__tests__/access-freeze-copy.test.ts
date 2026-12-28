@@ -88,7 +88,7 @@ describe("access freeze copy", () => {
 });
 
 describe("access freeze names", () => {
-  test("the request log's hints send the reader to the page the panel really calls Portal Accounts", () => {
+  test("the request log's hints send the reader to the page the panel really calls Portal Users", () => {
     for (const [name, resource] of LOCALES) {
       const page = String(resolve(resource, "end_users.title"));
       for (const key of [
@@ -98,15 +98,15 @@ describe("access freeze names", () => {
         expect(String(resolve(resource, key)), `${name}: ${key}`).toContain(page);
       }
     }
-    expect(en.end_users.title).toBe("Portal Accounts");
-    expect(zhCN.end_users.title).toBe("门户账号");
+    expect(en.end_users.title).toBe("Portal Users");
+    expect(zhCN.end_users.title).toBe("门户用户");
   });
 
   test("the refusal's hint says the gateway does not retry on another account, and who loses access", () => {
     expect(zhCN.error_detail.hint.upstream_content_refusal).toContain("不会换号重试");
-    expect(zhCN.error_detail.hint.upstream_content_refusal).toContain("没有门户账号的 Key");
+    expect(zhCN.error_detail.hint.upstream_content_refusal).toContain("没有门户用户的 Key");
     expect(en.error_detail.hint.upstream_content_refusal).toContain("does not retry");
-    expect(en.error_detail.hint.upstream_content_refusal).toContain("no portal account owns it");
+    expect(en.error_detail.hint.upstream_content_refusal).toContain("no portal user owns it");
   });
 
   test("an upstream the operator named is never named to the user: it reads as 'other upstream'", () => {

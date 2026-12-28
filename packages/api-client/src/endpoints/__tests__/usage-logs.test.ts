@@ -379,4 +379,26 @@ describe("usage logs api", () => {
     expect(query.getAll("client_name")).toEqual(["claude-code", "__unknown__"]);
     expect(query.get("client_names_empty")).toBe("1");
   });
+
+  test("reads what every filter value comes to, and tells a backend without totals apart", async () => {
+    const { usageApi } = await import("@code-proxy/api-client/endpoints/usage");
+    getMock.mockResolvedValue({
+      filters: {
+        totals: {
+          models: { "gpt-5": { requests: 12, cost: 3.5 }, odd: 7, partial: { requests: "3" } },
+          channels: null,
+        },
+      },
+      stats: {},
+    });
+    expect((await usageApi.getUsageLogs({})).filters.totals).toEqual({
+      api_key_ids: {},
+      models: { "gpt-5": { requests: 12, cost: 3.5 }, partial: { requests: 3, cost: 0 } },
+      channels: {},
+      client_names: {},
+    });
+
+    getMock.mockResolvedValue({ filters: { models: ["gpt-5"] }, stats: {} });
+    expect((await usageApi.getUsageLogs({})).filters.totals).toBeUndefined();
+  });
 });

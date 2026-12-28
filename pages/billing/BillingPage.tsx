@@ -56,7 +56,7 @@ function BillingTabs() {
 function BillingWorkspace({ tab, onTab }: TabState) {
   const { t } = useTranslation();
   const auth = useOptionalAuth();
-  const canWrite = auth?.can("tenant_settings.write") ?? true;
+  const canWrite = auth?.can("billing.write") ?? true;
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [initialTarget, setInitialTarget] = useState<{

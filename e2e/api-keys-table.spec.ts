@@ -535,7 +535,7 @@ test("API Keys: the pinned action column stays put while dragging the horizontal
   expect(state.actionsCellBorderLeft).toBe("0px");
 });
 
-test("Portal Accounts: dark hover keeps the start-pinned columns opaque above scrolled content", async ({
+test("Portal Users: dark hover keeps the start-pinned columns opaque above scrolled content", async ({
   page,
 }) => {
   // 表格已按 spec §8 在 1280px 放下全部列；这里用 1120px 窄桌面视口产生横向滚动，以验证左侧冻结列悬停不透明。
@@ -603,7 +603,7 @@ test("Portal Accounts: dark hover keeps the start-pinned columns opaque above sc
   expect(state.accountHitColumn).toBe("account");
 });
 
-test("Portal Accounts: the start-pinned columns stay at the left edge while scrolling", async ({
+test("Portal Users: the start-pinned columns stay at the left edge while scrolling", async ({
   page,
 }) => {
   // 表格已按 spec §8 在 1280px 放下全部列；这里用 1120px 窄桌面视口产生横向滚动，以验证左侧冻结列贴边与阴影。
@@ -706,7 +706,7 @@ test("Portal Accounts: the start-pinned columns stay at the left edge while scro
   expect(atEnd?.scrollLeft).toBe(atEnd?.maxScrollLeft);
 });
 
-test("Portal Accounts: the pinned account column carries its edge with it while resizing", async ({
+test("Portal Users: the pinned account column carries its edge with it while resizing", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 2048, height: 1180 });

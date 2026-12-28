@@ -21,6 +21,7 @@ import {
   type DataGridColumn,
   type SearchableSelectOption,
 } from "@code-proxy/ui";
+import { useAuthFilePermissions } from "../hooks/useAuthFilePermissions";
 import type { AuthFilesUploadProgress } from "@pages/auth-files/hooks/useAuthFilesFileActions";
 import type {
   AuthFileModelOwnerGroup,
@@ -133,6 +134,7 @@ export function AuthFilesFilesTab(props: AuthFilesFilesTabProps) {
     safePage,
     setPage,
   } = props;
+  const { canWrite } = useAuthFilePermissions();
 
   const { t } = useTranslation();
   const [modelOwnerDialogOpen, setModelOwnerDialogOpen] = useState(false);
@@ -375,6 +377,7 @@ export function AuthFilesFilesTab(props: AuthFilesFilesTabProps) {
   );
   const filesEmpty = authFilesEmptyState(t, {
     hasFiles: filesLength > 0,
+    canAdd: canWrite,
     labels: [
       normalizedFilter !== "all" ? `${t("auth_files.col_type")}：${normalizedFilter}` : "",
       normalizedTagFilter ? `${t("auth_files.tag_filter")}：${normalizedTagFilter}` : "",

@@ -770,7 +770,7 @@ describe("ApiKeysPage", () => {
     );
   });
 
-  test("applies the selected permission config when creating an API key", async () => {
+  test("applies the selected quota template when creating an API key", async () => {
     state.permissionProfiles = [
       {
         id: "standard",
@@ -803,7 +803,7 @@ describe("ApiKeysPage", () => {
     await userEvent.click(screen.getByRole("button", { name: /new key/i }));
     await userEvent.type(screen.getAllByPlaceholderText(/team-a/i).at(-1)!, "Profile Key");
 
-    const profileSelect = screen.getByRole("combobox", { name: /permission config/i });
+    const profileSelect = screen.getByRole("combobox", { name: /quota template/i });
     await userEvent.click(profileSelect);
     await userEvent.click(await screen.findByRole("option", { name: /standard/i }));
 

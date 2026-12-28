@@ -2,6 +2,7 @@ import { pickCacheRateFields, type CacheRateFields } from "@code-proxy/domain/us
 import { apiClient } from "../client/client";
 import type { UsageData, ChartDataResponse, EntityStatsResponse } from "../dto/types";
 import { readUsageLogsCapabilities, type UsageLogsCapabilities } from "./usageLogsCapabilities";
+import { readUsageLogsFacetTotals, type UsageLogsFacetTotals } from "./usageLogsFacetTotals";
 
 export interface UsageExportPayload {
   version?: number;
@@ -470,6 +471,7 @@ export const usageApi = {
         client_name_counts: isNumberRecord(filters?.client_name_counts)
           ? filters.client_name_counts
           : {},
+        totals: readUsageLogsFacetTotals(filters?.totals),
       },
       stats: {
         total: resp?.stats?.total ?? 0,
@@ -714,6 +716,8 @@ export interface UsageLogsResponse {
     /** Agent facet; "__unknown__" stands for requests without a client name. */
     client_names: string[];
     client_name_counts: Record<string, number>;
+    /** Requests and cost of every value of the long facets; absent on an older backend. */
+    totals?: UsageLogsFacetTotals;
   };
   stats: {
     total: number;
@@ -737,6 +741,7 @@ type UsageLogsFilterPayload = {
   guard_kinds?: unknown;
   client_names?: unknown;
   client_name_counts?: unknown;
+  totals?: unknown;
 };
 
 type UsageLogsPayload = {

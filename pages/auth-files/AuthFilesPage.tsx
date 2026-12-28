@@ -57,6 +57,7 @@ export function AuthFilesPage() {
   // tenants never see the Identity tab even though the API allows them.
   const identityFingerprintEnabled = auth?.can("auth_files.read") ?? true;
   const canReadProxies = auth?.can("proxies.read") ?? true;
+  const canReadModels = auth?.can("models.read") ?? true;
   const oauthExcludedEnabled = auth?.state.principal
     ? auth.state.principal.effective_tenant.type === "system"
     : true;
@@ -263,8 +264,8 @@ export function AuthFilesPage() {
   }, [filter, page, search, statusFilter, tagFilter]);
 
   useEffect(() => {
-    void loadModelOwnerGroups();
-  }, [loadModelOwnerGroups]);
+    if (canReadModels) void loadModelOwnerGroups();
+  }, [canReadModels, loadModelOwnerGroups]);
 
   const updateFilter = useCallback((value: string) => {
     setFilter(value);
@@ -740,6 +741,7 @@ export function AuthFilesPage() {
         oauthExcludedEnabled={oauthExcludedEnabled}
         oauthConfig={oauthConfig}
         detail={detail}
+        downloadAuthFile={downloadAuthFile}
         identityFingerprintEnabled={identityFingerprintEnabled}
         loadModelOwnerGroups={loadModelOwnerGroups}
         modelOwnerGroupsLoading={modelOwnerGroupsLoading}
