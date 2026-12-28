@@ -8,6 +8,7 @@ import {
   CodeBlock,
   DataGrid,
   PageHeader,
+  SectionHeader,
   surface,
   Tabs,
   TabsContent,
@@ -88,8 +89,7 @@ export function VideoGenerationPageContent() {
 
         <div
           data-testid={disabled ? "video-generation-disabled-state" : undefined}
-          className={disabled ? "space-y-4 opacity-60" : "space-y-4"}
-          aria-disabled={disabled}
+          className="space-y-4"
         >
           <Card title={t("video_generation.call_title")}>
             <div className="space-y-4">
@@ -108,24 +108,19 @@ export function VideoGenerationPageContent() {
                 {VIDEO_ENDPOINT_DOCS.map((entry) => (
                   <TabsContent key={entry.mode} value={entry.mode} className="mt-4">
                     <div className="space-y-4">
-                      <div className="space-y-2">
-                        <div className="flex flex-wrap items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <h4 className="text-sm font-semibold leading-5 text-sn-label">
-                              {t(`video_generation.${entry.titleKey}`)}
-                            </h4>
-                            <p className="mt-1 text-xs leading-4 text-sn-label3">
-                              {t(`video_generation.${entry.descriptionKey}`)}
-                            </p>
-                          </div>
-                          <div className="flex max-w-full items-center gap-2 font-mono text-xs text-sn-label2">
+                      <SectionHeader
+                        as="h4"
+                        title={t(`video_generation.${entry.titleKey}`)}
+                        description={t(`video_generation.${entry.descriptionKey}`)}
+                        actions={
+                          <span className="flex max-w-full min-w-0 items-center gap-2 font-mono text-xs text-sn-label2">
                             <span className="rounded bg-sn-subtle px-2 py-0.5 font-semibold text-sn-label">
                               {entry.method}
                             </span>
                             <span className="truncate">{entry.path}</span>
-                          </div>
-                        </div>
-                      </div>
+                          </span>
+                        }
+                      />
 
                       <div className="space-y-3">
                         <CodeBlock code={entry.curl} label="curl" />
@@ -228,7 +223,7 @@ function SpecTable({
   return (
     <div
       data-testid="video-generation-spec-card"
-      className={`overflow-hidden p-4 ${surface({ radius: "xl" })}`}
+      className={`overflow-hidden px-4 pt-4 pb-1 ${surface({ radius: "xl" })}`}
     >
       <h4 className="text-base font-semibold leading-6 text-sn-label">{title}</h4>
       <div className="mt-3">

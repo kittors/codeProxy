@@ -99,18 +99,3 @@ export function useTip(placement: "top" | "bottom" = "top") {
   );
   return { show, hide, bubble };
 }
-
-/** 高度从 0 展开；收起后仍占着 DOM 的内容对读屏和键盘隐藏。 */
-export function Unfold({ open, children }: { open: boolean; children: ReactNode }) {
-  return (
-    <div
-      className={[
-        "grid transition-[grid-template-rows,opacity] duration-300 ease-[var(--sn-ease-out)] motion-reduce:transition-none",
-        open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
-      ].join(" ")}
-      inert={!open}
-    >
-      <div className="min-h-0 overflow-hidden">{children}</div>
-    </div>
-  );
-}

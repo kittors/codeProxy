@@ -361,7 +361,7 @@ test.describe("内部滚动区的上下渐隐", () => {
     await scrollTo(cards, 120);
     await expect.poll(() => fadeState(cards)).toMatchObject({ top: true, bottom: true });
 
-    await page.getByRole("combobox", { name: "状态" }).click();
+    await page.getByRole("combobox", { name: "自动刷新" }).click();
     const listbox = page.getByRole("listbox").first();
     await expect(listbox).toBeVisible();
     const insideMask = await listbox.evaluate(

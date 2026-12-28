@@ -366,7 +366,7 @@ function RecommendationDetail({
     return (
       <div className={[DETAIL_BOX, "grid place-items-center"].join(" ")}>
         <EmptyState
-          icon={<Fingerprint size={20} aria-hidden />}
+          scene="idle"
           title={t("identity_fingerprint.recommend_detail_empty")}
         />
       </div>

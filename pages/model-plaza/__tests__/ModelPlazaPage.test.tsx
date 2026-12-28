@@ -112,7 +112,7 @@ describe("ModelPlazaPage", () => {
     expect(mocks.apiGet).toHaveBeenCalledWith("/model-path-availability");
   });
 
-  test("filters available models by vendor tab and search", async () => {
+  test("filters available models by vendor and search", async () => {
     mocks.apiGet.mockImplementation((path: string) => {
       if (path === "/auth-group-model-owner-mappings") return Promise.resolve({ items: [] });
       if (path === "/models/configured-availability") {
@@ -160,13 +160,14 @@ describe("ModelPlazaPage", () => {
     expect(screen.getByText("$10")).toBeInTheDocument();
     expect(screen.getByText("$0.25")).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("tab", { name: /qwen/i }));
+    await userEvent.click(screen.getByRole("button", { name: "Vendor" }));
+    await userEvent.click(screen.getByRole("option", { name: /qwen/i }));
 
     expect(screen.getByText("qwen3.5-plus")).toBeInTheDocument();
     expect(screen.queryByText("gpt-5.4")).not.toBeInTheDocument();
     expect(screen.queryByText("deepseek-chat")).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("tab", { name: /all/i }));
+    await userEvent.click(screen.getByRole("button", { name: "Clear Vendor filter" }));
     await userEvent.type(screen.getByPlaceholderText(/search models/i), "deepseek");
 
     expect(screen.getByText("deepseek-chat")).toBeInTheDocument();
@@ -424,7 +425,7 @@ describe("ModelPlazaPage", () => {
     expect(screen.queryByText("grok-composer-2.5-fast")).not.toBeInTheDocument();
   });
 
-  test("pins vendor tabs with sticky styles and keeps page overflow open", async () => {
+  test("keeps page overflow open so sticky descendants work", async () => {
     mocks.apiGet.mockImplementation((path: string) => {
       if (path === "/auth-group-model-owner-mappings") return Promise.resolve({ items: [] });
       if (path === "/models/configured-availability") {
@@ -443,19 +444,6 @@ describe("ModelPlazaPage", () => {
     const { container } = renderPage();
 
     expect(await screen.findByText("gpt-5.4")).toBeInTheDocument();
-    const sticky = screen.getByTestId("model-plaza-tabs-sticky");
-    expect(sticky.className).toMatch(/(?:^|\s)sticky(?:\s|$)/);
-    expect(sticky.className).toMatch(/(?:^|\s)top-0(?:\s|$)/);
-    // no full-width outer chrome bar (border / solid page paint / blur)
-    expect(sticky.className).not.toMatch(/border-b/);
-    expect(sticky.className).not.toMatch(/backdrop-blur/);
-    expect(sticky.className).not.toMatch(/bg-\[var\(--pl-bg\)\]/);
-    expect(sticky.className).not.toMatch(/bg-white/);
-    // TabsList keeps its default gray pill track — an opaque token, because the sticky
-    // bar has no backdrop of its own and a translucent track would show rows scrolling under it.
-    const tabList = screen.getByRole("tablist", { name: /filter by vendor/i });
-    expect(tabList.className).not.toMatch(/!bg-transparent/);
-    expect(tabList.className).toMatch(/(?:^|\s)bg-sn-sunken(?:\s|$)/);
     // overflow-x-hidden on an ancestor computes overflow-y as auto and breaks sticky
     expect(container.firstElementChild?.className ?? "").not.toMatch(/overflow-x-hidden/);
   });

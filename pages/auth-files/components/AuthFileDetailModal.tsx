@@ -370,7 +370,7 @@ export function AuthFileDetailModal({
       }
     >
       {!detailFile ? (
-        <EmptyState title={t("auth_files.view_auth_file")} />
+        <EmptyState fill title={t("auth_files.view_auth_file")} />
       ) : (
         <div className="flex min-h-0 flex-1 flex-col">
           <AuthFileStatusAlert quotaState={quotaState} file={detailFile} />

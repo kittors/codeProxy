@@ -19,7 +19,8 @@ import {
   ScrollFade,
   surface,
   type DataGridColumn,
-  SectionLoader,
+  SkeletonGroup,
+  SkeletonSettings,
 } from "@code-proxy/ui";
 import { PermissionGate } from "@app/providers/PermissionGate";
 
@@ -120,7 +121,12 @@ export function ProtectionPolicyTab({ status, onPolicySaved }: ProtectionPolicyT
   };
 
   if (loading || !policy) {
-    return <SectionLoader />;
+    return (
+      <SkeletonGroup label={t("common.loading")} className="space-y-4">
+        <SkeletonSettings rows={["switch", "input", "input", "input"]} />
+        <SkeletonSettings rows={["switch", "input"]} />
+      </SkeletonGroup>
+    );
   }
 
   const lockdownBlocked = !status?.trusted || status?.self_allowed === false;

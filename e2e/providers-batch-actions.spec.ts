@@ -28,6 +28,11 @@ const isOff = (kind: ProviderKind, row: ProviderRow) =>
 
 const bar = (page: Page) => page.getByRole("toolbar", { name: "批量操作" });
 const card = (page: Page, name: string) => page.getByRole("checkbox", { name: new RegExp(name) });
+/** 「全选」收在页头的「更多」菜单里。 */
+const selectAll = async (page: Page) => {
+  await page.getByTestId("providers-batch-actions").getByRole("button", { name: /^更多/ }).click();
+  await page.getByRole("menuitem", { name: "全选", exact: true }).click();
+};
 
 for (const { kind, path } of PROVIDER_TABS) {
   test(`${kind}：批量条只给支持的操作，停用、启用、导出、删除都对`, async ({ page }) => {
@@ -100,7 +105,7 @@ test("Ollama Cloud：全选后批量刷新用量，没填 Cookie 的两条跳过
   await expect.poll(() => backend.usageQueries.length).toBe(5); // 进页面自动查的一轮
   backend.usageQueries.length = 0;
 
-  await page.getByRole("button", { name: "全选" }).click();
+  await selectAll(page);
   await bar(page).getByRole("button", { name: "刷新用量" }).click();
   await expect(
     page.getByText("已刷新 5 条配置的用量。另有 2 条没填控制台 Cookie，已跳过。"),
@@ -131,7 +136,7 @@ for (const viewport of [
     await page.setViewportSize(viewport);
     await mockProvidersBackend(page);
     await openProvidersTab(page, "ollama-cloud");
-    await page.getByRole("button", { name: "全选" }).click();
+    await selectAll(page);
     await expect(bar(page)).toBeVisible();
     await page
       .getByTestId("providers-tab-scroll")

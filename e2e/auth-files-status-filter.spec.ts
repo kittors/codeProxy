@@ -66,7 +66,8 @@ test("status filter can narrow AI accounts down to the enabled ones", async ({ p
   const cards = page.getByTestId("auth-files-cards").locator("section");
   await expect(cards).toHaveCount(3);
 
-  await page.getByRole("combobox", { name: "状态" }).click();
+  await page.getByRole("button", { name: "筛选", exact: true }).click();
+  await page.getByRole("tab", { name: "状态" }).click();
   const enabledOption = page.getByRole("option", { name: /已启用/ });
   await expect(enabledOption).toBeVisible();
   await enabledOption.click();

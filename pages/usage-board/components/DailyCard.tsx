@@ -1,7 +1,6 @@
-import { useMemo, useState, type CSSProperties } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button, Card, EmptyState, NumberFlow, SegmentedControl } from "@code-proxy/ui";
-import { Gauge, X } from "@code-proxy/ui/icons";
+import { Card, EmptyState, SegmentedControl } from "@code-proxy/ui";
 import {
   BOARD_METRICS,
   accountBoard,
@@ -18,18 +17,15 @@ import {
   type MetricSummary,
   type OpenBook,
 } from "../model/board";
-import { dayFacts, rangeFacts } from "../model/facts";
-import {
-  dayTitle,
-  formatCost,
-  formatCount,
-  formatMetric,
-  formatShare,
-  formatSuccess,
-} from "../model/format";
+import { rangeFacts } from "../model/facts";
+import { formatCost, formatCount, formatShare, formatSuccess, spanTitle } from "../model/format";
+import { coarsen, daySpans } from "../model/spans";
+import { whoTable } from "../model/whoTable";
 import { TipFacts, hueStyle, metricHue, useTip, windowName, type TipRow } from "./boardParts";
-import { DayMatrix, RowIcon } from "./DayMatrix";
+import { DayMatrix } from "./DayMatrix";
 import { MetricStrip } from "./MetricStrip";
+import { WhoDialog } from "./WhoDialog";
+import { WhoPanel } from "./WhoPanel";
 
 const NOTHING: BoardSelection = { row: null, day: null };
 const WEEK_SECONDS = 604_800;
@@ -40,11 +36,17 @@ export function DailyCard({
   isDark,
   canSeeConsumers,
   nameOf,
+  onOpen,
+  resetKey,
 }: {
   book: OpenBook;
   isDark: boolean;
   canSeeConsumers: boolean;
   nameOf: (name: string) => string;
+  /** 打开单个账号的详情。 */
+  onOpen: (subject: string) => void;
+  /** 筛选变了就回到第一页。 */
+  resetKey: string;
 }) {
   const { t, i18n } = useTranslation();
   const tip = useTip();
@@ -70,20 +72,29 @@ export function DailyCard({
   const [pickedDimension, setDimension] = useState<BoardDimension>("accounts");
   const dimension = canSeeConsumers ? pickedDimension : "accounts";
   const [selection, setSelection] = useState<BoardSelection>(NOTHING);
+  const [listing, setListing] = useState(false);
 
   const board = useMemo(
     () => (dimension === "accounts" ? boards[metric] : consumerBoard(book, metric)),
     [boards, book, dimension, metric],
   );
+  const spans = useMemo(() => daySpans(board.days.length), [board.days.length]);
+  const byWeek = spans.length < board.days.length;
+  const chart = useMemo(() => coarsen(board, spans), [board, spans]);
   // 换了服务商或指标后，选中的那一行可能已经不在：回到「全部」，不留一个看不见的筛选。
   const row = board.rows.find((item) => item.id === selection.row) ?? null;
   const picked: BoardSelection = {
     row: row?.id ?? null,
-    day: selection.day !== null && selection.day < board.days.length ? selection.day : null,
+    day: selection.day !== null && selection.day < spans.length ? selection.day : null,
   };
+  const span = picked.day === null ? null : spans[picked.day];
   const items = useMemo(
-    () => breakdown(book, dimension, metric, { row: picked.row, day: picked.day }),
-    [book, dimension, metric, picked.row, picked.day],
+    () => breakdown(book, dimension, metric, { row: picked.row, span }),
+    [book, dimension, metric, picked.row, span],
+  );
+  const roster = useMemo(
+    () => (listing ? whoTable(book, dimension, metric, { row: picked.row, span }) : []),
+    [listing, book, dimension, metric, picked.row, span],
   );
 
   const labelOf = (item: Pick<BoardRow, "kind" | "label" | "id">) =>
@@ -92,12 +103,28 @@ export function DailyCard({
         ? t("usage_board.other_channels")
         : t("usage_board.unnamed_caller")
       : nameOf(item.label);
-  const labelOfItem = (item: BreakdownItem) =>
-    item.kind === "other"
-      ? dimension === "accounts"
-        ? t("usage_board.unnamed_caller")
-        : t("usage_board.other_channels")
-      : nameOf(item.label);
+  const labelOfItem = useCallback(
+    (item: Pick<BreakdownItem, "kind" | "label">) =>
+      item.kind === "other"
+        ? dimension === "accounts"
+          ? t("usage_board.unnamed_caller")
+          : t("usage_board.other_channels")
+        : nameOf(item.label),
+    [dimension, nameOf, t],
+  );
+  /** 从名单里点一个：换到它那一头，看它用了哪些账号（或谁在用它）。 */
+  const pivot = (item: Pick<BreakdownItem, "id" | "kind">) => {
+    if (item.kind === "other") return;
+    const other = dimension === "accounts" ? "consumers" : "accounts";
+    // 一个账号有几个周额度时，图上是几行：选它的第一行。
+    const target =
+      other === "consumers"
+        ? item.id
+        : boards[metric].rows.find((entry) => entry.id.split("|")[0] === item.id)?.id;
+    setDimension(other);
+    setSelection({ row: target ?? null, day: picked.day });
+    setListing(false);
+  };
 
   // 匀速线只在大家的主额度都是一周一轮时才有意义。
   const weekly =
@@ -108,13 +135,10 @@ export function DailyCard({
   const hue = metricHue(metric, isDark);
 
   const describe = (target: BoardRow | null, day: number | null) => {
-    const facts =
-      day !== null
-        ? dayFacts(book, dimension, target, day)
-        : target
-          ? rangeFacts(book, dimension, target)
-          : null;
-    if (!facts) return null;
+    if (!target && day === null) return null;
+    // 图上的行可能是一周一格的平均，数字要从每天的那份里取。
+    const source = target ? (board.rows.find((item) => item.id === target.id) ?? null) : null;
+    const facts = rangeFacts(book, dimension, source, day === null ? null : spans[day]);
     const rows: TipRow[] = [];
     if (facts.share !== null) {
       rows.push({
@@ -139,7 +163,7 @@ export function DailyCard({
     const date =
       day === null
         ? t("usage_board.breakdown.last_days", { count: board.days.length })
-        : dayTitle(board.days[day], i18n.language);
+        : spanTitle(board.days, spans[day], i18n.language);
     const several = target?.window && target.id.includes("|") ? windowName(t, target.window) : null;
     return (
       <TipFacts
@@ -148,7 +172,7 @@ export function DailyCard({
         rows={rows}
         note={
           facts.share === null && facts.requests > 0 && target?.kind !== "other"
-            ? t(day === null ? "usage_board.no_reading" : "usage_board.no_reading_note")
+            ? t(day === null || byWeek ? "usage_board.no_reading" : "usage_board.no_reading_note")
             : dimension === "consumers" && target
               ? t("usage_board.estimate_note")
               : undefined
@@ -157,16 +181,34 @@ export function DailyCard({
     );
   };
 
+  const who = t(
+    dimension === "accounts" ? "usage_board.breakdown.consumers" : "usage_board.breakdown.accounts",
+  );
+  const scope = [
+    row
+      ? labelOf(row)
+      : t(
+          dimension === "accounts"
+            ? "usage_board.breakdown.all_accounts"
+            : "usage_board.breakdown.all_consumers",
+        ),
+    span
+      ? spanTitle(board.days, span, i18n.language)
+      : t("usage_board.breakdown.last_days", { count: board.days.length }),
+  ];
+
   return (
-    <Card
-      title={t("usage_board.daily.title")}
-      description={t(
-        dimension === "accounts"
-          ? "usage_board.daily.desc_accounts"
-          : "usage_board.daily.desc_consumers",
-      )}
-      actions={
-        canSeeConsumers ? (
+    <Card>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <p className="min-w-0 flex-1 basis-72 text-sm text-sn-label3">
+          {t(
+            dimension === "accounts"
+              ? "usage_board.daily.desc_accounts"
+              : "usage_board.daily.desc_consumers",
+          )}
+          {byWeek ? <span>{t("usage_board.daily.by_week")}</span> : null}
+        </p>
+        {canSeeConsumers ? (
           <SegmentedControl
             size="sm"
             ariaLabel={t("usage_board.dimension_aria")}
@@ -180,9 +222,8 @@ export function DailyCard({
               { value: "consumers", label: t("usage_board.by_consumer") },
             ]}
           />
-        ) : undefined
-      }
-    >
+        ) : null}
+      </div>
       <MetricStrip
         summaries={summaries}
         metric={metric}
@@ -192,14 +233,16 @@ export function DailyCard({
       />
       {board.rows.length === 0 ? (
         <EmptyState
-          icon={<Gauge size={20} aria-hidden="true" />}
           title={t("usage_board.daily.empty")}
           description={t("usage_board.daily.empty_desc")}
         />
       ) : (
         <div className={canSeeConsumers ? "ub-daily" : undefined} style={hueStyle(hue)}>
           <DayMatrix
-            board={board}
+            board={chart}
+            spans={spans}
+            days={board.days}
+            countKnown={board.totals.filter((value) => value !== null).length}
             metric={metric}
             pace={metric === "share" && weekly ? 100 / 7 : null}
             selection={picked}
@@ -208,36 +251,34 @@ export function DailyCard({
             onPoint={tip.show}
             onLeave={tip.hide}
             nameOf={labelOf}
+            resetKey={`${resetKey}|${dimension}|${metric}`}
           />
           {canSeeConsumers ? (
-            <Breakdown
+            <WhoPanel
               items={items}
               metric={metric}
-              title={t(
-                dimension === "accounts"
-                  ? "usage_board.breakdown.consumers"
-                  : "usage_board.breakdown.accounts",
-              )}
-              scope={[
-                row
-                  ? labelOf(row)
-                  : t(
-                      dimension === "accounts"
-                        ? "usage_board.breakdown.all_accounts"
-                        : "usage_board.breakdown.all_consumers",
-                    ),
-                picked.day === null
-                  ? t("usage_board.breakdown.last_days", { count: board.days.length })
-                  : dayTitle(board.days[picked.day], i18n.language),
-              ]}
+              title={who}
+              scope={scope}
               unit={
                 metric !== "share"
                   ? undefined
-                  : picked.day === null
-                    ? t("usage_board.breakdown.share_per_day")
-                    : t("usage_board.metric.share")
+                  : span && span.from === span.to
+                    ? t("usage_board.metric.share")
+                    : t("usage_board.breakdown.share_per_day")
               }
+              pickHint={t(
+                dimension === "accounts"
+                  ? "usage_board.breakdown.pick_consumer"
+                  : "usage_board.breakdown.pick_account",
+              )}
               nameOf={labelOfItem}
+              onPick={pivot}
+              onList={() => setListing(true)}
+              onOpen={
+                dimension === "accounts" && row?.kind === "account"
+                  ? () => onOpen(row.id.split("|")[0])
+                  : undefined
+              }
               onClear={
                 picked.row !== null || picked.day !== null ? () => setSelection(NOTHING) : undefined
               }
@@ -246,95 +287,17 @@ export function DailyCard({
         </div>
       )}
       {tip.bubble}
+      <WhoDialog
+        open={listing}
+        onClose={() => setListing(false)}
+        rows={roster}
+        metric={metric}
+        title={who}
+        scope={scope.join(", ")}
+        hue={hue}
+        nameOf={labelOfItem}
+        onPick={pivot}
+      />
     </Card>
-  );
-}
-
-const TOP = 8;
-
-/** 选中的账号（或日期）是谁用的；没选时是全部。条长按第一名归一，后面写数值和占比。 */
-function Breakdown({
-  items,
-  metric,
-  title,
-  scope,
-  unit,
-  nameOf,
-  onClear,
-}: {
-  items: BreakdownItem[];
-  metric: BoardMetric;
-  title: string;
-  scope: string[];
-  /** 占额度时数字本身已经是百分比，写明是什么的百分比，后面不再跟一个占比。 */
-  unit?: string;
-  nameOf: (item: BreakdownItem) => string;
-  onClear?: () => void;
-}) {
-  const { t } = useTranslation();
-  const [all, setAll] = useState(false);
-  const shown = all ? items : items.slice(0, TOP);
-  const top = items[0]?.value ?? 0;
-  return (
-    <aside className="ub-breakdown" aria-live="polite">
-      <div className="flex min-h-7 items-center justify-between gap-2">
-        <h4 className="text-sm font-semibold text-sn-label">{title}</h4>
-        {onClear ? (
-          <Button size="sm" variant="ghost" onClick={onClear}>
-            <X size={14} aria-hidden="true" />
-            {t("usage_board.breakdown.clear")}
-          </Button>
-        ) : null}
-      </div>
-      <p className="mb-3 flex flex-wrap gap-x-2 text-xs text-sn-label3">
-        {scope.map((text) => (
-          <span key={text} className="min-w-0 truncate">
-            {text}
-          </span>
-        ))}
-        {unit ? <span className="ml-auto">{unit}</span> : null}
-      </p>
-      {items.length === 0 ? (
-        <p className="py-6 text-center text-sm text-sn-label3">
-          {t("usage_board.breakdown.empty")}
-        </p>
-      ) : (
-        <ol className="space-y-3">
-          {shown.map((item) => (
-            <li key={item.id} className="ub-share-row">
-              <span className="flex items-center gap-2 text-xs">
-                <RowIcon row={item} />
-                <span className="min-w-0 flex-1 truncate text-sn-label" title={item.hint}>
-                  {nameOf(item)}
-                </span>
-                <span className="font-semibold text-sn-label tabular-nums">
-                  <NumberFlow value={item.value} format={(value) => formatMetric(metric, value)} />
-                </span>
-                {unit ? null : (
-                  <span className="w-9 text-right text-sn-label3 tabular-nums">
-                    {formatShare(item.fraction * 100)}
-                  </span>
-                )}
-              </span>
-              <span aria-hidden="true" className="ub-share-bar">
-                <span style={{ "--w": top > 0 ? item.value / top : 0 } as CSSProperties} />
-              </span>
-            </li>
-          ))}
-        </ol>
-      )}
-      {items.length > TOP ? (
-        <Button
-          size="sm"
-          variant="ghost"
-          className="mt-2"
-          onClick={() => setAll((value) => !value)}
-        >
-          {all
-            ? t("usage_board.daily.fewer")
-            : t("usage_board.daily.all_rows", { count: items.length })}
-        </Button>
-      ) : null}
-    </aside>
   );
 }

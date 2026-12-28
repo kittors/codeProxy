@@ -113,21 +113,21 @@ export function VendorIcon({
 }: {
   modelId: string;
   size?: number;
-  /** 当图标放置在恒定深色容器（如代码台）内时传 "dark"，避免浅色模式下单色图标落黑隐形。 */
-  surface?: "auto" | "dark";
+  /** 图标下面的底色不跟着明暗走时指定：代码台恒定深色传 "dark"，纸面恒定浅色传 "light"。 */
+  surface?: "auto" | "dark" | "light";
 }) {
   const prefix = getVendorPrefix(modelId);
   const icons = prefix ? VENDOR_ICONS[prefix] : null;
   if (!icons) return null;
-  if (surface === "dark") {
+  if (surface !== "auto") {
     return (
       <img
-        src={icons.dark}
+        src={icons[surface]}
         alt=""
         width={size}
         height={size}
         style={{ width: size, height: size }}
-        className={INVERT_IN_DARK.has(prefix) ? "shrink-0 object-contain invert" : "shrink-0 object-contain"}
+        className={surface === "dark" && INVERT_IN_DARK.has(prefix) ? "shrink-0 object-contain invert" : "shrink-0 object-contain"}
       />
     );
   }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Edit3, Plus, RefreshCw, Search, Shuffle, Trash2 } from "@code-proxy/ui/icons";
+import { Edit3, Plus, Trash2 } from "@code-proxy/ui/icons";
 import {
   apiClient,
   channelGroupsApi,
@@ -12,13 +12,13 @@ import {
 } from "@code-proxy/api-client";
 import {
   Button,
-  Card,
   ConfirmModal,
   DataGrid,
+  FilterBar,
   GridRowActions,
   ModelIcon,
+  RefreshButton,
   Tag,
-  TextInput,
   gridRowActionsColumn,
   useToast,
   type DataGridColumn,
@@ -245,92 +245,71 @@ export function VirtualModelsPanel() {
 
   return (
     <>
-      <Card
-        title={t("models_page.virtual.title")}
-        description={t("models_page.virtual.description")}
-        // 撑满页面剩余高度、表格铺满卡片（fill）：行少、为空、加载中都是同一个框，不随行数伸缩。
-        className="flex flex-col overflow-hidden md:min-h-0 md:flex-1"
-        bodyClassName="relative flex min-h-0 flex-1 flex-col"
-        actions={
-          <div className="flex flex-wrap items-center justify-end gap-2">
-            <TextInput
-              size="sm"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder={t("models_page.virtual.search")}
-              aria-label={t("models_page.virtual.search")}
-              className="!w-48"
-              startAdornment={<Search size={14} className="text-sn-label3" />}
-            />
+      <FilterBar
+        className="mb-3"
+        search={{ value: search, onChange: setSearch, placeholder: t("models_page.virtual.search") }}
+        end={
+          <>
+            <RefreshButton onClick={() => void reload()} busy={loading} />
             {canEdit ? (
               <Button
                 variant="primary"
-                size="sm"
                 onClick={() => setDraft(toDraft())}
                 disabled={loading || !snapshot || atLimit}
-                aria-label={t("models_page.virtual.add")}
                 title={
                   atLimit
                     ? t("models_page.virtual.at_limit", { max: MAX_VIRTUAL_MODELS })
-                    : t("models_page.virtual.add")
+                    : undefined
                 }
               >
-                <Plus size={14} />
+                <Plus size={16} aria-hidden="true" />
+                {t("models_page.virtual.add")}
               </Button>
             ) : null}
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => void reload()}
-              disabled={loading}
-              aria-label={t("models_page.refresh")}
-              title={t("models_page.refresh")}
-            >
-              <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
-            </Button>
-          </div>
+          </>
         }
-      >
-        <DataGrid<RoutingVirtualModel>
-          id="virtual-models"
-          label={t("models_page.virtual.title")}
-          fill
-          frame={false}
-          rows={filtered}
-          columns={columns}
-          rowKey={(vm) => vm.name}
-          loading={loading && !snapshot}
-          error={loadError}
-          onRetry={() => void reload()}
-          empty={
-            search
-              ? {
-                  title: t("models_page.virtual.no_results"),
-                  description: t("common.grid_filters_in_effect"),
-                  details: (
-                    <Tag>{t("common.grid_search_chip", { query: search.trim() })}</Tag>
-                  ),
-                  action: (
-                    <Button size="sm" onClick={() => setSearch("")}>
-                      {t("common.grid_clear_filters")}
+      />
+      <p className="mb-3 shrink-0 text-xs leading-5 text-sn-label3">
+        {t("models_page.virtual.description")}
+      </p>
+      <DataGrid<RoutingVirtualModel>
+        id="virtual-models"
+        label={t("models_page.virtual.title")}
+        fill
+        rows={filtered}
+        columns={columns}
+        rowKey={(vm) => vm.name}
+        loading={loading && !snapshot}
+        error={loadError}
+        onRetry={() => void reload()}
+        empty={
+          search
+            ? {
+                title: t("models_page.virtual.no_results"),
+                description: t("common.grid_filters_in_effect"),
+                details: (
+                  <Tag>{t("common.grid_search_chip", { query: search.trim() })}</Tag>
+                ),
+                action: (
+                  <Button size="sm" onClick={() => setSearch("")}>
+                    {t("common.grid_clear_filters")}
+                  </Button>
+                ),
+              }
+            : {
+                scene: "route",
+                title: t("models_page.virtual.empty_title"),
+                description: t("models_page.virtual.empty_description"),
+                action:
+                  canEdit && snapshot ? (
+                    <Button variant="primary" size="sm" onClick={() => setDraft(toDraft())}>
+                      <Plus size={14} />
+                      {t("models_page.virtual.add")}
                     </Button>
-                  ),
-                }
-              : {
-                  icon: <Shuffle aria-hidden="true" />,
-                  title: t("models_page.virtual.empty_title"),
-                  description: t("models_page.virtual.empty_description"),
-                  action:
-                    canEdit && snapshot ? (
-                      <Button variant="primary" size="sm" onClick={() => setDraft(toDraft())}>
-                        <Plus size={14} />
-                        {t("models_page.virtual.add")}
-                      </Button>
-                    ) : undefined,
-                }
-          }
-        />
-      </Card>
+                  ) : undefined,
+              }
+        }
+      />
 
       <VirtualModelEditorModal
         draft={draft}

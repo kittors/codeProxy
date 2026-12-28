@@ -1,5 +1,6 @@
 import type { UsageBoardAccount } from "@code-proxy/api-client";
 import { OTHER_ROW, poolShares, type BoardDimension, type BoardRow, type OpenBook } from "./board";
+import type { DaySpan } from "./spans";
 
 export interface DayFacts {
   share: number | null;
@@ -9,9 +10,17 @@ export interface DayFacts {
   cost: number;
 }
 
-/** 一行在整段时间里的数字：占额度是有读数那几天的平均，其余是合计。 */
-export function rangeFacts(book: OpenBook, dimension: BoardDimension, row: BoardRow): DayFacts {
-  const days = book.days.map((_, day) => dayFacts(book, dimension, row, day));
+/** 一段时间里的数字：占额度是有读数那几天的平均，其余是合计。row 为空是全部，span 为空是整段。 */
+export function rangeFacts(
+  book: OpenBook,
+  dimension: BoardDimension,
+  row: BoardRow | null,
+  span: DaySpan | null = null,
+): DayFacts {
+  const from = span?.from ?? 0;
+  const days = book.days
+    .slice(from, (span?.to ?? book.days.length - 1) + 1)
+    .map((_, index) => dayFacts(book, dimension, row, from + index));
   const shares = days
     .map((facts) => facts.share)
     .filter((share): share is number => share !== null);

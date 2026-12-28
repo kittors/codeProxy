@@ -101,6 +101,7 @@ export function AuthFilesExcludedTab({
           <div className="mt-4 space-y-3">
             {Object.keys(excluded).length === 0 ? (
               <EmptyState
+                fill
                 title={t("auth_files_page.no_config")}
                 description={t("auth_files_page.no_excluded_desc")}
               />

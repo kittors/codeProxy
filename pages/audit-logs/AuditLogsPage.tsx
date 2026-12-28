@@ -185,6 +185,7 @@ export function AuditLogsPage() {
       },
       {
         id: "actor",
+        skeleton: "avatar",
         header: t("identity_admin.actor"),
         width: GRID_WIDTH.timestamp,
         overflowTooltip: true,

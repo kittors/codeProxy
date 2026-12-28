@@ -88,7 +88,7 @@ describe("model tags", () => {
   });
 
   test("the vendor mark is just the logo; colourful icons put it on a brand-tinted tile", () => {
-    // 基础类里没有底色块（图标着色为单色时只剩 logo，没有 logo 时是弱化墨色的首字母）；
+    // 基础类里没有底色块（图标着色为单色时只剩 logo，没有 logo 时是弱化墨色的芯片图标）；
     // 图标着色为多彩时（icon-hue: 变体）垫一块品牌淡底的图标块。任何时候都不描边。
     const { container } = render(createElement(ModelVendorTile, { modelId: "gpt-5.4" }));
     const tile = container.firstElementChild as HTMLElement;
@@ -103,7 +103,8 @@ describe("model tags", () => {
     expect(tile.querySelectorAll("img").length).toBeGreaterThan(0);
 
     const { container: fallback } = render(createElement(ModelVendorTile, { modelId: "yi-lightning" }));
-    expect(fallback.textContent).toBe("Y");
+    expect(fallback.textContent).toBe("");
+    expect(fallback.querySelector("svg")).not.toBeNull();
     expect((fallback.firstElementChild as HTMLElement).className).toContain("text-sn-label3");
   });
 });

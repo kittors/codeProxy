@@ -1,6 +1,7 @@
 import { useRef, useState, type PointerEvent } from "react";
-import { EmptyArt, Icon as SatinIcon } from "satin-ui/react";
+import { Icon as SatinIcon } from "satin-ui/react";
 import { useTranslation } from "react-i18next";
+import { EmptyState } from "@code-proxy/ui";
 
 /** One generated image as the canvas shows it. */
 export interface CanvasImage {
@@ -160,10 +161,7 @@ export function ImageResultCanvas({
               <p className="sn-msg min-w-0 !py-0 break-words leading-6">{errorMessage}</p>
             </div>
           ) : (
-            <div className="flex max-w-xs flex-col items-center text-sn-label3">
-              <EmptyArt name="projects" className="opacity-85" />
-              <p className="mt-2 text-sm leading-6">{idleText}</p>
-            </div>
+            <EmptyState compact scene="idle" description={idleText} />
           )}
         </div>
       )}

@@ -29,21 +29,12 @@ const repoViolations = scannedFiles.flatMap((file) =>
 const UI_GRID_ALLOWLIST: readonly AllowlistEntry[] = [
   // --- 规则 1：图标尺寸（11 处，均为空状态、结果弹窗或失效路由大图标） ---
   { rule: "icon-size", file: "apps/admin-panel/src/app/AppRouter.tsx", match: "<Icon size={48}>", reason: "失效路由提示页顶部大图标" },
-  { rule: "icon-size", file: "features/access-policy/components/ModelRoutesEditor.tsx", match: "<Route size={28}>", reason: "EmptyState 空状态插画图标" },
-  { rule: "icon-size", file: "features/access-policy/components/ModelRulesEditor.tsx", match: "<Boxes size={28}>", reason: "EmptyState 空状态插画图标" },
   { rule: "icon-size", file: "features/portal-billing/CheckoutQrModal.tsx", match: "<CheckCircle2 size={44}>", reason: "支付成功结果弹窗大图标" },
   { rule: "icon-size", file: "features/portal-billing/CheckoutQrModal.tsx", match: "<XCircle size={40}>", reason: "支付失败/过期结果弹窗大图标" },
-  { rule: "icon-size", file: "pages/api-key-lookup/components/PortalWordsTab.tsx", match: "<ShieldOff size={32}>", reason: "EmptyState 无权限空状态大图标" },
-  { rule: "icon-size", file: "pages/billing/BillingPage.tsx", match: "<Wallet size={28}>", reason: "EmptyState 后端不支持提示大图标" },
-  { rule: "icon-size", file: "pages/billing/PlansTab.tsx", match: "<Coins size={28}>", reason: "EmptyState 空状态插画图标" },
-  { rule: "icon-size", file: "pages/content-moderation/components/word-rules/WordPoliciesTab.tsx", match: "<KeyRound size={32}>", reason: "EmptyState 空状态插画图标" },
-  { rule: "icon-size", file: "pages/end-users/components/EndUserEditModal.tsx", match: "<ShieldCheck size={28}>", reason: "EmptyState 空状态插画图标" },
-  { rule: "icon-size", file: "pages/model-plaza/ModelPlazaPage.tsx", match: "<Store size={28}>", reason: "EmptyState 空状态插画图标" },
 
   // --- 规则 4a：pages/ 中直接使用 h1/h2（5 处，均为独立/展示页或配置分组锚点） ---
   { rule: "page-heading", file: "pages/billing-pay/PublicPayPage.tsx", match: "<h1> <h1", reason: "对外独立支付页标题，非管理面板外壳页" },
   { rule: "page-heading", file: "pages/change-password/ChangePasswordPage.tsx", match: "<h1> <h1", reason: "独立改密流程页主标题，非管理面板外壳页" },
-  { rule: "page-heading", file: "pages/config/visual/VisualConfigEditor.tsx", match: "<h2> <h2", reason: "可视化配置分组区块标题（aria-labelledby 锚点）" },
   { rule: "page-heading", file: "pages/login/LoginPage.tsx", match: "<h1> <h1", reason: "独立登录展示页左侧主标题" },
   { rule: "page-heading", file: "pages/login/LoginPage.tsx", match: "<h2> <h2", reason: "独立登录表单卡片标题" },
 
@@ -51,7 +42,6 @@ const UI_GRID_ALLOWLIST: readonly AllowlistEntry[] = [
   { rule: "hand-rolled-badge", file: "features/access-policy/components/QuotaMatrixEditor.tsx", match: "flex h-8 w-full items-center justify-center rounded-full px-2 text-xs tabular-nums", reason: "额度矩阵可点击单元格控件，非徽标" },
   { rule: "hand-rolled-badge", file: "features/image-result-canvas/ImageResultCanvas.tsx", match: "absolute z-20 rounded-full px-2 py-1 text-xs font-semibold tabular-nums", reason: "画布角标浮层定位标签，非普通行内徽标" },
   { rule: "hand-rolled-badge", file: "features/oauth-login/components/BrowserMock.tsx", match: "rounded-full bg-sn-accent px-2 py-1 text-2xs font-medium text-sn-on-primary", reason: "演示浏览器中的模拟复制胶囊按钮，非徽标" },
-  { rule: "hand-rolled-badge", file: "pages/auth-files/components/AuthFilesSelectionToolbar.tsx", match: "h-7 max-w-full min-w-0 items-center gap-1 overflow-x-auto rounded-full border border-sn-line bg-sn-raised px-1 text-xs", reason: "批量选择浮动胶囊工具条容器，非徽标" },
   { rule: "hand-rolled-badge", file: "pages/auth-files/components/GroupOverviewModal.tsx", match: "inline-flex h-7 items-center gap-1.5 rounded-full bg-sn-hover px-3 text-xs font-medium text-sn-label2", reason: "分组概览弹窗时间范围胶囊容器，非行内徽标" },
 ];
 

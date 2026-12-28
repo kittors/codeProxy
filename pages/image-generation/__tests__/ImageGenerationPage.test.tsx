@@ -93,7 +93,8 @@ describe("ImageGenerationPage", () => {
     for (const card of specCards) {
       // 规格表和「调用方式」是同一层：内容区上的第一层 Satin 卡片（1px border-sn-line + bg-sn-raised 实底，无旧阴影）。
       expect(callCard).not.toContainElement(card);
-      expect(card.className).toContain("p-4");
+      // 左右和上边 16px；最后一行单元格自带 12px，下边补 4px 凑齐。
+      expect(card).toHaveClass("px-4", "pt-4", "pb-1");
       expect(card.className).toContain("border-sn-line");
       expect(card.className).toContain("bg-sn-raised");
     }
@@ -589,7 +590,7 @@ describe("ImageGenerationPage", () => {
     });
   });
 
-  test("greys related actions and shows the empty hint when no channel is configured", async () => {
+  test("blocks the test action and shows the empty hint when no channel is configured", async () => {
     imageGenerationGetChannelsMock().mockResolvedValue({
       model: "gpt-image-2",
       channels: [],
@@ -599,7 +600,8 @@ describe("ImageGenerationPage", () => {
 
     expect(await screen.findByText("当前没有可用的生图渠道。")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "测试生成" })).toBeDisabled();
-    expect(screen.getByTestId("image-generation-disabled-state")).toHaveClass("opacity-60");
+    // 调用说明不受影响，照常能读：没有渠道时整片压暗只会让文字看不清。
+    expect(screen.getByTestId("image-generation-disabled-state")).not.toHaveClass("opacity-60");
   });
 
   // Regression for issue #491: the page used to derive availability from the auth-files

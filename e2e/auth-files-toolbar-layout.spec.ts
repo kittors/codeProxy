@@ -76,7 +76,14 @@ const openPage = async (page: Page) => {
       route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
     if (path.endsWith("/ai-accounts/status")) return json({ items: statusItems });
     if (path.includes("/ai-accounts/status-refresh"))
-      return json({ job_id: "j", state: "completed", total: 0, completed: 0, failed: 0, results: [] });
+      return json({
+        job_id: "j",
+        state: "completed",
+        total: 0,
+        completed: 0,
+        failed: 0,
+        results: [],
+      });
     if (path.endsWith("/auth-files")) return json({ files: authFiles });
     if (path.endsWith("/usage/entity-stats")) return json({ source: [], auth_index: [] });
     if (path.endsWith("/usage/auth-file-trend")) return json({ points: [] });
@@ -88,57 +95,52 @@ const openPage = async (page: Page) => {
   await expect(page.getByTestId("auth-files-cards")).toBeVisible();
 };
 
-const rowEdges = async (page: Page) =>
+/** 筛选条（搜索、「筛选」、条件标签、视图设置）和卡片区的位置。 */
+const layoutOf = (page: Page) =>
   page.evaluate(() => {
-    const panel = document.querySelector('[data-testid="auth-files-mobile-filter-panel"]');
-    if (!panel) return null;
-    const stack = panel.firstElementChild;
-    if (!stack) return null;
-    const [filterRow, actionRow] = [...stack.children];
-    if (!filterRow || !actionRow) return null;
-    const toolbar = panel.closest("div.shrink-0");
+    const box = (node: Element | null) => node?.getBoundingClientRect();
+    const bar = box(document.querySelector('[role="search"]'))!;
+    const cards = box(document.querySelector('[data-testid="auth-files-cards"]'))!;
+    // 滚动区四周给卡片投影留了内边距，卡片真正排到哪儿要扣掉它。
+    const grid = document.querySelector('[data-testid="auth-files-cards"] section')!.parentElement!;
+    const gridRight = box(grid)!.right - Number.parseFloat(getComputedStyle(grid).paddingRight);
     return {
-      filterRight: Math.round(filterRow.getBoundingClientRect().right),
-      actionRight: Math.round(actionRow.getBoundingClientRect().right),
-      rowCount: stack.children.length,
-      toolbarHeight: toolbar ? Math.round(toolbar.getBoundingClientRect().height) : null,
+      barHeight: Math.round(bar.height),
+      barRight: Math.round(bar.right),
+      cardsTop: Math.round(cards.top),
+      cardsRight: Math.round(gridRight),
     };
   });
 
-// The filter row used to stop a column short of the action row because the grid
-// declared a fixed five tracks while only four fields rendered, leaving the two
-// rows visibly misaligned at every desktop width.
+// 工具栏以前是筛选一行、按钮一行，两行右边对不齐。现在只有一行，和卡片区同宽。
 for (const width of [1280, 1440, 1920, 2560]) {
-  test(`filter and action rows end flush at ${width}px`, async ({ page }) => {
+  test(`the filter bar is one row, flush with the cards, at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await openPage(page);
 
-    const edges = await rowEdges(page);
-    expect(edges).not.toBeNull();
-    expect(edges!.rowCount).toBe(2);
-    expect(Math.abs(edges!.filterRight - edges!.actionRight)).toBeLessThanOrEqual(1);
-
-    await page.screenshot({ path: `/tmp/toolbar-${width}.png`, fullPage: false });
+    const layout = await layoutOf(page);
+    expect(layout.barHeight).toBeLessThanOrEqual(36);
+    expect(Math.abs(layout.barRight - layout.cardsRight)).toBeLessThanOrEqual(1);
   });
 }
 
-// Selecting files used to append a third row, so the toolbar grew and pushed the
-// card grid down mid-interaction.
-test("selecting files does not change the toolbar height", async ({ page }) => {
+// 选中文件、加上条件时，工具栏不能长高把卡片往下推。
+test("selecting files and picking a filter leave the cards where they are", async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 900 });
   await openPage(page);
-
-  const before = await rowEdges(page);
-  expect(before).not.toBeNull();
+  const before = await layoutOf(page);
 
   const firstCard = page.getByTestId("auth-files-cards").locator("section").first();
   await firstCard.hover();
   await firstCard.getByRole("checkbox").first().check();
   await expect(page.getByText(/已选/)).toBeVisible();
+  expect(await layoutOf(page)).toEqual(before);
 
-  const after = await rowEdges(page);
-  expect(after!.rowCount).toBe(before!.rowCount);
-  expect(after!.toolbarHeight).toBe(before!.toolbarHeight);
-
-  await page.screenshot({ path: "/tmp/toolbar-selected.png", fullPage: false });
+  await page.getByRole("button", { name: "筛选", exact: true }).click();
+  await page.getByRole("option").nth(1).click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("search").getByRole("listitem")).toHaveCount(1);
+  const after = await layoutOf(page);
+  expect(after.barHeight).toBe(before.barHeight);
+  expect(after.cardsTop).toBe(before.cardsTop);
 });

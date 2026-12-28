@@ -24,8 +24,8 @@ import {
   LevelDot,
   LevelPill,
   MeterBar,
-  MeterRing,
   MetricIcon,
+  TickGauge,
   USAGE_LEVEL_LABEL_KEY,
   meterTone,
   usageLevel,
@@ -39,8 +39,7 @@ import {
  * 卡片，而且只有这一层——卡片里不再套淡底小块。以前这里是「大卡 → 小卡 → 淡底块 / 图标块」
  * 四层圆角叠在一起，圆角各有各的圆心，看着别扭。
  *
- * 颜色跟随「外观」（见 monitorVisuals）：多彩风格下每类指标有分类色——图标块、渐变环、渐变条，
- * 健康卡顶上一层同色柔光；简约风格只有告警档变色。图标块的圆角与卡片同心（rounded-inner）。
+ * 颜色跟随「外观」（见 monitorVisuals）：多彩风格下每类指标有分类色——图标块、刻度条、渐变条；简约风格只有告警档变色。图标块的圆角与卡片同心（rounded-inner）。
  */
 
 /* ═══════════════════════════════════════════════════════════
@@ -67,13 +66,6 @@ function healthTone(score: number): { key: string; level: UsageLevel; hue: Monit
   if (score >= 50) return { key: "system_monitor.health_warning", level: "warn", hue: "amber" };
   return { key: "system_monitor.health_risk", level: "critical", hue: "rose" };
 }
-
-/** 多彩风格下健康卡顶上的同色柔光：让主角卡和旁边的指标卡拉开层次。 */
-const HEALTH_GLOW: Record<UsageLevel, string> = {
-  normal: "bg-[radial-gradient(70%_100%_at_50%_0%,rgb(16_185_129/0.14),transparent)]",
-  warn: "bg-[radial-gradient(70%_100%_at_50%_0%,rgb(245_158_11/0.16),transparent)]",
-  critical: "bg-[radial-gradient(70%_100%_at_50%_0%,rgb(244_63_94/0.16),transparent)]",
-};
 
 /** 卡片标题行：图标（多彩时是分类色图标块）+ 标签，右侧可放状态。 */
 function MetricHeader({
@@ -102,30 +94,30 @@ function MetricHeader({
    Health hero (left panel focal point)
    ═══════════════════════════════════════════════════════════ */
 
-function HealthHeroCard({ score }: { score: number }) {
+function HealthScoreCard({ score }: { score: number }) {
   const { t } = useTranslation();
   const tone = healthTone(score);
 
   return (
-    <Card className="h-full min-h-[246px] overflow-hidden" bodyClassName="mt-0 flex h-full flex-col">
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-x-0 top-0 hidden h-40 opacity-70 colorful:block ${HEALTH_GLOW[tone.level]}`}
-      />
+    <Card className="h-full">
       <MetricHeader icon={HeartPulse} hue={tone.hue} label={t("system_monitor.health_score")}>
         <LevelPill level={tone.level}>{t(tone.key)}</LevelPill>
       </MetricHeader>
-      <div className="relative flex flex-1 items-center justify-center pt-2">
-        <MeterRing value={score} tone={meterTone(tone.level, tone.hue)} className="h-36 w-36" strokeWidth={11}>
-          <NumberFlow
-            value={score}
-            format={(value) => String(Math.round(value))}
-            className="text-4xl font-semibold tracking-tight tabular-nums text-sn-label"
-          />
-          <span className="mt-0.5 text-xs font-medium text-sn-label3">/ 100</span>
-        </MeterRing>
-      </div>
+      <Reading note="/ 100">
+        <NumberFlow value={score} format={formatRoundedInt} />
+      </Reading>
+      <TickGauge value={score} tone={meterTone(tone.level, tone.hue)} className="mt-3 h-6" />
     </Card>
+  );
+}
+
+/** 卡里的大读数和跟在后面的小字。 */
+function Reading({ note, children }: { note: ReactNode; children: ReactNode }) {
+  return (
+    <p className="mt-2 flex items-baseline gap-1.5">
+      <span className="text-3xl leading-9 font-semibold tracking-tight tabular-nums text-sn-label">{children}</span>
+      <span className="text-xs text-sn-label3">{note}</span>
+    </p>
   );
 }
 
@@ -145,45 +137,39 @@ function StatLine({ label, value, marker }: { label: string; value: ReactNode; m
 const formatFixedPercent = (value: number) => formatPercent(value);
 const formatRoundedInt = (value: number) => String(Math.round(value));
 
-function DiskUsageRingCard({ stats }: { stats: SystemStats }) {
+function DiskUsageCard({ stats }: { stats: SystemStats }) {
   const { t } = useTranslation();
   const pct = Math.min(Math.max(Number(stats.disk_pct ?? 0), 0), 100);
   const level = usageLevel(pct);
-  const tone = usageTone(pct, "sky");
+  const sizes = [
+    { label: t("system_monitor.disk_used"), value: stats.disk_used },
+    { label: t("system_monitor.disk_free"), value: stats.disk_free },
+  ];
 
   return (
-    <Card className="h-full min-h-[246px]" bodyClassName="mt-0 flex h-full flex-col justify-between gap-3">
+    <Card className="h-full">
       <MetricHeader icon={HardDrive} hue="sky" label={t("system_monitor.disk")}>
         <LevelPill level={level}>{t(USAGE_LEVEL_LABEL_KEY[level])}</LevelPill>
       </MetricHeader>
-
-      <div className="flex flex-1 items-center justify-center">
-        <MeterRing value={pct} tone={tone} className="h-32 w-32" strokeWidth={12}>
-          <NumberFlow
-            value={pct}
-            format={formatFixedPercent}
-            className="text-2xl font-semibold tracking-tight tabular-nums text-sn-label"
-          />
-          <span className="mt-0.5 text-xs font-medium text-sn-label3">{t("system_monitor.disk_used")}</span>
-        </MeterRing>
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
+        <Reading note={t("system_monitor.disk_used")}>
+          <NumberFlow value={pct} format={formatFixedPercent} />
+        </Reading>
+        <dl className="flex flex-wrap gap-x-4 gap-y-1 pb-1 text-xs text-sn-label3">
+          {sizes.map((item) => (
+            <div key={item.label} className="flex items-baseline gap-1.5">
+              <dt>{item.label}</dt>
+              <dd className="font-medium tabular-nums text-sn-label">
+                <NumberFlow value={item.value} format={formatBytes} />
+              </dd>
+            </div>
+          ))}
+          <div className="tabular-nums">
+            {t("system_monitor.total_size", { size: formatBytes(stats.disk_total) })}
+          </div>
+        </dl>
       </div>
-
-      {/* 图例：已用的圆点是环的颜色（随告警变琥珀 / 红），可用是中性的底槽色。 */}
-      <div className="space-y-1.5">
-        <StatLine
-          label={t("system_monitor.disk_used")}
-          value={<NumberFlow value={stats.disk_used} format={formatBytes} />}
-          marker={<span className={`size-1.5 rounded-full ${tone.bar}`} aria-hidden="true" />}
-        />
-        <StatLine
-          label={t("system_monitor.disk_free")}
-          value={<NumberFlow value={stats.disk_free} format={formatBytes} />}
-          marker={<span className="size-1.5 rounded-full bg-sn-label-off" aria-hidden="true" />}
-        />
-        <p className="pt-0.5 text-center text-xs text-sn-label3">
-          {t("system_monitor.total_size", { size: formatBytes(stats.disk_total) })}
-        </p>
-      </div>
+      <TickGauge value={pct} tone={usageTone(pct, "sky")} className="mt-3 h-6" />
     </Card>
   );
 }
@@ -241,7 +227,7 @@ function MiniKpi({
   sublabel?: string;
 }) {
   return (
-    <Card bodyClassName="mt-0 flex h-full flex-col justify-between gap-3" className="h-full">
+    <Card bodyClassName="flex h-full flex-col gap-3" className="h-full">
       <MetricHeader icon={icon} hue={hue} label={label} />
       <div className="min-w-0">
         <p className="truncate text-xl font-semibold tracking-tight tabular-nums text-sn-label">{value}</p>
@@ -329,7 +315,7 @@ function AverageLatencyCard({
   return (
     <Card bodyClassName="mt-0 flex h-full flex-col gap-3" className="h-full">
       <MetricHeader icon={Network} hue="indigo" label={t("system_monitor.channel_avg_latency")} />
-      <div className="grid flex-1 grid-cols-2 items-end gap-3">
+      <div className="grid grid-cols-2 gap-3">
         {tiles.map((tile) => (
           <div key={tile.label} className="min-w-0">
             <div className="truncate text-xs text-sn-label3">{tile.label}</div>
@@ -348,33 +334,26 @@ function AverageLatencyCard({
    ═══════════════════════════════════════════════════════════ */
 
 function SkeletonLayout() {
+  const small = (key: number) => (
+    <Card key={key}>
+      <Skeleton className="h-4 w-20" />
+      <Skeleton className="mt-3 h-6 w-24" />
+      <Skeleton className="mt-2 h-3 w-32" />
+    </Card>
+  );
   return (
-    <div className="space-y-4">
-      <div className="grid gap-3 xl:grid-cols-[260px_minmax(0,1fr)_280px]">
-        <Card bodyClassName="mt-0 flex h-full items-center justify-center p-2" className="min-h-[246px]">
-          <Skeleton className="h-32 w-32 rounded-full" />
-        </Card>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <Card key={i} bodyClassName="mt-0">
-              <Skeleton className="h-3 w-16 mb-3" />
-              <Skeleton className="h-5 w-20" />
-            </Card>
-          ))}
-        </div>
-        <Card bodyClassName="mt-0 flex h-full items-center justify-center" className="min-h-[246px]">
-          <Skeleton className="h-36 w-36 rounded-full" />
-        </Card>
-      </div>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <Card key={i} bodyClassName="mt-0">
-            <Skeleton className="h-3 w-12 mb-2" />
-            <Skeleton className="h-4 w-16 mb-2" />
-            <Skeleton className="h-bar-sm w-full" />
+    <div className="space-y-3">
+      <div className="grid gap-3 lg:grid-cols-2">
+        {[0, 1].map((key) => (
+          <Card key={key}>
+            <Skeleton className="h-4 w-20" />
+            <Skeleton className="mt-3 h-8 w-28" />
+            <Skeleton className="mt-3 h-6 w-full" rounded="sm" />
           </Card>
         ))}
       </div>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{[0, 1, 2, 3].map(small)}</div>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{[4, 5, 6, 7].map(small)}</div>
     </div>
   );
 }
@@ -450,43 +429,9 @@ export function SystemMonitorSection({
       actions={<LiveIndicator connected={connected} />}
     >
       <div className="space-y-3">
-        <div className="grid gap-3 xl:grid-cols-[260px_minmax(0,1fr)_280px]">
-          <HealthHeroCard score={health} />
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <MiniKpi
-              label={t("system_monitor.uptime")}
-              value={<NumberFlow value={stats.uptime_seconds} format={formatLocalizedUptime} />}
-              icon={Clock}
-              hue="emerald"
-              sublabel={t("system_monitor.started", {
-                time: new Date(stats.start_time).toLocaleString(),
-              })}
-            />
-            <MiniKpi
-              label={t("system_monitor.goroutines")}
-              value={<NumberFlow value={stats.go_routines} format={formatRoundedInt} />}
-              icon={Zap}
-              hue="violet"
-              sublabel={t("system_monitor.heap", { size: formatBytes(stats.go_heap_bytes) })}
-            />
-            <MiniKpi
-              label={t("system_monitor.database")}
-              value={<NumberFlow value={stats.db_size_bytes} format={formatBytes} />}
-              icon={Database}
-              hue="sky"
-              sublabel={dbSublabel}
-            />
-            <MiniKpi
-              label={t("system_monitor.log_storage")}
-              value={<NumberFlow value={stats.log_content_store_bytes} format={formatBytes} />}
-              icon={FileText}
-              hue="amber"
-              sublabel={t("system_monitor.request_log_content")}
-            />
-          </div>
-
-          <DiskUsageRingCard stats={stats} />
+        <div className="grid gap-3 lg:grid-cols-2">
+          <HealthScoreCard score={health} />
+          <DiskUsageCard stats={stats} />
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -522,7 +467,40 @@ export function SystemMonitorSection({
           />
         </div>
 
-        <div className="grid gap-3 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_220px]">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <MiniKpi
+            label={t("system_monitor.uptime")}
+            value={<NumberFlow value={stats.uptime_seconds} format={formatLocalizedUptime} />}
+            icon={Clock}
+            hue="emerald"
+            sublabel={t("system_monitor.started", {
+              time: new Date(stats.start_time).toLocaleString(),
+            })}
+          />
+          <MiniKpi
+            label={t("system_monitor.goroutines")}
+            value={<NumberFlow value={stats.go_routines} format={formatRoundedInt} />}
+            icon={Zap}
+            hue="violet"
+            sublabel={t("system_monitor.heap", { size: formatBytes(stats.go_heap_bytes) })}
+          />
+          <MiniKpi
+            label={t("system_monitor.database")}
+            value={<NumberFlow value={stats.db_size_bytes} format={formatBytes} />}
+            icon={Database}
+            hue="sky"
+            sublabel={dbSublabel}
+          />
+          <MiniKpi
+            label={t("system_monitor.log_storage")}
+            value={<NumberFlow value={stats.log_content_store_bytes} format={formatBytes} />}
+            icon={FileText}
+            hue="amber"
+            sublabel={t("system_monitor.request_log_content")}
+          />
+        </div>
+
+        <div className="grid gap-3 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_minmax(0,0.8fr)]">
           <NetworkCard stats={stats} />
           <AverageLatencyCard avgLatency={averageLatency} apiKeyCount={apiKeyCount} />
           <MiniKpi

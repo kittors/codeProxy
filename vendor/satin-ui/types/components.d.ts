@@ -334,7 +334,7 @@ export interface TableColumn<R = any> {
   /** 拖边线改宽时最宽多少（px） */ maxWidth?: number;
   /** 无障碍分隔符读数（设计像素） */ designWidth?: number; minDesignWidth?: number; maxDesignWidth?: number;
   /** 改宽手柄的 aria-label */ resizeLabel?: string;
-  /** 骨架行占位形状 */ skeleton?: "text" | "two-line" | "number" | "pill" | "box";
+  /** 骨架行占位形状 */ skeleton?: "text" | "two-line" | "avatar" | "icon" | "number" | "pill" | "switch" | "box" | "actions";
   sortable?: boolean;
   /** 第一次点按哪个方向排（时间列常用 "desc"：先看最新的） */ sortFirst?: "asc" | "desc";
   /** 自定义排序（升序时 a 在 b 前面返回负数） */ sort?(a: R, b: R): number;

@@ -45,7 +45,7 @@ const SECTIONS: readonly NavSection[] = [
 function createNavMock(): RouteNavigation {
   return {
     pendingTo: "",
-    progressDone: false,
+    progress: "hidden",
     startNavigation: vi.fn(),
     handleNavClick: vi.fn(),
     warmPageRoute: vi.fn(),

@@ -37,6 +37,7 @@ export function RoutingConfigEditor({
   title,
   headerActions,
   hideHeader = false,
+  loading = false,
   createActionRef,
   values,
   disabled,
@@ -53,6 +54,8 @@ export function RoutingConfigEditor({
   headerActions?: ReactNode;
   /** When the parent renders PageHeader, hide this component's inline header row. */
   hideHeader?: boolean;
+  /** 还没读到配置：表格画占位行，不先摆一行「系统默认」充数。 */
+  loading?: boolean;
   /** Exposes openCreateGroup to a parent PageHeader primary button. */
   createActionRef?: MutableRefObject<(() => void) | null>;
   values: VisualConfigValues;
@@ -141,6 +144,7 @@ export function RoutingConfigEditor({
       },
       {
         id: "channelCount",
+        skeleton: "pill",
         header: t("channel_groups_page.table_channel_count"),
         align: "start",
         width: 110,
@@ -191,6 +195,7 @@ export function RoutingConfigEditor({
       },
       {
         id: "defaultScope",
+        skeleton: "pill",
         header: t("channel_groups_page.table_default_scope"),
         headerHint: t("channel_groups_page.table_default_scope_tooltip"),
         width: 120,
@@ -216,6 +221,7 @@ export function RoutingConfigEditor({
       },
       {
         id: "channels",
+        skeleton: "text",
         header: t("channel_groups_page.table_channels"),
         width: 116,
         minWidth: 96,
@@ -385,7 +391,8 @@ export function RoutingConfigEditor({
           fill
           fitColumns
           id="routing-channel-groups"
-          rows={editor.displayGroups}
+          rows={loading ? [] : editor.displayGroups}
+          loading={loading}
           columns={groupColumns}
           rowKey={(group) => group.id}
           label={t("channel_groups_page.table_group")}

@@ -1,6 +1,6 @@
 import { createContext, useContext, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { CircleCheck, LoaderCircle } from "@code-proxy/ui/icons";
+import { CircleAlert, CircleCheck, ListOrdered } from "@code-proxy/ui/icons";
 import {
   MONITOR_IN_FLIGHT_STAGES,
   type MonitorInFlight,
@@ -21,7 +21,7 @@ import {
 import { formatMonitorDuration } from "../model/monitorFormat";
 import { useLiveNow } from "../hooks/useLiveNow";
 import { usePageVisible } from "../hooks/usePageVisible";
-import { MonitorCardTitle, MonitorInlineNotice } from "./MonitorCardTitle";
+import { MonitorCardTitle, MonitorQuietLine } from "./MonitorCardTitle";
 
 /**
  * 卡在同一阶段超过这么久就标出来：排队、等恢复、等上游、等首 token 都不该这么久。流式中不算，
@@ -267,7 +267,7 @@ export function InFlightCard({
     <Card
       title={
         <MonitorCardTitle
-          icon={LoaderCircle}
+          icon={ListOrdered}
           label={t("monitor_center.in_flight.title")}
           note={
             inFlight
@@ -303,20 +303,18 @@ export function InFlightCard({
     >
       <ViewSwap view={view}>
         {view === "error" ? (
-          <MonitorInlineNotice
-            icon={LoaderCircle}
+          <MonitorQuietLine
+            icon={CircleAlert}
             title={t("monitor_center.in_flight.load_failed")}
-            className="py-6"
           />
         ) : view === "empty" ? (
-          <MonitorInlineNotice
+          <MonitorQuietLine
             icon={CircleCheck}
             title={t("monitor_center.in_flight.empty")}
             description={t("monitor_center.in_flight.empty_hint")}
-            className="py-6"
           />
         ) : (
-          // 卡片里的小表：不再套外框，按行收高、最高 24rem 后表内滚动；放不下时横向在表格里滚。
+          // 卡片里的小表：不再套外框，按行收高、最高 20rem 后表内滚动；放不下时横向在表格里滚。
           <InFlightClock.Provider value={clock}>
             <DataGrid<MonitorInFlightRequest>
               frame={false}
@@ -324,7 +322,7 @@ export function InFlightCard({
               columns={columns}
               rows={rows}
               rowKey={(request) => request.request_id || `${request.started_at}-${request.path}`}
-              maxHeight="24rem"
+              maxHeight="20rem"
               rowMotion="live"
             />
           </InFlightClock.Provider>
@@ -365,7 +363,7 @@ function useInFlightColumns(): DataGridColumn<MonitorInFlightRequest>[] {
       {
         id: "stage",
         header: t("monitor_center.in_flight.col_stage"),
-        width: 184,
+        width: 172,
         overflowTooltip: false,
         cell: (request) => {
           const known = KNOWN_STAGES.has(request.stage);
@@ -399,6 +397,7 @@ function useInFlightColumns(): DataGridColumn<MonitorInFlightRequest>[] {
       },
       {
         id: "request",
+        skeleton: "icon",
         header: t("monitor_center.in_flight.col_request"),
         width: 220,
         grow: 1.2,
@@ -431,6 +430,7 @@ function useInFlightColumns(): DataGridColumn<MonitorInFlightRequest>[] {
       },
       {
         id: "account",
+        skeleton: "icon",
         header: t("monitor_center.in_flight.col_account"),
         width: 200,
         grow: 1,
@@ -473,8 +473,10 @@ function useInFlightColumns(): DataGridColumn<MonitorInFlightRequest>[] {
       },
       {
         id: "key",
+        skeleton: "avatar",
         header: t("monitor_center.in_flight.col_key"),
-        width: 128,
+        width: 152,
+        grow: 0.6,
         overflowTooltip: false,
         cell: (request) => (
           <GridTwoLineCell

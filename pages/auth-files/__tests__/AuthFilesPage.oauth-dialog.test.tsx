@@ -252,7 +252,7 @@ describe("AuthFilesPage add-account dialog", () => {
 
     expect(await dialog.findByRole("heading", { name: "Grok account added" })).toBeInTheDocument();
     expect(await dialog.findByText("user@example.com")).toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: "File group" })).toHaveTextContent(/xai/);
+    expect(screen.getByText("File group").closest("li")).toHaveTextContent(/xai/);
 
     await user.click(dialog.getByRole("button", { name: "Done" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());

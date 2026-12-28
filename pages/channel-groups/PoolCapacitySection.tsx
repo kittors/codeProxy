@@ -1,9 +1,10 @@
 import { useOptionalAuth } from "@app/providers/AuthProvider";
 import { useConfigCapabilities } from "@features/backend-capabilities";
-import { PoolCapacityCard } from "@features/pool-capacity";
+import { PoolCapacityCard, PoolCapacityLoading } from "@features/pool-capacity";
 
 function DeclaredPoolCapacity() {
   const capabilities = useConfigCapabilities();
+  if (capabilities.status === "loading") return <PoolCapacityLoading />;
   // 面板会自动更新到最新 release，旧后端没有这个接口：没声明（或读不到声明）就什么都不请求、不渲染。
   if (capabilities.status !== "ready" || !capabilities.capabilities.poolCapacity) return null;
   return <PoolCapacityCard />;

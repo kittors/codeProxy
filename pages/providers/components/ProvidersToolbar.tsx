@@ -1,7 +1,7 @@
 import { type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { CheckSquare, Download, Plus, RefreshCw, Upload } from "@code-proxy/ui/icons";
-import { Button, CountBadge, DropdownMenu } from "@code-proxy/ui";
+import { CheckSquare, ChevronDown, Download, Plus, Upload } from "@code-proxy/ui/icons";
+import { Button, CountBadge, DropdownMenu, RefreshButton } from "@code-proxy/ui";
 import { useOptionalAuth } from "@app/providers/AuthProvider";
 
 export type ProvidersToolbarProps = {
@@ -40,65 +40,56 @@ export function ProvidersToolbar({
   const hasSelection = selectedExportCount > 0;
 
   return (
-    // 按钮直接排在内容区上，不再垫一条灰底：按钮本身有阴影描边，底条只是又多一层框。
     <div
       data-testid="providers-batch-actions"
-      className="flex flex-wrap items-center justify-start gap-2 sm:justify-end"
+      className="flex flex-wrap items-center justify-start gap-1 sm:justify-end"
     >
       {hasImportExport ? (
-        <>
-          {canWrite ? (
-            <Button variant="secondary" onClick={onImportClick}>
-              <Upload size={16} />
-              {t("providers.import_json")}
+        <DropdownMenu.Root>
+          <DropdownMenu.Trigger asChild>
+            <Button variant="secondary">
+              {t("common.more")}
+              {hasSelection ? <CountBadge active>{selectedExportCount}</CountBadge> : null}
+              <ChevronDown size={14} aria-hidden="true" />
             </Button>
-          ) : null}
-
-          <DropdownMenu.Root>
-            <DropdownMenu.Trigger asChild>
-              <Button variant="secondary" disabled={currentTabItemsCount === 0}>
-                <Download size={16} />
-                {t("providers.export_json")}
-              </Button>
-            </DropdownMenu.Trigger>
-            <DropdownMenu.Portal>
-              <DropdownMenu.Content align="start" sideOffset={6}>
-                <DropdownMenu.Item onSelect={() => onExport()}>
-                  {t("providers.export_json")}
+          </DropdownMenu.Trigger>
+          <DropdownMenu.Portal>
+            <DropdownMenu.Content align="end" sideOffset={6} className="min-w-48">
+              <DropdownMenu.Item
+                onSelect={() => onSelectAll(!allCurrentSelected)}
+                disabled={currentTabItemsCount === 0}
+              >
+                <CheckSquare size={16} aria-hidden="true" />
+                {allCurrentSelected
+                  ? t("providers.batch_deselect_all")
+                  : t("providers.batch_select_all")}
+              </DropdownMenu.Item>
+              <DropdownMenu.Separator />
+              {canWrite ? (
+                <DropdownMenu.Item onSelect={onImportClick}>
+                  <Upload size={16} aria-hidden="true" />
+                  {t("providers.import_json")}
                 </DropdownMenu.Item>
-                <DropdownMenu.Item
-                  onSelect={() => onExportSelected()}
-                  disabled={selectedExportCount === 0}
-                >
+              ) : null}
+              <DropdownMenu.Item onSelect={onExport} disabled={currentTabItemsCount === 0}>
+                <Download size={16} aria-hidden="true" />
+                {t("providers.export_json")}
+              </DropdownMenu.Item>
+              {hasSelection ? (
+                <DropdownMenu.Item onSelect={onExportSelected}>
+                  <Download size={16} aria-hidden="true" />
                   {t("providers.export_selected_json")}
                 </DropdownMenu.Item>
-              </DropdownMenu.Content>
-            </DropdownMenu.Portal>
-          </DropdownMenu.Root>
-
-          <Button
-            variant="secondary"
-            onClick={() => onSelectAll(!allCurrentSelected)}
-            disabled={currentTabItemsCount === 0}
-          >
-            <CheckSquare size={16} />
-            {allCurrentSelected
-              ? t("providers.batch_deselect_all")
-              : t("providers.batch_select_all")}
-            {hasSelection ? (
-              <CountBadge active>{selectedExportCount}</CountBadge>
-            ) : null}
-          </Button>
-        </>
+              ) : null}
+            </DropdownMenu.Content>
+          </DropdownMenu.Portal>
+        </DropdownMenu.Root>
       ) : null}
 
-      <Button variant="secondary" onClick={onRefresh} disabled={loading}>
-        <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
-        {t("providers.refresh")}
-      </Button>
+      <RefreshButton onClick={onRefresh} busy={loading} />
 
       {canWrite && onAddCurrent ? (
-        <Button variant="primary" onClick={onAddCurrent}>
+        <Button variant="primary" onClick={onAddCurrent} className="ml-1">
           <Plus size={16} />
           {t("providers.add_new")}
         </Button>

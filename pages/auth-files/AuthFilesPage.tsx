@@ -64,6 +64,16 @@ export function AuthFilesPage() {
 
   const [configModalTab, setConfigModalTab] = useState<AuthFilesConfigModalTab | null>(null);
   const [configSaving, setConfigSaving] = useState(false);
+  // 页头右侧的操作由工具栏渲染进来。容器先建好再挂上去：用 ref 回调存 state 会让整页在
+  // 首次提交后立刻重渲染一遍，自动刷新额度的副作用跟着多跑一次。
+  const [actionsSlot] = useState(() => {
+    const slot = document.createElement("div");
+    slot.className = "contents";
+    return slot;
+  });
+  const attachActions = useCallback((node: HTMLElement | null) => {
+    node?.append(actionsSlot);
+  }, [actionsSlot]);
   const oauthConfig = useAuthFilesOAuthConfig(
     !oauthExcludedEnabled && configModalTab === "excluded"
       ? "alias"
@@ -613,12 +623,13 @@ export function AuthFilesPage() {
 
   return (
     <div data-page-fill="always" className="flex flex-1 flex-col">
-      <PageHeader title={t("shell.nav_ai_accounts")} />
+      <PageHeader title={t("shell.nav_ai_accounts")} actions={<div ref={attachActions} className="contents" />} />
       {sharing.scopeSwitch}
       {sharing.scope === "shared" ? (
         <Suspense fallback={null}><LazySharedAuthFilesPanel files={sharedFiles} masked={masked} renderRestrictionBadges={renderRestrictionBadges} renderSubscriptionBadge={renderSubscriptionBadge} /></Suspense>
       ) : (
         <AuthFilesFilesTab
+          actionsSlot={actionsSlot}
           fileInputRef={fileInputRef}
           handleUpload={handleUploadAndRefreshQuota}
           filterChips={filterChips}

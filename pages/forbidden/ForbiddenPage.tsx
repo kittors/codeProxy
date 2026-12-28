@@ -9,17 +9,17 @@ export function ForbiddenPage() {
   const { t } = useTranslation();
 
   return (
-    <div className="mx-auto flex max-w-xl items-start justify-center pt-24 text-center">
-      <EmptyState
-        scene="lock"
-        title={t("forbidden.title")}
-        description={t("forbidden.description")}
-        action={
-          <Link to="/dashboard" className={buttonClassName({ variant: "primary" })}>
-            {t("forbidden.back_to_dashboard")}
-          </Link>
-        }
-      />
-    </div>
+    <EmptyState
+      fill
+      heading
+      scene="lock"
+      title={t("forbidden.title")}
+      description={t("forbidden.description")}
+      action={
+        <Link to="/dashboard" className={buttonClassName({ variant: "primary" })}>
+          {t("forbidden.back_to_dashboard")}
+        </Link>
+      }
+    />
   );
 }

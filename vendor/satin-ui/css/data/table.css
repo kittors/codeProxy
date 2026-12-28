@@ -300,6 +300,20 @@
 .sn-tbl-empty:has(.sn-tbl-none) td { height: auto; }
 .sn-tbl-err .sn-art { color: var(--sn-danger); } /* 出错：图标用状态色，其余和空状态一样 */
 /* 加载中：每格一条骨架，行高和真数据一样，加载完不跳 */
+/* 首次加载的占位行：形状见 table.js 的 skeletonCellHTML */
+.sn-sk-cell { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.sn-sk-cell.sn-sk-end { justify-content: flex-end; }
+.sn-sk-cell.sn-sk-mid { justify-content: center; }
+.sn-sk-cell .sn-sk { flex: none; height: 11px; border-radius: 4px; }
+.sn-sk-two { display: flex; min-width: 0; flex: 1 1 0; flex-direction: column; gap: 7px; }
+.sn-sk-two.sn-sk-end { align-items: flex-end; }
+.sn-sk-two.sn-sk-mid { align-items: center; }
+.sn-sk-cell .sn-sk-sub { height: 9px; opacity: .6; }
+.sn-sk-cell .sn-sk-pill { height: 20px; border-radius: 999px; }
+.sn-sk-cell .sn-sk-av { height: 26px; border-radius: 50%; }
+.sn-sk-cell .sn-sk-ico { height: 18px; border-radius: 6px; }
+.sn-sk-cell .sn-sk-box { height: 16px; border-radius: 5px; }
+.sn-tbl-fill .sn-tbl-sc:has(.sn-tbl-loading) { overflow: hidden !important; -webkit-mask-image: linear-gradient(#000 45%, transparent 100%); mask-image: linear-gradient(#000 45%, transparent 100%); }
 .sn-tbl-sk .sn-sk { height: 10px; display: inline-block; vertical-align: middle; }
 .sn-tbl-sk td.sn-r .sn-sk { margin-left: auto; }
 

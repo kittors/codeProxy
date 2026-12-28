@@ -3,13 +3,13 @@ import { formatInteger, formatPercent } from "@code-proxy/domain";
 import { RefreshCw, ScrollText } from "@code-proxy/ui/icons";
 import { useMemo } from "react";
 import {
-  Button,
+  FilterBar,
   Modal,
   NumberFlow,
-  SearchableSelect,
+  buttonClassName,
   useGridPreferences,
   type DataGridColumn,
-  type SearchableSelectOption,
+  type FilterOption,
 } from "@code-proxy/ui";
 import {
   REQUEST_LOG_GRID_IDS,
@@ -67,16 +67,16 @@ export function ApiKeyUsageModal({
   usageLastUpdatedText: string;
   usageKeyQuery: string;
   setUsageKeyQuery: (value: string) => void;
-  usageKeyOptions: SearchableSelectOption[];
+  usageKeyOptions: FilterOption[];
   usageChannelQuery: string;
   setUsageChannelQuery: (value: string) => void;
-  usageChannelOptions: SearchableSelectOption[];
+  usageChannelOptions: FilterOption[];
   usageModelQuery: string;
   setUsageModelQuery: (value: string) => void;
-  usageModelOptions: SearchableSelectOption[];
+  usageModelOptions: FilterOption[];
   usageStatusFilter: StatusFilter;
   setUsageStatusFilter: (value: StatusFilter) => void;
-  usageStatusOptions: SearchableSelectOption[];
+  usageStatusOptions: FilterOption[];
   usageLogColumns: DataGridColumn<RequestLogsRow>[];
   usageRows: RequestLogsRow[];
   usageCurrentPage: number;
@@ -92,10 +92,8 @@ export function ApiKeyUsageModal({
   );
   const prefs = useGridPreferences(REQUEST_LOG_GRID_IDS.keyUsage, { hidden: defaultHidden });
   // 弹窗自己的四个筛选不在列上：「无匹配」空状态把它们写成条件，「清除筛选」一并重置。
-  const optionText = (options: SearchableSelectOption[], value: string) => {
-    const option = options.find((item) => item.value === value);
-    return typeof option?.label === "string" ? option.label : (option?.searchText ?? value);
-  };
+  const optionText = (options: FilterOption[], value: string) =>
+    options.find((item) => item.value === value)?.label ?? value;
   const activeFilterLabels = [
     usageKeyQuery ? `Key：${optionText(usageKeyOptions, usageKeyQuery)}` : "",
     usageChannelQuery
@@ -129,72 +127,64 @@ export function ApiKeyUsageModal({
       dirty={false}
     >
       <div className="flex h-full flex-col">
-        {/* 筛选条：时间范围和四个筛选并排，右侧是更新时间与刷新。各段之间靠留白分开，不画分隔线。 */}
-        <div className="flex flex-wrap items-center gap-2 pb-3">
-          <RequestLogsTimeRangeSelector value={usageTimeRange} onChange={setUsageTimeRange} size="sm" />
-          <div className="grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
-            <SearchableSelect
-              value={usageKeyQuery}
-              onChange={setUsageKeyQuery}
-              options={usageKeyOptions}
-              placeholder={t("request_logs.all_keys_placeholder")}
-              searchPlaceholder={t("request_logs.search_keys")}
-              aria-label={t("request_logs.filter_key")}
-              className="w-full sm:w-[220px]"
-              size="sm"
-              dropdownMinWidth={300}
-            />
-            <SearchableSelect
-              value={usageChannelQuery}
-              onChange={setUsageChannelQuery}
-              options={usageChannelOptions}
-              placeholder={t("request_logs.all_channels_placeholder")}
-              searchPlaceholder={t("request_logs.search_channels")}
-              aria-label={t("request_logs.filter_channel")}
-              className="w-full sm:w-auto"
-              size="sm"
-            />
-            <SearchableSelect
-              value={usageModelQuery}
-              onChange={setUsageModelQuery}
-              options={usageModelOptions}
-              placeholder={t("request_logs.all_models_placeholder")}
-              searchPlaceholder={t("request_logs.search_models")}
-              aria-label={t("request_logs.filter_model")}
-              className="w-full sm:w-auto"
-              size="sm"
-            />
-            <SearchableSelect
-              value={usageStatusFilter}
-              onChange={(value) => setUsageStatusFilter(value as StatusFilter)}
-              options={usageStatusOptions}
-              placeholder={t("request_logs.all_status")}
-              searchPlaceholder={t("request_logs.all_status")}
-              aria-label={t("request_logs.filter_status")}
-              className="w-full sm:w-auto"
-              size="sm"
-            />
-          </div>
-          <div className="ml-auto flex items-center gap-2">
-            <span className="text-xs text-sn-label3">{usageLastUpdatedText}</span>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => void fetchUsageLogs(1, usagePageSize)}
-              disabled={usageLoading}
-              aria-busy={usageLoading}
-              aria-label={t("request_logs.refresh")}
-              title={t("request_logs.refresh")}
-            >
-              <RefreshCw
-                size={14}
-                className={
-                  usageLoading ? "motion-reduce:animate-none motion-safe:animate-spin" : ""
-                }
-              />
-            </Button>
-          </div>
-        </div>
+        <FilterBar
+          leading={<RequestLogsTimeRangeSelector value={usageTimeRange} onChange={setUsageTimeRange} />}
+          filters={[
+            {
+              id: "key",
+              label: "Key",
+              allLabel: t("request_logs.all_keys"),
+              value: usageKeyQuery,
+              options: usageKeyOptions,
+              onChange: setUsageKeyQuery,
+            },
+            {
+              id: "channel",
+              label: t("request_logs.col_channel"),
+              allLabel: t("request_logs.all_channels"),
+              value: usageChannelQuery,
+              options: usageChannelOptions,
+              onChange: setUsageChannelQuery,
+            },
+            {
+              id: "model",
+              label: t("request_logs.col_model"),
+              allLabel: t("request_logs.all_models"),
+              value: usageModelQuery,
+              options: usageModelOptions,
+              onChange: setUsageModelQuery,
+            },
+            {
+              id: "status",
+              label: t("request_logs.col_status"),
+              allLabel: t("request_logs.all_status"),
+              value: usageStatusFilter,
+              options: usageStatusOptions,
+              onChange: (value) => setUsageStatusFilter(value as StatusFilter),
+            },
+          ]}
+          end={
+            <>
+              <span className="hidden text-xs text-sn-label3 lg:inline">{usageLastUpdatedText}</span>
+              <button
+                type="button"
+                className={buttonClassName({ variant: "secondary", iconOnly: true })}
+                onClick={() => void fetchUsageLogs(1, usagePageSize)}
+                disabled={usageLoading}
+                aria-busy={usageLoading}
+                aria-label={t("request_logs.refresh")}
+                title={t("request_logs.refresh")}
+              >
+                <RefreshCw
+                  size={16}
+                  className={
+                    usageLoading ? "motion-reduce:animate-none motion-safe:animate-spin" : ""
+                  }
+                />
+              </button>
+            </>
+          }
+        />
 
         <div
           data-testid="api-key-usage-summary"

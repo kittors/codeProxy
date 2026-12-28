@@ -700,6 +700,7 @@ export function Modal({
 
         <div
           ref={fade.ref}
+          data-empty-host=""
           data-testid={bodyTestId}
           className={[
             "min-h-0",

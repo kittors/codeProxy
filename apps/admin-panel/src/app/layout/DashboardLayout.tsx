@@ -1,5 +1,5 @@
 import { useLocation, useOutlet } from "react-router-dom";
-import { Reveal } from "@code-proxy/ui";
+import { PageEnter } from "@code-proxy/ui";
 import { pendingPageCode } from "@pages/registry";
 import { useOptionalAuth } from "@app/providers/AuthProvider";
 import { AppShell } from "./AppShell";
@@ -54,8 +54,9 @@ export function DashboardLayout() {
          * flex-basis 会盖掉页面根自己写的 height，这也正是各页面能摘掉
          * h-[calc(100dvh-…)] 这类魔数的前提。
          */}
-      <Reveal
+      <PageEnter
         key={`${location.pathname}:${tenantKey}`}
+        data-empty-host=""
         className={[
           "flex flex-1 flex-col [&>*:only-child]:flex-1",
           "has-[>[data-page-fill=always]]:min-h-0 [&>[data-page-fill=always]]:min-h-0",
@@ -64,7 +65,7 @@ export function DashboardLayout() {
         ].join(" ")}
       >
         {outlet}
-      </Reveal>
+      </PageEnter>
     </AppShell>
   );
 }

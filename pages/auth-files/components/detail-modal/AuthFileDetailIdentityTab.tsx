@@ -84,6 +84,7 @@ export function AuthFileDetailIdentityTab({
   if (!accountSummary) {
     return (
       <EmptyState
+        fill
         title={t("auth_files.identity_fingerprint_empty")}
         description={t("auth_files.identity_fingerprint_empty_desc")}
       />
@@ -491,6 +492,7 @@ export function AuthFileDetailIdentityTab({
 
           {identityFingerprintError ? (
             <EmptyState
+              fill
               title={t("auth_files.identity_fingerprint_loading_failed")}
               description={identityFingerprintError}
             />
@@ -506,7 +508,7 @@ export function AuthFileDetailIdentityTab({
               </div>
 
               {fieldSections.length === 0 ? (
-                <EmptyState title={t("auth_files.identity_fingerprint_no_fields")} />
+                <EmptyState fill title={t("auth_files.identity_fingerprint_no_fields")} />
               ) : (
                 <div
                   className="min-h-0 flex-1 space-y-7 pb-6 lg:overflow-y-auto lg:overscroll-contain lg:pr-1"

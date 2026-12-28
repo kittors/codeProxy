@@ -1,9 +1,8 @@
 import { useTranslation } from "react-i18next";
-import { ShieldOff } from "@code-proxy/ui/icons";
-import { Button, Callout, EmptyState, PageHeader, SkeletonSection } from "@code-proxy/ui";
+import { Button, Callout, EmptyState, PageHeader } from "@code-proxy/ui";
 import { useOptionalAuth } from "@app/providers/AuthProvider";
 import { useConfigCapabilities } from "@features/backend-capabilities";
-import { PrivacyMaskingWorkspace } from "@features/privacy-masking";
+import { MaskingOverviewLoading, PrivacyMaskingWorkspace } from "@features/privacy-masking";
 
 /**
  * 「隐私脱敏」页（运行观测下）。
@@ -18,13 +17,14 @@ export function PrivacyMaskingPage() {
   const capabilities = useConfigCapabilities();
   const canWrite = auth?.can("content_moderation.write") ?? true;
 
+  const loading = capabilities.status === "loading";
   const ready = capabilities.status === "ready" && capabilities.capabilities.privacyMasking;
 
   return (
     <section className="flex flex-col">
-      {ready ? null : <PageHeader title={t("shell.nav_privacy_masking")} />}
-      {capabilities.status === "loading" ? (
-        <SkeletonSection rows={4} label={t("common.loading")} />
+      {ready || loading ? null : <PageHeader title={t("shell.nav_privacy_masking")} />}
+      {loading ? (
+        <MaskingOverviewLoading pageTitle={t("shell.nav_privacy_masking")} />
       ) : capabilities.status === "error" ? (
         <Callout
           tone="danger"
@@ -40,7 +40,8 @@ export function PrivacyMaskingPage() {
         </Callout>
       ) : !capabilities.capabilities.privacyMasking ? (
         <EmptyState
-          icon={<ShieldOff size={20} aria-hidden="true" />}
+          fill
+          scene="update"
           title={t("privacy_masking.unsupported_title")}
           description={t("privacy_masking.unsupported_desc")}
         />

@@ -1036,15 +1036,12 @@ test("AI Accounts keeps wide desktop cards stretched in a three-column grid", as
 test("AI Accounts mobile table scroll chains from the middle of the page", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 390, height: 640 });
+  // 页头和筛选条变矮以后，三行表格在 640 高的屏上一屏就放得下，用更矮的屏才滚得动。
+  await page.setViewportSize({ width: 390, height: 480 });
   await setAuthed(page, "table");
   await routeManagementMocks(page);
 
   await page.goto("/#/access/ai-accounts");
-
-  const filterToggle = page.getByTestId("auth-files-mobile-filter-toggle");
-  await filterToggle.click();
-  await expect(filterToggle).toHaveAttribute("aria-expanded", "true");
 
   // Satin 表格视口。
   const tableViewport = page.locator(".sn-tbl-sc").first();

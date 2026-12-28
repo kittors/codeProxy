@@ -164,11 +164,13 @@ export function AuthFileDetailModelsTab({
         </div>
       ) : visibleModelsError === "unsupported" ? (
         <EmptyState
+          fill
           title={t("auth_files.api_not_supported")}
           description={t("auth_files.no_models_api")}
         />
       ) : visibleModelsList.length === 0 ? (
         <EmptyState
+          fill
           title={t("common.no_model_data")}
           description={
             usesMappedModelOwner
@@ -177,7 +179,7 @@ export function AuthFileDetailModelsTab({
           }
         />
       ) : filteredModels.length === 0 ? (
-        <EmptyState title={t("auth_files.detail_models_no_match")} />
+        <EmptyState fill title={t("auth_files.detail_models_no_match")} />
       ) : (
         <div className="space-y-5" data-testid="auth-file-models-list">
           {groups.map((group) => (

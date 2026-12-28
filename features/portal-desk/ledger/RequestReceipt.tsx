@@ -6,7 +6,9 @@ import { Check, Copy } from "@code-proxy/ui/icons";
 import { loopStoppedExplanation, type RequestLogsRow } from "@features/request-log-viewer";
 import { computeOutputTokensPerSecond } from "@features/request-log-viewer/requestLogMetrics";
 import { VendorMark } from "../shell/VendorMark";
+import "../styles/receipt.css";
 import { formatRate } from "@code-proxy/domain";
+import { Barcode } from "./Barcode";
 import { clientLabel, promptUse, timing } from "./ledgerRows";
 
 function CopyText({ value, label, children }: { value: string; label: string; children?: ReactNode }) {
@@ -83,34 +85,49 @@ export function RequestReceipt({
   return (
     <div className="dk-detail">
       <div className="dk-receipt-slot">
-        <div className="dk-receipt">
-          <p className="dk-receipt-model">
-            <VendorMark id={row.model} size={16} />
-            <span>{row.displayModel || row.model || "—"}</span>
-          </p>
-          <p className="dk-receipt-at">{at}</p>
-          <dl>
-            <Line label={t("portal_desk.receipt.input")} value={formatInteger(use.prompt)} />
-            {use.cacheRead ? <Line sub label={t("portal_desk.receipt.cache_read")} value={formatInteger(use.cacheRead)} /> : null}
-            {use.cacheWrite ? <Line sub label={t("portal_desk.receipt.cache_write")} value={formatInteger(use.cacheWrite)} /> : null}
-            <Line label={t("portal_desk.receipt.output")} value={formatInteger(row.outputTokens)} />
-            <Line label={t("portal_desk.receipt.tokens")} value={formatInteger(row.totalTokens)} />
-          </dl>
-          <dl>
-            {time.first !== null ? <Line label={t("portal_desk.receipt.first")} value={formatDurationMs(time.first)} /> : null}
-            {time.first !== null ? <Line label={t("portal_desk.receipt.generate")} value={formatDurationMs(time.total - time.first)} /> : null}
-            <Line label={t("portal_desk.receipt.time")} value={time.total > 0 ? formatDurationMs(time.total) : "—"} />
-            {speed !== null ? <Line label={t("portal_desk.receipt.speed")} value={formatRate(speed, { unit: " tok/s" })} /> : null}
-          </dl>
-          <p className="dk-receipt-total">
-            <span>{t("portal_desk.receipt.total")}</span>
-            <strong>{formatUsd(row.cost, { minimumFractionDigits: 2, maximumFractionDigits: 6 })}</strong>
-          </p>
-          {row.failed ? (
-            <span className="dk-stamp" data-guard={row.guardKind ? "" : undefined} aria-hidden="true">
-              {t(row.guardKind ? "portal_desk.stamp_stopped" : "portal_desk.stamp_failed")}
-            </span>
-          ) : null}
+        <span
+          className="dk-printer"
+          data-failed={row.failed ? "" : undefined}
+          data-guard={row.guardKind ? "" : undefined}
+          aria-hidden="true"
+        >
+          <i className="dk-printer-vent" />
+          <i className="dk-printer-led" />
+          <i className="dk-printer-key" />
+        </span>
+        <div className="dk-receipt-well">
+          <div className="dk-receipt-sheet">
+            <div className="dk-receipt">
+              <p className="dk-receipt-model">
+                <VendorMark id={row.model} size={20} surface="light" />
+                <span>{row.displayModel || row.model || "—"}</span>
+              </p>
+              <p className="dk-receipt-at">{at}</p>
+              <dl>
+                <Line label={t("portal_desk.receipt.input")} value={formatInteger(use.prompt)} />
+                {use.cacheRead ? <Line sub label={t("portal_desk.receipt.cache_read")} value={formatInteger(use.cacheRead)} /> : null}
+                {use.cacheWrite ? <Line sub label={t("portal_desk.receipt.cache_write")} value={formatInteger(use.cacheWrite)} /> : null}
+                <Line label={t("portal_desk.receipt.output")} value={formatInteger(row.outputTokens)} />
+                <Line label={t("portal_desk.receipt.tokens")} value={formatInteger(row.totalTokens)} />
+              </dl>
+              <dl>
+                {time.first !== null ? <Line label={t("portal_desk.receipt.first")} value={formatDurationMs(time.first)} /> : null}
+                {time.first !== null ? <Line label={t("portal_desk.receipt.generate")} value={formatDurationMs(time.total - time.first)} /> : null}
+                <Line label={t("portal_desk.receipt.time")} value={time.total > 0 ? formatDurationMs(time.total) : "—"} />
+                {speed !== null ? <Line label={t("portal_desk.receipt.speed")} value={formatRate(speed, { unit: " tok/s" })} /> : null}
+              </dl>
+              <p className="dk-receipt-total">
+                <span>{t("portal_desk.receipt.total")}</span>
+                <strong>{formatUsd(row.cost, { minimumFractionDigits: 2, maximumFractionDigits: 6 })}</strong>
+                {row.failed ? (
+                  <span className="dk-stamp" data-guard={row.guardKind ? "" : undefined} aria-hidden="true">
+                    {t(row.guardKind ? "portal_desk.stamp_stopped" : "portal_desk.stamp_failed")}
+                  </span>
+                ) : null}
+              </p>
+              <Barcode id={row.id} />
+            </div>
+          </div>
         </div>
       </div>
       <div className="dk-facts">

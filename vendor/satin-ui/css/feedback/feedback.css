@@ -205,10 +205,14 @@
 .sn-empty-preset b { font: 500 calc(13px * var(--sn-font-scale, 1))/calc(18px * var(--sn-font-scale, 1)) var(--sn-sans); color: var(--sn-label); }
 .sn-empty-preset code { font: 400 calc(11px * var(--sn-font-scale, 1))/calc(16px * var(--sn-font-scale, 1)) var(--sn-mono); color: var(--sn-label3); }
 
-/* ———— 骨架：整列共用一道光（背景固定在视口上），1.2 秒扫过，停 0.4 秒 ———— */
-.sn-sk { display: block; border-radius: var(--sn-r-xs); background-color: var(--sn-fill-subtle); background-image: linear-gradient(100deg, transparent 40%, var(--sn-sk-shine) 50%, transparent 60%);
-  background-size: 200vw 100%; background-repeat: no-repeat; background-attachment: fixed; animation: sn-sk 1.6s linear infinite; }
-@keyframes sn-sk { 0% { background-position: 100vw 0; } 75%, 100% { background-position: -100vw 0; } }
+/* ———— 骨架：整屏共用一道很宽很柔的光（背景固定在视口上），从左到右 1.5 秒扫过，歇 0.6 秒；
+   光只把底色提亮一半，扫到时占位也不会消失。晚 0.12 秒才淡入：很快就到的数据不闪一下占位 ———— */
+.sn-sk { display: block; border-radius: var(--sn-r-xs); background-color: var(--sn-fill-subtle); background-image: linear-gradient(100deg, transparent 32%, var(--sn-sk-shine) 50%, transparent 68%);
+  background-size: 100vw 100%; background-repeat: no-repeat; background-attachment: fixed; animation: sn-sk 2.1s cubic-bezier(.4, .1, .5, 1) infinite, sn-sk-show .28s var(--sn-ease-out) .12s backwards; }
+@keyframes sn-sk { 0% { background-position: -100vw 0; } 72%, 100% { background-position: 100vw 0; } }
+/* 接着上一块骨架出现的，不再淡入一次 */
+[data-sk-continued] .sn-sk { animation: sn-sk 2.1s cubic-bezier(.4, .1, .5, 1) infinite; }
+@keyframes sn-sk-show { from { opacity: 0; } }
 .sn-sk-list { display: grid; border-radius: var(--sn-r-lg); box-shadow: inset 0 0 0 1px var(--sn-line); overflow: hidden; min-height: 256px; }
 .sn-sk-row { display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 16px 0 12px; }
 .sn-sk-row + .sn-sk-row { }

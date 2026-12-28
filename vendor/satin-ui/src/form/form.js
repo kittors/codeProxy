@@ -160,8 +160,12 @@ export function mountSelect(h, { onChange } = {}) {
     else if (e.key === "Enter" && i >= 0) { e.preventDefault(); items[i].click(); }
   };
   h.addEventListener("keydown", onKey);
+  // 选项自己不能获得焦点：按下鼠标时焦点会落到外层能聚焦的容器（页面主区、弹窗），那算「焦点到了外面」，菜单先关、选项就点不上。
+  // 所以按在菜单上不挪焦点，焦点留在触发按钮；菜单里真有输入框时照常。
+  const onMd = (e) => { if (!e.target.closest?.("input,textarea,[contenteditable]")) e.preventDefault(); };
+  menu?.addEventListener("mousedown", onMd);
   const api = { el: h, open, close, get value() { const s = items.find((x) => x.classList.contains("sn-sel")); return s ? valueOf(s) : null; }, set(v) { const it = items.find((x) => valueOf(x) === String(v)); if (it) pick(it, true); } };
-  api.dispose = () => { close(false); h.removeEventListener("keydown", onKey); selects.delete(api); delete h._select; };
+  api.dispose = () => { close(false); h.removeEventListener("keydown", onKey); menu?.removeEventListener("mousedown", onMd); selects.delete(api); delete h._select; };
   onCleanup(() => api.dispose());
   selects.add(api); h._select = api;
   return api;

@@ -159,10 +159,22 @@
   padding: 0;
   font-size: 0.875rem;
 }
-.dk-side-pref > .dk-seg-switch button[aria-pressed="true"] {
+.dk-side-pref > .dk-seg-switch button:is([aria-pressed="true"], [aria-checked="true"]) {
   color: var(--dk-blue-ink);
 }
-.dk-side :is(.dk-side-row, .dk-seg-switch button):focus-visible {
+/* 桌面头像菜单里的同一组开关：矮一号，不写标题，开关上的字和图标自己说得清。 */
+.dk-side-pref[data-menu] {
+  width: 15rem;
+  margin-top: 0;
+  padding: 0.25rem;
+}
+.dk-side-pref[data-menu] > .dk-seg-switch {
+  height: 2rem;
+}
+.dk-side-pref[data-menu] > .dk-seg-switch button {
+  font-size: 0.8125rem;
+}
+:is(.dk-side, .dk-side-pref) :is(.dk-side-row, .dk-seg-switch button):focus-visible {
   outline: 2px solid var(--dk-blue);
   outline-offset: -2px;
 }

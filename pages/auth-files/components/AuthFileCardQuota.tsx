@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Gauge } from "@code-proxy/ui/icons";
+import { EmptyScene } from "@code-proxy/ui";
 import { QuotaBarSkeletonList } from "@features/quota-preview/QuotaBar";
 import type { QuotaProvider } from "@features/quota-preview/quota-fetch";
 import { expectedQuotaSlotCount, type QuotaCardSlot } from "../hooks/quotaCardSlots";
@@ -67,21 +67,14 @@ export function AuthFileCardQuota({
   return (
     <div
       className={[
-        "flex flex-1 flex-col items-center justify-center gap-2 text-center",
-        dense ? "py-3" : "py-6",
+        "flex flex-1 flex-col items-center justify-center gap-1 text-center",
+        dense ? "py-1" : "py-3",
       ].join(" ")}
       data-testid="auth-file-card-quota-empty"
     >
-      <div
-        className={[
-          "flex items-center justify-center rounded-full bg-sn-subtle text-sn-label3",
-          dense ? "h-7 w-7" : "h-9 w-9",
-        ].join(" ")}
-        aria-hidden="true"
-      >
-        <Gauge size={dense ? 14 : 16} strokeWidth={1.5} />
-      </div>
-      <p className="text-xs font-medium text-sn-label3">{emptyLabel}</p>
+      {/* 一页可能有几十张这样的卡：小场景静止，指到哪张哪张才动。 */}
+      <EmptyScene name="chart" compact still />
+      <p className="text-xs text-sn-label3">{emptyLabel}</p>
     </div>
   );
 }

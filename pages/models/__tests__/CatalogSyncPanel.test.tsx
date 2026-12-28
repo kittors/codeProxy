@@ -4,7 +4,7 @@ import { useState } from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import i18n from "@code-proxy/i18n";
 import { ThemeProvider, ToastProvider } from "@code-proxy/ui";
-import { CatalogSyncPanel } from "@pages/models/components/CatalogSyncPanel";
+import { CatalogSyncButton } from "@pages/models/components/CatalogSyncButton";
 import { ModelFormModal } from "@pages/models/components/ModelFormModal";
 import {
   buildModelPayload,
@@ -49,16 +49,17 @@ const refresh = {
   ],
 };
 
-function setup(state: Record<string, unknown>) {
+async function setup(state: Record<string, unknown>) {
   mocks.get.mockResolvedValue(state);
   const onCatalogChanged = vi.fn(async () => undefined);
   render(
     <ThemeProvider>
       <ToastProvider>
-        <CatalogSyncPanel active onCatalogChanged={onCatalogChanged} />
+        <CatalogSyncButton onCatalogChanged={onCatalogChanged} />
       </ToastProvider>
     </ThemeProvider>,
   );
+  await userEvent.click(await screen.findByRole("button", { name: /^Auto update/ }));
   return { onCatalogChanged };
 }
 
@@ -70,13 +71,13 @@ beforeEach(async () => {
 
 describe("CatalogSyncPanel", () => {
   test("shows only the catalog sync on a backend without price updates", async () => {
-    setup(sync);
+    await setup(sync);
     expect(await screen.findByText(/seen 20/i)).toBeInTheDocument();
     expect(screen.queryByText("Automatic price updates")).not.toBeInTheDocument();
   });
 
   test("turns price updates off without touching the catalog sync", async () => {
-    setup({ ...sync, price_refresh: refresh });
+    await setup({ ...sync, price_refresh: refresh });
     const toggle = await screen.findByRole("switch", { name: "Automatic price updates" });
     expect(toggle).toBeChecked();
     expect(screen.getByText("Last check: 12 minutes ago")).toBeInTheDocument();
@@ -89,7 +90,7 @@ describe("CatalogSyncPanel", () => {
   });
 
   test("checks prices now and reloads the list only when some changed", async () => {
-    const { onCatalogChanged } = setup({
+    const { onCatalogChanged } = await setup({
       ...sync,
       price_refresh: { ...refresh, changes: [], error: "connection refused" },
     });
@@ -112,9 +113,9 @@ describe("CatalogSyncPanel", () => {
   });
 
   test("lists which prices moved, and by how much", async () => {
-    setup({ ...sync, price_refresh: refresh });
+    await setup({ ...sync, price_refresh: refresh });
     await userEvent.click(await screen.findByRole("button", { name: /Recent changes/ }));
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await screen.findByRole("dialog", { name: /Recent changes/i });
     const row = (name: string) => within(dialog).getByText(name).closest("li")!;
     expect(row("gpt-6.2")).toHaveTextContent("Input$2$1.525%");
     expect(row("gpt-6.2")).not.toHaveTextContent("Output");
@@ -122,7 +123,7 @@ describe("CatalogSyncPanel", () => {
   });
 
   test("saves the interval only when it was changed", async () => {
-    setup(sync);
+    await setup(sync);
     const interval = await screen.findByLabelText(/sync interval/i);
     await userEvent.click(interval);
     await userEvent.tab();

@@ -2,7 +2,7 @@ import { Button, Tag, type GridEmptyState } from "@code-proxy/ui";
 import type { TFunction } from "i18next";
 
 /**
- * 账号表格视图的空状态：一个账号都没有，或当前筛选下没有。后者写出生效的条件（类型、标签、
+ * 账号列表（表格和卡片）的空状态：一个账号都没有，或当前筛选下没有。后者写出生效的条件（类型、标签、
  * 状态、搜索、模型归属），给「清除筛选」，免得用户以为账号丢了。
  */
 export function authFilesEmptyState(
@@ -15,11 +15,13 @@ export function authFilesEmptyState(
 ): GridEmptyState {
   if (labels.length === 0 || !hasFiles) {
     return {
+      scene: "folder",
       title: t("auth_files_page.no_files"),
       description: t("auth_files_page.no_files_desc"),
     };
   }
   return {
+    scene: "search",
     title: t("auth_files_page.no_files"),
     description: t("common.grid_filters_in_effect"),
     details: (

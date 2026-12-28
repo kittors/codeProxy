@@ -444,6 +444,10 @@ export function ApiKeyUsagePage() {
   ];
   const navProps = { label: t("apikey_usage.title"), items: nav, active: activeTab, onChange: setActiveTab };
   const showNav = hasResult && showBillingTab;
+  const goHome = () => {
+    setActiveTab("usage");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
     <div className="dk-page" data-dock={showNav && isPhone ? "" : undefined}>
@@ -451,17 +455,12 @@ export function ApiKeyUsagePage() {
         title={t("apikey_usage.title")}
         testId="apikey-usage-header"
         compact={hasResult}
+        onHome={hasResult ? goHome : undefined}
         center={showNav && !isPhone ? <DeskNav {...navProps} /> : null}
       >
         {hasResult ? (
           <>
-            <QuotaChip
-              readings={readings}
-              onClick={() => {
-                setActiveTab("usage");
-                window.scrollTo({ top: 0, behavior: "smooth" });
-              }}
-            />
+            <QuotaChip readings={readings} onClick={goHome} />
             <KeyMenu
               displayName={displayName}
               onSwitchKey={() => {

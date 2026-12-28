@@ -5,12 +5,13 @@ import {
   Button,
   Callout,
   CountBadge,
+  SectionHeader,
   TextInput,
   ToggleSwitch,
   formatRelativeTime,
   useLiveNow,
 } from "@code-proxy/ui";
-import { useCatalogSync } from "../hooks/useCatalogSync";
+import type { useCatalogSync } from "../hooks/useCatalogSync";
 import { PriceChangesModal } from "./PriceChangesModal";
 
 function SyncBlock({
@@ -19,27 +20,19 @@ function SyncBlock({
   status,
   toggle,
   actions,
-  className,
 }: {
   title: string;
   about: string;
   status: ReactNode;
   toggle: ReactNode;
   actions: ReactNode;
-  className?: string;
 }) {
   return (
-    <div className={`flex min-w-0 flex-col gap-2 ${className ?? ""}`}>
-      <div className="flex min-h-6 items-center justify-between gap-3">
-        <h3 className="min-w-0 truncate text-sm font-semibold text-sn-label">{title}</h3>
-        <div className="flex shrink-0 items-center">{toggle}</div>
-      </div>
-      <div className="text-xs leading-5 text-sn-label3">
-        <p>{about}</p>
-        <p>{status}</p>
-      </div>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pt-1">{actions}</div>
-    </div>
+    <section className="flex min-w-0 flex-col gap-3 py-4 first:pt-0 last:pb-0">
+      <SectionHeader title={title} description={about} actions={toggle} />
+      <p className="text-xs leading-4 text-sn-label3">{status}</p>
+      <div className="flex min-h-8 flex-wrap items-center gap-x-3 gap-y-2">{actions}</div>
+    </section>
   );
 }
 
@@ -51,19 +44,9 @@ function useAgo(at: string): string | null {
   return Number.isNaN(ms) ? null : formatRelativeTime(ms, Math.max(now, ms), i18n.language);
 }
 
-/**
- * 模型库顶部的两条自动更新，并排放：左边管价格（后端支持时才有），右边管目录。卡片变窄时上下叠放，
- * 所以按自己的宽度（@container）分档，不按视口。
- */
-export function CatalogSyncPanel({
-  active,
-  onCatalogChanged,
-}: {
-  active: boolean;
-  onCatalogChanged: () => Promise<unknown>;
-}) {
+/** 「自动更新」弹窗里的两条：上面管价格（后端支持时才有），下面管目录。 */
+export function CatalogSyncPanel({ sync }: { sync: ReturnType<typeof useCatalogSync> }) {
   const { t } = useTranslation();
-  const sync = useCatalogSync({ active, onCatalogChanged });
   const { state, busy } = sync;
   const refresh = state.priceRefresh;
   const checkedAgo = useAgo(refresh?.checkedAt ?? "");
@@ -76,8 +59,8 @@ export function CatalogSyncPanel({
 
   return (
     <>
-      <section data-testid="openrouter-sync-section" className="@container mb-4">
-        <div className={refresh ? "grid gap-4 @3xl:grid-cols-2 @3xl:gap-8" : ""}>
+      <div data-testid="openrouter-sync-section">
+        <div className="divide-y divide-sn-line">
           {refresh ? (
             <SyncBlock
               title={t("models_page.price_refresh_title")}
@@ -124,18 +107,13 @@ export function CatalogSyncPanel({
             />
           ) : null}
           <SyncBlock
-            className={
-              refresh
-                ? "border-t border-sn-line pt-4 @3xl:border-l @3xl:border-t-0 @3xl:pl-8 @3xl:pt-0"
-                : undefined
-            }
             title={t("models_page.openrouter_sync_title")}
             about={t("models_page.openrouter_sync_desc")}
             status={
               busy === "loading" ? (
                 t("models_page.loading")
               ) : (
-                <span className="flex flex-wrap gap-x-3">
+                <span className="flex flex-wrap gap-x-4 gap-y-1">
                   <span>
                     {t("models_page.openrouter_sync_last_sync", {
                       value: syncedAgo ?? t("models_page.openrouter_sync_never"),
@@ -220,7 +198,7 @@ export function CatalogSyncPanel({
             {t("models_page.openrouter_sync_error", { error: syncError })}
           </Callout>
         ) : null}
-      </section>
+      </div>
       {refresh ? (
         <PriceChangesModal
           open={changesOpen}

@@ -1,18 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pencil, Search, Trash2 } from "@code-proxy/ui/icons";
+import { Pencil, Trash2 } from "@code-proxy/ui/icons";
 import type { WordPolicyLimits, WordRuleKind } from "@code-proxy/api-client";
 import {
   Button,
   DataGrid,
   DataGridPagination,
+  FilterBar,
   GRID_ROW_ACTIONS_COLUMN,
   GRID_WIDTH,
-  Select,
   StatusTag,
   GridRowActions,
   Tag,
-  TextInput,
   ToggleSwitch,
   gridRowActionsColumn,
   useNarrowViewport,
@@ -218,35 +217,36 @@ export function WordRuleTable({
     // 一页最多 20 行。上层给出确定高度时（管理端敏感词页宽屏两栏）撑满它、表格铺满（fill）并在
     // 内部滚动，分页条在下面不随行数移动；随页面流动时（门户、窄屏）表格跟着行数走。
     <div className="flex min-h-0 flex-1 flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="w-full min-w-48 sm:w-72">
-          <TextInput
-            value={query}
-            startAdornment={<Search size={16} className="text-sn-label3" aria-hidden="true" />}
-            placeholder={t("content_moderation.words.search_placeholder")}
-            aria-label={t("content_moderation.words.search_placeholder")}
-            onChange={(event) => {
-              setQuery(event.currentTarget.value);
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <FilterBar
+          className="min-w-64 flex-1"
+          search={{
+            value: query,
+            placeholder: t("content_moderation.words.search_placeholder"),
+            onChange: (next) => {
+              setQuery(next);
               setPage(1);
-            }}
-          />
-        </div>
-        <div className="w-40">
-          <Select
-            value={kind}
-            aria-label={t("content_moderation.words.filter_kind")}
-            options={[
-              { value: "all", label: t("content_moderation.words.kind_all") },
-              { value: "keyword", label: t("content_moderation.words.kind_keyword") },
-              { value: "regex", label: t("content_moderation.words.kind_regex") },
-            ]}
-            onChange={(next) => {
-              setKind(next as WordRuleKind | "all");
-              setPage(1);
-            }}
-          />
-        </div>
-        <p className="min-w-0 text-xs text-sn-label3 sm:ml-auto" aria-live="polite">
+            },
+          }}
+          filters={[
+            {
+              id: "kind",
+              label: t("content_moderation.words.filter_kind"),
+              allLabel: t("content_moderation.words.kind_all"),
+              value: kind,
+              emptyValue: "all",
+              options: [
+                { value: "keyword", label: t("content_moderation.words.kind_keyword") },
+                { value: "regex", label: t("content_moderation.words.kind_regex") },
+              ],
+              onChange: (next) => {
+                setKind(next as WordRuleKind | "all");
+                setPage(1);
+              },
+            },
+          ]}
+        />
+        <p className="min-w-0 text-xs text-sn-label3" aria-live="polite">
           {t("content_moderation.words.rule_counts", {
             count: rules.length,
             max: limits.max_rules,

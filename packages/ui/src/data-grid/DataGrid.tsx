@@ -12,9 +12,8 @@ import { useTranslation } from "react-i18next";
 import { Progress } from "satin-ui/react";
 import { Table as SatinTable } from "satin-ui/react/table";
 import type { SatinInstance, TableApi } from "satin-ui/react";
-import { EmptyState } from "../feedback/EmptyState";
-import { NumberFlowText } from "../feedback/NumberFlow";
-import { Button } from "../primitives/Button";
+import { DataGridPagination } from "./DataGridPagination";
+import { GridBulkBar, GridEmpty, GridError } from "./GridStates";
 import { GridColumnMenu } from "./GridColumnMenu";
 import { GridPopover } from "./GridPopover";
 import {
@@ -44,6 +43,7 @@ import {
 import { buildSatinColumns } from "./satinColumns";
 import type { DataGridColumn, DataGridProps, GridFilterValue, GridSort } from "./types";
 import { readRootScale, useNarrowViewport } from "./useGridViewport";
+import { LOCAL_PAGE_SIZES, useLocalPages } from "./useLocalPages";
 
 const GRID_REORDER_COLUMN_ID = "__reorder__";
 const GRID_SELECT_COLUMN_ID = "__select__";
@@ -103,6 +103,7 @@ export function DataGrid<T>({
   frame = true,
   resetScrollKey,
   rowMotion = "page",
+  localPages = true,
   className,
 }: DataGridProps<T>) {
   const { t, i18n } = useTranslation();
@@ -399,10 +400,23 @@ export function DataGrid<T>({
   const activeSort = sortControlled ? sort : innerSort;
   const canSort = sortControlled ? Boolean(onSortChange) : true;
 
-  const displayRows = useMemo(
+  const sortedRows = useMemo(
     () =>
       sortControlled || !activeSort ? rows : sortGridRows(rows, columns, activeSort, i18n.language),
     [activeSort, columns, i18n.language, rows, sortControlled],
+  );
+  // ---------- 本地分页（一次拿全、又没有自带页脚的表；能拖行排序的表要看到全部行，不分） ----------
+  const pages = useLocalPages(
+    sortedRows,
+    rowKey,
+    localPages && footer === undefined && !rowReorder,
+  );
+  const displayRows = useMemo(
+    () =>
+      pages.paged
+        ? sortedRows.slice((pages.page - 1) * pages.pageSize, pages.page * pages.pageSize)
+        : sortedRows,
+    [pages.page, pages.pageSize, pages.paged, sortedRows],
   );
   const rowKeys = useMemo(() => displayRows.map((row) => rowKey(row)), [displayRows, rowKey]);
 
@@ -612,72 +626,33 @@ export function DataGrid<T>({
   const interactive = selectable || expandable || Boolean(onRowClick) || Boolean(rowReorder);
   const satinSort = activeSort ? { key: activeSort.columnId, dir: activeSort.direction } : null;
 
-  const emptyNode = useMemo(
-    () => (
-      <EmptyState
-        icon={empty?.icon}
-        scene={empty?.scene}
-        compact={!fill}
-        title={empty?.title ?? t("data_grid.empty_title")}
-        description={empty?.description}
-        action={
-          empty?.details || empty?.action ? (
-            <div className="flex max-w-xl flex-col items-center gap-3">
-              {empty?.details}
-              {empty?.action}
-            </div>
-          ) : undefined
-        }
-      />
-    ),
-    [empty, fill, t],
-  );
-
+  const emptyNode = useMemo(() => <GridEmpty empty={empty} fill={fill} />, [empty, fill]);
   const errorNode = useMemo(
-    () =>
-      error ? (
-        <div role="alert">
-          <EmptyState
-            scene="error"
-            compact={!fill}
-            title={t("data_grid.error_title")}
-            description={error}
-            action={
-              onRetry ? (
-                <Button size="sm" onClick={onRetry}>
-                  {t("data_grid.retry")}
-                </Button>
-              ) : undefined
-            }
-          />
-        </div>
-      ) : undefined,
-    [error, fill, onRetry, t],
+    () => (error ? <GridError error={error} fill={fill} onRetry={onRetry} /> : undefined),
+    [error, fill, onRetry],
   );
 
-  // Satin 原生底部悬浮胶囊批量操作条（.sn-bulk）
+  // 表头的全选只管眼前这一页：这一页全选上之后，再给一个「选中全部」，搜出来的几百条不用逐页勾。
+  const selectWholeList =
+    pages.paged &&
+    selectionCount === undefined &&
+    selectedCount < sortedRows.length &&
+    rowKeys.every((key) => selectedKeys?.has(key));
+
   const bulkNode =
     selectable && selectedCount > 0 ? (
-      <>
-        <NumberFlowText
-          className="font-semibold"
-          effect="fade"
-          template={t("data_grid.selected_rows", { count: selectedCount, skipInterpolation: true })}
-          tokens={{ count: { value: selectedCount, format: (v) => Math.round(v).toLocaleString() } }}
-        />
-        {selectionSummary ? (
-          <span className="max-w-56 truncate text-xs opacity-80">
-            {selectionSummary({ count: selectedCount, clear: clearSelection })}
-          </span>
-        ) : null}
-        <span className="sn-sep" aria-hidden="true" />
-        <div className="flex shrink-0 items-center gap-1.5">
-          {selectionActions?.({ count: selectedCount, clear: clearSelection })}
-          <button type="button" className="sn-bb" onClick={clearSelection}>
-            {t("data_grid.clear_selection")}
-          </button>
-        </div>
-      </>
+      <GridBulkBar
+        count={selectedCount}
+        summary={selectionSummary?.({ count: selectedCount, clear: clearSelection })}
+        actions={selectionActions?.({ count: selectedCount, clear: clearSelection })}
+        total={sortedRows.length}
+        onSelectAll={
+          selectWholeList
+            ? () => commitSelection(new Set(sortedRows.map((row) => rowKey(row))))
+            : undefined
+        }
+        onClear={clearSelection}
+      />
     ) : null;
 
   const refreshIndicator =
@@ -742,7 +717,9 @@ export function DataGrid<T>({
         gridRole={interactive}
         rowNavigation={interactive}
         rowMotion={rowMotion}
-        resetScrollKey={resetScrollKey}
+        resetScrollKey={
+          pages.paged ? `${resetScrollKey ?? ""}|${pages.page}|${pages.pageSize}` : resetScrollKey
+        }
         selectPageLabel={t("data_grid.select_page")}
         selectRowLabel={t("data_grid.select_row")}
         selectNamedLabel={(name) => t("data_grid.select_named", { name })}
@@ -757,7 +734,21 @@ export function DataGrid<T>({
         onColumnReorder={handleColumnReorder}
         onRowReorder={handleRowReorder}
         bulk={bulkNode}
-        footer={footer}
+        // 一行都没有时，空状态已经把话说完了，底下不再留一条「共 0 条」。
+        footer={
+          rows.length === 0 && !loading ? undefined : pages.paged ? (
+            <DataGridPagination
+              page={pages.page}
+              pageSize={pages.pageSize}
+              total={sortedRows.length}
+              onPageChange={pages.setPage}
+              onPageSizeChange={pages.setPageSize}
+              pageSizeOptions={LOCAL_PAGE_SIZES}
+            />
+          ) : (
+            footer
+          )
+        }
       />
 
       {/* 读屏实时播报（排序、筛选、选中、列/行移动）。 */}

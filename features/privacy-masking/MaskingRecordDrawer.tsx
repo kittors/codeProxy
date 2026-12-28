@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, ChevronDown, ChevronUp, ShieldCheck } from "@code-proxy/ui/icons";
 import { VendorIcon } from "@code-proxy/assets";
-import { Button, Callout, Drawer, SegmentedControl, SkeletonLines, Tag } from "@code-proxy/ui";
+import { EmptyState, Button, Callout, Drawer, SegmentedControl, SkeletonLines, Tag } from "@code-proxy/ui";
 import type { MaskRecord, MaskRecordDetail, MaskValueHit } from "@code-proxy/api-client";
 import { formatNumber } from "@code-proxy/domain";
 import { FINDER_KEYS, clientMeta, kindStyle, valueShape } from "./maskKinds";
@@ -198,7 +198,7 @@ export function MaskingRecordDrawer({
               ))}
             </ul>
           ) : (
-            <p className="rounded-xl bg-sn-subtle px-4 py-6 text-center text-xs text-sn-label3">{t("privacy_masking.detail.snippets_gone")}</p>
+            <EmptyState compact scene="inbox" title={t("privacy_masking.detail.snippets_gone")} />
           )}
         </section>
 

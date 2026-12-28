@@ -120,7 +120,7 @@ export function ConfigGroupTabs({
 
 /**
  * 当前分组里的分区胶囊：点一下滚到对应分区，滚动时高亮跟着走（`aria-current`）。
- * 每个胶囊前是该分区的小图标（图标着色多彩时是分区色相），未选中是阴影描边的中性胶囊；
+ * 每个胶囊前是该分区的小图标（图标着色多彩时是分区色相），未选中时只有文字，悬停才有底；
  * 选中时简约风格换成强调色淡底，多彩风格染成分区色相的淡底；放不下时横向滚动，两端渐隐
  * 提示还有更多。
  */
@@ -140,11 +140,7 @@ export function ConfigSectionChips({
   if (sections.length === 0) return null;
   return (
     <nav aria-label={t("config_ui.nav_label")} className="min-w-0">
-      {/*
-        横向滚动条是裁剪框：首尾胶囊贴着它的左右沿，未选中时画在盒外的 1px 描边会被裁掉一边
-        （选中别的分区后第一颗「服务监听」只剩三条边），键盘焦点框（2px + 2px 偏移）上下也会被裁。
-        四边各让出 4px：-mx-1 px-1、py-1，避免描边和焦点框被裁剪。
-      */}
+      {/* 横向滚动条是裁剪框，四边各让出 4px，免得首尾胶囊的键盘焦点框（2px + 2px 偏移）被裁掉。 */}
       <div
         ref={fade.ref}
         className="scrollbar-hidden -mx-1 -my-1 flex gap-1.5 overflow-x-auto px-1 py-1"
@@ -163,7 +159,7 @@ export function ConfigSectionChips({
                 "sn-btn sn-sm shrink-0 gap-1.5 !rounded-full px-3 text-xs font-medium",
                 selected
                   ? cn("!bg-sn-accent-soft !text-sn-accent-ink !border-0 !shadow-none", HUE_SOFT[section.hue])
-                  : "!bg-sn-raised !text-sn-label2 !border !border-sn-line-control hover:!text-sn-label hover:!border-sn-line-control-hover",
+                  : "!border-0 !bg-transparent !text-sn-label2 !shadow-none hover:!bg-sn-hover hover:!text-sn-label",
               )}
             >
               <Icon size={14} aria-hidden="true" className={cn(!selected && "text-sn-label3", HUE_GLYPH[section.hue])} />

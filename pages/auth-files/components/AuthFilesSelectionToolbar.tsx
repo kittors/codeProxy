@@ -1,12 +1,10 @@
-import type { ReactNode } from "react";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { CircleOff, Download, Power, Share2, Zap } from "@code-proxy/ui/icons";
-import { Button } from "@code-proxy/ui";
+import { CircleOff, Download, Power, Share2, Trash2, X, Zap } from "@code-proxy/ui/icons";
 
 interface AuthFilesSelectionToolbarProps {
   selectedFileNames: string[];
   setSelectedFileNames: (names: string[]) => void;
-  selectionActionsMenu: ReactNode;
   deletingAll: boolean;
   batchStatusUpdating: boolean;
   onSetSelectionDisabled: (names: string[], disabled: boolean) => void;
@@ -19,14 +17,12 @@ interface AuthFilesSelectionToolbarProps {
 }
 
 /**
- * Batch bar for the selected auth files. Enable and disable both live here: a
- * bar that could only disable left accounts stranded, with no way back except
- * the per-card power button.
+ * 选中账号后浮在列表底部的批量操作条，和表格的批量条同一个样子；浮着，所以选中、取消都不会把列表
+ * 顶上顶下。启用和停用两个都在：只能停用的话，停掉的账号就只剩卡片上那个电源键能救回来。
  */
 export function AuthFilesSelectionToolbar({
   selectedFileNames,
   setSelectedFileNames,
-  selectionActionsMenu,
   deletingAll,
   batchStatusUpdating,
   onSetSelectionDisabled,
@@ -37,84 +33,97 @@ export function AuthFilesSelectionToolbar({
   onShareSelection,
 }: AuthFilesSelectionToolbarProps) {
   const { t } = useTranslation();
-  const selectedCount = selectedFileNames.length;
-  if (selectedCount === 0) return <>{selectionActionsMenu}</>;
-
+  const open = selectedFileNames.length > 0;
+  // 收起的那一下还写着刚才的数量，不先闪成 0。
+  const last = useRef(selectedFileNames.length);
+  if (open) last.current = selectedFileNames.length;
+  const count = last.current;
   const busy = deletingAll || batchStatusUpdating;
   const names = () => [...selectedFileNames];
 
   return (
-    <div className="inline-flex h-7 max-w-full min-w-0 items-center gap-1 overflow-x-auto rounded-full border border-sn-line bg-sn-raised px-1 text-xs transition-colors duration-200 ease-out">
-      {selectionActionsMenu}
-      <span className="min-w-0 truncate px-1 font-medium text-sn-label2">
-        {t("auth_files.batch_selected", { count: selectedCount })}
+    <div
+      className={[
+        "sn-bulk z-20 overflow-x-auto [scrollbar-width:none] max-md:!fixed max-md:!bottom-4 md:!bottom-16",
+        open ? "sn-on" : "",
+      ].join(" ")}
+      role="toolbar"
+      aria-label={t("auth_files.selection_actions")}
+      aria-hidden={open ? undefined : true}
+      inert={!open}
+    >
+      <span className="shrink-0 whitespace-nowrap font-semibold tabular-nums">
+        {t("auth_files.batch_selected", { count })}
       </span>
-      <Button variant="ghost" size="xs" className="px-2" onClick={() => setSelectedFileNames([])}>
-        {t("auth_files.batch_clear")}
-      </Button>
-      <Button
-        variant="secondary"
-        size="xs"
-        className="px-2"
+      <span className="sn-sep shrink-0" aria-hidden="true" />
+      <button
+        type="button"
+        className="sn-bb"
         onClick={() => onSetSelectionDisabled(names(), false)}
         disabled={busy}
       >
-        <Power size={14} className="shrink-0" />
-        <span>{t("auth_files.batch_enable")}</span>
-      </Button>
-      <Button
-        variant="secondary"
-        size="xs"
-        className="px-2"
+        <Power size={16} aria-hidden="true" />
+        {t("auth_files.batch_enable")}
+      </button>
+      <button
+        type="button"
+        className="sn-bb"
         onClick={() => onSetSelectionDisabled(names(), true)}
         disabled={busy}
       >
-        <CircleOff size={14} className="shrink-0" />
-        <span>{t("auth_files.batch_disable")}</span>
-      </Button>
-      <Button
-        variant="secondary-danger"
-        size="xs"
-        className="px-2"
-        onClick={() => onDeleteSelection(names())}
-        disabled={busy}
-      >
-        {t("auth_files.batch_delete_action", { count: selectedCount })}
-      </Button>
-      <Button
-        variant="secondary"
-        size="xs"
-        className="px-2"
+        <CircleOff size={16} aria-hidden="true" />
+        {t("auth_files.batch_disable")}
+      </button>
+      <button
+        type="button"
+        className="sn-bb"
         onClick={() => onDownloadSelection(names())}
         disabled={busy}
       >
-        <Download size={14} className="shrink-0" />
-        <span>{t("auth_files.batch_download_action", { count: selectedCount })}</span>
-      </Button>
+        <Download size={16} aria-hidden="true" />
+        {t("auth_files.batch_download_action", { count })}
+      </button>
       {onShareSelection ? (
-        <Button
-          variant="secondary"
-          size="xs"
-          className="px-2"
+        <button
+          type="button"
+          className="sn-bb"
           onClick={() => onShareSelection(names())}
           disabled={busy}
         >
-          <Share2 size={14} className="shrink-0" />
-          <span>{t("resource_sharing.batch_share_action", { count: selectedCount })}</span>
-        </Button>
+          <Share2 size={16} aria-hidden="true" />
+          {t("resource_sharing.batch_share_action", { count })}
+        </button>
       ) : null}
       {onBatchWarmup ? (
-        <Button
-          variant="secondary"
-          size="xs"
-          className="px-2 text-amber-600 hover:text-amber-700 dark:text-amber-400 dark:hover:text-amber-300"
+        <button
+          type="button"
+          className="sn-bb"
           onClick={() => onBatchWarmup(names())}
           disabled={busy || batchWarmupBusy}
         >
-          <Zap size={14} className="shrink-0" />
-          <span>{t("antigravity_quota.warmup_batch_button", { count: selectedCount })}</span>
-        </Button>
+          <Zap size={16} aria-hidden="true" />
+          {t("antigravity_quota.warmup_batch_button", { count })}
+        </button>
       ) : null}
+      <button
+        type="button"
+        className="sn-bb sn-bad"
+        onClick={() => onDeleteSelection(names())}
+        disabled={busy}
+      >
+        <Trash2 size={16} aria-hidden="true" />
+        {t("auth_files.batch_delete_action", { count })}
+      </button>
+      <span className="sn-sep shrink-0" aria-hidden="true" />
+      <button
+        type="button"
+        className="sn-bb"
+        aria-label={t("auth_files.batch_clear")}
+        title={t("auth_files.batch_clear")}
+        onClick={() => setSelectedFileNames([])}
+      >
+        <X size={16} aria-hidden="true" />
+      </button>
     </div>
   );
 }

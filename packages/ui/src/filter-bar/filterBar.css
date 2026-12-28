@@ -1,0 +1,457 @@
+/* 列表上方的筛选条：一行。搜索框是唯一有框的东西，其余都是轻按钮，用到才显出来。 */
+
+.fb-bar {
+  container: filter-bar / inline-size;
+  min-width: 0;
+}
+
+.fb-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.fb-leading,
+.fb-end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.fb-leading {
+  margin-right: 0.25rem;
+}
+
+.fb-end {
+  margin-left: auto;
+}
+
+.fb-search {
+  flex: 0 1 16rem;
+  min-width: 9rem;
+}
+
+/* ---------- 入口与条件标签 ---------- */
+
+.fb-open,
+.fb-reset,
+.fb-face {
+  display: inline-flex;
+  height: 2rem;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: var(--sn-btn-r);
+  padding: 0 0.75rem;
+  color: var(--sn-label2);
+  font-size: var(--text-sm, 0.875rem);
+  white-space: nowrap;
+  transition:
+    background-color 140ms var(--sn-ease-out),
+    color 140ms var(--sn-ease-out);
+}
+
+.fb-open:hover,
+.fb-reset:hover,
+.fb-open[aria-expanded="true"],
+.fb-chip:not([data-on]) > .fb-face:is(:hover, [aria-expanded="true"]) {
+  background: var(--sn-fill-hover);
+  color: var(--sn-label);
+}
+
+.fb-reset {
+  color: var(--sn-label3);
+  animation: fb-in 200ms var(--sn-ease-out);
+}
+
+.fb-row :is(.fb-open, .fb-reset, .fb-face, .fb-x):focus-visible {
+  outline: 2px solid var(--sn-focus, var(--sn-accent));
+  outline-offset: -2px;
+}
+
+.fb-chips {
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: auto hidden;
+  border-radius: var(--sn-btn-r);
+  scrollbar-width: none;
+}
+
+.fb-chips > ul {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.fb-chip {
+  display: flex;
+  align-items: center;
+  border-radius: var(--sn-btn-r);
+}
+
+.fb-chip[data-on] {
+  background: var(--sn-fill-active);
+  animation: fb-in 220ms var(--sn-ease-out);
+}
+
+.fb-chip[data-on] > .fb-face {
+  padding-right: 0.25rem;
+}
+
+.fb-name {
+  flex: none;
+}
+
+.fb-chip[data-on] .fb-name {
+  color: var(--sn-label3);
+}
+
+.fb-value {
+  max-width: 11rem;
+  overflow: hidden;
+  color: var(--sn-label);
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+
+.fb-plus {
+  color: var(--sn-label2);
+  font-variant-numeric: tabular-nums;
+}
+
+.fb-icon {
+  display: inline-flex;
+  flex: none;
+}
+
+.fb-chevron {
+  color: var(--sn-label3);
+  transition: rotate 200ms var(--sn-ease-out);
+}
+
+.fb-face[aria-expanded="true"] .fb-chevron {
+  rotate: 180deg;
+}
+
+/* × 离右边和离上下一样远，和标签的圆角同心。 */
+.fb-x {
+  position: relative;
+  display: grid;
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+  margin-right: 0.375rem;
+  place-items: center;
+  border-radius: var(--sn-btn-r);
+  color: var(--sn-label3);
+  transition:
+    background-color 140ms var(--sn-ease-out),
+    color 140ms var(--sn-ease-out),
+    scale 140ms var(--sn-ease-out);
+}
+
+.fb-x::after {
+  position: absolute;
+  inset: -0.375rem;
+  content: "";
+}
+
+.fb-x:hover {
+  background: var(--sn-fill-hover);
+  color: var(--sn-label);
+}
+
+.fb-x:active {
+  scale: 0.86;
+}
+
+/* ---------- 面板 ---------- */
+
+.fb-panel {
+  --fb-row-h: 2rem;
+  display: flex;
+  width: 16rem;
+  max-width: calc(100vw - 1rem);
+  flex-direction: column;
+}
+
+.fb-panel[data-rail] {
+  width: 27rem;
+}
+
+.fb-find {
+  display: flex;
+  height: 2.75rem;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--sn-line);
+  padding: 0 0.875rem;
+  color: var(--sn-label3);
+}
+
+.fb-find > input {
+  min-width: 0;
+  flex: 1;
+  background: none;
+  color: var(--sn-label);
+  font-size: var(--text-sm, 0.875rem);
+  outline: none;
+}
+
+.fb-find > input::placeholder {
+  color: var(--sn-label3);
+}
+
+.fb-find > input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.fb-body {
+  display: flex;
+  min-height: 0;
+  height: calc(var(--fb-rows) * var(--fb-row-h) + 2 * var(--sn-menu-pad));
+}
+
+.fb-rail {
+  display: flex;
+  width: 9.5rem;
+  flex: none;
+  flex-direction: column;
+  overflow-y: auto;
+  border-right: 1px solid var(--sn-line);
+  padding: var(--sn-menu-pad);
+  scrollbar-width: none;
+}
+
+.fb-tab {
+  display: flex;
+  min-height: var(--fb-row-h);
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-radius: var(--sn-r-md);
+  padding: 0 0.625rem;
+  color: var(--sn-label2);
+  font-size: var(--text-sm, 0.875rem);
+  text-align: left;
+  transition:
+    background-color 140ms var(--sn-ease-out),
+    color 140ms var(--sn-ease-out);
+}
+
+.fb-tab:hover {
+  color: var(--sn-label);
+}
+
+.fb-tab[aria-selected="true"] {
+  background: var(--sn-fill-active);
+  color: var(--sn-label);
+  font-weight: 500;
+}
+
+.fb-dot {
+  width: 0.375rem;
+  height: 0.375rem;
+  flex: none;
+  border-radius: 999px;
+  background: var(--sn-accent);
+  animation: fb-in 200ms var(--sn-ease-out);
+}
+
+.fb-side {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.fb-list {
+  min-height: 0;
+  flex: 1;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: var(--sn-menu-pad);
+}
+
+.fb-options {
+  outline: none;
+  animation: fb-slide 200ms var(--sn-ease-out);
+}
+
+.fb-option {
+  display: flex;
+  height: var(--fb-row-h);
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: var(--sn-r-md);
+  padding: 0 0.625rem;
+  color: var(--sn-label2);
+  font-size: var(--text-sm, 0.875rem);
+  cursor: pointer;
+}
+
+/* 手指点的时候没有「指着哪一行」，只有鼠标和键盘才画。 */
+@media (hover: hover) {
+  .fb-panel:not([data-stacked]) .fb-option[data-cursor] {
+    background: var(--sn-fill-hover);
+  }
+}
+
+.fb-option[aria-selected="true"] {
+  color: var(--sn-label);
+  font-weight: 500;
+}
+
+.fb-check {
+  flex: none;
+  color: var(--sn-label);
+  opacity: 0;
+  scale: 0.6;
+  transition:
+    opacity 140ms var(--sn-ease-out),
+    scale 200ms var(--sn-ease-out);
+}
+
+.fb-option[aria-selected="true"] > .fb-check {
+  opacity: 1;
+  scale: 1;
+}
+
+.fb-group {
+  padding: 0.625rem 0.625rem 0.25rem;
+  color: var(--sn-label3);
+  font-size: var(--text-xs, 0.75rem);
+}
+
+.fb-none {
+  padding: 0.75rem 0.625rem;
+  color: var(--sn-label3);
+  font-size: var(--text-xs, 0.75rem);
+}
+
+.fb-bulk {
+  height: 2.25rem;
+  flex: none;
+  border-top: 1px solid var(--sn-line);
+  padding: 0 0.875rem;
+  color: var(--sn-label2);
+  font-size: var(--text-xs, 0.75rem);
+  text-align: left;
+}
+
+.fb-bulk:hover {
+  color: var(--sn-label);
+}
+
+/* ---------- 手机 ---------- */
+
+.fb-panel[data-stacked] {
+  --fb-row-h: 2.75rem;
+  width: 100%;
+  max-width: none;
+}
+
+.fb-panel[data-stacked] .fb-find {
+  height: 2.5rem;
+  border: 0;
+  border-radius: var(--sn-btn-r);
+  background: var(--sn-fill-hover);
+}
+
+.fb-panel[data-stacked] .fb-find > input {
+  /* 小于 16px 时 iOS 会在聚焦时放大整页。 */
+  font-size: 1rem;
+}
+
+.fb-panel[data-stacked] .fb-body {
+  height: auto;
+  flex-direction: column;
+}
+
+.fb-panel[data-stacked] .fb-rail {
+  width: auto;
+  flex-direction: row;
+  gap: 0.25rem;
+  overflow: auto hidden;
+  border: 0;
+  padding: 0.75rem 0 0.25rem;
+}
+
+.fb-panel[data-stacked] .fb-tab {
+  min-height: 2.25rem;
+  border-radius: var(--sn-btn-r);
+  padding: 0 0.875rem;
+}
+
+.fb-panel[data-stacked] .fb-list {
+  height: calc(min(7, var(--fb-rows)) * var(--fb-row-h));
+  flex: none;
+  padding: 0;
+}
+
+@container filter-bar (max-width: 40rem) {
+  .fb-row {
+    flex-wrap: wrap;
+    row-gap: 0.625rem;
+  }
+
+  .fb-leading {
+    flex: 1 1 100%;
+    min-width: 0;
+    margin-right: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  /* 没有搜索框时第二行只剩一个入口，和页签放同一行。 */
+  .fb-row:not(:has(> .fb-search)) > .fb-leading {
+    flex: 1 1 0;
+  }
+
+  .fb-search {
+    flex: 1 1 9rem;
+  }
+
+  /* 条件标签自己一行，横着滑。 */
+  .fb-row:has(> .fb-open) > .fb-chips {
+    order: 1;
+    flex: 0 1 auto;
+    max-width: calc(100% - 5rem);
+  }
+
+  .fb-row:has(> .fb-open) > .fb-reset {
+    order: 1;
+  }
+}
+
+@keyframes fb-in {
+  from {
+    opacity: 0;
+    scale: 0.92;
+  }
+}
+
+@keyframes fb-slide {
+  from {
+    opacity: 0;
+    translate: 0.375rem 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fb-chip[data-on],
+  .fb-reset,
+  .fb-dot,
+  .fb-options {
+    animation: none;
+  }
+}
+
+.sn-reduce-motion :is(.fb-chip[data-on], .fb-reset, .fb-dot, .fb-options) {
+  animation: none;
+}

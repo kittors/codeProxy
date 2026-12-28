@@ -197,10 +197,31 @@ const useTableFilesView = () => {
   window.localStorage.setItem("authFilesPage.filesViewMode.v1", JSON.stringify("table"));
 };
 
+/** 打开「Filters」面板，切到一个维度。 */
+async function openFilter(name: string | RegExp) {
+  if (!screen.queryByRole("dialog", { name: "Filters" })) {
+    await userEvent.click(screen.getByRole("button", { name: "Filters" }));
+  }
+  await userEvent.click(await screen.findByRole("tab", { name }));
+}
+
+/** 条件标签上的字，例如「File groupxai」；没有这个条件时是 undefined。 */
+const filterChip = (label: string) =>
+  screen
+    .queryAllByRole("listitem")
+    .map((item) => item.querySelector("button")?.textContent ?? "")
+    .find((text) => text.startsWith(label));
+
 async function selectFileGroup(name: string | RegExp) {
+  await openFilter(/^File group/);
+  await userEvent.click(await screen.findByRole("option", { name }));
+}
+
+/** 导入、总览、模型归属这些收在页头的「More」里。 */
+async function chooseFromMore(name: string) {
   const user = userEvent.setup();
-  await user.click(screen.getByRole("combobox", { name: "File group" }));
-  await user.click(await screen.findByRole("option", { name }));
+  await user.click(screen.getByRole("button", { name: "More" }));
+  await user.click(await screen.findByRole("menuitem", { name }));
 }
 
 describe("AuthFilesPage files table", () => {
@@ -472,16 +493,25 @@ describe("AuthFilesPage files table", () => {
     expect(await screen.findByText("qwen.json")).toBeInTheDocument();
     expect(screen.getByTestId("auth-files-cards")).toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: "Status" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Filters" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Add AI account" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Selection actions" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Select current page" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("toolbar", { name: "Selection actions" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Delete All" })).not.toBeInTheDocument();
     expect(screen.getByRole("switch", { name: "Enable/Disable" })).toBeInTheDocument();
   });
 
   test("persists page size and aligns it when card columns change", async () => {
     const user = userEvent.setup();
+    // 一页放得下时不出每页条数，所以给够两页。
+    mocks.list.mockImplementation(async () => ({
+      files: Array.from({ length: 13 }, (_, index) => ({
+        name: `qwen-${index}.json`,
+        type: "qwen",
+        size: 1024,
+        modified: Date.now() - index,
+        disabled: false,
+      })),
+    }));
     render(
       <MemoryRouter initialEntries={["/auth-files"]}>
         <ThemeProvider>
@@ -494,7 +524,7 @@ describe("AuthFilesPage files table", () => {
       </MemoryRouter>,
     );
 
-    expect(await screen.findByText("qwen.json")).toBeInTheDocument();
+    expect(await screen.findByText("qwen-1.json")).toBeInTheDocument();
     const rowsPerPage = screen.getByRole("combobox", { name: "Rows per page" });
     expect(rowsPerPage).toHaveTextContent("9");
 
@@ -502,39 +532,12 @@ describe("AuthFilesPage files table", () => {
     await user.click(screen.getByRole("option", { name: "12 / page" }));
     expect(window.localStorage.getItem(AUTH_FILES_PAGE_SIZE_KEY)).toBe("12");
 
-    await user.click(screen.getByRole("combobox", { name: "Cards per row" }));
-    await user.click(screen.getByRole("option", { name: "5 columns" }));
+    await user.click(screen.getByRole("button", { name: "View" }));
+    await user.click(screen.getByRole("menuitemradio", { name: "5 columns" }));
 
     expect(screen.getByRole("combobox", { name: "Rows per page" })).toHaveTextContent("10");
     expect(window.localStorage.getItem(AUTH_FILES_CARD_COLUMNS_KEY)).toBe("5");
     expect(window.localStorage.getItem(AUTH_FILES_PAGE_SIZE_KEY)).toBe("10");
-  });
-
-  test("collapses filters behind a single mobile filter control", async () => {
-    const user = userEvent.setup();
-    render(
-      <MemoryRouter initialEntries={["/auth-files"]}>
-        <ThemeProvider>
-          <ToastProvider>
-            <Routes>
-              <Route path="/auth-files" element={<AuthFilesPage />} />
-            </Routes>
-          </ToastProvider>
-        </ThemeProvider>
-      </MemoryRouter>,
-    );
-
-    expect(await screen.findByText("qwen.json")).toBeInTheDocument();
-
-    const mobileToggle = screen.getByTestId("auth-files-mobile-filter-toggle");
-    const mobilePanel = screen.getByTestId("auth-files-mobile-filter-panel");
-    expect(mobileToggle).toHaveAttribute("aria-expanded", "false");
-    expect(mobilePanel).toHaveClass("hidden");
-
-    await user.click(mobileToggle);
-
-    expect(mobileToggle).toHaveAttribute("aria-expanded", "true");
-    expect(mobilePanel).not.toHaveClass("hidden");
   });
 
   test("filters auth file cards by status buckets", async () => {
@@ -599,7 +602,7 @@ describe("AuthFilesPage files table", () => {
 
     expect(await screen.findByText("codex-limited.json")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("combobox", { name: "Status" }));
+    await openFilter(/^Status/);
     expect(screen.getByRole("option", { name: /429/ })).toBeInTheDocument();
     expect(screen.getByRole("option", { name: /Other errors/ })).toBeInTheDocument();
     expect(screen.getByRole("option", { name: /Disabled/ })).toBeInTheDocument();
@@ -610,7 +613,7 @@ describe("AuthFilesPage files table", () => {
     expect(screen.queryByText("codex-disabled.json")).not.toBeInTheDocument();
     expect(screen.queryByText("qwen-ok.json")).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("combobox", { name: "Status" }));
+    await openFilter(/^Status/);
     await user.click(screen.getByRole("option", { name: /Other errors/ }));
 
     expect(screen.queryByText("codex-limited.json")).not.toBeInTheDocument();
@@ -634,14 +637,15 @@ describe("AuthFilesPage files table", () => {
     );
 
     expect(await screen.findByText("qwen.json")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Selection actions" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Select current page" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Clear selection" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("toolbar", { name: "Selection actions" })).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Selection actions" }));
-
-    expect(screen.getByRole("menuitem", { name: "Select current page" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "View" }));
     expect(screen.getByRole("menuitem", { name: "Select filtered results" })).toBeInTheDocument();
+    await user.click(screen.getByRole("menuitem", { name: "Select current page" }));
+
+    const bar = screen.getByRole("toolbar", { name: "Selection actions" });
+    await user.click(within(bar).getByRole("button", { name: "Clear selection" }));
+    expect(screen.queryByRole("toolbar", { name: "Selection actions" })).not.toBeInTheDocument();
   });
 
   test("uploads multiple auth files from pasted JSON objects", async () => {
@@ -658,7 +662,7 @@ describe("AuthFilesPage files table", () => {
     );
 
     expect(await screen.findByText("qwen.json")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Paste JSON" }));
+    await chooseFromMore("Paste JSON");
 
     const dialog = await screen.findByRole("dialog", { name: "Paste Auth JSON" });
     fireEvent.change(within(dialog).getByLabelText("Auth file JSON"), {
@@ -709,7 +713,7 @@ describe("AuthFilesPage files table", () => {
     );
 
     expect(await screen.findByText("qwen.json")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Paste JSON" }));
+    await chooseFromMore("Paste JSON");
 
     const dialog = await screen.findByRole("dialog", { name: "Paste Auth JSON" });
     fireEvent.change(within(dialog).getByLabelText("Auth file JSON"), {
@@ -768,7 +772,7 @@ describe("AuthFilesPage files table", () => {
     );
 
     expect(await screen.findByText("qwen.json")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Paste JSON" }));
+    await chooseFromMore("Paste JSON");
 
     const dialog = await screen.findByRole("dialog", { name: "Paste Auth JSON" });
     fireEvent.change(within(dialog).getByLabelText("Auth file JSON"), {
@@ -938,7 +942,7 @@ describe("AuthFilesPage files table", () => {
     );
 
     expect(await screen.findByText("qwen.json")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Paste JSON" }));
+    await chooseFromMore("Paste JSON");
 
     const dialog = await screen.findByRole("dialog", { name: "Paste Auth JSON" });
     fireEvent.change(within(dialog).getByLabelText("Auth file JSON"), {
@@ -1054,7 +1058,7 @@ describe("AuthFilesPage files table", () => {
     );
 
     expect(await screen.findByText("qwen.json")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Paste JSON" }));
+    await chooseFromMore("Paste JSON");
 
     const dialog = await screen.findByRole("dialog", { name: "Paste Auth JSON" });
     fireEvent.change(within(dialog).getByLabelText("Auth file JSON"), {
@@ -1093,7 +1097,7 @@ describe("AuthFilesPage files table", () => {
     );
 
     expect(await screen.findByText("qwen.json")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Paste JSON" }));
+    await chooseFromMore("Paste JSON");
 
     const dialog = await screen.findByRole("dialog", { name: "Paste Auth JSON" });
     fireEvent.change(within(dialog).getByLabelText("Auth file JSON"), {
@@ -1484,7 +1488,7 @@ describe("AuthFilesPage files table", () => {
     );
 
     expect(await screen.findByText("user@example.com")).toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: "File group" })).toHaveTextContent(/xai1/);
+    expect(filterChip("File group")).toMatch(/xai/);
 
     fireEvent.click(screen.getByLabelText("Select user@example.com"));
     fireEvent.click(screen.getByRole("button", { name: "Delete selected (1)" }));
@@ -1493,7 +1497,7 @@ describe("AuthFilesPage files table", () => {
     await waitFor(() => {
       expect(mocks.deleteFile).toHaveBeenCalledWith("xai-user.json");
       expect(screen.queryByText("user@example.com")).not.toBeInTheDocument();
-      expect(screen.getByRole("combobox", { name: "File group" })).toHaveTextContent(/All0/);
+      expect(filterChip("File group")).toBeUndefined();
     });
   });
 
@@ -2258,7 +2262,7 @@ describe("AuthFilesPage files table", () => {
     const card = title.closest("section");
     expect(card).not.toBeNull();
     expect(await within(card as HTMLElement).findByText("Cycle 7")).toBeInTheDocument();
-    const tokenBadge = within(card as HTMLElement).getByText("Cycle tokens 1.2M");
+    const tokenBadge = within(card as HTMLElement).getByText("1.2M tokens");
     expect(tokenBadge).toBeInTheDocument();
     await userEvent.hover(tokenBadge);
     expect(await screen.findByRole("tooltip")).toHaveTextContent("Cycle tokens 1,234,567");
@@ -2322,10 +2326,10 @@ describe("AuthFilesPage files table", () => {
     const card = title.closest("section");
     expect(card).not.toBeNull();
     expect(within(card as HTMLElement).getByText("Cycle 93")).toBeInTheDocument();
-    expect(within(card as HTMLElement).getByText("Cycle tokens 987.7K")).toBeInTheDocument();
+    expect(within(card as HTMLElement).getByText("987.7K tokens")).toBeInTheDocument();
     expect(within(card as HTMLElement).getByText("98.9%")).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: "Refresh" })[0]?.querySelector("svg")).toHaveClass(
-      "animate-spin",
+      "motion-safe:animate-spin",
     );
 
     await act(async () => {
@@ -2346,7 +2350,7 @@ describe("AuthFilesPage files table", () => {
     });
 
     expect(await within(card as HTMLElement).findByText("Cycle 98")).toBeInTheDocument();
-    expect(within(card as HTMLElement).getByText("Cycle tokens 987.7K")).toBeInTheDocument();
+    expect(within(card as HTMLElement).getByText("987.7K tokens")).toBeInTheDocument();
     expect(within(card as HTMLElement).getByText("98.9%")).toBeInTheDocument();
     expect(within(card as HTMLElement).queryByText("100.0%")).not.toBeInTheDocument();
   });
@@ -2531,7 +2535,7 @@ describe("AuthFilesPage files table", () => {
     expect(await screen.findByText("codex-vip.json")).toBeInTheDocument();
     expect(screen.getByText("qwen-lab.json")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("combobox", { name: "Custom tag" }));
+    await openFilter(/^Custom tag/);
     await user.click(screen.getByRole("option", { name: "vip-team" }));
 
     expect(screen.getByText("codex-vip.json")).toBeInTheDocument();
@@ -2578,7 +2582,7 @@ describe("AuthFilesPage files table", () => {
 
     expect(await screen.findByText("codex-vip.json")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("combobox", { name: "Custom tag" }));
+    await openFilter(/^Custom tag/);
     await user.click(screen.getByRole("option", { name: "vip-team" }));
 
     fireEvent.click(screen.getByLabelText("Select codex-vip.json"));
@@ -2589,7 +2593,7 @@ describe("AuthFilesPage files table", () => {
       expect(screen.queryByText("codex-vip.json")).not.toBeInTheDocument();
     });
 
-    await user.click(screen.getByRole("combobox", { name: "Custom tag" }));
+    await openFilter(/^Custom tag/);
     await user.click(screen.getByRole("option", { name: "All tags" }));
 
     expect(await screen.findByText("qwen-lab.json")).toBeInTheDocument();
@@ -2640,13 +2644,11 @@ describe("AuthFilesPage files table", () => {
     );
 
     expect(await screen.findByText("codex-tagged.json")).toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: "Custom tag" })).toBeInTheDocument();
 
     await user.type(screen.getByPlaceholderText("Filename / provider / type"), "plain");
 
     expect(screen.queryByText("codex-tagged.json")).not.toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: "Custom tag" })).toBeInTheDocument();
-    await user.click(screen.getByRole("combobox", { name: "Custom tag" }));
+    await openFilter(/^Custom tag/);
     expect(screen.getByRole("option", { name: "vip-team" })).toBeInTheDocument();
   });
 
@@ -2693,9 +2695,8 @@ describe("AuthFilesPage files table", () => {
     );
 
     expect(await screen.findByText("codex-alpha.json")).toBeInTheDocument();
-    const fileGroupSelect = screen.getByRole("combobox", { name: "File group" });
-    expect(fileGroupSelect).toHaveTextContent(/All3/);
-    await user.click(fileGroupSelect);
+    expect(filterChip("File group")).toBeUndefined();
+    await openFilter(/^File group/);
     expect(await screen.findByRole("option", { name: /codex\s*2/i })).toBeInTheDocument();
     expect(screen.getByRole("option", { name: /qwen\s*1/i })).toBeInTheDocument();
     await user.click(screen.getByRole("option", { name: /All\s*3/i }));
@@ -2705,7 +2706,7 @@ describe("AuthFilesPage files table", () => {
     expect(screen.getByText("codex-alpha.json")).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByText("codex-beta.json")).not.toBeInTheDocument());
     expect(screen.queryByText("qwen-lab.json")).not.toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: "File group" })).toHaveTextContent(/All3/);
+    expect(filterChip("File group")).toBeUndefined();
   });
 
   test("refreshes only the clicked auth-file card cycle call count after quota refresh", async () => {
@@ -3575,12 +3576,7 @@ describe("AuthFilesPage files table", () => {
     ).not.toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: "Model owner group" })).not.toBeInTheDocument();
 
-    const settingsButton = screen.getByRole("button", { name: "Model owner group" });
-    fireEvent.mouseEnter(settingsButton);
-    expect(await screen.findByRole("tooltip")).toHaveTextContent("Model owner group");
-    fireEvent.mouseLeave(settingsButton);
-
-    fireEvent.click(settingsButton);
+    await chooseFromMore("Model owner group");
     const settingsDialog = await screen.findByRole("dialog", { name: "Model owner group" });
     const overrideSwitch = within(settingsDialog).getByRole("switch", {
       name: "Enable owner group override",
@@ -5338,9 +5334,10 @@ describe("AuthFilesPage files table", () => {
     const resetTooltip = await screen.findByRole("tooltip");
     expect(resetTooltip).toHaveTextContent("Reset credit expiration times:");
     expect(resetTooltip).toHaveTextContent("2026");
-    const callsBadge = within(cards).getByText(/^Cycle \d/);
+    // 重置次数和本周期用量写在同一行，排在用量后面。
+    const cycleCalls = within(cards).getByText(/^Cycle \d/);
     expect(
-      resetButton.compareDocumentPosition(callsBadge) & Node.DOCUMENT_POSITION_FOLLOWING,
+      cycleCalls.compareDocumentPosition(resetButton) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     resetCredits = 4;
     fireEvent.click(resetButton);
@@ -5675,7 +5672,7 @@ describe("AuthFilesPage files table", () => {
 
     expect(await screen.findByTestId("auth-files-cards")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Group overview" }));
+    await chooseFromMore("Group overview");
 
     expect(await screen.findByText("Channel Group Overview")).toBeInTheDocument();
     expect(screen.getAllByText("Current results").length).toBeGreaterThan(0);

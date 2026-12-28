@@ -1,15 +1,24 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Hourglass, Timer } from "@code-proxy/ui/icons";
+import { Timer } from "@code-proxy/ui/icons";
 import type { MonitorOverview } from "@code-proxy/api-client";
-import { Card, EChart, NumberFlow, NumberFlowText, Tabs, TabsList, TabsTrigger } from "@code-proxy/ui";
+import {
+  Card,
+  EChart,
+  EmptyState,
+  NumberFlow,
+  NumberFlowText,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+} from "@code-proxy/ui";
 import { createLatencyOption } from "../charts/latencyOption";
 import {
   formatMonitorCompact,
   formatMonitorDuration,
   formatMonitorStamp,
 } from "../model/monitorFormat";
-import { MonitorCardTitle, MonitorInlineNotice } from "./MonitorCardTitle";
+import { MonitorCardTitle } from "./MonitorCardTitle";
 
 type LatencyMetric = "total" | "first_token";
 
@@ -27,12 +36,10 @@ const PERCENTILES = [
 export function LatencyCard({
   overview,
   legacy,
-  loading,
   isDark,
 }: {
   overview: MonitorOverview;
   legacy: boolean;
-  loading: boolean;
   isDark: boolean;
 }) {
   const { t } = useTranslation();
@@ -70,21 +77,24 @@ export function LatencyCard({
           </Tabs>
         )
       }
-      loading={loading}
       className="flex h-full flex-col"
       bodyClassName="flex min-h-0 flex-1 flex-col gap-4"
     >
       {legacy ? (
-        <MonitorInlineNotice
-          icon={Hourglass}
+        <EmptyState
+          compact
+          scene="update"
           title={t("monitor_center.needs_upgrade")}
           description={t("monitor_center.latency.upgrade_hint")}
+          className="flex-1"
         />
       ) : stats.samples === 0 ? (
-        <MonitorInlineNotice
-          icon={Hourglass}
+        <EmptyState
+          compact
+          scene="chart"
           title={t(`monitor_center.latency.empty_${metric}`)}
           description={t("monitor_center.latency.empty_hint")}
+          className="flex-1"
         />
       ) : (
         <>
@@ -106,7 +116,7 @@ export function LatencyCard({
               </div>
             ))}
           </dl>
-          <EChart option={option} className="min-h-44 flex-1" notMerge />
+          <EChart option={option} className="h-48 flex-auto" notMerge />
           <p className="text-xs text-sn-label3">
             <NumberFlowText
               effect="fade"

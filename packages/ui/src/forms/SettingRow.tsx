@@ -2,6 +2,7 @@ import { cloneElement, isValidElement, useId, type ReactElement, type ReactNode 
 import { Icon } from "satin-ui/react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../utils/selectStyles";
+import "../layout/quiet.css";
 
 /**
  * 一组设置：对齐 Satin `.sn-set-list` 视觉语言（实面底 + 1px 细线分隔）。

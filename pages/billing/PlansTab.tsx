@@ -211,7 +211,8 @@ export function PlansTab({
 
       {plans.length === 0 ? (
         <EmptyState
-          icon={<Coins size={28} />}
+          fill
+          scene="wallet"
           title={t("billing_admin.no_plans_title")}
           description={t("billing_admin.no_plans_desc")}
           action={

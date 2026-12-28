@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { ShieldCheck, ShieldOff } from "@code-proxy/ui/icons";
-import { AnimatedNumber, Button, EmptyState, NumberFlow, SegmentedControl, Skeleton, StatusTag, surface } from "@code-proxy/ui";
+import { ShieldCheck } from "@code-proxy/ui/icons";
+import { AnimatedNumber, Button, EmptyState, NumberFlow, SectionHeader, SegmentedControl, Skeleton, StatusTag, surface } from "@code-proxy/ui";
 import type { MaskSummary } from "@code-proxy/api-client";
 import { formatInteger } from "@code-proxy/domain";
 import { formatCompact } from "./format";
@@ -15,6 +15,41 @@ import { MaskingFlow } from "./MaskingFlow";
  * 上游，并给出打开的入口。门户只读、开不开由管理员决定：那里只说明，不给入口；流向图右边是上游
  * 厂商而不是渠道，不能点来筛选。
  */
+/** 占位照着加载完的样子：左边大数字、一行说明、按天的柱子，右边两列名字中间一枚盾牌。 */
+function SummaryBodySkeleton() {
+  const side = (align: string) => (
+    <div className={`flex w-32 flex-col justify-between py-2 ${align}`}>
+      {["w-24", "w-20", "w-28", "w-16"].map((width) => (
+        <Skeleton key={width} className={`h-3 ${width}`} rounded="sm" />
+      ))}
+    </div>
+  );
+  return (
+    <div
+      className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:gap-8"
+      aria-hidden="true"
+    >
+      <div className="flex flex-col gap-4">
+        <div className="space-y-3">
+          <Skeleton className="h-9 w-28" />
+          <Skeleton className="h-3 w-20" rounded="sm" />
+          <Skeleton className="h-2 w-48 opacity-60" rounded="sm" />
+        </div>
+        <div className="flex h-16 items-end gap-1.5">
+          {[90, 90, 78, 80, 40, 46, 86].map((height, index) => (
+            <Skeleton key={index} className="flex-1" rounded="sm" style={{ height: `${height}%` }} />
+          ))}
+        </div>
+      </div>
+      <div className="flex h-44 items-stretch justify-between gap-6 max-lg:hidden">
+        {side("items-start")}
+        <Skeleton className="size-10 self-center" rounded="lg" />
+        {side("items-end")}
+      </div>
+    </div>
+  );
+}
+
 export function MaskingSummaryCard({
   summary,
   enabled,
@@ -43,7 +78,7 @@ export function MaskingSummaryCard({
     return (
       <section className={card}>
         <EmptyState
-          icon={<ShieldOff size={20} aria-hidden="true" />}
+          scene="off"
           title={
             scope === "portal"
               ? t("privacy_masking.portal.off_title")
@@ -69,19 +104,25 @@ export function MaskingSummaryCard({
 
   return (
     <section className={card} aria-labelledby="pm-summary-title">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h2 id="pm-summary-title" className="text-base leading-6 font-semibold text-sn-label">
-            {t("privacy_masking.summary.title")}
-          </h2>
-          <p className="mt-0.5 text-xs leading-4 text-sn-label3">
-            {enabled ? t("privacy_masking.summary.subtitle_on") : t("privacy_masking.summary.subtitle_off")}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <StatusTag tone={enabled ? "ok" : "neutral"}>
-            {enabled ? t("privacy_masking.status_on") : t("privacy_masking.status_off")}
-          </StatusTag>
+      <SectionHeader
+        as="h2"
+        titleId="pm-summary-title"
+        title={t("privacy_masking.summary.title")}
+        description={
+          enabled || !summary
+            ? t("privacy_masking.summary.subtitle_on")
+            : t("privacy_masking.summary.subtitle_off")
+        }
+        actions={
+          <>
+          {/* 设置和统计还没到，先不说「开着」还是「关着」。 */}
+          {summary ? (
+            <StatusTag tone={enabled ? "ok" : "neutral"}>
+              {enabled ? t("privacy_masking.status_on") : t("privacy_masking.status_off")}
+            </StatusTag>
+          ) : (
+            <Skeleton className="h-5 w-16" rounded="full" />
+          )}
           <SegmentedControl
             size="sm"
             ariaLabel={t("privacy_masking.range_aria")}
@@ -92,8 +133,9 @@ export function MaskingSummaryCard({
               { value: "30", label: t("privacy_masking.range_30") },
             ]}
           />
-        </div>
-      </header>
+          </>
+        }
+      />
 
       {summary ? (
         <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:gap-8">
@@ -146,14 +188,7 @@ export function MaskingSummaryCard({
           )}
         </div>
       ) : (
-        <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)]" aria-hidden="true">
-          <div className="space-y-3">
-            <Skeleton className="h-12 w-44" rounded="lg" />
-            <Skeleton className="h-3 w-32" />
-            <Skeleton className="h-12 w-full" rounded="lg" />
-          </div>
-          <Skeleton className="h-40 w-full" rounded="lg" />
-        </div>
+        <SummaryBodySkeleton />
       )}
     </section>
   );

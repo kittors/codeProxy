@@ -332,8 +332,9 @@ test("logs in with username and password without selecting a tenant", async ({ p
   await expect(page.locator('svg[data-icon="key-round"]')).toBeVisible();
   const usernameBox = await page.getByLabel(/username/i).boundingBox();
   const passwordBox = await page.getByLabel(/^password$/i).boundingBox();
-  expect(usernameBox?.height).toBeGreaterThanOrEqual(44);
-  expect(passwordBox?.height).toBeGreaterThanOrEqual(44);
+  // 亚像素取整会量出 43.99997，按整数比。
+  expect(Math.round(usernameBox?.height ?? 0)).toBeGreaterThanOrEqual(44);
+  expect(Math.round(passwordBox?.height ?? 0)).toBeGreaterThanOrEqual(44);
   await page.getByLabel(/username/i).fill("admin");
   await page.getByLabel(/^password$/i).fill("correct-password");
   await page.getByRole("button", { name: /^login$/i }).click();

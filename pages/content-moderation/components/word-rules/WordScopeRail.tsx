@@ -38,14 +38,14 @@ function RailButton({
       aria-current={selected ? "true" : undefined}
       onClick={onClick}
       className={[
-        "flex w-full min-w-0 items-start gap-3 rounded-xl px-3 py-2 text-left transition",
+        "flex w-full min-w-0 items-center gap-3 rounded-xl px-3 py-2 text-left transition",
         selected ? "bg-sn-accent-soft" : "hover:bg-sn-hover",
       ].join(" ")}
     >
       <span
         aria-hidden="true"
         className={[
-          "mt-0.5 shrink-0 [&>svg]:size-4",
+          "shrink-0 [&>svg]:size-4",
           selected ? "text-sn-accent-ink" : ["text-sn-label3", hue ? HUE_GLYPH[hue] : ""].join(" "),
         ].join(" ")}
       >

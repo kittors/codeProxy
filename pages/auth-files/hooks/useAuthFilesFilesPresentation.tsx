@@ -261,7 +261,6 @@ export function useAuthFilesFilesPresentation({
       <Tabs
         value={filesViewMode}
         onValueChange={(next) => setFilesViewMode(next as FilesViewMode)}
-        size="sm"
       >
         <TabsList>
           {options.map((opt) => {
@@ -403,6 +402,7 @@ export function useAuthFilesFilesPresentation({
       },
       {
         id: "name",
+        skeleton: "two-line",
         header: t("auth_files.col_name"),
         width: GRID_WIDTH.nameStacked,
         cell: (file) => {
@@ -587,6 +587,7 @@ export function useAuthFilesFilesPresentation({
       },
       {
         id: "quota",
+        skeleton: "two-line",
         header: t("auth_files.col_quota"),
         width: 352, // chips 两列约需 290 实际像素（352×0.9≈317 含内边距）；composite 304 会把 chip 标签挤成 0 宽
         minWidth: 336,

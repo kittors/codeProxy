@@ -418,7 +418,7 @@ async function startCardSampling(page: Page) {
     w.__cards = [];
     w.__sampling = true;
     const sample = (time: number) => {
-      const notice = [...section.querySelectorAll("p")].find((p) => p.textContent === "当前没有进行中的请求") ?? null;
+      const notice = [...section.querySelectorAll("p")].find((p) => p.textContent?.startsWith("当前没有进行中的请求")) ?? null;
       w.__cards.push({
         t: time,
         card: section.getBoundingClientRect().height,

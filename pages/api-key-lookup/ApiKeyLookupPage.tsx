@@ -52,6 +52,7 @@ import type {
 import { usePublicLogFilters } from "@features/portal-desk/data/usePublicLogFilters";
 import { AccountMenu } from "./components/AccountMenu";
 import { ManageKeysTabContent } from "./components/ManageKeysTabContent";
+import { ModelsNeedKey } from "./components/ModelsNeedKey";
 import { ModelsTabContent } from "./components/ModelsTabContent";
 import { PortalChangePasswordModal } from "./components/PortalChangePasswordModal";
 import { PortalDeleteKeyModal } from "./components/PortalDeleteKeyModal";
@@ -123,7 +124,6 @@ export function ApiKeyLookupPage() {
     const apiKey = queriedKey.trim();
     return apiKey ? { mode: "legacy", apiKey, cacheKey: apiKey } : null;
   }, [portalUser, queriedKey]);
-  const usageReady = usageSubject !== null;
   // 添加账号用弹窗；没登录时登录就在落地页上。
   const [loginModalOpen, setLoginModalOpen] = useState(false);
 
@@ -907,16 +907,18 @@ export function ApiKeyLookupPage() {
     />
   );
 
-  // ================================================================
-  //  Render
-  // ================================================================
-
   return (
-    <div className="dk-page" data-dock={signedIn && isPhone ? "" : undefined} data-pinned={pinned ? "" : undefined}>
+    <div
+      className="dk-page"
+      data-empty-host=""
+      data-dock={signedIn && isPhone ? "" : undefined}
+      data-pinned={pinned ? "" : undefined}
+    >
       <DeskTop
         title="CliRelay"
         testId="apikey-lookup-header"
         compact={signedIn}
+        onHome={signedIn ? () => openTab("usage") : undefined}
         center={signedIn && !isPhone ? <DeskNav {...navProps} /> : null}
       >
         {signedIn ? (
@@ -936,7 +938,7 @@ export function ApiKeyLookupPage() {
             ) : null}
           </>
         ) : null}
-        {isPhone ? null : <GitHubRepoLink variant="topbar" />}
+        {isPhone || signedIn ? null : <GitHubRepoLink variant="topbar" />}
       </DeskTop>
 
       <DeskMain
@@ -1039,13 +1041,7 @@ export function ApiKeyLookupPage() {
                 />
               ) : portalUser && !portalSessionPending ? (
                 // 模型列表要用一把可用的 Key 去问；用量和请求记录不用。
-                <div className="dk-empty">
-                  <p>{t("portal_desk.models.need_key")}</p>
-                  <p className="dk-dim">{t("portal_desk.models.need_key_hint")}</p>
-                  <Button size="sm" variant="primary" onClick={() => openTab("keys")}>
-                    {t("portal_desk.models.go_keys")}
-                  </Button>
-                </div>
+                <ModelsNeedKey onOpenKeys={() => openTab("keys")} />
               ) : null
             ) : null}
 

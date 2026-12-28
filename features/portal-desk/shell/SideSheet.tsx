@@ -1,52 +1,8 @@
 import { useState, type ComponentType, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Drawer, useLanguagePreference, useTheme } from "@code-proxy/ui";
+import { Drawer } from "@code-proxy/ui";
 import { Settings2 } from "@code-proxy/ui/icons";
-import { Icon } from "satin-ui/react";
-import { SegSwitch } from "./SegSwitch";
-
-/** 语言名用它自己的写法：看不懂当前语言的人也找得到自己那一项。 */
-const LANGUAGES = [
-  { value: "zh-CN", label: "中文" },
-  { value: "en", label: "English" },
-  { value: "ru", label: "Русский" },
-] as const;
-
-/** 选了不关侧边栏：语言、明暗当场就变，看着合适再走。 */
-function Preferences() {
-  const { t } = useTranslation();
-  const { language, setLanguage } = useLanguagePreference();
-  const {
-    state: { preference },
-    actions: { setMode },
-  } = useTheme();
-  return (
-    <>
-      <div className="dk-side-pref">
-        <p>{t("language.switch")}</p>
-        <SegSwitch
-          label={t("language.switch")}
-          value={language}
-          options={LANGUAGES}
-          onChange={setLanguage}
-        />
-      </div>
-      <div className="dk-side-pref">
-        <p>{t("theme.switch")}</p>
-        <SegSwitch
-          label={t("theme.switch")}
-          value={preference}
-          onChange={setMode}
-          options={[
-            { value: "light", label: t("theme.light"), icon: <Icon name="sun" size={20} /> },
-            { value: "dark", label: t("theme.dark"), icon: <Icon name="moon" size={20} /> },
-            { value: "auto", label: t("theme.auto"), icon: <Icon name="monitor" size={20} /> },
-          ]}
-        />
-      </div>
-    </>
-  );
-}
+import { Preferences } from "./Preferences";
 
 /**
  * 手机上点头像滑出来的侧边栏：上面是谁，中间是能做的事和语言、外观，最底下是退出。

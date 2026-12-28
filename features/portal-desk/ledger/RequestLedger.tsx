@@ -8,11 +8,10 @@ import {
   formatUsd,
   isDistinctModelIdentity,
 } from "@code-proxy/domain";
-import { Button, GridFacetFilter, Skeleton, isGridFilterActive, setGridFilter, type GridFilters } from "@code-proxy/ui";
+import { Button, EmptyState, GridFacetFilter, Skeleton, isGridFilterActive, setGridFilter, type GridFilters } from "@code-proxy/ui";
 import { ChevronDown, ChevronLeft, ChevronRight, ListFilter } from "@code-proxy/ui/icons";
 import { REQUEST_LOG_PAGE_SIZES, type RequestLogsRow } from "@features/request-log-viewer";
 import { computeOutputTokensPerSecond } from "@features/request-log-viewer/requestLogMetrics";
-import { RouterFace } from "../tank/RouterFace";
 import type { PublicLogFilters } from "../data/usePublicLogFilters";
 import { useQuietRefresh } from "../data/useQuietRefresh";
 import { VendorMark } from "../shell/VendorMark";
@@ -162,17 +161,6 @@ function LedgerRow({
   );
 }
 
-function LedgerEmpty({ title, text, action }: { title: string; text: string; action?: ReactNode }) {
-  return (
-    <div className="dk-empty">
-      <RouterFace mood="asleep" />
-      <p>{title}</p>
-      <p className="dk-dim">{text}</p>
-      {action}
-    </div>
-  );
-}
-
 /**
  * 请求明细。一行一次请求：什么时候、哪个模型、多少 Token、等了多久、花了多少；点开是小票。
  * 同一份 <table> 在手机上由 CSS 排成两行一条，不另写一套。
@@ -313,9 +301,11 @@ export function RequestLedger({
         </div>
       ) : rows.length === 0 ? (
         filtered ? (
-          <LedgerEmpty
+          <EmptyState
+            fill
+            scene="search"
             title={t("request_logs.no_match_title")}
-            text={t("portal_desk.no_match_hint")}
+            description={t("portal_desk.no_match_hint")}
             action={
               <Button size="sm" onClick={() => setFilters({})}>
                 {t("request_logs.clear_filters")}
@@ -323,7 +313,12 @@ export function RequestLedger({
             }
           />
         ) : (
-          <LedgerEmpty title={t("portal_desk.no_requests")} text={t("portal_desk.no_requests_hint")} />
+          <EmptyState
+            fill
+            scene="inbox"
+            title={t("portal_desk.no_requests")}
+            description={t("portal_desk.no_requests_hint")}
+          />
         )
       ) : (
         <div className="dk-card dk-ledger-card">
