@@ -58,6 +58,7 @@ import {
   type RequestLogsRow,
   type TimeRange,
 } from "@features/request-log-viewer";
+import { useCan } from "@app/providers/useCan";
 import { ClearDatabaseLogsDialog, DEFAULT_CLEAR_OPTIONS } from "./ClearDatabaseLogsDialog";
 
 const DEFAULT_LOG_STATS: UsageLogsResponse["stats"] = {
@@ -126,6 +127,10 @@ const DEFAULT_VIEW_SNAPSHOT = "request-logs";
  */
 export function RequestLogsPage() {
   const { t } = useTranslation();
+  const can = useCan();
+  const canClear = can("request_logs.delete");
+  // 错误详情也是从正文里读的，和输入、输出同一个权限。
+  const canReadContent = can("request_logs.content.read");
   const { notify } = useToast();
   const [masked, setMasked] = useSensitiveDataMasking();
 
@@ -250,10 +255,10 @@ export function RequestLogsPage() {
         clients,
         now: loadedAt,
         facets: facetOptions,
-        onOpenContent: openContent,
-        onOpenError: openError,
+        onOpenContent: canReadContent ? openContent : undefined,
+        onOpenError: canReadContent ? openError : undefined,
       }),
-    [clients, facetOptions, loadedAt, masked, openContent, openError, t],
+    [canReadContent, clients, facetOptions, loadedAt, masked, openContent, openError, t],
   );
   const { containerRef: responsiveGridRef, prefs: responsivePrefs } = useRequestLogGridPrefs(
     REQUEST_LOG_GRID_IDS.page,
@@ -427,19 +432,21 @@ export function RequestLogsPage() {
               masked={masked}
               onToggle={() => setMasked((prev) => !prev)}
             />
-            <Button
-              variant="ghost-danger"
-              size="md"
-              onClick={() => {
-                setClearOptions(DEFAULT_CLEAR_OPTIONS);
-                setConfirmClearOpen(true);
-              }}
-              disabled={loading || clearingLogs}
-              aria-label={t("request_logs.clear_database_logs")}
-              title={t("request_logs.clear_database_logs")}
-            >
-              <Trash2 size={16} aria-hidden="true" />
-            </Button>
+            {canClear ? (
+              <Button
+                variant="ghost-danger"
+                size="md"
+                onClick={() => {
+                  setClearOptions(DEFAULT_CLEAR_OPTIONS);
+                  setConfirmClearOpen(true);
+                }}
+                disabled={loading || clearingLogs}
+                aria-label={t("request_logs.clear_database_logs")}
+                title={t("request_logs.clear_database_logs")}
+              >
+                <Trash2 size={16} aria-hidden="true" />
+              </Button>
+            ) : null}
             <RefreshButton
               // 刷新回到第一页：日志按时间倒序，新请求都在第一页。
               onClick={() => void fetchLogs(1, pageSize)}
@@ -489,8 +496,8 @@ export function RequestLogsPage() {
           onClearFilters={clearFilters}
           prefs={responsivePrefs}
           masked={masked}
-          onOpenContent={openContent}
-          onOpenError={openError}
+          onOpenContent={canReadContent ? openContent : undefined}
+          onOpenError={canReadContent ? openError : undefined}
           page={currentPage}
           pageSize={pageSize}
           total={totalCount}

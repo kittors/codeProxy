@@ -242,6 +242,29 @@ describe("AuthFilesPage identity tab RBAC", () => {
     expect(await screen.findByTestId("auth-file-identity-fingerprint")).toBeInTheDocument();
   });
 
+  test.each([
+    ["only read", ["auth_files.read"], false],
+    ["add accounts", ["auth_files.read", "auth_files.write"], true],
+  ])("the empty list points at uploading only when you may %s", async (_who, granted, shown) => {
+    mocks.can.mockImplementation((permission) => granted.includes(permission));
+    mocks.list.mockResolvedValue({ files: [] });
+    render(
+      <MemoryRouter initialEntries={["/auth-files"]}>
+        <ThemeProvider>
+          <ToastProvider>
+            <Routes>
+              <Route path="/auth-files" element={<AuthFilesPage />} />
+            </Routes>
+          </ToastProvider>
+        </ThemeProvider>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText(i18n.t("auth_files_page.no_files"))).toBeInTheDocument();
+    expect(screen.queryAllByText(i18n.t("auth_files_page.no_files_desc"))).toHaveLength(
+      shown ? 1 : 0,
+    );
+  });
+
   test("somebody who may only read opens an account without probing its quota", async () => {
     render(
       <MemoryRouter initialEntries={["/auth-files"]}>

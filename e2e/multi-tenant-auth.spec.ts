@@ -616,7 +616,7 @@ test("switching tenant remounts the current page and reloads tenant-scoped data 
   await page.goto("/#/roles");
   await expect(page.getByRole("heading", { name: /Roles/i })).toBeVisible();
   // exact: true — sidebar shows "Super Administrator" which would also match /Administrator/.
-  await expect(page.getByText("Administrator", { exact: true })).toBeVisible();
+  await expect(page.getByText("Platform Administrator", { exact: true })).toBeVisible();
   const initialRolesFetches = rolesFetchCount;
   expect(initialRolesFetches).toBeGreaterThan(0);
 
@@ -784,10 +784,15 @@ test("protects tenant admin role assignment and deletion actions", async ({ page
 
   await page.goto("/#/governance/users");
   const tenantAdminRow = page.locator('tr[data-row-key="u-tenant-admin"]');
-  await expect(tenantAdminRow.getByRole("button", { name: "Set roles" })).toBeDisabled();
   await expect(tenantAdminRow.getByRole("button", { name: "Delete" })).toBeDisabled();
   await expect(tenantAdminRow.getByRole("button", { name: "Reset password" })).toBeEnabled();
   await expect(tenantAdminRow.getByRole("switch")).toBeEnabled();
+  // 改不了的人也能点开，弹窗里写着原因。
+  await tenantAdminRow.getByRole("button", { name: "Set roles" }).click();
+  const rolesDialog = page.getByRole("dialog");
+  await expect(rolesDialog.getByText(/tenant administrator.s roles are protected/i)).toBeVisible();
+  await expect(rolesDialog.locator('button[type="submit"]')).toBeDisabled();
+  await expect(rolesDialog.getByRole("checkbox").first()).toBeDisabled();
 
   await page.goto("/#/roles");
   const tenantAdminRoleRow = page.locator('tr[data-row-key="r-tenant-admin"]');
@@ -839,8 +844,8 @@ test("edits role permissions and assigns users from action modals", async ({ pag
   await expect(page.getByRole("dialog", { name: "Permissions for Operator" })).toBeVisible();
   const permissionDialog = page.getByRole("dialog");
   await expect(permissionDialog.getByRole("tree")).toBeVisible();
-  await expect(permissionDialog.getByRole("treeitem", { name: /Users/ })).toBeVisible();
-  await expect(permissionDialog.getByRole("checkbox", { name: "Update Users" })).toBeVisible();
+  await expect(permissionDialog.getByRole("treeitem", { name: /^\w+ Admin Members/ })).toBeVisible();
+  await expect(permissionDialog.getByRole("checkbox", { name: "Update admin members" })).toBeVisible();
   await page.keyboard.press("Escape");
 
   await roleRow.getByRole("button", { name: "Assign members" }).click();
@@ -936,11 +941,10 @@ test("shows the built-in administrator role and super administrator account", as
   const adminRow = page.locator('tr[data-row-key="u-admin"]');
   await expect(adminRow).toBeVisible();
   await expect(adminRow.getByText("Super Administrator", { exact: true })).toBeVisible();
-  await expect(adminRow.getByText("Administrator", { exact: true })).toBeVisible();
+  await expect(adminRow.getByText("Platform Administrator", { exact: true })).toBeVisible();
 
   await page.goto("/#/roles");
-  await expect(page.getByRole("cell", { name: /Administrator/ }).first()).toBeVisible();
-  await expect(page.getByText("platform_super_admin", { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole("cell", { name: /^Platform Administrator Built-in/ })).toBeVisible();
 });
 
 test("creates a tenant without selecting it on the login page", async ({ page }) => {
@@ -1066,7 +1070,7 @@ test("users page does not fetch or expose role assignment without role read perm
   );
 
   await page.goto("/#/governance/users");
-  await expect(page.getByRole("heading", { name: "Users" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Admin Members" })).toBeVisible();
   await expect(page.getByText("Limited Manager")).toBeVisible();
   await expect(page.getByText("reader")).toBeVisible();
   await expect(page.getByRole("button", { name: "Add member" })).toHaveCount(0);

@@ -286,7 +286,7 @@ describe("EndUsersPage", () => {
 
     await userEvent.click(within(rowOf("Carol")).getByRole("button", { name: "Edit portal user" }));
     const dialog = await screen.findByRole("dialog", { name: "Edit portal user" });
-    await userEvent.click(within(dialog).getByRole("tab", { name: /Quota/ }));
+    await userEvent.click(within(dialog).getByRole("tab", { name: /Quota(?! source)/ }));
     expect(within(dialog).getByText("$12 used · $3 in flight")).toBeInTheDocument();
   });
 

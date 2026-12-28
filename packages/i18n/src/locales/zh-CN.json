@@ -6678,7 +6678,7 @@
     "change_menu_visible": "切换菜单 {{name}} 的显示状态",
     "change_menu_enabled": "切换菜单 {{name}} 的启用状态",
     "menu_management_title": "菜单管理",
-    "menu_management_description": "管理系统菜单的显示、启用状态和顺序。每个人最终能看到哪些菜单，由他的角色决定。",
+    "menu_management_description": "管理系统菜单的显示、启用状态和顺序。每个人最终能看到哪些菜单，由其角色决定。",
     "menu_updated": "菜单配置已更新。",
     "no_menus": "暂无菜单。",
     "menu_create": "新建菜单",
@@ -6947,7 +6947,7 @@
     "roles_empty_hint": "至少留一个角色。不想让他再登录，请停用这个成员。",
     "roles_locked_system_user": "这是系统自带的管理员账号，角色固定不变。",
     "menu_route_locked": "系统菜单的地址和组件是面板的一部分，不能改；名称、图标、分组、顺序和谁能看到都可以调。",
-    "roles_locked_stronger": "他现在的角色里有你自己没有的权限，请找租户管理员来改。"
+    "roles_locked_stronger": "这位成员的角色里有你自己没有的权限，请找租户管理员来改。"
   },
   "apikey_usage": {
     "title": "API 密钥用量查询",
@@ -8311,7 +8311,7 @@
     "done": "完成"
   },
   "access_policy": {
-    "page_subtitle": "门户用户（与后台管理员隔离）。额度、按模型规则与模型路由建议用额度模板成批管理；账号下全部 Key 共用账号额度。",
+    "page_subtitle": "用网关的人。他们登录门户，进不了后台；名下所有 Key 共用一份额度，额度用模板统一管最省事。",
     "manage_profiles": "额度模板",
     "unlimited": "不限制",
     "unlimited_short": "不限",
@@ -8405,7 +8405,7 @@
     "profile_editor_nav": "模板设置分区",
     "key_editor_nav": "Key 设置分区",
     "section_has_errors": "这一段有待修改的内容",
-    "section_source": "权限来源",
+    "section_source": "额度来源",
     "source_desc": "模板是成批管理权限的入口：改一次模板，所有绑定它的账号同步生效。",
     "source_template": "使用额度模板",
     "source_template_desc": "额度、模型规则、路由、访问范围与速率都跟随模板。",
@@ -8420,7 +8420,7 @@
     "no_profiles_title": "还没有额度模板",
     "no_profiles_desc": "先创建一个模板，再把账号绑定上去，以后改一次就能同步全部账号。",
     "go_to_profiles": "去新建模板",
-    "managed_by_profile": "由额度模板「{{profile}}」管理，这里只读；要修改请编辑模板，或在「权限来源」改为单独设置。",
+    "managed_by_profile": "由额度模板「{{profile}}」管理，这里只读；要修改请编辑模板，或在「额度来源」改为单独设置。",
     "footer_profile": "跟随模板「{{profile}}」",
     "footer_custom": "保存后对该账号的全部 Key 立即生效",
     "section_limits": "额度",
@@ -8502,7 +8502,7 @@
       "rpm": "{{value}} RPM",
       "tpm": "{{value}} TPM"
     },
-    "col_source": "权限来源",
+    "col_source": "额度来源",
     "col_quota": "额度用量",
     "col_model_policy": "模型策略",
     "col_spend": "消费",
@@ -8529,7 +8529,7 @@
     "batch_bind_done_with_caps": "已为 {{count}} 个账号绑定模板，并压低了 {{keys}} 项 Key 子额度",
     "bound_accounts": "{{count}} 个账号",
     "saved_with_caps": "已保存，并把 {{count}} 项超出账号额度的 Key 子额度压到账号上限",
-    "source_filter_all": "全部权限来源",
+    "source_filter_all": "全部额度来源",
     "create_profile_label": "额度模板",
     "create_profile_hint": "推荐：选一个模板，账号创建后立即按模板生效。",
     "create_profile_none": "暂不绑定（之后单独设置）",
@@ -9684,7 +9684,7 @@
   },
   "forbidden": {
     "title": "无权访问",
-    "description": "当前账号没有打开此页面的权限。",
+    "description": "你的角色打不开这个页面。需要用的话，请租户管理员在「后台成员」里给你换个角色。",
     "back_to_dashboard": "返回仪表盘",
     "no_role_title": "还没有给你分配角色",
     "no_role_description": "你的账号可以登录，但还不能看任何页面。请联系租户管理员，在「后台成员」里给你分配一个角色。",

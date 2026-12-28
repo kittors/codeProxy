@@ -5,6 +5,7 @@ import { formatInteger } from "@code-proxy/domain";
 import { Callout, ConfirmModal, FilterBar, NumberFlowText, PageHeader } from "@code-proxy/ui";
 import { useToast } from "@code-proxy/ui";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@code-proxy/ui";
+import { useCan } from "@app/providers/useCan";
 import { ErrorLogsTab } from "./components/ErrorLogsTab";
 import { LiveLogsTab } from "./components/LiveLogsTab";
 import { LogsHeaderActions } from "./components/LogsHeaderActions";
@@ -24,6 +25,7 @@ type ErrorLogsStatus = "idle" | "loading" | "success" | "error";
 export function LogsPage() {
   const { t } = useTranslation();
   const { notify } = useToast();
+  const canClear = useCan()("system.logs.delete");
 
   const [tab, setTab] = useState<"content" | "errors">("content");
   const [showRawLogs, setShowRawLogs] = useState(false);
@@ -326,7 +328,7 @@ export function LogsPage() {
               empty={filteredLines.length === 0}
               onRefresh={tab === "content" ? handleRefresh : () => void loadErrorLogs()}
               onDownload={handleDownloadLogs}
-              onClear={() => setConfirmClearOpen(true)}
+              onClear={canClear ? () => setConfirmClearOpen(true) : undefined}
             />
           }
         />

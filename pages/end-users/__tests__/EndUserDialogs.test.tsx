@@ -122,7 +122,7 @@ function renderEditor({
 }
 
 const openSection = async (dialog: HTMLElement, name: string) =>
-  userEvent.click(within(dialog).getByRole("tab", { name: new RegExp(name) }));
+  userEvent.click(within(dialog).getByRole("tab", { name: new RegExp(`${name}(?! source)`) }));
 
 describe("end-user dialogs", () => {
   beforeEach(async () => {
@@ -242,7 +242,7 @@ describe("end-user dialogs", () => {
     await openSection(dialog, "Rate limits");
     await userEvent.type(within(dialog).getByRole("textbox", { name: "Requests per minute (RPM)" }), "60");
 
-    await openSection(dialog, "Permission source");
+    await openSection(dialog, "Quota source");
     await userEvent.click(within(dialog).getByRole("radio", { name: /Use a quota template/ }));
     expect(within(dialog).getByRole("radio", { name: /Standard/ })).toHaveAttribute("aria-checked", "true");
 
@@ -257,7 +257,7 @@ describe("end-user dialogs", () => {
     expect(within(dialog).queryByRole("textbox", { name: "Spend · Daily" })).toBeNull();
     expect(within(dialog).getByRole("textbox", { name: "Spend · Total" })).toBeEnabled();
 
-    await openSection(dialog, "Permission source");
+    await openSection(dialog, "Quota source");
     await userEvent.click(within(dialog).getByRole("radio", { name: /Set individually/ }));
     await openSection(dialog, "Rate limits");
     expect(within(dialog).getByRole("textbox", { name: "Requests per minute (RPM)" })).toHaveValue("60");
@@ -267,7 +267,7 @@ describe("end-user dialogs", () => {
     const onSubmit = vi.fn();
     const dialog = renderEditor({ onSubmit });
 
-    await openSection(dialog, "Permission source");
+    await openSection(dialog, "Quota source");
     await userEvent.click(within(dialog).getByRole("radio", { name: /Use a quota template/ }));
     await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
 
@@ -285,7 +285,7 @@ describe("end-user dialogs", () => {
     });
     const dialog = renderEditor({ user: bound, onSubmit });
 
-    await openSection(dialog, "Permission source");
+    await openSection(dialog, "Quota source");
     await userEvent.click(within(dialog).getByRole("radio", { name: /Set individually/ }));
     expect(within(dialog).getByText(/starting from the template's current values/)).toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));

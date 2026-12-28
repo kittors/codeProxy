@@ -524,7 +524,12 @@ export function RequestLogStatusCell({
   }
   const loop = Boolean(row.guardKind);
   const label = t(loop ? "request_logs.status_loop_stopped" : "request_logs.status_failed");
-  const hint = loop ? loopStoppedExplanation(t, row.guardKind) : t("request_logs.view_error");
+  // 不能看错误详情的人点不动这个标签，就不提示「点击查看」。
+  const hint = loop
+    ? loopStoppedExplanation(t, row.guardKind)
+    : onOpenError
+      ? t("request_logs.view_error")
+      : null;
   const tagClassName = [
     "sn-tag",
     loop ? "sn-warn" : "sn-bad",
@@ -533,7 +538,9 @@ export function RequestLogStatusCell({
     .filter(Boolean)
     .join(" ");
   return (
-    <GridCellTooltip content={<span className="block max-w-[18rem] text-xs">{hint}</span>}>
+    <GridCellTooltip
+      content={hint ? <span className="block max-w-[18rem] text-xs">{hint}</span> : null}
+    >
       {onOpenError ? (
         <button type="button" onClick={() => onOpenError(row)} className={tagClassName}>
           <i aria-hidden="true" />
