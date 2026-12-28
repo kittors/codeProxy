@@ -1,0 +1,329 @@
+/* ── 收成一叠的 Key 牌。每张牌的位置由 KeyDeck 逐帧写在行内样式上，这里只管叠着时长什么样 ── */
+
+/*
+ * 所有牌子放进同一格，一样宽、一样高，左上角的孔叠在一处，一个环把它们扣住；后面的绕着环斜着散开。
+ * 宽度和铺开时的一列一样，收拢时字不会重新折行。上下空出的高度按歪得最多的那张算。
+ */
+.dk-tags[data-folded] {
+  --fan: 1;
+  --reach: calc(50% - 0.875rem - var(--hole-x));
+  grid-template-columns: calc((100% - 1.75rem) / 2);
+  justify-content: center;
+  padding-top: calc(1.25rem + var(--reach) * var(--room, 0) * var(--fan) * 0.6);
+  padding-bottom: calc(var(--reach) * var(--room, 0) * var(--fan));
+  perspective: 112.5rem;
+  perspective-origin: 50% 40%;
+}
+.dk-tags[data-folded] > .dk-tag {
+  grid-area: 1 / 1;
+  /* 变换本身就分了层；留着 isolate 没有别的作用，只多一次合成。 */
+  isolation: auto;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.dk-tags[data-folded][data-dragging] > .dk-tag {
+  cursor: grabbing;
+}
+/* 叠着的时候不晃：整摞由手来翻。 */
+.dk-tags[data-folded] > .dk-tag {
+  animation: none;
+}
+/* 后面的牌透一点自己的颜色，散开的边一张张分得清；翻到最上面就褪掉。 */
+.dk-tag-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--brand) 20%, transparent);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.dk-tag[data-under] .dk-tag-card::after {
+  opacity: 1;
+}
+/* 各自的织带先收起来，整摞只穿那一个环。 */
+.dk-tags[data-folded] > .dk-tag > .dk-strap {
+  opacity: 0;
+  animation: none;
+}
+.dk-tags[data-folded] > .dk-tag:not([data-front]) {
+  cursor: pointer;
+}
+.dk-tags[data-folded] .dk-tag-acts {
+  transition: opacity 0.2s ease;
+}
+.dk-tags[data-folded] > .dk-tag:not([data-front]) .dk-tag-acts {
+  opacity: 0;
+}
+/* 后面露出来的牌，指着就绕着环再探出来一点。 */
+@media (hover: hover) {
+  .dk-tags[data-folded] > .dk-tag {
+    transition: rotate 0.4s var(--dk-spring);
+  }
+  .dk-tags[data-folded]:not([data-dragging]) > .dk-tag:not([data-front]):hover {
+    rotate: calc(var(--side, 1) * 1.5deg);
+  }
+}
+
+/* ── 扣着整摞的那个环 ── */
+
+/* 自己不能成为一层，不然前后两层织带夹不住牌子。 */
+.dk-deck-loop {
+  position: relative;
+  grid-area: 1 / 1;
+  place-self: start;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.dk-deck-loop > .dk-strap {
+  --tilt: -9deg;
+  z-index: 400;
+  rotate: calc(var(--tilt) + var(--sway, 0deg));
+  /* 要扣住一整摞，比单张牌上的大一圈。 */
+  scale: 1.2;
+}
+.dk-deck-loop > .dk-strap[data-layer="back"] {
+  z-index: -1;
+}
+.dk-deck-loop .dk-strap-stripe {
+  transition: fill 0.35s ease;
+}
+
+/* 掀过去看到的背面：同一张牌，挂头还在左边，纸上是同一朵花。 */
+.dk-tag-back {
+  position: absolute;
+  inset: 0;
+  display: none;
+  border-radius: var(--dk-r-card);
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, var(--brand) var(--head), transparent var(--head)),
+    color-mix(in srgb, var(--brand) 12%, var(--dk-paper));
+  mask: radial-gradient(
+    circle calc(var(--hole) / 2) at var(--hole-x) var(--hole-y),
+    transparent 97%,
+    #000
+  );
+}
+.dk-tag[data-back] > .dk-tag-back {
+  display: block;
+}
+/* 牌子掀起来时背着光，离环越远越暗；深浅由 KeyDeck 按角度给。 */
+.dk-tag-shade {
+  position: absolute;
+  inset: 0;
+  display: none;
+  border-radius: var(--dk-r-card);
+  background: linear-gradient(180deg, rgb(12 24 60 / 0.03), rgb(12 24 60 / 0.2));
+  pointer-events: none;
+  will-change: opacity;
+}
+.dk-tag[data-air] > .dk-tag-shade {
+  display: block;
+}
+.dk-tag[data-back] > .dk-tag-card {
+  visibility: hidden;
+}
+
+/* ── 侧边的色签 ── */
+
+.dk-rail {
+  display: grid;
+  grid-template-columns: auto minmax(0, auto) auto;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem 0.75rem;
+  margin-top: 1.25rem;
+  animation: dk-rail-in 0.5s 0.25s var(--dk-ease) backwards;
+}
+@keyframes dk-rail-in {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+.dk-rail-track {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-self: center;
+  max-width: 100%;
+  height: 2.75rem;
+  padding-block: 0.75rem;
+  border-radius: var(--dk-r-item);
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.dk-rail-track:focus-visible {
+  outline: 2px solid var(--sn-focus);
+}
+/* 每根左右各留一点缝算在自己身上，指针落在缝里也有归属。 */
+.dk-rail-track > i {
+  flex: 0 1 auto;
+  width: 1.125rem;
+  height: 1.25rem;
+  padding-inline: clamp(0px, 12%, 0.125rem);
+}
+.dk-rail-track > i::before {
+  content: "";
+  display: block;
+  height: 100%;
+  border-radius: 0.1875rem;
+  background: var(--brand);
+  opacity: 0.42;
+  transform-origin: 50% 100%;
+  scale: 1 0.5;
+  transition:
+    scale 0.4s var(--dk-spring),
+    opacity 0.2s ease;
+}
+.dk-rail-track > i[data-off]::before {
+  background: var(--dk-idle);
+  opacity: 0.8;
+}
+.dk-rail-track > i[data-near="2"]::before {
+  scale: 1 0.62;
+}
+.dk-rail-track > i[data-near="1"]::before {
+  scale: 1 0.78;
+}
+.dk-rail-track > i[data-near="0"]::before,
+.dk-rail-track > i[data-current]::before {
+  opacity: 1;
+  scale: 1 1;
+}
+.dk-rail-count {
+  grid-column: 1 / -1;
+  color: var(--dk-ink3);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+/* 名字写在一张小牌上，跟着手指走。 */
+.dk-rail-tip {
+  position: absolute;
+  bottom: calc(100% - 0.375rem);
+  z-index: 1;
+  max-width: 14rem;
+  overflow: hidden;
+  padding: 0.25rem 0.75rem 0.25rem 1.375rem;
+  border-radius: var(--sn-r-md);
+  background: linear-gradient(90deg, var(--brand) 0.75rem, var(--dk-paper) 0.75rem);
+  box-shadow: var(--dk-pill);
+  color: var(--dk-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  translate: -50% 0;
+  animation: dk-rail-tip 0.25s var(--dk-spring);
+}
+.dk-rail-tip[data-off] {
+  --brand: var(--dk-idle);
+}
+@keyframes dk-rail-tip {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+
+/* ── 收起、展开的键 ── */
+
+.dk-fold-mark rect {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transition: transform 0.5s var(--dk-spring);
+}
+/* 铺开时画成一摞：下面一张大的，后面两张只露一条边。 */
+.dk-fold-mark:not([data-folded]) rect:nth-child(1) {
+  transform: translateY(-0.25px) scale(0.5, 0.01);
+}
+.dk-fold-mark:not([data-folded]) rect:nth-child(2) {
+  transform: translateY(-1.75px) scale(0.76, 0.01);
+}
+.dk-fold-mark:not([data-folded]) rect:nth-child(3) {
+  transform: translateY(-2.25px) scale(1, 2.4);
+}
+
+/* 没读到之前也按收着或铺开的样子占位：一张空白的牌，挂头和孔的位置都对得上。 */
+.dk-tags[role="status"] > * {
+  position: relative;
+  min-height: 12.5rem;
+  overflow: hidden;
+  border-radius: var(--dk-r-card);
+  /* 底下垫着纸：占位的灰是半透明的，三张叠着会越叠越深。 */
+  background-color: var(--dk-paper);
+  background-image:
+    linear-gradient(100deg, transparent 32%, var(--sn-sk-shine) 50%, transparent 68%),
+    linear-gradient(var(--sn-fill-subtle), var(--sn-fill-subtle));
+  background-repeat: no-repeat, repeat;
+  background-size:
+    100vw 100%,
+    100% 100%;
+  background-attachment: fixed, scroll;
+}
+.dk-tags[role="status"] > *::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+      circle at var(--hole-x) var(--hole-y),
+      var(--dk-paper) calc(var(--hole) / 2),
+      transparent calc(var(--hole) / 2 + 0.5px)
+    ),
+    linear-gradient(90deg, var(--sn-fill-subtle) var(--head), transparent var(--head));
+}
+.dk-tags[role="status"][data-folded] > * {
+  grid-area: 1 / 1;
+  transform-origin: var(--hole-x) var(--hole-y);
+  box-shadow: 0 0.25rem 1.25rem rgb(6 14 44 / 0.08);
+}
+.dk-tags[role="status"][data-folded] > :nth-child(1) {
+  rotate: calc(var(--fan) * 4.2deg);
+}
+.dk-tags[role="status"][data-folded] > :nth-child(2) {
+  rotate: calc(var(--fan) * -2.5deg);
+}
+
+@media (max-width: 47.99rem) {
+  .dk-tags[data-folded] {
+    --fan: 0.6;
+    --reach: calc(100% - 1rem - var(--hole-x));
+    grid-template-columns: minmax(0, 1fr);
+    /* 两边让一点，散开的角不会伸到屏幕外。 */
+    padding-inline: 0.5rem;
+    perspective: 75rem;
+  }
+  /* 最窄的手机上牌子又窄又高，散开要更收着；宽度全留给 Key。 */
+  @media (max-width: 22rem) {
+    .dk-tags[data-folded] {
+      --fan: 0.42;
+      --reach: calc(100% - var(--hole-x));
+      padding-inline: 0;
+    }
+  }
+  .dk-rail {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .dk-rail :is(.dk-icon-btn) {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .dk-fold.sn-btn span:not(:has(svg)) {
+    display: none;
+  }
+}

@@ -1,10 +1,10 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { ShieldAlert } from "@code-proxy/ui/icons";
+import { ShieldAlert, ShieldCheck } from "@code-proxy/ui/icons";
 import { Textarea } from "@code-proxy/ui";
 import { privacyMaskingApi, type PrivacyMaskPolicy, type PrivacyMaskPreview } from "@code-proxy/api-client";
 import { kindStyle } from "./maskKinds";
-import { KindChip } from "./KindChip";
+import { KindChip, MaskValue } from "./KindChip";
 
 const PLACEHOLDER = /\{\{[A-Z][A-Z0-9_]*_[a-z2-7]{8}(?:[a-z2-7]{8})?\}\}/g;
 
@@ -20,23 +20,24 @@ const tenantPreview = (text: string, policy?: PrivacyMaskPolicy) => privacyMaski
 export function MaskingTryIt({
   policy,
   preview = tenantPreview,
-  stacked = false,
 }: {
   policy?: PrivacyMaskPolicy;
   preview?: (text: string, policy?: PrivacyMaskPolicy) => Promise<PrivacyMaskPreview>;
-  stacked?: boolean;
 }) {
   const { t } = useTranslation();
   const [text, setText] = useState("");
   const [result, setResult] = useState<PrivacyMaskPreview | null>(null);
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (!text.trim()) {
       setResult(null);
+      setBusy(false);
       return;
     }
     let cancelled = false;
+    setBusy(true);
     const timer = window.setTimeout(() => {
       preview(text, policy)
         .then((value) => {
@@ -44,7 +45,8 @@ export function MaskingTryIt({
           setResult(value);
           setError("");
         })
-        .catch((e: unknown) => !cancelled && setError(e instanceof Error ? e.message : String(e)));
+        .catch((e: unknown) => !cancelled && setError(e instanceof Error ? e.message : String(e)))
+        .finally(() => !cancelled && setBusy(false));
     }, 400);
     return () => {
       cancelled = true;
@@ -60,9 +62,9 @@ export function MaskingTryIt({
       out.push(value.slice(last, at));
       const kind = match[0].slice(2, match[0].lastIndexOf("_"));
       out.push(
-        <mark key={at} className={`rounded px-0.5 ${kindStyle(kind).mark}`}>
+        <MaskValue key={`${at}-${match[0]}`} kind={kind} masked>
           {match[0]}
-        </mark>,
+        </MaskValue>,
       );
       last = at + match[0].length;
     }
@@ -70,31 +72,45 @@ export function MaskingTryIt({
     return out;
   };
 
+  const tints = [...new Set(result?.values.map((value) => kindStyle(value.kind).stroke))];
+
   return (
-    <div className={`grid gap-3 ${stacked ? "" : "lg:grid-cols-2"}`}>
+    <div className="pm-try">
       <Textarea
-        rows={6}
+        rows={5}
         value={text}
         onChange={(event) => setText(event.target.value)}
         placeholder={t("privacy_masking.try.placeholder")}
         aria-label={t("privacy_masking.try.title")}
-        className="font-mono text-xs"
+        className="font-mono text-xs leading-6"
       />
-      <div className="min-h-[9.5rem] rounded-xl border border-sn-line bg-sn-raised px-3 py-3" aria-live="polite">
+      <div className="pm-try-line">
+        <span className="pm-try-tints" aria-hidden="true">
+          {(tints.length > 0 ? tints : ["var(--pm-a)"]).map((color) => (
+            <i key={color} style={{ "--c": color } as CSSProperties} />
+          ))}
+        </span>
+        <span className="pm-glass">
+          <ShieldCheck size={16} aria-hidden="true" />
+          {t("privacy_masking.try.upstream")}
+        </span>
+      </div>
+      <div className="pm-try-out" data-busy={busy && result ? "" : undefined} aria-live="polite">
         {error ? (
           <p className="text-xs text-rose-600 dark:text-rose-300">{error}</p>
         ) : !result ? (
-          <p className="text-xs text-sn-label3">{t("privacy_masking.try.empty")}</p>
+          <p className="text-xs leading-6 text-sn-label3">{t("privacy_masking.try.empty")}</p>
         ) : (
           <>
-            <p className="mb-2 text-2xs font-medium text-sn-label3">{t("privacy_masking.try.upstream")}</p>
             {result.blocked ? (
               <p className="mb-2 flex items-center gap-1.5 text-xs font-medium text-rose-600 dark:text-rose-300">
                 <ShieldAlert size={14} aria-hidden="true" />
                 {t("privacy_masking.try.blocked")}
               </p>
             ) : null}
-            <p className="font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-sn-label2">{ink(result.text)}</p>
+            <p className="font-mono text-xs leading-6 break-words whitespace-pre-wrap text-sn-label2">
+              {ink(result.text)}
+            </p>
             {result.values.length > 0 ? (
               <div className="mt-3 flex flex-wrap gap-1">
                 {result.values.map((value, index) => (

@@ -197,6 +197,7 @@ export { TextInput } from "./primitives/Input";
 export { MultiSelect } from "./primitives/MultiSelect";
 export type { MultiSelectOption } from "./primitives/MultiSelect";
 export { ScrollArea } from "./primitives/ScrollArea";
+export { PageScrollbar } from "./primitives/PageScrollbar";
 export { SearchableCheckboxMultiSelect } from "./primitives/SearchableCheckboxMultiSelect";
 export type {
   SearchableCheckboxMultiSelectOption,
@@ -213,6 +214,7 @@ export { ToggleSwitch } from "./primitives/ToggleSwitch";
 export type { ToggleSwitchProps } from "./primitives/ToggleSwitch";
 
 export { ThemeProvider, useTheme, ThemeToggleButton } from "./theme/ThemeProvider";
+export { ThemeGlyph } from "./theme/glyphs";
 export type { ThemeMode, ThemePreference } from "./theme/ThemeProvider";
 export {
   AppearanceProvider,

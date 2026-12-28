@@ -181,6 +181,17 @@ export function ImageGenerationTestModal({
     });
   };
 
+  // 画布先把选的画幅标出来。「自动」没有固定的形状，就不标。
+  const frame = shape ? (aspectRatio === AUTO_ASPECT_RATIO ? "" : aspectRatio) : sizes.size;
+  const wanted = {
+    shape: frame,
+    label: shape ? [frame, imageSize].filter(Boolean).join(" · ") : frame.replace(/x/i, " × "),
+    count,
+  };
+  // 生成中改了左边的选项是给下一次用的，画布上还是这一次要的。
+  const [requested, setRequested] = useState(wanted);
+  const framed = task.submitting ? requested : wanted;
+
   const submit = () => {
     if (task.submitting) return;
     if (!validation.validate()) {
@@ -202,6 +213,7 @@ export function ImageGenerationTestModal({
         : { size: sizes.size, quality }),
     };
     setPreviewOpen(false);
+    setRequested(wanted);
     // 窄屏上下排时结果在表单下方：开始生成就把它带进视野，不用自己往下翻。宽屏两栏时
     // 结果本来就在视野里，nearest 不会滚动。
     window.requestAnimationFrame(() =>
@@ -325,6 +337,9 @@ export function ImageGenerationTestModal({
             elapsedLabel={task.elapsedLabel}
             editing={requestMode === "edits"}
             model={activeModel}
+            shape={framed.shape}
+            shapeLabel={framed.label}
+            expected={framed.count}
             onPreview={() => setPreviewOpen(true)}
             rootRef={resultRef}
             // 窄屏上下排时给定高度；宽屏占满右栏，最低一档保证结果有地方放。

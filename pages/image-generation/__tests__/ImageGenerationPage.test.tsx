@@ -193,7 +193,7 @@ describe("ImageGenerationPage", () => {
       "lg:flex-1",
       "h-[clamp(220px,38vh,340px)]",
     );
-    expect(dialog.querySelector(".image-generation-dots-layer")).not.toBeInTheDocument();
+    expect(dialog.querySelector(".ms-spinner")).not.toBeInTheDocument();
 
     await user.click(within(dialog).getByRole("combobox", { name: "分辨率" }));
     // 下拉面板从透明淡入：toBeVisible 会把透明度 0 判成不可见，要等淡入开始，
@@ -224,8 +224,7 @@ describe("ImageGenerationPage", () => {
     expect(within(dialog).getByText("正在打草稿")).toBeInTheDocument();
     expect(within(dialog).getByText("00:00")).toBeInTheDocument();
     expect(within(dialog).getByTestId("image-generation-stage")).toHaveClass("bg-sn-subtle");
-    expect(dialog.querySelectorAll(".image-generation-dots-layer")).toHaveLength(1);
-    expect(dialog.querySelectorAll(".image-generation-flow-layer")).toHaveLength(1);
+    expect(dialog.querySelectorAll(".ms-spinner")).toHaveLength(1);
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(1000);

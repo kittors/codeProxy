@@ -1,0 +1,132 @@
+/*
+ * 主题键：同一个圆在太阳、月亮、跟随系统之间变形，是一次日食：光芒先收，圆盘再长大，另一个圆滑进来咬掉一口。
+ * 过渡都带 !important：换主题的瞬间全局会锁住所有过渡（theme-transition-lock），图标的变形要留着。
+ */
+
+.cp-theme-glyph {
+  --spring: cubic-bezier(0.34, 1.45, 0.5, 1);
+  --glide: cubic-bezier(0.3, 0.7, 0.2, 1);
+  overflow: visible;
+}
+.cp-theme-glyph :is(.disc, .bite, .rays, .half, .turn) {
+  transform-origin: 12px 12px;
+}
+.cp-theme-glyph .disc {
+  r: 4px;
+  transition: r 0.46s var(--spring) 0.06s !important;
+}
+/* 晴天时停在右上角外面，夜里滑进来，边走边长大。 */
+.cp-theme-glyph .bite {
+  transform: translate(9px, -9px) scale(0.6);
+  transition: transform 0.42s var(--glide) !important;
+}
+.cp-theme-glyph :is(.rays, .turn) {
+  transition: transform 0.6s var(--spring) !important;
+}
+.cp-theme-glyph .rays line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition:
+    stroke-dashoffset 0.28s ease calc(0.2s + var(--i) * 0.025s),
+    opacity 0.12s ease calc(0.2s + var(--i) * 0.025s) !important;
+}
+.cp-theme-glyph .half {
+  transform: scaleX(0);
+  opacity: 0;
+  transition:
+    transform 0.42s var(--glide),
+    opacity 0.2s ease !important;
+}
+
+.cp-theme-glyph:not([data-kind="light"]) .disc {
+  r: 8.5px;
+  transition-delay: 0.16s !important;
+}
+.cp-theme-glyph:not([data-kind="light"]) .rays {
+  transform: rotate(-60deg);
+}
+.cp-theme-glyph:not([data-kind="light"]) .rays line {
+  stroke-dashoffset: -1;
+  opacity: 0;
+  transition:
+    stroke-dashoffset 0.2s ease-in calc(var(--i) * 0.01s),
+    opacity 0.08s ease calc(0.14s + var(--i) * 0.01s) !important;
+}
+.cp-theme-glyph[data-kind="dark"] .bite {
+  transform: none;
+  transition: transform 0.5s var(--glide) 0.2s !important;
+}
+.cp-theme-glyph[data-kind="auto"] .half {
+  transform: none;
+  opacity: 1;
+  transition-delay: 0.16s !important;
+}
+
+/* 语言键：经线从地球仪一侧转到另一侧。 */
+.cp-globe .meridian {
+  transform-origin: 12px 12px;
+  vector-effect: non-scaling-stroke;
+}
+.cp-globe .m0 {
+  transform: scaleX(-0.97);
+  opacity: 0;
+}
+.cp-globe .m1 {
+  transform: scaleX(-0.42);
+}
+.cp-globe .m2 {
+  transform: scaleX(0.42);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(button, [role="menuitemradio"]):hover > .cp-theme-glyph[data-kind="light"] .turn {
+    transform: rotate(45deg);
+  }
+  :is(button, [role="menuitemradio"]):hover > .cp-theme-glyph[data-kind="dark"] .turn {
+    transform: rotate(-16deg);
+  }
+  :is(button, [role="menuitemradio"]):hover > .cp-theme-glyph[data-kind="auto"] .turn {
+    transform: rotate(180deg);
+  }
+  button:hover > .cp-globe .meridian {
+    animation: 0.7s cubic-bezier(0.4, 0.1, 0.3, 1);
+  }
+  button:hover > .cp-globe .m0 {
+    animation-name: cp-meridian-in;
+  }
+  button:hover > .cp-globe .m1 {
+    animation-name: cp-meridian-across;
+  }
+  button:hover > .cp-globe .m2 {
+    animation-name: cp-meridian-out;
+  }
+}
+@keyframes cp-meridian-in {
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: scaleX(-0.42);
+    opacity: 1;
+  }
+}
+@keyframes cp-meridian-across {
+  to {
+    transform: scaleX(0.42);
+  }
+}
+@keyframes cp-meridian-out {
+  60% {
+    opacity: 1;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-theme-glyph.cp-theme-glyph * {
+    transition: none !important;
+  }
+}

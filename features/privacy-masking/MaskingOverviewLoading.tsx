@@ -1,6 +1,5 @@
 import { useTranslation } from "react-i18next";
 import { PageHeader, Skeleton, Tabs, TabsList, TabsTrigger, surface } from "@code-proxy/ui";
-import { MaskingExplainer } from "./MaskingExplainer";
 import { MaskingFeedRows } from "./MaskingFeed";
 import { MaskingSummaryCard } from "./MaskingSummaryCard";
 
@@ -28,7 +27,6 @@ export function MaskingOverviewLoading({ pageTitle }: { pageTitle: string }) {
           onSelect={nothing}
           onOpenSettings={nothing}
         />
-        <MaskingExplainer />
         <section className={surface({ radius: "xl" })}>
           <div className="space-y-3 px-4 pt-4 pb-1" aria-hidden="true">
             <Skeleton className="h-7 w-32" rounded="full" />

@@ -27,7 +27,7 @@ const FACET_DOT: Record<Exclude<FeedFacet, "">, string> = {
   secret: "bg-violet-500",
   personal: "bg-sky-500",
   word: "bg-amber-500",
-  rule: "bg-indigo-500",
+  rule: "bg-teal-500",
   warn: "bg-amber-500",
   block: "bg-rose-500",
 };
@@ -129,7 +129,7 @@ export function MaskingFeed({
             key={filter.key}
             type="button"
             onClick={() => onClearFilter(filter.key)}
-            className="sn-btn !h-6 gap-1 !rounded-full !bg-violet-500/10 !py-0 !pr-1.5 !pl-2 !text-xs font-medium !text-violet-700 !shadow-none hover:!bg-violet-500/15 dark:!bg-violet-400/15 dark:!text-violet-200"
+            className="sn-btn !h-6 gap-1 !rounded-full !bg-sn-accent-soft !py-0 !pr-1.5 !pl-2 !text-xs font-medium !text-sn-accent-ink !shadow-none hover:!brightness-95"
             title={t("privacy_masking.feed.clear_filter")}
           >
             {filter.label}
@@ -152,7 +152,7 @@ export function MaskingFeed({
                 className={[
                   "sn-btn !h-6 gap-1.5 !rounded-full !px-2 !py-0 !text-xs !shadow-none",
                   active
-                    ? "!bg-violet-500/12 !text-violet-700 dark:!bg-violet-400/20 dark:!text-violet-100"
+                    ? "!bg-sn-accent-soft !text-sn-accent-ink"
                     : "!bg-sn-label/[0.04] !text-sn-label2 hover:!bg-sn-label/[0.07] dark:!bg-white/[0.06] dark:hover:!bg-white/[0.09]",
                 ].join(" ")}
               >
@@ -183,7 +183,7 @@ export function MaskingFeed({
         <div className="pb-2">
           {groups.map((group) => (
             <div key={group.day}>
-              <h3 className="sticky top-0 z-[1] bg-sn-raised/95 px-4 pt-3 pb-1.5 text-xs font-medium text-sn-label3 backdrop-blur-sm">
+              <h3 className="sticky top-0 z-[1] bg-(--pm-card) px-4 pt-3 pb-1.5 text-xs font-medium text-sn-label3">
                 {group.label}
               </h3>
               <ul>

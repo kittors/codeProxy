@@ -31,6 +31,14 @@ export const MODE_HINT_KEY: Record<ModelTestMode, string> = {
   video_from_image: "models_page.test_mode_video_from_image_hint",
 };
 
+/**
+ * What a probe in flight is doing, in the reader's language. The server's phase
+ * names ("conversation_poll") are internal, so only waiting is told apart.
+ */
+export function runningLabelKey(phase: string | null | undefined): string {
+  return phase === "queued" ? "models_page.test_queued" : "models_page.test_running";
+}
+
 /** Modes whose form needs the image options block. */
 export function isImageMode(mode: ModelTestMode): boolean {
   return mode === "image" || mode === "image_edit";

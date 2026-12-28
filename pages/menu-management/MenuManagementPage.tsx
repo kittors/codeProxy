@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronRight, Pencil, Plus, Trash2 } from "@code-proxy/ui/icons";
+import { Pencil, Plus, Trash2 } from "@code-proxy/ui/icons";
 import {
   identityApi,
   type MenuIdentity,
@@ -28,6 +28,9 @@ import { emptyMenuForm, parentPathPrefix, toMenuWriteBody } from "./menuForm";
 
 type DrawerMode = "create" | "edit";
 
+/** 表格按 children 画成树：缩进、层级线、展开箭头和推合动画都由它来。 */
+type MenuRow = MenuIdentity & { children?: MenuRow[] };
+
 /** Display helper: never collapse real empty metadata to a blank cell without meaning. */
 const displayCell = (value: string | null | undefined, fallback = "—") => {
   const text = (value ?? "").trim();
@@ -44,6 +47,8 @@ const TYPE_TAG_HUE: Partial<Record<MenuType, string>> = {
   link: "colorful:bg-amber-500/15 colorful:text-amber-700 colorful:dark:text-amber-300",
 };
 
+const menuKey = (menu: MenuRow) => menu.code;
+
 export function MenuManagementPage() {
   const { t } = useTranslation();
   const { notify } = useToast();
@@ -53,8 +58,8 @@ export function MenuManagementPage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [expanded, setExpanded] = useState<Set<string>>(new Set());
-  const expansionInitialized = useRef(false);
+  // 记收起了哪些，不记展开了哪些：默认全部展开，后来新建的目录也直接是展开的。
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(() => new Set());
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerMode, setDrawerMode] = useState<DrawerMode>("create");
   const [editing, setEditing] = useState<MenuIdentity | null>(null);
@@ -88,30 +93,19 @@ export function MenuManagementPage() {
     return children;
   }, [menus]);
 
-  useEffect(() => {
-    if (expansionInitialized.current || menus.length === 0) return;
-    expansionInitialized.current = true;
-    setExpanded(
-      new Set(
-        menus
-          .filter((menu) => (childrenByParent.get(menu.code)?.length ?? 0) > 0)
-          .map((menu) => menu.code),
-      ),
-    );
-  }, [childrenByParent, menus]);
-
   const rows = useMemo(() => {
-    const result: Array<MenuIdentity & { depth: number; hasChildren: boolean }> = [];
-    const append = (parentCode: string, depth: number) => {
-      for (const menu of childrenByParent.get(parentCode) ?? []) {
-        const hasChildren = (childrenByParent.get(menu.code)?.length ?? 0) > 0;
-        result.push({ ...menu, depth, hasChildren });
-        if (hasChildren && expanded.has(menu.code)) append(menu.code, depth + 1);
-      }
-    };
-    append("", 0);
-    return result;
-  }, [childrenByParent, expanded]);
+    const branch = (parentCode: string): MenuRow[] =>
+      (childrenByParent.get(parentCode) ?? []).map((menu) => ({
+        ...menu,
+        children: childrenByParent.has(menu.code) ? branch(menu.code) : undefined,
+      }));
+    return branch("");
+  }, [childrenByParent]);
+
+  const expandedKeys = useMemo(
+    () => new Set([...childrenByParent.keys()].filter((code) => code && !collapsed.has(code))),
+    [childrenByParent, collapsed],
+  );
 
   const parentOptions = useMemo(
     () => [
@@ -218,7 +212,7 @@ export function MenuManagementPage() {
     }
   };
 
-  const columns = useMemo<DataGridColumn<(typeof rows)[number]>[]>(
+  const columns = useMemo<DataGridColumn<MenuRow>[]>(
     () => [
       {
         id: "menu",
@@ -228,41 +222,10 @@ export function MenuManagementPage() {
         minWidth: 200,
         grow: 1.0,
         cell: (menu) => {
-          const isExpanded = expanded.has(menu.code);
           const label = t(menu.label_key, { defaultValue: menu.title || menu.code });
           const Icon = resolveMenuIcon(menu.icon);
           return (
-            <div
-              className="flex min-w-0 items-center gap-2"
-              style={{ paddingLeft: menu.depth * 24 }}
-            >
-              {menu.hasChildren ? (
-                <span className="flex h-5 w-6 shrink-0 items-center justify-center">
-                  <Button
-                    size="xs"
-                    variant="ghost"
-                    tooltip={
-                      isExpanded ? t("identity_admin.tree_collapse") : t("identity_admin.tree_expand")
-                    }
-                    aria-expanded={isExpanded}
-                    onClick={() => {
-                      setExpanded((current) => {
-                        const next = new Set(current);
-                        if (isExpanded) next.delete(menu.code);
-                        else next.add(menu.code);
-                        return next;
-                      });
-                    }}
-                  >
-                    <ChevronRight
-                      size={16}
-                      className={`transition-[rotate] duration-200 ease-sn-strong ${isExpanded ? "rotate-90" : ""}`}
-                    />
-                  </Button>
-                </span>
-              ) : (
-                <span className="h-5 w-6 shrink-0" aria-hidden="true" />
-              )}
+            <div className="flex min-w-0 items-center gap-2">
               <span className="inline-flex h-5 shrink-0 items-center text-sn-label3" aria-hidden="true">
                 <Icon size={16} />
               </span>
@@ -408,7 +371,7 @@ export function MenuManagementPage() {
         ),
       },
     ],
-    [canUpdate, expanded, t],
+    [canUpdate, t],
   );
 
   return (
@@ -429,14 +392,20 @@ export function MenuManagementPage() {
         />
         {/* 表格 fill 铺满页面剩余高度、再多就内部滚动：加载、空、行少、行多都是同一个框，分页条和横向滚动条不随行数移动；不设最小高度保底——页面高度被窗口钉死，保底只会在矮窗口下把表格挤出页面（见请求日志页）。 */}
         <div className="flex min-h-0 flex-1 flex-col">
-          <DataGrid<(typeof rows)[number]>
+          <DataGrid<MenuRow>
             fill
             fitColumns
             id="identity-menus"
             label={t("identity_admin.menu_management_title")}
             rows={rows}
             columns={columns}
-            rowKey={(menu) => menu.code}
+            rowKey={menuKey}
+            expandedKeys={expandedKeys}
+            onExpandedKeysChange={(keys) =>
+              setCollapsed(
+                new Set([...childrenByParent.keys()].filter((code) => code && !keys.has(code))),
+              )
+            }
             loading={loading}
             error={loadError === null ? null : loadError || t("identity_admin.operation_failed")}
             onRetry={() => void load()}

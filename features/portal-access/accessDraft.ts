@@ -3,6 +3,7 @@ import type { PortalAccess, PortalAccessChange, PortalFeature } from "@code-prox
 /** 面板认识的功能，按这个顺序列。后端更新后多出来的先不显示，免得只有一个看不懂的编号。 */
 export const PORTAL_FEATURES: readonly PortalFeature[] = [
   "quota-resets",
+  "reset-periods",
   "service-status",
   "manage-keys",
   "privacy-masking",

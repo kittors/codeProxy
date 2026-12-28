@@ -20,8 +20,6 @@ export function ModelTestOutput({ result }: { result: ModelTestResult }) {
   switch (payload.kind) {
     case "image":
       return <ImageOutput payload={payload} />;
-    case "video":
-      return <VideoOutput payload={payload} />;
     default:
       return <TextOutput text={payload.text || result.content || ""} />;
   }
@@ -145,44 +143,6 @@ function ProvenanceLine({ image }: { image: ModelTestImage }) {
         {t("models_page.test_provenance_generator")}: {generator}
       </span>
     </p>
-  );
-}
-
-function VideoOutput({ payload }: { payload: ModelTestPayload }) {
-  const { t } = useTranslation();
-  const url = safeExternalHref(payload.video?.url);
-  if (!url) {
-    return (
-      <p className="rounded-lg bg-amber-500/[0.09] px-3 py-2 text-xs text-amber-800 dark:text-amber-200">
-        {t("models_page.test_no_video_returned")}
-      </p>
-    );
-  }
-  return (
-    <div className="space-y-1" data-testid="model-test-video">
-      {/* 竖版视频按宽度铺满会把弹窗撑高：限高并按比例缩放，和图片画布一样不随结果变形。 */}
-      <video
-        src={url}
-        controls
-        playsInline
-        className="max-h-[min(60vh,480px)] w-full rounded-lg bg-black object-contain"
-      />
-      <div className="flex items-center justify-between gap-2 text-2xs text-sn-label3">
-        <span className="tabular-nums">
-          {payload.video?.duration
-            ? t("models_page.test_clip_length", { seconds: payload.video.duration })
-            : ""}
-        </span>
-        <a
-          href={url}
-          download
-          className="sn-btn sn-ghost sn-xs sn-ibtn sn-round"
-          aria-label={t("models_page.test_download_video")}
-        >
-          <Download size={12} aria-hidden />
-        </a>
-      </div>
-    </div>
   );
 }
 

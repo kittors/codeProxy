@@ -67,9 +67,12 @@ export function stabilizeChunks(
   const styleStem = (fileName: string) =>
     path.posix.basename(fileName).replace(/-[\w-]{8}\.css$/, ".css");
   for (const fileName of styles) {
-    // 重名的样式没有可用来区分的标识，保留真实文件名，只是少一点缓存收益。
-    if (styles.filter((other) => styleStem(other) === styleStem(fileName)).length > 1) continue;
-    claim(fileName, `${SPECIFIER_PREFIX}${styleStem(fileName)}`);
+    // 重名的样式没有别的标识可用，把它自己的哈希带进名字：只是少一点缓存收益。不能留着真实文件名，
+    // import.meta.resolve() 不认表里没有的 "assets/…"，会当场抛错，引用它的页面整个打不开。
+    const stem = styleStem(fileName);
+    const shared = styles.filter((other) => styleStem(other) === stem).length > 1;
+    const hash = path.posix.basename(fileName, ".css").slice(-8);
+    claim(fileName, `${SPECIFIER_PREFIX}${shared ? stem.replace(/\.css$/, `~${hash}.css`) : stem}`);
   }
 
   const used = new Set<string>();
@@ -84,6 +87,9 @@ export function stabilizeChunks(
     // 漏改一处就会去请求一个已经不存在的文件名，页面直接打不开：宁可让构建失败。
     for (const file of specifiers.keys()) {
       if (nextCode.includes(file)) throw new Error(`${fileName} 里还有没换掉的引用：${file}`);
+    }
+    if (/import\.meta\.resolve\(["'`]assets\//.test(nextCode)) {
+      throw new Error(`${fileName} 的预加载清单里有映射表换算不了的文件名`);
     }
     const nextName = `${path.posix.dirname(fileName)}/${name}-${shortHash(nextCode, 10)}.js`;
     result.chunks.set(fileName, { fileName: nextName, code: nextCode });

@@ -14,6 +14,8 @@ import { Icon as SatinIcon } from "satin-ui/react";
 import { resolvePortalContainer } from "../overlays/portalContainer";
 import { useSatinFloatingLayer } from "../overlays/useSatinFloatingLayer";
 import { cn } from "../utils/selectStyles";
+import { ThemeGlyph } from "./glyphs";
+import { rememberPress, swapOrigin, swapView } from "./viewSwap";
 
 const THEME_STORAGE_KEY = "code-proxy-admin-theme";
 const THEME_TRANSITION_LOCK_CLASS = "theme-transition-lock";
@@ -31,7 +33,8 @@ interface ThemeContextState {
     systemMode: ThemeMode;
   };
   actions: {
-    setMode: (mode: ThemePreference) => void;
+    /** 新主题从 `from` 铺开；不给就从刚按下的地方。 */
+    setMode: (mode: ThemePreference, from?: Element | null) => void;
     toggle: () => void;
   };
 }
@@ -39,9 +42,9 @@ interface ThemeContextState {
 const ThemeContext = createContext<ThemeContextState | null>(null);
 
 const THEME_OPTIONS = [
-  { value: "light", labelKey: "theme.light", icon: "sun" },
-  { value: "dark", labelKey: "theme.dark", icon: "moon" },
-  { value: "auto", labelKey: "theme.auto", icon: "monitor" },
+  { value: "light", labelKey: "theme.light" },
+  { value: "dark", labelKey: "theme.dark" },
+  { value: "auto", labelKey: "theme.auto" },
 ] as const;
 
 const isThemePreference = (value: unknown): value is ThemePreference =>
@@ -143,14 +146,25 @@ export function ThemeProvider({ children }: PropsWithChildren) {
     persistTheme(preference);
   }, [mode, preference]);
 
-  const setMode = useCallback((next: ThemePreference) => {
+  // 起点只在用得上时才算；按下的位置要在捕获阶段记，菜单项点完就没了。
+  useEffect(() => {
+    window.addEventListener("pointerdown", rememberPress, { capture: true, passive: true });
+    return () => window.removeEventListener("pointerdown", rememberPress, { capture: true });
+  }, []);
+
+  const setMode = useCallback((next: ThemePreference, from?: Element | null) => {
     const nextSystemMode = resolveSystemTheme();
     const nextMode = next === "auto" ? nextSystemMode : next;
-    lockThemeTransitions();
-    applyThemeToDom(nextMode);
-    persistTheme(next);
-    setSystemMode(nextSystemMode);
-    setPreferenceState(next);
+    const apply = () => {
+      lockThemeTransitions();
+      applyThemeToDom(nextMode);
+      persistTheme(next);
+      setSystemMode(nextSystemMode);
+      setPreferenceState(next);
+    };
+    // 画面不变（比如浅色换成跟随系统，系统也是浅色）就不必铺一遍。
+    if (document.documentElement.classList.contains("dark") === (nextMode === "dark")) apply();
+    else swapView(apply, swapOrigin(from));
   }, []);
 
   const toggle = useCallback(() => {
@@ -162,11 +176,16 @@ export function ThemeProvider({ children }: PropsWithChildren) {
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
     const handleChange = () => {
       const next = mediaQuery.matches ? "dark" : "light";
-      setSystemMode(next);
-      if (preference === "auto") {
+      if (preference !== "auto") {
+        setSystemMode(next);
+        return;
+      }
+      // 系统到点自己换的，没有人按过什么：整页淡过去。
+      swapView(() => {
         lockThemeTransitions();
         applyThemeToDom(next);
-      }
+        setSystemMode(next);
+      });
     };
     mediaQuery.addEventListener("change", handleChange);
     return () => mediaQuery.removeEventListener("change", handleChange);
@@ -196,6 +215,7 @@ export interface ThemeToggleButtonProps {
   label?: string;
   variant?: "ghost" | "secondary";
   size?: "sm" | "md" | "lg";
+  iconSize?: number;
 }
 
 const TOGGLE_SIZE_CLASS: Record<NonNullable<ThemeToggleButtonProps["size"]>, string> = {
@@ -209,10 +229,11 @@ export function ThemeToggleButton({
   label,
   variant = "ghost",
   size = "md",
+  iconSize = 16,
 }: ThemeToggleButtonProps) {
   const { t } = useTranslation();
   const {
-    state: { mode, preference },
+    state: { preference },
     actions: { setMode },
   } = useTheme();
   const [open, setOpen] = useState(false);
@@ -234,7 +255,6 @@ export function ThemeToggleButton({
   });
 
   const selectedOption = THEME_OPTIONS.find((option) => option.value === preference);
-  const triggerIconName = preference === "auto" ? "monitor" : mode === "dark" ? "moon" : "sun";
   const buttonLabel = label ?? t("theme.switch");
   const tooltip = `${buttonLabel}: ${t(selectedOption?.labelKey ?? "theme.switch")}`;
 
@@ -278,8 +298,8 @@ export function ThemeToggleButton({
   }, [open]);
 
   const handleModeChange = (next: ThemePreference) => {
-    setMode(next);
     setOpen(false);
+    setMode(next, triggerRef.current);
     triggerRef.current?.focus();
   };
 
@@ -308,7 +328,7 @@ export function ThemeToggleButton({
         data-tip={tooltip}
         data-tip-side="bottom"
       >
-        <SatinIcon name={triggerIconName} size={16} />
+        <ThemeGlyph kind={preference} size={iconSize} />
       </button>
 
       {floating.mounted
@@ -332,7 +352,7 @@ export function ThemeToggleButton({
                 transformOrigin: floating.origin,
               }}
             >
-              {THEME_OPTIONS.map(({ value, labelKey, icon }) => {
+              {THEME_OPTIONS.map(({ value, labelKey }) => {
                 const selected = value === preference;
                 return (
                   <button
@@ -346,7 +366,7 @@ export function ThemeToggleButton({
                       selected ? "sn-sel font-medium" : null,
                     )}
                   >
-                    <SatinIcon name={icon} size={16} />
+                    <ThemeGlyph kind={value} />
                     <span className="min-w-0 flex-1 truncate">{t(labelKey)}</span>
                     {selected ? (
                       <span className="sn-chk">

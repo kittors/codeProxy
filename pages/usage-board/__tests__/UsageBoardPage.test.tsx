@@ -111,7 +111,7 @@ describe("额度用量页", () => {
     expect(within(periods).getByText("Resets in 4 days")).toBeInTheDocument();
     expect(within(periods).getByText("$60.00, 300 requests")).toBeInTheDocument();
     // 30% 花了 60 美元，整份约 200。
-    expect(within(periods).getByText("Full ≈ $200.00")).toBeInTheDocument();
+    expect(within(periods).getByText("Full ≈ $200")).toBeInTheDocument();
     expect(
       within(periods).getByRole("button", { name: /ops@example.com, .*Used 30%, Cost \$60\.00/ }),
     ).toBeInTheDocument();

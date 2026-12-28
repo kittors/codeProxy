@@ -31,8 +31,7 @@ export function encodeBarcode(id: string): { bars: [number, number][]; width: nu
 }
 
 /** 小票底下的条码，扫出来就是请求编号；编号本身写在右边，读屏不用再念一遍。 */
-export function Barcode({ id }: { id: string }) {
-  const { bars, width } = encodeBarcode(id);
+export function Barcode({ code: { bars, width } }: { code: ReturnType<typeof encodeBarcode> }) {
   return (
     <svg
       className="dk-barcode"

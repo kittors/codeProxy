@@ -2,7 +2,7 @@ import { useState, type MutableRefObject } from "react";
 import { useTranslation } from "react-i18next";
 import type { EndUser, SavedPortalAccount } from "@code-proxy/api-client";
 import { DropdownMenu, GITHUB_PROJECT_URL, GitHubIcon } from "@code-proxy/ui";
-import { DeskAvatar, Preferences, SideRow, SideSheet, useIsPhone } from "@features/portal-desk";
+import { DeskAvatar, SideRow, SideSheet, useIsPhone } from "@features/portal-desk";
 import { Check, ChevronRight, KeyRound, LogOut, UserPlus, Users } from "@code-proxy/ui/icons";
 
 interface AccountMenuProps {
@@ -164,8 +164,6 @@ function AccountDropdown({
               <DropdownMenu.Separator />
             </>
           ) : null}
-          <Preferences inMenu />
-          <DropdownMenu.Separator />
           <DropdownMenu.Item onSelect={() => window.open(GITHUB_PROJECT_URL, "_blank", "noopener,noreferrer")}>
             <GitHubIcon size={16} />
             {t("common.github")}

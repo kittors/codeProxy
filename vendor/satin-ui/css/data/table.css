@@ -62,8 +62,8 @@
 .sn-tbl tbody tr:is(.adding, .leaving) > td.sn-muted { color: color-mix(in srgb, var(--sn-label3) calc(var(--sn-row-op, 1) * 100%), transparent); }
 .sn-tbl tbody tr:is(.adding, .leaving) > td > *,
 .sn-tbl tbody tr:is(.adding, .leaving) > td.sn-acts .sn-btn,
-.sn-tbl tbody tr:is(.adding, .leaving) > td::before,
-.sn-tbl tbody tr.sn-open:is(.adding, .leaving) > td::after { opacity: var(--sn-row-op, 1); }
+.sn-tbl tbody tr:is(.adding, .leaving) > td:not(.sn-pin-r-start)::before,
+.sn-tbl tbody tr.sn-open:is(.adding, .leaving) > td:not(.sn-pin-l-end)::after { opacity: var(--sn-row-op, 1); } /* 固定列的离边投影不是行里的内容：没横向滚动时本来不显示，不能跟着行一起亮出来 */
 @media (hover: hover) {
 .sn-tbl tbody tr:not(.sn-tbl-empty):not(.sn-tbl-detail):hover td { background: var(--sn-tbl-hover-bg); } } /* 格子的底都不透明（悬停、选中也是）：行和行、列和列交叉时一个盖住另一个，不叠字 */
 /* 有批量操作条时，表格底部让出位置，条不压住最后一行 */

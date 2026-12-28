@@ -13,6 +13,8 @@ import iconIflow from "@code-proxy/assets/icons/iflow.svg";
 import iconKimiDark from "@code-proxy/assets/icons/kimi-dark.svg";
 import iconKimiLight from "@code-proxy/assets/icons/kimi-light.svg";
 import iconKiro from "@code-proxy/assets/icons/kiro.svg";
+// 这两张是点阵图，不内联：面板入口每次打开都要下载，图标用到了再取。
+import iconLyra from "@code-proxy/assets/icons/lyra.webp?no-inline";
 import iconMimo from "@code-proxy/assets/icons/mimo.svg";
 import iconMinimax from "@code-proxy/assets/icons/minimax.svg";
 import iconOllama from "@code-proxy/assets/icons/ollama.svg";
@@ -20,6 +22,7 @@ import iconOpencodeDark from "@code-proxy/assets/icons/opencode-dark.svg";
 import iconOpencodeLight from "@code-proxy/assets/icons/opencode-light.svg";
 import iconOpenaiDark from "@code-proxy/assets/icons/openai-dark.svg";
 import iconOpenaiLight from "@code-proxy/assets/icons/openai-light.svg";
+import iconPlume from "@code-proxy/assets/icons/plume.webp?no-inline";
 import iconQwen from "@code-proxy/assets/icons/qwen.svg";
 import iconVertex from "@code-proxy/assets/icons/vertex.svg";
 
@@ -44,6 +47,7 @@ const VENDOR_ICONS: Record<string, { light: string; dark: string }> = {
   iflow: { light: iconIflow, dark: iconIflow },
   kiro: { light: iconKiro, dark: iconKiro },
   kimi: { light: iconKimiLight, dark: iconKimiDark },
+  lyra: { light: iconLyra, dark: iconLyra },
   mimo: { light: iconMimo, dark: iconMimo },
   minimax: { light: iconMinimax, dark: iconMinimax },
   moonshot: { light: iconKimiLight, dark: iconKimiDark },
@@ -55,6 +59,7 @@ const VENDOR_ICONS: Record<string, { light: string; dark: string }> = {
   "opencode-go": { light: iconOpencodeLight, dark: iconOpencodeDark },
   "opencode_go": { light: iconOpencodeLight, dark: iconOpencodeDark },
   openai: { light: iconOpenaiLight, dark: iconOpenaiDark },
+  plume: { light: iconPlume, dark: iconPlume },
   qwen: { light: iconQwen, dark: iconQwen },
   tencent: { light: iconHunyuan, dark: iconHunyuanDark },
   vertex: { light: iconVertex, dark: iconVertex },

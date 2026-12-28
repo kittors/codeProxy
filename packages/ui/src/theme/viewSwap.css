@@ -1,0 +1,49 @@
+/*
+ * 整页换样子的过渡，起点和距离由 viewSwap.ts 写在根元素上。
+ * 过渡没播完时浏览器不把点击和手势交给页面（pointer-events 也改不了），所以别拖长。
+ */
+
+@property --cp-wipe-r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* 换主题：旧画面不动，新画面从按下去的地方带着一圈柔边铺满。 */
+html[data-view-swap="wipe"]::view-transition-old(root) {
+  mix-blend-mode: normal;
+  animation: none;
+}
+html[data-view-swap="wipe"]::view-transition-new(root) {
+  mix-blend-mode: normal;
+  -webkit-mask-image: radial-gradient(
+    circle at var(--cp-wipe-x) var(--cp-wipe-y),
+    #000 var(--cp-wipe-r),
+    rgb(0 0 0 / 0.82) calc(var(--cp-wipe-r) + var(--cp-wipe-soft) * 0.3),
+    rgb(0 0 0 / 0.2) calc(var(--cp-wipe-r) + var(--cp-wipe-soft) * 0.7),
+    transparent calc(var(--cp-wipe-r) + var(--cp-wipe-soft))
+  );
+  mask-image: radial-gradient(
+    circle at var(--cp-wipe-x) var(--cp-wipe-y),
+    #000 var(--cp-wipe-r),
+    rgb(0 0 0 / 0.82) calc(var(--cp-wipe-r) + var(--cp-wipe-soft) * 0.3),
+    rgb(0 0 0 / 0.2) calc(var(--cp-wipe-r) + var(--cp-wipe-soft) * 0.7),
+    transparent calc(var(--cp-wipe-r) + var(--cp-wipe-soft))
+  );
+  animation: cp-wipe 0.68s cubic-bezier(0.45, 0.05, 0.25, 1) both;
+}
+@keyframes cp-wipe {
+  from {
+    --cp-wipe-r: calc(var(--cp-wipe-soft) * -1);
+  }
+  to {
+    --cp-wipe-r: var(--cp-wipe-end);
+  }
+}
+
+/* 换语言：整页淡过去，字数不一样的地方不会硬跳。 */
+html[data-view-swap="fade"]::view-transition-old(root),
+html[data-view-swap="fade"]::view-transition-new(root) {
+  animation-duration: 0.26s;
+  animation-timing-function: ease;
+}

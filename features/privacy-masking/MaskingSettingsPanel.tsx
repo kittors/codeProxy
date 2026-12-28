@@ -255,9 +255,7 @@ export function MaskingSettingsPanel({
       <aside className="flex flex-col gap-3 xl:sticky xl:top-20">
         <Section title={t("privacy_masking.try.title")} description={t("privacy_masking.try.desc")}>
           <SettingGroup>
-            <div className="px-4 py-3">
-              <MaskingTryIt policy={policy} stacked />
-            </div>
+            <MaskingTryIt policy={policy} />
           </SettingGroup>
         </Section>
         <p className="text-xs leading-relaxed text-sn-label3">{t("privacy_masking.explain.where")}</p>

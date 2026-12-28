@@ -40,7 +40,6 @@ const UI_GRID_ALLOWLIST: readonly AllowlistEntry[] = [
 
   // --- 规则 4b：手写 rounded-full + text-xs/text-2xs + px-* 胶囊样式（5 处，均为非徽标控件/浮层） ---
   { rule: "hand-rolled-badge", file: "features/access-policy/components/QuotaMatrixEditor.tsx", match: "flex h-8 w-full items-center justify-center rounded-full px-2 text-xs tabular-nums", reason: "额度矩阵可点击单元格控件，非徽标" },
-  { rule: "hand-rolled-badge", file: "features/image-result-canvas/ImageResultCanvas.tsx", match: "absolute z-20 rounded-full px-2 py-1 text-xs font-semibold tabular-nums", reason: "画布角标浮层定位标签，非普通行内徽标" },
   { rule: "hand-rolled-badge", file: "features/oauth-login/components/BrowserMock.tsx", match: "rounded-full bg-sn-accent px-2 py-1 text-2xs font-medium text-sn-on-primary", reason: "演示浏览器中的模拟复制胶囊按钮，非徽标" },
   { rule: "hand-rolled-badge", file: "pages/auth-files/components/GroupOverviewModal.tsx", match: "inline-flex h-7 items-center gap-1.5 rounded-full bg-sn-hover px-3 text-xs font-medium text-sn-label2", reason: "分组概览弹窗时间范围胶囊容器，非行内徽标" },
 ];
