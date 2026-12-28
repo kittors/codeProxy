@@ -142,10 +142,11 @@ export function playFold(list: HTMLElement, before: Snapshot, folded: boolean) {
         { visibility: ["visible", "visible"], opacity: [1, 1], zIndex: [z, z] },
         { ...timing, delay: 0, duration: DURATION + rank * gap },
       ),
-      // 飞起来时往去的方向歪一下，落下来摆正。
+      // 飞起来时朝人这边抬一点（看着大一圈），往去的方向歪一下，落下来摆正。
       play(
         node,
         {
+          scale: ["1", "1.045", "1"],
           rotate: [
             "0deg",
             `${Math.max(-4, Math.min(4, -dx / 110 + (folded ? -1 : 1) * 0.8)).toFixed(2)}deg`,

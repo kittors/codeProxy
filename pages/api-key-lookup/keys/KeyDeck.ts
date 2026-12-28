@@ -1,19 +1,24 @@
 import {
   advance,
-  advanceSway,
   depthAt,
+  follow,
   leanOf,
+  LOOK,
   nearest,
   poseOf,
+  REST,
   RIFFLE,
   riffleGap,
+  SWAY,
   turnBack,
   turnByPull,
   tugOf,
   turnsAt,
+  viewAt,
   type Pose,
-  type Sway,
+  type Spring,
   type Tag,
+  type View,
 } from "./deckMotion";
 
 const mod = (value: number, size: number) => ((value % size) + size) % size;
@@ -45,12 +50,19 @@ const sizeOf = (press: Press) => (press.along === "y" ? press.height : press.wid
 /** 翻动的轴：过环心，右边抬高一点，所以是从右下角先掀起来，和捏着一角翻是一个样子。 */
 const AXIS = "1, -0.07, 0";
 
-/** 最上面那张停稳后不带变换，字是清楚的。--fan 是散开的幅度，窄屏上收着点（key-deck.css）。 */
-const transformOf = ({ tilt, angle, length }: Pose): string => {
-  if (tilt === 0 && angle === 0) return "none";
+/**
+ * 所有变换都绕着孔做，眼睛也正对着孔，所以整摞怎么转、牌子怎么翻，孔都留在原处，环一直扣得住。
+ * --eye 是眼睛离得多远，--fan 是往两边散开的幅度，--splay 是往后退的幅度，窄屏上都收着点（key-deck.css）。
+ */
+const transformOf = ({ tilt, angle, away, dip, length }: Pose, view: string): string => {
+  const back =
+    away === 0 && dip === 0
+      ? ""
+      : ` rotateY(calc(var(--splay) * ${away.toFixed(2)}deg)) rotateX(calc(var(--splay) * ${(-dip).toFixed(2)}deg))`;
+  const fan = tilt === 0 ? "" : ` rotate(calc(var(--fan) * ${tilt.toFixed(3)}deg))`;
   const turn =
     angle === 0 ? "" : ` rotate3d(${AXIS}, ${angle.toFixed(2)}deg) scaleY(${length.toFixed(3)})`;
-  return `translateZ(0) rotate(calc(var(--fan) * ${tilt.toFixed(3)}deg))${turn}`;
+  return `${view}${back}${fan}${turn}`;
 };
 
 /**
@@ -75,7 +87,13 @@ export class KeyDeck {
   private wheel = { sum: 0, at: 0 };
   /** 扣着整摞的那个环。 */
   private loop: HTMLElement | null = null;
-  private sway: Sway = { at: 0, speed: 0 };
+  private sway: Spring = { at: 0, speed: 0 };
+  /** 上一帧环扣被带歪了多少度。 */
+  private tug = 0;
+  /** 现在从哪个角度看，和要转到哪个角度。 */
+  private pitch: Spring = { at: REST.pitch, speed: 0 };
+  private yaw: Spring = { at: REST.yaw, speed: 0 };
+  private look: View = REST;
   private listeners = new Set<() => void>();
   private quiet: () => boolean;
   private onTouch: () => void;
@@ -157,6 +175,7 @@ export class KeyDeck {
       node.removeAttribute("data-back");
       node.removeAttribute("data-air");
       node.removeAttribute("data-under");
+      node.removeAttribute("data-shaded");
       for (const name of ["transform", "opacity", "visibility", "z-index", "--side"])
         node.style.removeProperty(name);
       node.querySelector(".dk-tag-card")?.removeAttribute("inert");
@@ -165,6 +184,9 @@ export class KeyDeck {
     this.list = this.loop = null;
     this.nodes.clear();
     this.press = null;
+    this.look = REST;
+    this.pitch = { at: REST.pitch, speed: 0 };
+    this.yaw = { at: REST.yaw, speed: 0 };
   }
 
   /** 翻到第 index 张，走近的那边。 */
@@ -242,7 +264,11 @@ export class KeyDeck {
       const depth = depthAt(index, this.at, count) + (held?.shift ?? 0);
       if (advance(tag, turnsAt(index, this.at, count), depth, count, seconds)) moving = true;
     });
-    if (advanceSway(this.sway, this.paint(), seconds)) moving = true;
+    // 掀过去一张，整摞跟着往后让一下。
+    if (follow(this.pitch, this.look.pitch + this.tug * 0.4, LOOK, seconds)) moving = true;
+    if (follow(this.yaw, this.look.yaw, LOOK, seconds)) moving = true;
+    this.tug = this.paint();
+    if (follow(this.sway, this.tug, SWAY, seconds)) moving = true;
     this.loop?.style.setProperty("--sway", `${this.sway.at.toFixed(2)}deg`);
     if (moving) this.run();
   };
@@ -277,6 +303,7 @@ export class KeyDeck {
   private paint(): number {
     const count = this.ids.length;
     let tug = 0;
+    const view = `perspective(var(--eye)) rotateX(${this.pitch.at.toFixed(2)}deg) rotateY(${this.yaw.at.toFixed(2)}deg)`;
     for (const [id, tag] of this.tags) {
       const node = this.nodes.get(id);
       if (!node) continue;
@@ -285,7 +312,7 @@ export class KeyDeck {
       const hidden = pose.opacity <= 0;
       if (hidden && style.visibility === "hidden") continue;
       tug = Math.min(tug, tugOf(pose));
-      style.transform = transformOf(pose);
+      style.transform = transformOf(pose, view);
       style.opacity = pose.opacity === 1 ? "" : pose.opacity.toFixed(3);
       style.visibility = hidden ? "hidden" : "";
       style.zIndex = String(pose.z);
@@ -294,7 +321,9 @@ export class KeyDeck {
       if (pose.air !== node.hasAttribute("data-air")) node.toggleAttribute("data-air", pose.air);
       if (pose.under !== node.hasAttribute("data-under"))
         node.toggleAttribute("data-under", pose.under);
-      if (pose.air)
+      const shaded = !hidden && pose.shade > 0.004;
+      if (shaded !== node.hasAttribute("data-shaded")) node.toggleAttribute("data-shaded", shaded);
+      if (shaded)
         node
           .querySelector<HTMLElement>(".dk-tag-shade")
           ?.style.setProperty("opacity", pose.shade.toFixed(3));
@@ -310,6 +339,7 @@ export class KeyDeck {
     list[act]("pointercancel", this.onCancel as EventListener);
     list[act]("lostpointercapture", this.onLost as EventListener);
     list[act]("click", this.onClick as EventListener, true);
+    list[act]("pointerleave", this.onLeave as EventListener);
     // 横着划触控板会触发浏览器的后退，要拦下来，所以不能是 passive。
     if (on) list.addEventListener("wheel", this.onWheel, { passive: false });
     else list.removeEventListener("wheel", this.onWheel);
@@ -336,7 +366,27 @@ export class KeyDeck {
     };
   };
 
+  /** 鼠标指着：整摞转过来。手指和触控笔没有悬停，不转。 */
+  private readonly aimView = (event: PointerEvent) => {
+    if (event.pointerType !== "mouse" || this.press?.along || this.quiet()) return;
+    const front = this.nodes.get(this.ids[this.front()]);
+    if (!this.list || !front) return;
+    const box = this.list.getBoundingClientRect();
+    const place = (at: number, start: number, size: number) => ((at - start) / size) * 2 - 1;
+    this.look = viewAt(
+      place(event.clientX, box.left + front.offsetLeft, Math.max(1, front.offsetWidth)),
+      place(event.clientY, box.top + front.offsetTop, Math.max(1, front.offsetHeight)),
+    );
+    this.run();
+  };
+
+  private readonly onLeave = () => {
+    this.look = REST;
+    this.run();
+  };
+
   private readonly onMove = (event: PointerEvent) => {
+    this.aimView(event);
     const press = this.press;
     if (!press || press.pointer !== event.pointerId) return;
     if (!press.along) {
