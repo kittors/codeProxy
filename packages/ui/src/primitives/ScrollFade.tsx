@@ -21,11 +21,12 @@ export const ScrollFade = forwardRef<
     overscroll?: "auto" | "contain" | "chain" | "none";
   }
 >(function ScrollFade(
-  { fadeSize = 28, axis = "y", overlayScrollbar = false, overscroll = "auto", className, ...rest },
+  { fadeSize = 28, axis = "y", overlayScrollbar = false, overscroll = "auto", className, hidden, ...rest },
   forwardedRef,
 ) {
   const fade = useScrollFade<HTMLDivElement>({ size: fadeSize, axis });
   const localRef = useRef<HTMLDivElement | null>(null);
+  const boxRef = useRef<HTMLElement | null>(null);
   const setRef = useCallback(
     (node: HTMLDivElement | null) => {
       localRef.current = node;
@@ -47,14 +48,23 @@ export const ScrollFade = forwardRef<
     });
     if (overscroll === "none") el.style.overscrollBehaviorY = "none";
     api.box.classList.add("flex", "min-h-0", "flex-1", "flex-col");
+    boxRef.current = api.box;
     return () => {
+      boxRef.current = null;
       api.destroy();
     };
   }, [overlayScrollbar, overscroll]);
 
+  // 悬浮滚动条外面多包了一层撑满剩余高度的盒子：内容隐藏时它也要隐藏，否则看不见却照样占地方，
+  // 同级的面板会被压掉一半高度。写在上面那个 effect 之后，外壳重建时也会补上。
+  useLayoutEffect(() => {
+    if (boxRef.current) boxRef.current.hidden = Boolean(hidden);
+  }, [hidden, overlayScrollbar, overscroll]);
+
   return (
     <div
       {...rest}
+      hidden={hidden}
       ref={setRef}
       className={[overlayScrollbar ? "table-scrollbar" : null, className].filter(Boolean).join(" ")}
     />

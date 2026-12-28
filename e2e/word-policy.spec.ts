@@ -422,6 +422,30 @@ test.describe("sensitive words in the portal", () => {
     await shot(page, "portal-saved");
   });
 
+  // 隐藏着的「命中处理」面板曾占掉一半高度，表格被压矮，空状态的文字全被裁掉。
+  test("an empty word list shows its whole empty state inside the table", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    const backend = new FakeWordBackend();
+    backend.save("end_user", "u-alice", { enabled: true, rules: [] });
+    await mockPortal(page, backend, true);
+    await page.goto("/#/apikey-lookup");
+    await page.getByRole("tab", { name: "敏感词" }).click();
+
+    await expect(page.getByText("添加一条规则，或从文本文件导入词表。")).toBeVisible();
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const viewport = document.querySelector(".sn-tbl-wrap .sn-tbl-sc")!;
+          const text = document.querySelector(".sn-tbl-wrap .es-desc")!;
+          return {
+            textInside: text.getBoundingClientRect().bottom <= viewport.getBoundingClientRect().bottom,
+            scrolls: viewport.scrollHeight - viewport.clientHeight > 1,
+          };
+        }),
+      )
+      .toEqual({ textInside: true, scrolls: false });
+  });
+
   test("an account the tenant has not allowed sees no sensitive-word tab", async ({ page }) => {
     const backend = new FakeWordBackend();
     await mockPortal(page, backend, false);

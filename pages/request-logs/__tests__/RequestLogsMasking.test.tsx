@@ -2,7 +2,17 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import i18n from "@code-proxy/i18n";
-import { findLogGrid, logItem, logsAnswer, renderRequestLogsPage } from "./requestLogsTestKit";
+import {
+  chooseInFacet,
+  closeFilters,
+  filterChip,
+  findLogGrid,
+  logItem,
+  logsAnswer,
+  openFacet,
+  queryOf,
+  renderRequestLogsPage,
+} from "./requestLogsTestKit";
 
 const mocks = vi.hoisted(() => ({
   getUsageLogs: vi.fn(),
@@ -101,5 +111,33 @@ describe("RequestLogsPage masking toggle", () => {
       expect(within(grid).getByText("xieray5@gmail.com")).toBeInTheDocument();
       expect(within(grid).getByText("袁蔚")).toBeInTheDocument();
     });
+  });
+
+  test("masks user and channel names in the filter panel and its chips without changing the query", async () => {
+    await i18n.changeLanguage("en");
+    const user = userEvent.setup();
+    renderRequestLogsPage();
+    await findLogGrid();
+    await user.click(screen.getByRole("button", { name: "Mask sensitive data" }));
+
+    const users = await openFacet(user, "User / key");
+    expect(within(users).getByRole("option", { name: /袁\*/ })).toBeInTheDocument();
+    expect(within(users).queryByText("袁蔚")).toBeNull();
+    const channels = await openFacet(user, "Channel");
+    expect(within(channels).getByRole("option", { name: /xi\*\*\*y5@gmail\.com/ })).toBeInTheDocument();
+    expect(within(channels).queryByText("xieray5@gmail.com")).toBeNull();
+    await closeFilters(user);
+
+    await chooseInFacet(user, "User / key", [/袁\*/]);
+    await chooseInFacet(user, "Channel", [/xi\*\*\*y5@gmail\.com/]);
+    // 条件标签跟着遮，发出去的还是原来的值。
+    await waitFor(() => expect(filterChip("Channel")).toHaveTextContent("xi***y5@gmail.com"));
+    expect(filterChip("User / key")).toHaveTextContent("袁*");
+    expect(document.body.textContent).not.toContain("袁蔚");
+    expect(document.body.textContent).not.toContain("xieray5@gmail.com");
+    await waitFor(() =>
+      expect(queryOf(mocks.getUsageLogs.mock.calls)).toMatchObject({ channels: ["xieray5@gmail.com"] }),
+    );
+    expect(JSON.stringify(queryOf(mocks.getUsageLogs.mock.calls))).toContain("user-1");
   });
 });
