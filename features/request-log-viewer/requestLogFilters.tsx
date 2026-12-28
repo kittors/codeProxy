@@ -1,4 +1,5 @@
 import { VendorIcon } from "@code-proxy/assets";
+import { maskSensitiveIdentity } from "@code-proxy/domain";
 import type { GridFilterOption, GridFilters } from "@code-proxy/ui";
 import type { TFunction } from "i18next";
 import { describeRequestLogClient, UNKNOWN_REQUEST_LOG_CLIENT } from "./requestLogClients";
@@ -7,6 +8,7 @@ import {
   requestLogKeyFilterQuery,
   type RequestLogKeyFacet,
 } from "./requestLogKeyFilter";
+import { SYSTEM_REQUEST_LOG_FILTER_VALUE } from "./requestLogsShared";
 
 /**
  * 请求日志的筛选：页面只持有一份 GridFilters（芯片、表头筛选、工具栏分面按钮共用），
@@ -31,14 +33,20 @@ export function buildModelFacetOptions(models: readonly string[]): GridFilterOpt
   }));
 }
 
+/**
+ * masked：页面开了数据脱敏。渠道名（常是邮箱）和用户名只换显示用的 label，芯片也取自它；
+ * value 不变，所以筛选条件不受影响，按真名搜索也还能搜到。
+ */
 export function buildChannelFacetOptions(
   channels: readonly { value: string; label: string; provider?: string; auth_type?: string }[],
+  masked = false,
 ): GridFilterOption[] {
   return channels.map((channel) => {
     const provider = String(channel.provider ?? "").trim();
+    const label = channel.label || channel.value;
     return {
       value: channel.value,
-      label: channel.label || channel.value,
+      label: masked ? maskSensitiveIdentity(label) : label,
       icon: <VendorIcon modelId={provider} size={14} />,
       searchText: [channel.label, provider, channel.auth_type, channel.value]
         .filter(Boolean)
@@ -83,7 +91,11 @@ export function buildStatusFacetOptions(statuses: readonly string[], t: TFunctio
   }));
 }
 
-export function buildKeyFacetOptions(facet: RequestLogKeyFacet, t: TFunction): GridFilterOption[] {
+export function buildKeyFacetOptions(
+  facet: RequestLogKeyFacet,
+  t: TFunction,
+  masked = false,
+): GridFilterOption[] {
   return sortByCount(
     buildRequestLogKeyOptionsFromFacet(facet, {
       allKeys: t("request_logs.all_users"),
@@ -92,7 +104,11 @@ export function buildKeyFacetOptions(facet: RequestLogKeyFacet, t: TFunction): G
       .filter((option) => option.value !== "")
       .map((option) => ({
         value: option.value,
-        label: option.label,
+        // 「系统调用」不是谁的名字，不用遮。
+        label:
+          masked && option.value !== SYSTEM_REQUEST_LOG_FILTER_VALUE
+            ? maskSensitiveIdentity(option.label)
+            : option.label,
         count: option.count,
         searchText: option.searchText,
       })),

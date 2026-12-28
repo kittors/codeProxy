@@ -223,7 +223,11 @@ export function RequestLogsPage() {
   const facetOptions = useMemo(() => {
     const { totals } = filterOptions;
     return {
-      identity: rankFacetOptions(buildKeyFacetOptions(keyFacet, t), totals?.api_key_ids, facetRank),
+      identity: rankFacetOptions(
+        buildKeyFacetOptions(keyFacet, t, masked),
+        totals?.api_key_ids,
+        facetRank,
+      ),
       model: rankFacetOptions(
         buildModelFacetOptions(filterOptions.models),
         totals?.models,
@@ -234,6 +238,7 @@ export function RequestLogsPage() {
           filterOptions.channel_options.length > 0
             ? filterOptions.channel_options
             : filterOptions.channels.map((value) => ({ value, label: value })),
+          masked,
         ),
         totals?.channels,
         facetRank,
@@ -245,7 +250,7 @@ export function RequestLogsPage() {
       ),
       status: buildStatusFacetOptions(filterOptions.statuses, t),
     };
-  }, [facetRank, filterOptions, keyFacet, t]);
+  }, [facetRank, filterOptions, keyFacet, masked, t]);
 
   const columns = useMemo(
     () =>
