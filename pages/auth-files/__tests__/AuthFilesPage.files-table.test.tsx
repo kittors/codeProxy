@@ -2248,7 +2248,7 @@ describe("AuthFilesPage files table", () => {
     const card = title.closest("section");
     expect(card).not.toBeNull();
     expect(await within(card as HTMLElement).findByText("Cycle 7")).toBeInTheDocument();
-    const tokenBadge = within(card as HTMLElement).getByText("Cycle tokens 1.2M");
+    const tokenBadge = within(card as HTMLElement).getByText("1.2M tokens");
     expect(tokenBadge).toBeInTheDocument();
     await userEvent.hover(tokenBadge);
     expect(await screen.findByRole("tooltip")).toHaveTextContent("Cycle tokens 1,234,567");
@@ -2312,7 +2312,7 @@ describe("AuthFilesPage files table", () => {
     const card = title.closest("section");
     expect(card).not.toBeNull();
     expect(within(card as HTMLElement).getByText("Cycle 93")).toBeInTheDocument();
-    expect(within(card as HTMLElement).getByText("Cycle tokens 987.7K")).toBeInTheDocument();
+    expect(within(card as HTMLElement).getByText("987.7K tokens")).toBeInTheDocument();
     expect(within(card as HTMLElement).getByText("98.9%")).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: "Refresh" })[0]?.querySelector("svg")).toHaveClass(
       "animate-spin",
@@ -2336,7 +2336,7 @@ describe("AuthFilesPage files table", () => {
     });
 
     expect(await within(card as HTMLElement).findByText("Cycle 98")).toBeInTheDocument();
-    expect(within(card as HTMLElement).getByText("Cycle tokens 987.7K")).toBeInTheDocument();
+    expect(within(card as HTMLElement).getByText("987.7K tokens")).toBeInTheDocument();
     expect(within(card as HTMLElement).getByText("98.9%")).toBeInTheDocument();
     expect(within(card as HTMLElement).queryByText("100.0%")).not.toBeInTheDocument();
   });

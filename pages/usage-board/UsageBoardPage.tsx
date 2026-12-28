@@ -7,6 +7,7 @@ import {
   Card,
   EmptyState,
   PageHeader,
+  RefreshButton,
   SegmentedControl,
   Tabs,
   TabsList,
@@ -15,7 +16,6 @@ import {
   useSensitiveDataMasking,
   useTheme,
 } from "@code-proxy/ui";
-import { RefreshCw } from "@code-proxy/ui/icons";
 import { useOptionalAuth } from "@app/providers/AuthProvider";
 import { AccountDetail } from "./components/AccountDetail";
 import { BoardFilters } from "./components/BoardFilters";
@@ -108,14 +108,7 @@ export function UsageBoardPage() {
                 label: t("usage_board.range", { count: Number(value) }),
               }))}
             />
-            <Button variant="secondary" size="md" onClick={reload} disabled={loading}>
-              <RefreshCw
-                size={16}
-                aria-hidden="true"
-                className={loading ? "motion-safe:animate-spin" : undefined}
-              />
-              {t("common.refresh")}
-            </Button>
+            <RefreshButton onClick={reload} busy={loading} />
           </>
         }
       >

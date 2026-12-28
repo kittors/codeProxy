@@ -47,7 +47,6 @@ export function BoardFilters({
       id: "plan",
       label: t("usage_board.filter.plan_aria"),
       allLabel: t("usage_board.filter.all_plans"),
-      width: "sm",
       value: filter.plan,
       onChange: (plan) => onChange({ plan }),
       options: plans.map(({ value, count }) => ({ value, count, label: value })),
@@ -58,7 +57,6 @@ export function BoardFilters({
       id: "state",
       label: t("usage_board.filter.state_aria"),
       allLabel: t("usage_board.filter.all_states"),
-      width: "sm",
       value: filter.state,
       onChange: (state) => onChange({ state: state as BoardFilter["state"] }),
       options: states.map(({ value, count }) => ({

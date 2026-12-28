@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { KeyRound, RefreshCw, Timer, UserRound } from "@code-proxy/ui/icons";
+import { KeyRound, Timer, UserRound } from "@code-proxy/ui/icons";
 import {
   MONITOR_RANGE_KEYS,
   type MonitorFilterOption,
@@ -9,9 +9,9 @@ import {
 } from "@code-proxy/api-client";
 import { VendorIcon } from "@code-proxy/assets";
 import {
-  Button,
   FilterBar,
   PageHeader,
+  RefreshButton,
   Select,
   StatusTag,
   Tabs,
@@ -65,9 +65,8 @@ export function MonitorToolbar(props: MonitorToolbarProps) {
       description={rangeCaption(overview, legacy, t)}
       actions={
         <>
-          <div className="w-32">
             <Select
-              size="default"
+              variant="ghost"
               value={String(props.refreshSeconds)}
               onChange={(value) =>
                 props.onRefreshSecondsChange(Number(value) as MonitorRefreshSeconds)
@@ -86,15 +85,7 @@ export function MonitorToolbar(props: MonitorToolbarProps) {
                 ),
               }))}
             />
-          </div>
-          <Button variant="secondary" size="md" onClick={props.onRefresh} disabled={props.refreshing}>
-            <RefreshCw
-              size={16}
-              aria-hidden="true"
-              className={props.refreshing ? "motion-safe:animate-spin" : undefined}
-            />
-            {t("monitor_center.refresh")}
-          </Button>
+          <RefreshButton onClick={props.onRefresh} busy={props.refreshing} />
         </>
       }
     >

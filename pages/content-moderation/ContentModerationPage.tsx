@@ -7,7 +7,6 @@ import {
   Link2,
   Pencil,
   Plus,
-  RefreshCw,
   Trash2,
 } from "@code-proxy/ui/icons";
 import {
@@ -26,6 +25,7 @@ import {
   Card,
   ConfirmModal,
   DataGrid,
+  RefreshButton,
   SettingGroup,
   GRID_ROW_ACTIONS_COLUMN,
   GridRowActions,
@@ -387,15 +387,7 @@ export function ContentModerationPage() {
       description={t("content_moderation.description")}
       actions={
         <div className="flex gap-2">
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => void loadProfiles()}
-            disabled={loading}
-          >
-            <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
-            {t("common.refresh")}
-          </Button>
+          <RefreshButton size="sm" onClick={() => void loadProfiles()} busy={loading} />
           {canWrite ? (
             <Button size="sm" variant="primary" onClick={openCreate}>
               <Plus size={14} />

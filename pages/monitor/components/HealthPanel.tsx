@@ -51,7 +51,7 @@ export function HealthPanel({
       <h3 className="mc-title">
         <MonitorCardTitle icon={HeartPulse} hue="emerald" label={t("monitor_center.health.title")} />
       </h3>
-      <div className="mt-3 flex items-end justify-between gap-3">
+      <div className="mt-3 flex items-center justify-between gap-3">
         {report.score === null ? (
           <span className="text-2xl leading-9 font-semibold text-sn-label3">{level}</span>
         ) : (

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowRightLeft, CheckCircle2, Pencil, Plus, RefreshCw, Share2, Trash2 } from "@code-proxy/ui/icons";
+import { ArrowRightLeft, CheckCircle2, Pencil, Plus, Share2, Trash2 } from "@code-proxy/ui/icons";
 import { formatApiError } from "@code-proxy/api-client";
 import {
   NO_SHARING_CAPABILITY,
@@ -22,6 +22,7 @@ import {
   gridRowActionsColumn,
   GridRowActions,
   PageHeader,
+  RefreshButton,
   Tag,
   useToast,
   type DataGridColumn,
@@ -473,16 +474,13 @@ export function ProxiesPage() {
         description={t("proxies.description")}
         actions={
           <>
-            <Button
+            <RefreshButton
               onClick={() => {
                 void loadEntries();
                 void refreshEgress();
               }}
-              disabled={loading}
-            >
-              <RefreshCw size={16} />
-              {t("common.refresh")}
-            </Button>
+              busy={loading}
+            />
             <Button onClick={openCreate} variant="primary">
               <Plus size={16} />
               {t("proxies.add")}

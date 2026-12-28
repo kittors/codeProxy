@@ -1,6 +1,6 @@
 import { useEffect, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { FileUp, Plus, Regex } from "@code-proxy/ui/icons";
+import { FileUp, Regex } from "@code-proxy/ui/icons";
 import type { WordPolicyLimits } from "@code-proxy/api-client";
 import { Button, Textarea } from "@code-proxy/ui";
 import { planQuickAdd, type DraftRule, type QuickAddPlan } from "./wordPolicyModel";
@@ -47,7 +47,7 @@ function describePlan(
 
 /**
  * 快速添加关键词：输入一个词按回车就加进列表；用逗号、顿号、分号或换行分开可以一次加很多个，
- * 直接粘贴一整段词表也行。已在列表里的、过长的会跳过并说明原因。正则表达式和文件导入走旁边的按钮。
+ * 直接粘贴一整段词表也行。已在列表里的、过长的会跳过并说明原因。正则表达式和文件导入走框里右边的按钮。
  *
  * 加进来的只是草稿，和其它改动一起点「保存」才生效。
  */
@@ -81,38 +81,56 @@ export function WordQuickAdd({ rules, limits, disabled = false, onAdd, onAddRege
 
   return (
     <div className="space-y-2">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
-        <div className="min-w-0 flex-1">
-          <Textarea
-            value={text}
-            // 平时和旁边的单行按钮（控制台 32px，门户 36px）严丝合缝同高同中线；粘贴进多行时跟着长高（最多 6 行，再多就在框里滚动）。
-            rows={Math.min(6, Math.max(1, text.split("\n").length))}
+      {/* 一个框装下全部：加词是这里最常做的事，正则和导入是同一件事的另外两种写法，收成框里的两个图标。 */}
+      <div className="flex min-h-[calc(var(--field-h,2rem)+0.5rem)] items-start gap-1 rounded-[min(var(--sn-btn-r),calc((var(--field-h,2rem)+0.5rem)/2))] border border-sn-line-control bg-sn-field p-[calc(0.25rem-1px)] transition-[border-color,box-shadow] duration-150 ease-[var(--sn-ease-out)] hover:border-sn-line-control-hover focus-within:border-sn-focus focus-within:shadow-[0_0_0_3px_var(--sn-ring)]">
+        <Textarea
+          value={text}
+          // 平时一行高；粘贴进多行时跟着长高（最多 6 行，再多就在框里滚动）。
+          rows={Math.min(6, Math.max(1, text.split("\n").length))}
+          disabled={disabled}
+          aria-label={t("content_moderation.words.quick_add_label")}
+          placeholder={t("content_moderation.words.quick_add_placeholder")}
+          className={[
+            "min-w-0 flex-1 !resize-none !border-0 !bg-transparent !py-[calc((var(--field-h,2rem)-1.25rem)/2)] leading-5 !shadow-none",
+            text.includes("\n")
+              ? "!min-h-[var(--field-h,2rem)] overflow-y-auto"
+              : "!h-[var(--field-h,2rem)] !min-h-[var(--field-h,2rem)] overflow-hidden",
+          ].join(" ")}
+          onChange={(event) => {
+            setText(event.currentTarget.value);
+            setFeedback(null);
+          }}
+          onKeyDown={onKeyDown}
+        />
+        <div className="flex h-[var(--field-h,2rem)] shrink-0 items-center gap-1">
+          <Button
+            variant="ghost"
+            size="sm"
             disabled={disabled}
-            aria-label={t("content_moderation.words.quick_add_label")}
-            placeholder={t("content_moderation.words.quick_add_placeholder")}
-            className={[
-              "w-full !resize-none !py-[calc((var(--field-h,2rem)-1.5rem)/2)] leading-5",
-              text.includes("\n") ? "!min-h-[var(--field-h,2rem)] overflow-y-auto" : "!h-[var(--field-h,2rem)] !min-h-[var(--field-h,2rem)] overflow-hidden",
-            ].join(" ")}
-            onChange={(event) => {
-              setText(event.currentTarget.value);
-              setFeedback(null);
-            }}
-            onKeyDown={onKeyDown}
-          />
-        </div>
-        <div className="flex shrink-0 flex-wrap gap-2">
-          <Button variant="primary" size="md" disabled={disabled || text.trim() === ""} onClick={submit}>
-            <Plus size={16} />
-            {t("content_moderation.words.quick_add_submit")}
-          </Button>
-          <Button variant="secondary" size="md" disabled={disabled} onClick={onAddRegex}>
+            aria-label={t("content_moderation.words.add_regex")}
+            title={t("content_moderation.words.add_regex")}
+            onClick={onAddRegex}
+          >
             <Regex size={16} />
-            {t("content_moderation.words.add_regex")}
           </Button>
-          <Button variant="secondary" size="md" disabled={disabled} onClick={onImport}>
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={disabled}
+            aria-label={t("content_moderation.words.import")}
+            title={t("content_moderation.words.import")}
+            onClick={onImport}
+          >
             <FileUp size={16} />
-            {t("content_moderation.words.import")}
+          </Button>
+          <Button
+            variant="primary"
+            size="sm"
+            className="!h-[var(--field-h,2rem)] ml-1"
+            disabled={disabled || text.trim() === ""}
+            onClick={submit}
+          >
+            {t("content_moderation.words.quick_add_submit")}
           </Button>
         </div>
       </div>

@@ -21,7 +21,7 @@ import {
   readCacheRate,
   readPageSnapshot,
 } from "@code-proxy/domain";
-import { AnimatedNumber } from "@code-proxy/ui";
+import { AnimatedNumber, RefreshButton } from "@code-proxy/ui";
 import { Button } from "@code-proxy/ui";
 import { EmptyState } from "@code-proxy/ui";
 import { PageHeader } from "@code-proxy/ui";
@@ -218,15 +218,7 @@ export function DashboardPage() {
                 ))}
               </TabsList>
             </Tabs>
-            <Button
-              variant="secondary"
-              size="md"
-              onClick={() => void refresh(range)}
-              disabled={loading}
-            >
-              <Icon name="refresh-cw" size={16} className={loading ? "animate-spin" : ""} />
-              {t("dashboard.refresh")}
-            </Button>
+            <RefreshButton onClick={() => void refresh(range)} busy={loading} />
           </>
         }
       />

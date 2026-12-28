@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { RefreshCw, Trash2 } from "@code-proxy/ui/icons";
+import { Trash2 } from "@code-proxy/ui/icons";
 import { configApi, usageApi } from "@code-proxy/api-client";
 import type {
   ClearUsageLogsPayload,
@@ -22,6 +22,7 @@ import {
   useSensitiveDataMasking,
   useToast,
   type GridFilters,
+  RefreshButton,
 } from "@code-proxy/ui";
 import { ErrorDetailModal, LogContentModal } from "@features/log-content-viewer";
 import {
@@ -415,24 +416,11 @@ export function RequestLogsPage() {
             >
               <Trash2 size={16} aria-hidden="true" />
             </Button>
-            <Button
-              variant="ghost"
-              size="md"
+            <RefreshButton
               // 刷新回到第一页：日志按时间倒序，新请求都在第一页。
               onClick={() => void fetchLogs(1, pageSize)}
-              disabled={loading}
-              aria-busy={loading}
-              aria-label={t("request_logs.refresh")}
-              title={t("request_logs.refresh")}
-              // 加载中刷新按钮禁用但图标在转，别淡到看不清。
-              className="disabled:opacity-70"
-            >
-              <RefreshCw
-                size={16}
-                className={loading ? "motion-reduce:animate-none motion-safe:animate-spin" : ""}
-                aria-hidden="true"
-              />
-            </Button>
+              busy={loading}
+            />
           </>
         }
       />

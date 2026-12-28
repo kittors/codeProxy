@@ -5,6 +5,7 @@ import { Button } from "../primitives/Button";
 import { DropdownMenu } from "../primitives/DropdownMenu";
 import { cn } from "../utils/selectStyles";
 import type { DataGridColumn } from "./types";
+import "../layout/quiet.css";
 
 export type GridRowAction = {
   key: string;
@@ -103,6 +104,7 @@ export function GridRowActions({
   return (
     <div
       data-grid-stop=""
+      data-row-actions=""
       className={cn(
         "flex w-full flex-nowrap items-center gap-1 whitespace-nowrap",
         alignClassNames[align],

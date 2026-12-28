@@ -154,8 +154,8 @@ export function EntityCard({
         <div
           data-testid={bodyTestId}
           className={[
-            "min-h-0 min-w-0 flex-1 touch-pan-y px-0.5",
-            dense ? "mt-2 py-0" : "mt-2 py-0",
+            "min-h-0 min-w-0 flex-1 touch-pan-y",
+            dense ? "mt-2" : "mt-3",
           ].join(" ")}
         >
           {children}
@@ -164,10 +164,11 @@ export function EntityCard({
 
       {footer ? (
         <div
+          data-row-actions-in=""
           className={[
             // 底部操作行靠留白和正文分开，不画分隔线。
             "mt-auto flex items-center justify-between gap-2",
-            dense ? "pt-2" : "pt-2",
+            dense ? "-mb-1 pt-2" : "-mb-1 pt-3",
           ].join(" ")}
         >
           {footer}

@@ -1,0 +1,33 @@
+/*
+ * 下拉触发器里放标签：标签离左、上、下都是 4px，圆角比外框小同样的距离，两条圆弧同心。
+ * 没有标签时文字仍按触发器自己的内边距走。
+ */
+
+.sn-select-trigger:has([data-trigger-tag]) {
+  --sn-tag-h: 22px;
+  --sn-tag-r: var(--sn-btn-r);
+  padding-left: 4px;
+}
+
+.sn-select-trigger.sn-sm:has([data-trigger-tag]) {
+  --sn-tag-h: 18px;
+}
+
+.sn-select-trigger.sn-lg:has([data-trigger-tag]) {
+  --sn-tag-h: 26px;
+}
+
+/* 会换行长高的触发器圆角封顶 14px，里面的标签跟着封顶。 */
+.sn-select-trigger[data-wrap]:has([data-trigger-tag]) {
+  --sn-tag-r: min(var(--sn-btn-r), 14px);
+}
+
+[data-trigger-tag] {
+  height: var(--sn-tag-h);
+  padding-inline: 9px;
+  border-radius: max(4px, calc(var(--sn-tag-r) - 5px));
+}
+
+.sn-select-trigger.sn-sm [data-trigger-tag] {
+  padding-inline: 7px;
+}

@@ -7,6 +7,7 @@ import {
   CodeBlock,
   DataGrid,
   PageHeader,
+  SectionHeader,
   surface,
   Tabs,
   TabsContent,
@@ -129,22 +130,19 @@ function EndpointCallDoc({ doc }: { doc: EndpointDoc }) {
   return (
     <div className="space-y-4">
       <div className="space-y-2">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h4 className="text-sm font-semibold leading-5 text-sn-label">
-              {t(doc.titleKey)}
-            </h4>
-            <p className="mt-1 text-xs leading-4 text-sn-label3">
-              {t(doc.descriptionKey)}
-            </p>
-          </div>
-          <div className="flex max-w-full items-center gap-2 font-mono text-xs text-sn-label2">
-            <span className="rounded bg-sn-subtle px-2 py-0.5 font-semibold text-sn-label">
-              {doc.method}
+        <SectionHeader
+          as="h4"
+          title={t(doc.titleKey)}
+          description={t(doc.descriptionKey)}
+          actions={
+            <span className="flex max-w-full min-w-0 items-center gap-2 font-mono text-xs text-sn-label2">
+              <span className="rounded bg-sn-subtle px-2 py-0.5 font-semibold text-sn-label">
+                {doc.method}
+              </span>
+              <span className="truncate">{doc.path}</span>
             </span>
-            <span className="truncate">{doc.path}</span>
-          </div>
-        </div>
+          }
+        />
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs leading-4 text-sn-label3">
           <span className="font-mono">Authorization: Bearer YOUR_API_KEY</span>
           <span aria-hidden="true">·</span>
@@ -206,7 +204,7 @@ function SpecTable({ tableId, title, rows }: { tableId: string; title: string; r
     // 和上面的「调用方式」同一层：内容区上的第一层卡片，不套在调用卡片里。
     <div
       data-testid="image-generation-spec-card"
-      className={`overflow-hidden p-4 ${surface({ radius: "xl" })}`}
+      className={`overflow-hidden px-4 pt-4 pb-1 ${surface({ radius: "xl" })}`}
     >
       <h4 className="text-base font-semibold leading-6 text-sn-label">{title}</h4>
       <div className="mt-3">

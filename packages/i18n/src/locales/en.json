@@ -973,6 +973,7 @@
     "identity_policy_revision_conflict": "The identity policy changed elsewhere. Refresh the account detail and try again.",
     "cycle_calls_count": "Cycle {{value}}",
     "cycle_tokens_count": "Cycle tokens {{value}}",
+    "cycle_tokens_short": "{{value}} tokens",
     "col_cycle_calls": "Cycle calls",
     "col_lifetime_calls": "Lifetime calls",
     "col_subject_scope": "Account scope",
@@ -10088,14 +10089,16 @@
   },
   "filter_bar": {
     "all": "All",
+    "search_all": "Search all filters",
     "search_in": "Search {{name}}",
     "clear_one": "Clear {{name}} filter",
-    "select_found": "Select matches",
-    "deselect_found": "Deselect matches",
+    "select_found": "Select all {{count}} matches",
+    "deselect_found": "Deselect all {{count}} matches",
     "selected": "{{count}} selected",
-    "apply": "Apply",
+    "active": "Active filters",
+    "more": "{{count}} more. Type a name to find them",
     "filters": "Filters",
-    "clear": "Clear filters",
+    "clear": "Clear",
     "done": "Done"
   }
 }

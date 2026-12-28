@@ -3,14 +3,20 @@ import {
   normalizeQuotaAutoRefreshMs,
   type QuotaAutoRefreshMs,
 } from "@code-proxy/domain";
-import { BusyIcon, Button, DropdownMenu, MaskToggleButton, Select } from "@code-proxy/ui";
+import {
+  BusyIcon,
+  Button,
+  DropdownMenu,
+  MaskToggleButton,
+  RefreshButton,
+  Select,
+} from "@code-proxy/ui";
 import {
   BarChart3,
   ChevronDown,
   ClipboardPaste,
   Layers,
   Plus,
-  RefreshCw,
   Settings2,
   Timer,
   Upload,
@@ -52,8 +58,7 @@ export function AuthFilesHeaderActions(props: AuthFilesHeaderActionsProps) {
     <>
       <MaskToggleButton size="md" masked={props.masked} onToggle={props.onToggleMask} />
       <Select
-        fullWidth={false}
-        className="w-32"
+        variant="ghost"
         disabled={props.pending}
         value={String(props.quotaAutoRefreshMs)}
         onChange={(value) => props.onQuotaAutoRefreshChange(normalizeQuotaAutoRefreshMs(value))}
@@ -73,14 +78,11 @@ export function AuthFilesHeaderActions(props: AuthFilesHeaderActionsProps) {
           };
         })}
       />
-      <Button variant="secondary" onClick={props.onRefresh} disabled={props.refreshDisabled}>
-        <RefreshCw
-          size={16}
-          aria-hidden="true"
-          className={props.refreshSpinning ? "animate-spin" : undefined}
-        />
-        {t("auth_files.refresh")}
-      </Button>
+      <RefreshButton
+        onClick={props.onRefresh}
+        busy={props.refreshSpinning}
+        disabled={props.refreshDisabled}
+      />
       <DropdownMenu.Root>
         <DropdownMenu.Trigger asChild>
           <Button variant="secondary">

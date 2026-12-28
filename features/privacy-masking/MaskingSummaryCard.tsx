@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { ShieldCheck } from "@code-proxy/ui/icons";
-import { AnimatedNumber, Button, EmptyState, NumberFlow, SegmentedControl, Skeleton, StatusTag, surface } from "@code-proxy/ui";
+import { AnimatedNumber, Button, EmptyState, NumberFlow, SectionHeader, SegmentedControl, Skeleton, StatusTag, surface } from "@code-proxy/ui";
 import type { MaskSummary } from "@code-proxy/api-client";
 import { formatInteger } from "@code-proxy/domain";
 import { formatCompact } from "./format";
@@ -104,18 +104,17 @@ export function MaskingSummaryCard({
 
   return (
     <section className={card} aria-labelledby="pm-summary-title">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h2 id="pm-summary-title" className="text-base leading-6 font-semibold text-sn-label">
-            {t("privacy_masking.summary.title")}
-          </h2>
-          <p className="mt-0.5 text-xs leading-4 text-sn-label3">
-            {enabled || !summary
-              ? t("privacy_masking.summary.subtitle_on")
-              : t("privacy_masking.summary.subtitle_off")}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
+      <SectionHeader
+        as="h2"
+        titleId="pm-summary-title"
+        title={t("privacy_masking.summary.title")}
+        description={
+          enabled || !summary
+            ? t("privacy_masking.summary.subtitle_on")
+            : t("privacy_masking.summary.subtitle_off")
+        }
+        actions={
+          <>
           {/* 设置和统计还没到，先不说「开着」还是「关着」。 */}
           {summary ? (
             <StatusTag tone={enabled ? "ok" : "neutral"}>
@@ -134,8 +133,9 @@ export function MaskingSummaryCard({
               { value: "30", label: t("privacy_masking.range_30") },
             ]}
           />
-        </div>
-      </header>
+          </>
+        }
+      />
 
       {summary ? (
         <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:gap-8">

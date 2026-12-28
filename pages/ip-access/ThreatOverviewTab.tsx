@@ -12,7 +12,7 @@ import {
   type DataGridColumn,
 } from "@code-proxy/ui";
 import { PermissionGate } from "@app/providers/PermissionGate";
-import { WindowTabs } from "./WindowTabs";
+import { WindowSelect } from "./WindowSelect";
 
 
 interface ThreatOverviewTabProps {
@@ -171,8 +171,8 @@ export function ThreatOverviewTab({
   return (
     <>
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-6 gap-y-2 pb-3">
-        <WindowTabs value={window_} onChange={setWindow} />
         <p className="text-sm text-sn-label3">{t("ip_access.overview_description")}</p>
+        <WindowSelect value={window_} onChange={setWindow} />
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col">

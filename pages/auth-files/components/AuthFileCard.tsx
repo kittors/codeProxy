@@ -30,6 +30,9 @@ import { AuthFilePlanBadge } from "./AuthFilePlanBadge";
 import { AuthFileWarmupButton } from "./AuthFileWarmupButton";
 import { formatResetCreditExpiry } from "../helpers/authFilesTabUtils";
 
+/** 用量是读的不是点的：只写成一行小字，标签留给套餐、服务商和状态。 */
+const USAGE_TEXT = "inline-flex h-5 items-center gap-1 text-xs text-sn-label2 tabular-nums";
+
 const EMPTY_QUOTA_STATE: QuotaState = {
   status: "idle",
   items: [],
@@ -222,12 +225,7 @@ export const AuthFileCard = memo(function AuthFileCard({
   const cycleTokensCompact = cycleTokensKnown
     ? formatCompactNumber(cycleTotalTokens)
     : "";
-  const cycleTokensLabel = (
-    <Trans
-      i18nKey="auth_files.cycle_tokens_count"
-      values={{ value: cycleTokensCompact }}
-    />
-  );
+  const cycleTokensLabel = t("auth_files.cycle_tokens_short", { value: cycleTokensCompact });
   const cycleTokensTooltip = (
     <Trans
       i18nKey="auth_files.cycle_tokens_count"
@@ -237,6 +235,8 @@ export const AuthFileCard = memo(function AuthFileCard({
     />
   );
   const successRateLabel = formatPercent(successRate ?? 0);
+  const hasUsage =
+    typeof cycleCalls === "number" || cycleTokensKnown || successRate !== null || provider === "codex";
   const visibleTags = denseCards ? displayTags.slice(0, 1) : displayTags;
   const hiddenTagCount = denseCards ? Math.max(0, displayTags.length - 1) : 0;
 
@@ -299,7 +299,10 @@ export const AuthFileCard = memo(function AuthFileCard({
       }
       header={
         <>
-          <div className="min-w-0 flex flex-wrap items-center gap-1">
+          <div
+            className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"
+            data-testid="auth-file-card-status-badges"
+          >
             {showPlanBadge && planType ? (
               <AuthFilePlanBadge provider={typeKey} planType={planType} className="h-5" />
             ) : null}
@@ -322,95 +325,80 @@ export const AuthFileCard = memo(function AuthFileCard({
                 </ProviderTag>
               )
             ) : null}
-            {provider === "codex" ? (
-              <HoverTooltip content={resetCreditBadgeTitle} className="shrink-0">
-                <button
-                  type="button"
-                  className={[
-                    "sn-btn !h-5 shrink-0 gap-1 !rounded-full !bg-sn-label/[0.05] !text-xs font-medium !text-sn-label2 !shadow-none hover:!bg-sn-accent-soft hover:!text-sn-accent-ink disabled:cursor-wait disabled:opacity-70 dark:!bg-white/[0.07] colorful:hover:!bg-blue-50 colorful:hover:!text-blue-700 colorful:dark:hover:!bg-blue-500/15 colorful:dark:hover:!text-blue-200",
-                    denseCards ? "!px-1.5" : "!px-2",
-                  ].join(" ")}
-                  disabled={quotaRefreshing}
-                  onClick={() => void refreshQuota(file, provider)}
-                  aria-label={t("auth_files.reset_credits_query")}
-                >
-                  <RefreshCw
-                    size={12}
-                    className={`text-sn-label3 ${iconHueClass(RefreshCw)} ${quotaRefreshing ? "animate-spin" : ""}`}
-                  />
-                  <span className="tabular-nums">
-                    {denseCards
-                      ? resetCreditCount
-                      : t("auth_files.reset_credits_badge", { count: resetCreditCount })}
-                  </span>
-                </button>
-              </HoverTooltip>
-            ) : null}
-            {typeof cycleCalls === "number" ? (
-              <HoverTooltip content={cycleCallsLabel} className="shrink-0">
-                <Tag className={denseCards ? "px-1.5" : undefined}>
-                  {denseCards ? cycleCalls : cycleCallsLabel}
-                </Tag>
-              </HoverTooltip>
-            ) : null}
-            {cycleTokensKnown ? (
-              <HoverTooltip content={cycleTokensTooltip} className="shrink-0">
-                <Tag className={denseCards ? "px-1.5" : undefined}>
-                  {denseCards ? cycleTokensCompact : cycleTokensLabel}
-                </Tag>
-              </HoverTooltip>
-            ) : null}
-            {successRate !== null ? (
-              <HoverTooltip
-                content={`${t("common.success_rate")} ${successRateLabel}`}
-                className="shrink-0"
-              >
-                <Tag className={denseCards ? "gap-0 px-1.5" : "gap-1"}>
-                  {denseCards ? null : <span>{t("common.success_rate")}</span>}
-                  <span className={`tabular-nums ${successRateClass}`}>
-                    {successRateLabel}
-                  </span>
-                </Tag>
-              </HoverTooltip>
-            ) : null}
             {runtimeOnly ? (
               <Tag className="bg-sn-label text-sn-raised">
                 {t("auth_files.virtual_auth_file")}
               </Tag>
             ) : null}
+            {subscriptionBadge}
+            {sharingBadges}
+            {cardErrorBadges.map((item) => (
+              <div key={item.key} className="min-w-0">
+                {item.node}
+              </div>
+            ))}
+            {visibleTags.map((tag) => (
+              <Tag
+                key={tag}
+                className="max-w-full truncate colorful:bg-sky-50 colorful:text-sky-700 colorful:dark:bg-sky-500/15 colorful:dark:text-sky-200"
+              >
+                <span className="truncate">{tag}</span>
+              </Tag>
+            ))}
+            {hiddenTagCount > 0 ? (
+              <HoverTooltip content={displayTags.join("\n")} className="shrink-0">
+                <Tag className="colorful:bg-sky-50 colorful:text-sky-700 colorful:dark:bg-sky-500/15 colorful:dark:text-sky-200">
+                  +{hiddenTagCount}
+                </Tag>
+              </HoverTooltip>
+            ) : null}
           </div>
 
-          {/* Row 3: standing rather than usage — subscription, faults
-              and tags together, so a card with an error does not gain
-              an extra row the others lack. */}
-          {subscriptionBadge ||
-          sharingBadges ||
-          cardErrorBadges.length > 0 ||
-          displayTags.length > 0 ? (
-            <div
-              className="min-w-0 flex flex-wrap items-center gap-1"
-              data-testid="auth-file-card-status-badges"
-            >
-              {subscriptionBadge}
-              {sharingBadges}
-              {cardErrorBadges.map((item) => (
-                <div key={item.key} className="min-w-0">
-                  {item.node}
-                </div>
-              ))}
-              {visibleTags.map((tag) => (
-                <Tag
-                  key={tag}
-                  className="max-w-full truncate colorful:bg-sky-50 colorful:text-sky-700 colorful:dark:bg-sky-500/15 colorful:dark:text-sky-200"
+          {/* 用量另起一行，套餐和状态的标签再多也不会把数字挤到下一行去。 */}
+          {hasUsage ? (
+            <div className="flex min-h-5 min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+              {typeof cycleCalls === "number" ? (
+                <HoverTooltip content={cycleCallsLabel} className="shrink-0">
+                  <span className={USAGE_TEXT}>{denseCards ? cycleCalls : cycleCallsLabel}</span>
+                </HoverTooltip>
+              ) : null}
+              {cycleTokensKnown ? (
+                <HoverTooltip content={cycleTokensTooltip} className="shrink-0">
+                  <span className={USAGE_TEXT}>
+                    {denseCards ? cycleTokensCompact : cycleTokensLabel}
+                  </span>
+                </HoverTooltip>
+              ) : null}
+              {successRate !== null ? (
+                <HoverTooltip
+                  content={`${t("common.success_rate")} ${successRateLabel}`}
+                  className="shrink-0"
                 >
-                  <span className="truncate">{tag}</span>
-                </Tag>
-              ))}
-              {hiddenTagCount > 0 ? (
-                <HoverTooltip content={displayTags.join("\n")} className="shrink-0">
-                  <Tag className="colorful:bg-sky-50 colorful:text-sky-700 colorful:dark:bg-sky-500/15 colorful:dark:text-sky-200">
-                    +{hiddenTagCount}
-                  </Tag>
+                  <span className={USAGE_TEXT}>
+                    {denseCards ? null : `${t("common.success_rate")} `}
+                    <span className={successRateClass}>{successRateLabel}</span>
+                  </span>
+                </HoverTooltip>
+              ) : null}
+              {provider === "codex" ? (
+                <HoverTooltip content={resetCreditBadgeTitle} className="shrink-0">
+                  <button
+                    type="button"
+                    className="sn-btn -mx-1 !h-5 shrink-0 gap-1 !rounded-full !bg-transparent !px-1 !text-xs !text-sn-label2 !shadow-none hover:!bg-sn-accent-soft hover:!text-sn-accent-ink disabled:cursor-wait disabled:opacity-70 colorful:hover:!bg-blue-50 colorful:hover:!text-blue-700 colorful:dark:hover:!bg-blue-500/15 colorful:dark:hover:!text-blue-200"
+                    disabled={quotaRefreshing}
+                    onClick={() => void refreshQuota(file, provider)}
+                    aria-label={t("auth_files.reset_credits_query")}
+                  >
+                    <RefreshCw
+                      size={12}
+                      className={`text-sn-label3 ${iconHueClass(RefreshCw)} ${quotaRefreshing ? "animate-spin" : ""}`}
+                    />
+                    <span className="tabular-nums">
+                      {denseCards
+                        ? resetCreditCount
+                        : t("auth_files.reset_credits_badge", { count: resetCreditCount })}
+                    </span>
+                  </button>
                 </HoverTooltip>
               ) : null}
             </div>
@@ -430,7 +418,7 @@ export const AuthFileCard = memo(function AuthFileCard({
       }
       footer={
         <>
-          <div className="-ml-1.5 inline-flex items-center gap-1">
+          <div className="-ml-2 inline-flex items-center gap-1">
             {provider ? (
               <HoverTooltip content={t("common.refresh")}>
                 <Button

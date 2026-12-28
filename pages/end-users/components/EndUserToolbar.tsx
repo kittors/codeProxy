@@ -33,7 +33,6 @@ export function EndUserToolbar({
   const filters: FilterField[] = [
     {
       id: "status",
-      width: "sm",
       label: t("end_users.status"),
       allLabel: t("end_users.status_all"),
       value: status,
@@ -48,7 +47,6 @@ export function EndUserToolbar({
   if (profiles.length > 0) {
     filters.push({
       id: "source",
-      width: "lg",
       label: t("access_policy.col_source"),
       allLabel: t("access_policy.source_filter_all"),
       value: source,

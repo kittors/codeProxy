@@ -1,5 +1,6 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "../utils/selectStyles";
+import "./quiet.css";
 
 export interface PageHeaderProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
   /** 页面主标题（`h2`，18/24，600；与侧栏菜单同名，标题前不放图标）。 */

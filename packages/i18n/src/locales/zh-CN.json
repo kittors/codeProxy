@@ -976,8 +976,9 @@
     "calls_count": "已调用 {{count}} 次",
     "identity_shared_policy_confirm": "此操作会影响挂载到同一物理 AI 账号主体的所有凭据。是否继续？",
     "identity_policy_revision_conflict": "身份策略已在其他位置更新，请刷新账号详情后重试。",
-    "cycle_calls_count": "本周期 {{value}}",
+    "cycle_calls_count": "本周期 {{value}} 次",
     "cycle_tokens_count": "本周期 Token {{value}}",
+    "cycle_tokens_short": "{{value}} Token",
     "col_cycle_calls": "本周期调用",
     "col_lifetime_calls": "累计调用",
     "col_subject_scope": "账号范围",
@@ -9998,14 +9999,16 @@
   },
   "filter_bar": {
     "all": "全部",
+    "search_all": "搜索全部条件",
     "search_in": "搜索{{name}}",
     "clear_one": "不按{{name}}筛选",
-    "select_found": "选中搜到的",
-    "deselect_found": "取消搜到的",
+    "select_found": "选中搜到的 {{count}} 项",
+    "deselect_found": "取消搜到的 {{count}} 项",
     "selected": "已选 {{count}} 项",
-    "apply": "确定",
+    "active": "已选条件",
+    "more": "还有 {{count}} 项，输入名字查找",
     "filters": "筛选",
-    "clear": "清除筛选",
+    "clear": "清除",
     "done": "完成"
   }
 }

@@ -81,7 +81,7 @@ export function CardHeader({
   issues: HealthIssue[];
 }) {
   return (
-    <div className="flex min-w-0 items-start justify-between gap-3">
+    <div className="flex min-w-0 items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-2">
         <MetricIcon icon={icon} hue={hue} />
         <div className="min-w-0">

@@ -216,7 +216,7 @@ export function RestrictionMultiSelect({
     if (selectedValues.length === 0) {
       return (
         // 「不限制」：简约风格是中性淡底；多彩风格是绿色胶囊，勾跟随胶囊的字色。
-        <Tag className="colorful:bg-emerald-50 colorful:text-emerald-700 colorful:dark:bg-emerald-500/15 colorful:dark:text-emerald-300">
+        <Tag data-trigger-tag="" className="colorful:bg-emerald-50 colorful:text-emerald-700 colorful:dark:bg-emerald-500/15 colorful:dark:text-emerald-300">
           <Check size={12} className="text-sn-label3 colorful:text-current" />
           {unrestrictedLabel}
         </Tag>
@@ -225,7 +225,7 @@ export function RestrictionMultiSelect({
 
     return (
       <div className="flex min-w-0 items-center gap-2">
-        <Tag className="text-sn-label">{selectedCountLabel(selectedValues.length)}</Tag>
+        <Tag data-trigger-tag="" className="text-sn-label">{selectedCountLabel(selectedValues.length)}</Tag>
         <span className="min-w-0 truncate text-xs font-normal text-sn-label3">
           {selectedValues
             .slice(0, 2)
@@ -367,7 +367,7 @@ export function RestrictionMultiSelect({
         }}
         className={`${getSelectTriggerBase()} w-full text-left`}
       >
-        <div className="min-w-0 flex-1">
+        <div className="flex min-w-0 flex-1 items-center">
           {options.length === 0 ? (
             <span className="font-normal text-[var(--sn-label3)]">{placeholder}</span>
           ) : (

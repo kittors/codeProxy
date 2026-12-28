@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Check, Copy, RefreshCw } from "@code-proxy/ui/icons";
+import { Check, Copy } from "@code-proxy/ui/icons";
 import { hasVendorIcon, VendorIcon } from "@code-proxy/assets";
 import {
   Button,
@@ -13,6 +13,7 @@ import {
   NumberFlow,
   OverflowTooltip,
   PageHeader,
+  RefreshButton,
   Tag,
   copyTextToClipboard,
   iconHueClass,
@@ -227,14 +228,13 @@ function ModelPlazaCard({
   return (
     <div data-testid="model-plaza-card" className="h-full min-h-[180px]">
       <Card
-        padding="compact"
-        bodyClassName="mt-0 flex h-full min-h-[156px] flex-col"
+        bodyClassName="flex h-full min-h-[148px] flex-col"
         className="group h-full transition-shadow hover:shadow-sn-lift"
       >
-        <div className="flex items-start gap-3">
+        <div className="flex items-center gap-3">
           <ModelVendorTile modelId={model.id} />
           <div className="min-w-0 flex-1">
-            <div className="flex items-start gap-2">
+            <div className="flex items-center gap-2">
               <div className="min-w-0 flex-1">
                 <div className="flex h-6 min-w-0 items-center gap-1.5">
                   <h3
@@ -251,8 +251,7 @@ function ModelPlazaCard({
                       const brandId = vendorKey === "other" ? model.ownedBy : vendorKey;
                       return (
                         <Tag tone="brand" vendor={brandId} className="shrink-0">
-                          {hasVendorIcon(brandId) ? <VendorIcon modelId={brandId} size={12} /> : null}
-                          <span>{model.ownedBy}</span>
+                          {model.ownedBy}
                         </Tag>
                       );
                     })()}
@@ -513,10 +512,7 @@ export function ModelPlazaPage() {
           </span>
         )}
         actions={
-          <Button variant="secondary" onClick={() => void loadModels()} disabled={loading}>
-            <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
-            {t("model_plaza.refresh")}
-          </Button>
+          <RefreshButton onClick={() => void loadModels()} busy={loading} />
         }
       >
         <FilterBar
@@ -524,7 +520,6 @@ export function ModelPlazaPage() {
           filters={[
             {
               id: "vendor",
-              width: "lg",
               label: t("model_plaza.vendor"),
               allLabel: t("model_plaza.vendor_all"),
               value: selectedVendor,

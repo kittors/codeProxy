@@ -143,7 +143,6 @@ export function AuthFilesToolbar({
   const filters: FilterField[] = [
     {
       id: "provider",
-      width: "lg",
       label: t("auth_files_page.provider_filter"),
       allLabel: t("auth_files.all"),
       allCount: filterCounts.total,

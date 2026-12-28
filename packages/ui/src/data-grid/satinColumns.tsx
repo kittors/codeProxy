@@ -11,7 +11,7 @@ import {
   firstSortDirection,
   isGridFilterActive,
 } from "./gridModel";
-import type { DataGridColumn, GridFilters, GridSort } from "./types";
+import type { DataGridColumn, GridFilters, GridSort, GridSkeletonShape } from "./types";
 
 const ALIGN_INNER: Record<"start" | "center" | "end", string> = {
   start: "justify-start",

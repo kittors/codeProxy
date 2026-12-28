@@ -59,8 +59,8 @@ export {
 export { Table as SatinTable } from "satin-ui/react/table";
 
 export * from "./data-grid";
-export { FilterBar, type FilterField } from "./filter-bar/FilterBar";
-export { FilterMultiSelect, FilterSelect, type FilterOption } from "./filter-bar/FilterSelect";
+export { FilterBar } from "./filter-bar/FilterBar";
+export type { FilterField, FilterOption } from "./filter-bar/filterField";
 
 export { ChartLegend } from "./charts/ChartLegend";
 export {
@@ -82,6 +82,7 @@ export type { EChartProps, EChartEvents as EChartRendererEvents } from "./charts
 export { PageBackground } from "./layout/PageBackground";
 export { PageHeader } from "./layout/PageHeader";
 export type { PageHeaderProps } from "./layout/PageHeader";
+export { SectionHeader } from "./layout/SectionHeader";
 
 export { NavList } from "./navigation/NavList";
 export type { NavListGroup, NavListItem } from "./navigation/NavList";
@@ -158,6 +159,7 @@ export {
 export type { TooltipPlacement } from "./overlays/Tooltip";
 
 export { Button, buttonClassName } from "./primitives/Button";
+export { RefreshButton } from "./primitives/RefreshButton";
 export { Card } from "./primitives/Card";
 export { Surface, surface } from "./primitives/Surface";
 export type { SurfaceOptions, SurfaceRadius, SurfaceTone } from "./primitives/Surface";

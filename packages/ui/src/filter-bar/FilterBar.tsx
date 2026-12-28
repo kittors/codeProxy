@@ -1,43 +1,27 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "satin-ui/react";
 import { GridSearchInput } from "../data-grid/DataGridToolbar";
-import { CountBadge } from "../feedback/CountBadge";
+import { GridPopover } from "../data-grid/GridPopover";
+import { prefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 import { Modal } from "../overlays/Modal";
 import { Button } from "../primitives/Button";
-import {
-  FilterMultiSelect,
-  FilterSelect,
-  type FilterMultiSelectProps,
-  type FilterSelectProps,
-} from "./FilterSelect";
+import { ScrollFade } from "../primitives/ScrollFade";
+import { FilterPanel } from "./FilterPanel";
+import { selectedValues, writeValues, type FilterField, type FilterOption } from "./filterField";
+import "../layout/quiet.css";
 import "./filterBar.css";
 
-export type FilterField =
-  | ({ id: string; values?: undefined } & Omit<FilterSelectProps, "full">)
-  | ({ id: string; value?: undefined } & Omit<FilterMultiSelectProps, "full">);
-
-/** 和 filterBar.css 里 .fb-pill 的三档宽度一致，单位 rem。 */
-const PILL_REM = { sm: 7.25, md: 8.75, lg: 10.5 } as const;
-const GAP_REM = 0.5;
-const SEARCH_REM = 12;
-const MORE_REM = 6;
-/** 「清除筛选」的位置一直算进去：它一出现就少放一个筛选，看着像筛选自己跑掉了。 */
-const RESET_REM = 6;
-/** 比这窄就是手机：筛选一律收进按钮，一行里只留搜索框。 */
-const PHONE_REM = 34;
-
-const isActive = (field: FilterField): boolean =>
-  field.values ? field.values.length > 0 : field.value !== (field.emptyValue ?? "");
-
-const clearField = (field: FilterField) => {
-  if (field.values) field.onChange([]);
-  else field.onChange(field.emptyValue ?? "");
-};
+/** 和 filterBar.css 里的容器查询一致，单位 rem：比这窄就把面板开成底部弹窗。 */
+const PHONE_REM = 40;
+/** 多选连着点几下只提交最后一次，免得每勾一项就查一遍库。 */
+const SETTLE_MS = 350;
 
 /**
- * 列表上方的筛选条，永远只占一行：前面是页签一类的切换，中间搜索框和各个筛选按钮，后面是工具按钮。
- * 放不下的筛选收进「筛选」按钮（手机上全部收进去），点开是一张表单；有筛选生效时出现「清除」。
+ * 列表上方的筛选条：页签、搜索框、一个「筛选」入口，已选的条件跟在后面写成小标签。
+ *
+ * 不管能按几个维度筛，常驻的只有这一个入口：以前每个维度摆一个下拉框，五六个框排开，
+ * 一个都没用上时也占着一整行。只有一个维度时入口直接写它的名字，点开就是选项。
  */
 export function FilterBar({
   leading,
@@ -57,145 +41,281 @@ export function FilterBar({
 }) {
   const { t } = useTranslation();
   const bar = useRef<HTMLDivElement | null>(null);
+  const [panel, setPanel] = useState<{
+    anchor: HTMLElement;
+    only?: string;
+    sheet?: boolean;
+  } | null>(null);
   const [open, setOpen] = useState(false);
-  const widths = filters.map((field) => PILL_REM[field.width ?? "md"] + GAP_REM);
-  const { count: fits, phone } = useFit(bar, widths, Boolean(search));
-  const shown = filters.slice(0, fits);
-  const folded = filters.slice(fits);
-  const foldedActive = folded.filter(isActive).length;
-  const active = Boolean(search?.value.trim()) || filters.some(isActive);
+  const { selectedOf, pick, settle, drop } = useSettledValues(filters);
+  const optionOf = useSeenOptions(filters);
+
+  const solo = filters.length === 1;
+  const chips = filters.filter((field) => solo || selectedOf(field).length > 0);
+  const conditions = filters.filter((field) => selectedOf(field).length > 0).length;
+  const chipList = useFlip(
+    chips.map((field) => `${field.id}:${selectedOf(field)[0] ?? ""}`).join("|"),
+  );
+  const shown = panel?.only ? filters.filter((field) => field.id === panel.only) : filters;
+
+  const show = (anchor: HTMLElement, only?: string) => {
+    const root = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const width = (bar.current?.clientWidth ?? 0) / root;
+    // 还没排版（测试环境）时宽度是 0，当作放得下。
+    setPanel({ anchor, only, sheet: !only && width > 0 && width < PHONE_REM });
+    setOpen(true);
+  };
+  const close = () => {
+    settle();
+    setOpen(false);
+  };
   const clear = () => {
+    drop();
     if (onClear) onClear();
     else {
-      filters.filter(isActive).forEach(clearField);
+      for (const field of filters) if (selectedValues(field).length) writeValues(field, []);
       if (search?.value) search.onChange("");
     }
   };
 
+  const content = panel && shown.length > 0 && (
+    <FilterPanel
+      key={panel.only ?? ""}
+      fields={shown}
+      stacked={panel.sheet}
+      selectedOf={selectedOf}
+      onPick={(field, values) => {
+        pick(field, values);
+        // 单独打开一个单选维度，就是一个菜单：选完就收起。
+        if (panel.only && !field.values) close();
+      }}
+    />
+  );
+
   return (
-    <div
-      ref={bar}
-      role="search"
-      className={["fb-bar", className].filter(Boolean).join(" ")}
-      data-phone={phone || undefined}
-      data-searchless={!search || undefined}
-    >
-      {leading ? <div className="fb-leading">{leading}</div> : null}
-      <div className="fb-main">
+    <div ref={bar} role="search" className={["fb-bar", className].filter(Boolean).join(" ")}>
+      <div className="fb-row">
+        {leading ? <div className="fb-leading">{leading}</div> : null}
         {search ? <GridSearchInput {...search} className="fb-search" /> : null}
-        {shown.map((field) => renderField(field))}
-        {folded.length > 0 ? (
+        {filters.length > 1 ? (
           <button
             type="button"
-            className="sn-btn sn-secondary fb-more"
+            className="fb-open"
             aria-haspopup="dialog"
-            aria-expanded={open}
-            onClick={() => setOpen(true)}
+            aria-expanded={open && !panel?.only}
+            onClick={(event) => (open ? close() : show(event.currentTarget))}
           >
             <Icon name="list-filter" size={14} />
             <span>{t("filter_bar.filters")}</span>
-            {foldedActive > 0 ? (
-              <CountBadge active className="ml-0">
-                {foldedActive}
-              </CountBadge>
-            ) : null}
           </button>
         ) : null}
-        {active && !phone ? (
-          <button type="button" className="sn-btn sn-ghost fb-reset" onClick={clear}>
+        {chips.length > 0 ? (
+          <ScrollFade axis="x" className="fb-chips">
+            <ul ref={chipList} aria-label={solo ? undefined : t("filter_bar.active")}>
+              {chips.map((field) => (
+                <Chip
+                  key={field.id}
+                  field={field}
+                  selected={selectedOf(field).map((value) => optionOf(field, value))}
+                  open={open && panel?.only === field.id}
+                  onOpen={(anchor) =>
+                    open && panel?.only === field.id ? close() : show(anchor, field.id)
+                  }
+                  onRemove={() => {
+                    drop();
+                    writeValues(field, []);
+                  }}
+                />
+              ))}
+            </ul>
+          </ScrollFade>
+        ) : null}
+        {conditions + (search?.value.trim() ? 1 : 0) > 1 ? (
+          <button type="button" className="fb-reset" onClick={clear}>
             {t("filter_bar.clear")}
           </button>
         ) : null}
+        {end ? <div className="fb-end">{end}</div> : null}
       </div>
-      {end ? <div className="fb-end">{end}</div> : null}
-      <Modal
-        open={open}
-        onClose={() => setOpen(false)}
-        size="sm"
-        dirty={false}
-        initialFocus="panel"
-        title={t("filter_bar.filters")}
-        footerStart={
-          active ? (
-            <Button variant="ghost" onClick={clear}>
-              {t("filter_bar.clear")}
+      {panel?.sheet ? (
+        <Modal
+          open={open}
+          onClose={close}
+          size="sm"
+          dirty={false}
+          initialFocus="panel"
+          title={t("filter_bar.filters")}
+          footerStart={
+            conditions > 0 ? (
+              <Button variant="ghost" onClick={clear}>
+                {t("filter_bar.clear")}
+              </Button>
+            ) : undefined
+          }
+          footer={
+            <Button variant="primary" onClick={close}>
+              {t("filter_bar.done")}
             </Button>
-          ) : undefined
-        }
-        footer={
-          <Button variant="primary" onClick={() => setOpen(false)}>
-            {t("filter_bar.done")}
-          </Button>
-        }
-      >
-        <div className="space-y-4">
-          {folded.map((field) => (
-            <div key={field.id} className="space-y-1.5">
-              <p aria-hidden="true" className="text-xs font-medium text-sn-label2">
-                {field.label}
-              </p>
-              {renderField(field, true)}
-            </div>
-          ))}
-        </div>
-      </Modal>
+          }
+        >
+          {content}
+        </Modal>
+      ) : (
+        <GridPopover
+          anchor={panel?.anchor ?? null}
+          open={open}
+          onClose={close}
+          label={panel?.only ? (shown[0]?.label ?? "") : t("filter_bar.filters")}
+        >
+          {content}
+        </GridPopover>
+      )}
     </div>
   );
 }
 
-/** full：弹层里一行一个，撑满宽度，名字写在上面，所以没筛时写「全部」。 */
-function renderField(field: FilterField, full = false) {
-  if (field.values) {
-    const { id, value: _none, ...props } = field;
-    return <FilterMultiSelect key={id} {...props} full={full} />;
-  }
-  const { id, values: _none, ...props } = field;
-  return <FilterSelect key={id} {...props} full={full} />;
+/** 一个条件：「服务商 Claude ×」。点名字改，点 × 去掉。没选时（只有一个维度的页面）就是「服务商 ▾」。 */
+function Chip({
+  field,
+  selected,
+  open,
+  onOpen,
+  onRemove,
+}: {
+  field: FilterField;
+  selected: readonly FilterOption[];
+  open: boolean;
+  onOpen: (anchor: HTMLElement) => void;
+  onRemove: () => void;
+}) {
+  const { t } = useTranslation();
+  const [first, ...more] = selected;
+  const face = useRef<HTMLButtonElement | null>(null);
+  return (
+    <li className="fb-chip" data-on={first ? "" : undefined}>
+      <button
+        ref={face}
+        type="button"
+        className="fb-face"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={(event) => onOpen(event.currentTarget)}
+      >
+        <span className="fb-name">{field.label}</span>
+        {first ? (
+          <>
+            {first.icon ? <span className="fb-icon">{first.icon}</span> : null}
+            <span className="fb-value">{first.label}</span>
+            {more.length > 0 ? <span className="fb-plus">+{more.length}</span> : null}
+          </>
+        ) : (
+          <Icon name="chevron-down" size={14} className="fb-chevron" />
+        )}
+      </button>
+      {first ? (
+        <button
+          type="button"
+          className="fb-x"
+          aria-label={t("filter_bar.clear_one", { name: field.label })}
+          onClick={() => {
+            // × 随条件一起消失，焦点交给还在的东西，键盘用户不用从头 Tab。
+            const next =
+              face.current?.closest("li")?.nextElementSibling?.querySelector("button") ??
+              face.current?.closest(".fb-row")?.querySelector<HTMLElement>(".fb-open, .fb-face");
+            onRemove();
+            next?.focus({ preventScroll: true });
+          }}
+        >
+          <Icon name="x" size={12} />
+        </button>
+      ) : null}
+    </li>
+  );
 }
 
-/** 一行里放得下几个筛选按钮：按钮宽度是定死的，量一下剩余宽度就知道，不用先画出来再收回去。 */
-function useFit(
-  bar: { current: HTMLDivElement | null },
-  widths: readonly number[],
-  hasSearch: boolean,
-): { count: number; phone: boolean } {
-  const [room, setRoom] = useState({ rem: Infinity, bar: Infinity });
-  useLayoutEffect(() => {
-    const node = bar.current;
-    if (!node || typeof ResizeObserver === "undefined") return;
-    const measure = () => {
-      const root = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-      const width = node.clientWidth / root;
-      // 还没排版（隐藏的标签页、测试环境）时当作放得下。
-      if (width <= 0) return;
-      const beside = [".fb-leading", ".fb-end"].reduce((total, selector) => {
-        const side = node.querySelector<HTMLElement>(`:scope > ${selector}`);
-        return side ? total + side.offsetWidth / root + 1 : total;
-      }, 0);
-      setRoom((current) =>
-        Math.abs(current.rem - (width - beside)) < 0.05 && current.bar === width
-          ? current
-          : { rem: width - beside, bar: width },
-      );
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(node);
-    for (const child of node.children) observer.observe(child);
-    return () => observer.disconnect();
-  }, [bar]);
+/**
+ * 多选先记在这里、停手后再交给页面，界面照样立刻跟着变。
+ * 同一时间只攒一个维度：页面常把几个筛选放在同一个状态里，两个一起交会互相盖掉。
+ */
+function useSettledValues(filters: readonly FilterField[]) {
+  const [draft, setDraft] = useState<{ id: string; values: string[]; sent: boolean } | null>(null);
+  const timer = useRef(0);
+  const latest = useRef({ filters, draft });
+  latest.current = { filters, draft };
 
-  if (room.bar === Infinity) return { count: widths.length, phone: false };
-  if (room.bar < PHONE_REM) return { count: 0, phone: true };
-  let left = room.rem - RESET_REM - (hasSearch ? SEARCH_REM + GAP_REM : 0);
-  const all = widths.reduce((a, b) => a + b, 0);
-  if (all <= left) return { count: widths.length, phone: false };
-  left -= MORE_REM + GAP_REM;
-  let count = 0;
-  for (const width of widths) {
-    if (width > left) break;
-    left -= width;
-    count += 1;
+  const send = (current: typeof draft) => {
+    window.clearTimeout(timer.current);
+    if (!current || current.sent) return;
+    const field = latest.current.filters.find((item) => item.id === current.id);
+    if (field) writeValues(field, current.values);
+  };
+  const settle = () => {
+    const current = latest.current.draft;
+    send(current);
+    if (current) setDraft({ ...current, sent: true });
+  };
+  const drop = () => {
+    window.clearTimeout(timer.current);
+    setDraft(null);
+  };
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  // 页面收下了就不用再替它记着。页面的状态可能晚一拍（写在地址栏里），所以等它真的变了再放手。
+  const field = draft?.sent ? filters.find((item) => item.id === draft.id) : undefined;
+  const taken =
+    draft?.sent && (!field || selectedValues(field).join("\n") === draft.values.join("\n"));
+  useEffect(() => {
+    if (taken) setDraft(null);
+  }, [taken]);
+
+  return {
+    settle,
+    drop,
+    selectedOf: (item: FilterField) =>
+      draft?.id === item.id ? draft.values : selectedValues(item),
+    pick: (item: FilterField, values: string[]) => {
+      const current = latest.current.draft;
+      if (current && current.id !== item.id) send(current);
+      if (!item.values) {
+        drop();
+        writeValues(item, values);
+        return;
+      }
+      window.clearTimeout(timer.current);
+      setDraft({ id: item.id, values, sent: false });
+      timer.current = window.setTimeout(settle, SETTLE_MS);
+    },
+  };
+}
+
+/** 选中的那一项在换了时间范围之后可能不在选项里了，标签上照旧写它的名字，不退回一串 ID。 */
+function useSeenOptions(filters: readonly FilterField[]) {
+  const seen = useRef(new Map<string, FilterOption>());
+  for (const field of filters) {
+    for (const option of field.options) seen.current.set(`${field.id}\n${option.value}`, option);
   }
-  return { count, phone: false };
+  return (field: FilterField, value: string): FilterOption =>
+    seen.current.get(`${field.id}\n${value}`) ?? { value, label: value };
+}
+
+/** 多一个、少一个标签时，其余的滑到新位置，不是瞬间跳过去。 */
+function useFlip(key: string) {
+  const list = useRef<HTMLUListElement | null>(null);
+  const last = useRef(new Map<Element, number>());
+  useLayoutEffect(() => {
+    const next = new Map<Element, number>();
+    for (const child of list.current?.children ?? []) {
+      const left = (child as HTMLElement).offsetLeft;
+      const was = last.current.get(child);
+      if (was !== undefined && was !== left && child.animate && !prefersReducedMotion()) {
+        child.animate([{ transform: `translateX(${was - left}px)` }, { transform: "none" }], {
+          duration: 220,
+          easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+        });
+      }
+      next.set(child, left);
+    }
+    last.current = next;
+  }, [key]);
+  return list;
 }

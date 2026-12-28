@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { Button } from "@code-proxy/ui";
-import { Download, RefreshCw, Trash2 } from "@code-proxy/ui/icons";
+import { Button, RefreshButton } from "@code-proxy/ui";
+import { Download, Trash2 } from "@code-proxy/ui/icons";
 
 /** 页头右侧：两个标签都能刷新，下载和清除只对当前日志有用。 */
 export function LogsHeaderActions({
@@ -21,26 +21,33 @@ export function LogsHeaderActions({
   const { t } = useTranslation();
   return (
     <>
-      <Button variant="secondary" onClick={onRefresh} disabled={busy}>
-        <RefreshCw
-          size={14}
-          aria-hidden="true"
-          className={busy ? "motion-safe:animate-spin" : undefined}
-        />
-        {t(tab === "content" ? "logs_page.refresh" : "logs_page.refresh_list")}
-      </Button>
       {tab === "content" ? (
         <>
-          <Button variant="secondary" onClick={onDownload} disabled={empty}>
-            <Download size={14} aria-hidden="true" />
-            {t("logs_page.download")}
+          <Button
+            variant="ghost"
+            onClick={onDownload}
+            disabled={empty}
+            aria-label={t("logs_page.download")}
+            title={t("logs_page.download")}
+          >
+            <Download size={16} aria-hidden="true" />
           </Button>
-          <Button variant="secondary" onClick={onClear} disabled={busy}>
-            <Trash2 size={14} aria-hidden="true" />
-            {t("logs_page.clear")}
+          <Button
+            variant="ghost"
+            onClick={onClear}
+            disabled={busy}
+            aria-label={t("logs_page.clear")}
+            title={t("logs_page.clear")}
+          >
+            <Trash2 size={16} aria-hidden="true" />
           </Button>
         </>
       ) : null}
+      <RefreshButton
+        onClick={onRefresh}
+        busy={busy}
+        label={t(tab === "content" ? "logs_page.refresh" : "logs_page.refresh_list")}
+      />
     </>
   );
 }

@@ -10,7 +10,7 @@ import {
 import { Search, X } from "@code-proxy/ui/icons";
 import { useTranslation } from "react-i18next";
 import { isDatabaseSetting, type VisualConfigValues } from "@features/visual-config-editor";
-import { Callout, DialogIcon, EmptyState, HUE_GLYPH, SettingGroup, SkeletonGroup, SkeletonSettings, surface, Tag, TextInput, useScrollFade } from "@code-proxy/ui";
+import { Callout, DialogIcon, EmptyState, HUE_GLYPH, SectionHeader, SettingGroup, SkeletonGroup, SkeletonSettings, surface, Tag, TextInput, useScrollFade } from "@code-proxy/ui";
 import { ConfigFieldRow } from "./ConfigFieldRow";
 import { ConfigGroupTabs, ConfigSectionChips, type ConfigGroupTab } from "./ConfigNavBar";
 import {
@@ -48,27 +48,27 @@ function ConfigSection({
     >
       {/* 分区标题：图标 + 名称 + 说明。图标着色多彩时图标垫一块分区色相的图标块，单色时只是
           中性的线性图标（标题下面的设置组才是卡片）。 */}
-      <header className="flex items-start gap-2 icon-hue:gap-3">
-        <DialogIcon size="sm" tone={section.hue} className="hidden icon-hue:grid">
-          <Icon />
-        </DialogIcon>
-        <span className="flex h-6 shrink-0 items-center icon-hue:hidden" aria-hidden="true">
-          <Icon size={16} className="text-sn-label3" aria-hidden="true" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 id={titleId} className="text-base font-semibold tracking-tight text-sn-label">
-              {t(`config_ui.sections.${section.id}.title`)}
-            </h2>
-            {modifiedCount > 0 ? (
-              <Tag tone="neutral">
-                {t("config_ui.modified_count", { count: modifiedCount })}
-              </Tag>
-            ) : null}
-          </div>
-          <p className="mt-0.5 text-sm text-sn-label3">{t(`config_ui.sections.${section.id}.desc`)}</p>
-        </div>
-      </header>
+      <SectionHeader
+        as="h2"
+        titleId={titleId}
+        title={t(`config_ui.sections.${section.id}.title`)}
+        icon={
+          <>
+            <DialogIcon size="sm" tone={section.hue} className="hidden icon-hue:grid">
+              <Icon />
+            </DialogIcon>
+            <span className="grid size-5 shrink-0 place-items-center icon-hue:hidden" aria-hidden="true">
+              <Icon size={20} className="text-sn-label3" aria-hidden="true" />
+            </span>
+          </>
+        }
+        meta={
+          modifiedCount > 0 ? (
+            <Tag tone="neutral">{t("config_ui.modified_count", { count: modifiedCount })}</Tag>
+          ) : null
+        }
+        description={t(`config_ui.sections.${section.id}.desc`)}
+      />
       {children}
     </section>
   );

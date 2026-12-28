@@ -489,7 +489,7 @@ export function SearchableCheckboxMultiSelect({
           </span>
           <span className="flex shrink-0 items-center gap-2">
             {showSelectionBadge ? (
-              <span className="rounded-md bg-[var(--sn-fill-subtle)] px-1.5 py-0.5 text-xs leading-4 font-medium text-[var(--sn-label)]">
+              <span className="rounded-full bg-[var(--sn-fill-subtle)] px-2 py-0.5 text-xs leading-4 font-medium text-[var(--sn-label)]">
                 {selectedCountLabel(activeExplicitValue.length)}
               </span>
             ) : null}

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Check, RefreshCw, X, type SatinIconComponent } from "@code-proxy/ui/icons";
+import { Check, X, type SatinIconComponent } from "@code-proxy/ui/icons";
 import type {
   AlertDeliveryStatus,
   AlertEvent,
@@ -8,7 +8,7 @@ import type {
   AlertSeverity,
 } from "@code-proxy/api-client";
 import { formatInteger } from "@code-proxy/domain";
-import { Button, DataGrid, NumberFlowText, StatusTag, surface, type DataGridColumn, type StatusTagTone } from "@code-proxy/ui";
+import { DataGrid, NumberFlowText, RefreshButton, SectionHeader, StatusTag, surface, type DataGridColumn, type StatusTagTone } from "@code-proxy/ui";
 import { formatEventTime } from "./eventFormat";
 
 const SEVERITY_TONE: Record<AlertSeverity, StatusTagTone> = {
@@ -163,43 +163,34 @@ export function EventsPanel({
       aria-labelledby="alerts-events-title"
       className={`p-4 [--sn-inner-radius:var(--radius-lg)] ${surface({ radius: "xl" })}`}
     >
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h3 id="alerts-events-title" className="text-sm font-semibold text-sn-label">
-            {t("alerts_page.events.title")}
-          </h3>
-          <p className="mt-0.5 text-xs text-sn-label3">
-            {items && items.length > 0 ? (
-              <NumberFlowText
-                template={t("alerts_page.events.summary", {
-                  shown: "{{shown}}",
-                  total: "{{total}}",
-                })}
-                tokens={{
-                  shown: { value: items.length, format: (v) => formatInteger(v) },
-                  total: { value: total, format: (v) => formatInteger(v) },
-                }}
-              />
-            ) : (
-              t("alerts_page.events.desc")
-            )}
-          </p>
-        </div>
-        <Button
-          size="sm"
-          variant="secondary"
-          disabled={loading}
-          aria-busy={loading}
-          onClick={onReload}
-        >
-          <RefreshCw
-            size={14}
-            aria-hidden="true"
-            className={loading ? "motion-reduce:animate-none motion-safe:animate-spin" : ""}
+      <SectionHeader
+        titleId="alerts-events-title"
+        title={t("alerts_page.events.title")}
+        description={
+          items && items.length > 0 ? (
+            <NumberFlowText
+              template={t("alerts_page.events.summary", {
+                shown: "{{shown}}",
+                total: "{{total}}",
+              })}
+              tokens={{
+                shown: { value: items.length, format: (v) => formatInteger(v) },
+                total: { value: total, format: (v) => formatInteger(v) },
+              }}
+            />
+          ) : (
+            t("alerts_page.events.desc")
+          )
+        }
+        actions={
+          <RefreshButton
+            size="sm"
+            busy={loading}
+            onClick={onReload}
+            label={t("alerts_page.events.refresh")}
           />
-          {t("alerts_page.events.refresh")}
-        </Button>
-      </header>
+        }
+      />
 
       {/* 卡片里的小表：不再套外框，按行收高。首次读取是骨架，读不到时错误和「重试」落在同一个框里。 */}
       <div className="mt-3">

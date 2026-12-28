@@ -1,0 +1,64 @@
+/*
+ * 平时安静、用到才显出来。一页里描边的框越多越显乱，所以：
+ * 页头和筛选条右边除了主按钮都不画框；行尾的操作图标平时淡着；设置行里的输入框用浅底代替描边。
+ */
+
+:is([data-page-header-actions], .fb-end) .sn-btn.sn-secondary:not(dialog *) {
+  --sn-bg: transparent;
+  --sn-line: transparent;
+  --sn-fg: var(--sn-label2);
+  --sn-b-lift-on: none;
+  padding-inline: 0.625rem;
+}
+
+:is([data-page-header-actions], .fb-end)
+  .sn-btn.sn-secondary:not(dialog *):is([aria-expanded="true"], .sn-is-open, :active) {
+  --sn-bg: var(--sn-b-ghost-active);
+  --sn-fg: var(--sn-label);
+}
+
+[data-slot="setting-row"]
+  :is(.sn-input, .sn-select-trigger, input.border-sn-line-control):not(
+    :focus,
+    :focus-visible,
+    :disabled,
+    [aria-invalid="true"],
+    [data-state="open"]
+  ) {
+  border-color: transparent;
+  background: var(--sn-fill-subtle);
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  :is([data-page-header-actions], .fb-end)
+    .sn-btn.sn-secondary:not(dialog *, [aria-expanded="true"], :disabled, :active):hover {
+    --sn-bg: var(--sn-b-ghost-hover);
+    --sn-fg: var(--sn-label);
+  }
+
+  [data-slot="setting-row"]
+    :is(.sn-input, .sn-select-trigger, input.border-sn-line-control):not(
+      :focus,
+      :focus-visible,
+      :disabled,
+      [aria-invalid="true"],
+      [data-state="open"]
+    ):hover {
+    background: var(--sn-fill-active);
+  }
+}
+
+/* 触屏没有悬停，图标一直是全亮的。 */
+@media (hover: hover) and (pointer: fine) {
+  [data-row-actions] > * {
+    opacity: 0.55;
+    transition: opacity 160ms var(--sn-ease-out);
+  }
+
+  :is(tr, [role="row"], [data-row-host]):hover [data-row-actions] > *,
+  [data-row-actions]:focus-within > *,
+  [data-row-actions]:has([aria-expanded="true"]) > * {
+    opacity: 1;
+  }
+}

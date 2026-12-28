@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { formatInteger } from "@code-proxy/domain";
-import { Copy, MessageSquareText, Pencil, Plus, RefreshCw, Trash2, Users } from "@code-proxy/ui/icons";
+import { Copy, MessageSquareText, Pencil, Plus, Trash2, Users } from "@code-proxy/ui/icons";
 import { endUsersApi, type EndUser } from "@code-proxy/api-client/endpoints/end-users";
 import {
   apiKeyPermissionProfilesApi,
@@ -18,6 +18,7 @@ import {
   EmptyState,
   EntityCard,
   EntityCardSkeleton,
+  RefreshButton,
   Skeleton,
   SkeletonGroup,
   HUE_GLYPH,
@@ -235,10 +236,7 @@ export function ApiKeyPermissionsPage() {
         description={t("access_policy.profiles_page_desc")}
         actions={
           <>
-            <Button variant="secondary" onClick={() => void loadPage()} disabled={loading}>
-              <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
-              {t("api_key_permissions_page.refresh")}
-            </Button>
+            <RefreshButton onClick={() => void loadPage()} busy={loading} />
             <PortalFeatures />
             <Button variant="primary" onClick={() => openEditor(emptyDraft())}>
               <Plus size={16} />

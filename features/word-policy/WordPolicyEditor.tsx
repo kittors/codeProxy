@@ -13,11 +13,12 @@ import {
   Callout,
   ConfirmModal,
   ScrollFade,
+  SectionHeader,
+  surface,
   Tabs,
   TabsList,
   TabsTrigger,
   ToggleSwitch,
-  surface,
   useToast,
 } from "@code-proxy/ui";
 import { WordActionPicker } from "./WordActionPicker";
@@ -209,17 +210,13 @@ export function WordPolicyEditor({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 space-y-1">
-          <h3 data-tab-title="" className="text-base font-semibold text-sn-label">
-            {title}
-          </h3>
-          {description ? <p className="text-xs leading-5 text-sn-label3">{description}</p> : null}
-          <p className="text-xs text-sn-label2" data-testid="word-policy-status">
-            {status}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
+      <SectionHeader
+        title={title}
+        headingProps={{ "data-tab-title": "" }}
+        meta={<span data-testid="word-policy-status">{status}</span>}
+        description={description}
+        actions={
+          <>
           <label className="inline-flex items-center gap-2 text-sm text-sn-label2">
             <ToggleSwitch
               checked={draft.enabled}
@@ -230,24 +227,26 @@ export function WordPolicyEditor({
             {t("content_moderation.words.setting_enabled")}
           </label>
           {canTest ? (
-            <Button variant="secondary" size="sm" onClick={() => setTestOpen(true)}>
-              <FlaskConical size={14} />
+            <Button variant="ghost" size="sm" onClick={() => setTestOpen(true)}>
+              <FlaskConical size={16} />
               {t("content_moderation.words.test")}
             </Button>
           ) : null}
           {removal && !readOnly && view.exists ? (
             <Button
-              variant="secondary-danger"
+              variant="ghost-danger"
               size="sm"
               disabled={editor.saving || editor.removing}
+              aria-label={removal.label}
+              title={removal.label}
               onClick={() => setRemoveOpen(true)}
             >
-              <Trash2 size={14} />
-              {removal.label}
+              <Trash2 size={16} />
             </Button>
           ) : null}
-        </div>
-      </header>
+          </>
+        }
+      />
 
       {notices}
 

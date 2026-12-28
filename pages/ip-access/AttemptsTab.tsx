@@ -18,7 +18,7 @@ import {
   type StatusTagTone,
 } from "@code-proxy/ui";
 import { parseAttemptQuery } from "./attemptQuery";
-import { WindowTabs } from "./WindowTabs";
+import { WindowSelect } from "./WindowSelect";
 
 const PAGE_SIZE_OPTIONS = [20, 50, 100];
 const OUTCOMES = ["", "failure", "throttled", "blocked", "success", "auto_banned", "would_ban"];
@@ -219,7 +219,7 @@ export function AttemptsTab({
     <>
       <FilterBar
         className="shrink-0 pb-3"
-        leading={<WindowTabs value={window_} onChange={setWindow} />}
+        leading={<WindowSelect value={window_} onChange={setWindow} />}
         search={{
           value: query,
           onChange: setQuery,

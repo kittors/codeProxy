@@ -158,7 +158,6 @@ export function ApiKeyUsageModal({
               id: "status",
               label: t("request_logs.col_status"),
               allLabel: t("request_logs.all_status"),
-              width: "sm",
               value: usageStatusFilter,
               options: usageStatusOptions,
               onChange: (value) => setUsageStatusFilter(value as StatusFilter),

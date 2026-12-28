@@ -111,15 +111,17 @@ function AlertsWorkspace() {
                     {t("alerts_page.unsaved")}
                   </StatusTag>
                 ) : null}
-                <Button
-                  size="md"
-                  variant="secondary"
-                  disabled={!dirty || saving || locked}
-                  onClick={settings.discard}
-                >
-                  <Undo2 size={16} aria-hidden="true" />
-                  {t("alerts_page.discard")}
-                </Button>
+                {dirty ? (
+                  <Button
+                    size="md"
+                    variant="secondary"
+                    disabled={saving || locked}
+                    onClick={settings.discard}
+                  >
+                    <Undo2 size={16} aria-hidden="true" />
+                    {t("alerts_page.discard")}
+                  </Button>
+                ) : null}
                 <Button
                   size="md"
                   variant="primary"

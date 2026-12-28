@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Gauge, RefreshCw } from "@code-proxy/ui/icons";
+import { Gauge } from "@code-proxy/ui/icons";
 import { VendorIcon } from "@code-proxy/assets";
-import { Button, NumberFlow, Skeleton, SkeletonGroup, surface } from "@code-proxy/ui";
+import { NumberFlow, RefreshButton, SectionHeader, Skeleton, SkeletonGroup, surface } from "@code-proxy/ui";
 import {
   KNOWN_WINDOW_KEYS,
   buildPoolRows,
@@ -194,32 +194,18 @@ export function PoolCapacityCard() {
       aria-label={t("pool_capacity.title")}
       className={CARD_CLASS}
     >
-      <header className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 items-start gap-2">
-          <span className="flex h-5 shrink-0 items-center" aria-hidden="true">
-            <Gauge size={16} className="text-sn-label3" />
-          </span>
-          <div className="min-w-0">
-            <h3 className="text-sm leading-5 font-semibold text-sn-label">{t("pool_capacity.title")}</h3>
-            <p className="mt-0.5 text-xs text-sn-label3">{t("pool_capacity.description")}</p>
-          </div>
-        </div>
-        <Button
-          size="xs"
-          variant="ghost"
-          onClick={reload}
-          disabled={loading}
-          aria-busy={loading || undefined}
-          aria-label={t("pool_capacity.refresh")}
-          title={t("pool_capacity.refresh")}
-        >
-          <RefreshCw
-            size={14}
-            className={loading ? "motion-reduce:animate-none motion-safe:animate-spin" : ""}
-            aria-hidden="true"
+      <SectionHeader
+        title={t("pool_capacity.title")}
+        description={t("pool_capacity.description")}
+        actions={
+          <RefreshButton
+            size="sm"
+            onClick={reload}
+            busy={loading}
+            label={t("pool_capacity.refresh")}
           />
-        </Button>
-      </header>
+        }
+      />
 
       {error ? (
         <p className="mt-3 text-xs text-rose-600 dark:text-rose-400">
