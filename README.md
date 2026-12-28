@@ -106,7 +106,7 @@ These show the current panel with made-up sample data; no real account, key or a
 
 | Monitor center: rankings, traffic flow, active hours | Dark theme |
 | :-- | :-- |
-| <img src="docs/images/monitor-center-flow.png" width="100%" alt="Channel health, portal user ranking, traffic flow and heatmap" /> | <img src="docs/images/monitor-center-dark.png" width="100%" alt="Monitor center in the dark theme" /> |
+| <img src="docs/images/monitor-center-flow.png" width="100%" alt="Model ranking, traffic flow from portal users to channels, and active hours" /> | <img src="docs/images/monitor-center-dark.png" width="100%" alt="Monitor center in the dark theme" /> |
 
 | Quota usage by reset period | Quota usage by day |
 | :-- | :-- |
