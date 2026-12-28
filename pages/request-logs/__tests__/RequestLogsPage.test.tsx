@@ -5,9 +5,11 @@ import i18n from "@code-proxy/i18n";
 import type { UsageLogsResponse } from "@code-proxy/api-client/endpoints/usage";
 import {
   chooseInFacet,
+  closeFilters,
   deferred,
-  facetButton,
+  filterChip,
   openFacet,
+  openFilters,
   findLogGrid,
   legacyItem,
   logItem,
@@ -339,7 +341,7 @@ describe("RequestLogsPage", () => {
       for (const option of options) expect(option).toHaveAttribute("aria-selected", "false");
     });
 
-    test("user selections apply only after Apply, several at a time, and Reset goes back to everyone", async () => {
+    test("several users ticked in a row make one request, and clearing goes back to everyone", async () => {
       const user = userEvent.setup();
       mocks.getUsageLogs.mockResolvedValue(
         logsAnswer([], {
@@ -354,21 +356,21 @@ describe("RequestLogsPage", () => {
       renderRequestLogsPage();
       await waitFor(() => expect(mocks.getUsageLogs).toHaveBeenCalledTimes(1));
 
-      await chooseInFacet(user, "User / key", [/Primary/], { apply: false });
-      // Ticking is a draft: nothing is fetched until Apply.
+      const panel = await openFacet(user, "User / key");
+      await user.click(within(panel).getByRole("option", { name: /Primary/ }));
+      // The chip follows the tick at once; the request waits a moment for further ticks.
+      expect(filterChip("User / key")).toHaveTextContent("Primary");
       expect(mocks.getUsageLogs).toHaveBeenCalledTimes(1);
-      await user.click(screen.getByRole("button", { name: "Apply" }));
       await waitFor(() => expect(nthQuery(2).api_keys).toEqual(["sk-primary"]));
       expect(nthQuery(2).api_keys_empty).toBe(false);
-      expect(facetButton("User / key")).toHaveTextContent("Primary");
 
-      await chooseInFacet(user, "User / key", [/Secondary/]);
-      await waitFor(() => expect(nthQuery(3).api_keys).toEqual(["sk-primary", "sk-secondary"]));
-
-      const panel = await openFacet(user, "User / key");
-      await user.click(within(panel).getByRole("button", { name: "All" }));
+      await chooseInFacet(user, "User / key", [/Secondary/, /Tertiary/]);
+      await waitFor(() =>
+        expect(nthQuery(3).api_keys).toEqual(["sk-primary", "sk-secondary", "sk-tertiary"]),
+      );
       expect(mocks.getUsageLogs).toHaveBeenCalledTimes(3);
-      await user.click(within(panel).getByRole("button", { name: "Apply" }));
+
+      await user.click(screen.getByRole("button", { name: "Clear User / key filter" }));
       await waitFor(() => expect(calls()).toHaveLength(4));
       expect(nthQuery(4).api_keys).toBeUndefined();
       expect(nthQuery(4).api_keys_empty).toBe(false);
@@ -387,11 +389,11 @@ describe("RequestLogsPage", () => {
       const primary = within(panel).getByRole("option", { name: /Primary/ });
       expect(primary).toHaveAttribute("aria-selected", "true");
       await user.click(primary);
-      await user.click(within(panel).getByRole("button", { name: "Apply" }));
+      await closeFilters(user);
       await waitFor(() => expect(calls()).toHaveLength(3));
       expect(nthQuery(3).api_keys).toBeUndefined();
-      // The button goes back to its own name: nothing is filtered by user any more.
-      expect(facetButton("User / key")).toHaveTextContent("User / key");
+      // The condition is gone from the bar: nothing is filtered by user any more.
+      expect(filterChip("User / key")).toBeNull();
     });
 
     test("a channel filter survives a time range whose answer has no channel options", async () => {
@@ -413,8 +415,8 @@ describe("RequestLogsPage", () => {
       await user.click(screen.getByRole("tab", { name: "Today" }));
       await waitFor(() => expect(nthQuery(3)).toMatchObject({ days: 1, channels: ["auth-relay"] }));
       await waitFor(() => expect(screen.queryByText("restored-model")).toBeNull());
-      // The button still says what is filtered, so it can be cleared from here.
-      expect(facetButton("Channel")).toHaveTextContent("Relay");
+      // The bar still says what is filtered, so it can be cleared from here.
+      expect(filterChip("Channel")).toHaveTextContent("Relay");
       expect(screen.getByRole("button", { name: "Clear Channel filter" })).toBeEnabled();
 
       await user.click(screen.getByRole("tab", { name: "7 days" }));
@@ -444,7 +446,7 @@ describe("RequestLogsPage", () => {
       expect(statuses[0]).toHaveAccessibleName(/Success/);
     });
 
-    test("clearing one filter from its button loads the table again", async () => {
+    test("clearing one filter from its chip loads the table again", async () => {
       const user = userEvent.setup();
       mocks.getUsageLogs
         .mockResolvedValueOnce(
@@ -484,12 +486,12 @@ describe("RequestLogsPage", () => {
       renderRequestLogsPage();
       await waitFor(() => expect(mocks.getUsageLogs).toHaveBeenCalledTimes(1));
 
-      const panel = await openFacet(user, "Model");
-      expect(within(panel).queryByRole("button", { name: "Select matches" })).toBeNull();
+      await openFacet(user, "Model");
+      expect(screen.queryByRole("button", { name: /Select all .* matches/ })).toBeNull();
 
-      await user.type(within(panel).getByPlaceholderText("Search Model"), "claude");
-      await user.click(within(panel).getByRole("button", { name: "Select matches" }));
-      await user.click(within(panel).getByRole("button", { name: "Apply" }));
+      await user.type(screen.getByPlaceholderText("Search all filters"), "claude");
+      await user.click(screen.getByRole("button", { name: "Select all 2 matches" }));
+      await closeFilters(user);
       await waitFor(() => expect(nthQuery(2).models).toEqual(["claude-opus-5", "claude-sonnet-5"]));
     });
 
@@ -502,12 +504,12 @@ describe("RequestLogsPage", () => {
         renderRequestLogsPage();
         await waitFor(() => expect(mocks.getUsageLogs).toHaveBeenCalledTimes(1));
 
-        const panel = await chooseInFacet(user, "User / key", [], { apply: false });
+        const panel = await openFacet(user, "User / key");
         // Names for keys, one entry for every system call.
         expect(within(panel).getByRole("option", { name: /Secondary/ })).toBeInTheDocument();
         expect(within(panel).getByRole("option", { name: /System Call/ })).toBeInTheDocument();
         await user.click(within(panel).getByRole("option", { name: /Primary/ }));
-        await user.click(within(panel).getByRole("button", { name: "Apply" }));
+        await closeFilters(user);
         await waitFor(() => expect(nthQuery(2).api_key_ids).toEqual(["key-primary"]));
         expect(nthQuery(2).api_key_ids_empty).toBe(false);
         // An older backend would ignore key ids, so the selectors are not sent as well.
@@ -531,7 +533,7 @@ describe("RequestLogsPage", () => {
         );
         renderRequestLogsPage();
         await waitFor(() => expect(mocks.getUsageLogs).toHaveBeenCalledTimes(1));
-        const panel = await chooseInFacet(user, "User / key", [], { apply: false });
+        const panel = await openFacet(user, "User / key");
         expect(
           within(panel).getByRole("option", { name: /sk-unn\*\*\*0001/ }),
         ).toBeInTheDocument();
@@ -556,7 +558,7 @@ describe("RequestLogsPage", () => {
         await waitFor(() => expect(calls().length).toBeGreaterThanOrEqual(3));
         expect(nthQuery(3).api_key_ids).toBeUndefined();
         expect(nthQuery(3).api_key_ids_empty).toBe(false);
-        expect(facetButton("User / key")).toHaveTextContent("User / key");
+        expect(filterChip("User / key")).toBeNull();
       });
     });
   });
@@ -603,18 +605,19 @@ describe("RequestLogsPage", () => {
       renderRequestLogsPage();
       await within(await findLogGrid()).findByText("Codex CLI");
 
-      const panel = await chooseInFacet(user, "Agent", [], { apply: false });
+      const panel = await openFacet(user, "Agent");
       const options = within(panel).getAllByRole("option");
       expect(options).toHaveLength(3);
       expect(options[0]).toHaveAccessibleName(/Claude Code.*9/);
       expect(options[1]).toHaveAccessibleName(/Codex CLI.*5/);
       expect(options[2]).toHaveAccessibleName(/Unknown.*1/);
       await user.click(options[1]);
-      await user.click(within(panel).getByRole("button", { name: "Apply" }));
+      await closeFilters(user);
       await waitFor(() => expect(lastQuery().client_names).toEqual(["codex-cli"]));
     });
 
     test("a backend without the caller fields gets no Agent column, no facet and no client filter", async () => {
+      const user = userEvent.setup();
       mocks.getUsageLogs.mockResolvedValue(logsAnswer([legacyItem()], { filters: secretFacet }));
       renderRequestLogsPage();
       const grid = await findLogGrid();
@@ -622,9 +625,7 @@ describe("RequestLogsPage", () => {
       await waitFor(() =>
         expect(within(grid).queryByRole("columnheader", { name: "Agent" })).toBeNull(),
       );
-      expect(
-        within(screen.getByRole("search")).queryByRole("combobox", { name: "Agent" }),
-      ).toBeNull();
+      expect((await openFilters(user)).queryByRole("tab", { name: "Agent" })).toBeNull();
       expect(lastQuery().client_names).toBeUndefined();
     });
 
@@ -646,16 +647,17 @@ describe("RequestLogsPage", () => {
     // 支持与否只看日志接口自己的 capabilities（GET /config 不声明它）：第一页回来之前不出 Agent 筛选，
     // 即使配置里写了什么也一样。
     test("offers the Agent facet only once the logs response declares it", async () => {
+      const user = userEvent.setup();
       mocks.getConfig.mockResolvedValue({ capabilities: { "request-log-clients": true } });
       const first = deferred<UsageLogsResponse>();
       mocks.getUsageLogs.mockReturnValueOnce(first.promise);
       renderRequestLogsPage();
       const grid = await findLogGrid();
       expect(within(grid).getByRole("columnheader", { name: "Agent" })).toBeInTheDocument();
-      expect(within(screen.getByRole("search")).queryByRole("combobox", { name: "Agent" })).toBeNull();
+      expect((await openFilters(user)).queryByRole("tab", { name: "Agent" })).toBeNull();
 
       first.resolve(logsAnswer([logItem()], { capabilities: { requestLogClients: true } }));
-      await waitFor(() => expect(facetButton("Agent")).toBeInTheDocument());
+      expect(await screen.findByRole("tab", { name: "Agent" })).toBeInTheDocument();
     });
   });
 

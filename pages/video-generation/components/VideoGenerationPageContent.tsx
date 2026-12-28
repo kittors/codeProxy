@@ -89,8 +89,7 @@ export function VideoGenerationPageContent() {
 
         <div
           data-testid={disabled ? "video-generation-disabled-state" : undefined}
-          className={disabled ? "space-y-4 opacity-60" : "space-y-4"}
-          aria-disabled={disabled}
+          className="space-y-4"
         >
           <Card title={t("video_generation.call_title")}>
             <div className="space-y-4">

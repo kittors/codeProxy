@@ -160,7 +160,7 @@ describe("ModelPlazaPage", () => {
     expect(screen.getByText("$10")).toBeInTheDocument();
     expect(screen.getByText("$0.25")).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("combobox", { name: "Vendor" }));
+    await userEvent.click(screen.getByRole("button", { name: "Vendor" }));
     await userEvent.click(screen.getByRole("option", { name: /qwen/i }));
 
     expect(screen.getByText("qwen3.5-plus")).toBeInTheDocument();

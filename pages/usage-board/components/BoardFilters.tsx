@@ -4,7 +4,7 @@ import type { UsageBoardAccount } from "@code-proxy/api-client";
 import { VendorIcon } from "@code-proxy/assets";
 import { FilterBar, type FilterField } from "@code-proxy/ui";
 import { providerDisplayName } from "@features/pool-capacity";
-import { filterOptions, type BoardFilter } from "../model/filter";
+import { NO_FILTER, filterOptions, type BoardFilter } from "../model/filter";
 
 /** 找账号：按名字搜，按服务商、套餐、眼下的状态分类。只有一种可选的那类不出现。 */
 export function BoardFilters({
@@ -75,7 +75,7 @@ export function BoardFilters({
         placeholder: t("usage_board.filter.search"),
       }}
       filters={fields}
-      onClear={() => onChange({ query: "", provider: "", plan: "", state: "" })}
+      onClear={() => onChange(NO_FILTER)}
     />
   );
 }

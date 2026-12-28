@@ -56,8 +56,7 @@ export function useModelFilters(models: ModelItem[], owners: ModelOwnerPreset[])
             (!status || (fact.model.enabled ? "enabled" : "disabled") === status) &&
             // 「已定价」包含手工定价的。
             (!price || fact.price === price || (price === "priced" && fact.price === "locked")) &&
-            (capabilities.length === 0 ||
-              capabilities.every((key) => fact.capabilities.includes(key as ModelCapabilityKey))) &&
+            capabilities.every((key) => fact.capabilities.includes(key as ModelCapabilityKey)) &&
             (!words || fact.haystack.includes(words)),
         )
         .map((fact) => fact.model),

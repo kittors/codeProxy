@@ -134,7 +134,7 @@ export function createSankeyOption(
         labelLayout: { hideOverlap: true },
         lineStyle: { color: "gradient", opacity: isDark ? 0.32 : 0.24, curveness: 0.5 },
         levels: compact ? [{ depth: 1, label: { show: false } }] : undefined,
-        itemStyle: { borderWidth: 0, borderRadius: 3 },
+        itemStyle: { borderWidth: 0, borderRadius: 4 },
         data: flows.nodes.map((node) => ({
           name: node.id,
           itemStyle: { color: flowLayerColor(node.layer, isDark) },

@@ -20,6 +20,7 @@
 /* 会换行长高的触发器圆角封顶 14px，里面的标签跟着封顶。 */
 .sn-select-trigger[data-wrap]:has([data-trigger-tag]) {
   --sn-tag-r: min(var(--sn-btn-r), 14px);
+  padding-block: 4px;
 }
 
 [data-trigger-tag] {

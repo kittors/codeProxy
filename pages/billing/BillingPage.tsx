@@ -32,20 +32,33 @@ import { PlansTab } from "./PlansTab";
 
 type BillingTabKey = "gateway" | "plans" | "bindings" | "orders";
 
-function BillingWorkspace() {
+const tabFromParam = (value: string | null): BillingTabKey =>
+  value === "plans" || value === "bindings" || value === "orders" ? value : "gateway";
+
+/** 页签在加载时就能点：选中的页签由页面拿着，内容到了直接显示那一页。 */
+interface TabState {
+  tab: BillingTabKey;
+  onTab: (tab: BillingTabKey) => void;
+}
+
+function BillingTabs() {
+  const { t } = useTranslation();
+  return (
+    <TabsList aria-label={t("shell.nav_billing")} className="max-w-full">
+      <TabsTrigger value="gateway">{t("billing_admin.tab_gateway")}</TabsTrigger>
+      <TabsTrigger value="plans">{t("billing_admin.tab_plans")}</TabsTrigger>
+      <TabsTrigger value="bindings">{t("billing_admin.tab_bindings")}</TabsTrigger>
+      <TabsTrigger value="orders">{t("billing_admin.tab_orders")}</TabsTrigger>
+    </TabsList>
+  );
+}
+
+function BillingWorkspace({ tab, onTab }: TabState) {
   const { t } = useTranslation();
   const auth = useOptionalAuth();
   const canWrite = auth?.can("tenant_settings.write") ?? true;
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const initialTabParam = searchParams.get("tab");
-  const [tab, setTab] = useState<BillingTabKey>(
-    initialTabParam === "plans" ||
-      initialTabParam === "bindings" ||
-      initialTabParam === "orders"
-      ? initialTabParam
-      : "gateway",
-  );
   const [initialTarget, setInitialTarget] = useState<{
     kind: BillingTargetKind;
     id: string;
@@ -105,7 +118,7 @@ function BillingWorkspace() {
   }, [searchParams, setSearchParams]);
 
   if (loading && !settings) {
-    return <BillingLoading />;
+    return <BillingLoading tab={tab} onTab={onTab} />;
   }
 
   if (error || !settings) {
@@ -128,18 +141,10 @@ function BillingWorkspace() {
   // 统一页头与顶部页签栏永远固定不动（无需 sticky/-mx-6 负边距），杜绝跨页签切换时的上下跳动
   // 及负边距背景块覆盖工作板左描边的问题；表单/卡片类页签在各自 TabsContent 内部平滑滚动。
   return (
-    <section
-      data-page-fill="always"
-      className="flex min-h-0 flex-1 flex-col"
-    >
-      <Tabs value={tab} onValueChange={(next) => setTab(next as BillingTabKey)}>
+    <section data-page-fill="always" className="flex min-h-0 flex-1 flex-col">
+      <Tabs value={tab} onValueChange={(next) => onTab(next as BillingTabKey)}>
         <PageHeader title={t("shell.nav_billing")}>
-          <TabsList aria-label={t("shell.nav_billing")} className="max-w-full">
-            <TabsTrigger value="gateway">{t("billing_admin.tab_gateway")}</TabsTrigger>
-            <TabsTrigger value="plans">{t("billing_admin.tab_plans")}</TabsTrigger>
-            <TabsTrigger value="bindings">{t("billing_admin.tab_bindings")}</TabsTrigger>
-            <TabsTrigger value="orders">{t("billing_admin.tab_orders")}</TabsTrigger>
-          </TabsList>
+          <BillingTabs />
         </PageHeader>
 
         <TabsContent value="gateway" className="mt-0 flex min-h-0 flex-1 flex-col">
@@ -175,11 +180,7 @@ function BillingWorkspace() {
         </TabsContent>
 
         <TabsContent value="orders" className="mt-0 flex min-h-0 flex-1 flex-col">
-          <OrdersTab
-            plans={plans}
-            canWrite={canWrite}
-            onOrderMutated={loadWorkspace}
-          />
+          <OrdersTab plans={plans} canWrite={canWrite} onOrderMutated={loadWorkspace} />
         </TabsContent>
       </Tabs>
     </section>
@@ -187,18 +188,13 @@ function BillingWorkspace() {
 }
 
 /** 等能力声明、等配置时的样子：标题和页签照常，下面是「网关」页的几张设置卡。 */
-function BillingLoading() {
+function BillingLoading({ tab, onTab }: TabState) {
   const { t } = useTranslation();
   return (
     <section className="flex flex-1 flex-col">
-      <Tabs value="gateway" onValueChange={() => undefined}>
+      <Tabs value={tab} onValueChange={(next) => onTab(next as BillingTabKey)}>
         <PageHeader title={t("shell.nav_billing")}>
-          <TabsList aria-label={t("shell.nav_billing")} className="max-w-full">
-            <TabsTrigger value="gateway">{t("billing_admin.tab_gateway")}</TabsTrigger>
-            <TabsTrigger value="plans">{t("billing_admin.tab_plans")}</TabsTrigger>
-            <TabsTrigger value="bindings">{t("billing_admin.tab_bindings")}</TabsTrigger>
-            <TabsTrigger value="orders">{t("billing_admin.tab_orders")}</TabsTrigger>
-          </TabsList>
+          <BillingTabs />
         </PageHeader>
       </Tabs>
       <SkeletonGroup label={t("common.loading")} className="space-y-4">
@@ -212,9 +208,11 @@ function BillingLoading() {
 export function BillingPage() {
   const { t } = useTranslation();
   const caps = useConfigCapabilities();
+  const [searchParams] = useSearchParams();
+  const [tab, setTab] = useState<BillingTabKey>(() => tabFromParam(searchParams.get("tab")));
 
   if (caps.status === "loading") {
-    return <BillingLoading />;
+    return <BillingLoading tab={tab} onTab={setTab} />;
   }
   if (caps.status === "error") {
     return (
@@ -244,5 +242,5 @@ export function BillingPage() {
       </section>
     );
   }
-  return <BillingWorkspace />;
+  return <BillingWorkspace tab={tab} onTab={setTab} />;
 }

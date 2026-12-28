@@ -26,7 +26,7 @@ import { metricHue } from "./components/boardParts";
 import { BOARD_TABS, RANGES, useBoardView, type BoardTab } from "./hooks/useBoardView";
 import { useUsageBoard } from "./hooks/useUsageBoard";
 import { openBook } from "./model/board";
-import { matcher } from "./model/filter";
+import { NO_FILTER, matcher } from "./model/filter";
 import "./usage-board.css";
 import "./periods.css";
 
@@ -162,6 +162,11 @@ export function UsageBoardPage() {
                   scene="search"
                   title={t("usage_board.filter.empty")}
                   description={t("usage_board.filter.empty_desc")}
+                  action={
+                    <Button size="sm" onClick={() => view.setFilter(NO_FILTER)}>
+                      {t("common.grid_clear_filters")}
+                    </Button>
+                  }
                 />
               ) : (
                 <EmptyState

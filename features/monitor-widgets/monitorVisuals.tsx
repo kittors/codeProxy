@@ -243,7 +243,7 @@ export function TickGauge({
 
   const lit = shown > 0 ? Math.max(1, Math.round((shown / 100) * TICKS)) : 0;
   return (
-    <div className={`flex w-full items-stretch gap-0.5 sm:gap-[3px] ${className}`} aria-hidden="true">
+    <div className={`flex w-full items-stretch gap-0.5 sm:gap-1 ${className}`} aria-hidden="true">
       {Array.from({ length: TICKS }, (_, index) => (
         <span
           key={index}

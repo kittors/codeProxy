@@ -40,12 +40,28 @@ const tabOfField = (field: string): TabKey | null => {
   return null;
 };
 
-function AlertsWorkspace() {
+/** 页签在加载时就能点：选中的页签由页面拿着，内容到了直接显示那一页。 */
+interface TabState {
+  tab: TabKey;
+  onTab: (tab: TabKey) => void;
+}
+
+function AlertTabs() {
+  const { t } = useTranslation();
+  return (
+    <TabsList aria-label={t("nav.alerts")} className="max-w-full">
+      <TabsTrigger value="notify">{t("alerts_page.tab.notify")}</TabsTrigger>
+      <TabsTrigger value="rules">{t("alerts_page.tab.rules")}</TabsTrigger>
+      <TabsTrigger value="events">{t("alerts_page.tab.events")}</TabsTrigger>
+    </TabsList>
+  );
+}
+
+function AlertsWorkspace({ tab, onTab }: TabState) {
   const { t, i18n } = useTranslation();
   const { notify } = useToast();
   const auth = useOptionalAuth();
   const canWrite = auth?.can("tenant_settings.write") ?? true;
-  const [tab, setTab] = useState<TabKey>("notify");
 
   const settings = useAlertSettings(i18n.resolvedLanguage || i18n.language || "en");
   const events = useAlertEvents(tab === "events");
@@ -61,8 +77,8 @@ function AlertsWorkspace() {
 
   useEffect(() => {
     const target = saveError ? tabOfField(saveError.field) : null;
-    if (target) setTab(target);
-  }, [saveError]);
+    if (target) onTab(target);
+  }, [onTab, saveError]);
 
   useEffect(() => {
     if (!dirty) return;
@@ -78,7 +94,7 @@ function AlertsWorkspace() {
     if (await save()) notify({ type: "success", message: t("alerts_page.saved_toast") });
   }, [notify, save, t]);
 
-  if (status === "loading") return <AlertsLoading />;
+  if (status === "loading") return <AlertsLoading tab={tab} onTab={onTab} />;
   if (status === "error" || !settings.draft) {
     return (
       <Callout
@@ -99,7 +115,7 @@ function AlertsWorkspace() {
   const draft = settings.draft;
 
   return (
-    <Tabs value={tab} onValueChange={(next) => setTab(next as TabKey)}>
+    <Tabs value={tab} onValueChange={(next) => onTab(next as TabKey)}>
       <section className="flex flex-col">
         <PageHeader
           title={t("shell.nav_alerts")}
@@ -137,11 +153,7 @@ function AlertsWorkspace() {
             )
           }
         >
-          <TabsList aria-label={t("nav.alerts")} className="max-w-full">
-            <TabsTrigger value="notify">{t("alerts_page.tab.notify")}</TabsTrigger>
-            <TabsTrigger value="rules">{t("alerts_page.tab.rules")}</TabsTrigger>
-            <TabsTrigger value="events">{t("alerts_page.tab.events")}</TabsTrigger>
-          </TabsList>
+          <AlertTabs />
         </PageHeader>
         {saveError ? (
           <div className="mb-4">
@@ -198,17 +210,13 @@ function AlertsWorkspace() {
 }
 
 /** 等能力声明、等设置时的样子：标题和页签照常，下面是「开关、语言、冷却」和通道两张卡的占位。 */
-function AlertsLoading() {
+function AlertsLoading({ tab, onTab }: TabState) {
   const { t } = useTranslation();
   return (
     <>
-      <Tabs value="notify" onValueChange={() => undefined}>
+      <Tabs value={tab} onValueChange={(next) => onTab(next as TabKey)}>
         <PageHeader title={t("shell.nav_alerts")}>
-          <TabsList aria-label={t("nav.alerts")} className="max-w-full">
-            <TabsTrigger value="notify">{t("alerts_page.tab.notify")}</TabsTrigger>
-            <TabsTrigger value="rules">{t("alerts_page.tab.rules")}</TabsTrigger>
-            <TabsTrigger value="events">{t("alerts_page.tab.events")}</TabsTrigger>
-          </TabsList>
+          <AlertTabs />
         </PageHeader>
       </Tabs>
       <SkeletonGroup label={t("common.loading")} className="space-y-4">
@@ -229,10 +237,11 @@ function AlertsLoading() {
 export function AlertsPage() {
   const { t } = useTranslation();
   const capabilities = useConfigCapabilities();
+  const [tab, setTab] = useState<TabKey>("notify");
   if (capabilities.status === "loading") {
     return (
       <section className="flex flex-col">
-        <AlertsLoading />
+        <AlertsLoading tab={tab} onTab={setTab} />
       </section>
     );
   }
@@ -263,7 +272,7 @@ export function AlertsPage() {
           description={t("alerts_page.unsupported_desc")}
         />
       ) : (
-        <AlertsWorkspace />
+        <AlertsWorkspace tab={tab} onTab={setTab} />
       )}
     </section>
   );

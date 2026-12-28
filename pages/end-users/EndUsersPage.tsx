@@ -23,7 +23,6 @@ import {
   MaskToggleButton,
   NumberFlow,
   PageHeader,
-  SegmentedControl,
   useAppearance,
   useSensitiveDataMasking,
   useToast,
@@ -66,6 +65,7 @@ import {
   type EndUserStatusFilter,
 } from "./components/EndUserToolbar";
 import { EndUserSettingsMenu } from "./components/EndUserSettingsMenu";
+import { EndUserViewSwitch } from "./components/EndUserViewSwitch";
 import {
   UnassignedApiKeysSection,
   collectUnassignedApiKeys,
@@ -501,25 +501,12 @@ export function EndUsersPage() {
     : [];
 
   const hasFreezes = freezeEnabled && accessFreezes.freezes.length > 0;
-  // 有不属于任何账号的 Key 时才有第二个视图可切。
   const viewSwitch =
     unassignedKeys.length > 0 ? (
-      <SegmentedControl
-        ariaLabel={t("shell.nav_end_users")}
+      <EndUserViewSwitch
+        unassigned={unassignedKeys.length}
         value={showingUnassigned ? "unassigned" : "accounts"}
         onChange={setActiveView}
-        options={[
-          { value: "accounts", label: t("end_users.title") },
-          {
-            value: "unassigned",
-            label: (
-              <span className="inline-flex items-center gap-1.5">
-                {t("end_users.unassigned_keys_tab")}
-                <CountBadge>{unassignedKeys.length}</CountBadge>
-              </span>
-            ),
-          },
-        ]}
       />
     ) : undefined;
 

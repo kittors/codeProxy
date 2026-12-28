@@ -72,8 +72,7 @@ export function ImageGenerationPage() {
 
         <div
           data-testid={disabled ? "image-generation-disabled-state" : undefined}
-          className={disabled ? "space-y-4 opacity-60" : "space-y-4"}
-          aria-disabled={disabled}
+          className="space-y-4"
         >
           <Card title={t("image_generation.call_title")}>
             <div className="space-y-4">

@@ -1,5 +1,6 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import type { UserEvent } from "@testing-library/user-event";
+import { expect } from "vitest";
 import { ThemeProvider, ToastProvider } from "@code-proxy/ui";
 import type { UsageLogItem, UsageLogsResponse } from "@code-proxy/api-client/endpoints/usage";
 import { RequestLogsPage } from "../RequestLogsPage";
@@ -119,29 +120,45 @@ export function renderRequestLogsPage() {
 /** 表格行带展开详情，是 role="grid" 的交互表格。 */
 export const findLogGrid = () => screen.findByRole("grid");
 
-/** 筛选条里的筛选按钮（「用户 / Key」「模型」「渠道」「Agent」）。 */
-export const facetButton = (label: string) =>
-  within(screen.getByRole("search")).getByRole("combobox", { name: label });
+/** 筛选条里这个维度的条件标签（「用户 / Key」「模型」「渠道」「Agent」）；没有选就没有。 */
+export const filterChip = (label: string) =>
+  within(screen.getByRole("search"))
+    .queryAllByRole("listitem")
+    .find((item) => item.textContent?.startsWith(label)) ?? null;
 
-/** 打开一个筛选，返回它的选项面板。 */
+/** 打开「Filters」面板，返回里面的维度页签。 */
+export async function openFilters(user: UserEvent) {
+  if (!screen.queryByRole("dialog", { name: "Filters" })) {
+    await user.click(await screen.findByRole("button", { name: "Filters" }));
+  }
+  const dialog = await screen.findByRole("dialog", { name: "Filters" });
+  return within(within(dialog).getByRole("tablist"));
+}
+
+/** 关掉面板：没提交的勾选随即生效。 */
+export async function closeFilters(user: UserEvent) {
+  await user.keyboard("{Escape}");
+  await waitFor(() => expect(screen.queryByRole("dialog", { name: "Filters" })).toBeNull());
+}
+
+/** 切到一个维度，返回它的选项列表。 */
 export async function openFacet(user: UserEvent, label: string) {
-  await user.click(facetButton(label));
+  const tabs = await openFilters(user);
+  await user.click(tabs.getByRole("tab", { name: (name) => name.startsWith(label) }));
   return screen.findByRole("listbox", { name: label });
 }
 
-/** 打开筛选，勾选（或取消）这些取值，点「应用」。返回选项面板，便于断言。 */
+/** 在一个维度里勾选（或取消）这些取值，然后关掉面板让它生效。 */
 export async function chooseInFacet(
   user: UserEvent,
   label: string,
   options: readonly (string | RegExp)[],
-  { apply = true }: { apply?: boolean } = {},
 ) {
   const panel = await openFacet(user, label);
   for (const option of options) {
     await user.click(within(panel).getByRole("option", { name: option }));
   }
-  if (apply) await user.click(within(panel).getByRole("button", { name: "Apply" }));
-  return panel;
+  await closeFilters(user);
 }
 
 /** 汇总里某一项的数值（「请求」「成功率」…）。 */

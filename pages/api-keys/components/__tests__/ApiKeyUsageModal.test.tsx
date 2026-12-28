@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, test, vi } from "vitest";
 import i18n from "@code-proxy/i18n";
 import { ThemeProvider } from "@code-proxy/ui";
@@ -110,10 +110,12 @@ describe("ApiKeyUsageModal", () => {
       </ThemeProvider>,
     );
 
-    expect(screen.getByRole("combobox", { name: "Key" })).toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: "Channel" })).toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: "Model" })).toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: "Status" })).toBeInTheDocument();
-    expect(screen.queryByLabelText(/channel group/i)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Filters" }));
+    const panel = await screen.findByRole("dialog", { name: "Filters" });
+    expect(
+      within(panel)
+        .getAllByRole("tab")
+        .map((tab) => tab.textContent),
+    ).toEqual(["Key", "Channel", "Model", "Status"]);
   });
 });

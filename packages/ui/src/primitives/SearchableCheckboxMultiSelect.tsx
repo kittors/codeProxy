@@ -28,6 +28,7 @@ import {
 import type { ControlSize } from "../utils/controlStyles";
 import { resolvePortalContainer } from "../overlays/portalContainer";
 import { useSatinFloatingLayer } from "../overlays/useSatinFloatingLayer";
+import { Tag } from "../feedback/Tag";
 import { ScrollArea } from "./ScrollArea";
 
 export interface SearchableCheckboxMultiSelectOption {
@@ -489,9 +490,7 @@ export function SearchableCheckboxMultiSelect({
           </span>
           <span className="flex shrink-0 items-center gap-2">
             {showSelectionBadge ? (
-              <span className="rounded-full bg-[var(--sn-fill-subtle)] px-2 py-0.5 text-xs leading-4 font-medium text-[var(--sn-label)]">
-                {selectedCountLabel(activeExplicitValue.length)}
-              </span>
+              <Tag>{selectedCountLabel(activeExplicitValue.length)}</Tag>
             ) : null}
             <Icon
               name="chevron-down"

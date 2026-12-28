@@ -97,6 +97,12 @@ const renderPage = () =>
 const declared = () => mocks.getConfig.mockResolvedValue({ capabilities: { alerts: true } });
 const SAVE = { name: "Save", exact: true } as const;
 
+/** 等设置到了再切页签：加载时的页签会被真正的那一排换掉，点击可能落在旧的上面。 */
+async function openTab(user: ReturnType<typeof userEvent.setup>, name: string) {
+  await screen.findByRole("switch", { name: "Send alerts" });
+  await user.click(screen.getByRole("tab", { name }));
+}
+
 describe("AlertsPage", () => {
   beforeEach(async () => {
     await i18n.changeLanguage("en");
@@ -254,11 +260,23 @@ describe("AlertsPage", () => {
       expect(screen.getByRole("button", SAVE)).toBeEnabled();
     });
 
+    test("a tab picked while the settings are still loading is the one that opens", async () => {
+      let answer!: (value: ReturnType<typeof settings>) => void;
+      mocks.getSettings.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+      renderPage();
+      await waitFor(() => expect(mocks.getSettings).toHaveBeenCalled());
+      await userEvent.click(screen.getByRole("tab", { name: "Rules" }));
+      expect(screen.getByRole("tab", { name: "Rules" })).toHaveAttribute("aria-selected", "true");
+
+      answer(settings());
+      expect(await screen.findAllByLabelText("Usage threshold")).not.toHaveLength(0);
+    });
+
     test("a rule threshold is checked in place and saved as that one rule", async () => {
       const user = userEvent.setup();
       mocks.updateSettings.mockResolvedValue(settings());
       renderPage();
-      await user.click(await screen.findByRole("tab", { name: "Rules" }));
+      await openTab(user, "Rules");
 
       const threshold = screen.getAllByLabelText("Usage threshold")[0];
       await user.clear(threshold);
@@ -286,7 +304,7 @@ describe("AlertsPage", () => {
       );
       mocks.updateSettings.mockResolvedValue(settings());
       renderPage();
-      await user.click(await screen.findByRole("tab", { name: "Rules" }));
+      await openTab(user, "Rules");
 
       const minutes = screen.getByLabelText("Alert once tripped for");
       expect(minutes).toHaveValue("3");
@@ -305,7 +323,7 @@ describe("AlertsPage", () => {
     test("hides the egress breaker rule on a backend that would drop it", async () => {
       const user = userEvent.setup();
       renderPage();
-      await user.click(await screen.findByRole("tab", { name: "Rules" }));
+      await openTab(user, "Rules");
       expect(await screen.findAllByLabelText("Usage threshold")).not.toHaveLength(0);
       expect(screen.queryByLabelText("Alert once tripped for")).not.toBeInTheDocument();
       expect(screen.queryByText("Egress proxy tripped")).not.toBeInTheDocument();
@@ -415,7 +433,7 @@ describe("AlertsPage", () => {
     test("says so when nothing has been sent yet", async () => {
       const user = userEvent.setup();
       renderPage();
-      await user.click(await screen.findByRole("tab", { name: "Recent alerts" }));
+      await openTab(user, "Recent alerts");
       expect(await screen.findByText("No alerts yet")).toBeInTheDocument();
     });
 
@@ -423,7 +441,7 @@ describe("AlertsPage", () => {
       const user = userEvent.setup();
       mocks.listEvents.mockRejectedValueOnce(new Error("timeout"));
       renderPage();
-      await user.click(await screen.findByRole("tab", { name: "Recent alerts" }));
+      await openTab(user, "Recent alerts");
       expect(await screen.findByText("Couldn't load recent alerts: timeout")).toBeInTheDocument();
 
       await user.click(screen.getByRole("button", { name: "Refresh" }));

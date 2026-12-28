@@ -197,10 +197,24 @@ const useTableFilesView = () => {
   window.localStorage.setItem("authFilesPage.filesViewMode.v1", JSON.stringify("table"));
 };
 
+/** 打开「Filters」面板，切到一个维度。 */
+async function openFilter(name: string | RegExp) {
+  if (!screen.queryByRole("dialog", { name: "Filters" })) {
+    await userEvent.click(screen.getByRole("button", { name: "Filters" }));
+  }
+  await userEvent.click(await screen.findByRole("tab", { name }));
+}
+
+/** 条件标签上的字，例如「File groupxai」；没有这个条件时是 undefined。 */
+const filterChip = (label: string) =>
+  screen
+    .queryAllByRole("listitem")
+    .map((item) => item.querySelector("button")?.textContent ?? "")
+    .find((text) => text.startsWith(label));
+
 async function selectFileGroup(name: string | RegExp) {
-  const user = userEvent.setup();
-  await user.click(screen.getByRole("combobox", { name: "File group" }));
-  await user.click(await screen.findByRole("option", { name }));
+  await openFilter(/^File group/);
+  await userEvent.click(await screen.findByRole("option", { name }));
 }
 
 /** 导入、总览、模型归属这些收在页头的「More」里。 */
@@ -479,7 +493,7 @@ describe("AuthFilesPage files table", () => {
     expect(await screen.findByText("qwen.json")).toBeInTheDocument();
     expect(screen.getByTestId("auth-files-cards")).toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: "Status" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Filters" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Add AI account" })).toBeInTheDocument();
     expect(screen.queryByRole("toolbar", { name: "Selection actions" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Delete All" })).not.toBeInTheDocument();
@@ -588,7 +602,7 @@ describe("AuthFilesPage files table", () => {
 
     expect(await screen.findByText("codex-limited.json")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("combobox", { name: "Status" }));
+    await openFilter(/^Status/);
     expect(screen.getByRole("option", { name: /429/ })).toBeInTheDocument();
     expect(screen.getByRole("option", { name: /Other errors/ })).toBeInTheDocument();
     expect(screen.getByRole("option", { name: /Disabled/ })).toBeInTheDocument();
@@ -599,7 +613,7 @@ describe("AuthFilesPage files table", () => {
     expect(screen.queryByText("codex-disabled.json")).not.toBeInTheDocument();
     expect(screen.queryByText("qwen-ok.json")).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("combobox", { name: "Status" }));
+    await openFilter(/^Status/);
     await user.click(screen.getByRole("option", { name: /Other errors/ }));
 
     expect(screen.queryByText("codex-limited.json")).not.toBeInTheDocument();
@@ -1474,7 +1488,7 @@ describe("AuthFilesPage files table", () => {
     );
 
     expect(await screen.findByText("user@example.com")).toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: "File group" })).toHaveTextContent(/xai/);
+    expect(filterChip("File group")).toMatch(/xai/);
 
     fireEvent.click(screen.getByLabelText("Select user@example.com"));
     fireEvent.click(screen.getByRole("button", { name: "Delete selected (1)" }));
@@ -1483,7 +1497,7 @@ describe("AuthFilesPage files table", () => {
     await waitFor(() => {
       expect(mocks.deleteFile).toHaveBeenCalledWith("xai-user.json");
       expect(screen.queryByText("user@example.com")).not.toBeInTheDocument();
-      expect(screen.getByRole("combobox", { name: "File group" })).toHaveTextContent(/File group/);
+      expect(filterChip("File group")).toBeUndefined();
     });
   });
 
@@ -2315,7 +2329,7 @@ describe("AuthFilesPage files table", () => {
     expect(within(card as HTMLElement).getByText("987.7K tokens")).toBeInTheDocument();
     expect(within(card as HTMLElement).getByText("98.9%")).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: "Refresh" })[0]?.querySelector("svg")).toHaveClass(
-      "animate-spin",
+      "motion-safe:animate-spin",
     );
 
     await act(async () => {
@@ -2521,7 +2535,7 @@ describe("AuthFilesPage files table", () => {
     expect(await screen.findByText("codex-vip.json")).toBeInTheDocument();
     expect(screen.getByText("qwen-lab.json")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("combobox", { name: "Custom tag" }));
+    await openFilter(/^Custom tag/);
     await user.click(screen.getByRole("option", { name: "vip-team" }));
 
     expect(screen.getByText("codex-vip.json")).toBeInTheDocument();
@@ -2568,7 +2582,7 @@ describe("AuthFilesPage files table", () => {
 
     expect(await screen.findByText("codex-vip.json")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("combobox", { name: "Custom tag" }));
+    await openFilter(/^Custom tag/);
     await user.click(screen.getByRole("option", { name: "vip-team" }));
 
     fireEvent.click(screen.getByLabelText("Select codex-vip.json"));
@@ -2579,7 +2593,7 @@ describe("AuthFilesPage files table", () => {
       expect(screen.queryByText("codex-vip.json")).not.toBeInTheDocument();
     });
 
-    await user.click(screen.getByRole("combobox", { name: "Custom tag" }));
+    await openFilter(/^Custom tag/);
     await user.click(screen.getByRole("option", { name: "All tags" }));
 
     expect(await screen.findByText("qwen-lab.json")).toBeInTheDocument();
@@ -2630,13 +2644,11 @@ describe("AuthFilesPage files table", () => {
     );
 
     expect(await screen.findByText("codex-tagged.json")).toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: "Custom tag" })).toBeInTheDocument();
 
     await user.type(screen.getByPlaceholderText("Filename / provider / type"), "plain");
 
     expect(screen.queryByText("codex-tagged.json")).not.toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: "Custom tag" })).toBeInTheDocument();
-    await user.click(screen.getByRole("combobox", { name: "Custom tag" }));
+    await openFilter(/^Custom tag/);
     expect(screen.getByRole("option", { name: "vip-team" })).toBeInTheDocument();
   });
 
@@ -2683,9 +2695,8 @@ describe("AuthFilesPage files table", () => {
     );
 
     expect(await screen.findByText("codex-alpha.json")).toBeInTheDocument();
-    const fileGroupSelect = screen.getByRole("combobox", { name: "File group" });
-    expect(fileGroupSelect).toHaveTextContent(/File group/);
-    await user.click(fileGroupSelect);
+    expect(filterChip("File group")).toBeUndefined();
+    await openFilter(/^File group/);
     expect(await screen.findByRole("option", { name: /codex\s*2/i })).toBeInTheDocument();
     expect(screen.getByRole("option", { name: /qwen\s*1/i })).toBeInTheDocument();
     await user.click(screen.getByRole("option", { name: /All\s*3/i }));
@@ -2695,7 +2706,7 @@ describe("AuthFilesPage files table", () => {
     expect(screen.getByText("codex-alpha.json")).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByText("codex-beta.json")).not.toBeInTheDocument());
     expect(screen.queryByText("qwen-lab.json")).not.toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: "File group" })).toHaveTextContent(/File group/);
+    expect(filterChip("File group")).toBeUndefined();
   });
 
   test("refreshes only the clicked auth-file card cycle call count after quota refresh", async () => {
@@ -5323,9 +5334,10 @@ describe("AuthFilesPage files table", () => {
     const resetTooltip = await screen.findByRole("tooltip");
     expect(resetTooltip).toHaveTextContent("Reset credit expiration times:");
     expect(resetTooltip).toHaveTextContent("2026");
-    const callsBadge = within(cards).getByText(/^Cycle \d/);
+    // 重置次数和本周期用量写在同一行，排在用量后面。
+    const cycleCalls = within(cards).getByText(/^Cycle \d/);
     expect(
-      resetButton.compareDocumentPosition(callsBadge) & Node.DOCUMENT_POSITION_FOLLOWING,
+      cycleCalls.compareDocumentPosition(resetButton) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     resetCredits = 4;
     fireEvent.click(resetButton);

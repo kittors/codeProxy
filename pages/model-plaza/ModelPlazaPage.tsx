@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Check, Copy } from "@code-proxy/ui/icons";
-import { hasVendorIcon, VendorIcon } from "@code-proxy/assets";
+import { VendorIcon } from "@code-proxy/assets";
 import {
   Button,
   Callout,

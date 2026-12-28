@@ -416,7 +416,7 @@ export function MultiSelect({
         }}
         className={cn(
           getSelectTriggerBase(size, "multiline"),
-          "h-auto w-full justify-between py-[3px] text-left",
+          "h-auto w-full justify-between text-left",
           size === "sm" ? "min-h-7" : size === "lg" ? "min-h-9" : "min-h-8",
         )}
       >
