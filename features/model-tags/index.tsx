@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from "react";
-import { Check } from "@code-proxy/ui/icons";
+import { Check, Cpu } from "@code-proxy/ui/icons";
 import { VendorIcon } from "@code-proxy/assets";
 import { brandVars, cn, copyTextToClipboard } from "@code-proxy/ui";
 
@@ -273,8 +273,8 @@ function ModelTagContent({ id, iconSize }: { id: string; iconSize: number }) {
 
 /**
  * 厂商标识（模型卡片左上角、归属列表）：图标着色多彩时是品牌淡底的图标块（认不出品牌的回落
- * 中性浅灰）；单色时只有 logo，不垫底色。没有 logo 的露出首字母（peer-empty：logo 那一格
- * 渲染为空时才显示），用弱化墨色（图标块里是淡一档的品牌色）。不描边。
+ * 中性浅灰）；单色时只有 logo，不垫底色。没有 logo 的用通用的芯片图标（peer-empty：logo 那一格
+ * 渲染为空时才显示），不用单个字母充当头像。不描边。
  */
 export function ModelVendorTile({
   modelId,
@@ -302,10 +302,10 @@ export function ModelVendorTile({
         <VendorIcon modelId={vendorIconId(modelId)} size={compact ? 16 : 20} />
       </span>
       <span
-        className="hidden h-full w-full items-center justify-center rounded-md bg-sn-label/[0.06] text-xs font-semibold leading-none text-sn-label3 peer-empty:inline-flex dark:bg-white/[0.08] icon-hue:bg-transparent icon-hue:text-sm icon-hue:font-bold icon-hue:opacity-60"
+        className="hidden h-full w-full items-center justify-center text-sn-label3 peer-empty:inline-flex"
         aria-hidden="true"
       >
-        {modelId.trim().charAt(0).toUpperCase() || "M"}
+        <Cpu size={compact ? 16 : 20} />
       </span>
     </div>
   );

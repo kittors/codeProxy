@@ -65,6 +65,10 @@ vi.mock("@code-proxy/api-client/endpoints/proxies", () => ({
   },
 }));
 
+/** 页头的「更多」菜单（卡片上也有同名的行操作按钮，要限定在页头里找）。 */
+const moreActions = () =>
+  within(screen.getByTestId("providers-batch-actions")).getByRole("button", { name: /^More/ });
+
 describe("ProvidersPage import/export", () => {
   const createObjectURL = vi.fn(() => "blob:mock");
   const revokeObjectURL = vi.fn();
@@ -125,7 +129,7 @@ describe("ProvidersPage import/export", () => {
     await user.click(await screen.findByRole("tab", { name: /Codex/ }));
     expect(await screen.findByText("Codex Main")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /^Export JSON$/i }));
+    await user.click(moreActions());
     await user.click(await screen.findByRole("menuitem", { name: /^Export JSON$/i }));
 
     expect(createObjectURL).toHaveBeenCalledTimes(1);
@@ -159,18 +163,19 @@ describe("ProvidersPage import/export", () => {
       </MemoryRouter>,
     );
 
-    const importButton = await screen.findByRole("button", { name: /Import JSON/i });
-    expect(importButton).toBeEnabled();
+    await screen.findByTestId("providers-batch-actions");
+    const moreButton = moreActions();
+    expect(moreButton).toBeEnabled();
 
     await user.click(screen.getByRole("tab", { name: /Codex/ }));
-    expect(importButton).toBeEnabled();
+    expect(moreButton).toBeEnabled();
     expect(await screen.findByText("Codex Main")).toBeInTheDocument();
 
     const refreshButton = screen.getByRole("button", { name: /Refresh/i });
     await user.click(refreshButton);
-    expect(importButton).toBeEnabled();
+    expect(moreButton).toBeEnabled();
     await waitFor(() => expect(refreshButton).toBeDisabled());
-    expect(refreshButton.querySelector("svg")).toHaveClass("animate-spin");
+    expect(refreshButton.querySelector("svg")).toHaveClass("motion-safe:animate-spin");
     expect(screen.getByText("Codex Main")).toBeInTheDocument();
     expect(screen.queryByTestId("providers-list-skeleton")).not.toBeInTheDocument();
     expect(screen.queryByText(/Loading/i)).not.toBeInTheDocument();
@@ -208,7 +213,7 @@ describe("ProvidersPage import/export", () => {
     await user.click(screen.getByRole("tab", { name: /Codex/ }));
 
     await waitFor(() => expect(refreshButton).toBeDisabled());
-    expect(refreshButton.querySelector("svg")).toHaveClass("animate-spin");
+    expect(refreshButton.querySelector("svg")).toHaveClass("motion-safe:animate-spin");
     // Cold tab (no tenant-scoped cache) still uses list skeleton, not a full-page overlay.
     expect(await screen.findByTestId("providers-list-skeleton")).toBeInTheDocument();
     expect(screen.queryByText(/Loading/i)).not.toBeInTheDocument();
@@ -274,11 +279,11 @@ describe("ProvidersPage import/export", () => {
     expect(await screen.findByText("Codex Main")).toBeInTheDocument();
 
     const batchActions = screen.getByTestId("providers-batch-actions");
-    expect(within(batchActions).getByRole("button", { name: /Import JSON/i })).toBeInTheDocument();
     expect(within(batchActions).getByRole("button", { name: /Refresh/i })).toBeInTheDocument();
-    expect(
-      within(batchActions).getByRole("button", { name: /^Export JSON$/i }),
-    ).toBeInTheDocument();
+    await user.click(within(batchActions).getByRole("button", { name: /^More/ }));
+    expect(await screen.findByRole("menuitem", { name: /Import JSON/i })).toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: /^Export JSON$/i })).toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: /Select All/i })).toBeInTheDocument();
   });
 
   test("keeps provider scrolling inside the card list area", async () => {
@@ -327,7 +332,7 @@ describe("ProvidersPage import/export", () => {
     expect(await screen.findByText("Codex Main")).toBeInTheDocument();
 
     await user.click(screen.getByRole("checkbox", { name: /Select Codex Main/i }));
-    await user.click(screen.getByRole("button", { name: /^Export JSON$/i }));
+    await user.click(moreActions());
     await user.click(await screen.findByRole("menuitem", { name: /Export Selected JSON/i }));
 
     expect(createObjectURL).toHaveBeenCalledTimes(1);
@@ -354,8 +359,9 @@ describe("ProvidersPage import/export", () => {
     await user.click(await screen.findByRole("tab", { name: /Codex/ }));
     expect(await screen.findByText("Codex Main")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /Select All/i }));
-    await user.click(screen.getByRole("button", { name: /^Export JSON$/i }));
+    await user.click(moreActions());
+    await user.click(await screen.findByRole("menuitem", { name: /Select All/i }));
+    await user.click(moreActions());
     await user.click(await screen.findByRole("menuitem", { name: /Export Selected JSON/i }));
     expect(createObjectURL).toHaveBeenCalledTimes(1);
     const blob = (createObjectURL as any).mock.calls[0][0] as Blob;

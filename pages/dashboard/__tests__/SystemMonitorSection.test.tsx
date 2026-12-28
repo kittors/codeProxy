@@ -93,8 +93,8 @@ describe("SystemMonitorSection", () => {
     expect(screen.getByText("Good")).toHaveClass("text-sn-label2", "colorful:text-emerald-700");
     expect(screen.getByText("Normal")).toHaveClass("text-sn-label2", "colorful:text-emerald-700");
     expect(screen.getByText("Live")).toBeInTheDocument();
-    // 「已用」出现两次：环中央的说明，和环下方图例行（图例改成纯文字行，不再是淡底小块）。
-    expect(screen.getAllByText("Used", { selector: "span" })).toHaveLength(2);
+    // 磁盘卡只说一遍「已用」：大字是百分比，刻度条下面一行是用量。
+    expect(screen.getAllByText("Used", { selector: "span" })).toHaveLength(1);
   });
 
   test("formats uptime by active locale and keeps metric headers aligned at a fixed height", async () => {

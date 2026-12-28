@@ -4783,6 +4783,11 @@
     }
   },
   "models_page": {
+    "auto_update": "Auto update",
+    "auto_update_off": "Off",
+    "auto_update_failed": "Last run failed",
+    "owners_desc": "Owners offered in the owner dropdown. Click one to filter the list by it.",
+    "price_locked": "Set by hand",
     "title": "Model Configuration Management",
     "description": "Maintain model IDs, descriptions, status, and pricing stored by the backend database.",
     "total_cost": "Total Cost (USD)",

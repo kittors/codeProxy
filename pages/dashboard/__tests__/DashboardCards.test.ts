@@ -60,17 +60,16 @@ describe("dashboard card composition", () => {
     );
   });
 
-  test("uses a centered health hero and circular disk usage card in system monitor", () => {
+  test("draws the health score and disk usage as tick gauges, side by side", () => {
     const source = readModule("pages/dashboard/SystemMonitorSection.tsx");
     const visuals = readModule("features/monitor-widgets/monitorVisuals.tsx");
 
-    expect(source).toContain("HealthHeroCard");
-    expect(source).toContain("DiskUsageRingCard");
-    // 两个环都走同一个环形组件：描边从 0 转到当前值，告警时换色。
-    expect(source.match(/<MeterRing/g)?.length).toBe(2);
-    expect(visuals).toContain("strokeDasharray={circumference}");
-    expect(visuals).toContain("transition-[stroke-dashoffset]");
-    expect(source).toContain("grid gap-3 xl:grid-cols-[260px_minmax(0,1fr)_280px]");
+    expect(source).toContain("HealthScoreCard");
+    expect(source).toContain("DiskUsageCard");
+    // 两处都是同一种刻度条（不用圆环），告警时换色。
+    expect(source.match(/<TickGauge/g)?.length).toBe(2);
+    expect(source).not.toContain("MeterRing");
+    expect(visuals).toContain("function TickGauge");
     // 只有一层卡片：卡片里不再套淡底小块和彩色图标块，「系统监控」本身是扁平分区。
     expect(source).not.toContain("bg-sn-subtle");
     expect(source).not.toContain("IconChip");

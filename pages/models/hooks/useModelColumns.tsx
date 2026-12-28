@@ -6,17 +6,16 @@ import {
   GridRowActions,
   GridTwoLineCell,
   HoverTooltip,
+  ModelIcon,
   OverflowTooltip,
   StatusTag,
   Tag,
   gridRowActionsColumn,
   type DataGridColumn,
 } from "@code-proxy/ui";
-import { hasVendorIcon } from "@code-proxy/assets";
 import { formatModelPriceAmount, hasModelPricing } from "@features/model-availability";
 import { getModelVendorKey } from "@features/model-tags";
 import { ModelCapabilityBadges } from "../components/ModelCapabilityBadges";
-import { ModelVendorIcon as VendorIcon } from "../components/ModelVendorIcon";
 import type { ModelItem } from "../types";
 
 /**
@@ -57,20 +56,7 @@ export function useModelColumns({
         grow: true,
         cell: (row) => (
           <div className="flex min-w-0 items-center gap-2">
-            <span
-              className={
-                hasVendorIcon(row.id)
-                  ? "flex size-5 shrink-0 items-center justify-center"
-                  : "flex size-5 shrink-0 items-center justify-center rounded-md bg-sn-label/[0.06] text-2xs font-semibold leading-none text-sn-label3 dark:bg-white/[0.08]"
-              }
-              aria-hidden="true"
-            >
-              {hasVendorIcon(row.id) ? (
-                <VendorIcon modelId={row.id} size={16} />
-              ) : (
-                row.id.trim().charAt(0).toUpperCase() || "M"
-              )}
-            </span>
+            <ModelIcon modelId={row.id} size={20} />
             <GridTwoLineCell
               className="min-w-0 flex-1"
               primary={
@@ -97,8 +83,8 @@ export function useModelColumns({
         id: "owner",
         skeleton: "pill",
         header: t("models_page.col_owner"),
-        width: 92,
-        minWidth: 92,
+        width: 128,
+        minWidth: 104,
         // 归属标签与能力标签统一使用 Tag（多彩风格保留品牌淡底）。
         cell: (row) => {
           const owner = row.owned_by;
@@ -110,11 +96,14 @@ export function useModelColumns({
             );
           }
           const vendorKey = getModelVendorKey(owner);
-          const brandId = vendorKey === "other" ? owner : vendorKey;
+          // 前一列已经有厂商图标，这里只写名字。
           return (
-            <div className="flex items-center">
-              <Tag tone="brand" vendor={brandId} className="max-w-full">
-                {hasVendorIcon(brandId) ? <VendorIcon modelId={brandId} size={12} /> : null}
+            <div className="flex w-full min-w-0 items-center">
+              <Tag
+                tone="brand"
+                vendor={vendorKey === "other" ? owner : vendorKey}
+                className="!shrink max-w-full min-w-0"
+              >
                 <span className="min-w-0 truncate">{owner}</span>
               </Tag>
             </div>

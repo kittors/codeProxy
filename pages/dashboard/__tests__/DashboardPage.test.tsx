@@ -71,6 +71,8 @@ vi.mock("@code-proxy/ui", async () => {
       .DialogIcon,
     StatusTag: (await vi.importActual<typeof import("@code-proxy/ui")>("@code-proxy/ui"))
       .StatusTag,
+    RefreshButton: (await vi.importActual<typeof import("@code-proxy/ui")>("@code-proxy/ui"))
+      .RefreshButton,
     PageHeader: ({ title, meta, description, actions, children }: any) => (
       <header>
         <div>

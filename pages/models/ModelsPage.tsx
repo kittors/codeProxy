@@ -1,22 +1,27 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Plus, RefreshCw, Search, Trash2 } from "@code-proxy/ui/icons";
+import { Building2, Plus, Trash2 } from "@code-proxy/ui/icons";
 import {
-  Button, Callout, Card, ConfirmModal, CountBadge, DataGrid, PageHeader, ScrollFade,
-  StatusTag, Tag, TextInput, ToggleSwitch,
-  type GridEmptyState, type SearchableSelectOption, useToast,
+  Button,
+  ConfirmModal,
+  DataGrid,
+  FilterBar,
+  PageHeader,
+  RefreshButton,
+  type SearchableSelectOption,
+  useToast,
 } from "@code-proxy/ui";
 import { apiClient } from "@code-proxy/api-client";
-import { getActiveCacheTenantId } from "@code-proxy/domain";
 import { useOptionalAuth } from "@app/providers/AuthProvider";
-import { CatalogSyncPanel } from "./components/CatalogSyncPanel";
+import { CatalogSyncButton } from "./components/CatalogSyncButton";
 import { ModelFormModal } from "./components/ModelFormModal";
 import { ModelTestModal } from "./components/ModelTestModal";
 import { ModelsPageTabs } from "./components/ModelsPageTabs";
-import { ModelsStatsCards } from "./components/ModelsStatsCards";
+import { ModelsSummary } from "./components/ModelsSummary";
 import { OwnerFormModal } from "./components/OwnerFormModal";
-import { OwnerSidebarItem } from "./components/OwnerSidebarItem";
+import { OwnersModal } from "./components/OwnersModal";
 import { useModelColumns } from "./hooks/useModelColumns";
+import { useModelFilters } from "./hooks/useModelFilters";
 import { useModelTestRunner } from "./hooks/useModelTestRunner";
 import { announceSavedModel } from "./pricingResyncFeedback";
 import {
@@ -57,8 +62,6 @@ export function ModelsPage() {
   const { notify } = useToast();
   const auth = useOptionalAuth();
   const canManageOpenRouterSync = auth ? auth.can("system.config.read") : true;
-  // Stable tenant key for session caches (matches model-availability cache buckets).
-  const cacheTenantKey = getActiveCacheTenantId();
 
   const initialActiveSnapshot = getModelsPageSnapshot("active");
   const [models, setModels] = useState<ModelItem[]>(() => initialActiveSnapshot?.models ?? []);
@@ -66,7 +69,6 @@ export function ModelsPage() {
   const [loading, setLoading] = useState(() => !initialActiveSnapshot);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-  const [searchFilter, setSearchFilter] = useState("");
   const [totalCost, setTotalCost] = useState(() => initialActiveSnapshot?.totalCost ?? 0);
   const [form, setForm] = useState<ModelFormState | null>(null);
   const [saving, setSaving] = useState(false);
@@ -74,8 +76,13 @@ export function ModelsPage() {
   const [ownerPresets, setOwnerPresets] = useState<ModelOwnerPreset[]>(
     () => initialActiveSnapshot?.ownerPresets ?? [],
   );
-  const [ownerFilter, setOwnerFilter] = useState("");
-  const [ownerSearchFilter, setOwnerSearchFilter] = useState("");
+  const libraryOwners = useMemo(
+    () => buildOwnerPresetDrafts(models, ownerPresets),
+    [models, ownerPresets],
+  );
+  const filters = useModelFilters(models, libraryOwners);
+  const { owner: ownerFilter, setOwner: setOwnerFilter } = filters;
+  const [ownersOpen, setOwnersOpen] = useState(false);
   const [ownerForm, setOwnerForm] = useState<OwnerFormState | null>(null);
   const [deleteOwnerTarget, setDeleteOwnerTarget] = useState<ModelOwnerPreset | null>(null);
   const [savingOwnerPresets, setSavingOwnerPresets] = useState(false);
@@ -83,6 +90,7 @@ export function ModelsPage() {
   const [bulkDeleteTargetIds, setBulkDeleteTargetIds] = useState<string[] | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [togglingModelId, setTogglingModelId] = useState<string | null>(null);
+  const togglingRef = useRef(false);
   const modelTest = useModelTestRunner();
   const [selectedModelIds, setSelectedModelIds] = useState<Set<string>>(() => new Set());
   const [modelIdSuggestionsOpen, setModelIdSuggestionsOpen] = useState(false);
@@ -239,7 +247,7 @@ export function ModelsPage() {
         }
       }
     },
-    [modelScope, t],
+    [modelScope, setOwnerFilter, t],
   );
 
   // When the tab changes, paint that scope's snapshot immediately (if any),
@@ -253,17 +261,6 @@ export function ModelsPage() {
     }
     void loadModels();
   }, [applyScopeSnapshot, loadModels, modelScope]);
-
-  const filteredModels = useMemo(() => {
-    const needle = searchFilter.trim().toLowerCase();
-    const ownerNeedle = activeTab === "library" ? ownerFilter : "";
-    return models.filter((model) => {
-      if (ownerNeedle && normalizeOwnerValue(model.owned_by) !== ownerNeedle) return false;
-      if (!needle) return true;
-      const haystack = `${model.id} ${model.owned_by} ${model.description}`.toLowerCase();
-      return haystack.includes(needle);
-    });
-  }, [activeTab, models, ownerFilter, searchFilter]);
 
   const selectedModels = useMemo(
     () => models.filter((model) => selectedModelIds.has(model.id)),
@@ -283,7 +280,6 @@ export function ModelsPage() {
   useEffect(() => {
     setSelectedModelIds(new Set());
     setBulkDeleteTargetIds(null);
-    setOwnerSearchFilter("");
   }, [activeTab]);
 
   const totalStats = useMemo(() => {
@@ -337,20 +333,6 @@ export function ModelsPage() {
 
     return Array.from(optionMap.values());
   }, [form?.ownedBy, models, ownerPresets]);
-
-  const libraryOwners = useMemo(
-    () => buildOwnerPresetDrafts(models, ownerPresets),
-    [models, ownerPresets],
-  );
-
-  const filteredLibraryOwners = useMemo(() => {
-    const needle = ownerSearchFilter.trim().toLowerCase();
-    if (!needle) return libraryOwners;
-    return libraryOwners.filter((owner) => {
-      const haystack = `${owner.label} ${owner.value} ${owner.description}`.toLowerCase();
-      return haystack.includes(needle);
-    });
-  }, [libraryOwners, ownerSearchFilter]);
 
   const reusableModelCandidates = useMemo(() => {
     if (!form || form.originalId || activeTab !== "library") return [];
@@ -454,7 +436,9 @@ export function ModelsPage() {
 
   const handleToggleEnabled = useCallback(
     async (model: ModelItem) => {
-      if (togglingModelId) return;
+      // 用 ref 挡连点：回调保持不变，表格不会因为按了一下开关就整张重画。
+      if (togglingRef.current) return;
+      togglingRef.current = true;
       setTogglingModelId(model.id);
       try {
         const nextForm: ModelFormState = {
@@ -489,10 +473,11 @@ export function ModelsPage() {
           message: err instanceof Error ? err.message : t("models_page.save_failed"),
         });
       } finally {
+        togglingRef.current = false;
         setTogglingModelId(null);
       }
     },
-    [modelScope, notify, t, togglingModelId],
+    [modelScope, notify, t],
   );
 
   const handleDelete = useCallback(async () => {
@@ -616,7 +601,7 @@ export function ModelsPage() {
       setOwnerForm(null);
       setOwnerFilter((current) => (current === ownerForm.originalValue ? value : current));
     }
-  }, [ownerForm, ownerModelCounts, ownerPresets, persistOwnerPresets]);
+  }, [ownerForm, ownerModelCounts, ownerPresets, persistOwnerPresets, setOwnerFilter]);
 
   const deleteOwnerPreset = useCallback(async () => {
     if (!deleteOwnerTarget) return;
@@ -627,244 +612,137 @@ export function ModelsPage() {
       setDeleteOwnerTarget(null);
       setOwnerFilter((current) => (current === deleteOwnerTarget.value ? "" : current));
     }
-  }, [deleteOwnerTarget, ownerPresets, persistOwnerPresets]);
+  }, [deleteOwnerTarget, ownerPresets, persistOwnerPresets, setOwnerFilter]);
 
   const reloadCatalog = useCallback(() => loadModels({ force: true }), [loadModels]);
 
   const canDeleteModels = activeTab === "library";
+  const toggleModel = useCallback(
+    (model: ModelItem) => void handleToggleEnabled(model),
+    [handleToggleEnabled],
+  );
 
   const modelColumns = useModelColumns({
     canDeleteModels,
     onEditModel: openEditModel,
     onDeleteModel: setDeleteTarget,
-    onToggleEnabled: (model) => void handleToggleEnabled(model),
+    onToggleEnabled: toggleModel,
     onTestModel: modelTest.open,
     togglingModelId,
   });
-  // 三种空状态：没有模型 / 当前搜索或归属下没有（写出条件、给「清除筛选」）/ 读取失败（error）。
-  const ownerLabel = libraryOwners.find((owner) => owner.value === ownerFilter)?.label ?? ownerFilter;
-  const activeFilterLabels = [
-    ...(searchFilter.trim() ? [t("common.grid_search_chip", { query: searchFilter.trim() })] : []),
-    ...(activeTab === "library" && ownerFilter ? [`${t("models_page.col_owner")}：${ownerLabel}`] : []),
-  ];
-  const modelsEmpty: GridEmptyState =
-    activeFilterLabels.length > 0 && models.length > 0
-      ? {
-          title: t("models_page.no_results"),
-          description: t("common.grid_filters_in_effect"),
-          details: (
-            <ul className="flex flex-wrap justify-center gap-1.5">
-              {activeFilterLabels.map((label) => (
-                <li key={label}>
-                  <Tag>{label}</Tag>
-                </li>
-              ))}
-            </ul>
-          ),
-          action: (
-            <Button
-              size="sm"
-              onClick={() => {
-                setSearchFilter("");
-                setOwnerFilter("");
-              }}
-            >
-              {t("common.grid_clear_filters")}
-            </Button>
-          ),
-        }
-      : { title: t("models_page.no_model_data") };
-  const modelGrid = (id: string) => (
-    <DataGrid<ModelItem>
-      id={id}
-      label={t("models_page.table_caption")}
-      fill
-      fitColumns
-      frame={false}
-      rows={filteredModels}
-      columns={modelColumns}
-      rowKey={(row) => row.id}
-      loading={loading}
-      error={loadError}
-      onRetry={() => void loadModels({ force: true })}
-      empty={modelsEmpty}
-      selectable={canDeleteModels}
-      selectedKeys={selectedModelIds}
-      onSelectedKeysChange={setSelectedModelIds}
-      selectionActions={() => (
-        <Button
-          variant="secondary-danger"
-          size="xs"
-          onClick={() => setBulkDeleteTargetIds(selectedModels.map((model) => model.id))}
-          disabled={deleting}
-        >
-          <Trash2 size={12} />
-          {t("models_page.delete_selected_models", { count: selectedModelCount })}
-        </Button>
-      )}
-    />
-  );
 
   return (
     <section data-page-fill="md" className="flex flex-1 flex-col md:min-h-0 md:overflow-hidden">
-      <PageHeader title={t("shell.nav_models")}>
+      <PageHeader
+        title={t("shell.nav_models")}
+        description={
+          <ModelsSummary
+            loading={loading && models.length === 0}
+            stats={totalStats}
+            totalCost={totalCost}
+          />
+        }
+        actions={
+          activeTab === "virtual" ? null : (
+            <>
+              {activeTab === "library" ? (
+                <>
+                  {canManageOpenRouterSync ? (
+                    <CatalogSyncButton onCatalogChanged={reloadCatalog} />
+                  ) : null}
+                  <Button variant="secondary" onClick={() => setOwnersOpen(true)}>
+                    <Building2 size={16} />
+                    {t("models_page.tab_owner_management")}
+                  </Button>
+                </>
+              ) : null}
+              <RefreshButton
+                onClick={() => void loadModels({ force: true })}
+                busy={loading || refreshing}
+              />
+              <Button variant="primary" onClick={() => openAddModel(ownerFilter)}>
+                <Plus size={16} />
+                {t("models_page.add_model")}
+              </Button>
+            </>
+          )
+        }
+      >
         <ModelsPageTabs activeTab={activeTab} onTabChange={selectTab} showVirtual={virtualModelsSupported} />
       </PageHeader>
 
-      <div className="mb-4 shrink-0">
-        <ModelsStatsCards stats={totalStats} totalCost={totalCost} />
-      </div>
-
       {activeTab === "virtual" ? (
         <VirtualModelsPanel />
-      ) : activeTab === "library" ? (
-        <div
-          data-testid="owner-library-layout"
-          className="grid h-[calc(100dvh-300px)] min-h-[28rem] gap-4 md:h-auto md:min-h-0 md:flex-1 lg:grid-cols-[18rem_minmax(0,1fr)]"
-        >
-          <div data-testid="owner-sidebar-card" className="h-full min-h-0 min-w-0">
-            <Card
-              title={t("models_page.model_owners")}
-              className="flex h-full min-h-0 flex-col overflow-hidden"
-              bodyClassName="flex min-h-0 flex-1 flex-col gap-2"
-              actions={
-                <Button
-                  variant="secondary"
-                  size="xs"
-                  onClick={() => setOwnerForm(emptyOwnerForm)}
-                  aria-label={t("models_page.add_owner")}
-                  title={t("models_page.add_owner")}
-                >
-                  <Plus size={14} />
-                  {t("models_page.add_owner")}
-                </Button>
-              }
-            >
-              <TextInput
-                value={ownerSearchFilter}
-                onChange={(e) => setOwnerSearchFilter(e.target.value)}
-                placeholder={t("models_page.owner_sidebar_search_placeholder")}
-                size="sm"
-                startAdornment={<Search size={14} className="text-sn-label3" />}
-              />
-
-              <button
-                type="button"
-                onClick={() => setOwnerFilter("")}
-                className={[
-                  "flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm transition",
-                  // 选中用强调色淡底（和下面的归属行一致），不再是一整块黑底白字。
-                  ownerFilter === "" ? "bg-sn-accent-soft text-sn-accent-ink" : "text-sn-label2 hover:bg-sn-hover",
-                ].join(" ")}
-              >
-                <span className="min-w-0 truncate font-medium">{t("models_page.all_owners")}</span>
-                <CountBadge className="ml-0">
-                  {t("models_page.owner_model_count", { count: models.length })}
-                </CountBadge>
-              </button>
-
-              <ScrollFade
-                data-testid="owner-sidebar-list"
-                className="-mx-1 min-h-0 flex-1 space-y-2 overflow-x-hidden overflow-y-auto px-1 py-1"
-              >
-                {libraryOwners.length === 0 ? (
-                  <div className="px-3 py-6 text-center text-sm text-sn-label3">
-                    {t("models_page.no_owner_presets")}
-                  </div>
-                ) : filteredLibraryOwners.length === 0 ? (
-                  <div className="px-3 py-6 text-center text-sm text-sn-label3">
-                    {t("models_page.no_owner_search_results")}
-                  </div>
-                ) : (
-                  filteredLibraryOwners.map((owner) => (
-                    <OwnerSidebarItem
-                      key={owner.value}
-                      owner={owner}
-                      count={ownerModelCounts.get(owner.value) ?? owner.modelCount ?? 0}
-                      selected={ownerFilter === owner.value}
-                      onSelect={() => setOwnerFilter(owner.value)}
-                      onEdit={() => setOwnerForm(toOwnerFormState(owner))}
-                      onDelete={() => setDeleteOwnerTarget(owner)}
-                    />
-                  ))
-                )}
-              </ScrollFade>
-            </Card>
-          </div>
-
-          <div data-testid="model-library-card" className="h-full min-h-0 min-w-0">
-            <Card
-              title={t("models_page.model_library")}
-              className="flex h-full flex-col overflow-hidden md:min-h-0"
-              bodyClassName="relative flex min-h-0 flex-1 flex-col"
-              actions={
-                <div className="flex flex-wrap items-center justify-end gap-2">
-                  <TextInput size="sm" value={searchFilter}
-                    onChange={(e) => setSearchFilter(e.target.value)}
-                    placeholder={t("models_page.search")}
-                    className="!w-48"
-                    startAdornment={<Search size={14} className="text-sn-label3" />}
-                  />
-                  <Button variant="primary" size="sm" onClick={() => openAddModel(ownerFilter)} aria-label={t("models_page.add_model")} title={t("models_page.add_model")}>
-                    <Plus size={14} />{t("models_page.add_model")}
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => void loadModels({ force: true })}
-                    disabled={loading || refreshing}
-                    title={t("models_page.refresh")}
-                    aria-label={t("models_page.refresh")}
-                  >
-                    <RefreshCw
-                      size={14}
-                      className={loading || refreshing ? "animate-spin" : ""}
-                    />
-                  </Button>
-                </div>
-              }
-            >
-              {canManageOpenRouterSync ? (
-                <CatalogSyncPanel active={activeTab === "library"} onCatalogChanged={reloadCatalog} />
-              ) : null}
-
-              {modelGrid("models-library")}
-            </Card>
-          </div>
-        </div>
       ) : (
-        <Card
-          title={t("models_page.model_configs")}
-          description={t("models_page.model_configs_desc")}
-          className="flex flex-col overflow-hidden md:min-h-0 md:flex-1"
-          bodyClassName="relative flex min-h-0 flex-1 flex-col"
-          actions={
-            <div className="flex flex-wrap items-center justify-end gap-2">
-              <TextInput size="sm" value={searchFilter}
-                onChange={(e) => setSearchFilter(e.target.value)}
-                placeholder={t("models_page.search")}
-                className="!w-48"
-                startAdornment={<Search size={14} className="text-sn-label3" />}
-              />
-              <Button variant="primary" size="sm" onClick={() => openAddModel()} aria-label={t("models_page.add_model")} title={t("models_page.add_model")}>
-                <Plus size={14} />{t("models_page.add_model")}
-              </Button>
+        <>
+          <FilterBar
+            className="mb-3"
+            search={{
+              value: filters.search,
+              onChange: filters.setSearch,
+              placeholder: t("models_page.search"),
+            }}
+            filters={filters.fields}
+            onClear={filters.clear}
+          />
+          <DataGrid<ModelItem>
+            // 两个标签各记各的列宽和页码；换标签时重新开始。
+            key={modelScope}
+            id={modelScope === "library" ? "models-library" : "model-configs"}
+            label={t("models_page.table_caption")}
+            fill
+            fitColumns
+            rows={filters.filtered}
+            columns={modelColumns}
+            rowKey={(row) => row.id}
+            loading={loading}
+            error={loadError}
+            onRetry={() => void loadModels({ force: true })}
+            // 条件就在表格上方的标签里，空状态只说没找到、给「清除」。
+            empty={
+              filters.active && models.length > 0
+                ? {
+                    title: t("models_page.no_results"),
+                    action: (
+                      <Button size="sm" onClick={filters.clear}>
+                        {t("common.grid_clear_filters")}
+                      </Button>
+                    ),
+                  }
+                : { title: t("models_page.no_model_data") }
+            }
+            selectable={canDeleteModels}
+            selectedKeys={selectedModelIds}
+            onSelectedKeysChange={setSelectedModelIds}
+            selectionActions={() => (
               <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => void loadModels({ force: true })}
-                disabled={loading || refreshing}
-                title={t("models_page.refresh")}
-                aria-label={t("models_page.refresh")}
+                variant="secondary-danger"
+                size="xs"
+                onClick={() => setBulkDeleteTargetIds(selectedModels.map((model) => model.id))}
+                disabled={deleting}
               >
-                <RefreshCw size={14} className={loading || refreshing ? "animate-spin" : ""} />
+                <Trash2 size={12} />
+                {t("models_page.delete_selected_models", { count: selectedModelCount })}
               </Button>
-            </div>
-          }
-        >
-          {modelGrid("model-configs")}
-        </Card>
+            )}
+          />
+        </>
       )}
+
+      <OwnersModal
+        open={ownersOpen}
+        owners={libraryOwners}
+        counts={ownerModelCounts}
+        selected={ownerFilter}
+        onClose={() => setOwnersOpen(false)}
+        onSelect={(owner) => {
+          setOwnerFilter(owner);
+          setOwnersOpen(false);
+        }}
+        onAdd={() => setOwnerForm(emptyOwnerForm)}
+        onEdit={(owner) => setOwnerForm(toOwnerFormState(owner))}
+        onDelete={setDeleteOwnerTarget}
+      />
 
       <ModelFormModal
         form={form}

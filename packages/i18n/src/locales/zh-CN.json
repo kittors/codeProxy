@@ -5316,6 +5316,11 @@
     }
   },
   "models_page": {
+    "auto_update": "自动更新",
+    "auto_update_off": "已关闭",
+    "auto_update_failed": "上次没成功",
+    "owners_desc": "维护归属下拉里的选项。点一行就按这个归属筛选列表。",
+    "price_locked": "手工定价",
     "title": "模型配置管理",
     "description": "维护由后端数据库持久化的模型 ID、描述、状态与计价规则。",
     "total_cost": "总费用 (USD)",
