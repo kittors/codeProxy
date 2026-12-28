@@ -505,3 +505,25 @@ test("1024 窄屏允许横向滚动，冻结列朝向滚动内容的一侧有柔
     opacity: "0",
   });
 });
+
+test("横着滚的时候，展开的详情钉在原处，一像素都不跟着动", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 720 });
+  await openRequestLogs(page);
+  await page.locator(".sn-tbl tbody .sn-exp").first().click();
+  const viewport = page.locator(".sn-tbl-sc").first();
+  const detail = page.locator(".sn-tbl-detail:not([hidden]) .sn-tbl-detail-in").first();
+  await expect(detail).toBeVisible();
+  const at = async (part: number) => {
+    await viewport.evaluate((node, share) => {
+      node.scrollLeft = (node.scrollWidth - node.clientWidth) * share;
+    }, part);
+    const box = await detail.boundingBox();
+    return [box?.x, box?.width];
+  };
+  const start = await at(0);
+  // 两头各取一点：以前格子自己的内边距会让它在刚滚开和快到头时各跳 16 像素。
+  for (const part of [0.03, 0.5, 0.97, 1]) expect(await at(part)).toEqual(start);
+  // 整个面板都在可视宽度里，右边不会被切掉一截。
+  const frame = await viewport.boundingBox();
+  expect(start[1]).toBeLessThanOrEqual((frame?.width ?? 0) + 0.5);
+});

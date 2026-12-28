@@ -3,13 +3,17 @@ import {
   advance,
   depthAt,
   fanRoom,
+  follow,
   leanOf,
+  LOOK,
   nearest,
   poseOf,
+  REST,
   SHOWN,
   turnBack,
   turnByPull,
   turnsAt,
+  viewAt,
   type Tag,
 } from "../deckMotion";
 
@@ -100,6 +104,40 @@ describe("what it looks like", () => {
     expect(up.tilt).toBeLessThan(0);
     expect(-up.tilt).toBeLessThan(down[2].tilt);
     expect(poseOf(tag(0, SHOWN + 3), 12).opacity).toBe(0);
+  });
+
+  test("the loose end recedes further with every tag behind, and gets less light", () => {
+    expect(poseOf(tag(0, 0), 12)).toMatchObject({ away: 0, dip: 0, shade: 0 });
+    const behind = [1, 2, 3, 4, 5].map((depth) => poseOf(tag(0, depth), 12));
+    for (const [index, pose] of behind.slice(1).entries()) {
+      expect(pose.away).toBeGreaterThan(behind[index].away);
+      expect(pose.dip).toBeGreaterThan(behind[index].dip);
+      expect(pose.shade).toBeGreaterThan(behind[index].shade);
+    }
+  });
+
+  test("the stack is seen from the side at rest and turns to face the pointer", () => {
+    const middle = viewAt(0, 0);
+    expect(middle.pitch).toBeLessThan(REST.pitch / 2);
+    expect(middle.yaw).toBeLessThan(REST.yaw / 2);
+    // 指着哪边，哪边往后退：右边是 yaw 变大，下边是 pitch 变小。
+    expect(viewAt(1, 0).yaw).toBeGreaterThan(middle.yaw);
+    expect(viewAt(0, 1).pitch).toBeLessThan(middle.pitch);
+    expect(viewAt(9, 9)).toEqual(viewAt(1, 1));
+  });
+
+  test("the view settles exactly where it was asked to", () => {
+    const spring = { at: REST.yaw, speed: 0 };
+    let frames = 0;
+    while (follow(spring, 1, LOOK, 1 / 60) && frames < 600) frames += 1;
+    expect(spring).toEqual({ at: 1, speed: 0 });
+    expect(frames).toBeLessThan(90);
+  });
+
+  test("a tag seen exactly edge-on behind the stack is not drawn", () => {
+    expect(poseOf(tag(0.75, 0), 12).opacity).toBeCloseTo(0);
+    expect(poseOf(tag(0.25, 0), 12).opacity).toBe(1);
+    expect(poseOf(tag(0.85, 0), 12).opacity).toBe(1);
   });
 
   test("neighbours lean to opposite sides, and each tag keeps its own lean", () => {
