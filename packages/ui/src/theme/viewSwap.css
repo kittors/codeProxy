@@ -1,14 +1,12 @@
-/* 整页换样子的过渡，起点和距离由 viewSwap.ts 写在根元素上。 */
+/*
+ * 整页换样子的过渡，起点和距离由 viewSwap.ts 写在根元素上。
+ * 过渡没播完时浏览器不把点击和手势交给页面（pointer-events 也改不了），所以别拖长。
+ */
 
 @property --cp-wipe-r {
   syntax: "<length>";
   inherits: false;
   initial-value: 0px;
-}
-
-/* 铺开的时候点击照常落到页面上。 */
-::view-transition {
-  pointer-events: none;
 }
 
 /* 换主题：旧画面不动，新画面从按下去的地方带着一圈柔边铺满。 */

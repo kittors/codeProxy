@@ -219,6 +219,8 @@ test("API Key Lookup: on a phone, pull down to read again and swipe the side she
   await expect(sheet.getByRole("button", { name: "Logout" })).toBeInViewport();
   await sheet.getByRole("button", { name: "Dark" }).tap();
   await expect(page.locator("html")).toHaveClass(/dark/);
+  // The browser swallows gestures while the new theme sweeps across the page.
+  await expect(page.locator("html")).not.toHaveAttribute("data-view-swap");
   await touch("touchStart", 600, 150);
   for (let x = 170; x <= 330; x += 20) await touch("touchMove", 600, x);
   await touch("touchEnd");
