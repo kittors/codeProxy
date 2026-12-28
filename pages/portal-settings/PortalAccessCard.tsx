@@ -10,8 +10,8 @@ import {
 import {
   Button,
   Callout,
+  Card,
   DialogIcon,
-  Modal,
   ScrollFade,
   Select,
   Skeleton,
@@ -26,7 +26,6 @@ import {
   KeyRound,
   RefreshCw,
   Undo2,
-  Users,
   UsersRound,
   Wallet,
 } from "@code-proxy/ui/icons";
@@ -40,6 +39,7 @@ import {
   withAllowed,
   type AccessDraft,
 } from "./accessDraft";
+import { CardActions } from "./CardActions";
 import { ResetFeedLine } from "./ResetFeedLine";
 
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
@@ -116,13 +116,8 @@ function RoleRail({
   );
 }
 
-export function PortalAccessDialog({
-  canWrite,
-  onClose,
-}: {
-  canWrite: boolean;
-  onClose: () => void;
-}) {
+/** 「门户功能」：哪个额度模板的用户，在门户和 Key 查询页能用哪些功能。 */
+export function PortalAccessCard({ canWrite }: { canWrite: boolean }) {
   const { t } = useTranslation();
   const { notify } = useToast();
   const [access, setAccess] = useState<PortalAccess | null>(null);
@@ -165,11 +160,13 @@ export function PortalAccessDialog({
     setSaving(true);
     setError("");
     try {
-      await portalAccessApi.update(change);
+      const next = await portalAccessApi.update(change);
+      setAccess(next);
+      setDraft(draftOf(next));
       notify({ type: "success", message: t("portal_desk.access.saved") });
-      onClose();
     } catch (reason) {
       setError(messageOf(reason));
+    } finally {
       setSaving(false);
     }
   };
@@ -195,30 +192,21 @@ export function PortalAccessDialog({
   const current = roles.find((item) => item.id === role) ?? roles[0];
 
   return (
-    <Modal
-      open
-      onClose={onClose}
+    <Card
       title={t("portal_desk.access.title")}
       description={t("portal_desk.access.desc")}
-      icon={<Users />}
-      size="lg"
-      dirty={change !== null}
-      footer={
-        <>
-          <Button onClick={onClose} disabled={saving}>
-            {t(canWrite ? "common.cancel" : "common.close")}
-          </Button>
-          {canWrite ? (
-            <Button
-              variant="primary"
-              loading={saving}
-              disabled={!change}
-              onClick={() => void save()}
-            >
-              {t("common.save")}
-            </Button>
-          ) : null}
-        </>
+      actions={
+        canWrite ? (
+          <CardActions
+            dirty={change !== null}
+            saving={saving}
+            onDiscard={() => {
+              if (access) setDraft(draftOf(access));
+              setError("");
+            }}
+            onSave={() => void save()}
+          />
+        ) : null
       }
     >
       <div className="space-y-4">
@@ -333,6 +321,6 @@ export function PortalAccessDialog({
           </div>
         ) : null}
       </div>
-    </Modal>
+    </Card>
   );
 }

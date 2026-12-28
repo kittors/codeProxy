@@ -11,6 +11,6 @@ export const billingRoute = {
   auth: true,
   layout: "dashboard",
   nav: { labelKey: "shell.nav_billing" },
-  requiredPermission: "tenant_settings.read",
+  requiredPermission: "billing.read",
   preload,
 };

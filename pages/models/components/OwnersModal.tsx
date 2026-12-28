@@ -8,6 +8,7 @@ import type { ModelOwnerPreset } from "../types";
 /** 归属管理：查、看各有多少模型、新建、改名、删除；点一行就按它筛列表。 */
 export function OwnersModal({
   open,
+  readOnly = false,
   owners,
   counts,
   selected,
@@ -18,6 +19,8 @@ export function OwnersModal({
   onDelete,
 }: {
   open: boolean;
+  /** 只能看和筛选，不能改。 */
+  readOnly?: boolean;
   owners: ModelOwnerPreset[];
   counts: ReadonlyMap<string, number>;
   selected: string;
@@ -62,10 +65,12 @@ export function OwnersModal({
             className="min-w-0 flex-1"
             startAdornment={<Search size={16} className="text-sn-label3" />}
           />
-          <Button variant="secondary" onClick={onAdd}>
-            <Plus size={16} />
-            {t("models_page.add_owner")}
-          </Button>
+          {readOnly ? null : (
+            <Button variant="secondary" onClick={onAdd}>
+              <Plus size={16} />
+              {t("models_page.add_owner")}
+            </Button>
+          )}
         </div>
         {visible.length === 0 ? (
           <EmptyState
@@ -103,7 +108,7 @@ export function OwnersModal({
                     })}
                   </span>
                 </button>
-                <div className="shrink-0">
+                <div className="shrink-0" hidden={readOnly}>
                   <GridRowActions
                     moreLabel={t("common.more_actions")}
                     actions={[

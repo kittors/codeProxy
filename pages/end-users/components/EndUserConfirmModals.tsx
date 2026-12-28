@@ -73,7 +73,7 @@ export function EndUserNewPasswordModal({
   );
 }
 
-/** 删除用户账号：不可恢复，红色；后果写明名下 Key 的去向。 */
+/** 删除门户用户：不可恢复，红色；后果写明名下 Key 的去向。 */
 export function EndUserDeleteModal({
   user,
   busy,
@@ -90,7 +90,7 @@ export function EndUserDeleteModal({
     <ConfirmModal
       open={Boolean(user)}
       onClose={onClose}
-      title={t("end_users.delete_title", { defaultValue: "删除用户账号" })}
+      title={t("end_users.delete_title", { defaultValue: "删除门户用户" })}
       description={t("end_users.delete_lead")}
       subject={<EndUserSubject user={user} />}
       consequences={[t("end_users.delete_consequence_keys")]}

@@ -27,6 +27,7 @@ import {
   writePersistedAuthSnapshot,
   type ManagementPrincipal,
 } from "@code-proxy/api-client";
+import { effectivePermissions } from "./effectivePermissions";
 import { legacyServicePrincipal } from "./legacyServiceMenus";
 import { shouldAdoptRotation } from "./authRotation";
 import {
@@ -651,7 +652,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
   );
 
   const permissions = useMemo(
-    () => new Set(principal?.permissions ?? (isLocalPreviewMode() ? ["*"] : [])),
+    () =>
+      principal ? effectivePermissions(principal) : new Set(isLocalPreviewMode() ? ["*"] : []),
     [principal],
   );
   const can = useCallback(

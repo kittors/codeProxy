@@ -270,6 +270,45 @@
   flex-direction: column;
 }
 
+/* 选项右边那列数字的表头：写明是什么数，点另一个就换着看、换着排。右边和数字对齐。 */
+.fb-rank {
+  display: flex;
+  height: var(--fb-row-h);
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.125rem;
+  padding: var(--sn-menu-pad) var(--sn-menu-pad) 0;
+}
+
+.fb-rank > button {
+  position: relative;
+  height: 1.5rem;
+  border-radius: var(--sn-r-md);
+  padding: 0 0.625rem;
+  color: var(--sn-label3);
+  font-size: var(--text-xs, 0.75rem);
+  transition:
+    background-color 140ms var(--sn-ease-out),
+    color 140ms var(--sn-ease-out);
+}
+
+.fb-rank > button::after {
+  position: absolute;
+  inset: -0.25rem 0;
+  content: "";
+}
+
+.fb-rank > button:hover {
+  color: var(--sn-label);
+}
+
+.fb-rank > button[aria-pressed="true"] {
+  background: var(--sn-fill-active);
+  color: var(--sn-label);
+  font-weight: 500;
+}
+
 .fb-list {
   min-height: 0;
   flex: 1;
@@ -386,6 +425,14 @@
   min-height: 2.25rem;
   border-radius: var(--sn-btn-r);
   padding: 0 0.875rem;
+}
+
+.fb-panel[data-stacked] .fb-rank {
+  padding: 0;
+}
+
+.fb-panel[data-stacked] .fb-rank > button {
+  height: 2rem;
 }
 
 .fb-panel[data-stacked] .fb-list {

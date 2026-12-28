@@ -52,6 +52,7 @@ export interface AuthFilesModalsProps {
   oauthExcludedEnabled: boolean;
   oauthConfig: ReturnType<typeof useAuthFilesOAuthConfig>;
   detail: ReturnType<typeof useAuthFilesDetailEditors>;
+  downloadAuthFile: (file: AuthFileItem) => Promise<void>;
   identityFingerprintEnabled: boolean;
   loadModelOwnerGroups: () => Promise<void>;
   modelOwnerGroupsLoading: boolean;
@@ -95,6 +96,7 @@ export function AuthFilesModals({
   oauthExcludedEnabled,
   oauthConfig,
   detail,
+  downloadAuthFile,
   identityFingerprintEnabled,
   loadModelOwnerGroups,
   modelOwnerGroupsLoading,
@@ -181,7 +183,7 @@ export function AuthFilesModals({
             : { ...detail.detailFile, identity_fingerprint_summary: undefined }
         }
         detailLoading={detail.detailLoading}
-        detailText={detail.detailText}
+        downloadAuthFile={downloadAuthFile}
         detailTab={detail.detailTab}
         setDetailOpen={detail.setDetailOpen}
         setDetailTab={detail.setDetailTab}

@@ -41,7 +41,8 @@ export function SharedProxiesSection({
 }: {
   entries: readonly SharedProxyEntry[];
   checkState: ProxyCheckState;
-  onCheck: (entry: SharedProxyEntry) => void;
+  /** 没有测试权限时不传，操作列就不出现。 */
+  onCheck?: (entry: SharedProxyEntry) => void;
   /** 出口熔断状态；后端不支持或节点关了熔断时不传，这一列就不显示。 */
   egress?: { listing: ProxyEgressListing; known: boolean };
 }) {
@@ -137,29 +138,33 @@ export function SharedProxiesSection({
           <p className="truncate text-xs text-sn-label2">{entry.description || "--"}</p>
         ),
       },
-      {
-        id: "actions",
-        header: t("proxies.actions"),
-        ...gridRowActionsColumn(1),
-        cell: (entry) => {
-          const checking = Boolean(checkState[entry.id]?.checking);
-          const label = t("proxies.check_label", { name: entry.name });
-          return (
-            <GridRowActions
-              actions={[
-                {
-                  key: "check",
-                  label,
-                  tooltip: entry.overridden ? t("proxies.shared_overridden_tooltip") : label,
-                  icon: checking ? <BusyIcon /> : <CheckCircle2 />,
-                  disabled: checking || entry.overridden,
-                  onClick: () => onCheck(entry),
-                },
-              ]}
-            />
-          );
-        },
-      },
+      ...(onCheck
+        ? [
+            {
+              id: "actions",
+              header: t("proxies.actions"),
+              ...gridRowActionsColumn(1),
+              cell: (entry: SharedProxyEntry) => {
+                const checking = Boolean(checkState[entry.id]?.checking);
+                const label = t("proxies.check_label", { name: entry.name });
+                return (
+                  <GridRowActions
+                    actions={[
+                      {
+                        key: "check",
+                        label,
+                        tooltip: entry.overridden ? t("proxies.shared_overridden_tooltip") : label,
+                        icon: checking ? <BusyIcon /> : <CheckCircle2 />,
+                        disabled: checking || entry.overridden,
+                        onClick: () => onCheck(entry),
+                      },
+                    ]}
+                  />
+                );
+              },
+            },
+          ]
+        : []),
     ],
     [checkState, egress, onCheck, t],
   );

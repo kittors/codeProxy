@@ -50,7 +50,7 @@ const GUARDED_PAGES: readonly GuardedPage[] = [
     },
   },
   {
-    name: "门户账号",
+    name: "门户用户",
     route: "/access/end-users",
     waitForReady: async (page) => {
       await expect(page.locator("tr[data-row-key]").first()).toBeVisible({ timeout: 15_000 });
@@ -185,7 +185,7 @@ test("守卫自证：进度条被 overflow-hidden 单元格垂直裁掉时必定
   expect(report.samples.vClip.some((item) => item.includes("进度条"))).toBe(true);
 });
 
-test("门户账号 1280×720：额度进度条不短于 45px 且左右缘对齐", async ({ page }) => {
+test("门户用户 1280×720：额度进度条不短于 45px 且左右缘对齐", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await setupPixelGridMocks(page, null);
   await page.goto("/#/access/end-users");
@@ -208,7 +208,7 @@ test("门户账号 1280×720：额度进度条不短于 45px 且左右缘对齐"
   expect(rightSpread).toBeLessThanOrEqual(0.5);
 });
 
-test("门户账号 1280×720：文字大小 1.2 时额度文字不裁且进度条对齐", async ({ page }) => {
+test("门户用户 1280×720：文字大小 1.2 时额度文字不裁且进度条对齐", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await setupPixelGridMocks(page, null, { textScale: 1.2 });
   await page.goto("/#/access/end-users");
@@ -241,7 +241,7 @@ test("门户账号 1280×720：文字大小 1.2 时额度文字不裁且进度�
   expect(result.rightSpread).toBeLessThanOrEqual(0.5);
 });
 
-test("门户账号 1280×720：文字大小 1.2 时消费列金额不裁", async ({ page }) => {
+test("门户用户 1280×720：文字大小 1.2 时消费列金额不裁", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await setupPixelGridMocks(page, null, { textScale: 1.2 });
   await page.goto("/#/access/end-users");

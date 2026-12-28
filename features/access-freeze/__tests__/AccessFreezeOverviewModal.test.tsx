@@ -105,7 +105,7 @@ describe("AccessFreezeOverviewModal", () => {
     await i18n.changeLanguage("zh-CN");
   });
 
-  test("lists every freeze in effect, including a key no portal account owns, by name where it can", async () => {
+  test("lists every freeze in effect, including a key no portal user owns, by name where it can", async () => {
     const overview = overviewOf([
       freeze(1, "end_user", "user-1"),
       freeze(2, "end_user", "user-gone"),
@@ -119,7 +119,7 @@ describe("AccessFreezeOverviewModal", () => {
     const rows = within(table).getAllByRole("row");
     expect(rows).toHaveLength(5);
     expect(rows[1]).toHaveTextContent("Alice / alice");
-    expect(rows[1]).toHaveTextContent("Portal account");
+    expect(rows[1]).toHaveTextContent("Portal user");
     expect(rows[1]).toHaveTextContent("Codex");
     expect(rows[1]).toHaveTextContent("gpt-6.1-sol");
     // An account that is no longer in the list is still told apart by its id.

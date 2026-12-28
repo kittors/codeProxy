@@ -19,6 +19,7 @@ import {
   Button,
   MaskToggleButton,
   PageHeader,
+  useLocalStorage,
   useSensitiveDataMasking,
   useToast,
   type GridFilters,
@@ -30,6 +31,7 @@ import {
   useRequestLogGridPrefs,
   DEFAULT_REQUEST_LOG_PAGE_SIZE,
   EMPTY_REQUEST_LOG_KEY_FACET,
+  REQUEST_LOG_FACET_RANK_KEY,
   RequestLogFilterBar,
   RequestLogGrid,
   RequestLogSummary,
@@ -42,17 +44,21 @@ import {
   buildStatusFacetOptions,
   guardFilterVisible,
   guardKindsOfFilter,
+  isRequestLogFacetRank,
   itemsCarryClientFields,
+  rankFacetOptions,
   readRequestLogKeyFacet,
   requestLogQueryFromFilters,
   toRequestLogsRow,
   type GuardFilterValue,
   type RequestLogClientsSupport,
   type RequestLogFacet,
+  type RequestLogFacetRank,
   type RequestLogKeyFacet,
   type RequestLogsRow,
   type TimeRange,
 } from "@features/request-log-viewer";
+import { useCan } from "@app/providers/useCan";
 import { ClearDatabaseLogsDialog, DEFAULT_CLEAR_OPTIONS } from "./ClearDatabaseLogsDialog";
 
 const DEFAULT_LOG_STATS: UsageLogsResponse["stats"] = {
@@ -73,6 +79,7 @@ type FilterOptions = {
   statuses: string[];
   client_names: string[];
   client_name_counts: Record<string, number>;
+  totals?: UsageLogsResponse["filters"]["totals"];
 };
 
 const EMPTY_FILTER_OPTIONS: FilterOptions = {
@@ -91,6 +98,7 @@ const readFilterOptions = (resp: UsageLogsResponse): FilterOptions => ({
   statuses: resp.filters?.statuses ?? ["success", "failed"],
   client_names: resp.filters?.client_names ?? [],
   client_name_counts: resp.filters?.client_name_counts ?? {},
+  totals: resp.filters?.totals,
 });
 
 const readStats = (resp: UsageLogsResponse): UsageLogsResponse["stats"] => ({
@@ -119,6 +127,10 @@ const DEFAULT_VIEW_SNAPSHOT = "request-logs";
  */
 export function RequestLogsPage() {
   const { t } = useTranslation();
+  const can = useCan();
+  const canClear = can("request_logs.delete");
+  // 错误详情也是从正文里读的，和输入、输出同一个权限。
+  const canReadContent = can("request_logs.content.read");
   const { notify } = useToast();
   const [masked, setMasked] = useSensitiveDataMasking();
 
@@ -203,20 +215,37 @@ export function RequestLogsPage() {
 
   const rows = useMemo<RequestLogsRow[]>(() => rawItems.map((item) => toRequestLogsRow(item)), [rawItems]);
 
-  const facetOptions = useMemo(
-    () => ({
-      identity: buildKeyFacetOptions(keyFacet, t),
-      model: buildModelFacetOptions(filterOptions.models),
-      channel: buildChannelFacetOptions(
-        filterOptions.channel_options.length > 0
-          ? filterOptions.channel_options
-          : filterOptions.channels.map((value) => ({ value, label: value })),
-      ),
-      agent: buildClientFacetOptions(filterOptions.client_names, filterOptions.client_name_counts, t),
-      status: buildStatusFacetOptions(filterOptions.statuses, t),
-    }),
-    [filterOptions, keyFacet, t],
+  const [storedRank, setFacetRank] = useLocalStorage<RequestLogFacetRank>(
+    REQUEST_LOG_FACET_RANK_KEY,
+    "requests",
   );
+  const facetRank = isRequestLogFacetRank(storedRank) ? storedRank : "requests";
+  const facetOptions = useMemo(() => {
+    const { totals } = filterOptions;
+    return {
+      identity: rankFacetOptions(buildKeyFacetOptions(keyFacet, t), totals?.api_key_ids, facetRank),
+      model: rankFacetOptions(
+        buildModelFacetOptions(filterOptions.models),
+        totals?.models,
+        facetRank,
+      ),
+      channel: rankFacetOptions(
+        buildChannelFacetOptions(
+          filterOptions.channel_options.length > 0
+            ? filterOptions.channel_options
+            : filterOptions.channels.map((value) => ({ value, label: value })),
+        ),
+        totals?.channels,
+        facetRank,
+      ),
+      agent: rankFacetOptions(
+        buildClientFacetOptions(filterOptions.client_names, filterOptions.client_name_counts, t),
+        totals?.client_names,
+        facetRank,
+      ),
+      status: buildStatusFacetOptions(filterOptions.statuses, t),
+    };
+  }, [facetRank, filterOptions, keyFacet, t]);
 
   const columns = useMemo(
     () =>
@@ -226,10 +255,10 @@ export function RequestLogsPage() {
         clients,
         now: loadedAt,
         facets: facetOptions,
-        onOpenContent: openContent,
-        onOpenError: openError,
+        onOpenContent: canReadContent ? openContent : undefined,
+        onOpenError: canReadContent ? openError : undefined,
       }),
-    [clients, facetOptions, loadedAt, masked, openContent, openError, t],
+    [canReadContent, clients, facetOptions, loadedAt, masked, openContent, openError, t],
   );
   const { containerRef: responsiveGridRef, prefs: responsivePrefs } = useRequestLogGridPrefs(
     REQUEST_LOG_GRID_IDS.page,
@@ -403,19 +432,21 @@ export function RequestLogsPage() {
               masked={masked}
               onToggle={() => setMasked((prev) => !prev)}
             />
-            <Button
-              variant="ghost-danger"
-              size="md"
-              onClick={() => {
-                setClearOptions(DEFAULT_CLEAR_OPTIONS);
-                setConfirmClearOpen(true);
-              }}
-              disabled={loading || clearingLogs}
-              aria-label={t("request_logs.clear_database_logs")}
-              title={t("request_logs.clear_database_logs")}
-            >
-              <Trash2 size={16} aria-hidden="true" />
-            </Button>
+            {canClear ? (
+              <Button
+                variant="ghost-danger"
+                size="md"
+                onClick={() => {
+                  setClearOptions(DEFAULT_CLEAR_OPTIONS);
+                  setConfirmClearOpen(true);
+                }}
+                disabled={loading || clearingLogs}
+                aria-label={t("request_logs.clear_database_logs")}
+                title={t("request_logs.clear_database_logs")}
+              >
+                <Trash2 size={16} aria-hidden="true" />
+              </Button>
+            ) : null}
             <RefreshButton
               // 刷新回到第一页：日志按时间倒序，新请求都在第一页。
               onClick={() => void fetchLogs(1, pageSize)}
@@ -433,6 +464,7 @@ export function RequestLogsPage() {
         facets={facets}
         prefs={responsivePrefs}
         onClear={clearFilters}
+        rank={filterOptions.totals && { value: facetRank, onChange: setFacetRank }}
         guard={
           guardVisible
             ? { value: guardFilter, kinds: guardFacet.kinds, onChange: setGuardFilter }
@@ -464,8 +496,8 @@ export function RequestLogsPage() {
           onClearFilters={clearFilters}
           prefs={responsivePrefs}
           masked={masked}
-          onOpenContent={openContent}
-          onOpenError={openError}
+          onOpenContent={canReadContent ? openContent : undefined}
+          onOpenError={canReadContent ? openError : undefined}
           page={currentPage}
           pageSize={pageSize}
           total={totalCount}

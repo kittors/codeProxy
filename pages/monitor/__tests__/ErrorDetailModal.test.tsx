@@ -326,7 +326,7 @@ describe("ErrorDetailModal", () => {
       expect(screen.queryByText("上游拒绝了这个请求")).not.toBeInTheDocument();
       const next = await screen.findByRole("region", { name: "接下来会怎样" });
       expect(next).toHaveTextContent("没有换号重试：上游拒绝的是请求本身。");
-      expect(next).toHaveTextContent("到「门户账号」页查看或解冻。");
+      expect(next).toHaveTextContent("到「门户用户」页查看或解冻。");
       expect(screen.getByText("上游 API 错误响应")).toBeInTheDocument();
     });
 
@@ -341,7 +341,7 @@ describe("ErrorDetailModal", () => {
       expect(await screen.findByText("这个账号对该上游的使用权限已冻结")).toBeInTheDocument();
       expect(screen.queryByText("上游要求付费或没有权限")).not.toBeInTheDocument();
       const next = await screen.findByRole("region", { name: "接下来会怎样" });
-      expect(next).toHaveTextContent("请求没有发往上游。冻结原因与解冻在「门户账号」页。");
+      expect(next).toHaveTextContent("请求没有发往上游。冻结原因与解冻在「门户用户」页。");
       expect(screen.getByText("网关的错误响应")).toBeInTheDocument();
     });
 

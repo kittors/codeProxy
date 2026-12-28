@@ -95,11 +95,14 @@ export function MenuFormDrawer({
   const { t } = useTranslation();
   const formRef = useRef<HTMLFormElement | null>(null);
   const creating = mode === "create";
-  const validation = useFormValidation(form, menuValidationSchema(form, menus, creating));
+  // 系统菜单的类型、地址和组件是面板的一部分：改了会打不开页面。其余字段仍可调整。
+  const systemMenu = !creating && Boolean(editing?.system_protected);
+  const validation = useFormValidation(
+    form,
+    menuValidationSchema(form, menus, creating, systemMenu),
+  );
   const { reset } = validation;
   const fields = menuFieldsFor(form.type);
-  // 系统内置菜单的类型由服务端锁定（其余字段仍可调整），这里同步禁用类型选择并说明原因。
-  const typeLocked = !creating && Boolean(editing?.system_protected);
   const prefix = parentPathPrefix(menus, form.parent_code || "");
 
   useEffect(() => {
@@ -110,7 +113,7 @@ export function MenuFormDrawer({
     setForm((current) => ({ ...current, ...patch }));
 
   const changeType = (type: MenuType) => {
-    if (typeLocked) return;
+    if (systemMenu) return;
     setForm((current) => {
       const next = { ...current, type };
       if (type === "directory") {
@@ -178,11 +181,11 @@ export function MenuFormDrawer({
             ariaLabel={t("identity_admin.menu_type")}
             columns={3}
             value={form.type}
-            disabled={typeLocked}
+            disabled={systemMenu}
             onChange={changeType}
             options={typeOptions}
           />
-          {typeLocked ? (
+          {systemMenu ? (
             <Callout tone="neutral" icon={<Lock />}>
               {t("identity_admin.menu_type_locked")}
             </Callout>
@@ -288,23 +291,31 @@ export function MenuFormDrawer({
           description={t("identity_admin.menu_section_route_desc")}
           icon={<Route />}
         >
+          {systemMenu && fields.path ? (
+            <Callout tone="neutral" icon={<Lock />}>
+              {t("identity_admin.menu_route_locked")}
+            </Callout>
+          ) : null}
           {fields.path || fields.component || fields.link ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {fields.path ? (
                 <FormField
                   label={t("identity_admin.route_address")}
-                  required
+                  required={!systemMenu}
                   description={
-                    form.type === "directory"
-                      ? t("identity_admin.menu_path_hint_directory")
-                      : prefix
-                        ? t("identity_admin.menu_path_hint_nested", { prefix })
-                        : t("identity_admin.menu_path_hint")
+                    systemMenu
+                      ? undefined
+                      : form.type === "directory"
+                        ? t("identity_admin.menu_path_hint_directory")
+                        : prefix
+                          ? t("identity_admin.menu_path_hint_nested", { prefix })
+                          : t("identity_admin.menu_path_hint")
                   }
                   error={validation.error("path")}
                 >
                   <TextInput
                     value={form.path}
+                    disabled={systemMenu}
                     aria-label={t("identity_admin.route_address")}
                     className="font-mono"
                     spellCheck={false}
@@ -324,11 +335,12 @@ export function MenuFormDrawer({
               {fields.component ? (
                 <FormField
                   label={t("identity_admin.page_component")}
-                  optional
-                  description={t("identity_admin.menu_component_hint")}
+                  optional={!systemMenu}
+                  description={systemMenu ? undefined : t("identity_admin.menu_component_hint")}
                 >
                   <TextInput
                     value={form.component}
+                    disabled={systemMenu}
                     aria-label={t("identity_admin.page_component")}
                     className="font-mono"
                     spellCheck={false}

@@ -13,6 +13,7 @@ import {
 } from "@code-proxy/ui";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { isRequestLogFacetRank, type RequestLogFacetRank } from "./requestLogFacetRank";
 import { guardFilterChoices, isGuardFilterValue, type GuardFilterValue } from "./requestLogGuard";
 import type { RequestLogsRow } from "./requestLogsRow";
 
@@ -46,6 +47,7 @@ export function RequestLogFilterBar({
   onFiltersChange,
   onClear,
   facets,
+  rank,
   guard,
   prefs,
   end,
@@ -56,6 +58,8 @@ export function RequestLogFilterBar({
   /** 一次清掉全部筛选（含循环保护）。 */
   onClear: () => void;
   facets: readonly RequestLogFacet[];
+  /** 选项右边写请求数还是费用；后端没给每一项的费用就不传。 */
+  rank?: { value: RequestLogFacetRank; onChange: (value: RequestLogFacetRank) => void };
   /** 循环保护的筛选；后端不支持或没有可筛的就不传（见 guardFilterVisible）。 */
   guard?: { value: GuardFilterValue; kinds: readonly string[]; onChange: (value: GuardFilterValue) => void };
   prefs: UseGridPreferencesResult;
@@ -71,10 +75,12 @@ export function RequestLogFilterBar({
     label: facet.label,
     values: optionsOf(filters, facet.columnId),
     onChange: (values) => pick(facet.columnId, values),
+    ranked: true,
     options: facet.options.map((option) => ({
       value: option.value,
       label: option.label,
       count: option.count,
+      countLabel: option.countLabel,
       icon: option.icon,
     })),
   }));
@@ -110,6 +116,19 @@ export function RequestLogFilterBar({
         </Tabs>
       }
       filters={fields}
+      rank={
+        rank && {
+          label: t("request_logs.rank_label"),
+          value: rank.value,
+          onChange: (value) => {
+            if (isRequestLogFacetRank(value)) rank.onChange(value);
+          },
+          options: [
+            { value: "requests", label: t("request_logs.rank_requests") },
+            { value: "cost", label: t("request_logs.rank_cost") },
+          ],
+        }
+      }
       end={
         <>
           {end}

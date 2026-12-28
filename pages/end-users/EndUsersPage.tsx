@@ -18,6 +18,7 @@ import {
   Card,
   CountBadge,
   DataGrid,
+  DocsLink,
   DataGridPagination,
   FilterBar,
   MaskToggleButton,
@@ -30,6 +31,7 @@ import {
 } from "@code-proxy/ui";
 import { PermissionGate } from "@app/providers/PermissionGate";
 import { useAuth } from "@app/providers/AuthProvider";
+import { useSplitPermissions } from "@app/providers/useCan";
 import {
   AccessFreezeDetailModal,
   AccessFreezeOverviewModal,
@@ -128,6 +130,7 @@ export function EndUsersPage() {
   const canWrite = can("end_users.write");
   const canReadApiKeys = can("api_keys.read");
   const canWriteApiKeys = can("api_keys.write");
+  const splitPermissions = useSplitPermissions();
   // 按上游的冻结要后端声明能力（面板会自动更新到旧后端），读它们要 end_users.read；后端没有数据库
   // （503）时整块界面不出现。它和账号状态的「已冻结」（status: locked，整个账号停用）不是一回事。
   const accessFreezes = useAccessFreezeOverview(capabilities.accessFreezes && can("end_users.read"));
@@ -368,7 +371,7 @@ export function EndUsersPage() {
         onViewAccessFreezes: freezeEnabled
           ? (user) => setFreezeSubject({ kind: "end_user", id: user.id, name: endUserLabel(user) })
           : undefined,
-        onConfigureBilling: can("tenant_settings.read")
+        onConfigureBilling: can("billing.read")
           ? (user) =>
               navigate(
                 `/access/billing?tab=bindings&target_kind=end_user&target_id=${encodeURIComponent(user.id)}`,
@@ -519,6 +522,7 @@ export function EndUsersPage() {
       <div data-page-fill="md" className="flex flex-1 flex-col">
         <PageHeader
           title={t("shell.nav_end_users")}
+          meta={<DocsLink page="admin/portal-users" />}
           description={t("access_policy.page_subtitle")}
           actions={
             <>
@@ -538,6 +542,7 @@ export function EndUsersPage() {
               ) : null}
               <EndUserSettingsMenu
                 canReadProfiles={can("api_key_profiles.read")}
+                canReadPortalSettings={can("tenant_settings.read")}
                 onOpenFreezes={
                   freezeEnabled && !hasFreezes ? () => setFreezesOpen(true) : undefined
                 }
@@ -680,8 +685,10 @@ export function EndUsersPage() {
         user={keysUser}
         catalog={catalog}
         canWrite={canWrite || can("api_keys.write")}
+        canReveal={can("api_keys.reveal")}
+        usageById={splitPermissions && capabilities.ownedKeyAdmin}
         onConfigureKeyBilling={
-          can("tenant_settings.read")
+          can("billing.read")
             ? (key) =>
                 navigate(
                   `/access/billing?tab=bindings&target_kind=api_key&target_id=${encodeURIComponent(key.id)}`,
@@ -689,12 +696,10 @@ export function EndUsersPage() {
             : undefined
         }
         onViewKeyUsage={(key, secret) => {
-          setUsageLabel(key.key_masked || key.name || t("api_keys_page.unnamed"));
-          usageView.openUsageView(
-            [secret],
-            key.name || t("api_keys_page.unnamed"),
-            key.name ? { [secret]: key.name } : undefined,
-          );
+          const name = key.name || t("api_keys_page.unnamed");
+          setUsageLabel(key.key_masked || name);
+          if (secret === null) usageView.openEndUserUsageView(key.end_user_id, name, { id: key.id, name });
+          else usageView.openUsageView([secret], name, key.name ? { [secret]: key.name } : undefined);
         }}
         onClose={() => {
           setKeysUser(null);

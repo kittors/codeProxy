@@ -11,6 +11,7 @@ import type {
   QuotaAutoRefreshMs,
 } from "@code-proxy/domain";
 import { AUTH_FILE_STATUS_FILTERS, normalizeProviderKey } from "@code-proxy/domain";
+import { useAuthFilePermissions } from "../hooks/useAuthFilePermissions";
 import { AuthFilesHeaderActions } from "./AuthFilesHeaderActions";
 import { AuthFilesSelectionToolbar } from "./AuthFilesSelectionToolbar";
 import { AuthFilesViewMenu } from "./AuthFilesViewMenu";
@@ -140,6 +141,7 @@ export function AuthFilesToolbar({
   onCardColumnsChange,
 }: AuthFilesToolbarProps) {
   const { t } = useTranslation();
+  const { canSelect } = useAuthFilePermissions();
   const filters: FilterField[] = [
     {
       id: "provider",
@@ -243,7 +245,7 @@ export function AuthFilesToolbar({
           <AuthFilesViewMenu
             cardColumns={filesViewMode === "cards" ? cardColumns : null}
             onCardColumnsChange={onCardColumnsChange}
-            selectable={selectableFilteredCount > 0 || selectedCount > 0}
+            selectable={canSelect && (selectableFilteredCount > 0 || selectedCount > 0)}
             allPageSelected={allPageSelected}
             onSelectPage={selectCurrentPage}
             pageCount={selectablePageCount}

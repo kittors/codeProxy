@@ -5,7 +5,9 @@ const { Page: ApiKeyLookupPage, preload: preloadApiKeyLookupPage } = preloadable
 );
 
 export const apiKeyLookupRoute = {
-  path: "/apikey-lookup",
+  path: "/portal",
+  // 已经发给用户的旧地址，付款完成后跳回来的也是它：一直保留。
+  redirects: [{ from: "/apikey-lookup", to: "/portal", keepSearch: true }],
   element: <ApiKeyLookupPage />,
   auth: false,
   layout: "none",

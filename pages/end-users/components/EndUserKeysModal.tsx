@@ -53,6 +53,8 @@ export function EndUserKeysModal({
   user,
   catalog,
   canWrite,
+  canReveal,
+  usageById,
   onViewKeyUsage,
   onConfigureKeyBilling,
   onClose,
@@ -60,8 +62,12 @@ export function EndUserKeysModal({
   user: EndUser | null;
   catalog: readonly ModelOption[];
   canWrite: boolean;
-  /** 打开一把 Key 的用量统计（父组件持有用量弹窗）。 */
-  onViewKeyUsage: (key: EndUserAPIKey, secret: string) => void;
+  /** 能不能取 Key 的明文；不能时不给「复制」。 */
+  canReveal: boolean;
+  /** 后端能按 Key 编号查用量：不必为了看用量去取一次明文。 */
+  usageById: boolean;
+  /** 打开一把 Key 的用量统计（父组件持有用量弹窗）。`secret` 只在旧后端上有。 */
+  onViewKeyUsage: (key: EndUserAPIKey, secret: string | null) => void;
   /** 可选：跳转到支付与收款页为单把 Key 配置付费套餐/收款码。 */
   onConfigureKeyBilling?: (key: EndUserAPIKey) => void;
   onClose: () => void;
@@ -269,6 +275,10 @@ export function EndUserKeysModal({
   };
 
   const viewUsage = async (key: EndUserAPIKey) => {
+    if (usageById) {
+      onViewKeyUsage(key, null);
+      return;
+    }
     setBusyKeyId(key.id);
     try {
       const plain = await resolveSecret(key);
@@ -369,7 +379,7 @@ export function EndUserKeysModal({
               extraColumns={keyColumns}
               actions={{
                 onViewUsage: (key) => void viewUsage(key),
-                onCopy: (key) => void owned.copy(key),
+                ...(canReveal ? { onCopy: (key: EndUserAPIKey) => void owned.copy(key) } : {}),
                 ...(canWrite
                   ? {
                       onToggleDisabled: (key: EndUserAPIKey) => void owned.toggleDisabled(key),

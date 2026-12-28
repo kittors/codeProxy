@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Plus, ShieldCheck, Trash2, UserRoundCog } from "@code-proxy/ui/icons";
+import { Copy, Plus, ShieldCheck, Trash2, UserRoundCog } from "@code-proxy/ui/icons";
 import {
   identityApi,
   type PermissionIdentity,
@@ -11,6 +11,7 @@ import {
   Button,
   GRID_WIDTH,
   DataGrid,
+  DocsLink,
   gridRowActionsColumn,
   GridRowActions,
   PageHeader,
@@ -20,6 +21,12 @@ import {
 } from "@code-proxy/ui";
 import { PermissionGate } from "@app/providers/PermissionGate";
 import { useAuth } from "@app/providers/AuthProvider";
+import {
+  SUPER_ADMIN_ROLE,
+  TENANT_ADMIN_ROLE,
+  sortRoles,
+  useRoleText,
+} from "@features/admin-roles";
 import { buildPermissionTree, PermissionTree } from "./PermissionTree";
 import {
   AssignRoleUsersModal,
@@ -28,8 +35,10 @@ import {
   RolePermissionsModal,
   type RoleForm,
 } from "./RoleDialogs";
-const hasProtectedRoleAssignments = (user: UserIdentity) =>
-  user.role_codes?.some((code) => code === "platform_super_admin" || code === "tenant_admin");
+import { usePermissionText } from "./permissionText";
+
+const isAdminRole = (code: string) => code === SUPER_ADMIN_ROLE || code === TENANT_ADMIN_ROLE;
+const hasProtectedRoleAssignments = (user: UserIdentity) => user.role_codes?.some(isAdminRole);
 
 export function RolesPage() {
   const { notify } = useToast();
@@ -43,7 +52,8 @@ export function RolesPage() {
   const [users, setUsers] = useState<UserIdentity[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [createOpen, setCreateOpen] = useState(false);
+  // 新建弹窗：null 表示没打开；from 是「复制一份再改」的那个角色。
+  const [creating, setCreating] = useState<{ from: RoleIdentity | null } | null>(null);
   const [permissionRole, setPermissionRole] = useState<RoleIdentity | null>(null);
   const [selectedPermissions, setSelectedPermissions] = useState<Set<string>>(new Set());
   const [userRole, setUserRole] = useState<RoleIdentity | null>(null);
@@ -51,6 +61,7 @@ export function RolesPage() {
   const [deleteRole, setDeleteRole] = useState<RoleIdentity | null>(null);
   const [busy, setBusy] = useState(false);
   const canUpdateRoles = can("tenant.roles.update");
+  const canCreateRoles = can("tenant.roles.create");
   const canDeleteRoles = can("tenant.roles.delete");
   const canReadUsers = can("tenant.users.read");
   const canAssignUsers = can("tenant.users.assign_roles") && canReadUsers && canUpdateRoles;
@@ -63,7 +74,7 @@ export function RolesPage() {
         identityApi.permissions(),
         canReadUsers ? identityApi.users() : Promise.resolve({ items: [] as UserIdentity[] }),
       ]);
-      setRoles(rolesResponse.items ?? []);
+      setRoles(sortRoles(rolesResponse.items ?? []));
       setPermissions(permissionsResponse.items ?? []);
       setUsers(usersResponse.items ?? []);
       setLoadError(null);
@@ -98,34 +109,18 @@ export function RolesPage() {
     [load, notify, t],
   );
 
-  const roleName = useCallback(
-    (role: RoleIdentity) =>
-      role.code === "platform_super_admin"
-        ? t("identity_admin.administrator_role")
-        : role.code === "tenant_admin"
-          ? t("identity_admin.tenant_administrator_role")
-          : role.name,
-    [t],
-  );
+  const { name: roleName, description: roleDescription } = useRoleText();
+  const {
+    label: permissionLabel,
+    resource: resourceLabel,
+    risk: permissionRisk,
+  } = usePermissionText();
 
   const userName = useCallback(
     (user: UserIdentity) =>
       user.role_codes?.includes("platform_super_admin")
         ? t("identity_admin.super_administrator")
         : user.display_name,
-    [t],
-  );
-
-  const permissionLabel = useCallback(
-    (permission: PermissionIdentity) =>
-      t("identity_admin.permission_label", {
-        action: t(`identity_admin.permission_actions.${permission.action}`, {
-          defaultValue: permission.action,
-        }),
-        resource: t(`identity_admin.permission_resources.${permission.resource}`, {
-          defaultValue: permission.resource,
-        }),
-      }),
     [t],
   );
 
@@ -143,12 +138,6 @@ export function RolesPage() {
     [t],
   );
 
-  const resourceLabel = useCallback(
-    (resource: string) =>
-      t(`identity_admin.permission_resources.${resource}`, { defaultValue: resource }),
-    [t],
-  );
-
   const permissionTreeNodes = useMemo(
     () =>
       buildPermissionTree({
@@ -156,9 +145,28 @@ export function RolesPage() {
         permissions: availablePermissions,
         menuLabel,
         permissionLabel,
+        permissionRisk,
         resourceLabel,
       }),
-    [availablePermissions, menuLabel, permissionLabel, principal?.menus, resourceLabel],
+    [
+      availablePermissions,
+      menuLabel,
+      permissionLabel,
+      permissionRisk,
+      principal?.menus,
+      resourceLabel,
+    ],
+  );
+
+  /** 复制某个角色时带得过去的权限：新角色只能放租户权限，而且不能超过操作者自己有的。 */
+  const copyablePermissions = useCallback(
+    (role: RoleIdentity) => {
+      const tenantCodes = new Set(
+        permissions.filter((item) => item.scope === "tenant").map((item) => item.code),
+      );
+      return role.permissions.filter((code) => tenantCodes.has(code) && can(code));
+    },
+    [can, permissions],
   );
 
   const assignedUserCount = useMemo(() => {
@@ -171,15 +179,20 @@ export function RolesPage() {
     return counts;
   }, [users]);
 
+  const openPermissions = useCallback((role: RoleIdentity) => {
+    setPermissionRole(role);
+    setSelectedPermissions(new Set(role.permissions));
+  }, []);
+
   const columns = useMemo<DataGridColumn<RoleIdentity>[]>(
     () => [
       {
         id: "role",
         skeleton: "two-line",
         header: t("identity_admin.roles"),
-        width: 256,
+        width: 420,
         cell: (role) => (
-          <div className="min-w-0">
+          <div className="min-w-0 py-1">
             <div className="flex items-center gap-2">
               <span className="truncate font-medium text-sn-label">{roleName(role)}</span>
               {/* 「受保护」是角色的属性说明：简约风格是中性淡底标签，多彩风格是蓝色淡底。 */}
@@ -189,7 +202,9 @@ export function RolesPage() {
                 </Tag>
               ) : null}
             </div>
-            <div className="truncate text-xs text-sn-label3">{role.code}</div>
+            <div className="line-clamp-2 text-xs whitespace-normal text-sn-label3">
+              {roleDescription(role)}
+            </div>
           </div>
         ),
       },
@@ -227,7 +242,9 @@ export function RolesPage() {
       {
         id: "actions",
         header: t("identity_admin.actions"),
-        ...gridRowActionsColumn(1 + (canAssignUsers ? 1 : 0) + (canDeleteRoles ? 1 : 0)),
+        ...gridRowActionsColumn(
+          1 + (canCreateRoles ? 1 : 0) + (canAssignUsers ? 1 : 0) + (canDeleteRoles ? 1 : 0),
+        ),
         cell: (role) => (
           <GridRowActions
             actions={[
@@ -238,21 +255,23 @@ export function RolesPage() {
                     ? t("identity_admin.view_permissions")
                     : t("identity_admin.edit_permissions"),
                 icon: <ShieldCheck />,
-                onClick: () => {
-                  setPermissionRole(role);
-                  setSelectedPermissions(new Set(role.permissions));
-                },
+                onClick: () => openPermissions(role),
+              },
+              {
+                key: "copy",
+                label: t("identity_admin.copy_role"),
+                icon: <Copy />,
+                visible: canCreateRoles,
+                onClick: () => setCreating({ from: role }),
               },
               {
                 key: "users",
                 label: t("identity_admin.assign_users"),
                 icon: <UserRoundCog />,
                 visible: canAssignUsers,
-                // 只有租户角色能分配用户：别的行这个位置留空，删除按钮和别的行对齐。
-                unavailable: role.scope !== "tenant",
-                disabled: role.system_protected,
+                // 两个管理员角色不能在这里成批加减人：位置留空，删除按钮和别的行对齐。
+                unavailable: role.scope !== "tenant" || isAdminRole(role.code),
                 onClick: () => {
-                  if (role.system_protected) return;
                   setUserRole(role);
                   setSelectedUsers(
                     new Set(users.filter((user) => user.role_ids?.includes(role.id)).map((user) => user.id)),
@@ -273,15 +292,33 @@ export function RolesPage() {
         ),
       },
     ],
-    [assignedUserCount, canAssignUsers, canDeleteRoles, canUpdateRoles, roleName, t, users],
+    [
+      assignedUserCount,
+      canAssignUsers,
+      canCreateRoles,
+      canDeleteRoles,
+      canUpdateRoles,
+      openPermissions,
+      roleDescription,
+      roleName,
+      t,
+      users,
+    ],
   );
 
-  const createRole = async (form: RoleForm) => {
-    const success = await run(
-      () => identityApi.createRole({ ...form, permissions: [] }),
-      t("identity_admin.role_created"),
-    );
-    if (success) setCreateOpen(false);
+  const createRole = async ({ startFrom, ...form }: RoleForm) => {
+    const source = roles.find((role) => role.id === startFrom);
+    let created: RoleIdentity | null = null;
+    const success = await run(async () => {
+      created = await identityApi.createRole({
+        ...form,
+        permissions: source ? copyablePermissions(source) : [],
+      });
+    }, t("identity_admin.role_created"));
+    if (!success) return;
+    setCreating(null);
+    // 新角色还得挑权限才有用，直接带到下一步，不用回列表里再找它。
+    if (created && canUpdateRoles) openPermissions(created);
   };
 
   const savePermissions = async () => {
@@ -299,7 +336,7 @@ export function RolesPage() {
   };
 
   const saveUsers = async () => {
-    if (!userRole || userRole.system_protected) return;
+    if (!userRole) return;
     const success = await run(
       () => identityApi.replaceRoleUsers(userRole.id, [...selectedUsers], userRole.version),
       t("identity_admin.role_users_saved"),
@@ -313,10 +350,11 @@ export function RolesPage() {
       <div className="flex min-h-0 flex-1 flex-col">
         <PageHeader
           title={t("shell.nav_roles")}
+          meta={<DocsLink page="admin/roles" />}
           description={t("identity_admin.roles_description")}
           actions={
             <PermissionGate permission="tenant.roles.create">
-              <Button variant="primary" onClick={() => setCreateOpen(true)}>
+              <Button variant="primary" onClick={() => setCreating({ from: null })}>
                 <Plus size={16} />
                 {t("identity_admin.new_role")}
               </Button>
@@ -342,10 +380,16 @@ export function RolesPage() {
       </div>
 
       <CreateRoleModal
-        open={createOpen}
+        open={creating !== null}
+        from={creating?.from ?? null}
+        roles={roles}
+        roleName={roleName}
+        roleDescription={roleDescription}
+        isPartialCopy={(role) => copyablePermissions(role).length < role.permissions.length}
+        editsNext={canUpdateRoles}
         busy={busy}
         onSubmit={(form) => void createRole(form)}
-        onClose={() => setCreateOpen(false)}
+        onClose={() => setCreating(null)}
       />
 
       <RolePermissionsModal

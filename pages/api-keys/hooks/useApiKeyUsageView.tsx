@@ -277,15 +277,26 @@ export function useApiKeyUsageView() {
     [resetUsageViewState],
   );
 
-  /** 查看一个门户账号名下全部 Key 的用量（后端 end_user_id 过滤）。 */
+  /**
+   * 查看一个门户用户名下全部 Key 的用量（后端 end_user_id 过滤）。给了 `key` 就先只看这一把：
+   * 按编号选，不用取它的明文，没有「看 Key 明文」权限的人也能看用量。
+   */
   const openEndUserUsageView = useCallback(
-    (endUserId: string, name: string) => {
+    (endUserId: string, name: string, key?: { id: string; name: string }) => {
       const id = endUserId.trim();
       if (!id) return;
       resetUsageViewState();
       setUsageViewKeys([]);
       setUsageEndUserId(id);
       setUsageViewName(name);
+      if (!key) return;
+      setUsageKeyQuery(key.id);
+      setUsageFilterOptions({
+        keyFacet: { byId: true, values: [key.id], names: { [key.id]: key.name }, counts: {} },
+        channels: [],
+        channel_options: [],
+        models: [],
+      });
     },
     [resetUsageViewState],
   );

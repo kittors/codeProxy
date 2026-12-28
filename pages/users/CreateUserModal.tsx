@@ -7,10 +7,9 @@ import {
   FormField,
   FormSection,
   Modal,
-  MultiSelect,
   TextInput,
+  rules,
   useFormValidation,
-  type MultiSelectOption,
 } from "@code-proxy/ui";
 import { displayNameRules, passwordRules, usernameRules } from "@features/identity-rules";
 import {
@@ -21,6 +20,7 @@ import {
   utf8ByteLength,
   type CreateUserForm,
   type PasswordMode,
+  type RoleOption,
 } from "./userForm";
 
 const FORM_ID = "create-user-form";
@@ -44,7 +44,7 @@ export function CreateUserModal({
   busy: boolean;
   /** 有读取并分配角色的权限时才显示角色分区。 */
   showRoles: boolean;
-  roleOptions: MultiSelectOption[];
+  roleOptions: RoleOption[];
   /** 返回服务端给出的密码策略错误（没有则 null），显示在密码框下。 */
   onSubmit: (form: CreateUserForm) => Promise<string | null>;
   onClose: () => void;
@@ -55,11 +55,16 @@ export function CreateUserModal({
   const focusPasswordRef = useRef(false);
   const [form, setForm] = useState<CreateUserForm>(emptyCreateUserForm);
   const [serverPasswordError, setServerPasswordError] = useState<string | null>(null);
+  const mustPickRole = showRoles && roleOptions.length > 0;
   const validation = useFormValidation(form, {
     username: usernameRules,
     displayName: displayNameRules,
     // 自动生成时密码由服务端产生，不校验这一项。
     password: form.passwordMode === "manual" ? passwordRules : undefined,
+    // 一个角色都没有的人登录后什么都看不到，所以能选就必须选。
+    roleIds: mustPickRole
+      ? [rules.custom<string[]>((roleIds) => roleIds.length > 0 || "role_required")]
+      : undefined,
   });
   const { reset } = validation;
 
@@ -221,21 +226,19 @@ export function CreateUserModal({
           >
             <FormField
               label={t("identity_admin.roles")}
-              optional
+              required={mustPickRole}
               description={
                 roleOptions.length
                   ? t("identity_admin.user_roles_hint")
                   : t("identity_admin.user_roles_none_assignable")
               }
+              error={validation.error("roleIds")}
             >
-              {/* MultiSelect 默认把「空」读作「全部」（为模型筛选设计）；这里空就是不分配角色。 */}
-              <MultiSelect
+              <ChoiceCards
+                columns={1}
+                value={form.roleIds[0] ?? ""}
                 options={roleOptions}
-                value={form.roleIds}
-                emptyLabel={t("identity_admin.no_role")}
-                selectAllLabel={t("identity_admin.no_role")}
-                disabled={roleOptions.length === 0}
-                onChange={(roleIds) => update({ roleIds })}
+                onChange={(roleId) => update({ roleIds: [roleId] })}
               />
             </FormField>
           </FormSection>

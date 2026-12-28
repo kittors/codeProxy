@@ -213,10 +213,10 @@ describe("AccessFreezeDetailModal", () => {
     expect(within(dialog).queryByRole("button", { name: "Release" })).toBeNull();
   });
 
-  test("a key no portal account owns is asked for as a key, and says the key itself is frozen", async () => {
+  test("a key no portal user owns is asked for as a key, and says the key itself is frozen", async () => {
     renderModal({ subject: { kind: "api_key", id: "key-9", name: "Key 0123abcd" } });
     const dialog = await screen.findByRole("dialog", { name: "Upstream freezes · Key 0123abcd" });
-    expect(within(dialog).getByText(/No portal account owns this key/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/No portal user owns this key/)).toBeInTheDocument();
     await waitFor(() =>
       expect(mocks.list).toHaveBeenCalledWith({
         status: "all",

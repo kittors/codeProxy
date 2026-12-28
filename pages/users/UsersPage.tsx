@@ -7,6 +7,7 @@ import {
   Button,
   GRID_WIDTH,
   DataGrid,
+  DocsLink,
   SecretRevealModal,
   gridRowActionsColumn,
   GridRowActions,
@@ -18,6 +19,13 @@ import {
 } from "@code-proxy/ui";
 import { PermissionGate } from "@app/providers/PermissionGate";
 import { useAuth } from "@app/providers/AuthProvider";
+import {
+  SUPER_ADMIN_ROLE,
+  SYSTEM_USER_ID,
+  TENANT_ADMIN_ROLE,
+  sortRoles,
+  useRoleText,
+} from "@features/admin-roles";
 import { resolvePasswordApiError } from "@features/password-policy";
 import { CreateUserModal } from "./CreateUserModal";
 import {
@@ -26,9 +34,12 @@ import {
   ResetPasswordModal,
   SetRolesModal,
 } from "./UserDialogs";
-import { normalizeUsername, type CreateUserForm } from "./userForm";
+import { normalizeUsername, type CreateUserForm, type RoleOption } from "./userForm";
 
-const isTenantAdmin = (user: UserIdentity) => user.role_codes?.includes("tenant_admin");
+const isTenantAdmin = (user: UserIdentity) => user.role_codes?.includes(TENANT_ADMIN_ROLE);
+const isPlatformAdmin = (user: UserIdentity) => user.role_codes?.includes(SUPER_ADMIN_ROLE);
+/** 建库时写进去的显示名（identity.EnsureBootstrap）；没被改过就按界面语言显示。 */
+const DEFAULT_ADMIN_DISPLAY_NAME = "Super Administrator";
 
 export function UsersPage() {
   const { notify } = useToast();
@@ -60,7 +71,7 @@ export function UsersPage() {
       const usersResponse = await identityApi.users();
       setUsers(usersResponse.items ?? []);
       if (canReadRoles) {
-        setRoles((await identityApi.roles()).items ?? []);
+        setRoles(sortRoles((await identityApi.roles()).items ?? []));
       } else {
         setRoles([]);
       }
@@ -75,35 +86,22 @@ export function UsersPage() {
 
   useEffect(() => void load(), [load]);
 
-  const assignableRoles = useMemo(
+  const { name: roleName, description: roleDescription } = useRoleText();
+  // 只列操作者自己权限盖得住的角色，和后端 ensureRolesDelegable 同一条规则。
+  const roleOptions = useMemo<RoleOption[]>(
     () =>
-      roles.filter(
-        (role) =>
-          role.scope === "tenant" && role.permissions.every((permission) => can(permission)),
-      ),
-    [can, roles],
+      roles
+        .filter((role) => role.permissions.every((permission) => can(permission)))
+        .map((role) => ({
+          value: role.id,
+          label: roleName(role),
+          description: roleDescription(role),
+        })),
+    [can, roleDescription, roleName, roles],
   );
   const roleNames = useMemo(
-    () =>
-      new Map(
-        roles.map((role) => [
-          role.id,
-          role.code === "platform_super_admin"
-            ? t("identity_admin.administrator_role")
-            : role.code === "tenant_admin"
-              ? t("identity_admin.tenant_administrator_role")
-              : role.name,
-        ]),
-      ),
-    [roles, t],
-  );
-  const roleOptions = useMemo(
-    () =>
-      assignableRoles.map((role) => ({
-        value: role.id,
-        label: roleNames.get(role.id) ?? role.name,
-      })),
-    [assignableRoles, roleNames],
+    () => new Map(roles.map((role) => [role.id, roleName(role)])),
+    [roleName, roles],
   );
 
   const run = useCallback(
@@ -138,34 +136,42 @@ export function UsersPage() {
 
   const userName = useCallback(
     (user: UserIdentity) =>
-      user.role_codes?.includes("platform_super_admin")
+      isPlatformAdmin(user) && user.display_name === DEFAULT_ADMIN_DISPLAY_NAME
         ? t("identity_admin.super_administrator")
         : user.display_name,
     [t],
   );
 
+  const actorIsPlatformAdmin = Boolean(principal?.platform_admin);
+  /** 谁都不能动自己和系统自带的管理员；别的平台管理员只有平台管理员能动。 */
   const isProtected = useCallback(
     (user: UserIdentity) =>
-      user.id === principal?.user.id || user.role_codes?.includes("platform_super_admin"),
-    [principal?.user.id],
-  );
-  const cannotAssignRoles = useCallback(
-    (user: UserIdentity) => isProtected(user) || isTenantAdmin(user),
-    [isProtected],
+      user.id === principal?.user.id ||
+      user.id === SYSTEM_USER_ID ||
+      Boolean(isPlatformAdmin(user) && !actorIsPlatformAdmin),
+    [actorIsPlatformAdmin, principal?.user.id],
   );
   const cannotDelete = useCallback(
-    (user: UserIdentity) => isProtected(user) || isTenantAdmin(user),
+    (user: UserIdentity) => isProtected(user) || Boolean(isTenantAdmin(user)),
     [isProtected],
   );
-  /** 角色为什么改不了（与 cannotAssignRoles 同一组条件），弹窗里直接告诉用户。 */
-  const rolesLockedReason = (user: UserIdentity | null) => {
-    if (!user || !cannotAssignRoles(user)) return null;
-    if (user.id === principal?.user.id) return t("identity_admin.roles_locked_self");
-    if (user.role_codes?.includes("platform_super_admin")) {
-      return t("identity_admin.roles_locked_super_admin");
-    }
-    return t("identity_admin.roles_locked_tenant_admin");
-  };
+  /** 角色为什么改不了，弹窗里直接告诉操作者；null 表示可以改。 */
+  const rolesLockedReason = useCallback(
+    (user: UserIdentity | null) => {
+      if (!user) return null;
+      if (user.id === principal?.user.id) return t("identity_admin.roles_locked_self");
+      if (user.id === SYSTEM_USER_ID) return t("identity_admin.roles_locked_system_user");
+      if (isPlatformAdmin(user) && !actorIsPlatformAdmin) {
+        return t("identity_admin.roles_locked_super_admin");
+      }
+      if (isTenantAdmin(user)) return t("identity_admin.roles_locked_tenant_admin");
+      const assignable = new Set(roleOptions.map((option) => option.value));
+      return (user.role_ids ?? []).every((id) => assignable.has(id))
+        ? null
+        : t("identity_admin.roles_locked_stronger");
+    },
+    [actorIsPlatformAdmin, principal?.user.id, roleOptions, t],
+  );
 
   const columns = useMemo<DataGridColumn<UserIdentity>[]>(
     () => [
@@ -244,7 +250,11 @@ export function UsersPage() {
                 <Tag key={label}>{label}</Tag>
               ))}
               {!labels.length && !user.role_codes?.length ? (
-                <span className="text-sn-label3">{t("identity_admin.no_role")}</span>
+                // 没有角色的人登录后什么都看不到，多半是漏配，不能写得像一个正常状态。
+                <span className="text-sn-warning">
+                  {t("identity_admin.no_role")}
+                  <span className="block text-xs">{t("identity_admin.no_role_hint")}</span>
+                </span>
               ) : null}
             </div>
           );
@@ -267,7 +277,6 @@ export function UsersPage() {
         ),
         cell: (user) => {
           const protectedUser = isProtected(user);
-          const rolesDisabled = cannotAssignRoles(user);
           const deleteDisabled = cannotDelete(user);
           return (
             <GridRowActions
@@ -277,11 +286,9 @@ export function UsersPage() {
                   label: t("identity_admin.set_roles"),
                   icon: <Shield />,
                   visible: canAssignRoles,
-                  disabled: rolesDisabled || busy || !canReadRoles,
-                  onClick: () => {
-                    if (cannotAssignRoles(user)) return;
-                    setRolesUser(user);
-                  },
+                  // 改不了的人也能点开：弹窗里写着原因，灰掉的按钮说不清为什么。
+                  disabled: busy || !canReadRoles,
+                  onClick: () => setRolesUser(user),
                 },
                 {
                   key: "reset-password",
@@ -314,7 +321,6 @@ export function UsersPage() {
       canDeleteUsers,
       canReadRoles,
       canResetPassword,
-      cannotAssignRoles,
       cannotDelete,
       i18n.language,
       isProtected,
@@ -372,7 +378,7 @@ export function UsersPage() {
   };
 
   const submitRoles = async (roleIds: string[]) => {
-    if (!rolesUser || cannotAssignRoles(rolesUser)) return;
+    if (!rolesUser || rolesLockedReason(rolesUser)) return;
     const success = await run(
       () => identityApi.assignUserRoles(rolesUser.id, roleIds),
       t("identity_admin.roles_saved"),
@@ -386,6 +392,7 @@ export function UsersPage() {
       <div className="flex min-h-0 flex-1 flex-col">
         <PageHeader
           title={t("shell.nav_users")}
+          meta={<DocsLink page="admin/roles" />}
           description={t("identity_admin.users_description")}
           actions={
             <PermissionGate permission="tenant.users.create">

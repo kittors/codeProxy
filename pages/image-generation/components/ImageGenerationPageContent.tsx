@@ -15,6 +15,7 @@ import {
   TabsTrigger,
   type DataGridColumn,
 } from "@code-proxy/ui";
+import { useCan } from "@app/providers/useCan";
 import { useImageGenerationChannels } from "../hooks/useImageGenerationChannels";
 import { VISIBLE_ENDPOINT_DOCS, type EndpointDoc, type SpecRow } from "./apiDocs";
 import { ImageGenerationTestModal } from "./ImageGenerationTestModal";
@@ -31,6 +32,7 @@ export function ImageGenerationPage() {
   } = useImageGenerationChannels();
 
   const [testOpen, setTestOpen] = useState(false);
+  const canTest = useCan()("image_generation.test");
 
   const disabled = !channelsLoading && availableChannels.length === 0;
   const activeDoc = useMemo(
@@ -49,15 +51,17 @@ export function ImageGenerationPage() {
         title={t("shell.nav_image_generation")}
         description={t("image_generation.call_description")}
         actions={
-          <Button
-            variant="primary"
-            size="md"
-            onClick={openTest}
-            disabled={channelsLoading || disabled}
-            aria-busy={channelsLoading}
-          >
-            {t("image_generation.open_test_button")}
-          </Button>
+          canTest ? (
+            <Button
+              variant="primary"
+              size="md"
+              onClick={openTest}
+              disabled={channelsLoading || disabled}
+              aria-busy={channelsLoading}
+            >
+              {t("image_generation.open_test_button")}
+            </Button>
+          ) : null
         }
       />
 

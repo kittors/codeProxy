@@ -16,7 +16,8 @@ export function LogsHeaderActions({
   empty: boolean;
   onRefresh: () => void;
   onDownload: () => void;
-  onClear: () => void;
+  /** 没有清除权限时不传，按钮也就不出现。 */
+  onClear?: () => void;
 }) {
   const { t } = useTranslation();
   return (
@@ -32,15 +33,17 @@ export function LogsHeaderActions({
           >
             <Download size={16} aria-hidden="true" />
           </Button>
-          <Button
-            variant="ghost"
-            onClick={onClear}
-            disabled={busy}
-            aria-label={t("logs_page.clear")}
-            title={t("logs_page.clear")}
-          >
-            <Trash2 size={16} aria-hidden="true" />
-          </Button>
+          {onClear ? (
+            <Button
+              variant="ghost"
+              onClick={onClear}
+              disabled={busy}
+              aria-label={t("logs_page.clear")}
+              title={t("logs_page.clear")}
+            >
+              <Trash2 size={16} aria-hidden="true" />
+            </Button>
+          ) : null}
         </>
       ) : null}
       <RefreshButton

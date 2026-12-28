@@ -228,7 +228,7 @@ describe("ApiKeyLookupPage", () => {
     expect(screen.getByTestId("apikey-lookup-header").textContent).toContain("CliRelay");
     expect(within(landing).getByRole("heading", { level: 1 })).toHaveTextContent("See what is left of your quota");
     // 只有一把 Key 的人有自己的入口。
-    expect(within(landing).getByRole("link", { name: "Only have a key?" })).toHaveAttribute("href", "/apikey-usage");
+    expect(within(landing).getByRole("link", { name: "Only have a key?" })).toHaveAttribute("href", "/key");
     await signIn();
 
     await waitFor(() => {
@@ -288,7 +288,7 @@ describe("ApiKeyLookupPage", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  test("portal account usage ignores a stale stored secret and does not expose set-default", async () => {
+  test("portal user usage ignores a stale stored secret and does not expose set-default", async () => {
     const { portalApi } = await import("@code-proxy/api-client");
     window.sessionStorage.setItem("apiKeyLookup.lastApiKey.v1", "sk-stale-empty-key");
     vi.mocked(portalApi.loadSession).mockReturnValue({
@@ -1067,7 +1067,7 @@ describe("ApiKeyLookupPage", () => {
     expect(window.sessionStorage.getItem("apiKeyLookup.chartCache.v1")).toBeNull();
   });
 
-  test("keeps warm account chart cache when switching portal accounts", async () => {
+  test("keeps warm account chart cache when switching portal users", async () => {
     const { portalApi } = await import("@code-proxy/api-client");
     const accountA = {
       accountKey: "http://relay.test\0u-a",

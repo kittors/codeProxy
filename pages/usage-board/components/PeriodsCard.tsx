@@ -15,7 +15,6 @@ import {
   Tag,
   usePaged,
 } from "@code-proxy/ui";
-import { RotateCcw } from "@code-proxy/ui/icons";
 import { formatRelativeTime } from "@features/pool-capacity";
 import { laneWindows } from "../model/board";
 import { LANE_SORTS, sortAccounts, type LaneSort } from "../model/filter";
@@ -136,10 +135,6 @@ function Legend() {
       <li className="flex items-center gap-1.5">
         <span aria-hidden="true" className="ub-key-now" />
         {t("usage_board.periods.legend_now")}
-      </li>
-      <li className="flex items-center gap-1.5">
-        <RotateCcw size={12} aria-hidden="true" />
-        {t("usage_board.early")}
       </li>
     </ul>
   );

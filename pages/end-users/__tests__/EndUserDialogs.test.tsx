@@ -118,11 +118,11 @@ function renderEditor({
       />
     </MemoryRouter>,
   );
-  return screen.getByRole("dialog", { name: "Edit user account" });
+  return screen.getByRole("dialog", { name: "Edit portal user" });
 }
 
 const openSection = async (dialog: HTMLElement, name: string) =>
-  userEvent.click(within(dialog).getByRole("tab", { name: new RegExp(name) }));
+  userEvent.click(within(dialog).getByRole("tab", { name: new RegExp(`${name}(?! source)`) }));
 
 describe("end-user dialogs", () => {
   beforeEach(async () => {
@@ -132,14 +132,14 @@ describe("end-user dialogs", () => {
   test("create: display name is required and a typed password must meet the policy", async () => {
     const onSubmit = vi.fn();
     render(<CreateHarness onSubmit={onSubmit} />);
-    const dialog = screen.getByRole("dialog", { name: "New user" });
+    const dialog = screen.getByRole("dialog", { name: "New portal user" });
 
     // 不填密码会随机生成且只显示一次——常驻在表单里，不再藏在占位文字。
     expect(within(dialog).getByText(/generate a random password/i)).toBeInTheDocument();
     // 后端没声明 create-with-profile 时不出现模板选择。
-    expect(within(dialog).queryByRole("combobox", { name: "Permission template" })).toBeNull();
+    expect(within(dialog).queryByRole("combobox", { name: "Quota template" })).toBeNull();
 
-    await userEvent.click(within(dialog).getByRole("button", { name: "New user" }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "New portal user" }));
     expect(onSubmit).not.toHaveBeenCalled();
     expect(within(dialog).getByText("Required")).toBeInTheDocument();
 
@@ -151,22 +151,22 @@ describe("end-user dialogs", () => {
     expect(within(dialog).getByText("At least 12 characters")).toBeInTheDocument();
 
     await userEvent.clear(password);
-    await userEvent.click(within(dialog).getByRole("button", { name: "New user" }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "New portal user" }));
     expect(onSubmit).toHaveBeenCalledTimes(1);
   });
 
   test("create: binds a template up front when the backend supports it", async () => {
     const onSubmit = vi.fn();
     render(<CreateHarness onSubmit={onSubmit} allowProfile />);
-    const dialog = screen.getByRole("dialog", { name: "New user" });
+    const dialog = screen.getByRole("dialog", { name: "New portal user" });
 
     await userEvent.type(within(dialog).getAllByRole("textbox")[0]!, "Bob");
-    await userEvent.click(within(dialog).getByRole("combobox", { name: "Permission template" }));
+    await userEvent.click(within(dialog).getByRole("combobox", { name: "Quota template" }));
     await userEvent.click(await screen.findByRole("option", { name: "Standard" }));
     // 选中后写明这个模板限了什么。
     expect(within(dialog).getByText(/Day \$300/)).toBeInTheDocument();
 
-    await userEvent.click(within(dialog).getByRole("button", { name: "New user" }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "New portal user" }));
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ permissionProfileId: "standard" }));
   });
 
@@ -242,22 +242,22 @@ describe("end-user dialogs", () => {
     await openSection(dialog, "Rate limits");
     await userEvent.type(within(dialog).getByRole("textbox", { name: "Requests per minute (RPM)" }), "60");
 
-    await openSection(dialog, "Permission source");
-    await userEvent.click(within(dialog).getByRole("radio", { name: /Use a permission template/ }));
+    await openSection(dialog, "Quota source");
+    await userEvent.click(within(dialog).getByRole("radio", { name: /Use a quota template/ }));
     expect(within(dialog).getByRole("radio", { name: /Standard/ })).toHaveAttribute("aria-checked", "true");
 
     await openSection(dialog, "Rate limits");
     const rpm = within(dialog).getByRole("textbox", { name: "Requests per minute (RPM)" });
     expect(rpm).toHaveValue("120");
     expect(rpm).toBeDisabled();
-    expect(within(dialog).getByText(/Managed by the permission template "Standard"/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Managed by the quota template "Standard"/)).toBeInTheDocument();
 
     // 只有累计消费在绑定模板时还能改。
     await openSection(dialog, "Quota");
     expect(within(dialog).queryByRole("textbox", { name: "Spend · Daily" })).toBeNull();
     expect(within(dialog).getByRole("textbox", { name: "Spend · Total" })).toBeEnabled();
 
-    await openSection(dialog, "Permission source");
+    await openSection(dialog, "Quota source");
     await userEvent.click(within(dialog).getByRole("radio", { name: /Set individually/ }));
     await openSection(dialog, "Rate limits");
     expect(within(dialog).getByRole("textbox", { name: "Requests per minute (RPM)" })).toHaveValue("60");
@@ -267,8 +267,8 @@ describe("end-user dialogs", () => {
     const onSubmit = vi.fn();
     const dialog = renderEditor({ onSubmit });
 
-    await openSection(dialog, "Permission source");
-    await userEvent.click(within(dialog).getByRole("radio", { name: /Use a permission template/ }));
+    await openSection(dialog, "Quota source");
+    await userEvent.click(within(dialog).getByRole("radio", { name: /Use a quota template/ }));
     await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
 
     expect(onSubmit).toHaveBeenCalledWith({ "permission-profile-id": "standard" });
@@ -285,7 +285,7 @@ describe("end-user dialogs", () => {
     });
     const dialog = renderEditor({ user: bound, onSubmit });
 
-    await openSection(dialog, "Permission source");
+    await openSection(dialog, "Quota source");
     await userEvent.click(within(dialog).getByRole("radio", { name: /Set individually/ }));
     expect(within(dialog).getByText(/starting from the template's current values/)).toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
@@ -338,12 +338,14 @@ describe("end-user dialogs", () => {
         onClose={vi.fn()}
       />,
     );
-    const dialog = screen.getByRole("dialog", { name: "Copy credentials now" });
+    const dialog = screen.getByRole("dialog", { name: "Send these to the user" });
     expect(within(dialog).getByText("bob")).toBeInTheDocument();
     expect(within(dialog).getByText("Gen-Pass-123456!")).toBeInTheDocument();
     expect(within(dialog).getByText("sk-initial-key")).toBeInTheDocument();
     expect(within(dialog).getByRole("button", { name: "Copy Password" })).toBeInTheDocument();
-    expect(within(dialog).getByRole("button", { name: "Copy all" })).toBeInTheDocument();
+    // 少了地址，对方拿到密码也不知道去哪儿登录。
+    expect(within(dialog).getByText(`${window.location.origin}/manage/portal`)).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "Copy invitation" })).toBeInTheDocument();
   });
 
   test("reset password is a warning with the account card, not a delete", () => {
@@ -362,7 +364,7 @@ describe("end-user dialogs", () => {
   test("delete account lists what happens to its keys", async () => {
     const onConfirm = vi.fn();
     render(<EndUserDeleteModal user={alice} busy={false} onClose={vi.fn()} onConfirm={onConfirm} />);
-    const dialog = screen.getByRole("dialog", { name: "Delete user account" });
+    const dialog = screen.getByRole("dialog", { name: "Delete portal user" });
     expect(within(dialog).getByText(/disabled and unassigned/i)).toBeInTheDocument();
     expect(dialog.textContent).not.toMatch(/[一-鿿]/);
     await userEvent.click(within(dialog).getByRole("button", { name: "Delete account" }));

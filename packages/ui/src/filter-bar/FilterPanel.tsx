@@ -4,7 +4,7 @@ import { Icon } from "satin-ui/react";
 import { formatInteger } from "@code-proxy/domain";
 import { ScrollFade } from "../primitives/ScrollFade";
 import { selectCheckboxBox } from "../utils/selectStyles";
-import { matchOption, type FilterField, type FilterOption } from "./filterField";
+import { matchOption, type FilterField, type FilterOption, type FilterRank } from "./filterField";
 
 /** 选项加起来多到要找的时候才给搜索框。 */
 const SEARCH_FROM = 9;
@@ -27,6 +27,7 @@ export function FilterPanel({
   fields,
   initialId,
   stacked = false,
+  rank,
   selectedOf,
   onPick,
 }: {
@@ -34,6 +35,7 @@ export function FilterPanel({
   initialId?: string;
   /** 手机：维度横排在上面，行更高。 */
   stacked?: boolean;
+  rank?: FilterRank;
   selectedOf: (field: FilterField) => readonly string[];
   onPick: (field: FilterField, values: string[]) => void;
 }) {
@@ -93,7 +95,7 @@ export function FilterPanel({
     list.current
       ?.querySelector<HTMLElement>("[data-cursor]")
       ?.scrollIntoView?.({ block: "nearest" });
-  }, [at]);
+  }, [at, rank?.value]);
 
   const goTo = (field: FilterField) => {
     setActiveId(field.id);
@@ -149,6 +151,8 @@ export function FilterPanel({
   const bulkOn =
     bulk !== null && bulkValues.every((value) => selectedOf(bulk.field).includes(value));
 
+  const ranking = rank && groups.some(({ field }) => field.ranked) ? rank : null;
+
   let index = -1;
   return (
     <div
@@ -156,7 +160,10 @@ export function FilterPanel({
       data-stacked={stacked || undefined}
       data-rail={rail || undefined}
       style={{
-        "--fb-rows": Math.min(MAX_VISIBLE, Math.max(longest, rail && !stacked ? fields.length : 0)),
+        "--fb-rows": Math.min(
+          MAX_VISIBLE,
+          Math.max(longest + (rank ? 1 : 0), rail && !stacked ? fields.length : 0),
+        ),
       }}
       onKeyDown={onKeyDown}
     >
@@ -215,6 +222,23 @@ export function FilterPanel({
           </div>
         ) : null}
         <div className="fb-side">
+          {ranking ? (
+            <div role="group" aria-label={ranking.label} className="fb-rank">
+              {ranking.options.map((choice) => (
+                <button
+                  key={choice.value}
+                  type="button"
+                  aria-pressed={choice.value === ranking.value}
+                  onClick={() => {
+                    ranking.onChange(choice.value);
+                    setCursor(0);
+                  }}
+                >
+                  {choice.label}
+                </button>
+              ))}
+            </div>
+          ) : null}
           <ScrollFade className="fb-list" fadeSize={20}>
             <div
               ref={list}
@@ -273,6 +297,7 @@ export function FilterPanel({
                             count={
                               option ? option.count : field.values ? undefined : field.allCount
                             }
+                            label={option?.countLabel}
                           />
                           {multi ? null : (
                             <Icon name="check" size={14} className="fb-check" aria-hidden="true" />
@@ -313,7 +338,7 @@ export function FilterPanel({
   );
 }
 
-const OptionCount = ({ count }: { count?: number }) =>
+const OptionCount = ({ count, label }: { count?: number; label?: string }) =>
   count === undefined ? null : (
-    <span className="flex-none text-xs text-sn-label3 tabular-nums">{formatInteger(count)}</span>
+    <span className="flex-none text-xs text-sn-label3 tabular-nums">{label ?? formatInteger(count)}</span>
   );

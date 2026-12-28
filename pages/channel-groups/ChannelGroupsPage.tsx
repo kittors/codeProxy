@@ -537,6 +537,7 @@ export function ChannelGroupsPage() {
 
   // The simulation shows the key's scope and the AI accounts with their cooldowns, so the
   // backend also asks for the permissions of those two pages.
+  const canWrite = auth?.can("routing.write") ?? true;
   const canSimulate =
     modelGateSupport.routingSimulation &&
     (auth?.can("api_keys.read") ?? true) &&
@@ -564,14 +565,16 @@ export function ChannelGroupsPage() {
             {canSimulate ? (
               <RoutingSimulatorButton pathRoutes={simulatorPathRoutes} disabled={loading || !loaded} />
             ) : null}
-            <Button
-              variant="primary"
-              onClick={() => createGroupRef.current?.()}
-              disabled={loading || saving || !loaded}
-            >
-              <Plus size={16} />
-              {t("channel_groups_page.add_group")}
-            </Button>
+            {canWrite ? (
+              <Button
+                variant="primary"
+                onClick={() => createGroupRef.current?.()}
+                disabled={loading || saving || !loaded}
+              >
+                <Plus size={16} />
+                {t("channel_groups_page.add_group")}
+              </Button>
+            ) : null}
           </>
         }
       />
@@ -609,7 +612,7 @@ export function ChannelGroupsPage() {
               loading={loading && !loaded}
               createActionRef={createGroupRef}
               values={visualValues}
-              disabled={loading || saving || !loaded}
+              disabled={loading || saving || !loaded || !canWrite}
               modelGateSupport={modelGateSupport}
               availableChannels={availableChannels}
               availableChannelDetails={availableChannelDetails}
