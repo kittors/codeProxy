@@ -127,9 +127,10 @@ test.describe("request logs grid", () => {
 
   test("分面筛选的浮层挂在 body 上、整个落在窗口里", async ({ page }) => {
     await openRequestLogs(page);
-    await page.getByRole("search").getByRole("button", { name: /^模型/ }).click();
+    await page.getByRole("search").getByRole("button", { name: /^筛选/ }).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
+    await dialog.getByRole("tab", { name: /^模型/ }).click();
     const box = await dialog.boundingBox();
     expect(box).not.toBeNull();
     expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(800);

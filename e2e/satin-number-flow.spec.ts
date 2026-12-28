@@ -348,12 +348,11 @@ test.describe("Satin NumberFlow across codeProxy", () => {
     });
 
     await page.goto("/#/dashboard");
-    await expect(page.locator('.sn-nf[data-nf-style="roll"]').first()).toBeVisible({ timeout: 15_000 });
+    // 两块内容分别到：先等两边的读数都出来，再数滚动数字。
+    await expect(page.locator('.sn-nf[aria-label="1.7 GB"]')).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('.sn-nf[aria-label="52.1K"]')).toBeVisible({ timeout: 10_000 });
     const countBefore = await page.locator('.sn-nf[data-nf-style="roll"]').count();
     expect(countBefore).toBeGreaterThanOrEqual(8);
-
-    await expect(page.locator('.sn-nf[aria-label="1.7 GB"]')).toBeVisible({ timeout: 10_000 });
-    await expect(page.locator('.sn-nf[aria-label="52.1K"]')).toBeVisible({ timeout: 10_000 });
 
     // 校验含空格格式（如 "1.7 GB"）中的空格槽位保留真实渲染宽度，不被 nowrap 折叠成 0px
     const spaceWidth = await page.evaluate(() => {
@@ -369,7 +368,9 @@ test.describe("Satin NumberFlow across codeProxy", () => {
     // 校验行内文本中的 NumberFlow（如「成功 52.1K」）与周围中文基线对齐、不向上漂成上标
     const inlineDiff = await page.evaluate(() => {
       const nf = document.querySelector('.sn-nf[aria-label="52.1K"]') as HTMLElement | null;
-      const p = nf?.closest("p");
+      let p: HTMLElement | null = nf;
+      while (p && ![...p.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.includes("成功")))
+        p = p.parentElement;
       if (!nf || !p) return 999;
       const range = document.createRange();
       const textNode = Array.from(p.childNodes).find(

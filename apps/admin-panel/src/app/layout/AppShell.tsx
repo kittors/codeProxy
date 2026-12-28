@@ -151,7 +151,9 @@ export function AppShell({ children, onLogout }: PropsWithChildren<{ onLogout?: 
       >
         {t("shell.skip_to_content")}
       </a>
-      {nav.pendingTo ? <div className={nav.progressDone ? "rp rp-done" : "rp"} /> : null}
+      {nav.progress !== "hidden" ? (
+        <div className={nav.progress === "done" ? "rp rp-done" : "rp"} />
+      ) : null}
       {isMobile ? (
         <MobileSidebar
           open={mobileNavOpen}

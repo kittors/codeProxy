@@ -11,6 +11,7 @@ export function ForbiddenPage() {
   return (
     <EmptyState
       fill
+      heading
       scene="lock"
       title={t("forbidden.title")}
       description={t("forbidden.description")}

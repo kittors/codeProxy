@@ -287,32 +287,46 @@ describe("AppShell route progress", () => {
     expect(preloadPageRoute).toHaveBeenCalledWith("/runtime/monitor");
     expect(screen.getByTestId("location")).toHaveTextContent("/runtime/request-logs");
 
-    const progress = document.querySelector(".rp");
-    expect(progress).toBeInTheDocument();
-    expect(progress).not.toHaveClass("rp-done");
-    // 点击后立刻按目标高亮，不等路由切换。
+    // 点击后立刻按目标高亮，不等路由切换；进度条要等一小会儿还没换过去才出现。
     expect(link).toHaveAttribute("aria-current", "page");
+    expect(document.querySelector(".rp")).not.toBeInTheDocument();
 
     act(() => {
-      vi.advanceTimersByTime(680);
+      vi.advanceTimersByTime(160);
     });
+    expect(document.querySelector(".rp")).toBeInTheDocument();
     expect(document.querySelector(".rp")).not.toHaveClass("rp-done");
+    expect(screen.getByTestId("location")).toHaveTextContent("/runtime/request-logs");
 
+    // 代码一到手就切过去，进度条走满后收走。
     await act(async () => {
       resolvePreload?.();
       await Promise.resolve();
     });
-    expect(document.querySelector(".rp")).toHaveClass("rp-done");
-    expect(screen.getByTestId("location")).toHaveTextContent("/runtime/request-logs");
-
-    act(() => {
-      vi.advanceTimersByTime(360);
-    });
     expect(screen.getByTestId("location")).toHaveTextContent("/runtime/monitor");
+    expect(document.querySelector(".rp")).toHaveClass("rp-done");
+    act(() => {
+      vi.advanceTimersByTime(340);
+    });
     expect(document.querySelector(".rp")).not.toBeInTheDocument();
   });
 
-  test("opens a folded section and navigates to one of its pages, with the progress bar", async () => {
+  test("switches at once, without a progress bar, when the page code is already there", async () => {
+    vi.useFakeTimers();
+    renderShell("/runtime/request-logs");
+    fireEvent.click(document.querySelector<HTMLAnchorElement>('a[href="/runtime/monitor"]')!);
+    await act(async () => {
+      await Promise.resolve();
+    });
+    // 一毫秒的定时器都没走，页面已经换好。
+    expect(screen.getByTestId("location")).toHaveTextContent("/runtime/monitor");
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(document.querySelector(".rp")).not.toBeInTheDocument();
+  });
+
+  test("opens a folded section and navigates to one of its pages", async () => {
     vi.useFakeTimers();
     renderShell();
 
@@ -323,19 +337,11 @@ describe("AppShell route progress", () => {
 
     fireEvent.click(within(sectionList(ACCESS)).getByRole("link", { name: /AI Providers|AI 供应商/i }));
     expect(preloadPageRoute).toHaveBeenCalledWith("/access/ai-providers");
-    expect(document.querySelector(".rp")).toBeInTheDocument();
 
     await act(async () => {
-      vi.advanceTimersByTime(680);
       await Promise.resolve();
     });
-    expect(document.querySelector(".rp")).toHaveClass("rp-done");
-
-    act(() => {
-      vi.advanceTimersByTime(360);
-    });
     expect(screen.getByTestId("location")).toHaveTextContent("/access/ai-providers");
-    expect(document.querySelector(".rp")).not.toBeInTheDocument();
   });
 
   test("keeps the target highlighted until the route commits, without flashing back to the old page", async () => {
@@ -357,11 +363,7 @@ describe("AppShell route progress", () => {
       attributeOldValue: true,
     });
     await act(async () => {
-      vi.advanceTimersByTime(680);
       await Promise.resolve();
-    });
-    act(() => {
-      vi.advanceTimersByTime(360);
     });
     const records = observer.takeRecords();
     observer.disconnect();
@@ -374,30 +376,30 @@ describe("AppShell route progress", () => {
     expect(document.querySelector(".rp")).not.toBeInTheDocument();
   });
 
-  test("restarts the progress animation on rapid navigation", async () => {
+  test("follows the last click when another page is picked while the first still loads", async () => {
     vi.useFakeTimers();
+    const resolvers: Array<() => void> = [];
+    const pending = () => new Promise<void>((resolve) => resolvers.push(resolve));
+    vi.mocked(preloadPageRoute).mockImplementationOnce(pending).mockImplementationOnce(pending);
     renderShell("/runtime/request-logs");
 
     fireEvent.click(document.querySelector<HTMLAnchorElement>('a[href="/runtime/monitor"]')!);
     act(() => {
       vi.advanceTimersByTime(300);
     });
+    expect(document.querySelector(".rp")).toBeInTheDocument();
     fireEvent.click(document.querySelector<HTMLAnchorElement>('a[href="/runtime/system"]')!);
-
-    await act(async () => {
-      vi.advanceTimersByTime(679);
-      await Promise.resolve();
-    });
+    // 进度条接着跑，不闪断。
     expect(document.querySelector(".rp")).not.toHaveClass("rp-done");
 
     await act(async () => {
-      vi.advanceTimersByTime(1);
+      resolvers[0]();
       await Promise.resolve();
     });
-    expect(document.querySelector(".rp")).toHaveClass("rp-done");
-
-    act(() => {
-      vi.advanceTimersByTime(360);
+    expect(screen.getByTestId("location")).toHaveTextContent("/runtime/request-logs");
+    await act(async () => {
+      resolvers[1]();
+      await Promise.resolve();
     });
     expect(screen.getByTestId("location")).toHaveTextContent("/runtime/system");
   });
@@ -425,8 +427,9 @@ describe("AppShell route progress", () => {
     fireEvent.click(document.querySelector<HTMLAnchorElement>('a[href="/runtime/monitor"]')!);
 
     await act(async () => {
-      vi.advanceTimersByTime(680);
       await Promise.resolve();
+      await Promise.resolve();
+      vi.advanceTimersByTime(1000);
     });
 
     expect(recoverFromChunkLoadError).toHaveBeenCalledWith(chunkError);

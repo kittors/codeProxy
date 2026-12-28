@@ -65,8 +65,8 @@ const statusItems = authFiles.map((f) => ({
   updated_at: observedAt,
 }));
 
-const openPage = async (page: Page, opts: { empty?: boolean } = {}) => {
-  await page.addInitScript(() => {
+const signIn = (page: Page) =>
+  page.addInitScript(() => {
     localStorage.setItem(
       "code-proxy-admin-auth",
       JSON.stringify({
@@ -80,11 +80,42 @@ const openPage = async (page: Page, opts: { empty?: boolean } = {}) => {
     localStorage.setItem("authFilesPage.quotaAutoRefreshMs.v1", JSON.stringify(0));
     localStorage.setItem("cli-proxy-language", JSON.stringify("zh-CN"));
   });
+
+/** 告警页：没有设置库时整页只读，「消息语言」是一个禁用的下拉框。 */
+const openAlerts = async (page: Page, persistent: boolean) => {
+  await signIn(page);
   await page.route("**/v0/management/**", async (route) => {
     const path = new URL(route.request().url()).pathname;
     const json = (body: unknown) =>
       route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
-    if (path.endsWith("/ai-accounts/status")) return json({ items: opts.empty ? [] : statusItems });
+    if (path.endsWith("/config")) return json({ config: {}, capabilities: { alerts: true } });
+    if (path.endsWith("/alerts/settings")) {
+      return json({
+        enabled: true,
+        language: "zh-CN",
+        cooldown_minutes: 360,
+        channels: [],
+        rules: {},
+        updated_at: "2026-11-01T08:00:00Z",
+        persistent,
+        limits: { max_channels: 8 },
+      });
+    }
+    return json({ items: [] });
+  });
+  await page.goto("/#/system/alerts");
+  const language = page.getByRole("combobox", { name: "消息语言" });
+  await expect(language).toBeVisible();
+  return language;
+};
+
+const openPage = async (page: Page) => {
+  await signIn(page);
+  await page.route("**/v0/management/**", async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const json = (body: unknown) =>
+      route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
+    if (path.endsWith("/ai-accounts/status")) return json({ items: statusItems });
     if (path.includes("/ai-accounts/status-refresh")) {
       return json({
         job_id: "j",
@@ -95,7 +126,7 @@ const openPage = async (page: Page, opts: { empty?: boolean } = {}) => {
         results: [],
       });
     }
-    if (path.endsWith("/auth-files")) return json({ files: opts.empty ? [] : authFiles });
+    if (path.endsWith("/auth-files")) return json({ files: authFiles });
     if (path.endsWith("/usage/entity-stats")) return json({ source: [], auth_index: [] });
     if (path.endsWith("/usage/auth-file-trend")) return json({ points: [] });
     if (path.endsWith("/config")) return json({ config: {} });
@@ -103,11 +134,7 @@ const openPage = async (page: Page, opts: { empty?: boolean } = {}) => {
     return json({ items: [] });
   });
   await page.goto("/#/access/ai-accounts");
-  if (opts.empty) {
-    await expect(page.getByRole("combobox", { name: "状态" })).toBeVisible();
-  } else {
-    await expect(page.getByTestId("auth-files-cards")).toBeVisible();
-  }
+  await expect(page.getByTestId("auth-files-cards")).toBeVisible();
 };
 
 /**
@@ -132,13 +159,15 @@ const compositedOnWhite = async (locator: Locator): Promise<[number, number, num
 
 test.describe("下拉控件表面状态", () => {
   test("禁用的 Select 仍保留可见填充，不会退化成白底", async ({ page }) => {
-    await openPage(page, { empty: true });
+    const locked = await openAlerts(page, false);
+    await expect(locked).toBeDisabled();
+    const disabledFill = await compositedOnWhite(locked);
 
-    const statusSelect = page.getByRole("combobox", { name: "状态" });
-    await expect(statusSelect).toBeDisabled();
-    const disabledFill = await compositedOnWhite(statusSelect);
-
-    const enabledFill = await compositedOnWhite(page.getByRole("combobox", { name: "自动刷新" }));
+    await page.unrouteAll();
+    const usable = await openAlerts(page, true);
+    await page.reload();
+    await expect(usable).toBeEnabled();
+    const enabledFill = await compositedOnWhite(usable);
     const mean = (fill: [number, number, number]) => (fill[0] + fill[1] + fill[2]) / 3;
 
     // 禁用态叠在白面板上必须仍然可辨（旧实现是 bg-white/70 + opacity-70，合成后就是纯白，控件消失）。
@@ -148,21 +177,20 @@ test.describe("下拉控件表面状态", () => {
   });
 
   test("鼠标点击 Select 不会把触发器刷成白底加描边", async ({ page }) => {
-    await openPage(page);
+    const select = await openAlerts(page, true);
+    await expect(select).toBeEnabled();
+    const idleFill = await compositedOnWhite(select);
 
-    const refreshSelect = page.getByRole("combobox", { name: "自动刷新" });
-    const idleFill = await compositedOnWhite(refreshSelect);
-
-    await refreshSelect.click();
-    await expect(page.getByRole("listbox", { name: "自动刷新" })).toBeVisible();
+    await select.click();
+    await expect(page.getByRole("listbox")).toBeVisible();
 
     // 展开态只允许比静止态更深（hover/open 同色），一旦变亮就是用户看到的「闪一下白」。
-    const openFill = await compositedOnWhite(refreshSelect);
+    const openFill = await compositedOnWhite(select);
     expect(Math.max(...openFill)).toBeLessThanOrEqual(Math.max(...idleFill));
 
     // 焦点仍在按钮上，但鼠标交互不该留下键盘聚焦光晕。Satin 触发器使用 1px 内部实线边框，
     // 鼠标展开态不应有外扩聚焦光环。
-    const surfaceStyle = await refreshSelect.evaluate((el) => {
+    const surfaceStyle = await select.evaluate((el) => {
       const cs = getComputedStyle(el);
       return { borderWidth: cs.borderTopWidth, boxShadow: cs.boxShadow };
     });
@@ -170,31 +198,27 @@ test.describe("下拉控件表面状态", () => {
     expect(surfaceStyle.boxShadow).not.toMatch(/0px 0px 0px [2-9]px/);
 
     await page.keyboard.press("Escape");
-    const closedFill = await compositedOnWhite(refreshSelect);
+    const closedFill = await compositedOnWhite(select);
     expect(Math.max(...closedFill)).toBeLessThanOrEqual(Math.max(...idleFill));
   });
 
-  test("带图标与计数徽章的 SearchableSelect 列表槽位保持紧凑且标签不被提前截断", async ({ page }) => {
+  test("筛选面板的选项：图标、计数和勾各占一小格，标签不被提前截断", async ({ page }) => {
     await openPage(page);
 
-    const providerSelect = page.getByRole("combobox", { name: "文件分组" });
-    await providerSelect.click();
+    await page.getByRole("button", { name: "筛选", exact: true }).click();
     const listbox = page.getByRole("listbox", { name: "文件分组" });
     await expect(listbox).toBeVisible();
 
     const codexOption = listbox.getByRole("option", { name: /codex/i });
     await expect(codexOption).toBeVisible();
     const layout = await codexOption.evaluate((option) => {
-      const spans = Array.from(option.children).filter(
-        (child): child is HTMLElement => child.tagName === "SPAN",
-      );
-      const [iconEl, labelEl, trailingEl, checkEl] = spans;
+      const [iconEl, labelEl, trailingEl, checkEl] = Array.from(option.children) as HTMLElement[];
       const iconRect = iconEl?.getBoundingClientRect();
       const labelRect = labelEl?.getBoundingClientRect();
       const trailingRect = trailingEl?.getBoundingClientRect();
       const checkRect = checkEl?.getBoundingClientRect();
       return {
-        spanCount: spans.length,
+        slots: option.childElementCount,
         iconWidth: iconRect?.width ?? 0,
         labelWidth: labelRect?.width ?? 0,
         trailingWidth: trailingRect?.width ?? 0,
@@ -203,7 +227,7 @@ test.describe("下拉控件表面状态", () => {
         labelTruncated: labelEl ? labelEl.scrollWidth > labelEl.clientWidth : false,
       };
     });
-    expect(layout.spanCount).toBe(4);
+    expect(layout.slots).toBe(4);
     expect(layout.iconWidth).toBeLessThanOrEqual(24);
     expect(layout.trailingWidth).toBeLessThanOrEqual(48);
     expect(layout.checkWidth).toBeLessThanOrEqual(24);

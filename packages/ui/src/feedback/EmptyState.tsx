@@ -40,6 +40,7 @@ export function EmptyState({
   scene,
   compact = false,
   fill = false,
+  heading = false,
   className,
   action,
 }: {
@@ -54,6 +55,8 @@ export function EmptyState({
    * 样式会从最近的 `data-empty-host`（页面外壳、弹窗正文）一路撑到这里。
    */
   fill?: boolean;
+  /** 整页只有它、没有别的页面标题时打开：标题用真正的标题元素，读屏能直接跳到。 */
+  heading?: boolean;
   className?: string;
   action?: ReactNode;
 }) {
@@ -61,6 +64,7 @@ export function EmptyState({
     scene === undefined
       ? guessScene(title, typeof description === "string" ? description : undefined)
       : scene;
+  const Title = heading ? "h2" : "p";
 
   return (
     <div
@@ -68,7 +72,7 @@ export function EmptyState({
       data-empty-state={name ?? ""}
     >
       {name ? <EmptyScene name={name} compact={compact} /> : null}
-      {title ? <p className="es-title">{title}</p> : null}
+      {title ? <Title className="es-title">{title}</Title> : null}
       {description ? <p className="es-desc">{description}</p> : null}
       {action ? <div className="es-acts">{action}</div> : null}
     </div>

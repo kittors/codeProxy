@@ -82,6 +82,25 @@ describe("DataGrid 一次拿全的长列表", () => {
     ).toBeNull();
   });
 
+  test("外层有能聚焦的容器时，用鼠标也选得上每页条数", async () => {
+    // 页面主区、弹窗都是这种容器：按下鼠标焦点落到它身上，下拉不能因此先关掉。
+    render(
+      <main tabIndex={-1}>
+        <Grid rows={make(120)} />
+      </main>,
+    );
+    const user = userEvent.setup();
+    const size = screen.getByRole("combobox", { name: tr("data_grid.rows_per_page") });
+    await user.click(size);
+    const option = screen.getByRole("option", {
+      name: tr("data_grid.page_size_option", { count: 100 }),
+    });
+    await user.pointer({ keys: "[MouseLeft>]", target: option });
+    expect(size).toHaveAttribute("aria-expanded", "true");
+    await user.pointer({ keys: "[/MouseLeft]", target: option });
+    expect(drawn()).toHaveLength(100);
+  });
+
   test("关掉以后全部画出来", () => {
     render(<Grid rows={make(80)} localPages={false} />);
     expect(drawn()).toHaveLength(80);
