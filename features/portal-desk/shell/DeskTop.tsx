@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { LogoMark } from "@code-proxy/assets";
-import { LanguageSelector, ThemeToggleButton } from "@code-proxy/ui";
+import { LanguageSelector, PageScrollbar, ThemeToggleButton } from "@code-proxy/ui";
 import { PhoneSettings } from "./SideSheet";
 import { useIsPhone } from "./useDeskSkin";
 
@@ -25,10 +25,13 @@ function useStuck() {
   return ref;
 }
 
+/** 顶栏的高度（desk.css 的 --dk-stick）：整页的滚动条从它下面开始。 */
+const TOP_HEIGHT = 56;
+
 /**
  * 顶栏：名字、导航、账号，永远一行。它一直留在屏幕顶上，每多一行都是从内容里拿走的；
  * 导航放不下时自己收进「更多」（见 DeskNav），不换行。
- * 语言和外观在点头像打开的菜单（手机上是侧边栏）里；还没有账号的页面才摆在顶栏上。
+ * 语言和外观在桌面是头像左边的两个图标键；手机顶栏只留头像和名字，它们在点头像滑出的侧边栏里。
  */
 export function DeskTop({
   title,
@@ -36,15 +39,18 @@ export function DeskTop({
   center,
   compact = false,
   onHome,
+  lead,
   children,
 }: {
   title: string;
   testId: string;
   center?: ReactNode;
-  /** 右边已经有账号或 Key：语言、外观归它的菜单管，手机上名字也只留图标。 */
+  /** 右边已经有账号或 Key：手机上语言、外观归它的侧边栏管，站点名字也只留图标。 */
   compact?: boolean;
   /** 点名字回到首页顶上。手机有底部栏，不需要第二个入口。 */
   onHome?: () => void;
+  /** 排在语言、外观左边的：额度小牌平时不显示但占着位，放中间会空出一块。 */
+  lead?: ReactNode;
   children?: ReactNode;
 }) {
   const isPhone = useIsPhone();
@@ -57,30 +63,33 @@ export function DeskTop({
   );
   const brandProps = { className: "dk-brand", "data-compact": compact ? "" : undefined };
   return (
-    <header ref={headerRef} className="dk-top" data-testid={testId}>
-      <div className="dk-wrap">
-        <div className="dk-top-row">
-          {onHome && !isPhone ? (
-            <button type="button" {...brandProps} onClick={onHome}>
-              {brand}
-            </button>
-          ) : (
-            <span {...brandProps}>{brand}</span>
-          )}
-          {center}
-          <div className="dk-top-end">
-            {children}
-            {compact ? null : isPhone ? (
-              <PhoneSettings />
+    <>
+      <PageScrollbar top={TOP_HEIGHT} />
+      <header ref={headerRef} className="dk-top" data-testid={testId}>
+        <div className="dk-wrap">
+          <div className="dk-top-row">
+            {onHome && !isPhone ? (
+              <button type="button" {...brandProps} onClick={onHome}>
+                {brand}
+              </button>
             ) : (
-              <>
-                <LanguageSelector size="sm" />
-                <ThemeToggleButton size="sm" />
-              </>
+              <span {...brandProps}>{brand}</span>
             )}
+            {center}
+            <div className="dk-top-end">
+              {lead}
+              {isPhone ? null : (
+                <>
+                  <LanguageSelector className="dk-tool" iconOnly iconSize={18} />
+                  <ThemeToggleButton className="dk-tool" iconSize={18} />
+                </>
+              )}
+              {children}
+              {isPhone && !compact ? <PhoneSettings /> : null}
+            </div>
           </div>
         </div>
-      </div>
-    </header>
+      </header>
+    </>
   );
 }

@@ -236,6 +236,29 @@ describe("ModelTestModal", () => {
     expect(onRun).toHaveBeenCalledWith(expect.objectContaining({ mode: "image" }));
   });
 
+  test("says a probe is queued or running, never the server's phase name", async () => {
+    await i18n.changeLanguage("en");
+    const modal = (phase: string) => (
+      <ThemeProvider>
+        <ModelTestModal
+          model={imageModel}
+          running
+          phase={phase}
+          result={null}
+          errorText={null}
+          options={null}
+          onClose={() => undefined}
+          onRun={() => undefined}
+        />
+      </ThemeProvider>
+    );
+    const { rerender } = render(modal("queued"));
+    expect(screen.getByRole("button", { name: "Queued…" })).toBeDisabled();
+    rerender(modal("conversation_poll"));
+    expect(screen.getByRole("button", { name: "Testing…" })).toBeDisabled();
+    expect(screen.queryByText(/conversation_poll/)).not.toBeInTheDocument();
+  });
+
   test("renders returned images and the provenance the file claims", async () => {
     await i18n.changeLanguage("en");
     render(

@@ -1,0 +1,203 @@
+/*
+ * 隐私脱敏各处共用的几样：颜色变量、磨砂玻璃、写在正文里的一个值。蓝色和水箱、钥匙牌是同一组，
+ * 类别的颜色见 maskKinds.ts。
+ */
+
+:root {
+  --pm-a: #3f8bff;
+  --pm-b: #1f5fe6;
+  /* 卡片的底色：门户的纸面和控制台的不是同一个颜色。 */
+  --pm-card: var(--sn-raised);
+  --pm-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+}
+:root.dark {
+  --pm-a: #5a9bff;
+  --pm-b: #2f6df0;
+}
+:root[data-skin="desk"] {
+  --pm-card: var(--dk-paper);
+}
+
+/*
+ * 磨砂玻璃：标签从它后面过去，糊成一团再出来就换了样子。它自己几乎没有颜色，看见的是后面带子的
+ * 颜色透过来，所以换主题、换数据都不用另配。
+ */
+.pm-glass {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 16px;
+  background: linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--pm-card) 82%, transparent),
+    color-mix(in srgb, var(--pm-card) 46%, transparent) 45%,
+    color-mix(in srgb, var(--pm-card) 66%, transparent)
+  );
+  backdrop-filter: blur(7px) saturate(1.7);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.75),
+    0 0 0 1px color-mix(in srgb, var(--pm-b) 12%, transparent),
+    0 12px 28px -14px color-mix(in srgb, var(--pm-b) 55%, transparent);
+  color: var(--pm-b);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  transition:
+    box-shadow 0.25s ease,
+    scale 0.4s var(--pm-spring);
+}
+:root.dark .pm-glass {
+  background: linear-gradient(
+    115deg,
+    rgb(255 255 255 / 0.16),
+    rgb(255 255 255 / 0.05) 45%,
+    rgb(255 255 255 / 0.1)
+  );
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.16),
+    0 14px 30px -16px #000;
+  color: #dbe7ff;
+}
+.pm-glass > svg {
+  flex: none;
+  transition: scale 0.4s var(--pm-spring);
+}
+@media (hover: hover) {
+  button.pm-glass:hover {
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.85),
+      0 0 0 1px color-mix(in srgb, var(--pm-b) 30%, transparent),
+      0 16px 32px -14px color-mix(in srgb, var(--pm-b) 70%, transparent);
+  }
+  button.pm-glass:hover > svg {
+    scale: 1.15;
+  }
+}
+button.pm-glass:active {
+  scale: 0.985;
+}
+.pm-glass:focus-visible {
+  outline: 2px solid var(--pm-a);
+  outline-offset: 2px;
+}
+
+/*
+ * 正文里的一个值，和流向图上走的标签是同一种小片：原文是白底加类别的小圆点，换成占位符以后染上
+ * 类别的颜色。
+ */
+.pm-value {
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--pm-card);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--sn-label) 7%, transparent),
+    0 2px 5px -2px rgb(24 42 92 / 0.22);
+  color: var(--sn-label);
+  font-weight: 500;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: opacity 0.2s ease;
+}
+.pm-value::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--c);
+  vertical-align: middle;
+}
+.pm-value[data-masked] {
+  background: color-mix(in srgb, var(--c) 14%, transparent);
+  box-shadow: none;
+  color: color-mix(in srgb, var(--c) 72%, var(--sn-label));
+}
+.pm-value[data-masked]::before {
+  content: none;
+}
+.pm-value[data-dim] {
+  opacity: 0.35;
+}
+:root.dark .pm-value {
+  background: rgb(255 255 255 / 0.1);
+  box-shadow: 0 2px 6px -2px #000;
+}
+:root.dark .pm-value[data-masked] {
+  background: color-mix(in srgb, var(--c) 26%, transparent);
+  box-shadow: none;
+  color: color-mix(in srgb, var(--c) 58%, #fff);
+}
+
+/* ── 试一试：上面写，中间过一道玻璃，下面是上游收到的 ── */
+
+.pm-try {
+  display: grid;
+  min-width: 0;
+}
+.pm-try textarea {
+  min-height: 7rem;
+  padding: 1rem;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  resize: none;
+  field-sizing: content;
+  max-height: 18rem;
+}
+.pm-try-line {
+  position: relative;
+  height: 2.25rem;
+  margin-inline: 0.5rem;
+}
+.pm-try-line .pm-glass {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  font-size: 0.75rem;
+}
+/* 玻璃后面透过来的颜色：找到了哪几类，就有哪几种。 */
+.pm-try-tints {
+  position: absolute;
+  inset: 0.25rem 0.5rem;
+  display: flex;
+}
+.pm-try-tints i {
+  flex: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--c) 62%, transparent),
+    transparent
+  );
+}
+.pm-try-out {
+  min-height: 7rem;
+  padding: 1rem;
+}
+.pm-try-out[data-busy] > * {
+  opacity: 0.55;
+}
+.pm-try-out > * {
+  transition: opacity 0.2s ease;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pm-try-tints i {
+    animation: pm-tint 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  .pm-try-out .pm-value {
+    animation: pm-stamp 0.4s var(--pm-spring) backwards;
+  }
+}
+@keyframes pm-tint {
+  from {
+    opacity: 0;
+    transform: translateY(-1.25rem) scaleX(0.4);
+  }
+}
+@keyframes pm-stamp {
+  from {
+    background-color: color-mix(in srgb, var(--c) 45%, transparent);
+    opacity: 0;
+  }
+}

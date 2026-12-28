@@ -42,10 +42,11 @@ export function ReferenceImagesField({
           <ImagePlus size={16} aria-hidden="true" />
           {t("image_generation.upload_label")}
         </Button>
-        <p className="min-w-0 flex-1 text-xs leading-5 text-sn-label3">
+        {/* 剩下的宽度不够写就整句换到下一行，不挤成一条窄柱。 */}
+        <p className="order-1 min-w-0 flex-1 basis-56 text-xs leading-5 text-sn-label3 sm:order-none sm:basis-0">
           {t("image_generation.reference_image_hint", { max })}
         </p>
-        <span className="text-xs tabular-nums text-sn-label3">
+        <span className="ml-auto text-xs tabular-nums text-sn-label3">
           {images.length} / {max}
         </span>
       </div>

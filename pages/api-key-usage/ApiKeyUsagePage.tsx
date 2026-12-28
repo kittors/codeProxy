@@ -15,6 +15,7 @@ import {
   RangeSwitch,
   RequestLedger,
   ServiceNotice,
+  PeriodPanel,
   ResetPanel,
   ServicePanel,
   SpendSection,
@@ -30,8 +31,7 @@ import {
   useIsPhone,
   useQuietRefresh,
   useScrubKeyFromUrl,
-  useQuotaResets,
-  useServiceStatus,
+  usePublicPanels,
   type DeskNavItem,
 } from "@features/portal-desk";
 import {
@@ -406,8 +406,7 @@ export function ApiKeyUsagePage() {
     };
   }, [chartData, now]);
   const publicSubject = queriedKey && lastUpdatedAt !== null ? { apiKey: queriedKey, portal: false } : null;
-  const [status, readStatus] = useServiceStatus(publicSubject);
-  const [resets, readResets] = useQuotaResets(publicSubject);
+  const { status, resets, periods, readNow } = usePublicPanels(publicSubject);
 
   // 一次都没查成功过（Key 无效、网络不通）就留在输入页，把原因说在那里；别进到一个空的结果页。
   const settled = Boolean(queriedKey) && lastUpdatedAt !== null && quotaReady;
@@ -431,8 +430,7 @@ export function ApiKeyUsagePage() {
   useQuietRefresh(hasResult && activeTab === "usage" ? readDeck : null, `${queriedKey}|${timeRange}`);
   /** 下拉刷新：把当前标签整页重读一遍。 */
   const pullRefresh = async () => {
-    readStatus();
-    readResets();
+    readNow();
     if (activeTab === "billing") return (await billingRef.current?.refresh()) ?? true;
     return (await Promise.all([readDeck(), readLedger()])).every(Boolean);
   };
@@ -457,19 +455,17 @@ export function ApiKeyUsagePage() {
         compact={hasResult}
         onHome={hasResult ? goHome : undefined}
         center={showNav && !isPhone ? <DeskNav {...navProps} /> : null}
+        lead={hasResult ? <QuotaChip readings={readings} onClick={goHome} /> : null}
       >
         {hasResult ? (
-          <>
-            <QuotaChip readings={readings} onClick={goHome} />
-            <KeyMenu
-              displayName={displayName}
-              onSwitchKey={() => {
-                setApiKeyInput("");
-                setKeyModalOpen(true);
-              }}
-              onLogout={handleLogout}
-            />
-          </>
+          <KeyMenu
+            displayName={displayName}
+            onSwitchKey={() => {
+              setApiKeyInput("");
+              setKeyModalOpen(true);
+            }}
+            onLogout={handleLogout}
+          />
         ) : (
           <Link to="/apikey-lookup" className="dk-who">
             <span>{t("portal_desk.to_portal")}</span>
@@ -539,6 +535,7 @@ export function ApiKeyUsagePage() {
                 {status?.enabled ? <ServicePanel status={status} /> : null}
               </div>
               {resets ? <ResetPanel resets={resets} now={now} /> : null}
+              {periods ? <PeriodPanel periods={periods} now={now} /> : null}
               <SpendSection
                 data={chartData}
                 loading={chartLoading || (loading && !chartData)}

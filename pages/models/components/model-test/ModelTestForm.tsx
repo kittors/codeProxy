@@ -25,6 +25,23 @@ export interface ModelTestFormState {
   duration: number;
 }
 
+/**
+ * What the form asks the picture to look like, for the result canvas to mark out
+ * ahead of time. "auto" leaves the shape to the model, and clips take none.
+ */
+export function requestedShape(
+  form: ModelTestFormState,
+  options: ModelTestOptions | null,
+  video: boolean,
+): { shape: string; shapeLabel: string } {
+  if (video) return { shape: "", shapeLabel: "" };
+  if (options?.aspect_ratios?.length) {
+    const shape = form.aspectRatio === "auto" ? "" : form.aspectRatio;
+    return { shape, shapeLabel: [shape, form.imageSize].filter(Boolean).join(" · ") };
+  }
+  return { shape: form.size, shapeLabel: form.size.replace(/x/i, " × ") };
+}
+
 export interface ModelTestFormProps {
   state: ModelTestFormState;
   modes: ModelTestModeInfo[];

@@ -157,6 +157,10 @@ export interface DataGridProps<T> {
   /** 持久化键：列宽、隐藏列、密度各自按它存 localStorage。不传就不持久化。 */
   id?: string;
   columns: readonly DataGridColumn<T>[];
+  /**
+   * 行。行上带 `children`（同样的行）就画成树：第一列画缩进、层级线和展开箭头，展开收起时下面的行
+   * 滑开、合上，不用自己把树摊平——摊平后表格只当是换了一批行，会跳。
+   */
   rows: readonly T[];
   rowKey: (row: T) => string;
   /** 表格的可访问名称。 */
@@ -236,6 +240,7 @@ export interface DataGridProps<T> {
 
   /** 行展开后的详情；传了才可展开。 */
   renderExpanded?: (row: T) => ReactNode;
+  /** 展开着的行：有详情的行，或者树里有下级的行。 */
   expandedKeys?: ReadonlySet<string>;
   onExpandedKeysChange?: (keys: Set<string>) => void;
 

@@ -341,7 +341,7 @@ function rowHTML(M, nd, i, vis, merged, PINS, navKey) {
     let inner = cellInner(c, nd, i, "merge" in c && !c.html && !c.render);
     if (M.hasExp && !M.hasExpCol && c.key === M.prim) {
       const expEl = canExp
-        ? `<button type="button" class="sn-disc sn-exp" aria-label="${esc(tt("table.expand"))}" aria-expanded="${rowOpen}">${icon("chevron-right", 16)}</button>`
+        ? `<button type="button" class="sn-disc sn-exp" aria-label="${esc((rowOpen ? o.collapseRowLabel : o.expandRowLabel) ?? tt("table.expand"))}" aria-expanded="${rowOpen}">${icon("chevron-right", 16)}</button>`
         : `<i class="${M.T.tree ? "sn-leaf" : "sn-leaf sn-leaf-empty"}" aria-hidden="true"></i>`;
       inner = `<span class="sn-name">${expEl}${typeof c.render === "function" ? `<span class="sn-tbl-cell">${inner}</span>` : inner}</span>`;
     }

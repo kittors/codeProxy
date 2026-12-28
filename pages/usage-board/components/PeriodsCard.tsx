@@ -19,7 +19,7 @@ import { RotateCcw } from "@code-proxy/ui/icons";
 import { formatRelativeTime } from "@features/pool-capacity";
 import { laneWindows } from "../model/board";
 import { LANE_SORTS, sortAccounts, type LaneSort } from "../model/filter";
-import { dayLabel, formatCost, formatCount, formatShare } from "../model/format";
+import { dayLabel, formatCell, formatCost, formatCount, formatShare } from "../model/format";
 import {
   axisPercent,
   axisTicks,
@@ -248,8 +248,8 @@ function RunningPeriod({ block, nowMs }: { block: PeriodBlock | undefined; nowMs
       >
         <span style={{ width: `${block.used}%` }} />
       </div>
-      <div className="flex items-baseline justify-between gap-3 text-xs text-sn-label2 tabular-nums">
-        <span className="truncate">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-xs text-sn-label2 tabular-nums">
+        <span>
           {block.usage
             ? t("usage_board.cost_and_requests", {
                 cost: formatCost(block.usage.cost),
@@ -259,7 +259,7 @@ function RunningPeriod({ block, nowMs }: { block: PeriodBlock | undefined; nowMs
         </span>
         {whole === null ? null : (
           <span className="shrink-0 text-sn-label3">
-            {t("usage_board.whole_about", { cost: formatCost(whole) })}
+            {t("usage_board.whole_about", { cost: formatCell("cost", whole) })}
           </span>
         )}
       </div>

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@code-proxy/ui";
 import type { TimeRange } from "@features/monitor-widgets/monitor-constants";
 import {
+  PeriodPanel,
   QuotaTank,
   RangeSwitch,
   ResetPanel,
@@ -13,10 +14,11 @@ import {
   overallState,
   recentDailySpend,
   useDeckInView,
-  type useQuotaResets,
-  type useServiceStatus,
+  type usePublicPanels,
 } from "@features/portal-desk";
 import type { ChartDataResponse } from "@features/portal-desk/data/types";
+
+type Panels = ReturnType<typeof usePublicPanels>;
 
 /** 「用量」：左边水箱，右边服务状态（管理员没公开时水箱占满整行），往下是钱花在哪。 */
 export function UsageTab({
@@ -31,6 +33,7 @@ export function UsageTab({
   onTimeRangeChange,
   status,
   resets,
+  periods,
   expiresAt,
   showKeys,
   onRefresh,
@@ -47,9 +50,11 @@ export function UsageTab({
   now: number;
   timeRange: TimeRange;
   onTimeRangeChange: (value: TimeRange) => void;
-  status: ReturnType<typeof useServiceStatus>[0];
+  status: Panels["status"];
   /** Codex 额度重置：undefined 正在读（先占住位置），null 不给看。 */
-  resets: ReturnType<typeof useQuotaResets>[0];
+  resets: Panels["resets"];
+  /** 账号池的重置周期，同上。 */
+  periods: Panels["periods"];
   expiresAt?: string | null;
   showKeys: boolean;
   onRefresh: () => void;
@@ -100,6 +105,7 @@ export function UsageTab({
         {status?.enabled ? <ServicePanel status={status} /> : null}
       </div>
       {resets === null ? null : <ResetPanel resets={resets} now={now} />}
+      {periods === null ? null : <PeriodPanel periods={periods} now={now} />}
       <SpendSection
         data={chartData}
         loading={!chartData && !failed}

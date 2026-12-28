@@ -180,7 +180,7 @@ export function PermissionTree({
               >
                 <ChevronRight
                   size={16}
-                  className={isExpanded ? "rotate-90 transition-transform" : "transition-transform"}
+                  className={`transition-[rotate] duration-200 ease-sn-strong ${isExpanded ? "rotate-90" : ""}`}
                 />
               </Button>
             ) : (
@@ -209,8 +209,15 @@ export function PermissionTree({
             <span className="block truncate font-mono text-xs leading-4 text-sn-label3">{node.description}</span>
           </span>
         </div>
-        {hasChildren && isExpanded ? (
-          <ul role="group">{node.children.map((child) => renderNode(child, depth + 1))}</ul>
+        {hasChildren ? (
+          // 收起时留在页面里、只把高度收到 0：下面的行一路滑上来，不会一下跳走。
+          <div
+            className={`grid transition-[grid-template-rows,opacity] duration-300 ease-sn-open motion-reduce:transition-none ${isExpanded ? "grid-rows-[1fr]" : "grid-rows-[0fr] opacity-0"}`}
+          >
+            <ul role="group" className="min-h-0 overflow-hidden" inert={!isExpanded}>
+              {node.children.map((child) => renderNode(child, depth + 1))}
+            </ul>
+          </div>
         ) : null}
       </li>
     );

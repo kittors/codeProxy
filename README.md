@@ -85,14 +85,15 @@ The portal answers three questions for the people who use the gateway: how much 
 - **What is left comes first.** The tank shows the remaining quota of each window, when it resets, and whether it lasts at the current pace.
 - **Is it me or the service?** An optional board shows whether each upstream works now, how the last 24 hours went, how busy the service is and what the account pools have left. It names no account and no channel.
 - **Did Codex refill early?** A card says when the account pool last got its quota back ahead of schedule and when the next refill is due.
+- **How the pool refills.** Turn on **Account pool reset periods** and users see, per upstream vendor, how much of the weekly quota went each day, when it was reset, and what comes back over the next seven days. Shares only, never account names or totals.
 - **Every request has a receipt.** Tokens, cache, time to first token, speed, cost and each retry, in one place.
-- **My keys.** Create, rename, limit, rotate and disable keys; each shows what it spent today and in total.
-- **More tabs when granted.** Billing, privacy masking, quota resets and the status board can be switched on per permission profile; sensitive words are granted per account.
+- **My keys.** Create, rename, limit, rotate and disable keys; each shows what it spent today and in total. Got many? **Stack** hangs them on one ring: flick, swipe or use the arrow keys to leaf through.
+- **More tabs when granted.** Billing, privacy masking, quota resets, reset periods and the status board can be switched on per permission profile; sensitive words are granted per account.
 - **At home on a phone.** The page keeps itself up to date and refreshes when you pull down. The top bar is just your avatar and name; tap it for a side sheet with other accounts, language, theme and sign-out.
 
 | Requests | My keys |
 | :-- | :-- |
-| <img src="docs/images/portal-requests.png" width="100%" alt="Portal request list with an opened receipt and its retry steps" /> | <img src="docs/images/portal-keys.png" width="100%" alt="Portal keys as cards with their limits and spend" /> |
+| <img src="docs/images/portal-requests.png" width="100%" alt="Portal request list with an opened receipt and its retry steps" /> | <img src="docs/images/portal-keys.png" width="100%" alt="Portal keys as key tags, each with its own security print, limits and spend" /> |
 
 | Key usage, no sign-in | On a phone |
 | :-- | :-- |
@@ -130,7 +131,7 @@ These show the current panel with made-up sample data; no real account, key or a
 
 | Portal accounts | Privacy masking |
 | :-- | :-- |
-| <img src="docs/images/portal-accounts.png" width="100%" alt="Portal accounts with keys, quotas and spend" /> | <img src="docs/images/privacy-masking.png" width="100%" alt="Masked values by client and channel, with a list of recent requests" /> |
+| <img src="docs/images/portal-accounts.png" width="100%" alt="Portal accounts with keys, quotas and spend" /> | <img src="docs/images/privacy-masking.png" width="100%" alt="Masked values flowing from clients to channels, with a list of recent requests" /> |
 
 | Model plaza | Channel groups |
 | :-- | :-- |

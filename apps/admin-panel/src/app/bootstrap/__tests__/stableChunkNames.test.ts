@@ -70,6 +70,29 @@ describe("stabilizeChunks", () => {
     expect(two.imports).toEqual(one.imports);
   });
 
+  it("gives styles with the same name their own fixed names", () => {
+    const page = {
+      fileName: "assets/Page-pppppppp.js",
+      name: "Page",
+      key: "pages/Page.tsx",
+      code:
+        'const d=[import.meta.resolve("assets/index-aaaaaaaa.css"),' +
+        'import.meta.resolve("assets/index-bbbbbbbb.css")];',
+    };
+    const styles = ["assets/index-aaaaaaaa.css", "assets/index-bbbbbbbb.css"];
+    const { chunks, imports } = stabilizeChunks([page], styles);
+    expect(chunks.get(page.fileName)?.code).toBe(
+      'const d=[import.meta.resolve("~p/index~aaaaaaaa.css"),' +
+        'import.meta.resolve("~p/index~bbbbbbbb.css")];',
+    );
+    expect(imports).toEqual({
+      "~p/index~aaaaaaaa.css": styles[0],
+      "~p/index~bbbbbbbb.css": styles[1],
+    });
+    // 样式不在清单里：浏览器换算不了，宁可构建失败。
+    expect(() => stabilizeChunks([page], [])).toThrow("映射表换算不了");
+  });
+
   it("fails the build when a reference would be left pointing at an old file name", () => {
     expect(() =>
       stabilizeChunks([

@@ -355,6 +355,7 @@ export function WordPolicyEditor({
         id={`${panelIds}-handling`}
         aria-labelledby={`${panelIds}-tab-handling`}
         hidden={panel !== "handling"}
+        overlayScrollbar
         className="-m-1 min-h-0 flex-1 space-y-6 overflow-y-auto p-1"
       >
         <WordActionPicker

@@ -11,6 +11,8 @@ import {
 import { resolvePortalContainer } from "../overlays/portalContainer";
 import { useSatinFloatingLayer } from "../overlays/useSatinFloatingLayer";
 import { cn } from "../utils/selectStyles";
+import { GlobeGlyph } from "./glyphs";
+import { swapView } from "./viewSwap";
 
 const SUPPORTED_LANGUAGES = LANGUAGE_ORDER;
 const LANGUAGE_LABEL_KEYS: Record<Language, string> = {
@@ -47,7 +49,8 @@ export function useLanguagePreference(): {
   const setLanguage = useCallback(
     (lng: Language) => {
       void ensureLanguageResources(lng)
-        .then(() => i18n.changeLanguage(lng))
+        // 资源已经在手上，换语言是同步的：整页的字在同一帧换完，再淡过去。
+        .then(() => swapView(() => void i18n.changeLanguage(lng)))
         .catch(console.error);
       try {
         localStorage.setItem(
@@ -67,6 +70,9 @@ export interface LanguageSelectorProps {
   className?: string;
   variant?: "ghost" | "secondary";
   size?: "sm" | "md" | "lg";
+  /** 只画图标：放进一排图标键里时用，当前语言在提示和菜单里看。 */
+  iconOnly?: boolean;
+  iconSize?: number;
 }
 
 const SIZE_CLASS: Record<NonNullable<LanguageSelectorProps["size"]>, string> = {
@@ -79,6 +85,8 @@ export function LanguageSelector({
   className,
   variant = "ghost",
   size = "sm",
+  iconOnly = false,
+  iconSize = 14,
 }: LanguageSelectorProps) {
   const { t } = useTranslation();
   const { language: currentValue, setLanguage } = useLanguagePreference();
@@ -160,7 +168,8 @@ export function LanguageSelector({
           }
         }}
         className={cn(
-          "sn-btn gap-1.5",
+          "sn-btn",
+          iconOnly ? "sn-ibtn" : "gap-1.5",
           variant === "secondary" ? "sn-secondary" : "sn-ghost",
           SIZE_CLASS[size],
           open ? "sn-is-open" : null,
@@ -172,8 +181,10 @@ export function LanguageSelector({
         data-tip={tooltip}
         data-tip-side="bottom"
       >
-        <SatinIcon name="compass" size={14} />
-        <span className="text-xs leading-4 font-semibold">{shortLabel}</span>
+        <GlobeGlyph size={iconSize} />
+        {iconOnly ? null : (
+          <span className="text-xs leading-4 font-semibold">{shortLabel}</span>
+        )}
       </button>
 
       {floating.mounted

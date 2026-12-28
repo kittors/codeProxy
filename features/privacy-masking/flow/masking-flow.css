@@ -1,0 +1,173 @@
+/* 隐私脱敏的流向图。颜色变量和玻璃的材质在 masking.css。 */
+
+.pm-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) minmax(0, 11rem);
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+}
+.pm-flow-side {
+  display: grid;
+  min-width: 0;
+}
+.pm-node-slot {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 50px;
+}
+/* 图标都贴着线，名字朝外：线是从图标上出去的。 */
+.pm-node-slot[data-side="client"] {
+  justify-content: flex-end;
+}
+
+/* ── 节点 ── */
+
+.pm-node {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 100%;
+  min-width: 0;
+  padding: 0.25rem;
+  border-radius: 12px;
+  text-align: left;
+  transition: background-color 0.18s ease;
+}
+.pm-node-slot[data-side="client"] .pm-node {
+  flex-direction: row-reverse;
+  padding-left: 0.75rem;
+  text-align: right;
+}
+.pm-node-slot[data-side="channel"] .pm-node {
+  padding-right: 0.75rem;
+}
+.pm-node-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 8px;
+  background: var(--pm-card);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--sn-label) 7%, transparent),
+    0 2px 6px -2px color-mix(in srgb, var(--pm-b) 24%, transparent);
+  color: var(--sn-label3);
+  transition:
+    box-shadow 0.2s ease,
+    scale 0.35s var(--pm-spring);
+}
+:root.dark .pm-node-mark {
+  background: color-mix(in srgb, var(--sn-label) 8%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sn-label) 7%, transparent);
+}
+.pm-node-text {
+  display: grid;
+  min-width: 0;
+  line-height: 1.25rem;
+}
+.pm-node-name {
+  overflow: hidden;
+  color: var(--sn-label);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pm-node-count {
+  color: var(--sn-label3);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1rem;
+}
+.pm-node-count > i {
+  margin-left: 0.5rem;
+  font-style: normal;
+  opacity: 0.75;
+}
+.pm-node:disabled {
+  cursor: default;
+}
+@media (hover: hover) {
+  .pm-node:not(:disabled):hover {
+    background: color-mix(in srgb, var(--pm-a) 8%, transparent);
+  }
+  .pm-node-slot:hover .pm-node-mark {
+    scale: 1.08;
+  }
+}
+.pm-node:not(:disabled):active .pm-node-mark {
+  scale: 0.92;
+}
+.pm-node[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--pm-a) 13%, transparent);
+}
+.pm-node[aria-pressed="true"] .pm-node-mark {
+  box-shadow: 0 0 0 2px var(--pm-a);
+}
+
+/* ── 中间 ── */
+
+.pm-flow-stage {
+  position: relative;
+  min-width: 0;
+}
+.pm-flow-stage > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* 门是整条玻璃：材质见 masking.css，这里只管它站在哪。 */
+.pm-flow .pm-glass {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 2.75rem;
+  translate: -50% 0;
+}
+
+/* ── 手机：上面客户端，下面上游，值从上往下走 ── */
+
+.pm-flow[data-vertical] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.pm-flow[data-vertical] .pm-flow-side {
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+}
+.pm-flow[data-vertical] .pm-node-slot {
+  justify-content: center;
+  height: auto;
+}
+.pm-flow[data-vertical] .pm-node {
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 100%;
+  padding: 0.25rem;
+  text-align: center;
+}
+.pm-flow[data-vertical] .pm-node-text {
+  justify-items: center;
+  width: 100%;
+}
+.pm-flow[data-vertical] .pm-node-name {
+  max-width: 100%;
+  font-size: 0.75rem;
+}
+.pm-flow[data-vertical] .pm-node-count > i {
+  display: none;
+}
+.pm-flow[data-vertical] .pm-glass {
+  inset: 50% 0 auto;
+  width: auto;
+  height: 2.75rem;
+  translate: 0 -50%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pm-flow *,
+  .pm-flow *::before {
+    transition: none !important;
+  }
+}

@@ -354,7 +354,7 @@ for (const scheme of ["light", "dark"] as const) {
       await expect(flow.getByRole("button", { name: /其他上游/ })).toBeDisabled();
       await expect(flow.getByRole("button", { name: /^Claude Code/ })).toBeEnabled();
       await expectNoChannelNames(page);
-      await expect(page.getByRole("button", { name: "脱敏是怎么工作的" })).toBeVisible();
+      await expect(flow.getByRole("button", { name: "脱敏是怎么工作的" })).toBeVisible();
       // 致谢 magpie：识别规则与还原做法移植自它
       await expect(page.getByRole("link", { name: "magpie" })).toHaveAttribute(
         "href",

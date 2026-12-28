@@ -154,9 +154,7 @@ export function MaskingRulesView({ settings }: { settings: PortalPrivacyMaskSett
           description={t("privacy_masking.portal.try_desc")}
         >
           <SettingGroup>
-            <div className="px-4 py-3">
-              <MaskingTryIt preview={portalPreview} stacked />
-            </div>
+            <MaskingTryIt preview={portalPreview} />
           </SettingGroup>
         </Section>
         <p className="text-xs leading-relaxed text-sn-label3">

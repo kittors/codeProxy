@@ -9,11 +9,17 @@ import {
   formatModelSourceLabel,
 } from "../modelsUtils";
 import type { ModelAvailabilitySource, ModelItem } from "../types";
-import { ModelTestForm, type ModelTestFormState } from "./model-test/ModelTestForm";
+import { ModelTestForm, requestedShape, type ModelTestFormState } from "./model-test/ModelTestForm";
 import { ModelTestInspector } from "./model-test/ModelTestInspector";
 import { ModelTestMediaPane } from "./model-test/ModelTestMediaPane";
 import { ModelTestOutput, ProvenanceWarning } from "./model-test/ModelTestOutput";
-import { MODE_LABEL_KEY, isImageMode, isVideoMode, resolveModes } from "./model-test/modelTestModes";
+import {
+  MODE_LABEL_KEY,
+  isImageMode,
+  isVideoMode,
+  resolveModes,
+  runningLabelKey,
+} from "./model-test/modelTestModes";
 import type { ModelTestRunInput } from "../hooks/useModelTestRunner";
 
 export type ModelTestChannelOption = {
@@ -278,9 +284,7 @@ export function ModelTestModal({
           </Button>
           <Button variant="primary" onClick={run} disabled={!canRun || noChannels}>
             {running
-              ? phase
-                ? t("models_page.test_running_phase", { phase })
-                : t("models_page.test_running")
+              ? t(runningLabelKey(phase))
               : t("models_page.test_run_mode", { mode: t(MODE_LABEL_KEY[form.mode]) })}
           </Button>
         </>
@@ -313,6 +317,9 @@ export function ModelTestModal({
             result={displayResult}
             error={displayError}
             durationBadge={durationBadge}
+            {...requestedShape(form, options, videoModel)}
+            expected={form.n}
+            seconds={form.duration}
             className="h-[clamp(220px,38vh,340px)] lg:h-auto lg:min-h-[420px] lg:flex-1"
           />
         </div>

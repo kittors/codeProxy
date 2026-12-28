@@ -8,10 +8,16 @@ import { DeskTop } from "../DeskTop";
 import { SideSheet } from "../SideSheet";
 
 const viewport = (phone: boolean) =>
-  vi.spyOn(window, "matchMedia").mockImplementation(
-    (query) =>
-      ({ matches: phone && query.includes("max-width"), addEventListener: vi.fn(), removeEventListener: vi.fn() }) as unknown as MediaQueryList,
-  );
+  vi
+    .spyOn(window, "matchMedia")
+    .mockImplementation(
+      (query) =>
+        ({
+          matches: phone && query.includes("max-width"),
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+        }) as unknown as MediaQueryList,
+    );
 
 function Account() {
   const [open, setOpen] = useState(false);
@@ -66,7 +72,10 @@ describe("DeskTop", () => {
     // 选了不关，接着换语言。
     await userEvent.click(within(sheet).getByRole("button", { name: "中文" }));
     await waitFor(() => expect(i18n.language).toBe("zh-CN"));
-    expect(within(sheet).getByRole("button", { name: "中文" })).toHaveAttribute("aria-pressed", "true");
+    expect(within(sheet).getByRole("button", { name: "中文" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
 
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
@@ -87,10 +96,16 @@ describe("DeskTop", () => {
     expect(screen.queryByTestId("portal-preferences")).not.toBeInTheDocument();
   });
 
-  test("on a desktop with an account the account's own menu has them, not the bar", () => {
+  test("on a desktop with an account they sit right before the account", async () => {
     viewport(false);
     renderTop(true);
-    expect(screen.getAllByRole("button")).toHaveLength(1);
-    expect(screen.queryByRole("button", { name: language() })).not.toBeInTheDocument();
+    const names = screen
+      .getAllByRole("button")
+      .map((button) => button.getAttribute("aria-label") ?? button.textContent);
+    expect(names).toEqual([language(), i18n.t("theme.switch"), "Alice"]);
+
+    await userEvent.click(screen.getByRole("button", { name: i18n.t("theme.switch") }));
+    await userEvent.click(await screen.findByRole("menuitemradio", { name: theme() }));
+    await waitFor(() => expect(document.documentElement).toHaveClass("dark"));
   });
 });
