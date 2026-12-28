@@ -201,7 +201,7 @@
   --sn-tbl-pin-shadow: rgba(0, 0, 0, 0.36);
   --sn-sa-thumb: rgba(255, 255, 255, 0.28);
   --sn-sa-thumb-hover: rgba(255, 255, 255, 0.48);
-  --sn-sk-shine: rgba(255, 255, 255, 0.07);
+  --sn-sk-shine: rgba(255, 255, 255, 0.06);
   --sn-sel-ring: color-mix(in srgb, var(--sn-accent) 45%, transparent);
   --sn-guide-line: color-mix(in srgb, var(--sn-label) 48%, transparent);
   --sn-tree-line: color-mix(in srgb, var(--sn-label) 12%, transparent);
@@ -979,12 +979,6 @@
   [data-theme="dark"] .sn-tag.sn-bad:not(.sn-chip):not(.sn-cm-mode),
   .dark .sn-tag.sn-bad:not(.sn-chip):not(.sn-cm-mode) {
     background: color-mix(in srgb, var(--sn-danger) 14%, transparent);
-  }
-
-  /* 空状态自定义图标容器：确保传入 Lucide 等任意图标节点都浮在 .sn-art::before 内层白卡之上。 */
-  .sn-empty-state .sn-art > * {
-    position: relative;
-    z-index: 1;
   }
 
   /* Satin 步骤条与结果页物理微动效（零 framer-motion，纯合成线程） */

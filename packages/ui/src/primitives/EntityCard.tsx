@@ -229,13 +229,13 @@ export function EntityCardSkeleton({
         <div className="flex h-6 items-center gap-2">
           <Skeleton className={dense ? "h-3 w-2/5" : "h-3.5 w-1/2"} rounded="full" />
           <div className="ml-auto flex shrink-0 items-center gap-1.5">
-            <Skeleton className="h-5 w-5" rounded="md" />
+            <Skeleton className="size-4" rounded="sm" />
           </div>
         </div>
         {Array.from({ length: safeHeaderRows }, (_, row) => (
           <div key={row} className="flex flex-wrap items-center gap-1">
             {(row === 0 ? ["w-16", "w-10", "w-12"] : ["w-20", "w-14"]).map((width) => (
-              <Skeleton key={width} className={`h-5 ${width}`} rounded="md" />
+              <Skeleton key={width} className={`h-5 ${width}`} rounded="full" />
             ))}
           </div>
         ))}
@@ -259,16 +259,12 @@ export function EntityCardSkeleton({
       {footer ? (
         <div
           className={[
-            "mt-auto flex items-center gap-1.5",
-            dense ? "pt-2" : "pt-3",
+            "mt-auto flex items-center gap-3",
+            dense ? "h-8 pt-2" : "h-10 pt-3",
           ].join(" ")}
         >
           {[0, 1, 2].map((index) => (
-            <Skeleton
-              key={index}
-              className={dense ? "h-6 w-6" : "h-7 w-7"}
-              rounded="md"
-            />
+            <Skeleton key={index} className="size-4" rounded="sm" />
           ))}
         </div>
       ) : null}

@@ -50,7 +50,6 @@ export interface ChartPalette {
     tokens: string;
     cost: string;
     /** 累计费用（叠在琥珀费用柱上的累计线）：同属费用色系但更深一档，和柱子拉开。 */
-    costTotal: string;
     cache: string;
     rpm: string;
     tpm: string;
@@ -78,7 +77,6 @@ const LIGHT: ChartPalette = {
     success: "#248a3d",
     tokens: "#8b5cf6",
     cost: "#f59e0b",
-    costTotal: "#ea580c",
     cache: "#14b8a6",
     rpm: "#2a6ee8",
     tpm: "#8b5cf6",
@@ -106,7 +104,6 @@ const DARK: ChartPalette = {
     success: "#30d158",
     tokens: "#a78bfa",
     cost: "#fbbf24",
-    costTotal: "#f97316",
     cache: "#2dd4bf",
     rpm: "#5f93ec",
     tpm: "#a78bfa",

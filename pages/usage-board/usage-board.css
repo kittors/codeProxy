@@ -80,7 +80,7 @@
 
 .ub-daily {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 17rem;
+  grid-template-columns: minmax(0, 1fr) clamp(17rem, 29%, 22rem);
   gap: 1.75rem;
 }
 
@@ -105,16 +105,10 @@
   min-width: calc(var(--ub-label) + var(--ub-sum) + var(--ub-days) * var(--ub-col));
 }
 
-.ub-matrix[data-density="tile"] {
+/* 一个月按天画：每行一排小柱，看高低起伏，不铺成一整片色块。 */
+.ub-matrix[data-density="bars"] {
   --ub-col: 0.875rem;
-  --ub-cell: 1.625rem;
-}
-
-.ub-matrix[data-density="dense"] {
-  --ub-label: clamp(7.5rem, 20cqi, 12rem);
-  --ub-col: 0.625rem;
-  --ub-cell: 1.375rem;
-  --ub-gap: 0.5px;
+  --ub-cell: 1.75rem;
 }
 
 .ub-matrix table {
@@ -327,12 +321,45 @@
   animation: ub-appear 320ms var(--sn-ease-out) var(--ub-delay) both;
 }
 
-.ub-matrix[data-density="tile"] .ub-cell {
-  border-radius: 4px;
+.ub-matrix[data-density="bars"] .ub-cell {
+  position: relative;
+  border-radius: 0;
+  background: none;
+  animation: none;
 }
 
-.ub-matrix[data-density="dense"] .ub-cell {
-  border-radius: 2px;
+.ub-matrix[data-density="bars"] .ub-cell::before {
+  content: "";
+  position: absolute;
+  inset: 0.25rem 12% 0;
+  border-radius: 2px 2px 0 0;
+  background: color-mix(in oklab, var(--ub-hue) calc(38% + 62% * var(--t)), var(--ub-surface));
+  transform: scaleY(max(var(--h), 0.05));
+  transform-origin: bottom;
+  transition:
+    transform 420ms var(--sn-ease-out),
+    background-color 260ms var(--sn-ease-out);
+  animation: ub-grow-y 460ms var(--sn-ease-out) var(--ub-delay) both;
+}
+
+/* 小柱脚下的一条线：这一行从哪天到哪天，空着的日子也看得出位置。 */
+.ub-matrix[data-density="bars"] tbody td[data-day] {
+  padding-bottom: 0;
+  box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--sn-label) 9%, transparent);
+}
+
+.ub-matrix[data-density="bars"] .ub-cell:is([data-zero], [data-none])::before {
+  display: none;
+}
+
+.ub-matrix[data-density="bars"] td:hover > .ub-cell,
+.ub-matrix[data-density="bars"] .ub-cell[data-picked] {
+  box-shadow: none;
+}
+
+.ub-matrix[data-density="bars"] :is(td:hover > .ub-cell, .ub-cell[data-picked])::before {
+  background: var(--ub-hue);
+  filter: saturate(1.15) brightness(0.92);
 }
 
 .ub-cell[data-strong] {
@@ -394,25 +421,120 @@
   pointer-events: none;
 }
 
-.ub-breakdown {
+/* ---------- 谁在用：占比方块图 ---------- */
+
+.ub-who {
+  position: sticky;
+  top: 0.5rem;
   min-width: 0;
+  align-self: start;
 }
 
-/* 展开后自己滚，不把整页撑长：用户多的时候有几百个。 */
-.ub-share-list {
-  max-height: 28rem;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+/* 画出来的这些加起来占多少，剩下的是没画的。 */
+.ub-portion {
+  display: block;
+  height: 0.25rem;
+  margin-top: 0.5rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--sn-label) 9%, transparent);
 }
 
-.ub-share-row {
-  animation: ub-appear 260ms var(--sn-ease-out) both;
+.ub-portion > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ub-hue);
+  transform: scaleX(var(--w));
+  transform-origin: left;
+  transition: transform 420ms var(--sn-ease-out);
+}
+
+.ub-mosaic {
+  position: relative;
+  height: 20rem;
+}
+
+/* 换账号、换指标时，每一块从原来的位置和大小滑到新的，看得出谁变多了。 */
+.ub-mosaic > li {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 1px;
+  transition:
+    transform 420ms var(--sn-ease-out),
+    width 420ms var(--sn-ease-out),
+    height 420ms var(--sn-ease-out);
+  animation: ub-appear 320ms var(--sn-ease-out) var(--ub-delay) both;
+}
+
+.ub-tile {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 1px;
+  overflow: hidden;
+  padding: 0.375rem 0.5rem;
+  border-radius: min(var(--sn-r-sm, 6px), 25%);
+  text-align: left;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--sn-label);
+  background: color-mix(in oklab, var(--ub-hue) calc(14% + 50% * var(--t)), var(--ub-surface));
+  transition:
+    background-color 260ms var(--sn-ease-out),
+    opacity 180ms var(--sn-ease-out),
+    scale 180ms var(--sn-ease-out);
+}
+
+.ub-tile[data-kind="other"] {
+  background: color-mix(in oklab, var(--sn-label) 8%, var(--ub-surface));
+  color: var(--sn-label2);
+}
+
+.ub-tile > * {
+  flex: none;
+}
+
+.ub-tile-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ub-tile-value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ub-tile[data-room="name"] {
+  justify-content: center;
+  padding-block: 0;
+}
+
+.ub-tile[data-room="name"] > .ub-tile-value {
+  display: none;
+}
+
+/* 指着一块时别的退后。 */
+@media (hover: hover) {
+  .ub-mosaic:has(.ub-tile:hover) .ub-tile:not(:hover) {
+    opacity: 0.5;
+  }
+}
+
+.ub-tile:active {
+  scale: 0.97;
 }
 
 .ub-share-bar {
   display: block;
+  min-width: 0;
+  flex: 1;
   height: 0.375rem;
-  margin-top: 0.375rem;
   overflow: hidden;
   border-radius: 999px;
   background: color-mix(in oklab, var(--ub-hue) 12%, transparent);
@@ -425,13 +547,10 @@
   background: var(--ub-hue);
   transform: scaleX(var(--w));
   transform-origin: left;
-  transition:
-    transform 420ms var(--sn-ease-out),
-    background-color 260ms var(--sn-ease-out);
-  animation: ub-grow-x 520ms var(--sn-ease-out) both;
+  transition: transform 420ms var(--sn-ease-out);
 }
 
-:where(.ub-metric, .ub-bar, .ub-row-name):focus-visible {
+:where(.ub-metric, .ub-bar, .ub-row-name, .ub-tile):focus-visible {
   outline: 2px solid var(--sn-accent);
   outline-offset: -2px;
 }
@@ -441,6 +560,14 @@
 @media (max-width: 1279px) {
   .ub-daily {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ub-who {
+    position: static;
+  }
+
+  .ub-mosaic {
+    height: 16rem;
   }
 }
 
@@ -472,6 +599,12 @@
   }
 }
 
+@keyframes ub-grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+
 @keyframes ub-rise {
   from {
     clip-path: inset(100% 0 0 0 round 4px 4px 1px 1px);
@@ -486,6 +619,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   [class^="ub-"],
+  .ub-mosaic > li,
   [class^="ub-"]::before,
   [class^="ub-"]::after,
   [class^="ub-"] > span {
@@ -496,6 +630,7 @@
 
 .sn-reduce-motion {
   [class^="ub-"],
+  .ub-mosaic > li,
   [class^="ub-"]::before,
   [class^="ub-"]::after,
   [class^="ub-"] > span {

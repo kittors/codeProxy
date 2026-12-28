@@ -171,6 +171,7 @@ export function UsersPage() {
     () => [
       {
         id: "user",
+        skeleton: "avatar",
         header: t("identity_admin.user"),
         width: GRID_WIDTH.name,
         cell: (user) => (
@@ -187,6 +188,7 @@ export function UsersPage() {
       },
       {
         id: "status",
+        skeleton: "switch",
         header: t("identity_admin.status"),
         width: GRID_WIDTH.status,
         cell: (user) => {

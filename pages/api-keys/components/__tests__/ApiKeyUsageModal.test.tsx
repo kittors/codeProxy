@@ -92,16 +92,16 @@ describe("ApiKeyUsageModal", () => {
           usageLastUpdatedText="Updated 00:00:00"
           usageKeyQuery=""
           setUsageKeyQuery={vi.fn()}
-          usageKeyOptions={[{ value: "", label: "All Keys" }]}
+          usageKeyOptions={[]}
           usageChannelQuery=""
           setUsageChannelQuery={vi.fn()}
-          usageChannelOptions={[{ value: "", label: "All Channels" }]}
+          usageChannelOptions={[]}
           usageModelQuery=""
           setUsageModelQuery={vi.fn()}
-          usageModelOptions={[{ value: "", label: "All Models" }]}
+          usageModelOptions={[]}
           usageStatusFilter=""
           setUsageStatusFilter={vi.fn()}
-          usageStatusOptions={[{ value: "", label: "All Status" }]}
+          usageStatusOptions={[]}
           usageLogColumns={[{ id: "id", header: "ID", cell: (row) => row.id }]}
           usageRows={[]}
           usageCurrentPage={1}
@@ -110,10 +110,10 @@ describe("ApiKeyUsageModal", () => {
       </ThemeProvider>,
     );
 
-    expect(screen.getByLabelText("Filter by key")).toBeInTheDocument();
-    expect(screen.getByLabelText("Filter by channel")).toBeInTheDocument();
-    expect(screen.getByLabelText("Filter by model")).toBeInTheDocument();
-    expect(screen.getByLabelText("Filter by status")).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Key" })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Channel" })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Model" })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Status" })).toBeInTheDocument();
     expect(screen.queryByLabelText(/channel group/i)).toBeNull();
   });
 });

@@ -119,24 +119,29 @@ export function renderRequestLogsPage() {
 /** 表格行带展开详情，是 role="grid" 的交互表格。 */
 export const findLogGrid = () => screen.findByRole("grid");
 
-/** 筛选区里的分面按钮（「用户 / Key」「模型」「渠道」「Agent」）。 */
+/** 筛选条里的筛选按钮（「用户 / Key」「模型」「渠道」「Agent」）。 */
 export const facetButton = (label: string) =>
-  within(screen.getByRole("search")).getByRole("button", { name: new RegExp(`^${label}`) });
+  within(screen.getByRole("search")).getByRole("combobox", { name: label });
 
-/** 打开分面，勾选（或取消）这些取值，点「应用」。返回弹窗，便于断言。 */
+/** 打开一个筛选，返回它的选项面板。 */
+export async function openFacet(user: UserEvent, label: string) {
+  await user.click(facetButton(label));
+  return screen.findByRole("listbox", { name: label });
+}
+
+/** 打开筛选，勾选（或取消）这些取值，点「应用」。返回选项面板，便于断言。 */
 export async function chooseInFacet(
   user: UserEvent,
   label: string,
   options: readonly (string | RegExp)[],
   { apply = true }: { apply?: boolean } = {},
 ) {
-  await user.click(facetButton(label));
-  const dialog = await screen.findByRole("dialog", { name: new RegExp(`Filter .${label}.`) });
+  const panel = await openFacet(user, label);
   for (const option of options) {
-    await user.click(within(dialog).getByRole("checkbox", { name: option }));
+    await user.click(within(panel).getByRole("option", { name: option }));
   }
-  if (apply) await user.click(within(dialog).getByRole("button", { name: "Apply" }));
-  return dialog;
+  if (apply) await user.click(within(panel).getByRole("button", { name: "Apply" }));
+  return panel;
 }
 
 /** 汇总里某一项的数值（「请求」「成功率」…）。 */

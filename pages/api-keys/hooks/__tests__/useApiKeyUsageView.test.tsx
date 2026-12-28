@@ -1,5 +1,5 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { isValidElement, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import i18n from "@code-proxy/i18n";
 import { ThemeProvider, ToastProvider } from "@code-proxy/ui";
@@ -26,10 +26,6 @@ const wrapper = ({ children }: { children: ReactNode }) => (
     <ToastProvider>{children}</ToastProvider>
   </ThemeProvider>
 );
-
-function readTrailingCount(value: ReactNode): number | undefined {
-  return isValidElement<{ count: number }>(value) ? value.props.count : undefined;
-}
 
 const noKeyFacet = {
   api_key_ids: [],
@@ -142,7 +138,7 @@ describe("useApiKeyUsageView", () => {
     );
   });
 
-  test("keeps All Keys first and sorts scoped keys by their request counts (older backend)", async () => {
+  test("sorts scoped keys by their request counts (older backend)", async () => {
     const { result } = renderHook(() => useApiKeyUsageView(), { wrapper });
 
     act(() => {
@@ -155,7 +151,6 @@ describe("useApiKeyUsageView", () => {
     await waitFor(() => expect(mocks.getUsageLogs).toHaveBeenCalledTimes(1));
     await waitFor(() =>
       expect(result.current.usageKeyOptions.map((option) => option.value)).toEqual([
-        "",
         "sk-high",
         "sk-low",
       ]),
@@ -165,13 +160,10 @@ describe("useApiKeyUsageView", () => {
       expect.objectContaining({ api_keys: ["sk-low", "sk-high"] }),
     );
     expect(result.current.usageKeyOptions.map((option) => option.label)).toEqual([
-      "All Keys",
       "High volume",
       "Low volume",
     ]);
-    expect(
-      result.current.usageKeyOptions.map((option) => readTrailingCount(option.trailing)),
-    ).toEqual([42, 30, 12]);
+    expect(result.current.usageKeyOptions.map((option) => option.count)).toEqual([30, 12]);
     expect(
       result.current.usageKeyOptions.some((option) => option.value === "sk-out-of-scope"),
     ).toBe(false);
@@ -260,7 +252,7 @@ describe("useApiKeyUsageView", () => {
     });
 
     // The hook picked up the new `t`...
-    expect(result.current.usageStatusOptions[0]?.label).toBe("全部状态");
+    expect(result.current.usageStatusOptions[0]?.label).toBe("成功");
     // ...without treating it as a query change.
     expect(mocks.getUsageLogs).toHaveBeenCalledTimes(3);
     expect(result.current.usageCurrentPage).toBe(2);
@@ -285,7 +277,6 @@ describe("useApiKeyUsageView", () => {
     await waitFor(() => expect(mocks.getUsageLogs).toHaveBeenCalledTimes(1));
     await waitFor(() =>
       expect(result.current.usageKeyOptions.map((option) => option.value)).toEqual([
-        "",
         "key-high",
         "key-low",
         "key-unnamed",
@@ -293,7 +284,6 @@ describe("useApiKeyUsageView", () => {
     );
     // A key without a name is called by the start of its id, never by a secret.
     expect(result.current.usageKeyOptions.map((option) => option.label)).toEqual([
-      "All Keys",
       "High volume",
       "Low volume",
       "key-unna",
@@ -333,7 +323,6 @@ describe("useApiKeyUsageView", () => {
     );
     await waitFor(() =>
       expect(result.current.usageKeyOptions.map((option) => option.value)).toEqual([
-        "",
         "key-main",
       ]),
     );
@@ -394,7 +383,6 @@ describe("useApiKeyUsageView", () => {
     });
     await waitFor(() =>
       expect(result.current.usageKeyOptions.map((option) => option.value)).toEqual([
-        "",
         "key-high",
       ]),
     );
@@ -414,7 +402,6 @@ describe("useApiKeyUsageView", () => {
     await waitFor(() => expect(mocks.getUsageLogs).toHaveBeenCalledTimes(1));
     await waitFor(() =>
       expect(result.current.usageKeyOptions.map((option) => option.label)).toEqual([
-        "All Keys",
         "sk-unn***0001",
       ]),
     );

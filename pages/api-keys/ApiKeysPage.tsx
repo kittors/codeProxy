@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, Plus, KeyRound, RefreshCw, RotateCw, Trash2 } from "@code-proxy/ui/icons";
+import { ArrowLeft, Plus, RefreshCw, RotateCw, Trash2 } from "@code-proxy/ui/icons";
 import {
   apiKeyEntriesApi,
   apiKeysApi,
@@ -17,7 +17,6 @@ import {
   type ApiKeyPermissionProfile,
 } from "@code-proxy/api-client/endpoints/api-key-permission-profiles";
 import {
-  detectApiBaseFromLocation,
   EMPTY_PERIOD_SPENDING_LIMITS,
   normalizePeriodSpendingLimits,
   type PeriodSpendingLimits,
@@ -683,7 +682,7 @@ export function ApiKeysPage({
       error={loadError}
       onRetry={() => void loadEntries()}
       empty={{
-        icon: <KeyRound aria-hidden="true" />,
+        scene: "idle",
         title: t("api_keys_page.no_keys"),
         description: t("api_keys_page.no_keys_desc"),
       }}

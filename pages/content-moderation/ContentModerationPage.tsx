@@ -8,7 +8,6 @@ import {
   Pencil,
   Plus,
   RefreshCw,
-  ShieldCheck,
   Trash2,
 } from "@code-proxy/ui/icons";
 import {
@@ -28,10 +27,10 @@ import {
   ConfirmModal,
   DataGrid,
   SettingGroup,
-  SkeletonLines,
   GRID_ROW_ACTIONS_COLUMN,
   GridRowActions,
   PageHeader,
+  Skeleton,
   Tabs,
   TabsList,
   TabsTrigger,
@@ -48,6 +47,7 @@ import { ModerationTestModal } from "./components/ModerationTestModal";
 import { ProfileEditorModal } from "./components/ProfileEditorModal";
 import { SecretMaskingSwitch } from "./components/SecretMaskingSwitch";
 import { WordPoliciesTab } from "./components/word-rules/WordPoliciesTab";
+import { WordPoliciesSkeleton } from "./components/word-rules/WordPoliciesSkeleton";
 
 /**
  * 页面的三个标签：敏感词（最常用，放第一个）、调用外部审核服务的审核配置、出站密钥脱敏。
@@ -420,7 +420,7 @@ export function ContentModerationPage() {
         }
         onRetry={() => void loadProfiles()}
         empty={{
-          icon: <ShieldCheck aria-hidden="true" />,
+          scene: "inbox",
           title: t("content_moderation.empty_title"),
           description: t("content_moderation.empty_description"),
         }}
@@ -433,7 +433,7 @@ export function ContentModerationPage() {
   const pageFill = activeTab === "words" ? "lg" : activeTab === "profiles" ? "md" : undefined;
 
   return (
-    <div data-page-fill={pageFill} className="flex flex-1 flex-col">
+    <div data-page-fill={loaded ? pageFill : "lg"} className="flex flex-1 flex-col">
       {wordsAvailable || capabilities.secretMasking ? (
         <Tabs value={activeTab} onValueChange={(next) => requestTab(next as PageTab)}>
           <PageHeader title={t("shell.nav_content_moderation")}>
@@ -449,11 +449,14 @@ export function ContentModerationPage() {
           </PageHeader>
         </Tabs>
       ) : (
-        <PageHeader title={t("shell.nav_content_moderation")} />
+        <PageHeader title={t("shell.nav_content_moderation")}>
+          {/* 有哪几个页签要等后端声明能力，先占住这一行，免得内容往下跳。 */}
+          {loaded ? null : <Skeleton className="h-8 w-52" rounded="full" />}
+        </PageHeader>
       )}
 
       {!loaded ? (
-        <SkeletonLines rows={6} />
+        <WordPoliciesSkeleton />
       ) : activeTab === "words" ? (
         <WordPoliciesTab
           canWrite={canWrite}

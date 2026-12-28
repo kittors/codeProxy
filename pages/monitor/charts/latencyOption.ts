@@ -51,6 +51,17 @@ export function bandIndexFor(bands: readonly LatencyBand[], valueMs: number): nu
   return bands.findIndex((band) => valueMs < band.upper);
 }
 
+/**
+ * 分位数标在哪根柱子上。分位数是在两个样本之间插值出来的，可能正好落进一个没有请求的区间，
+ * 标签就悬在一格空白上面；这时标到往上最近的、真有请求的那根柱子。
+ */
+export function markedBandIndex(bands: readonly LatencyBand[], valueMs: number): number {
+  const index = bandIndexFor(bands, valueMs);
+  if (index < 0 || bands[index].count > 0) return index;
+  const above = bands.findIndex((band, at) => at > index && band.count > 0);
+  return above >= 0 ? above : bands.reduce((last, band, at) => (band.count > 0 ? at : last), -1);
+}
+
 const seconds = (ms: number) => {
   if (ms >= 60_000) return `${ms / 60_000}m`;
   return `${ms / 1_000}s`;
@@ -72,8 +83,8 @@ export function createLatencyOption(
   const axis = monitorAxis(isDark);
   const bands = mergeLatencyBands(bounds, stats.histogram);
   const total = bands.reduce((sum, band) => sum + band.count, 0);
-  const p50 = bandIndexFor(bands, stats.p50_ms);
-  const p95 = bandIndexFor(bands, stats.p95_ms);
+  const p50 = markedBandIndex(bands, stats.p50_ms);
+  const p95 = markedBandIndex(bands, stats.p95_ms);
   const base = palette.metric.latency;
 
   const markers = (index: number) =>

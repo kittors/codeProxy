@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
-import { Wallet } from "@code-proxy/ui/icons";
 import {
   apiKeyPermissionProfilesApi,
   billingAdminApi,
@@ -17,7 +16,8 @@ import {
   EmptyState,
   PageHeader,
   ScrollFade,
-  SkeletonSection,
+  SkeletonGroup,
+  SkeletonSettings,
   Tabs,
   TabsContent,
   TabsList,
@@ -105,7 +105,7 @@ function BillingWorkspace() {
   }, [searchParams, setSearchParams]);
 
   if (loading && !settings) {
-    return <SkeletonSection rows={4} label={t("common.loading")} />;
+    return <BillingLoading />;
   }
 
   if (error || !settings) {
@@ -186,12 +186,35 @@ function BillingWorkspace() {
   );
 }
 
+/** 等能力声明、等配置时的样子：标题和页签照常，下面是「网关」页的几张设置卡。 */
+function BillingLoading() {
+  const { t } = useTranslation();
+  return (
+    <section className="flex flex-1 flex-col">
+      <Tabs value="gateway" onValueChange={() => undefined}>
+        <PageHeader title={t("shell.nav_billing")}>
+          <TabsList aria-label={t("shell.nav_billing")} className="max-w-full">
+            <TabsTrigger value="gateway">{t("billing_admin.tab_gateway")}</TabsTrigger>
+            <TabsTrigger value="plans">{t("billing_admin.tab_plans")}</TabsTrigger>
+            <TabsTrigger value="bindings">{t("billing_admin.tab_bindings")}</TabsTrigger>
+            <TabsTrigger value="orders">{t("billing_admin.tab_orders")}</TabsTrigger>
+          </TabsList>
+        </PageHeader>
+      </Tabs>
+      <SkeletonGroup label={t("common.loading")} className="space-y-4">
+        <SkeletonSettings rows={["button", "switch", "input"]} />
+        <SkeletonSettings rows={["switch", "input", "input", "button"]} />
+      </SkeletonGroup>
+    </section>
+  );
+}
+
 export function BillingPage() {
   const { t } = useTranslation();
   const caps = useConfigCapabilities();
 
   if (caps.status === "loading") {
-    return <SkeletonSection rows={4} label={t("common.loading")} />;
+    return <BillingLoading />;
   }
   if (caps.status === "error") {
     return (
@@ -210,11 +233,15 @@ export function BillingPage() {
   }
   if (!caps.capabilities.billing) {
     return (
-      <EmptyState
-        icon={<Wallet size={28} />}
-        title={t("billing_admin.unsupported_backend_title")}
-        description={t("billing_admin.unsupported_backend_desc")}
-      />
+      <section className="flex flex-col">
+        <PageHeader title={t("shell.nav_billing")} />
+        <EmptyState
+          fill
+          scene="update"
+          title={t("billing_admin.unsupported_backend_title")}
+          description={t("billing_admin.unsupported_backend_desc")}
+        />
+      </section>
     );
   }
   return <BillingWorkspace />;

@@ -1,11 +1,14 @@
 import { useTranslation } from "react-i18next";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { logsApi } from "@code-proxy/api-client";
-import { Callout, ConfirmModal, PageHeader } from "@code-proxy/ui";
+import { formatInteger } from "@code-proxy/domain";
+import { Callout, ConfirmModal, FilterBar, NumberFlowText, PageHeader } from "@code-proxy/ui";
 import { useToast } from "@code-proxy/ui";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@code-proxy/ui";
 import { ErrorLogsTab } from "./components/ErrorLogsTab";
 import { LiveLogsTab } from "./components/LiveLogsTab";
+import { LogsHeaderActions } from "./components/LogsHeaderActions";
+import { AutoRefreshToggle, LogsViewMenu, RequestLogDownload } from "./components/LogsTools";
 import { downloadBlob, type ErrorLogItem, isManagementTraffic, parseLogLine } from "./logsHelpers";
 
 const INITIAL_DISPLAY_LINES = 400;
@@ -23,7 +26,6 @@ export function LogsPage() {
   const { notify } = useToast();
 
   const [tab, setTab] = useState<"content" | "errors">("content");
-  const [optionsOpen, setOptionsOpen] = useState(false);
   const [showRawLogs, setShowRawLogs] = useState(false);
 
   const [buffer, setBuffer] = useState<string[]>([]);
@@ -305,47 +307,76 @@ export function LogsPage() {
     // 高度由整条 flex 链上的 min-h-0 约束，日志列表在卡片内部滚动，不会撑出页面根。
     <div data-page-fill="md" className="md:flex md:min-h-0 md:flex-1 md:flex-col">
       <Tabs value={tab} onValueChange={(next) => setTab(next as typeof tab)}>
-        <PageHeader title={t("shell.nav_logs")}>
-          <TabsList>
-            <TabsTrigger value="content">{t("logs_page.log_content")}</TabsTrigger>
-            <TabsTrigger value="errors">{t("logs_page.error_logs")}</TabsTrigger>
-          </TabsList>
-        </PageHeader>
+        <PageHeader
+          title={t("shell.nav_logs")}
+          description={
+            tab === "content" ? (
+              <NumberFlowText
+                template={t("logs_page.latest_label", { time: latestLabel, max: "{{max}}" })}
+                tokens={{ max: { value: filteredLines.length, format: (v) => formatInteger(v) } }}
+              />
+            ) : (
+              t("logs_page.error_fetch_desc")
+            )
+          }
+          actions={
+            <LogsHeaderActions
+              tab={tab}
+              busy={tab === "content" ? loading || refreshing : errorLogsLoading}
+              empty={filteredLines.length === 0}
+              onRefresh={tab === "content" ? handleRefresh : () => void loadErrorLogs()}
+              onDownload={handleDownloadLogs}
+              onClear={() => setConfirmClearOpen(true)}
+            />
+          }
+        />
+        <FilterBar
+          className="mb-4"
+          leading={
+            <TabsList>
+              <TabsTrigger value="content">{t("logs_page.log_content")}</TabsTrigger>
+              <TabsTrigger value="errors">{t("logs_page.error_logs")}</TabsTrigger>
+            </TabsList>
+          }
+          search={
+            tab === "content"
+              ? {
+                  value: search,
+                  onChange: setSearch,
+                  placeholder: t("logs_page.search_placeholder"),
+                }
+              : undefined
+          }
+          end={
+            tab === "content" ? (
+              <>
+                <AutoRefreshToggle on={autoRefresh} onChange={setAutoRefresh} />
+                <LogsViewMenu
+                  hideManagement={hideManagement}
+                  onHideManagementChange={setHideManagement}
+                  showRaw={showRawLogs}
+                  onShowRawChange={setShowRawLogs}
+                />
+              </>
+            ) : (
+              <RequestLogDownload
+                value={requestLogId}
+                onChange={setRequestLogId}
+                onDownload={() => void handleDownloadRequestLog()}
+              />
+            )
+          }
+        />
 
         <TabsContent value="content" className="md:flex md:min-h-0 md:flex-1">
           <LiveLogsTab
             t={t}
             loading={loading}
-            refreshing={refreshing}
             filteredLines={filteredLines}
             visibleLines={visibleLines}
             parsedVisibleLines={parsedVisibleLines}
             canLoadMore={canLoadMore}
-            latestLabel={latestLabel}
-            handleRefresh={handleRefresh}
-            handleDownloadLogs={handleDownloadLogs}
-            setConfirmClearOpen={setConfirmClearOpen}
-            search={search}
-            setSearch={setSearch}
-            optionsOpen={optionsOpen}
-            setOptionsOpen={setOptionsOpen}
-            autoRefresh={autoRefresh}
-            setAutoRefresh={setAutoRefresh}
-            hideManagement={hideManagement}
-            setHideManagement={setHideManagement}
             showRawLogs={showRawLogs}
-            setShowRawLogs={setShowRawLogs}
-            quotaSummary={t("logs_page.status_summary", {
-              autoRefresh: autoRefresh
-                ? t("logs_page.auto_refresh_on")
-                : t("logs_page.auto_refresh_off"),
-              hideManagement: hideManagement
-                ? t("logs_page.auto_refresh_on")
-                : t("logs_page.auto_refresh_off"),
-              rawLogs: showRawLogs
-                ? t("logs_page.auto_refresh_on")
-                : t("logs_page.auto_refresh_off"),
-            })}
             scrollToBottom={scrollToBottom}
             isAtBottom={isAtBottom}
             containerRef={containerRef}
@@ -358,10 +389,6 @@ export function LogsPage() {
             t={t}
             errorLogsLoading={errorLogsLoading}
             errorLogs={errorLogs}
-            requestLogId={requestLogId}
-            setRequestLogId={setRequestLogId}
-            handleDownloadRequestLog={handleDownloadRequestLog}
-            loadErrorLogs={loadErrorLogs}
             downloadErrorLog={downloadErrorLog}
           />
         </TabsContent>

@@ -5,6 +5,7 @@ import type {
   UsageBoardResponse,
   UsageBoardWindow,
 } from "@code-proxy/api-client";
+import type { DaySpan } from "./spans";
 
 /**
  * 把后端的两份数据（账号每天和每个周期用了多少、谁每天用了哪个账号）折成页面要画的东西。
@@ -258,30 +259,32 @@ export interface BreakdownItem {
 
 export interface BoardSelection {
   row: string | null;
+  /** 图上的第几列；一列是一天还是一周见 daySpans。 */
   day: number | null;
 }
 
 /**
- * 「另一头」是谁：看账号时列出用它的人，看用户时列出用到的账号。没选行就是全部，没选天就是整段
- * 时间。占额度时：选了账号，数是占这个账号额度的份额；没选账号的用户名单按整个池子平均；看整段
- * 时间时再折成每天，和图表那一列「日均」同一个口径。
+ * 「另一头」是谁：看账号时列出用它的人，看用户时列出用到的账号。row 为空是全部，span 为空是整段
+ * 时间。占额度时：选了账号，数是占这个账号额度的份额；没选账号的用户名单按整个池子平均；不止一天
+ * 时再折成每天，和图表那一列「日均」同一个口径。
  */
 export function breakdown(
   book: UsageBook,
   dimension: BoardDimension,
   metric: BoardMetric,
-  selection: BoardSelection,
+  picked: { row: string | null; span: DaySpan | null },
 ): BreakdownItem[] {
   const names = new Map(book.consumers.map((consumer) => [consumer.key, consumer]));
-  const rowSubject = selection.row?.split("|")[0] ?? null;
+  const rowSubject = picked.row?.split("|")[0] ?? null;
+  const { from, to } = picked.span ?? { from: 0, to: book.days.length - 1 };
   const items = new Map<string, BreakdownItem>();
   const spread =
-    metric === "share" && selection.day === null
-      ? Math.max(1, book.watched.filter((count) => count > 0).length)
+    metric === "share"
+      ? Math.max(1, book.watched.slice(from, to + 1).filter((count) => count > 0).length)
       : 1;
   for (const row of book.rows) {
     const day = book.dayIndex.get(row.day) ?? 0;
-    if (selection.day !== null && selection.day !== day) continue;
+    if (day < from || day > to) continue;
     const account = row.account ? book.bySubject.get(row.account) : undefined;
     const consumerId = row.consumer ?? OTHER_ROW;
     const accountId = account?.subject ?? OTHER_ROW;

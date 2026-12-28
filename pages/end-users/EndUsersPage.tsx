@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Lock, ShieldCheck } from "@code-proxy/ui/icons";
 import {
   apiKeyEntriesApi,
@@ -19,11 +19,11 @@ import {
   CountBadge,
   DataGrid,
   DataGridPagination,
+  FilterBar,
   MaskToggleButton,
   NumberFlow,
   PageHeader,
   SegmentedControl,
-  buttonClassName,
   useAppearance,
   useSensitiveDataMasking,
   useToast,
@@ -65,6 +65,7 @@ import {
   type EndUserSourceFilter,
   type EndUserStatusFilter,
 } from "./components/EndUserToolbar";
+import { EndUserSettingsMenu } from "./components/EndUserSettingsMenu";
 import {
   UnassignedApiKeysSection,
   collectUnassignedApiKeys,
@@ -499,6 +500,29 @@ export function EndUsersPage() {
     ? resettableWindows(resetQuotaUser["quota-limits"], resetQuotaUser["model-rules"], resetQuotaUser["quota-usage"])
     : [];
 
+  const hasFreezes = freezeEnabled && accessFreezes.freezes.length > 0;
+  // 有不属于任何账号的 Key 时才有第二个视图可切。
+  const viewSwitch =
+    unassignedKeys.length > 0 ? (
+      <SegmentedControl
+        ariaLabel={t("shell.nav_end_users")}
+        value={showingUnassigned ? "unassigned" : "accounts"}
+        onChange={setActiveView}
+        options={[
+          { value: "accounts", label: t("end_users.title") },
+          {
+            value: "unassigned",
+            label: (
+              <span className="inline-flex items-center gap-1.5">
+                {t("end_users.unassigned_keys_tab")}
+                <CountBadge>{unassignedKeys.length}</CountBadge>
+              </span>
+            ),
+          },
+        ]}
+      />
+    ) : undefined;
+
   return (
     <PermissionGate permission="end_users.read" anyOf={["api_keys.read"]}>
       {/*
@@ -512,27 +536,25 @@ export function EndUsersPage() {
           actions={
             <>
               <MaskToggleButton size="md" masked={masked} onToggle={() => setMasked((prev) => !prev)} />
-              {freezeEnabled ? (
+              {hasFreezes ? (
                 <Button variant="secondary" onClick={() => setFreezesOpen(true)}>
                   <Lock size={16} aria-hidden="true" />
                   {t("access_freeze.toolbar_button")}
-                  {accessFreezes.freezes.length > 0 ? (
-                    <CountBadge className="bg-rose-500/10 text-rose-700 dark:text-rose-300">
-                      <NumberFlow
-                        effect="fade"
-                        value={accessFreezes.freezes.length}
-                        format={(v) => String(Math.round(v))}
-                      />
-                    </CountBadge>
-                  ) : null}
+                  <CountBadge className="bg-rose-500/10 text-rose-700 dark:text-rose-300">
+                    <NumberFlow
+                      effect="fade"
+                      value={accessFreezes.freezes.length}
+                      format={(v) => String(Math.round(v))}
+                    />
+                  </CountBadge>
                 </Button>
               ) : null}
-              {can("api_key_profiles.read") ? (
-                <Link to="/access/api-key-permissions" className={buttonClassName({ variant: "secondary" })}>
-                  <ShieldCheck size={16} aria-hidden="true" />
-                  {t("access_policy.manage_profiles")}
-                </Link>
-              ) : null}
+              <EndUserSettingsMenu
+                canReadProfiles={can("api_key_profiles.read")}
+                onOpenFreezes={
+                  freezeEnabled && !hasFreezes ? () => setFreezesOpen(true) : undefined
+                }
+              />
               {canWrite ? (
                 <Button variant="primary" onClick={() => setCreateOpen(true)}>
                   {t("end_users.create")}
@@ -547,39 +569,21 @@ export function EndUsersPage() {
           bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
           // 加载由表格自己表示：首次是骨架，刷新是表头下沿的进度条，框都不动。
         >
-          {unassignedKeys.length > 0 ? (
-            <div className="mb-3 flex flex-wrap items-center">
-              <SegmentedControl
-                size="sm"
-                ariaLabel={t("shell.nav_end_users")}
-                value={showingUnassigned ? "unassigned" : "accounts"}
-                onChange={setActiveView}
-                options={[
-                  { value: "accounts", label: t("end_users.title") },
-                  {
-                    value: "unassigned",
-                    label: (
-                      <span className="inline-flex items-center gap-1.5">
-                        {t("end_users.unassigned_keys_tab")}
-                        <CountBadge>{unassignedKeys.length}</CountBadge>
-                      </span>
-                    ),
-                  },
-                ]}
-              />
-            </div>
-          ) : null}
           {showingUnassigned ? (
-            <UnassignedApiKeysSection
-              rows={unassignedKeys}
-              loading={loading}
-              canWrite={canWriteApiKeys}
-              onReload={load}
-              onDeleted={(row) => setKeyEntries((prev) => removeUnassignedApiKey(prev, row))}
-            />
+            <>
+              <FilterBar className="mb-3 flex-shrink-0" leading={viewSwitch} />
+              <UnassignedApiKeysSection
+                rows={unassignedKeys}
+                loading={loading}
+                canWrite={canWriteApiKeys}
+                onReload={load}
+                onDeleted={(row) => setKeyEntries((prev) => removeUnassignedApiKey(prev, row))}
+              />
+            </>
           ) : (
             <>
               <EndUserToolbar
+            leading={viewSwitch}
             search={search}
             onSearchChange={(value) => {
               setSearch(value);
@@ -596,7 +600,6 @@ export function EndUsersPage() {
               setPage(1);
             }}
             profiles={profiles}
-            showSourceFilter={profiles.length > 0}
             onClearFilters={clearFilters}
           />
           <DataGrid

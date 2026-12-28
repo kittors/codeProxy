@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Activity, BarChart3, CalendarRange, FileStack, Gauge, LineChart, RefreshCw } from "@code-proxy/ui/icons";
 import { VendorIcon } from "@code-proxy/assets";
 import { formatInteger } from "@code-proxy/domain";
-import { Button, DialogIcon, NumberFlow, iconHueClass, type Hue } from "@code-proxy/ui";
+import { EmptyState, Button, DialogIcon, NumberFlow, iconHueClass, type Hue } from "@code-proxy/ui";
 import { Modal } from "@code-proxy/ui";
 import { Tabs, TabsList, TabsTrigger } from "@code-proxy/ui";
 import { EChart } from "@code-proxy/ui";
@@ -239,10 +239,7 @@ export function GroupOverviewModal({
 
         <div className="min-h-0 flex-1">
           {activeGroupRows.length === 0 ? (
-            <div className="grid place-items-center rounded-xl border border-sn-line bg-sn-raised px-4 py-12 text-center text-sm text-sn-label3">
-              <BarChart3 size={20} className="mb-2 text-sn-label-off" aria-hidden="true" />
-              {t("auth_files.group_overview_empty")}
-            </div>
+            <EmptyState scene="chart" title={t("auth_files.group_overview_empty")} />
           ) : (
             <EChart option={groupOverviewChartOption} className="h-[320px] sm:h-[360px]" />
           )}

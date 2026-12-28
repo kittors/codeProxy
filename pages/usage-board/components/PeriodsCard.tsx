@@ -6,10 +6,17 @@ import type {
   UsageBoardWindow,
 } from "@code-proxy/api-client";
 import { VendorIcon } from "@code-proxy/assets";
-import { Card, DataGridPagination, NumberFlow, Select, StatusTag, Tag } from "@code-proxy/ui";
+import {
+  Card,
+  DataGridPagination,
+  NumberFlow,
+  Select,
+  StatusTag,
+  Tag,
+  usePaged,
+} from "@code-proxy/ui";
 import { RotateCcw } from "@code-proxy/ui/icons";
 import { formatRelativeTime } from "@features/pool-capacity";
-import { usePaged } from "../hooks/usePaged";
 import { laneWindows } from "../model/board";
 import { LANE_SORTS, sortAccounts, type LaneSort } from "../model/filter";
 import { dayLabel, formatCost, formatCount, formatShare } from "../model/format";

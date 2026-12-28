@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import i18n from "@code-proxy/i18n";
 import { normalizeMonitorOverview } from "@code-proxy/api-client";
-import { ModelLeaderboardCard } from "../components/RankingCards";
+import { ModelRanking } from "../components/ModelRanking";
 
 function renderAsWideDesktop() {
   window.matchMedia = ((query: string) =>
@@ -29,7 +29,7 @@ function makeOverview(
   });
 }
 
-describe("ModelLeaderboardCard flicker-free refresh and 3-way micro-motion", () => {
+describe("ModelRanking flicker-free refresh and 3-way micro-motion", () => {
   beforeEach(async () => {
     await i18n.changeLanguage("zh-CN");
     renderAsWideDesktop();
@@ -83,10 +83,9 @@ describe("ModelLeaderboardCard flicker-free refresh and 3-way micro-motion", () 
 
     const onSelect = vi.fn();
     const { rerender, container } = render(
-      <ModelLeaderboardCard
+      <ModelRanking
         overview={initial}
         legacy={false}
-        loading={false}
         isDark={false}
         selected={[]}
         onSelect={onSelect}
@@ -174,10 +173,9 @@ describe("ModelLeaderboardCard flicker-free refresh and 3-way micro-motion", () 
     );
 
     rerender(
-      <ModelLeaderboardCard
+      <ModelRanking
         overview={updated}
         legacy={false}
-        loading={false}
         isDark={false}
         selected={[]}
         onSelect={onSelect}

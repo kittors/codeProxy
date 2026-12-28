@@ -1,6 +1,6 @@
 import { useId, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { AlertTriangle, FileQuestion } from "@code-proxy/ui/icons";
+import { AlertTriangle } from "@code-proxy/ui/icons";
 import { Button, Callout, CopyButton, EmptyState, Modal, Skeleton, SkeletonLines } from "@code-proxy/ui";
 import {
   answeredByGateway,
@@ -98,7 +98,7 @@ export function ErrorDetailModal({ open, logId, model, onClose }: ErrorDetailMod
           {error === t("error_detail.load_failed") ? null : error}
         </Callout>
       ) : !hasErrorContent && !keys ? (
-        <EmptyState icon={<FileQuestion size={20} aria-hidden />} description={t("error_detail.no_content")} />
+        <EmptyState scene="inbox" description={t("error_detail.no_content")} />
       ) : (
         <div className="space-y-4">
           {keys || errorMessage ? (

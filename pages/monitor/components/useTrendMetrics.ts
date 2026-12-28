@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
   CircleDollarSign,
@@ -10,8 +10,9 @@ import {
   type SatinIconComponent,
 } from "@code-proxy/ui/icons";
 import type { MonitorOverview } from "@code-proxy/api-client";
-import { AnimatedNumber, chartPalette, chartUsesIdentityColors, surface } from "@code-proxy/ui";
-import { MetricIcon, type MonitorHue } from "@features/monitor-widgets/monitorVisuals";
+import { chartPalette, chartUsesIdentityColors } from "@code-proxy/ui";
+import type { MonitorHue } from "@features/monitor-widgets/monitorVisuals";
+import type { TrendView } from "../charts/trafficTrendOption";
 import { computePointDelta, computeRelativeDelta, type MonitorDelta } from "../model/monitorDelta";
 import {
   formatMonitorCacheRate,
@@ -25,12 +26,11 @@ import {
   monitorCacheRate,
 } from "../model/monitorFormat";
 import { carryForward, elapsedWindowMinutes, seriesValues } from "../model/monitorSeries";
-import { DeltaBadge } from "./DeltaBadge";
-import { MonitorSparkline } from "./MonitorSparkline";
 import { METRIC_HUE, sparkColor, successHue, successLevel } from "./monitorTheme";
 
-interface TileSpec {
-  key: string;
+export interface TrendMetric {
+  /** 同时是下面趋势图的视图：点哪格，图就画哪个指标。 */
+  key: TrendView;
   /** 比率与耗时从序列最小值起画（见 MonitorSparkline）。 */
   sparkBaseline?: "zero" | "auto";
   label: string;
@@ -46,30 +46,31 @@ interface TileSpec {
   format: (value: number) => string;
   valueClassName?: string;
   delta: MonitorDelta;
-  hint: ReactNode;
+  /** 环比的两端各是多少，悬停时看。 */
+  deltaHint: string;
+  hint: string;
   spark: number[];
   sparkFailed?: number[];
-  sparkLabel: string;
-  /** 旧后端给不出这个指标：数值位自然留空（绝不渲染 — 或假 0），并在下方提示说明原因。 */
-  unavailable?: boolean;
+  /** 旧后端给不出、或这段时间一个样本都没有：不写数字，也不能切过去。 */
+  unavailable?: string;
 }
 
-/**
- * 六格黄金指标：请求、成功率、P95 耗时、首字时间、Token、费用。
- * 每格：图标 + 大数字 + 环比（按好坏方向着色）+ 一句补充 + 迷你趋势。多彩风格下每格有自己的
- * 身份色（图标块与趋势线同色）；简约风格下六格都是线性图标 + 强调色趋势，颜色只在成功率出问题
- * 时出现，一眼就能看到哪一格需要注意。
- */
-export function MetricTiles({
-  overview,
-  legacy,
-  isDark,
-}: {
-  overview: MonitorOverview;
-  legacy: boolean;
-  isDark: boolean;
-}) {
+/** 六个指标：请求、成功率、P95 耗时、首字时间、Token、费用。 */
+export function useTrendMetrics(
+  overview: MonitorOverview,
+  legacy: boolean,
+  isDark: boolean,
+): TrendMetric[] {
   const { t } = useTranslation();
+  return useMemo(() => buildTrendMetrics(overview, legacy, isDark, t), [isDark, legacy, overview, t]);
+}
+
+function buildTrendMetrics(
+  overview: MonitorOverview,
+  legacy: boolean,
+  isDark: boolean,
+  t: ReturnType<typeof useTranslation>["t"],
+): TrendMetric[] {
   const current = overview.summary.current;
   const previous = overview.summary.previous;
   const series = overview.series;
@@ -92,7 +93,8 @@ export function MetricTiles({
   const hasFirstTokenSamples = latency.first_token.samples > 0;
   const streamingShare = current.requests > 0 ? (current.streaming / current.requests) * 100 : 0;
 
-  const tiles: TileSpec[] = [
+  const upgrade = t("monitor_center.needs_upgrade");
+  const metrics: Omit<TrendMetric, "deltaHint">[] = [
     {
       key: "requests",
       label: t("monitor_center.tiles.requests"),
@@ -112,7 +114,6 @@ export function MetricTiles({
           }),
       spark: seriesValues(series, (point) => point.requests),
       sparkFailed: seriesValues(series, (point) => point.failed),
-      sparkLabel: t("monitor_center.tiles.requests_spark"),
     },
     {
       key: "success",
@@ -128,7 +129,8 @@ export function MetricTiles({
               ? palette.ok
               : palette.primary,
       value: rate,
-      format: (value) => formatMonitorPercent(value),
+      // 一个请求都没有时谈不上成功率，写 0.00% 像是全挂了。
+      format: (value) => (current.requests > 0 ? formatMonitorPercent(value) : "—"),
       valueClassName:
         rateLevel === "critical"
           ? "text-rose-600 dark:text-rose-300"
@@ -151,7 +153,6 @@ export function MetricTiles({
         100,
       ),
       sparkBaseline: "auto",
-      sparkLabel: t("monitor_center.tiles.success_spark"),
     },
     {
       key: "latency",
@@ -181,8 +182,11 @@ export function MetricTiles({
         0,
       ),
       sparkBaseline: "auto",
-      sparkLabel: t("monitor_center.tiles.latency_spark"),
-      unavailable: legacy || current.latency_avg_ms <= 0,
+      unavailable: legacy
+        ? upgrade
+        : current.latency_avg_ms <= 0
+          ? t("monitor_center.latency.empty_total")
+          : undefined,
     },
     {
       key: "first_token",
@@ -212,8 +216,11 @@ export function MetricTiles({
         0,
       ),
       sparkBaseline: "auto",
-      sparkLabel: t("monitor_center.tiles.first_token_spark"),
-      unavailable: legacy || current.first_token_avg_ms <= 0,
+      unavailable: legacy
+        ? upgrade
+        : current.first_token_avg_ms <= 0
+          ? t("monitor_center.tiles.first_token_hint_none")
+          : undefined,
     },
     {
       key: "tokens",
@@ -234,7 +241,6 @@ export function MetricTiles({
               output: formatMonitorCompact(current.output_tokens),
             }),
       spark: seriesValues(series, (point) => point.total_tokens),
-      sparkLabel: t("monitor_center.tiles.tokens_spark"),
     },
     {
       key: "cost",
@@ -252,30 +258,21 @@ export function MetricTiles({
             })
           : t("monitor_center.tiles.cost_hint_none"),
       spark: seriesValues(series, (point) => point.cost),
-      sparkLabel: t("monitor_center.tiles.cost_spark"),
-      unavailable: legacy,
+      unavailable: legacy ? upgrade : undefined,
     },
   ];
 
-  return (
-    <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
-      {tiles.map((tile) => (
-        <MetricTile
-          key={tile.key}
-          tile={tile}
-          deltaHint={deltaHint(
-            tile.format(pickDeltaValue(tile.key, previous)),
-            tile.format(pickDeltaValue(tile.key, current)),
-          )}
-          unavailableLabel={t("monitor_center.needs_upgrade")}
-        />
-      ))}
-    </section>
-  );
+  return metrics.map((metric) => ({
+    ...metric,
+    deltaHint: deltaHint(
+      metric.format(pickDeltaValue(metric.key, previous)),
+      metric.format(pickDeltaValue(metric.key, current)),
+    ),
+  }));
 }
 
 /** 环比用的两端数值：耗时类按平均值比（上一周期没有分位数），其余与大数字同口径。 */
-function pickDeltaValue(key: string, totals: MonitorOverview["summary"]["current"]): number {
+function pickDeltaValue(key: TrendView, totals: MonitorOverview["summary"]["current"]): number {
   switch (key) {
     case "requests":
       return totals.requests;
@@ -290,59 +287,4 @@ function pickDeltaValue(key: string, totals: MonitorOverview["summary"]["current
     default:
       return totals.cost;
   }
-}
-
-function MetricTile({
-  tile,
-  deltaHint,
-  unavailableLabel,
-}: {
-  tile: TileSpec;
-  deltaHint: string;
-  unavailableLabel: string;
-}) {
-  return (
-    <article
-      className={`${surface({ radius: "xl" })} flex min-w-0 flex-col p-4`}
-      aria-label={tile.label}
-    >
-      <div className="flex items-center justify-between gap-2">
-        <span className="flex min-w-0 items-center gap-2 text-xs font-medium text-sn-label2">
-          <MetricIcon icon={tile.icon} hue={tile.hue} />
-          <span className="truncate">{tile.label}</span>
-        </span>
-        {tile.unavailable ? null : <DeltaBadge delta={tile.delta} hint={deltaHint} />}
-      </div>
-      <div
-        className={`mt-3 text-2xl leading-7 font-semibold tracking-tight tabular-nums ${tile.valueClassName ?? "text-sn-label"}`}
-      >
-        {tile.unavailable ? (
-          <span className="inline-block min-h-[1em] text-sn-label-off" aria-hidden="true">
-            —
-          </span>
-        ) : (
-          <AnimatedNumber value={tile.value} format={tile.format} />
-        )}
-      </div>
-      <p
-        className="mt-1.5 truncate text-xs text-sn-label3"
-        title={typeof tile.hint === "string" ? tile.hint : undefined}
-      >
-        {tile.unavailable ? unavailableLabel : tile.hint}
-      </p>
-      <div className="mt-auto pt-3">
-        {tile.unavailable ? (
-          <div className="h-9" aria-hidden="true" />
-        ) : (
-          <MonitorSparkline
-            values={tile.spark}
-            failed={tile.sparkFailed}
-            color={tile.color}
-            label={tile.sparkLabel}
-            baseline={tile.sparkBaseline}
-          />
-        )}
-      </div>
-    </article>
-  );
 }

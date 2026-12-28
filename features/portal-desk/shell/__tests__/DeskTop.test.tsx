@@ -80,10 +80,17 @@ describe("DeskTop", () => {
     expect(within(sheet).getByRole("button", { name: "Русский" })).toBeInTheDocument();
   });
 
-  test("on a desktop they stay in the top bar", () => {
+  test("on a desktop page without an account they sit in the top bar", () => {
     viewport(false);
-    renderTop(true);
+    renderTop(false);
     expect(screen.getByRole("button", { name: language() })).toBeInTheDocument();
     expect(screen.queryByTestId("portal-preferences")).not.toBeInTheDocument();
+  });
+
+  test("on a desktop with an account the account's own menu has them, not the bar", () => {
+    viewport(false);
+    renderTop(true);
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: language() })).not.toBeInTheDocument();
   });
 });

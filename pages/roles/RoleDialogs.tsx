@@ -258,13 +258,13 @@ export function AssignRoleUsersModal({
       </div>
     );
   } else if (users.length === 0) {
-    list = <EmptyState title={t("identity_admin.no_users")} icon={<UserRoundCog size={20} />} />;
+    list = <EmptyState title={t("identity_admin.no_users")} scene="people" />;
   } else if (visibleUsers.length === 0) {
     list = (
       <EmptyState
         title={t("identity_admin.no_matching_users")}
         description={t("identity_admin.no_matching_users_hint")}
-        icon={<Search size={20} />}
+        scene="search"
       />
     );
   } else {

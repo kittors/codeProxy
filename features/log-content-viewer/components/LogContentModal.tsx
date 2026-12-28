@@ -332,21 +332,16 @@ export function LogContentModal({
     URL.revokeObjectURL(url);
   };
 
-  // 三个页签共用的空态：图标跟着页签走，一眼看出是哪一栏没有记录。
+  // 三个页签共用的空态，缺的是哪一栏写在文字里。
   const renderEmpty = (part: LogContentPart) => {
-    const Icon = part === "input" ? FileInput : part === "output" ? FileOutput : Info;
     const title =
       part === "input"
         ? t("log_content.no_input")
         : part === "output"
           ? t("log_content.no_output")
           : t("log_content.no_details");
-    // 和加载态一样在内容区里上下居中：弹窗是固定高度，空态贴在顶上会显得下面空了一大块。
-    return (
-      <div className="flex h-full items-center justify-center">
-        <EmptyState icon={<Icon size={20} aria-hidden />} title={title} />
-      </div>
-    );
+    // 弹窗是固定高度，空态贴在顶上会显得下面空了一大块：占满，落在正中。
+    return <EmptyState fill scene="inbox" title={title} />;
   };
 
   const renderRaw = (content: string) =>

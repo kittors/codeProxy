@@ -14,7 +14,7 @@ import { buildAxis, periodBlock, periodTone, projectedAllowance } from "../model
 import { niceMax } from "../components/DayMatrix";
 import { DAYS, SECOND, account, board, consumers, period, quota, totals } from "./fixtures";
 
-const NONE = { row: null, day: null };
+const NONE = { row: null, span: null };
 const book = (provider = "") =>
   openBook(board(), consumers(), provider ? (a) => a.provider === provider : null);
 const pick = <T extends { id: string }>(rows: T[], id: string) => rows.find((r) => r.id === id);
@@ -88,12 +88,12 @@ describe("费用、请求与名单", () => {
   });
 
   test("选中账号和日期后列出谁用了多少", () => {
-    const items = breakdown(book(), "accounts", "cost", { row: "codex:a", day: 0 });
+    const items = breakdown(book(), "accounts", "cost", { row: "codex:a", span: { from: 0, to: 0 } });
     expect(items.map((i) => [i.label, i.value, i.fraction])).toEqual([
       ["Ann", 30, 0.75],
       ["Ben", 10, 0.25],
     ]);
-    const shares = breakdown(book(), "accounts", "share", { row: "codex:a", day: 0 });
+    const shares = breakdown(book(), "accounts", "share", { row: "codex:a", span: { from: 0, to: 0 } });
     expect(shares.map((i) => i.value)).toEqual([15, 5]);
   });
 
@@ -104,7 +104,7 @@ describe("费用、请求与名单", () => {
   });
 
   test("看用户时另一头是账号", () => {
-    const items = breakdown(book(), "consumers", "requests", { row: "eu:ben", day: null });
+    const items = breakdown(book(), "consumers", "requests", { row: "eu:ben", span: null });
     expect(items.map((i) => [i.label, i.value])).toEqual([
       ["lab@example.com", 100],
       ["ops@example.com", 50],
@@ -201,7 +201,8 @@ describe("数字写法", () => {
     expect(formatShare(0.04)).toBe("<0.1%");
     expect(formatShare(0)).toBe("0%");
     expect(formatCell("share", 0.04)).toBe("");
-    expect(formatCell("share", 4.26)).toBe("4.3%");
+    expect(formatCell("share", 4.26)).toBe("4%");
+    expect(formatCell("share", 0.43)).toBe("0.4%");
     expect(formatCell("cost", 1_234)).toBe("$1.2K");
   });
 

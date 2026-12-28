@@ -1,0 +1,817 @@
+/*
+ * 空状态的小场景：线条、点缀色和加载动画（../loader/loader.css）同一套，墨色淡一档、节奏慢一倍。
+ * 空状态不需要人盯着看，动作幅度都很小。
+ */
+.es-state {
+  display: flex;
+  min-width: 0;
+  min-height: 15rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.es-state-sm {
+  min-height: 0;
+  padding: 1.25rem 1rem;
+}
+
+/* 整块内容区都是空的：从外壳到它之间的每一层都改成竖排并撑满，它就落在剩余空间的正中间。
+   只认块级容器，免得把表格单元格、行内元素也改掉。 */
+.es-fill {
+  flex: 1 1 auto;
+}
+
+[data-empty-host]:has(.es-fill),
+[data-empty-host] :is(div, section, main, article):has(.es-fill) {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.es-title {
+  margin-top: 0.875rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  color: var(--sn-label3);
+}
+
+.es-desc {
+  max-width: 22rem;
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  color: color-mix(in srgb, var(--sn-label3) 78%, var(--sn-label-off));
+}
+
+/* 只有说明、没有标题时，它就是那句话本身。 */
+.es + .es-desc {
+  margin-top: 0.875rem;
+}
+
+.es-state-sm > .es + p {
+  margin-top: 0.5rem;
+}
+
+.es-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.es-state-sm > .es-acts {
+  margin-top: 0.75rem;
+}
+
+.es {
+  --T: 5.2s;
+  --es-ink: #8e8f99;
+  --es-mute: #cfd0d7;
+  --es-1: #e8793a;
+  --es-2: #3f7cf0;
+  --es-3: #1fa971;
+  display: inline-block;
+  line-height: 0;
+  animation: es-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dark .es {
+  --es-ink: #8f909b;
+  --es-mute: #494a53;
+  --es-1: #ff9a5f;
+  --es-2: #7aa7ff;
+  --es-3: #4fd39b;
+}
+
+.es svg {
+  display: block;
+  width: 160px;
+  height: 104px;
+  overflow: visible;
+  stroke: var(--es-ink);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 缩小时线条同比加粗，看起来仍是同一支笔。 */
+.es-sm svg {
+  width: 116px;
+  height: 75px;
+  stroke-width: 2.3;
+}
+
+.es .es-m {
+  stroke: var(--es-mute);
+}
+
+.es .es-c {
+  --c: var(--es-2);
+  stroke: var(--c);
+}
+
+.es .es-c1 {
+  --c: var(--es-1);
+}
+
+.es .es-c3 {
+  --c: var(--es-3);
+}
+
+.es .es-thin {
+  stroke-width: 1.5;
+}
+
+.es .es-dot {
+  fill: var(--es-ink);
+  stroke: none;
+}
+
+.es .es-tint {
+  fill: color-mix(in srgb, var(--c) 12%, transparent);
+}
+
+.es .es-body {
+  fill: color-mix(in srgb, var(--es-ink) 5%, transparent);
+}
+
+@keyframes es-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* 停在动作做到一半的那一帧，比起点更像一幅画。 */
+.es-still * {
+  animation-delay: -2s !important;
+  animation-play-state: paused !important;
+}
+
+.es-still:hover * {
+  animation-play-state: running !important;
+}
+
+/* —— 机器人：呼吸、眨眼、左右看 —— */
+.es-bot {
+  transform-origin: 0 16px;
+  animation: es-breathe calc(var(--T) / 2) ease-in-out infinite;
+}
+
+@keyframes es-breathe {
+  50% {
+    transform: scale(1.012, 0.972);
+  }
+}
+
+.es-eye {
+  stroke-width: 2.3;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: es-blink var(--T) linear infinite;
+}
+
+@keyframes es-blink {
+  0%,
+  46%,
+  50%,
+  88%,
+  92%,
+  100% {
+    transform: none;
+  }
+  48%,
+  90% {
+    transform: scaleY(0.1);
+  }
+}
+
+.es-face {
+  animation: es-look var(--T) cubic-bezier(0.6, 0, 0.3, 1) infinite;
+}
+
+/* 除了打盹的两个场景，东西都在右边：多数时间朝右看。 */
+@keyframes es-look {
+  0%,
+  8% {
+    transform: none;
+  }
+  18%,
+  62% {
+    transform: translate(3.4px, 0.6px);
+  }
+  72%,
+  82% {
+    transform: translate(-2.4px, 0);
+  }
+  94%,
+  100% {
+    transform: none;
+  }
+}
+
+.es .es-bulb {
+  fill: var(--es-2);
+  fill-opacity: 0;
+  animation: es-bulb var(--T) ease-in-out infinite;
+}
+
+@keyframes es-bulb {
+  0%,
+  14%,
+  40%,
+  100% {
+    fill-opacity: 0;
+  }
+  22%,
+  32% {
+    fill-opacity: 0.8;
+  }
+}
+
+.es[data-scene="error"] .es-bulb,
+.es[data-scene="inbox"] .es-bulb,
+.es[data-scene="lock"] .es-bulb,
+.es[data-scene="wallet"] .es-bulb {
+  fill: var(--es-1);
+}
+
+.es[data-scene="chart"] .es-bulb,
+.es[data-scene="people"] .es-bulb {
+  fill: var(--es-3);
+}
+
+/* —— 打盹 —— */
+.es[data-scene="idle"] :is(.es-face, .es-eye, .es-bulb),
+.es[data-scene="off"] :is(.es-face, .es-eye, .es-bulb) {
+  animation: none;
+}
+
+.es-cloud {
+  animation: es-cloud calc(var(--T) * 2) ease-in-out infinite;
+}
+
+@keyframes es-cloud {
+  0%,
+  100% {
+    transform: translateX(-3px);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+}
+
+.es-z {
+  transform-box: fill-box;
+  transform-origin: 0 100%;
+  animation: es-z calc(var(--T) * 0.75) ease-in-out infinite;
+}
+
+.es-z2 {
+  animation-delay: 0.42s;
+}
+
+.es-z3 {
+  animation-delay: 0.84s;
+}
+
+@keyframes es-z {
+  0% {
+    opacity: 0;
+    transform: translate(-4px, 5px) scale(0.7);
+  }
+  28%,
+  58% {
+    opacity: 1;
+    transform: none;
+  }
+  88%,
+  100% {
+    opacity: 0;
+    transform: translate(2px, -5px);
+  }
+}
+
+/* —— 找东西 —— */
+.es-lens {
+  transform: translate(110px, 52px);
+  animation: es-lens var(--T) cubic-bezier(0.55, 0, 0.35, 1) infinite;
+}
+
+@keyframes es-lens {
+  0%,
+  6%,
+  100% {
+    transform: translate(108px, 50px);
+  }
+  24%,
+  30% {
+    transform: translate(126px, 55px);
+  }
+  50%,
+  56% {
+    transform: translate(106px, 67px);
+  }
+  76%,
+  82% {
+    transform: translate(122px, 71px);
+  }
+}
+
+.es[data-scene="search"] .es-face {
+  animation-name: es-look-along;
+}
+
+@keyframes es-look-along {
+  0%,
+  6%,
+  100% {
+    transform: translate(2px, -2px);
+  }
+  24%,
+  30% {
+    transform: translate(4px, -1px);
+  }
+  50%,
+  56% {
+    transform: translate(2px, 1.5px);
+  }
+  76%,
+  82% {
+    transform: translate(4px, 2px);
+  }
+}
+
+/* —— 插不上 —— */
+.es-plug {
+  animation: es-plug calc(var(--T) * 0.75) cubic-bezier(0.5, 0, 0.3, 1) infinite;
+}
+
+@keyframes es-plug {
+  0%,
+  22%,
+  100% {
+    transform: none;
+  }
+  40% {
+    transform: translateX(8.5px);
+  }
+  48% {
+    transform: translateX(-3px);
+  }
+  58% {
+    transform: translateX(1px);
+  }
+  66% {
+    transform: none;
+  }
+}
+
+.es .es-spark {
+  transform-origin: 101px 64px;
+  animation: es-spark calc(var(--T) * 0.75) ease-out infinite;
+}
+
+@keyframes es-spark {
+  0%,
+  38% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  42%,
+  50% {
+    opacity: 1;
+    transform: none;
+  }
+  66%,
+  100% {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
+
+.es[data-scene="error"] :is(.es-face, .es-eye) {
+  animation: none;
+}
+
+.es[data-scene="error"] .es-bot {
+  animation: es-jolt calc(var(--T) * 0.75) ease-out infinite;
+}
+
+@keyframes es-jolt {
+  0%,
+  40%,
+  70%,
+  100% {
+    transform: none;
+  }
+  46% {
+    transform: translateX(-2.5px) rotate(-3deg);
+  }
+  56% {
+    transform: translateX(1px) rotate(1deg);
+  }
+}
+
+/* —— 空信箱 —— */
+.es-flag {
+  transform-origin: 130px 56.5px;
+  animation: es-flag var(--T) cubic-bezier(0.5, 0, 0.3, 1) infinite;
+}
+
+@keyframes es-flag {
+  0%,
+  52%,
+  100% {
+    transform: none;
+  }
+  60%,
+  80% {
+    transform: rotate(68deg);
+  }
+  88% {
+    transform: rotate(-7deg);
+  }
+  94% {
+    transform: rotate(2deg);
+  }
+}
+
+.es-fly-x {
+  animation: es-fly-x var(--T) ease-in-out infinite;
+}
+
+.es-fly-y {
+  animation: es-fly-y var(--T) ease-in-out infinite;
+}
+
+@keyframes es-fly-x {
+  0%,
+  6% {
+    opacity: 0;
+    transform: translateX(104px);
+  }
+  12% {
+    opacity: 1;
+  }
+  26% {
+    transform: translateX(86px);
+  }
+  40% {
+    transform: translateX(98px);
+  }
+  54% {
+    opacity: 1;
+    transform: translateX(78px);
+  }
+  66%,
+  100% {
+    opacity: 0;
+    transform: translateX(66px);
+  }
+}
+
+@keyframes es-fly-y {
+  0%,
+  6% {
+    transform: translateY(58px);
+  }
+  18% {
+    transform: translateY(44px);
+  }
+  30% {
+    transform: translateY(36px);
+  }
+  42% {
+    transform: translateY(26px);
+  }
+  54% {
+    transform: translateY(30px);
+  }
+  66%,
+  100% {
+    transform: translateY(16px);
+  }
+}
+
+/* —— 空文件夹 —— */
+.es-peek {
+  animation: es-peek var(--T) cubic-bezier(0.5, 0, 0.3, 1) infinite;
+}
+
+@keyframes es-peek {
+  0%,
+  8%,
+  92%,
+  100% {
+    transform: translateY(6px);
+  }
+  20%,
+  78% {
+    transform: none;
+  }
+}
+
+.es-paper {
+  animation: es-paper var(--T) ease-in-out infinite;
+}
+
+@keyframes es-paper {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(3px);
+  }
+  50% {
+    opacity: 0.9;
+    transform: translateY(-2px);
+  }
+}
+
+/* —— 打不开的锁 —— */
+.es-key {
+  animation: es-key calc(var(--T) * 0.8) cubic-bezier(0.5, 0, 0.3, 1) infinite;
+}
+
+@keyframes es-key {
+  0%,
+  24%,
+  100% {
+    transform: none;
+  }
+  40%,
+  54% {
+    transform: translateX(6px);
+  }
+  70% {
+    transform: translateX(-1.5px);
+  }
+  78% {
+    transform: none;
+  }
+}
+
+.es-lock {
+  transform-origin: 116px 90px;
+  animation: es-lock calc(var(--T) * 0.8) ease-out infinite;
+}
+
+@keyframes es-lock {
+  0%,
+  40%,
+  62%,
+  100% {
+    transform: none;
+  }
+  44% {
+    transform: rotate(2.5deg);
+  }
+  49% {
+    transform: rotate(-2deg);
+  }
+  55% {
+    transform: rotate(1deg);
+  }
+}
+
+/* —— 没有数据 —— */
+.es-bar {
+  transform-origin: 0 90px;
+  animation: es-bar var(--T) cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.es-bar2 {
+  animation-delay: 0.16s;
+}
+
+.es-bar3 {
+  animation-delay: 0.32s;
+}
+
+@keyframes es-bar {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scaleY(0.55);
+  }
+  35%,
+  65% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.es-run {
+  stroke-dasharray: 16 200;
+  stroke-dashoffset: 16;
+  animation: es-run calc(var(--T) * 0.6) cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@keyframes es-run {
+  0%,
+  12% {
+    stroke-dashoffset: 16;
+  }
+  82%,
+  100% {
+    stroke-dashoffset: -101;
+  }
+}
+
+/* —— 空钱包 —— */
+.es-coin {
+  transform: translate(112px, 32px);
+  animation: es-coin calc(var(--T) * 0.8) infinite;
+}
+
+@keyframes es-coin {
+  0% {
+    opacity: 0;
+    transform: translate(112px, 38px);
+    animation-timing-function: ease-out;
+  }
+  20% {
+    opacity: 1;
+  }
+  38% {
+    opacity: 1;
+    transform: translate(112px, 26px);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  66%,
+  100% {
+    opacity: 1;
+    transform: translate(112px, 68px);
+  }
+}
+
+.es-flip {
+  animation: es-flip calc(var(--T) * 0.2) ease-in-out infinite;
+}
+
+@keyframes es-flip {
+  50% {
+    transform: scaleX(0.16);
+  }
+}
+
+/* —— 等升级 —— */
+.es-up {
+  animation: es-up calc(var(--T) * 0.5) cubic-bezier(0.3, 0, 0.3, 1) infinite;
+}
+
+@keyframes es-up {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  30%,
+  62% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-9px);
+  }
+}
+
+.es .es-led {
+  fill: var(--c);
+  stroke: none;
+  animation: es-led calc(var(--T) * 0.5) ease-in-out infinite;
+}
+
+.es-led2 {
+  animation-delay: calc(var(--T) * -0.25);
+}
+
+@keyframes es-led {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* —— 没接上的线路 —— */
+.es .es-sig {
+  stroke-dasharray: 10 200;
+  stroke-dashoffset: 10;
+  opacity: 0;
+  animation: es-sig var(--T) linear infinite;
+}
+
+.es-sig2 {
+  animation-delay: calc(var(--T) / -3);
+}
+
+.es-sig3 {
+  animation-delay: calc(var(--T) / -1.5);
+}
+
+@keyframes es-sig {
+  0% {
+    stroke-dashoffset: 10;
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  20% {
+    opacity: 1;
+  }
+  32%,
+  100% {
+    stroke-dashoffset: -62;
+    opacity: 0;
+  }
+}
+
+/* —— 关着的开关 —— */
+.es-knob {
+  animation: es-knob var(--T) cubic-bezier(0.5, 0, 0.3, 1) infinite;
+}
+
+.es[data-scene="off"] .es-knob {
+  --c: var(--es-ink);
+}
+
+@keyframes es-knob {
+  0%,
+  40%,
+  72%,
+  100% {
+    transform: none;
+  }
+  54% {
+    transform: translateX(10px);
+  }
+  64% {
+    transform: translateX(-1px);
+  }
+}
+
+/* —— 招手 —— */
+.es-wave {
+  transform-origin: 18px 3px;
+  animation: es-wave var(--T) ease-in-out infinite;
+}
+
+@keyframes es-wave {
+  0%,
+  16%,
+  56%,
+  100% {
+    transform: none;
+  }
+  22%,
+  34%,
+  46% {
+    transform: rotate(-20deg);
+  }
+  28%,
+  40% {
+    transform: rotate(10deg);
+  }
+}
+
+.es-ghost {
+  animation: es-ghost var(--T) ease-in-out infinite;
+}
+
+.es-ghost2 {
+  animation-delay: 0.5s;
+}
+
+@keyframes es-ghost {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  40%,
+  60% {
+    opacity: 1;
+  }
+}
+
+/* 减少动态效果：停在上面写好的静止画面。 */
+@media (prefers-reduced-motion: reduce) {
+  .es,
+  .es * {
+    animation: none !important;
+  }
+  .es .es-spark {
+    opacity: 1;
+  }
+}

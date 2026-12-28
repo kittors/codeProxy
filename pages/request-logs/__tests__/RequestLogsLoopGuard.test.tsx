@@ -205,7 +205,7 @@ describe("request log page and loop protection", () => {
       await choose("Tool-call loops answered");
       await waitFor(() => expect(lastQuery().guard_kinds).toEqual(["tool_loop"]));
       expect(guardFilter()).toHaveTextContent("Tool-call loops answered");
-      // The empty table says which condition left nothing, and the chip row can undo it.
+      // The empty table says which condition left nothing, and the filter button can undo it.
       const grid = await findLogGrid();
       expect(await within(grid).findByText("No requests match")).toBeInTheDocument();
       expect(within(grid).getByRole("list", { name: "Filters in effect" })).toHaveTextContent(
@@ -222,7 +222,7 @@ describe("request log page and loop protection", () => {
       await choose("Replies cut for repeating");
       await waitFor(() => expect(lastQuery().guard_kinds).toEqual(["reply_loop"]));
 
-      await userEvent.click(screen.getByRole("button", { name: "Clear all" }));
+      await userEvent.click(screen.getByRole("button", { name: "Clear filters" }));
       await waitFor(() => expect(lastQuery().guard_kinds).toBeUndefined());
       expect(guardFilter()).toHaveTextContent("Loop protection");
     });

@@ -4,7 +4,8 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import i18n from "@code-proxy/i18n";
 import { ThemeProvider, ToastProvider } from "@code-proxy/ui";
 import { ApiError } from "@code-proxy/api-client";
-import { PortalSettings } from "../components/PortalSettings";
+import { MemoryRouter } from "react-router-dom";
+import { EndUserSettingsMenu } from "../components/EndUserSettingsMenu";
 
 const mocks = vi.hoisted(() => ({
   getConfig: vi.fn(),
@@ -27,14 +28,20 @@ const renderButton = () =>
   render(
     <ThemeProvider>
       <ToastProvider>
-        <PortalSettings />
+        <MemoryRouter>
+          <EndUserSettingsMenu canReadProfiles={false} />
+        </MemoryRouter>
       </ToastProvider>
     </ThemeProvider>,
   );
 
-const open = async () => userEvent.click(await screen.findByRole("button", { name: "Portal status and notice" }));
+const menu = () => screen.findByRole("button", { name: "More settings" });
+const open = async () => {
+  await userEvent.click(await menu());
+  await userEvent.click(await screen.findByRole("menuitem", { name: "Portal status and notice" }));
+};
 
-describe("PortalSettings", () => {
+describe("EndUserSettingsMenu", () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await i18n.changeLanguage("en");
@@ -49,7 +56,7 @@ describe("PortalSettings", () => {
     renderButton();
     await waitFor(() => expect(mocks.getConfig).toHaveBeenCalled());
     await settle();
-    expect(screen.queryByRole("button", { name: "Portal status and notice" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "More settings" })).not.toBeInTheDocument();
     expect(mocks.get).not.toHaveBeenCalled();
   });
 
@@ -111,8 +118,9 @@ describe("PortalSettings", () => {
   test("which features people get has its own entry, on a backend that knows it", async () => {
     mocks.getConfig.mockResolvedValue({ capabilities: { "portal-access": true } });
     renderButton();
-    expect(await screen.findByRole("button", { name: "Portal features" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Portal status and notice" })).not.toBeInTheDocument();
+    await userEvent.click(await menu());
+    expect(await screen.findByRole("menuitem", { name: "Portal features" })).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "Portal status and notice" })).toBeNull();
   });
 
   const published = {

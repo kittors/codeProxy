@@ -58,6 +58,7 @@ export function periodFacts(t: Translate, block: PeriodBlock): TipRow[] {
 /**
  * 时间轴上的一个重置周期：宽是它跑了多久，高是整份额度，里面的曲线是一路用到了多少。
  * 平着走说明那几天没用，早早顶到上边说明额度提前烧完、剩下的日子只能等。
+ * 看 90 天时一行有十几格，每格都画曲线就糊成一片：窄格子改成一块颜色，深浅是用了几成，见 periods.css。
  */
 export function PeriodBlockView({
   block,
@@ -117,6 +118,7 @@ export function PeriodBlockView({
         data-running={block.running || undefined}
         data-tone={block.running ? block.tone : undefined}
         data-untracked={block.used === null || undefined}
+        data-zero={block.used === 0 || undefined}
         data-cut-left={cutLeft > 0 || undefined}
         data-cut-right={block.endMs > axis.endMs || undefined}
         data-still={delayMs === null || undefined}
@@ -126,6 +128,7 @@ export function PeriodBlockView({
             left: `${left}%`,
             width: `${width}%`,
             "--ub-delay": `${delayMs ?? 0}ms`,
+            "--ub-used": (block.used ?? 0) / 100,
             "--ub-now": nowX === null ? "100%" : `${nowX}%`,
             // 刚开始的周期，今天的线正好压着左上角的数字：数字挪到线的右边。
             ...(nowX !== null && nowX < 34 ? { "--ub-text": `calc(${nowX}% + 0.5rem)` } : null),
@@ -174,19 +177,25 @@ export function PeriodBlockView({
         ) : null}
       </button>
       {nowX !== null && last && nowX > 0 && nowX < 100 ? (
+        // 圆点要压在今天的线上面，不能放进格子里；外面这层和格子一样宽，格子窄到不画曲线时它跟着收起。
         <span
-          className="ub-period-now"
+          className="ub-period-over"
           aria-hidden="true"
-          data-tone={block.tone}
-          data-still={delayMs === null || undefined}
-          style={
-            {
-              left: `${left + (width * nowX) / 100}%`,
-              "--ub-y": y(last.y) / 100,
-              "--ub-delay": `${delayMs ?? 0}ms`,
-            } as CSSProperties
-          }
-        />
+          style={{ left: `${left}%`, width: `${width}%` }}
+        >
+          <span
+            className="ub-period-now"
+            data-tone={block.tone}
+            data-still={delayMs === null || undefined}
+            style={
+              {
+                left: `${nowX}%`,
+                "--ub-y": y(last.y) / 100,
+                "--ub-delay": `${delayMs ?? 0}ms`,
+              } as CSSProperties
+            }
+          />
+        </span>
       ) : null}
     </Fragment>
   );

@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, Ban, Boxes, ChevronRight, ShieldAlert, TerminalSquare, X, type SatinIconComponent } from "@code-proxy/ui/icons";
 import { VendorIcon, hasVendorIcon } from "@code-proxy/assets";
-import { Button, EmptyState, NumberFlow, SegmentedControl, SkeletonLines, StatusTag, surface } from "@code-proxy/ui";
+import { Button, EmptyState, NumberFlow, SegmentedControl, SkeletonGroup, SkeletonRows, StatusTag, surface } from "@code-proxy/ui";
 import type { MaskRecord, MaskSummary } from "@code-proxy/api-client";
 import { formatCompact } from "./format";
 import { ACTION_CHIP, clientMeta, maskCategory } from "./maskKinds";
@@ -40,6 +40,20 @@ function dayLabel(iso: string, language: string, t: (key: string) => string) {
   if (diff === 0) return t("privacy_masking.today");
   if (diff === 1) return t("privacy_masking.yesterday");
   return date.toLocaleDateString(language, { month: "long", day: "numeric", weekday: "short" });
+}
+
+/** 记录行的占位：时间、客户端、账号、模型、命中的类型、次数。 */
+export function MaskingFeedRows({ label }: { label?: string }) {
+  return (
+    <SkeletonGroup label={label} className="px-4 pt-3 pb-2">
+      <SkeletonRows
+        divided={false}
+        rows={9}
+        columns="2.5rem minmax(0,1fr) minmax(0,1.6fr) minmax(0,1.4fr) 5rem 1.5rem"
+        cells={["text", "mark", "mark", "text", "pill", "number"]}
+      />
+    </SkeletonGroup>
+  );
 }
 
 export function MaskingFeed({
@@ -155,9 +169,7 @@ export function MaskingFeed({
       {mode === "value" ? (
         <MaskingValueRanking summary={summary} facet={facet} onPickKind={onPickKind} />
       ) : loading && records.length === 0 ? (
-        <div className="px-5 py-6" aria-busy="true" aria-label={t("common.loading")}>
-          <SkeletonLines rows={5} />
-        </div>
+        <MaskingFeedRows label={t("common.loading")} />
       ) : records.length === 0 ? (
         <EmptyState
           compact

@@ -6,6 +6,7 @@ import {
   formatUsd,
 } from "@code-proxy/domain";
 import type { BoardMetric } from "./board";
+import type { DaySpan } from "./spans";
 import { dayStartMs } from "./timeline";
 
 /** 百分比：十以上写整数，十以下留一位；用了但不到 0.1% 时写明，不写成 0。 */
@@ -38,7 +39,10 @@ export function formatMetric(metric: BoardMetric, value: number): string {
  * 不然按用户看时满屏都是「<1%」。柱子图的刻度也用这个写法。
  */
 export function formatCell(metric: BoardMetric, value: number): string {
-  if (metric === "share") return value > 0 && value < 0.1 ? "" : formatShare(value);
+  if (metric === "share") {
+    if (value > 0 && value < 0.1) return "";
+    return formatShare(value >= 1 ? Math.round(value) : value);
+  }
   const short = formatCompactNumber(value, {
     threshold: 1_000,
     maximumFractionDigits: value >= 100_000 && value < 1_000_000 ? 0 : 1,
@@ -58,6 +62,12 @@ export const dayTitle = (day: string, locale: string): string =>
     day: "numeric",
     weekday: "short",
   });
+
+/** 一列说的是哪天；一周一列时写起止两天。 */
+export const spanTitle = (days: readonly string[], span: DaySpan, locale: string): string =>
+  span.from === span.to
+    ? dayTitle(days[span.from], locale)
+    : `${dayLabel(days[span.from], locale)} – ${dayLabel(days[span.to], locale)}`;
 
 export const momentLabel = (ms: number, locale: string): string =>
   new Date(ms).toLocaleString(locale, {

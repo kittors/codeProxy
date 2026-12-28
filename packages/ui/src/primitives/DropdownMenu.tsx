@@ -18,6 +18,7 @@ import {
   type Ref,
 } from "react";
 import { createPortal } from "react-dom";
+import { Check } from "../icons";
 import { resolvePortalContainer } from "../overlays/portalContainer";
 import { useSatinFloatingLayer } from "../overlays/useSatinFloatingLayer";
 import { cn } from "../utils/selectStyles";
@@ -324,7 +325,7 @@ const Content = forwardRef<HTMLDivElement, ContentProps>(function DropdownMenuCo
       if (!panel) return;
       const items = Array.from(
         panel.querySelectorAll<HTMLElement>(
-          '[role="menuitem"]:not([aria-disabled="true"]), [role="menuitemradio"]:not([aria-disabled="true"])',
+          ':is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]):not([aria-disabled="true"])',
         ),
       );
       if (items.length === 0) return;
@@ -737,6 +738,32 @@ const RadioItem = forwardRef<
   );
 });
 
+/** 勾选项：点了不收起菜单，方便一次改几项。 */
+const CheckboxItem = forwardRef<
+  HTMLDivElement,
+  Omit<ItemProps, "onSelect"> & { checked: boolean; onCheckedChange: (checked: boolean) => void }
+>(function DropdownMenuCheckboxItem({ checked, onCheckedChange, children, ...props }, ref) {
+  return (
+    <Item
+      ref={ref}
+      role="menuitemcheckbox"
+      aria-checked={checked}
+      onSelect={(event) => {
+        event.preventDefault();
+        onCheckedChange(!checked);
+      }}
+      {...props}
+    >
+      {children}
+      <Check
+        size={16}
+        aria-hidden="true"
+        className={cn("ml-auto transition-opacity", checked ? null : "opacity-0")}
+      />
+    </Item>
+  );
+});
+
 export const DropdownMenu = {
   Root,
   Trigger,
@@ -744,6 +771,7 @@ export const DropdownMenu = {
   Content,
   Group,
   Item,
+  CheckboxItem,
   ItemIndicator,
   Separator,
   Sub,

@@ -21,6 +21,7 @@
     "hide_column": "Hide column",
     "reset": "Reset",
     "apply": "Apply",
+    "select_all_rows": "Select all {{count}}",
     "select_page": "Select all rows on this page",
     "select_row": "Select row",
     "select_named": "Select {{name}}",
@@ -50,7 +51,6 @@
     "announce_filter_cleared": "Cleared the {{column}} filter",
     "pagination": "Pagination",
     "page_range": "{{start}}–{{end}} of {{total}}",
-    "page_empty": "No records",
     "first_page": "First page",
     "prev_page": "Previous page",
     "next_page": "Next page",
@@ -134,6 +134,7 @@
     "copy": "Copy",
     "status": "Status",
     "action": "Action",
+    "more": "More",
     "more_actions": "More actions",
     "custom_headers_label": "Custom Headers",
     "custom_headers_hint": "Optional HTTP headers to send with the request. Leave blank to remove.",
@@ -912,6 +913,7 @@
     "quota": "Quota",
     "refresh": "Refresh",
     "upload": "Upload",
+    "upload_json": "Upload JSON files",
     "paste_json": "Paste JSON",
     "paste_json_title": "Paste Auth JSON",
     "paste_json_description": "Paste one auth JSON object, a JSON array, or multiple JSON objects.",
@@ -2384,18 +2386,7 @@
     "filter": {
       "consumers": "Portal users",
       "models": "Models",
-      "channels": "Channels",
-      "consumers_all": "All portal users",
-      "models_all": "All models",
-      "channels_all": "All channels",
-      "consumers_search": "Search users or keys",
-      "models_search": "Search models",
-      "channels_search": "Search channels",
-      "hint": "Sorted by requests in the selected range",
-      "clear": "Clear",
-      "active": "Filters",
-      "remove": "Remove filter: {{value}}",
-      "clear_all": "Clear all"
+      "channels": "Channels"
     },
     "health": {
       "title": "Health score",
@@ -2433,30 +2424,24 @@
     },
     "tiles": {
       "requests": "Requests",
-      "requests_hint": "{{rpm}}/min on average · {{streaming}} streamed",
+      "requests_hint": "{{rpm}}/min · {{streaming}} streamed",
       "requests_hint_legacy": "{{rpm}}/min on average",
-      "requests_spark": "Requests over time, failures in red",
       "success_rate": "Success rate",
       "success_hint": "{{failed}} failed",
-      "success_spark": "Success rate over time",
       "latency_p95": "P95 latency",
       "latency_avg": "Average latency",
       "latency_hint": "Avg {{avg}} · P50 {{p50}}",
       "latency_hint_avg_only": "No request details available, showing the average",
-      "latency_spark": "Average latency over time",
-      "first_token_p50": "Time to first token P50",
-      "first_token_avg": "Avg time to first token",
+      "first_token_p50": "First token P50",
+      "first_token_avg": "Avg first token",
       "first_token_hint": "P95 {{p95}} · {{streaming}} streamed",
       "first_token_hint_none": "Only streamed requests have a first-token time",
-      "first_token_spark": "Average time to first token over time",
       "tokens": "Tokens",
       "tokens_hint": "{{cache}} cache hits · {{output}} output",
       "tokens_hint_legacy": "{{output}} output",
-      "tokens_spark": "Tokens over time",
       "cost": "Cost",
       "cost_hint": "About {{perThousand}} per 1k requests",
       "cost_hint_none": "No requests in the selected range",
-      "cost_spark": "Cost over time",
       "delta_hint": "vs previous period ({{span}}): {{from}} → {{to}}",
       "delta_none": "No data in the previous period to compare with"
     },
@@ -2481,14 +2466,12 @@
     "trend": {
       "title": "Traffic & reliability",
       "view_label": "Trend metric",
-      "view_requests": "Requests",
-      "view_tokens": "Tokens",
-      "view_latency": "Latency",
-      "view_cost": "Cost",
-      "note_requests": "Succeeded / failed and success rate",
-      "note_tokens": "Input / output and cache hit rate",
-      "note_latency": "Average latency and time to first token",
-      "note_cost": "Cost per bucket and running total"
+      "note_requests": "Succeeded and failed requests over time",
+      "note_success": "Success rate over time; stretches without requests are left out",
+      "note_latency": "Average latency of successful requests; dashed is time to first token",
+      "note_first_token": "How long streamed requests waited for their first token",
+      "note_tokens": "Input and output; hover for cache and reasoning",
+      "note_cost": "Cost over time; hover for the running total"
     },
     "latency": {
       "title": "Latency distribution",
@@ -2514,7 +2497,8 @@
       "view_detail": "Details",
       "none": "No failed requests in the selected range",
       "none_hint": "Every request completed successfully",
-      "upgrade_hint": "{{failed}} requests failed. Upgrade CliRelay to trace failures by channel, model and portal user."
+      "upgrade_hint": "{{failed}} requests failed. Upgrade CliRelay to trace failures by channel, model and portal user.",
+      "row_rate": "{{rate}} of its own requests"
     },
     "loop_guard": {
       "title": "Loop protection",
@@ -2572,7 +2556,10 @@
       "count_consumers_other": "{{count}} users",
       "showing_top": "Showing the top {{shown}} of {{total}} by requests",
       "expand": "Show all {{count}}",
-      "collapse": "Show less"
+      "collapse": "Show less",
+      "view_label": "Rank by",
+      "failing_channels_one": "{{count}} channel fails too often",
+      "failing_channels_other": "{{count}} channels fail too often"
     },
     "flows": {
       "title": "Traffic flow",
@@ -2634,7 +2621,7 @@
       "stage": {
         "preparing": "Preparing",
         "queued": "Queued for a slot",
-        "waiting": "Waiting for an account",
+        "waiting": "Awaiting account",
         "upstream": "Waiting for upstream",
         "first_token": "Waiting for first token",
         "streaming": "Streaming"
@@ -4233,10 +4220,8 @@
     "empty": "No user accounts",
     "filtered_empty": "No user accounts match the filters",
     "search_placeholder": "Search username, display name, or ID",
-    "search_label": "Search user accounts",
-    "status_filter": "Filter by status",
+    "more_settings": "More settings",
     "status_all": "All statuses",
-    "clear_filters": "Clear filters",
     "first_page": "First page",
     "previous_page": "Previous page",
     "next_page": "Next page",
@@ -5476,7 +5461,6 @@
     "confirm_import_with_removals": "Import and remove {{count}}"
   },
   "logs_page": {
-    "error_log_files": "Error Log Files",
     "error_logs": "Error Logs",
     "log_content": "Log Content",
     "no_error_desc": "Current server has no downloadable Error Log files.",
@@ -5490,25 +5474,16 @@
     "show_raw": "Show Raw Logs",
     "request_id_placeholder": "Request ID (8 digits)…",
     "search_placeholder": "Search keywords (case insensitive)…",
-    "error_logs_title": "Error Logs",
-    "live_logs": "Live Logs",
     "no_error_logs": "No error logs",
     "no_logs": "No logs",
     "refresh": "Refresh",
     "download": "Download",
     "clear": "Clear",
     "latest_label": "Latest: {{time}} (buffer: last {{max}} lines)",
-    "auto_refresh_on": "On",
-    "auto_refresh_off": "Off",
-    "status_summary": "Auto Refresh: {{autoRefresh}} · Hide management traffic: {{hideManagement}} · Raw logs: {{rawLogs}}",
-    "collapse_options": "Collapse options",
-    "expand_options": "Expand options",
     "showing_lines": "Showing {{visible}} / {{total}} lines",
     "scroll_up_hint": "(scroll up to load more)",
     "jump_to_latest": "Jump to latest",
     "request_id_download_title": "Download by Request ID",
-    "request_id_download_desc": "Input Request ID (8 chars) to download corresponding log.",
-    "error_log_list_desc": "Show error log files and parsed request diagnostic summaries. Click Download for the full file.",
     "request_id": "Request ID",
     "error_status": "Status",
     "error_code": "Error Code",
@@ -6120,7 +6095,7 @@
     "no_models": "No available models",
     "no_models_desc": "No models are currently available for this tenant. Check providers, AI accounts, or owner mappings.",
     "no_match": "No matching models",
-    "no_match_desc": "Try another vendor tab or clear the search keywords.",
+    "no_match_desc": "Try another vendor or clear the search.",
     "no_description": "No description yet",
     "no_owner": "No owner",
     "pricing": "Pricing",
@@ -6132,8 +6107,9 @@
     "not_priced": "—",
     "copy_id": "Copy model ID",
     "copied": "Copied",
-    "vendor_tabs": "Filter by vendor",
+    "vendor": "Vendor",
     "filter_all": "All",
+    "vendor_all": "All vendors",
     "model_actual_call": "Actual ID"
   },
   "resource_config": {
@@ -7349,7 +7325,7 @@
       "setting_inherit_tenant_hint": "On: requests made with this key are checked against the tenant's rules and these. Off: only these rules apply (the platform's rules always do).",
       "rule_counts": "Rules: {{count}} of {{max}} · Regular expressions: {{regex}} of {{maxRegex}}",
       "search_placeholder": "Search rules",
-      "filter_kind": "Filter by type",
+      "filter_kind": "Type",
       "kind_all": "All types",
       "kind_keyword": "Keyword",
       "kind_regex": "Regular expression",
@@ -7505,7 +7481,7 @@
       "portal_default_hint": "When on, every portal account without a setting of its own can set sensitive words in the portal (up to {{max}} per account).",
       "portal_users_title": "Per account",
       "portal_search": "Search accounts",
-      "portal_filter": "Filter accounts",
+      "portal_filter": "Accounts",
       "portal_filter_all": "All accounts",
       "portal_filter_with_words": "With words",
       "portal_filter_allowed": "Allowed",
@@ -7674,7 +7650,7 @@
     "surface_refresh": "Token refresh",
     "surface_request": "Request",
     "untrusted_short": "untrusted",
-    "filter_ip_placeholder": "Filter by IP",
+    "attempt_search_placeholder": "Search IP or username",
     "no_attempts": "No attempts match these filters",
     "load_failed": "Failed to load",
     "save_failed": "Failed to save",
@@ -7720,7 +7696,6 @@
     "bulk_partial": "{{applied}} applied, {{failed}} failed",
     "source_all": "All origins",
     "surface_all": "All surfaces",
-    "filter_username_placeholder": "Filter by account",
     "export_csv": "Export CSV",
     "export_failed": "Export failed",
     "section_alert": "Alerting and retention",
@@ -8579,7 +8554,6 @@
     "saved_with_caps_one": "Saved. {{count}} key sub-limit above the account quota was lowered to it.",
     "saved_with_caps_other": "Saved. {{count}} key sub-limits above the account quota were lowered to it.",
     "source_filter_all": "All permission sources",
-    "source_filter_label": "Filter by permission source",
     "create_profile_label": "Permission template",
     "create_profile_hint": "Recommended: pick a template so the account follows it from the start.",
     "create_profile_none": "None for now (set individually later)",
@@ -8982,7 +8956,7 @@
       "of": "{{name}} ({{span}})"
     },
     "periods": {
-      "desc": "Each block is one period and its curve is how the quota was used up; touching the top means it ran out. Open one to see a single account",
+      "desc": "Each block is one period; deeper and higher means more quota used. Open one to see a single account",
       "legend_now": "Now"
     },
     "metric_aria": "Metric shown in the chart",
@@ -9013,16 +8987,15 @@
     "by_consumer": "By user",
     "daily": {
       "tracked_since": "Quota share is recorded from {{day}}",
-      "desc_accounts": "Darker means more. Pick an account or a day to see who used it.",
-      "desc_consumers": "Darker means more. Pick a user or a day to see which accounts they used.",
+      "desc_accounts": "Pick an account or a day to see who used it.",
+      "desc_consumers": "Pick a user or a day to see which accounts they used.",
       "who": "Name",
       "total": "Total",
       "per_day": "Per day",
       "pace": "Even {{value}}",
-      "all_rows": "Show all {{count}}",
-      "fewer": "Show fewer",
       "empty": "No usage in this range",
-      "empty_desc": "Pick a longer range, or come back after some requests."
+      "empty_desc": "Pick a longer range, or come back after some requests.",
+      "by_week": "Each cell is one week, shown as a daily average."
     },
     "breakdown": {
       "consumers": "Who used it",
@@ -9032,7 +9005,13 @@
       "all_consumers": "All users",
       "last_days": "Last {{count}} days",
       "clear": "Clear",
-      "empty": "No usage"
+      "empty": "No usage",
+      "list": "Full list",
+      "portion": "Portion",
+      "search": "Search by name",
+      "pick_consumer": "Click to see which accounts they used",
+      "pick_account": "Click to see who used it",
+      "drawn": "These {{count}} make up {{value}}"
     },
     "tab": {
       "daily": "Daily usage",
@@ -9050,7 +9029,6 @@
         "idle": "Unused",
         "off": "Disabled"
       },
-      "clear": "Clear filters",
       "empty": "No matching accounts",
       "empty_desc": "Try another name or category, or clear the filters to see every account"
     },
@@ -9065,7 +9043,8 @@
     "detail": {
       "desc": "Every reset period in the last 90 days. Drag sideways for earlier ones",
       "timeline_aria": "Period timeline, scrolls sideways"
-    }
+    },
+    "last_week": "Last 7 days"
   },
   "privacy_masking": {
     "title": "Privacy masking",
@@ -10106,5 +10085,17 @@
       "need_key_hint": "The model list is looked up by key. Usage and requests work without one.",
       "go_keys": "Create one"
     }
+  },
+  "filter_bar": {
+    "all": "All",
+    "search_in": "Search {{name}}",
+    "clear_one": "Clear {{name}} filter",
+    "select_found": "Select matches",
+    "deselect_found": "Deselect matches",
+    "selected": "{{count}} selected",
+    "apply": "Apply",
+    "filters": "Filters",
+    "clear": "Clear filters",
+    "done": "Done"
   }
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 import { useOptionalAuth } from "@app/providers/AuthProvider";
 import {
   ApiError,
@@ -10,6 +11,7 @@ import {
   Button,
   Callout,
   Checkbox,
+  DropdownMenu,
   Modal,
   SettingRow,
   Skeleton,
@@ -17,9 +19,9 @@ import {
   ToggleSwitch,
   useToast,
 } from "@code-proxy/ui";
-import { Activity } from "@code-proxy/ui/icons";
+import { Activity, ChevronDown, Lock, ShieldCheck, UserCog } from "@code-proxy/ui/icons";
 import { useConfigCapabilities } from "@features/backend-capabilities";
-import { PortalAccessButton } from "@features/portal-access";
+import { PortalAccessDialog } from "@features/portal-access";
 
 type Draft = Pick<ServiceStatusSettings, "enabled" | "show_pools" | "notice">;
 
@@ -242,34 +244,97 @@ function PortalStatusDialog({ canWrite, onClose }: { canWrite: boolean; onClose:
   );
 }
 
-function DeclaredPortalSettings({ canWrite }: { canWrite: boolean }) {
-  const { t } = useTranslation();
+type Entries = {
+  /** 眼下没有被上游冻结的才放进菜单；有的话页头另有一个带数字的按钮。 */
+  onOpenFreezes?: () => void;
+  canReadProfiles: boolean;
+};
+
+function DeclaredMenu({ canWrite, ...entries }: Entries & { canWrite: boolean }) {
   const state = useConfigCapabilities();
-  const [open, setOpen] = useState(false);
   // 旧后端没有这些接口：没声明就不显示入口，也不发请求。
   const { serviceStatus, portalAccess } =
     state.status === "ready" ? state.capabilities : { serviceStatus: false, portalAccess: false };
-  if (!serviceStatus && !portalAccess) return null;
   return (
-    <div className="flex flex-wrap gap-2 self-start sm:ml-auto sm:flex-nowrap">
-      {portalAccess ? <PortalAccessButton size="sm" canWrite={canWrite} /> : null}
-      {serviceStatus ? (
-        <Button size="sm" onClick={() => setOpen(true)}>
-          <Activity size={14} aria-hidden="true" />
-          {t("portal_desk.publish.title")}
-        </Button>
+    <SettingsMenu
+      {...entries}
+      canWrite={canWrite}
+      serviceStatus={serviceStatus}
+      portalAccess={portalAccess}
+    />
+  );
+}
+
+function SettingsMenu({
+  onOpenFreezes,
+  canReadProfiles,
+  canWrite,
+  serviceStatus,
+  portalAccess,
+}: Entries & { canWrite: boolean; serviceStatus: boolean; portalAccess: boolean }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [open, setOpen] = useState<"status" | "access" | null>(null);
+  const forPortal = serviceStatus || portalAccess;
+  const forAccess = canReadProfiles || Boolean(onOpenFreezes);
+  if (!forPortal && !forAccess) return null;
+  return (
+    <>
+      <DropdownMenu.Root>
+        <DropdownMenu.Trigger asChild>
+          <Button variant="secondary">
+            {t("end_users.more_settings")}
+            <ChevronDown size={14} aria-hidden="true" />
+          </Button>
+        </DropdownMenu.Trigger>
+        <DropdownMenu.Portal>
+          <DropdownMenu.Content align="end" sideOffset={6} className="min-w-52">
+            {canReadProfiles ? (
+              <DropdownMenu.Item onSelect={() => navigate("/access/api-key-permissions")}>
+                <ShieldCheck size={16} aria-hidden="true" />
+                {t("access_policy.manage_profiles")}
+              </DropdownMenu.Item>
+            ) : null}
+            {onOpenFreezes ? (
+              <DropdownMenu.Item onSelect={onOpenFreezes}>
+                <Lock size={16} aria-hidden="true" />
+                {t("access_freeze.toolbar_button")}
+              </DropdownMenu.Item>
+            ) : null}
+            {forPortal && forAccess ? <DropdownMenu.Separator /> : null}
+            {portalAccess ? (
+              <DropdownMenu.Item onSelect={() => setOpen("access")}>
+                <UserCog size={16} aria-hidden="true" />
+                {t("portal_desk.access.title")}
+              </DropdownMenu.Item>
+            ) : null}
+            {serviceStatus ? (
+              <DropdownMenu.Item onSelect={() => setOpen("status")}>
+                <Activity size={16} aria-hidden="true" />
+                {t("portal_desk.publish.title")}
+              </DropdownMenu.Item>
+            ) : null}
+          </DropdownMenu.Content>
+        </DropdownMenu.Portal>
+      </DropdownMenu.Root>
+      {open === "access" ? (
+        <PortalAccessDialog canWrite={canWrite} onClose={() => setOpen(null)} />
       ) : null}
-      {open ? <PortalStatusDialog canWrite={canWrite} onClose={() => setOpen(false)} /> : null}
-    </div>
+      {open === "status" ? (
+        <PortalStatusDialog canWrite={canWrite} onClose={() => setOpen(null)} />
+      ) : null}
+    </>
   );
 }
 
 /**
- * 用户页上管门户的两个入口。「门户功能」决定哪些用户能用什么；「门户状态与公告」决定公开的内容，
- * 默认都不公开，账号池剩多少属于运营信息，单独一个开关。
+ * 门户账号页上不常用的入口收在一个菜单里：权限模板、上游冻结，和管门户的两项——「门户功能」决定
+ * 哪些用户能用什么，「门户状态与公告」决定公开的内容（默认都不公开，账号池剩多少单独一个开关）。
  */
-export function PortalSettings() {
+export function EndUserSettingsMenu(entries: Entries) {
   const auth = useOptionalAuth();
-  if (!(auth?.can("tenant_settings.read") ?? true)) return null;
-  return <DeclaredPortalSettings canWrite={auth?.can("tenant_settings.write") ?? true} />;
+  if (!(auth?.can("tenant_settings.read") ?? true)) {
+    return <SettingsMenu {...entries} canWrite={false} serviceStatus={false} portalAccess={false} />;
+  }
+  return <DeclaredMenu {...entries} canWrite={auth?.can("tenant_settings.write") ?? true} />;
 }

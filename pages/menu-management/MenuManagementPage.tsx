@@ -222,6 +222,7 @@ export function MenuManagementPage() {
     () => [
       {
         id: "menu",
+        skeleton: "icon",
         header: t("identity_admin.menu"),
         width: 260,
         minWidth: 200,

@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ChartNoAxesCombined, ChartSpline } from "@code-proxy/ui/icons";
+import { ChartNoAxesCombined } from "@code-proxy/ui/icons";
 import type { MonitorOverview } from "@code-proxy/api-client";
-import { Card, ChartLegend, EChart, Tabs, TabsList, TabsTrigger } from "@code-proxy/ui";
+import { Card, ChartLegend, EChart, EmptyState } from "@code-proxy/ui";
 import {
   TREND_SERIES,
   createTrafficTrendOption,
@@ -11,25 +11,28 @@ import {
   type TrendSeriesKey,
   type TrendView,
 } from "../charts/trafficTrendOption";
-import { MonitorCardTitle, MonitorInlineNotice } from "./MonitorCardTitle";
+import { MetricStrip } from "./MetricStrip";
+import { MonitorCardTitle } from "./MonitorCardTitle";
+import { useTrendMetrics } from "./useTrendMetrics";
 
-const VIEWS: TrendView[] = ["requests", "tokens", "latency", "cost"];
-
-/** 流量与可靠性：请求 / Token / 耗时 / 费用四个视图共用一条连续时间轴。 */
-export function TrafficTrendCard({
+/** 流量与可靠性：上面一排总数，点哪个，下面的图就看哪个；六个视图共用一条连续时间轴。 */
+export function TrendCard({
   overview,
   legacy,
-  loading,
   isDark,
 }: {
   overview: MonitorOverview;
   legacy: boolean;
-  loading: boolean;
   isDark: boolean;
 }) {
   const { t } = useTranslation();
-  const [view, setView] = useState<TrendView>("requests");
+  const [picked, setPicked] = useState<TrendView>("requests");
   const [hidden, setHidden] = useState<Partial<Record<TrendSeriesKey, boolean>>>({});
+  const metrics = useTrendMetrics(overview, legacy, isDark);
+  // 换到没有这个指标的时间段或旧后端时退回请求数。
+  const view = metrics.some((metric) => metric.key === picked && !metric.unavailable)
+    ? picked
+    : "requests";
 
   const labels = useMemo<TrendLabels>(
     () => ({
@@ -52,44 +55,27 @@ export function TrafficTrendCard({
     }),
     [t],
   );
-
-  // 旧后端只有按天的请求与 Token：耗时、费用视图没有数据，直接不给这两个选项。
-  const views = legacy ? VIEWS.filter((item) => item === "requests" || item === "tokens") : VIEWS;
-  const activeView = views.includes(view) ? view : "requests";
   const hasTraffic = overview.series.some((point) => point.requests > 0);
   const option = useMemo(
-    () => createTrafficTrendOption(overview, activeView, isDark, labels, hidden),
-    [activeView, hidden, isDark, labels, overview],
+    () => createTrafficTrendOption(overview, view, isDark, labels, hidden),
+    [hidden, isDark, labels, overview, view],
   );
+  const series = TREND_SERIES[view];
 
   return (
     <Card
       title={
-        <MonitorCardTitle
-          icon={ChartNoAxesCombined}
-          label={t("monitor_center.trend.title")}
-        />
+        <MonitorCardTitle icon={ChartNoAxesCombined} label={t("monitor_center.trend.title")} />
       }
-      description={t(`monitor_center.trend.note_${activeView}`)}
-      actions={
-        <Tabs value={activeView} onValueChange={(next) => setView(next as TrendView)} size="sm">
-          <TabsList aria-label={t("monitor_center.trend.view_label")}>
-            {views.map((item) => (
-              <TabsTrigger key={item} value={item}>
-                {t(`monitor_center.trend.view_${item}`)}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
-      }
-      loading={loading}
     >
-      {hasTraffic ? (
-        <>
-          <EChart option={option} className="h-72" notMerge />
+      <MetricStrip metrics={metrics} active={view} onChange={setPicked} />
+      <div className="mt-4 flex min-h-7 flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <p className="text-xs text-sn-label3">{t(`monitor_center.trend.note_${view}`)}</p>
+        {/* 只有一条线时名字已经写在上面选中的那格里，不再出图例。 */}
+        {hasTraffic && series.length > 1 ? (
           <ChartLegend
-            className="pt-3"
-            items={TREND_SERIES[activeView].map((key) => ({
+            className="-mr-2"
+            items={series.map((key) => ({
               key,
               label: labels[key],
               colorHex: trendSeriesColor(key, isDark),
@@ -101,13 +87,17 @@ export function TrafficTrendCard({
                 })),
             }))}
           />
-        </>
+        ) : null}
+      </div>
+      {hasTraffic ? (
+        <EChart option={option} className="mt-2 h-64" notMerge />
       ) : (
-        <MonitorInlineNotice
-          icon={ChartSpline}
+        <EmptyState
+          compact
+          scene="chart"
           title={t("monitor_center.empty.title")}
           description={t("monitor_center.empty.description")}
-          className="h-72"
+          className="min-h-64"
         />
       )}
     </Card>

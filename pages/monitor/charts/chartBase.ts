@@ -50,6 +50,11 @@ export function tooltipHtml(title: string, rows: TooltipRow[]): string {
   return `<div style="font-weight:600;margin-bottom:4px">${escapeHtml(title)}</div>${body}`;
 }
 
+/** 叠在下面的那段柱子：上面还有一段时顶边是平的，只有露在最上面时才是圆角。 */
+export function stackedDatum(value: number, covered: boolean) {
+  return covered ? { value, itemStyle: { borderRadius: 0 } } : value;
+}
+
 /** 系列在 echarts 回调里的取值（axis 触发时是数组，item 触发时是单个对象）。 */
 export function firstParam(params: unknown): { dataIndex: number } | null {
   const first = Array.isArray(params) ? params[0] : params;

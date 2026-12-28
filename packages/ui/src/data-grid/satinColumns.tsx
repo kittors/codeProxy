@@ -92,6 +92,20 @@ export interface BuildSatinColumnsOptions<T> {
   t: TFunction;
 }
 
+/** 列没写占位形状时按 id 猜：操作列是几个小图标，状态、类型这类列是一枚胶囊，其余交给默认。 */
+function guessSkeleton<T>(column: DataGridColumn<T>): GridSkeletonShape | undefined {
+  if (/^(actions?|operations?|ops)$/i.test(column.id)) return "actions";
+  if (/^enabled$/i.test(column.id)) return "switch";
+  if (
+    /(^|[_-])(status|state|stage|mode|scope|type|plan|method|result|severity|level|source|effect|outcome|surface|roles|connectivity|subscription)$/i.test(
+      column.id,
+    )
+  ) {
+    return "pill";
+  }
+  return undefined;
+}
+
 /**
  * 将 DataGrid 列定义转换为 Satin 原生 TableColumnReact 描述，
  * 保留表头排序、分面筛选按钮、拖列把手、溢出提示与单元格渲染契约。
@@ -144,7 +158,7 @@ export function buildSatinColumns<T>({
       minDesignWidth: column.minWidth ?? DEFAULT_MIN_COLUMN_WIDTH,
       maxDesignWidth: column.maxWidth ?? DEFAULT_MAX_COLUMN_WIDTH,
       resizeLabel: t("data_grid.resize_column", { column: column.header }),
-      skeleton: column.skeleton,
+      skeleton: column.skeleton ?? guessSkeleton(column),
       sortable,
       sortFirst: firstSortDirection(column),
       resizable: colResizable,

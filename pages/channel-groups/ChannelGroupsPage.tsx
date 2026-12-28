@@ -581,7 +581,7 @@ export function ChannelGroupsPage() {
         flat
         className="md:flex md:min-h-0 md:flex-1 md:flex-col md:overflow-hidden"
         bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
-        loading={loading}
+        loading={loading && loaded}
       >
         {error && loaded ? (
           <Callout tone="danger" role="alert" className="mb-4">
@@ -593,6 +593,7 @@ export function ChannelGroupsPage() {
           <PoolCapacitySection />
           {error && !loaded ? (
             <EmptyState
+              fill
               scene="error"
               title={t("channel_groups_page.load_failed")}
               description={error}
@@ -605,6 +606,7 @@ export function ChannelGroupsPage() {
           ) : (
             <RoutingConfigEditor
               hideHeader
+              loading={loading && !loaded}
               createActionRef={createGroupRef}
               values={visualValues}
               disabled={loading || saving || !loaded}

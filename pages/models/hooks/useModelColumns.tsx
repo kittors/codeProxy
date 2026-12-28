@@ -49,6 +49,7 @@ export function useModelColumns({
     () => [
       {
         id: "model",
+        skeleton: "icon",
         header: t("models_page.col_model"),
         // 主文字列：吸收宽屏多出来的宽度，窄屏不小于 204。
         width: 312,
@@ -94,6 +95,7 @@ export function useModelColumns({
       },
       {
         id: "owner",
+        skeleton: "pill",
         header: t("models_page.col_owner"),
         width: 92,
         minWidth: 92,
@@ -121,6 +123,7 @@ export function useModelColumns({
       },
       {
         id: "capabilities",
+        skeleton: "pill",
         header: t("models_page.col_capabilities"),
         width: 164,
         minWidth: 164,
@@ -143,6 +146,7 @@ export function useModelColumns({
       },
       {
         id: "price",
+        skeleton: "two-line",
         header: t("models_page.col_price"),
         width: 180,
         minWidth: 160,
@@ -196,6 +200,7 @@ export function useModelColumns({
       },
       {
         id: "status",
+        skeleton: "switch",
         header: t("models_page.col_status"),
         width: GRID_WIDTH.status,
         minWidth: 84,

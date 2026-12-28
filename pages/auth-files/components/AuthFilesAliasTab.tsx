@@ -101,6 +101,7 @@ export function AuthFilesAliasTab({
           <div className="mt-4 space-y-3">
             {Object.keys(aliasEditing).length === 0 ? (
               <EmptyState
+                fill
                 title={t("auth_files.no_config")}
                 description={t("auth_files_page.alias_no_config")}
               />

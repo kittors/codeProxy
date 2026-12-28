@@ -13,7 +13,6 @@ import {
   Callout,
   ConfirmModal,
   ScrollFade,
-  SkeletonLines,
   Tabs,
   TabsList,
   TabsTrigger,
@@ -29,6 +28,7 @@ import { WordRuleModal } from "./WordRuleModal";
 import { WordRuleTable } from "./WordRuleTable";
 import { WordTestDialog } from "./WordTestDialog";
 import type { WordPolicyDraftState } from "./useWordPolicyDraft";
+import { WordPolicySkeleton } from "./WordPolicySkeleton";
 import {
   applyRuleFields,
   createDraftRule,
@@ -156,7 +156,7 @@ export function WordPolicyEditor({
       </Callout>
     );
   }
-  if (!view || !draft) return <SkeletonLines rows={6} />;
+  if (!view || !draft) return <WordPolicySkeleton label={t("common.loading")} />;
 
   const save = async () => {
     const outcome = await editor.save();

@@ -73,6 +73,7 @@ export function EventsPanel({
     return [
       {
         id: "time",
+        skeleton: "text",
         header: header("time"),
         width: 128,
         cell: (event) => {

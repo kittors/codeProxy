@@ -308,21 +308,47 @@ describe("MonitorPage", () => {
       "Latency distribution",
       "Failure analysis",
       "Model performance",
-      "Channel health",
-      "Portal users",
       "Traffic flow",
       "Active hours",
     ]) {
       // Card titles are headings; the same words also appear in legends and filters.
       expect(screen.getByRole("heading", { name: new RegExp(`^${title}`) })).toBeInTheDocument();
     }
-    const requests = screen.getByRole("article", { name: "Requests" });
+    const requests = screen.getByRole("radio", { name: /^Requests/ });
     expect(within(requests).getByText("1,200")).toBeInTheDocument();
     expect(within(requests).getByText("+20.0%")).toBeInTheDocument();
     // P95 comes from the request details, not the rollup average.
     expect(
-      within(screen.getByRole("article", { name: "P95 latency" })).getByText("4.80s"),
+      within(screen.getByRole("radio", { name: /^P95 latency/ })).getByText("4.80s"),
     ).toBeInTheDocument();
+  });
+
+  test("picking a metric switches the trend chart, one at a time", async () => {
+    renderPage();
+    const strip = await screen.findByRole("radiogroup", { name: "Trend metric" });
+    const metric = (name: RegExp) => within(strip).getByRole("radio", { name });
+    expect(metric(/^Requests/)).toBeChecked();
+    fireEvent.click(metric(/^Cost/));
+    expect(metric(/^Cost/)).toBeChecked();
+    expect(metric(/^Requests/)).not.toBeChecked();
+  });
+
+  test("models, channels and users share one ranking card, one tab at a time", async () => {
+    renderPage();
+    const title = await screen.findByRole("heading", { name: /^Model performance/ });
+    const card = title.closest("section")!;
+    // The channel that keeps failing is announced on its tab before anyone opens it.
+    const channels = within(card).getByRole("tab", { name: /^Channels/ });
+    expect(within(channels).getByTitle("1 channel fails too often")).toHaveTextContent("1");
+
+    fireEvent.click(channels);
+    expect(within(card).getByRole("heading", { name: /^Channel health/ })).toBeInTheDocument();
+    expect(within(card).getByRole("button", { name: /Claude-B/ })).toBeInTheDocument();
+    expect(within(card).queryByRole("button", { name: /claude-test/ })).toBeNull();
+
+    fireEvent.click(within(card).getByRole("tab", { name: "Portal users" }));
+    expect(within(card).getByRole("heading", { name: /^Portal users/ })).toBeInTheDocument();
+    expect(within(card).getByRole("button", { name: /Alice/ })).toBeInTheDocument();
   });
 
   test("clicking a ranking row filters the whole page and the address bar", async () => {
@@ -337,8 +363,8 @@ describe("MonitorPage", () => {
       const last = mocks.getOverview.mock.calls.at(-1)?.[0] as MonitorQuery;
       expect(last.models).toEqual(["claude-test"]);
     });
-    const chip = screen.getByRole("button", { name: "Remove filter: claude-test" });
-    fireEvent.click(chip);
+    const clear = screen.getByRole("button", { name: "Clear Models filter" });
+    fireEvent.click(clear);
     await waitFor(() =>
       expect(screen.getByTestId("location")).toHaveTextContent(/^\/runtime\/monitor$/),
     );
@@ -460,6 +486,7 @@ describe("MonitorPage", () => {
   test("opens the upstream error of a recent failure only with content permission", async () => {
     const { unmount } = renderPage();
     const failures = (await screen.findByText("Failure analysis")).closest("section")!;
+    fireEvent.click(within(failures).getByRole("tab", { name: "Recent failures" }));
     fireEvent.click(within(failures).getByRole("button", { name: "Details" }));
     await waitFor(() => expect(mocks.getLogContent).toHaveBeenCalledWith(42));
     unmount();
@@ -469,6 +496,8 @@ describe("MonitorPage", () => {
     );
     renderPage();
     const restricted = (await screen.findByText("Failure analysis")).closest("section")!;
+    fireEvent.click(within(restricted).getByRole("tab", { name: "Recent failures" }));
+    expect(within(restricted).getByText("claude-test")).toBeInTheDocument();
     expect(within(restricted).queryByRole("button", { name: "Details" })).toBeNull();
   });
 });

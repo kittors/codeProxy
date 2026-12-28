@@ -1,30 +1,33 @@
 import {
-  DataGridToolbar,
-  GridFacetFilter,
-  GridFilterChips,
+  FilterBar,
   GridViewMenu,
   Tabs,
   TabsList,
   TabsTrigger,
-  listGridFilterChips,
   setGridFilter,
   type DataGridColumn,
+  type FilterField,
   type GridFilterOption,
   type GridFilters,
   type UseGridPreferencesResult,
 } from "@code-proxy/ui";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { RequestLogGuardFilter } from "./RequestLogGuardFilter";
-import type { GuardFilterValue } from "./requestLogGuard";
+import { guardFilterChoices, isGuardFilterValue, type GuardFilterValue } from "./requestLogGuard";
 import type { RequestLogsRow } from "./requestLogsRow";
 
 type StatusTab = "all" | "success" | "failed";
 
+const optionsOf = (filters: GridFilters, columnId: string): string[] => {
+  const value = filters[columnId];
+  return value?.type === "options" ? [...value.values] : [];
+};
+
 function statusTabOf(filters: GridFilters): StatusTab {
-  const value = filters.status;
-  if (value?.type !== "options" || value.values.length !== 1) return "all";
-  return value.values[0] === "success" || value.values[0] === "failed" ? value.values[0] : "all";
+  const values = optionsOf(filters, "status");
+  return values.length === 1 && (values[0] === "success" || values[0] === "failed")
+    ? values[0]
+    : "all";
 }
 
 export interface RequestLogFacet {
@@ -34,14 +37,14 @@ export interface RequestLogFacet {
 }
 
 /**
- * 请求日志的筛选区：一块淡底，和表格分开。第一行是状态页签与各分面按钮（用户 / Key、模型、渠道、
- * Agent、循环保护），右侧是视图菜单；第二行固定高度的芯片行写明当前到底筛了什么，没有筛选时
- * 是一行占位文字——芯片出现、消失都不会把下面的表格顶得上下跳。
+ * 请求日志的筛选条：状态页签、各项筛选（用户 / Key、模型、渠道、Agent、循环保护）、视图菜单，一行。
+ * 选了什么直接写在按钮上，表头漏斗选的也一样，所以没有另外一行芯片，表格不会被顶得上下跳。
  */
 export function RequestLogFilterBar({
   columns,
   filters,
   onFiltersChange,
+  onClear,
   facets,
   guard,
   prefs,
@@ -50,6 +53,8 @@ export function RequestLogFilterBar({
   columns: readonly DataGridColumn<RequestLogsRow>[];
   filters: GridFilters;
   onFiltersChange: (filters: GridFilters) => void;
+  /** 一次清掉全部筛选（含循环保护）。 */
+  onClear: () => void;
   facets: readonly RequestLogFacet[];
   /** 循环保护的筛选；后端不支持或没有可筛的就不传（见 guardFilterVisible）。 */
   guard?: { value: GuardFilterValue; kinds: readonly string[]; onChange: (value: GuardFilterValue) => void };
@@ -57,60 +62,45 @@ export function RequestLogFilterBar({
   end?: ReactNode;
 }) {
   const { t } = useTranslation();
-  const status = statusTabOf(filters);
-  const extraChips =
-    guard && guard.value !== "all"
-      ? [
-          {
-            id: "guard",
-            label: `${t("request_logs.guard_filter_label")}：${t(`request_logs.guard_filter_${guard.value}`)}`,
-            onRemove: () => guard.onChange("all"),
-          },
-        ]
-      : [];
-  const hasActiveChips = listGridFilterChips(columns, filters, t).length > 0 || extraChips.length > 0;
+  const pick = (columnId: string, values: string[]) =>
+    onFiltersChange(
+      setGridFilter(filters, columnId, values.length ? { type: "options", values } : undefined),
+    );
+  const fields: FilterField[] = facets.map((facet) => ({
+    id: facet.columnId,
+    label: facet.label,
+    values: optionsOf(filters, facet.columnId),
+    onChange: (values) => pick(facet.columnId, values),
+    options: facet.options.map((option) => ({
+      value: option.value,
+      label: option.label,
+      count: option.count,
+      icon: option.icon,
+    })),
+  }));
+  if (guard) {
+    fields.push({
+      id: "guard",
+      label: t("request_logs.guard_filter_label"),
+      allLabel: t("request_logs.guard_filter_all"),
+      value: guard.value,
+      emptyValue: "all",
+      onChange: (value) => {
+        if (isGuardFilterValue(value)) guard.onChange(value);
+      },
+      options: guardFilterChoices(guard.kinds, guard.value)
+        .filter((choice) => choice !== "all")
+        .map((choice) => ({ value: choice, label: t(`request_logs.guard_filter_${choice}`) })),
+    });
+  }
 
   return (
-    <div className="min-w-0">
-      <DataGridToolbar
-        end={
-          <>
-            {end}
-            <GridViewMenu
-              columns={columns}
-              density={prefs.density}
-              onDensityChange={prefs.setDensity}
-              lines={prefs.lines}
-              onLinesChange={prefs.setLines}
-              hiddenColumnIds={prefs.hiddenColumnIds}
-              onHiddenColumnIdsChange={prefs.setHiddenColumnIds}
-              onReset={prefs.resetView}
-            />
-          </>
-        }
-        chips={
-          hasActiveChips ? (
-            <GridFilterChips
-              columns={columns}
-              filters={filters}
-              onFiltersChange={onFiltersChange}
-              extra={extraChips}
-              placeholder={t("request_logs.no_active_filters")}
-            />
-          ) : undefined
-        }
-      >
+    <FilterBar
+      onClear={onClear}
+      leading={
         <Tabs
-          value={status}
-          onValueChange={(next) =>
-            onFiltersChange(
-              setGridFilter(
-                filters,
-                "status",
-                next === "all" ? undefined : { type: "options", values: [next] },
-              ),
-            )
-          }
+          value={statusTabOf(filters)}
+          onValueChange={(next) => pick("status", next === "all" ? [] : [next])}
         >
           <TabsList aria-label={t("request_logs.filter_status")}>
             <TabsTrigger value="all">{t("request_logs.status_all")}</TabsTrigger>
@@ -118,25 +108,23 @@ export function RequestLogFilterBar({
             <TabsTrigger value="failed">{t("request_logs.status_failed")}</TabsTrigger>
           </TabsList>
         </Tabs>
-        {facets.map((facet) => (
-          <GridFacetFilter
-            key={facet.columnId}
-            columnId={facet.columnId}
-            label={facet.label}
-            options={facet.options}
-            filters={filters}
-            onFiltersChange={onFiltersChange}
+      }
+      filters={fields}
+      end={
+        <>
+          {end}
+          <GridViewMenu
+            columns={columns}
+            density={prefs.density}
+            onDensityChange={prefs.setDensity}
+            lines={prefs.lines}
+            onLinesChange={prefs.setLines}
+            hiddenColumnIds={prefs.hiddenColumnIds}
+            onHiddenColumnIdsChange={prefs.setHiddenColumnIds}
+            onReset={prefs.resetView}
           />
-        ))}
-        {guard ? (
-          <RequestLogGuardFilter
-            value={guard.value}
-            kinds={guard.kinds}
-            onChange={guard.onChange}
-            className="w-auto"
-          />
-        ) : null}
-      </DataGridToolbar>
-    </div>
+        </>
+      }
+    />
   );
 }

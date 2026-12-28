@@ -380,7 +380,8 @@ export function EndUserEditModal({
               </>
             ) : (
               <EmptyState
-                icon={<ShieldCheck size={28} />}
+                compact
+                scene="route"
                 title={t("access_policy.no_profiles_title")}
                 description={t("access_policy.no_profiles_desc")}
                 action={

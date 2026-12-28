@@ -264,6 +264,53 @@
   color: var(--sn-label2);
 }
 
+/*
+ * 窄格子（90 天、手机）：不画曲线，矮一截，用颜色深浅说用了几成，数字放正中，和「每天用了多少」同一种画法。
+ * 只管总览；单个账号的时间轴横着滚，格子总是够宽。
+ */
+@container (max-width: 4.25rem) {
+  .ub-periods .ub-period > .ub-period-fill {
+    inset-block: 0.625rem;
+    border-radius: var(--sn-r-sm, 6px);
+    background: linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--ub-hue) calc(12% + 62% * var(--ub-used)), var(--ub-surface)) var(--ub-now),
+      color-mix(in oklab, var(--ub-hue) 9%, var(--ub-surface)) var(--ub-now)
+    );
+    transition: background-color 160ms var(--sn-ease-out);
+  }
+
+  .ub-periods .ub-period[data-zero] > .ub-period-fill {
+    background: color-mix(in oklab, var(--sn-label) 4%, var(--ub-surface));
+  }
+
+  .ub-periods .ub-period[data-untracked] > .ub-period-fill {
+    background: repeating-linear-gradient(
+      -45deg,
+      color-mix(in oklab, var(--sn-label) 7%, var(--ub-surface)) 0 4px,
+      color-mix(in oklab, var(--sn-label) 3%, var(--ub-surface)) 4px 8px
+    );
+  }
+
+  .ub-periods .ub-period-curve,
+  .ub-periods .ub-period-now,
+  .ub-periods .ub-period-early {
+    display: none;
+  }
+
+  /* 正在跑的那格不写数字：左边已经写着大字，写在这里会被今天的线划过去。 */
+  .ub-periods .ub-period:is([data-zero], [data-running]) > .ub-period-text {
+    display: none;
+  }
+
+  .ub-periods .ub-period > .ub-period-text {
+    inset: 0 2px 0 0;
+    align-items: center;
+    justify-content: center;
+    text-shadow: none;
+  }
+}
+
 @container (min-width: 1.875rem) {
   .ub-period-text {
     display: flex;
@@ -310,9 +357,16 @@
   }
 }
 
-.ub-period-now {
+.ub-period-over {
   position: absolute;
   z-index: 2;
+  inset-block: 0;
+  container-type: inline-size;
+  pointer-events: none;
+}
+
+.ub-period-now {
+  position: absolute;
   /* 格子上下各让开 0.5rem，圆点按格子的高度算位置。 */
   top: calc(0.5rem + (100% - 1rem) * var(--ub-y));
   width: 0.625rem;

@@ -3,9 +3,9 @@ import { Timer, Waypoints } from "@code-proxy/ui/icons";
 import { describe, expect, test } from "vitest";
 import { normalizeMonitorOverview, normalizeMonitorRealtime } from "@code-proxy/api-client";
 import { chartGradient, chartPalette } from "@code-proxy/ui";
-import { createLatencyOption } from "../charts/latencyOption";
+import { createLatencyOption, markedBandIndex } from "../charts/latencyOption";
 import { createRealtimeOption } from "../charts/realtimeOption";
-import { createTrafficTrendOption, trendSeriesColor } from "../charts/trafficTrendOption";
+import { createTrafficTrendOption } from "../charts/trafficTrendOption";
 import { MonitorCardTitle } from "../components/MonitorCardTitle";
 
 const BOUNDS = [500, 1000, 2000, 5000];
@@ -47,15 +47,6 @@ const labels = Object.fromEntries(
 type Bar = { id: string; itemStyle: { color: unknown }; emphasis?: { itemStyle: { color: unknown } } };
 
 describe("monitor center chart colours", () => {
-  test("cumulative cost is a cost-family orange, not the indigo that means latency", () => {
-    for (const isDark of [false, true]) {
-      const palette = chartPalette(isDark);
-      expect(trendSeriesColor("cumulative_cost", isDark)).toBe(palette.metric.costTotal);
-      expect(trendSeriesColor("cumulative_cost", isDark)).not.toBe(palette.metric.latency);
-      expect(trendSeriesColor("cumulative_cost", isDark)).not.toBe(palette.metric.cost);
-    }
-  });
-
   test("trend bars are same-colour gradients that firm up on hover", () => {
     const palette = chartPalette(false);
     const requests = createTrafficTrendOption(overview, "requests", false, labels, {}) as {
@@ -101,6 +92,16 @@ describe("monitor center chart colours", () => {
     const fills = latency.series[0].data.map((item) => item.itemStyle.color);
     expect(fills).toContainEqual(chartGradient(palette.metric.latency, 1, 0.6));
     expect(fills).toContainEqual(chartGradient(palette.metric.latency, 0.42, 0.2));
+  });
+
+  test("a percentile that falls between samples is marked on the next bar that has requests", () => {
+    const band = (lower: number, upper: number, count: number) => ({ lower, upper, count });
+    const bands = [band(0, 500, 4), band(500, 1000, 0), band(1000, 2000, 3), band(2000, 5000, 0)];
+    expect(markedBandIndex(bands, 300)).toBe(0);
+    expect(markedBandIndex(bands, 700)).toBe(2);
+    // Nothing above it: the last bar that has any.
+    expect(markedBandIndex(bands, 3000)).toBe(2);
+    expect(markedBandIndex(bands, 0)).toBe(-1);
   });
 
   test("card title icons are neutral: colour belongs to the data and to states", () => {

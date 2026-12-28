@@ -1,0 +1,218 @@
+/* 列表上方的筛选条：永远一行，按钮宽度固定，筛与不筛都不会把旁边的东西挤动。 */
+
+.fb-bar {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.fb-leading,
+.fb-end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.fb-main {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* 前面有页签时，搜索和筛选靠右，和页头右上角的按钮对齐。 */
+.fb-leading + .fb-main {
+  justify-content: flex-end;
+}
+
+/* 靠右排时「清除」放到最左边：它出现、消失都不挪动别的按钮。 */
+.fb-leading + .fb-main > .fb-reset {
+  order: -1;
+}
+
+.fb-search {
+  flex: 1 1 14rem;
+  min-width: 0;
+  max-width: 18rem;
+}
+
+.fb-bar[data-phone] {
+  flex-wrap: wrap;
+  row-gap: 0.625rem;
+}
+
+.fb-bar[data-phone] > .fb-leading {
+  flex: 1 1 100%;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.fb-bar[data-phone] .fb-search {
+  max-width: none;
+}
+
+/* 没有搜索框时第二行只剩一个「筛选」按钮，和页签放同一行。 */
+.fb-bar[data-phone][data-searchless] {
+  flex-wrap: nowrap;
+}
+
+.fb-bar[data-phone][data-searchless] > .fb-leading {
+  flex: 1 1 0;
+}
+
+.fb-bar[data-phone][data-searchless] > .fb-main {
+  flex: none;
+}
+
+.fb-more {
+  flex: none;
+}
+
+.fb-reset {
+  flex: none;
+  animation: fb-pop 200ms var(--sn-ease-out);
+}
+
+/* ---------- 筛选按钮 ---------- */
+
+.fb-pill {
+  position: relative;
+  flex: none;
+  width: 8.75rem;
+}
+
+.fb-pill[data-width="sm"] {
+  width: 7.25rem;
+}
+
+.fb-pill[data-width="lg"] {
+  width: 10.5rem;
+}
+
+.fb-pill[data-width="full"] {
+  width: 100%;
+}
+
+.fb-pill [role="combobox"] {
+  width: 100%;
+  padding-right: 0.5rem;
+  padding-left: 0.875rem;
+  color: var(--sn-label2);
+}
+
+.fb-pill[data-filled] [role="combobox"] {
+  border-color: transparent;
+  background: var(--sn-fill-active);
+  box-shadow: none;
+  font-weight: 500;
+  color: var(--sn-label);
+}
+
+.fb-pill .sn-select-chevron {
+  transition:
+    rotate 200ms var(--sn-ease-out),
+    opacity 160ms var(--sn-ease-out),
+    scale 160ms var(--sn-ease-out);
+}
+
+.fb-pill[data-filled] .sn-select-chevron {
+  opacity: 0;
+  scale: 0.5;
+}
+
+.fb-value {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.fb-value[data-swap] {
+  animation: fb-swap 220ms var(--sn-ease-out);
+}
+
+.fb-icon {
+  display: inline-flex;
+  flex: none;
+}
+
+/* × 就在箭头原来的位置，两个交替出现。 */
+.fb-clear {
+  position: absolute;
+  top: 50%;
+  right: 0.375rem;
+  display: grid;
+  width: 1.25rem;
+  height: 1.25rem;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--sn-label3);
+  opacity: 0;
+  pointer-events: none;
+  scale: 0.5;
+  translate: 0 -50%;
+  transition:
+    opacity 160ms var(--sn-ease-out),
+    scale 220ms var(--sn-ease-out),
+    background-color 140ms var(--sn-ease-out),
+    color 140ms var(--sn-ease-out);
+}
+
+.fb-pill[data-filled] > .fb-clear {
+  opacity: 1;
+  pointer-events: auto;
+  scale: 1;
+}
+
+.fb-clear:hover {
+  background: var(--sn-fill-hover);
+  color: var(--sn-label);
+}
+
+.fb-pill[data-filled] > .fb-clear:active {
+  scale: 0.86;
+}
+
+.fb-clear:focus-visible {
+  outline: 2px solid var(--sn-accent);
+  outline-offset: 0;
+}
+
+/* 手指点的目标放大，看上去还是那么大。 */
+@media (pointer: coarse) {
+  .fb-clear::after {
+    content: "";
+    position: absolute;
+    inset: -0.5rem;
+  }
+}
+
+@keyframes fb-swap {
+  from {
+    opacity: 0;
+    transform: translateY(0.375rem);
+  }
+}
+
+@keyframes fb-pop {
+  from {
+    opacity: 0;
+    transform: translateX(-0.375rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fb-value[data-swap],
+  .fb-reset {
+    animation: none;
+  }
+}
+
+.sn-reduce-motion :is(.fb-value, .fb-reset) {
+  animation: none;
+}

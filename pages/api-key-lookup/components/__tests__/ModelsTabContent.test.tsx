@@ -76,7 +76,7 @@ describe("ModelsTabContent", () => {
 
   test("narrows by vendor and by search, and says so when nothing matches", async () => {
     render(<Harness />);
-    const vendors = screen.getByRole("group", { name: /filter by vendor/i });
+    const vendors = screen.getByRole("group", { name: "Vendor" });
     await userEvent.click(within(vendors).getByRole("button", { name: /Qwen/ }));
     expect(shownModels()).toEqual(["qwen3.5-plus"]);
 

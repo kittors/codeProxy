@@ -79,12 +79,11 @@ export function OpenAIProvidersTab({
       ) : providers.length === 0 ? (
         // Fill the list area like the other tabs do: an empty state sized to its
         // own content leaves the bottom of the page blank.
-        <div className="flex min-h-0 flex-1 flex-col justify-center">
-          <EmptyState
-            title={t("providers.no_openai_providers")}
-            description={t("providers.no_openai_desc")}
-          />
-        </div>
+        <EmptyState
+          fill
+          title={t("providers.no_openai_providers")}
+          description={t("providers.no_openai_desc")}
+        />
       ) : (
         <ScrollFade
           data-testid="providers-tab-scroll"

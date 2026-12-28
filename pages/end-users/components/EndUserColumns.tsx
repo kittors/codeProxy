@@ -238,6 +238,7 @@ export function getEndUserColumns({
   columns.push(
     {
       id: "account",
+      skeleton: "avatar",
       header: t("end_users.username"),
       width: 174,
       minWidth: 148,
@@ -247,6 +248,7 @@ export function getEndUserColumns({
     },
     {
       id: "status",
+      skeleton: "pill",
       header: t("end_users.status"),
       width: GRID_WIDTH.status,
       minWidth: 96,
@@ -289,6 +291,7 @@ export function getEndUserColumns({
     },
     {
       id: "quota",
+      skeleton: "two-line",
       header: t("access_policy.col_quota"),
       // 按当前页最长额度文字动态定宽（上限 144px），在 1280px 与 1470px 下留足进度条宽度且不横滚。
       width: 280,
@@ -322,6 +325,7 @@ export function getEndUserColumns({
     },
     {
       id: "spend",
+      skeleton: "two-line",
       header: t("access_policy.col_spend"),
       width: 136,
       minWidth: 120,
@@ -345,6 +349,7 @@ export function getEndUserColumns({
     },
     {
       id: "rate",
+      skeleton: "pill",
       header: t("access_policy.col_rate"),
       width: 96,
       minWidth: 48,

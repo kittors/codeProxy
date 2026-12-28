@@ -140,9 +140,11 @@ export function ImportModelsModal({
               ) : null}
             </div>
             {importFilteredModels.length === 0 ? (
-              <p className="px-4 py-8 text-center text-sm text-sn-label3">
-                {t("auth_files.import_no_match", { query: importSearch.trim() })}
-              </p>
+              <EmptyState
+                compact
+                scene="search"
+                title={t("auth_files.import_no_match", { query: importSearch.trim() })}
+              />
             ) : (
               <ScrollFade className="max-h-72 space-y-0.5 overflow-y-auto p-1.5">
                 {importFilteredModels.map((model) => {

@@ -1,33 +1,36 @@
-import { Fragment, useEffect, useMemo, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { RefreshCw } from "@code-proxy/ui/icons";
-import { Button, Callout, EmptyState, Skeleton, surface, useChartAppearanceKey, useTheme } from "@code-proxy/ui";
+import {
+  Button,
+  Callout,
+  EmptyState,
+  surface,
+  useChartAppearanceKey,
+  useTheme,
+} from "@code-proxy/ui";
 import { useAuth } from "@app/providers/AuthProvider";
 import { ActivityHeatmapCard, FlowSankeyCard } from "./components/FlowHeatmapCards";
 import { FailureCard } from "./components/FailureCard";
-import { HealthCard } from "./components/HealthCard";
 import { InFlightCard } from "./components/InFlightCard";
 import { LatencyCard } from "./components/LatencyCard";
-import { LivePulseCard } from "./components/LivePulseCard";
-import { MetricTiles } from "./components/MetricTiles";
+import { MonitorSkeleton } from "./components/MonitorSkeleton";
 import { MonitorToolbar } from "./components/MonitorToolbar";
-import {
-  ChannelHealthCard,
-  ConsumerLeaderboardCard,
-  ModelLeaderboardCard,
-} from "./components/RankingCards";
-import { TrafficTrendCard } from "./components/TrafficTrendCard";
+import { NowCard } from "./components/NowCard";
+import { RankingsCard } from "./components/RankingsCard";
+import { TrendCard } from "./components/TrendCard";
 import { useMonitorInFlight } from "./hooks/useMonitorInFlight";
 import { useMonitorOverview } from "./hooks/useMonitorOverview";
 import { useMonitorQueryState } from "./hooks/useMonitorQueryState";
 import { useMonitorRealtime } from "./hooks/useMonitorRealtime";
 import { isLegacyRangeSupported } from "./model/legacyOverview";
 import { computeMonitorHealth } from "./model/monitorHealth";
+import "./monitor.css";
 
 /**
- * 监控中心：自上而下回答三个问题——现在正常吗（健康评分、实时流量、黄金指标），
- * 哪里出了问题（趋势、耗时分布、失败分析、渠道健康），量和钱花在哪（模型、门户用户、
- * 流向、活跃时段）。排行里点任意一行即按它筛选整页，地址栏同步，链接可直接分享。
+ * 监控中心：自上而下回答三个问题——现在正常吗（健康评分与实时流量一张卡、在途请求），
+ * 哪里出了问题（六个指标带趋势一张卡、耗时分布、失败分析），量和钱花在哪（模型 / 渠道 /
+ * 门户用户排行一张卡、流向、活跃时段）。排行里点任意一行即按它筛选整页，地址栏同步，链接可直接分享。
  */
 export function MonitorPage() {
   const { t } = useTranslation();
@@ -61,7 +64,7 @@ export function MonitorPage() {
   const health = useMemo(() => (overview ? computeMonitorHealth(overview) : null), [overview]);
   // 已有数据时切范围 / 切筛选 / 自动刷新严格保持 stale-while-revalidate：绝不盖毛玻璃加载遮罩或闪半透明，
   // 顶部工具栏「更新中」与刷新旋转图标给出轻量反馈，新数据落盘后由 NumberFlow / ShareBar / Sparkline 原地平滑过渡。
-  const shared = { legacy, loading: false, isDark };
+  const shared = { legacy, isDark };
   const activeFilters = useMemo(
     () => ({
       consumers: query.consumers,
@@ -83,91 +86,59 @@ export function MonitorPage() {
         refreshSeconds={view.refreshSeconds}
         onRangeChange={view.setRange}
         onFilterChange={view.setFilter}
-        onToggleFilter={view.toggleFilter}
         onClearFilters={view.clearFilters}
         onRefreshSecondsChange={view.setRefreshSeconds}
         onRefresh={data.refresh}
       />
 
-      <div className="space-y-4">
       {legacy ? (
-        <Callout tone="info">{t("monitor_center.legacy_notice")}</Callout>
+        <Callout tone="info" className="mb-4">
+          {t("monitor_center.legacy_notice")}
+        </Callout>
       ) : null}
 
       {overview && health ? (
-        <Fragment key={chartAppearanceKey}>
-          <Rise index={0}>
-            <section className="grid gap-3 xl:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
-              <HealthCard report={health} loading={false} legacy={legacy} />
-              <LivePulseCard
-                realtime={realtime.realtime}
-                unavailable={legacy || realtime.unavailable}
-                isDark={isDark}
-              />
-            </section>
-          </Rise>
+        <div key={chartAppearanceKey} className="mc-page">
+          <NowCard
+            report={health}
+            legacy={legacy}
+            realtime={realtime.realtime}
+            unavailable={legacy || realtime.unavailable}
+            isDark={isDark}
+          />
           {inFlight.unavailable ? null : (
-            <Rise index={1}>
-              <InFlightCard
-                inFlight={inFlight.inFlight}
-                receivedAt={inFlight.receivedAt}
-                error={inFlight.error}
-              />
-            </Rise>
+            <InFlightCard
+              inFlight={inFlight.inFlight}
+              receivedAt={inFlight.receivedAt}
+              error={inFlight.error}
+            />
           )}
-          <Rise index={1}>
-            <MetricTiles overview={overview} legacy={legacy} isDark={isDark} />
-          </Rise>
-          <Rise index={2}>
-            <TrafficTrendCard overview={overview} {...shared} />
-          </Rise>
-          <Rise index={3}>
-            <section className="grid gap-3 xl:grid-cols-2">
-              <LatencyCard overview={overview} {...shared} />
-              <FailureCard
-                overview={overview}
-                legacy={legacy}
-                loading={false}
-                canViewDetail={can("request_logs.content.read")}
-                activeFilters={activeFilters}
-                onSelect={view.toggleFilter}
-              />
-            </section>
-          </Rise>
-          <Rise index={4}>
-            <ModelLeaderboardCard
+          <TrendCard overview={overview} {...shared} />
+          <div className="mc-pair">
+            <LatencyCard overview={overview} {...shared} />
+            <FailureCard
               overview={overview}
-              {...shared}
-              selected={query.models}
+              legacy={legacy}
+              canViewDetail={can("request_logs.content.read")}
+              activeFilters={activeFilters}
               onSelect={view.toggleFilter}
             />
-          </Rise>
-          <Rise index={5}>
-            <section className="grid items-start gap-3 xl:grid-cols-2">
-              <ChannelHealthCard
-                overview={overview}
-                {...shared}
-                selected={query.channels}
-                onSelect={view.toggleFilter}
-              />
-              <ConsumerLeaderboardCard
-                overview={overview}
-                {...shared}
-                selected={query.consumers}
-                onSelect={view.toggleFilter}
-              />
-            </section>
-          </Rise>
-          <Rise index={6}>
-            <section className="grid gap-3 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-              <FlowSankeyCard overview={overview} {...shared} />
-              <ActivityHeatmapCard overview={overview} {...shared} />
-            </section>
-          </Rise>
-        </Fragment>
+          </div>
+          <RankingsCard
+            overview={overview}
+            {...shared}
+            selected={activeFilters}
+            onSelect={view.toggleFilter}
+          />
+          <div className="mc-pair" data-ratio="3-2">
+            <FlowSankeyCard overview={overview} {...shared} />
+            <ActivityHeatmapCard overview={overview} {...shared} />
+          </div>
+        </div>
       ) : data.error ? (
         <section className={surface({ radius: "xl" })} role="alert">
           <EmptyState
+            fill
             scene="error"
             title={t("monitor_center.load_failed")}
             description={data.error}
@@ -182,59 +153,6 @@ export function MonitorPage() {
       ) : (
         <MonitorSkeleton />
       )}
-      </div>
-    </div>
-  );
-}
-
-/** 首屏依次浮现：每段晚 50ms，减少动态效果时直接显示。 */
-function Rise({ index, children }: { index: number; children: ReactNode }) {
-  const style: CSSProperties = { animationDelay: `${index * 50}ms` };
-  return (
-    <div
-      className="motion-safe:animate-[fadeInUp_420ms_cubic-bezier(0.2,0.8,0.2,1)_both]"
-      style={style}
-    >
-      {children}
-    </div>
-  );
-}
-
-/** 首次加载的骨架：与真实版面同一套栅格和卡片内边距（Card 默认 p-4），数据到位时不跳动。 */
-function MonitorSkeleton() {
-  const block = `${surface({ radius: "xl" })} p-4`;
-  return (
-    <div className="space-y-4" aria-hidden="true">
-      <div className="grid gap-3 xl:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
-        <div className={`${block} flex flex-col items-center gap-4`}>
-          <Skeleton className="h-4 w-24 self-start" />
-          <Skeleton className="size-32" rounded="full" />
-          <Skeleton className="h-3 w-full" />
-          <Skeleton className="h-3 w-4/5" />
-        </div>
-        <div className={`${block} space-y-4`}>
-          <Skeleton className="h-4 w-32" />
-          <div className="grid grid-cols-5 gap-4">
-            {Array.from({ length: 5 }, (_, index) => (
-              <Skeleton key={index} className="h-11" rounded="lg" />
-            ))}
-          </div>
-          <Skeleton className="h-36" rounded="lg" />
-        </div>
-      </div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
-        {Array.from({ length: 6 }, (_, index) => (
-          <div key={index} className={`${surface({ radius: "xl" })} space-y-3 p-4`}>
-            <Skeleton className="h-8 w-28" rounded="lg" />
-            <Skeleton className="h-6 w-20" />
-            <Skeleton className="h-9" rounded="lg" />
-          </div>
-        ))}
-      </div>
-      <div className={`${block} space-y-4`}>
-        <Skeleton className="h-4 w-40" />
-        <Skeleton className="h-72" rounded="lg" />
-      </div>
     </div>
   );
 }

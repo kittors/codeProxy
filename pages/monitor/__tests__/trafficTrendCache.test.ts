@@ -39,7 +39,7 @@ const tokensOption = (series: Record<string, unknown>[]) =>
   ) as unknown as TrendOption;
 
 describe("monitor cache rate", () => {
-  test("plots the hit rate and leaves a gap where no request reported its cache use", () => {
+  test("the tooltip gives the hit rate, and — where no request reported its cache use", () => {
     const option = tokensOption([
       {
         start: "2026-10-30T00:00:00+08:00",
@@ -61,7 +61,8 @@ describe("monitor cache rate", () => {
         cache_write_tokens: 0,
       },
     ]);
-    expect(option.series.find((item) => item.id === "cache_rate")?.data).toEqual([40, null]);
+    // Only token counts are drawn: a rate on the same plot would need a second axis.
+    expect(option.series.map((item) => item.id)).not.toContain("cache_rate");
 
     const known = option.tooltip.formatter([{ dataIndex: 0 }]);
     expect(known).toContain("&lt;cache_read&gt;");
@@ -85,10 +86,10 @@ describe("monitor cache rate", () => {
       },
       { start: "2026-10-30T01:00:00+08:00", requests: 0, input_tokens: 0, cache_rate: 0 },
     ]);
-    expect(option.series.find((item) => item.id === "cache_rate")?.data).toEqual([30, null]);
     const html = option.tooltip.formatter([{ dataIndex: 0 }]);
     expect(html).toContain("&lt;cached&gt;");
     expect(html).not.toContain("&lt;cache_read&gt;");
+    expect(html).toContain("30.0%");
   });
 
   test("the tokens tile shows the hit rate, or — when nobody reported it", () => {

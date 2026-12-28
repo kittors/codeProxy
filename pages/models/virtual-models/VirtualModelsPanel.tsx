@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Edit3, Plus, RefreshCw, Search, Shuffle, Trash2 } from "@code-proxy/ui/icons";
+import { Edit3, Plus, RefreshCw, Search, Trash2 } from "@code-proxy/ui/icons";
 import {
   apiClient,
   channelGroupsApi,
@@ -317,7 +317,7 @@ export function VirtualModelsPanel() {
                   ),
                 }
               : {
-                  icon: <Shuffle aria-hidden="true" />,
+                  scene: "route",
                   title: t("models_page.virtual.empty_title"),
                   description: t("models_page.virtual.empty_description"),
                   action:

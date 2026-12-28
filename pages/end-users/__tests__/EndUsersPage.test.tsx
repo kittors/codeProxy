@@ -286,12 +286,12 @@ describe("EndUsersPage", () => {
     renderPage();
     await screen.findByText("Alice");
 
-    await userEvent.click(screen.getByRole("combobox", { name: "Filter by permission source" }));
+    await userEvent.click(screen.getByRole("combobox", { name: "Source" }));
     await userEvent.click(await screen.findByRole("option", { name: "Gold" }));
     expect(screen.getByText("Bob")).toBeInTheDocument();
     expect(screen.queryByText("Alice")).toBeNull();
 
-    await userEvent.click(screen.getByRole("combobox", { name: "Filter by permission source" }));
+    await userEvent.click(screen.getByRole("combobox", { name: "Source" }));
     await userEvent.click(await screen.findByRole("option", { name: "Individual" }));
     expect(screen.getByText("Alice")).toBeInTheDocument();
     expect(screen.getByText("Carol")).toBeInTheDocument();
@@ -420,12 +420,12 @@ describe("EndUsersPage", () => {
     expect(screen.queryByText("User 21")).toBeNull();
     expect(document.querySelector('[data-flow-text="1–20 of 25"]')).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("combobox", { name: "Filter by status" }));
+    await userEvent.click(screen.getByRole("combobox", { name: "Status" }));
     await userEvent.click(screen.getByRole("option", { name: "Frozen" }));
     expect(await screen.findByText("User 05")).toBeInTheDocument();
     expect(document.querySelector('[data-flow-text="1–5 of 5"]')).toBeInTheDocument();
 
-    await userEvent.type(screen.getByRole("textbox", { name: "Search user accounts" }), "missing");
+    await userEvent.type(screen.getByRole("searchbox"), "missing");
     expect(await screen.findByText("No user accounts match the filters")).toBeInTheDocument();
 
     // One in the toolbar, one in the empty state; the latter once showed its raw translation key.

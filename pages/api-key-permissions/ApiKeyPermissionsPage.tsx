@@ -17,6 +17,9 @@ import {
   ConfirmModal,
   EmptyState,
   EntityCard,
+  EntityCardSkeleton,
+  Skeleton,
+  SkeletonGroup,
   HUE_GLYPH,
   HUE_SOFT,
   NumberFlowText,
@@ -249,10 +252,29 @@ export function ApiKeyPermissionsPage() {
         flat
         className="md:flex md:min-h-0 md:flex-1 md:flex-col"
         bodyClassName="md:flex md:min-h-0 md:flex-1 md:flex-col"
-        loading={loading}
+        loading={loading && profiles.length > 0}
       >
-        {profiles.length === 0 ? (
+        {loading && profiles.length === 0 ? (
+          <SkeletonGroup
+            label={t("common.loading")}
+            className={entityCardGridClass({ columns: 3, align: "stretch" })}
+          >
+            {Array.from({ length: 6 }, (_, index) => (
+              <EntityCardSkeleton key={index} headerRows={0}>
+                <div className="space-y-4">
+                  <Skeleton className="h-2 w-40 opacity-60" rounded="sm" />
+                  <div className="grid grid-cols-2 gap-3">
+                    <Skeleton className="h-3 w-20" rounded="sm" />
+                    <Skeleton className="h-3 w-16" rounded="sm" />
+                    <Skeleton className="h-3 w-16" rounded="sm" />
+                  </div>
+                </div>
+              </EntityCardSkeleton>
+            ))}
+          </SkeletonGroup>
+        ) : profiles.length === 0 ? (
           <EmptyState
+            fill
             title={t("api_key_permissions_page.empty_title")}
             description={t("api_key_permissions_page.empty_desc")}
             action={

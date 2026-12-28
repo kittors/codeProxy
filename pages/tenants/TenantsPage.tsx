@@ -120,6 +120,7 @@ export function TenantsPage() {
     () => [
       {
         id: "tenant",
+        skeleton: "two-line",
         header: t("identity_admin.tenant"),
         width: 256,
         cell: (item) => (

@@ -10,7 +10,7 @@ import {
 import i18n from "@code-proxy/i18n";
 import { ThemeProvider } from "@code-proxy/ui";
 import { UsageBoardPage } from "../UsageBoardPage";
-import { account, board, consumers, period, quota, SECOND } from "./fixtures";
+import { account, board, consumers, DAYS, period, quota, SECOND, totals } from "./fixtures";
 
 const mocks = vi.hoisted(() => ({
   accounts: vi.fn<(days: number) => Promise<UsageBoardResponse>>(),
@@ -46,6 +46,12 @@ const daily = async () =>
     "section",
   ) as HTMLElement;
 
+/** jsdom 不排版，方块图量不到自己多大：给它一个真实的尺寸。 */
+const giveRoom = () => {
+  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(330);
+  vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(320);
+};
+
 /** 第 n 个账号：名字和服务商都有规律，好按它们筛。 */
 const many = (count: number) =>
   Array.from({ length: count }, (_, index) =>
@@ -57,6 +63,22 @@ const many = (count: number) =>
     }),
   );
 
+const crowd = (count: number): DailyConsumersResponse => ({
+  ...consumers(),
+  consumers: Array.from({ length: count }, (_, index) => ({
+    key: `eu:${index}`,
+    label: `user-${index}`,
+    kind: "user" as const,
+    hint: "",
+  })),
+  rows: Array.from({ length: count }, (_, index) => ({
+    day: DAYS[0],
+    consumer: `eu:${index}`,
+    account: "codex:a",
+    ...totals(count - index, count - index),
+  })),
+});
+
 describe("额度用量页", () => {
   beforeEach(async () => {
     await i18n.changeLanguage("en");
@@ -67,7 +89,10 @@ describe("额度用量页", () => {
     mocks.account.mockReset().mockResolvedValue(board());
     mocks.auth.current = { can: () => true };
   });
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
 
   test("默认先看每天用了多少，14 天；重置周期在另一个标签", async () => {
     const user = userEvent.setup();
@@ -158,6 +183,7 @@ describe("额度用量页", () => {
   });
 
   test("点账号看是谁用的，再点一次回到全部", async () => {
+    giveRoom();
     const user = userEvent.setup();
     open();
     const view = await daily();
@@ -176,7 +202,45 @@ describe("额度用量页", () => {
     expect(within(list).getAllByRole("listitem")).toHaveLength(2);
   });
 
+  test("点方块换到那个人的另一头，看用了哪些账号", async () => {
+    giveRoom();
+    const user = userEvent.setup();
+    open();
+    const view = await daily();
+    await user.click(within(view).getByRole("radio", { name: /Cost/ }));
+    const list = within(view).getByRole("complementary");
+    await user.click(within(list).getByRole("button", { name: /^Ben, / }));
+    expect(within(view).getByRole("radio", { name: "By user" })).toBeChecked();
+    expect(within(view).getByRole("button", { name: "Ben" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(list).toHaveTextContent("Accounts used");
+    expect(within(list).getByRole("button", { name: /^lab@example\.com, / })).toBeInTheDocument();
+  });
+
+  test("几百个用户时图上只画大户，完整名单能搜、能分页", async () => {
+    giveRoom();
+    mocks.consumers.mockResolvedValue(crowd(120));
+    const user = userEvent.setup();
+    open();
+    const view = await daily();
+    await user.click(within(view).getByRole("radio", { name: /Cost/ }));
+    const panel = within(view).getByRole("complementary");
+    expect(within(panel).getAllByRole("listitem").length).toBeLessThanOrEqual(16);
+    expect(panel).toHaveTextContent("120");
+
+    await user.click(within(panel).getByRole("button", { name: "Full list" }));
+    const dialog = await screen.findByRole("dialog", { name: "Who used it" });
+    expect(within(dialog).getAllByRole("row")).toHaveLength(51);
+    expect(within(dialog).getByRole("navigation", { name: /pagination/i })).toBeInTheDocument();
+    await user.type(within(dialog).getByRole("searchbox"), "user-117");
+    await waitFor(() => expect(within(dialog).getAllByRole("row")).toHaveLength(2));
+    expect(within(dialog).queryByRole("navigation", { name: /pagination/i })).toBeNull();
+  });
+
   test("按用户看：每人一行，点开是用了哪些账号", async () => {
+    giveRoom();
     const user = userEvent.setup();
     open();
     const view = await daily();

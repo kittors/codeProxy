@@ -8,20 +8,19 @@ import {
 import { Download } from "@code-proxy/ui/icons";
 import {
   Button,
+  FilterBar,
   GRID_WIDTH,
   DataGrid,
   DataGridPagination,
-  Select,
   StatusTag,
-  Tag,
-  TextInput,
   useToast,
   type DataGridColumn,
   type StatusTagTone,
 } from "@code-proxy/ui";
+import { parseAttemptQuery } from "./attemptQuery";
+import { WindowTabs } from "./WindowTabs";
 
 const PAGE_SIZE_OPTIONS = [20, 50, 100];
-const WINDOW_OPTIONS: AuthAttemptWindow[] = ["1h", "6h", "24h", "7d"];
 const OUTCOMES = ["", "failure", "throttled", "blocked", "success", "auto_banned", "would_ban"];
 const SURFACES = ["", "admin_login", "portal_login", "management_key", "refresh", "request"];
 
@@ -55,15 +54,15 @@ export function AttemptsTab({
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(50);
-  const [ip, setIp] = useState(ipFilter);
+  const [query, setQuery] = useState(ipFilter);
+  const { ip, username } = useMemo(() => parseAttemptQuery(query), [query]);
   const [outcome, setOutcome] = useState("");
-  const [username, setUsername] = useState("");
   const [surface, setSurface] = useState("");
   const [window_, setWindow] = useState<AuthAttemptWindow>("24h");
   const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
-    setIp(ipFilter);
+    setQuery(ipFilter);
   }, [ipFilter]);
 
   const load = useCallback(
@@ -101,15 +100,9 @@ export function AttemptsTab({
   }, [ip, outcome, surface, username, window_, refreshToken]);
 
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
-  const filterLabels = [
-    ip ? `IP：${ip}` : "",
-    username ? `${t("ip_access.col_username")}：${username}` : "",
-    surface ? `${t("ip_access.col_surface")}：${t(`ip_access.surface_${surface}`)}` : "",
-    outcome ? `${t("ip_access.col_outcome")}：${t(`ip_access.outcome_${outcome}`)}` : "",
-  ].filter(Boolean);
+  const filtered = Boolean(ip || username || surface || outcome);
   const clearFilters = () => {
-    setIp("");
-    setUsername("");
+    setQuery("");
     setSurface("");
     setOutcome("");
   };
@@ -224,78 +217,50 @@ export function AttemptsTab({
 
   return (
     <>
-      <div className="pb-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="w-full min-[480px]:w-auto sm:w-[220px]">
-            <TextInput
-              value={ip}
-              onChange={(event) => setIp(event.target.value)}
-              placeholder={t("ip_access.filter_ip_placeholder")}
-              size="sm"
-              className="font-mono"
-            />
-          </div>
-          <div className="w-full min-[480px]:w-auto sm:w-[160px]">
-            <Select
-              value={outcome}
-              onChange={setOutcome}
-              options={OUTCOMES.map((value) => ({
-                value,
-                label: value ? t(`ip_access.outcome_${value}`) : t("ip_access.outcome_all"),
-              }))}
-              size="sm"
-              fullWidth
-              aria-label={t("ip_access.col_outcome")}
-            />
-          </div>
-          <div className="w-full min-[480px]:w-auto sm:w-[180px]">
-            <TextInput
-              value={username}
-              onChange={(event) => setUsername(event.target.value)}
-              placeholder={t("ip_access.filter_username_placeholder")}
-              size="sm"
-            />
-          </div>
-          <div className="w-full min-[480px]:w-auto sm:w-[160px]">
-            <Select
-              value={surface}
-              onChange={setSurface}
-              options={SURFACES.map((value) => ({
-                value,
-                label: value ? t(`ip_access.surface_${value}`) : t("ip_access.surface_all"),
-              }))}
-              size="sm"
-              fullWidth
-              aria-label={t("ip_access.col_surface")}
-            />
-          </div>
-          <div className="w-full min-[480px]:w-auto sm:w-[140px]">
-            <Select
-              value={window_}
-              onChange={(value) => setWindow(value as AuthAttemptWindow)}
-              options={WINDOW_OPTIONS.map((value) => ({
-                value,
-                label: t(`ip_access.window_${value}`),
-              }))}
-              size="sm"
-              fullWidth
-              aria-label={t("ip_access.filter_window")}
-            />
-          </div>
+      <FilterBar
+        className="shrink-0 pb-3"
+        leading={<WindowTabs value={window_} onChange={setWindow} />}
+        search={{
+          value: query,
+          onChange: setQuery,
+          placeholder: t("ip_access.attempt_search_placeholder"),
+        }}
+        filters={[
+          {
+            id: "outcome",
+            label: t("ip_access.col_outcome"),
+            allLabel: t("ip_access.outcome_all"),
+            value: outcome,
+            onChange: setOutcome,
+            options: OUTCOMES.filter(Boolean).map((value) => ({
+              value,
+              label: t(`ip_access.outcome_${value}`),
+            })),
+          },
+          {
+            id: "surface",
+            label: t("ip_access.col_surface"),
+            allLabel: t("ip_access.surface_all"),
+            value: surface,
+            onChange: setSurface,
+            options: SURFACES.filter(Boolean).map((value) => ({
+              value,
+              label: t(`ip_access.surface_${value}`),
+            })),
+          },
+        ]}
+        end={
           <Button
-            variant="ghost"
-            size="sm"
-            className="ml-auto"
+            variant="secondary"
             onClick={() => void exportAttempts()}
             disabled={exporting}
             aria-busy={exporting}
-            aria-label={t("ip_access.export_csv")}
-            title={t("ip_access.export_csv")}
           >
-            <Download size={14} aria-hidden="true" />
+            <Download size={16} aria-hidden="true" />
+            {t("ip_access.export_csv")}
           </Button>
-        </div>
-      </div>
+        }
+      />
 
       <div className="flex min-h-0 flex-1 flex-col">
         <DataGrid<AuthAttempt>
@@ -310,18 +275,9 @@ export function AttemptsTab({
           error={loadError === null ? null : loadError || t("ip_access.load_failed")}
           onRetry={() => void load(page, pageSize)}
           empty={
-            filterLabels.length > 0
+            filtered
               ? {
                   title: t("ip_access.no_attempts"),
-                  details: (
-                    <ul className="flex flex-wrap justify-center gap-1.5">
-                      {filterLabels.map((label) => (
-                        <li key={label}>
-                          <Tag>{label}</Tag>
-                        </li>
-                      ))}
-                    </ul>
-                  ),
                   action: (
                     <Button size="sm" onClick={clearFilters}>
                       {t("common.clear_filters")}

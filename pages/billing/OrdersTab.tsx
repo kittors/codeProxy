@@ -18,7 +18,7 @@ import {
   FormField,
   GRID_WIDTH,
   GridRowActions,
-  GridSearchInput,
+  FilterBar,
   Modal,
   NumberFlow,
   SearchableSelect,
@@ -356,110 +356,108 @@ export function OrdersTab({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-sn-label3">
-          <span className="inline-flex items-center gap-1.5">
-            <span>{t("billing_admin.kpi_today_revenue")}</span>
-            <span className="font-mono text-sm font-semibold tabular-nums text-sn-label">
-              {summary ? (
-                <NumberFlow value={summary.today_amount_cents} format={formatYuan} />
-              ) : (
-                <span className="text-sn-label3">—</span>
-              )}
+      <FilterBar
+        className="shrink-0"
+        leading={
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-sn-label3">
+            <span className="inline-flex items-center gap-1.5">
+              <span>{t("billing_admin.kpi_today_revenue")}</span>
+              <span className="font-mono text-sm font-semibold tabular-nums text-sn-label">
+                {summary ? (
+                  <NumberFlow value={summary.today_amount_cents} format={formatYuan} />
+                ) : (
+                  <span className="text-sn-label3">—</span>
+                )}
+              </span>
             </span>
-          </span>
-          <span aria-hidden="true" className="text-sn-label-off">|</span>
-          <span className="inline-flex items-center gap-1.5">
-            <span>{t("billing_admin.kpi_month_revenue")}</span>
-            <span className="font-mono text-sm font-semibold tabular-nums text-sn-label">
-              {summary ? (
-                <NumberFlow value={summary.month_amount_cents} format={formatYuan} />
-              ) : (
-                <span className="text-sn-label3">—</span>
-              )}
+            <span aria-hidden="true" className="text-sn-label-off">|</span>
+            <span className="inline-flex items-center gap-1.5">
+              <span>{t("billing_admin.kpi_month_revenue")}</span>
+              <span className="font-mono text-sm font-semibold tabular-nums text-sn-label">
+                {summary ? (
+                  <NumberFlow value={summary.month_amount_cents} format={formatYuan} />
+                ) : (
+                  <span className="text-sn-label3">—</span>
+                )}
+              </span>
             </span>
-          </span>
-          <span aria-hidden="true" className="text-sn-label-off">|</span>
-          <span className="inline-flex items-center gap-1.5">
-            <span>{t("billing_admin.kpi_paid_orders")}</span>
-            <span className="font-mono text-sm font-semibold tabular-nums text-sn-label">
-              {summary ? (
-                <NumberFlow
-                  value={summary.paid_count}
-                  format={(v) => formatInteger(v)}
-                />
-              ) : (
-                <span className="text-sn-label3">—</span>
-              )}
-            </span>
-          </span>
-          <span aria-hidden="true" className="text-sn-label-off">|</span>
-          <span className="inline-flex items-center gap-1.5">
-            <span>{t("billing_admin.kpi_pending_orders")}</span>
-            <span className="inline-flex items-center gap-1 font-mono text-sm font-semibold tabular-nums text-sn-label">
-              {summary ? (
-                <>
+            <span aria-hidden="true" className="text-sn-label-off">|</span>
+            <span className="inline-flex items-center gap-1.5">
+              <span>{t("billing_admin.kpi_paid_orders")}</span>
+              <span className="font-mono text-sm font-semibold tabular-nums text-sn-label">
+                {summary ? (
                   <NumberFlow
-                    value={summary.pending_count}
+                    value={summary.paid_count}
                     format={(v) => formatInteger(v)}
                   />
-                  <span className="text-sn-label3">/</span>
-                  <NumberFlow
-                    value={summary.failed_count}
-                    format={(v) => formatInteger(v)}
-                  />
-                </>
-              ) : (
-                <span className="text-sn-label3">—</span>
-              )}
+                ) : (
+                  <span className="text-sn-label3">—</span>
+                )}
+              </span>
             </span>
-          </span>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <GridSearchInput
-            className="w-48"
-            value={search}
-            placeholder={t("billing_admin.order_search_placeholder")}
-            onChange={(value) => {
-              setSearch(value);
-              setPage(1);
-            }}
-          />
-          <div className="w-28">
-            <Select
-              size="default"
-              value={statusFilter}
-              onChange={(v) => {
-                setStatusFilter(v);
-                setPage(1);
-              }}
-              options={[
-                { value: "all", label: t("billing_admin.filter_all_status") },
-                { value: "fulfilled", label: t("billing.order_status.fulfilled") },
-                { value: "pending", label: t("billing.order_status.pending") },
-                { value: "failed", label: t("billing.order_status.failed") },
-                { value: "expired", label: t("billing.order_status.expired") },
-              ]}
-            />
+            <span aria-hidden="true" className="text-sn-label-off">|</span>
+            <span className="inline-flex items-center gap-1.5">
+              <span>{t("billing_admin.kpi_pending_orders")}</span>
+              <span className="inline-flex items-center gap-1 font-mono text-sm font-semibold tabular-nums text-sn-label">
+                {summary ? (
+                  <>
+                    <NumberFlow
+                      value={summary.pending_count}
+                      format={(v) => formatInteger(v)}
+                    />
+                    <span className="text-sn-label3">/</span>
+                    <NumberFlow
+                      value={summary.failed_count}
+                      format={(v) => formatInteger(v)}
+                    />
+                  </>
+                ) : (
+                  <span className="text-sn-label3">—</span>
+                )}
+              </span>
+            </span>
           </div>
-          <Button size="md" variant="secondary" onClick={() => void loadOrders()} disabled={loading}>
-            <Icon name="refresh-cw" size={14} className={loading ? "animate-spin" : ""} />
-            {t("common.refresh")}
-          </Button>
-          {canWrite ? (
-            <Button
-              size="md"
-              variant="primary"
-              onClick={openManualModal}
-              disabled={plans.length === 0}
-            >
-              <Icon name="plus" size={14} />
-              {t("billing_admin.record_manual_order")}
+        }
+        search={{
+          value: search,
+          onChange: (value) => {
+            setSearch(value);
+            setPage(1);
+          },
+          placeholder: t("billing_admin.order_search_placeholder"),
+        }}
+        filters={[
+          {
+            id: "status",
+            label: t("billing.col_status"),
+            allLabel: t("billing_admin.filter_all_status"),
+            value: statusFilter,
+            emptyValue: "all",
+            onChange: (value) => {
+              setStatusFilter(value);
+              setPage(1);
+            },
+            options: ["fulfilled", "pending", "failed", "expired"].map((value) => ({
+              value,
+              label: t(`billing.order_status.${value}`),
+            })),
+          },
+        ]}
+        end={
+          <>
+            <Button variant="secondary" onClick={() => void loadOrders()} disabled={loading}>
+              <Icon name="refresh-cw" size={16} className={loading ? "animate-spin" : ""} />
+              {t("common.refresh")}
             </Button>
-          ) : null}
-        </div>
-      </div>
+            {canWrite ? (
+              <Button variant="primary" onClick={openManualModal} disabled={plans.length === 0}>
+                <Icon name="plus" size={16} />
+                {t("billing_admin.record_manual_order")}
+              </Button>
+            ) : null}
+          </>
+        }
+      />
 
       <DataGrid<BillingOrder>
         id="billing-orders"
@@ -471,7 +469,7 @@ export function OrdersTab({
         rows={items}
         rowKey={(o) => o.id}
         empty={{
-          scene: "inbox",
+          scene: "wallet",
           title: t("billing.no_orders_title"),
           description: t("billing_admin.no_orders_desc"),
         }}

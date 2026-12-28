@@ -8,7 +8,6 @@ import {
   EmptyState,
   PageHeader,
   SegmentedControl,
-  Skeleton,
   Tabs,
   TabsList,
   TabsTrigger,
@@ -16,10 +15,11 @@ import {
   useSensitiveDataMasking,
   useTheme,
 } from "@code-proxy/ui";
-import { ArrowUpCircle, Gauge, RefreshCw, Search } from "@code-proxy/ui/icons";
+import { RefreshCw } from "@code-proxy/ui/icons";
 import { useOptionalAuth } from "@app/providers/AuthProvider";
 import { AccountDetail } from "./components/AccountDetail";
 import { BoardFilters } from "./components/BoardFilters";
+import { BoardSkeleton } from "./components/BoardSkeleton";
 import { DailyCard } from "./components/DailyCard";
 import { PeriodsCard } from "./components/PeriodsCard";
 import { metricHue } from "./components/boardParts";
@@ -83,7 +83,8 @@ export function UsageBoardPage() {
       <section>
         <PageHeader title={t("shell.nav_usage_board")} />
         <EmptyState
-          icon={<ArrowUpCircle size={20} aria-hidden="true" />}
+          fill
+          scene="update"
           title={t("usage_board.unsupported_title")}
           description={t("usage_board.unsupported_desc")}
         />
@@ -118,25 +119,22 @@ export function UsageBoardPage() {
           </>
         }
       >
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-          <Tabs value={tab} onValueChange={(next) => view.setTab(next as BoardTab)}>
-            <TabsList aria-label={t("shell.nav_usage_board")}>
-              {BOARD_TABS.map((key) => (
-                <TabsTrigger key={key} value={key}>
-                  {t(`usage_board.tab.${key}`)}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
-          {accounts && accounts.length > 1 ? (
-            <BoardFilters
-              accounts={accounts}
-              filter={{ ...view.filter, provider, plan }}
-              active={keep !== null}
-              onChange={view.setFilter}
-            />
-          ) : null}
-        </div>
+        <BoardFilters
+          leading={
+            <Tabs value={tab} onValueChange={(next) => view.setTab(next as BoardTab)}>
+              <TabsList aria-label={t("shell.nav_usage_board")}>
+                {BOARD_TABS.map((key) => (
+                  <TabsTrigger key={key} value={key}>
+                    {t(`usage_board.tab.${key}`)}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
+          }
+          accounts={accounts}
+          filter={{ ...view.filter, provider, plan }}
+          onChange={view.setFilter}
+        />
       </PageHeader>
 
       {error ? (
@@ -167,13 +165,15 @@ export function UsageBoardPage() {
             <Card>
               {keep ? (
                 <EmptyState
-                  icon={<Search size={20} aria-hidden="true" />}
+                  fill
+                  scene="search"
                   title={t("usage_board.filter.empty")}
                   description={t("usage_board.filter.empty_desc")}
                 />
               ) : (
                 <EmptyState
-                  icon={<Gauge size={20} aria-hidden="true" />}
+                  fill
+                  scene="people"
                   title={t("usage_board.no_accounts")}
                   description={t("usage_board.no_accounts_desc")}
                 />
@@ -203,7 +203,7 @@ export function UsageBoardPage() {
           )}
         </div>
       ) : error ? null : (
-        <BoardSkeleton tab={tab} />
+        <BoardSkeleton tab={tab} label={t("common.loading")} />
       )}
       {data ? (
         <AccountDetail
@@ -218,37 +218,5 @@ export function UsageBoardPage() {
         />
       ) : null}
     </section>
-  );
-}
-
-function BoardSkeleton({ tab }: { tab: BoardTab }) {
-  if (tab === "periods") {
-    return (
-      <Card aria-hidden="true">
-        <div className="space-y-5">
-          <Skeleton className="h-4 w-80 max-w-full" />
-          {Array.from({ length: 6 }, (_, index) => (
-            <div key={index} className="flex items-center gap-6">
-              <Skeleton className="h-9 w-44" rounded="lg" />
-              <Skeleton className="h-9 w-56 max-md:hidden" rounded="lg" />
-              <Skeleton className="h-14 flex-1" rounded="lg" />
-            </div>
-          ))}
-        </div>
-      </Card>
-    );
-  }
-  return (
-    <Card aria-hidden="true">
-      <div className="space-y-4">
-        <Skeleton className="h-4 w-80 max-w-full" />
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          {Array.from({ length: 4 }, (_, index) => (
-            <Skeleton key={index} className="h-20" rounded="lg" />
-          ))}
-        </div>
-        <Skeleton className="h-80" rounded="lg" />
-      </div>
-    </Card>
   );
 }

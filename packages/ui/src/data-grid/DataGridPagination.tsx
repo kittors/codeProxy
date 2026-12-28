@@ -39,7 +39,7 @@ export function DataGridPagination({
   const { t, i18n } = useTranslation();
   const pageCount = getPageCount(total, pageSize);
   const current = Math.min(pageCount, Math.max(1, Math.trunc(page)));
-  const start = total === 0 ? 0 : (current - 1) * pageSize + 1;
+  const start = (current - 1) * pageSize + 1;
   const end = Math.min(current * pageSize, total);
   const locale = i18n.resolvedLanguage;
 
@@ -79,13 +79,15 @@ export function DataGridPagination({
     [t],
   );
 
+  if (total === 0 && !pending) return null;
+
   return (
     <nav
       aria-label={t("data_grid.pagination")}
       data-grid-pagination=""
       className={["min-w-0", className ?? ""].join(" ")}
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div className="sn-tbl-foot-l min-w-0 text-xs text-[var(--sn-label3)]">
           <span className="inline-flex items-center whitespace-nowrap leading-4 tabular-nums" aria-live="polite">
             {pending ? (
@@ -94,8 +96,6 @@ export function DataGridPagination({
                 className="h-3.5 w-28"
                 rounded="full"
               />
-            ) : total === 0 ? (
-              t("data_grid.page_empty")
             ) : (
               <NumberFlowText
                 template={rangeTemplate}
@@ -107,7 +107,7 @@ export function DataGridPagination({
               />
             )}
           </span>
-          {onPageSizeChange ? (
+          {onPageSizeChange && (pageCount > 1 || total > Math.min(...pageSizeOptions)) ? (
             <SatinSelect
               className="sn-tbl-ps"
               size="md"
@@ -121,16 +121,19 @@ export function DataGridPagination({
           {info}
         </div>
 
-        <div className="ml-auto flex items-center">
-          <SatinPager
-            total={pageCount}
-            page={current}
-            prevLabel={t("data_grid.prev_page")}
-            nextLabel={t("data_grid.next_page")}
-            pageLabel={pageLabel}
-            onChange={(nextPage) => go(nextPage)}
-          />
-        </div>
+        {/* 一页放得下就不画页码；行高由上面的 min-h 留着，条数跨过一页时表格框不跳。 */}
+        {pageCount > 1 ? (
+          <div className="ml-auto flex items-center">
+            <SatinPager
+              total={pageCount}
+              page={current}
+              prevLabel={t("data_grid.prev_page")}
+              nextLabel={t("data_grid.next_page")}
+              pageLabel={pageLabel}
+              onChange={(nextPage) => go(nextPage)}
+            />
+          </div>
+        ) : null}
       </div>
     </nav>
   );

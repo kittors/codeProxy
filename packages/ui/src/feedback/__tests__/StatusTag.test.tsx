@@ -117,29 +117,28 @@ describe("CountBadge", () => {
 });
 
 describe("EmptyState and Skeleton", () => {
-  test("EmptyState keeps spacing on the 4px grid in default and compact modes", () => {
+  test("EmptyState picks a scene from the wording, and takes an explicit one", () => {
     const { rerender, container } = render(
       <EmptyState
-        title="暂无数据"
+        title="没有匹配的结果"
         description="换个筛选条件试试"
         action={<button type="button">重置</button>}
       />,
     );
-    expect(container.querySelector("[data-empty-icon]")).toHaveClass("mb-4", "[&_.sn-empty-art]:mb-0");
-    expect(screen.getByText("暂无数据")).toHaveClass("leading-6");
-    expect(screen.getByText("换个筛选条件试试")).toHaveClass("mt-1");
-    expect(screen.getByRole("button", { name: "重置" }).parentElement).toHaveClass("mt-5", "gap-2");
+    const scene = () => container.querySelector("[data-scene]")?.getAttribute("data-scene") ?? null;
+    expect(scene()).toBe("search");
+    expect(screen.getByRole("button", { name: "重置" })).toBeInTheDocument();
 
-    rerender(
-      <EmptyState
-        compact
-        title="暂无记录"
-        description="稍后再来"
-        action={<button type="button">刷新</button>}
-      />,
-    );
-    expect(container.querySelector("[data-empty-icon]")).toHaveClass("mb-3", "[&_.sn-empty-art]:mb-0");
-    expect(screen.getByRole("button", { name: "刷新" }).parentElement).toHaveClass("mt-4", "gap-2");
+    rerender(<EmptyState title="当前后端版本不支持支付与收款" />);
+    expect(scene()).toBe("update");
+    rerender(<EmptyState title="暂无数据" />);
+    expect(scene()).toBe("idle");
+    rerender(<EmptyState compact scene="wallet" title="没有匹配的结果" />);
+    expect(scene()).toBe("wallet");
+    // The picture is decoration: readers get the words only.
+    expect(container.querySelector("[data-scene] svg")).toHaveAttribute("aria-hidden", "true");
+    rerender(<EmptyState scene={null} title="只有文字" />);
+    expect(scene()).toBeNull();
   });
 
   test("Skeleton maps card/row/text radii and line heights accurately", () => {

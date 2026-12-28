@@ -11,14 +11,16 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { VendorIcon } from "@code-proxy/assets";
-import { DataGridPagination } from "@code-proxy/ui";
+import { DataGridPagination, usePaged } from "@code-proxy/ui";
 import { KeyRound, Layers, UserRound } from "@code-proxy/ui/icons";
-import { usePaged } from "../hooks/usePaged";
 import type { BoardMetric, BoardRow, BoardSelection, DayBoard } from "../model/board";
-import { dayLabel, dayTitle, formatCell, formatMetric } from "../model/format";
+import { dayLabel, formatCell, formatMetric, spanTitle } from "../model/format";
+import type { DaySpan } from "../model/spans";
 import { windowName } from "./boardParts";
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 15;
+/** 再多一列就写不下数字：格子换成小柱，看高低起伏。 */
+const TEXT_UP_TO = 14;
 
 /** 刻度取整：最高值和它的一半都写得短，又不让柱子矮掉一大截。 */
 export function niceMax(value: number): number {
@@ -30,14 +32,17 @@ export function niceMax(value: number): number {
 
 /** 日期标签隔几天写一个：窄列上每列都写会叠在一起。今天总是写。 */
 const labelEvery = (count: number): number =>
-  count <= 7 ? 1 : count <= 14 ? 2 : count <= 30 ? 5 : 15;
+  count <= 7 ? 1 : count <= TEXT_UP_TO ? 2 : 5;
 
 /**
- * 上面一排柱是每天的合计，下面每行一个账号（或用户）、每列一天，颜色越深用得越多。两部分共用
- * 同一套列，指到哪天，那一天从上到下一起亮；指到哪一行，柱子里属于它的那一截就单独亮出来。
+ * 上面一排柱是每天的合计，下面每行一个账号（或用户）、每列一天。列少时写数字、颜色越深用得越多；
+ * 列多时每行是一排小柱；再长的范围由 daySpans 合成一周一列。上下共用同一套列，指到哪天，那一天
+ * 从上到下一起亮；指到哪一行，柱子里属于它的那一截就单独亮出来。
  */
 export function DayMatrix({
   board,
+  spans,
+  days: dates,
   metric,
   pace,
   selection,
@@ -46,9 +51,14 @@ export function DayMatrix({
   onPoint,
   onLeave,
   nameOf,
+  countKnown,
   resetKey,
 }: {
   board: DayBoard;
+  /** 每一列是哪几天。 */
+  spans: readonly DaySpan[];
+  /** 全部日期，写起止时用。 */
+  days: string[];
   metric: BoardMetric;
   /** 匀速用完整份额度时每天该用多少；占额度时画成一条虚线。 */
   pace: number | null;
@@ -59,6 +69,8 @@ export function DayMatrix({
   onPoint: (anchor: HTMLElement, content: ReactNode) => void;
   onLeave: () => void;
   nameOf: (row: BoardRow) => string;
+  /** 整段时间里有几天有读数。 */
+  countKnown: number;
   /** 换了筛选、维度或指标就回到第一页。 */
   resetKey: string;
 }) {
@@ -75,6 +87,8 @@ export function DayMatrix({
       rows.reduce((top, row) => row.values.reduce<number>((m, v) => Math.max(m, v ?? 0), top), 0),
     [rows],
   );
+  const byWeek = days.length < dates.length;
+  const known = metric === "share" ? Math.max(1, countKnown) : 1;
   const every = labelEvery(days.length);
   // 开头连续几天一个读数都没有：那时还没开始记，在空着的地方写明，免得看成没人用。
   const first = totals.findIndex((value) => value !== null);
@@ -118,7 +132,7 @@ export function DayMatrix({
       >
         <div
           className="ub-matrix"
-          data-density={days.length <= 14 ? "text" : days.length <= 30 ? "tile" : "dense"}
+          data-density={days.length <= TEXT_UP_TO ? "text" : "bars"}
           style={{ "--ub-days": days.length } as CSSProperties}
           onPointerOver={(event) => {
             const hit = locate(event.target);
@@ -158,7 +172,7 @@ export function DayMatrix({
                         className="ub-bar"
                         data-split={activeRow !== undefined || undefined}
                         aria-pressed={selection.row === null && selection.day === index}
-                        aria-label={`${dayTitle(day, i18n.language)}, ${total === null ? t("usage_board.no_reading") : formatMetric(metric, total)}`}
+                        aria-label={`${spanTitle(dates, spans[index], i18n.language)}, ${total === null ? t("usage_board.no_reading") : formatMetric(metric, total)}`}
                         style={
                           {
                             "--h": total === null ? 0 : total / scale,
@@ -184,7 +198,9 @@ export function DayMatrix({
                 {days.map((day, index) => (
                   <td key={day} data-day={index} data-on={activeDay === index || undefined}>
                     {index === days.length - 1 ? (
-                      <span className="font-medium text-sn-label2">{t("usage_board.today")}</span>
+                      <span className="font-medium text-sn-label2">
+                        {t(byWeek ? "usage_board.last_week" : "usage_board.today")}
+                      </span>
                     ) : (days.length - 1 - index) % every === 0 ? (
                       <span>{dayLabel(day, i18n.language)}</span>
                     ) : null}
@@ -202,10 +218,10 @@ export function DayMatrix({
                   name={nameOf(row)}
                   metric={metric}
                   peak={peak}
-                  text={days.length <= 14}
+                  text={days.length <= TEXT_UP_TO}
                   selectedDay={selection.row === row.id ? selection.day : null}
                   selected={selection.row === row.id}
-                  watched={totals}
+                  known={known}
                   onToggle={toggle}
                 />
               ))}
@@ -227,7 +243,13 @@ export function DayMatrix({
           )}
         </div>
       </div>
-      {paged ? <DataGridPagination {...pagination} className="mt-3" /> : null}
+      {paged ? (
+        <DataGridPagination
+          {...pagination}
+          pageSizeOptions={[PAGE_SIZE, 30, 50]}
+          className="mt-3"
+        />
+      ) : null}
     </div>
   );
 }
@@ -244,7 +266,7 @@ const MatrixRow = memo(function MatrixRow({
   text,
   selected,
   selectedDay,
-  watched,
+  known,
   onToggle,
 }: {
   row: BoardRow;
@@ -255,12 +277,12 @@ const MatrixRow = memo(function MatrixRow({
   text: boolean;
   selected: boolean;
   selectedDay: number | null;
-  watched: Array<number | null>;
+  /** 占额度时合计按这么多天平均，其余指标是 1。 */
+  known: number;
   onToggle: (row: string | null, day: number | null) => void;
 }) {
   const { t } = useTranslation();
-  const known = watched.filter((value) => value !== null).length;
-  const total = metric === "share" ? row.total / Math.max(1, known) : row.total;
+  const total = row.total / known;
   return (
     <tr data-selected={selected || undefined}>
       <th scope="row" data-row={row.id}>
@@ -290,6 +312,7 @@ const MatrixRow = memo(function MatrixRow({
             style={
               {
                 "--t": value === null ? 0 : shade(value, peak).toFixed(3),
+                "--h": value === null || peak === 0 ? 0 : (value / peak).toFixed(3),
                 "--ub-delay": `${Math.min(index, 10) * 18 + Math.round((day / row.values.length) * 200)}ms`,
               } as CSSProperties
             }

@@ -25,7 +25,6 @@ import { AnimatedNumber } from "@code-proxy/ui";
 import { Button } from "@code-proxy/ui";
 import { EmptyState } from "@code-proxy/ui";
 import { PageHeader } from "@code-proxy/ui";
-import { Skeleton } from "@code-proxy/ui";
 import { Tabs, TabsList, TabsTrigger } from "@code-proxy/ui";
 import { useToast } from "@code-proxy/ui";
 import { useInterval } from "@code-proxy/ui";
@@ -195,10 +194,9 @@ export function DashboardPage() {
   // that reported their cache use); older ones a share of cached tokens.
   const cacheView = readCacheRate(kpi);
   const cacheRate = cacheRatePercent(cacheView, (kpi?.input_tokens ?? 0) > 0);
-  // 首次真正无数据时在数字槽位显示等高 Satin 行内微骨架（不显示 — / -- 或假 0）；
+  // 首次真正无数据时，数值、说明、走势一起画等高的占位（不显示 — / -- 或假 0）；
   // 已有数据时切今天 / 7 天 / 30 天或刷新维持 stale-while-revalidate，原地由 NumberFlow 平滑滚动。
   const kpiPending = loading && summary === null;
-  const kpiSkeleton = <Skeleton data-dashboard-kpi-skeleton="true" className="h-7 w-24" rounded="lg" />;
 
   return (
     <div>
@@ -236,6 +234,7 @@ export function DashboardPage() {
 
       {error ? (
         <EmptyState
+          fill
           scene="error"
           title={t("dashboard.load_failed")}
           description={error}
@@ -260,7 +259,8 @@ export function DashboardPage() {
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <DashboardKpiCard
           title={t("dashboard.total_requests")}
-          value={kpiPending ? kpiSkeleton : <DashboardMetricValue value={kpi?.total_requests ?? 0} animated />}
+          pending={kpiPending}
+          value={<DashboardMetricValue value={kpi?.total_requests ?? 0} animated />}
           hint={
             range === 1
               ? t("dashboard.total_hint_today")
@@ -272,7 +272,8 @@ export function DashboardPage() {
         />
         <DashboardKpiCard
           title={t("dashboard.success_rate")}
-          value={kpiPending ? kpiSkeleton : <AnimatedNumber value={kpi?.success_rate ?? 0} format={formatRate} />}
+          pending={kpiPending}
+          value={<AnimatedNumber value={kpi?.success_rate ?? 0} format={formatRate} />}
           hint={renderDashboardHint(
             "dashboard.success_hint",
             <DashboardMetricValue key="success" value={kpi?.success_requests ?? 0} />,
@@ -284,7 +285,8 @@ export function DashboardPage() {
         />
         <DashboardKpiCard
           title={t("dashboard.total_tokens")}
-          value={kpiPending ? kpiSkeleton : <DashboardMetricValue value={kpi?.total_tokens ?? 0} animated />}
+          pending={kpiPending}
+          value={<DashboardMetricValue value={kpi?.total_tokens ?? 0} animated />}
           hint={renderDashboardHint(
             "dashboard.token_hint",
             <DashboardMetricValue key="input" value={kpi?.input_tokens ?? 0} />,
@@ -296,13 +298,8 @@ export function DashboardPage() {
         />
         <DashboardKpiCard
           title={t("dashboard.total_cost")}
-          value={
-            kpiPending ? (
-              kpiSkeleton
-            ) : (
-              <DashboardMetricValue value={kpi?.total_cost ?? 0} variant="currency" animated />
-            )
-          }
+          pending={kpiPending}
+          value={<DashboardMetricValue value={kpi?.total_cost ?? 0} variant="currency" animated />}
           hint={t("dashboard.total_cost_hint")}
           icon="credit-card"
           hue="amber"
@@ -310,7 +307,8 @@ export function DashboardPage() {
         />
         <DashboardKpiCard
           title={t("dashboard.failed_requests")}
-          value={kpiPending ? kpiSkeleton : <DashboardMetricValue value={kpi?.failed_requests ?? 0} animated />}
+          pending={kpiPending}
+          value={<DashboardMetricValue value={kpi?.failed_requests ?? 0} animated />}
           hint={t("dashboard.failed_hint")}
           icon="triangle-alert"
           hue="rose"
@@ -318,12 +316,11 @@ export function DashboardPage() {
         />
         <DashboardKpiCard
           title={t(
-            cacheView.kind === "hit_rate" ? "dashboard.cache_hit_rate" : "dashboard.cache_rate",
+            kpiPending || cacheView.kind === "hit_rate" ? "dashboard.cache_hit_rate" : "dashboard.cache_rate",
           )}
+          pending={kpiPending}
           value={
-            kpiPending ? (
-              kpiSkeleton
-            ) : cacheRate === null ? (
+            cacheRate === null ? (
               <span
                 aria-label={t("dashboard.cache_hit_rate_unknown")}
                 className="inline-block min-h-[1em]"

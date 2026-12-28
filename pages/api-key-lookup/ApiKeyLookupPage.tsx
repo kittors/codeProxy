@@ -11,7 +11,7 @@ import {
 } from "@code-proxy/api-client";
 import type { LoginFailure } from "@features/login-lock";
 import { describeLoginFailure } from "../login/loginErrors";
-import { Button, Callout, GitHubRepoLink, Modal, SecretRevealModal, useToast } from "@code-proxy/ui";
+import { Button, Callout, EmptyState, GitHubRepoLink, Modal, SecretRevealModal, useToast } from "@code-proxy/ui";
 import { FileText, Gauge, Key, Layers, ShieldAlert, ShieldCheck, Wallet } from "@code-proxy/ui/icons";
 import { PortalAccessFreezes } from "@features/access-freeze";
 import type { TimeRange } from "@features/monitor-widgets/monitor-constants";
@@ -1036,13 +1036,17 @@ export function ApiKeyLookupPage() {
                 />
               ) : portalUser && !portalSessionPending ? (
                 // 模型列表要用一把可用的 Key 去问；用量和请求记录不用。
-                <div className="dk-empty">
-                  <p>{t("portal_desk.models.need_key")}</p>
-                  <p className="dk-dim">{t("portal_desk.models.need_key_hint")}</p>
-                  <Button size="sm" variant="primary" onClick={() => openTab("keys")}>
-                    {t("portal_desk.models.go_keys")}
-                  </Button>
-                </div>
+                <EmptyState
+                  fill
+                  scene="lock"
+                  title={t("portal_desk.models.need_key")}
+                  description={t("portal_desk.models.need_key_hint")}
+                  action={
+                    <Button size="sm" variant="primary" onClick={() => openTab("keys")}>
+                      {t("portal_desk.models.go_keys")}
+                    </Button>
+                  }
+                />
               ) : null
             ) : null}
 

@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BellOff, Save, Undo2 } from "@code-proxy/ui/icons";
+import { Save, Undo2 } from "@code-proxy/ui/icons";
 import {
   Button,
   Callout,
   EmptyState,
   PageHeader,
-  SkeletonSection,
+  SkeletonGroup,
+  SkeletonSettings,
   StatusTag,
   Tabs,
   TabsContent,
@@ -77,9 +78,7 @@ function AlertsWorkspace() {
     if (await save()) notify({ type: "success", message: t("alerts_page.saved_toast") });
   }, [notify, save, t]);
 
-  if (status === "loading") {
-    return <SkeletonSection rows={4} label={t("common.loading")} />;
-  }
+  if (status === "loading") return <AlertsLoading />;
   if (status === "error" || !settings.draft) {
     return (
       <Callout
@@ -196,6 +195,28 @@ function AlertsWorkspace() {
   );
 }
 
+/** 等能力声明、等设置时的样子：标题和页签照常，下面是「开关、语言、冷却」和通道两张卡的占位。 */
+function AlertsLoading() {
+  const { t } = useTranslation();
+  return (
+    <>
+      <Tabs value="notify" onValueChange={() => undefined}>
+        <PageHeader title={t("shell.nav_alerts")}>
+          <TabsList aria-label={t("nav.alerts")} className="max-w-full">
+            <TabsTrigger value="notify">{t("alerts_page.tab.notify")}</TabsTrigger>
+            <TabsTrigger value="rules">{t("alerts_page.tab.rules")}</TabsTrigger>
+            <TabsTrigger value="events">{t("alerts_page.tab.events")}</TabsTrigger>
+          </TabsList>
+        </PageHeader>
+      </Tabs>
+      <SkeletonGroup label={t("common.loading")} className="space-y-4">
+        <SkeletonSettings rows={["switch", "select", "input"]} />
+        <SkeletonSettings rows={["button", "switch", "switch"]} />
+      </SkeletonGroup>
+    </>
+  );
+}
+
 /**
  * 「告警」页：通知通道、告警规则、最近记录。
  *
@@ -206,15 +227,20 @@ function AlertsWorkspace() {
 export function AlertsPage() {
   const { t } = useTranslation();
   const capabilities = useConfigCapabilities();
+  if (capabilities.status === "loading") {
+    return (
+      <section className="flex flex-col">
+        <AlertsLoading />
+      </section>
+    );
+  }
 
   const ready = capabilities.status === "ready" && capabilities.capabilities.alerts;
 
   return (
     <section className="flex flex-col">
       {ready ? null : <PageHeader title={t("shell.nav_alerts")} />}
-      {capabilities.status === "loading" ? (
-        <SkeletonSection rows={4} label={t("common.loading")} />
-      ) : capabilities.status === "error" ? (
+      {capabilities.status === "error" ? (
         <Callout
           tone="danger"
           role="alert"
@@ -229,7 +255,8 @@ export function AlertsPage() {
         </Callout>
       ) : !capabilities.capabilities.alerts ? (
         <EmptyState
-          icon={<BellOff size={20} aria-hidden="true" />}
+          fill
+          scene="update"
           title={t("alerts_page.unsupported_title")}
           description={t("alerts_page.unsupported_desc")}
         />

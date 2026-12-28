@@ -444,6 +444,7 @@ export function RequestLogsPage() {
         onFiltersChange={setFilters}
         facets={facets}
         prefs={responsivePrefs}
+        onClear={clearFilters}
         guard={
           guardVisible
             ? { value: guardFilter, kinds: guardFacet.kinds, onChange: setGuardFilter }

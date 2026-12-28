@@ -2,23 +2,22 @@ import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CalendarClock, Waypoints } from "@code-proxy/ui/icons";
 import type { MonitorOverview } from "@code-proxy/api-client";
-import { Card, EChart } from "@code-proxy/ui";
+import { Card, EChart, EmptyState } from "@code-proxy/ui";
 import { withAlpha } from "../charts/chartBase";
 import { createSankeyOption, flowLayerColor } from "../charts/sankeyOption";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { formatMonitorCompact } from "../model/monitorFormat";
-import { MonitorCardTitle, MonitorInlineNotice } from "./MonitorCardTitle";
+import { MonitorCardTitle } from "./MonitorCardTitle";
 import { metricColor } from "./monitorTheme";
 
 interface CardProps {
   overview: MonitorOverview;
   legacy: boolean;
-  loading: boolean;
   isDark: boolean;
 }
 
 /** 流量流向：谁 → 用了哪个模型 → 走了哪个渠道。 */
-export function FlowSankeyCard({ overview, legacy, loading, isDark }: CardProps) {
+export function FlowSankeyCard({ overview, legacy, isDark }: CardProps) {
   const { t } = useTranslation();
   const flows = overview.flows;
   const compact = useMediaQuery("(max-width: 639px)");
@@ -58,23 +57,25 @@ export function FlowSankeyCard({ overview, legacy, loading, isDark }: CardProps)
           </span>
         )
       }
-      loading={loading}
-      className="h-full"
+      className="flex h-full flex-col"
+      bodyClassName="flex min-h-0 flex-1 flex-col"
     >
       {legacy ? (
-        <MonitorInlineNotice
-          icon={Waypoints}
+        <EmptyState
+          compact
+          scene="update"
           title={t("monitor_center.needs_upgrade")}
           description={t("monitor_center.flows.upgrade_hint")}
         />
       ) : flows.links.length === 0 ? (
-        <MonitorInlineNotice
-          icon={Waypoints}
+        <EmptyState
+          compact
+          scene="route"
           title={t("monitor_center.empty.title")}
-          className="h-72"
+          className="flex-1"
         />
       ) : (
-        <EChart option={option} className="h-80" notMerge />
+        <EChart option={option} className="h-80 flex-auto" notMerge />
       )}
     </Card>
   );
@@ -96,7 +97,7 @@ interface HoverCell {
  * 活跃时段：星期 × 小时的请求热力格。看得出团队几点开工、夜里有没有自动化任务在跑，
  * 也能把一次异常放回「平时这个点是什么量」里去对比。颜色深浅只表示量，失败在提示里看。
  */
-export function ActivityHeatmapCard({ overview, legacy, loading, isDark }: CardProps) {
+export function ActivityHeatmapCard({ overview, legacy, isDark }: CardProps) {
   const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [hover, setHover] = useState<HoverCell | null>(null);
@@ -150,21 +151,22 @@ export function ActivityHeatmapCard({ overview, legacy, loading, isDark }: CardP
           note={t("monitor_center.heatmap.note", { days: overview.heatmap.days })}
         />
       }
-      loading={loading}
-      className="h-full"
-      bodyClassName="flex flex-col gap-3"
+      className="flex h-full flex-col"
+      bodyClassName="flex min-h-0 flex-1 flex-col gap-3"
     >
       {legacy ? (
-        <MonitorInlineNotice
-          icon={CalendarClock}
+        <EmptyState
+          compact
+          scene="update"
           title={t("monitor_center.needs_upgrade")}
           description={t("monitor_center.heatmap.upgrade_hint")}
         />
       ) : total === 0 ? (
-        <MonitorInlineNotice
-          icon={CalendarClock}
+        <EmptyState
+          compact
+          scene="chart"
           title={t("monitor_center.empty.title")}
-          className="h-56"
+          className="flex-1"
         />
       ) : (
         <>
@@ -178,12 +180,12 @@ export function ActivityHeatmapCard({ overview, legacy, loading, isDark }: CardP
           </p>
           <div
             ref={containerRef}
-            className="relative"
+            className="relative flex-1"
             onMouseLeave={() => setHover(null)}
             role="img"
             aria-label={t("monitor_center.heatmap.aria", { days: overview.heatmap.days })}
           >
-            <div className="grid grid-cols-[auto_repeat(24,minmax(0,1fr))] gap-1">
+            <div className="mc-heat">
               {WEEKDAY_ORDER.map((weekday) => (
                 <HeatmapRow
                   key={weekday}
@@ -209,17 +211,17 @@ export function ActivityHeatmapCard({ overview, legacy, loading, isDark }: CardP
                 />
               ))}
               {/* 按小时合计的剖面柱：与上面的热力格同列对齐，一眼看出一天里的起落。 */}
-              <span className="mt-2" />
+              <span />
               {hourTotals.map((value, hour) => (
                 <span
                   key={`profile-${hour}`}
-                  className="mt-2 flex h-12 items-end"
+                  className="flex h-12 items-end pt-2"
                   title={`${String(hour).padStart(2, "0")}:00 · ${formatMonitorCompact(value)}`}
                 >
                   <span
                     className="w-full rounded-sm bg-sn-sunken transition-[height] duration-200 ease-[var(--sn-ease-out-strong)] motion-reduce:transition-none"
                     style={{
-                      height: `${Math.max(value > 0 ? 3 : 2, Math.round((48 * value) / maxHour))}px`,
+                      height: `${Math.max(value > 0 ? 3 : 2, Math.round((40 * value) / maxHour))}px`,
                       backgroundColor: value > 0 ? withAlpha(base, 0.55) : undefined,
                     }}
                   />
@@ -235,13 +237,12 @@ export function ActivityHeatmapCard({ overview, legacy, loading, isDark }: CardP
             {hover && hovered ? (
               <div
                 className={[
-                  "pointer-events-none absolute z-20 w-max rounded-xl bg-sn-label px-3 py-1.5 text-xs leading-snug text-sn-workspace shadow-[0_8px_20px_-6px_rgb(0_0_0/0.28)]",
+                  "mc-heat-tip",
                   hover.align === "center"
                     ? "-translate-x-1/2"
                     : hover.align === "end"
                       ? "-translate-x-full"
                       : "",
-                  "-translate-y-full",
                 ].join(" ")}
                 style={{ left: hover.x, top: hover.y - 6 }}
               >
@@ -298,7 +299,7 @@ function HeatmapRow({
           key={`${weekday}-${hour}`}
           onMouseEnter={(event) => onHover(hour, event.currentTarget)}
           className={[
-            "h-3.5 rounded-sm bg-sn-sunken transition-[box-shadow] duration-150",
+            "min-h-3.5 rounded-sm bg-sn-sunken transition-[box-shadow] duration-150",
             active === hour ? "shadow-[0_0_0_1.5px_var(--sn-label)]" : "",
           ].join(" ")}
           style={cell.requests > 0 ? { backgroundColor: colorFor(cell.requests) } : undefined}

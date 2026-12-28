@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { KeyRound, RefreshCw, Timer, UserRound, X } from "@code-proxy/ui/icons";
+import { KeyRound, RefreshCw, Timer, UserRound } from "@code-proxy/ui/icons";
 import {
   MONITOR_RANGE_KEYS,
   type MonitorFilterOption,
@@ -10,21 +10,20 @@ import {
 import { VendorIcon } from "@code-proxy/assets";
 import {
   Button,
+  FilterBar,
   PageHeader,
-  SearchableCheckboxMultiSelect,
   Select,
   StatusTag,
   Tabs,
   TabsList,
   TabsTrigger,
   iconHueClass,
-  type SearchableCheckboxMultiSelectOption,
+  type FilterField,
 } from "@code-proxy/ui";
 import { isLegacyRangeSupported } from "../model/legacyOverview";
-import { formatMonitorAgo, formatMonitorCompact, formatMonitorStamp } from "../model/monitorFormat";
+import { formatMonitorAgo, formatMonitorStamp } from "../model/monitorFormat";
 import {
   MONITOR_REFRESH_SECONDS,
-  hasMonitorFilters,
   type MonitorFilterDimension,
   type MonitorRefreshSeconds,
   type MonitorViewQuery,
@@ -44,7 +43,6 @@ export interface MonitorToolbarProps {
   refreshSeconds: MonitorRefreshSeconds;
   onRangeChange: (range: MonitorRangeKey) => void;
   onFilterChange: (dimension: MonitorFilterDimension, values: string[]) => void;
-  onToggleFilter: (dimension: MonitorFilterDimension, value: string) => void;
   onClearFilters: () => void;
   onRefreshSecondsChange: (value: MonitorRefreshSeconds) => void;
   onRefresh: () => void;
@@ -100,12 +98,11 @@ export function MonitorToolbar(props: MonitorToolbarProps) {
         </>
       }
     >
-      <div className="space-y-3">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <FilterBar
+        leading={
           <Tabs
             value={query.range}
             onValueChange={(value) => props.onRangeChange(value as MonitorRangeKey)}
-            size="sm"
           >
             <TabsList aria-label={t("monitor_center.range_label")}>
               {MONITOR_RANGE_KEYS.map((range) => (
@@ -120,32 +117,26 @@ export function MonitorToolbar(props: MonitorToolbarProps) {
               ))}
             </TabsList>
           </Tabs>
-          {legacy ? null : (
-            <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
-              {DIMENSIONS.map((dimension) => (
-                <FilterSelect
-                  key={dimension}
-                  dimension={dimension}
-                  value={query[dimension]}
-                  options={overview?.filters[dimension] ?? []}
-                  onChange={(values) => props.onFilterChange(dimension, values)}
-                  t={t}
-                />
-              ))}
-            </div>
-          )}
-        </div>
-
-        {hasMonitorFilters(query) ? (
-          <ActiveFilterChips
-            query={query}
-            overview={overview}
-            onRemove={props.onToggleFilter}
-            onClear={props.onClearFilters}
-            t={t}
-          />
-        ) : null}
-      </div>
+        }
+        filters={
+          legacy
+            ? []
+            : DIMENSIONS.map<FilterField>((dimension) => ({
+                id: dimension,
+                label: t(`monitor_center.filter.${dimension}`),
+                values: query[dimension],
+                onChange: (values) => props.onFilterChange(dimension, values),
+                options: (overview?.filters[dimension] ?? []).map((option) => ({
+                  value: option.value,
+                  label: option.label || (dimension === "consumers" ? t("monitor_center.unnamed_consumer") : option.value),
+                  searchText: option.value,
+                  icon: optionIcon(dimension, option),
+                  count: option.requests,
+                })),
+              }))
+        }
+        onClear={props.onClearFilters}
+      />
     </PageHeader>
   );
 }
@@ -215,137 +206,13 @@ function LiveStatus({
   );
 }
 
-function optionLabel(dimension: MonitorFilterDimension, option: MonitorFilterOption, t: Translate) {
+function optionIcon(dimension: MonitorFilterDimension, option: MonitorFilterOption) {
   if (dimension === "consumers") {
     const Icon = option.kind === "end_user" ? UserRound : KeyRound;
-    return (
-      <span className="flex min-w-0 items-center gap-1.5">
-        <Icon size={14} className={`shrink-0 text-sn-label3 ${iconHueClass(Icon)}`} aria-hidden="true" />
-        <span className="truncate">{option.label || t("monitor_center.unnamed_consumer")}</span>
-      </span>
-    );
+    return <Icon size={14} className={`text-sn-label3 ${iconHueClass(Icon)}`} aria-hidden="true" />;
   }
-  if (dimension === "channels") {
-    return (
-      <span className="flex min-w-0 items-center gap-1.5">
-        {option.provider ? <VendorIcon modelId={option.provider} size={14} /> : null}
-        <span className="truncate">{option.label}</span>
-      </span>
-    );
+  if (dimension === "channels" && option.provider) {
+    return <VendorIcon modelId={option.provider} size={14} />;
   }
-  return <span className="truncate">{option.label}</span>;
-}
-
-function FilterSelect({
-  dimension,
-  value,
-  options,
-  onChange,
-  t,
-}: {
-  dimension: MonitorFilterDimension;
-  value: string[];
-  options: MonitorFilterOption[];
-  onChange: (values: string[]) => void;
-  t: Translate;
-}) {
-  const items = useMemo<SearchableCheckboxMultiSelectOption[]>(() => {
-    const known = new Set(options.map((option) => option.value));
-    // 地址栏里选中、但当前时间窗没有流量的值也要留在列表里，否则无法取消它。
-    const missing = value
-      .filter((item) => !known.has(item))
-      .map((item) => ({ value: item, label: item, requests: 0, provider: "", kind: "" }));
-    return [...options, ...missing].map((option) => ({
-      value: option.value,
-      label: optionLabel(dimension, option, t),
-      title: option.label || option.value,
-      searchText: `${option.label} ${option.value}`,
-      trailing: (
-        <span className="text-2xs tabular-nums text-sn-label3">
-          {formatMonitorCompact(option.requests)}
-        </span>
-      ),
-    }));
-  }, [dimension, options, t, value]);
-
-  return (
-    <div className="w-full min-[480px]:w-auto sm:w-44">
-      <SearchableCheckboxMultiSelect
-        value={value}
-        onChange={onChange}
-        options={items}
-        placeholder={t(`monitor_center.filter.${dimension}_all`)}
-        searchPlaceholder={t(`monitor_center.filter.${dimension}_search`)}
-        selectFilteredLabel={t("request_logs.select_filtered")}
-        deselectFilteredLabel={t("request_logs.deselect_filtered")}
-        selectedCountLabel={(count: number) => t("request_logs.selected_count", { count })}
-        noResultsLabel={t("request_logs.no_filter_results")}
-        aria-label={t(`monitor_center.filter.${dimension}`)}
-        clearLabel={t("monitor_center.filter.clear")}
-        onClear={() => onChange([])}
-        showClearButton
-        size="sm"
-        emptyValueMeansAllSelected
-        // 监控页里空选择永远是「不限」；不声明的话，没有流量（选项为空）时触发器会显示「0 项」。
-        emptyValueRepresentsAllSelected={value.length === 0}
-        showFilteredToggleWithoutQuery={false}
-        applyMode="manual"
-        applyLabel={t("request_logs.apply_filters")}
-        cancelLabel={t("common.cancel")}
-        neutralAllSelection
-        allSelectionLabel={t("request_logs.unrestricted")}
-        selectionHint={t("monitor_center.filter.hint")}
-      />
-    </div>
-  );
-}
-
-function ActiveFilterChips({
-  query,
-  overview,
-  onRemove,
-  onClear,
-  t,
-}: {
-  query: MonitorViewQuery;
-  overview: MonitorOverview | null;
-  onRemove: (dimension: MonitorFilterDimension, value: string) => void;
-  onClear: () => void;
-  t: Translate;
-}) {
-  const labelFor = (dimension: MonitorFilterDimension, value: string) =>
-    overview?.filters[dimension].find((option) => option.value === value)?.label || value;
-
-  return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      <span className="mr-1 text-xs text-sn-label3">{t("monitor_center.filter.active")}</span>
-      {DIMENSIONS.flatMap((dimension) =>
-        query[dimension].map((value) => (
-          <span
-            key={`${dimension}:${value}`}
-            className="sn-chip sn-tag !h-6 max-w-72 gap-1 !pr-1 !pl-2 !text-xs"
-          >
-            <span className="shrink-0 text-[var(--sn-label3)]">{t(`monitor_center.filter.${dimension}`)}</span>
-            <span className="truncate font-medium">{labelFor(dimension, value)}</span>
-            <button
-              type="button"
-              onClick={() => onRemove(dimension, value)}
-              aria-label={t("monitor_center.filter.remove", { value: labelFor(dimension, value) })}
-              className="sn-x"
-            >
-              <X size={12} aria-hidden="true" />
-            </button>
-          </span>
-        )),
-      )}
-      <Button
-        variant="ghost"
-        size="xs"
-        onClick={onClear}
-        className="ml-1 text-[var(--sn-label2)]"
-      >
-        {t("monitor_center.filter.clear_all")}
-      </Button>
-    </div>
-  );
+  return undefined;
 }

@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { UsageBoardAccount } from "@code-proxy/api-client";
 import { VendorIcon } from "@code-proxy/assets";
-import { Modal, SegmentedControl, Skeleton, StatusTag, Tag, useScrollFade } from "@code-proxy/ui";
+import { EmptyState, Modal, SegmentedControl, Skeleton, StatusTag, Tag, useScrollFade } from "@code-proxy/ui";
 import { formatRelativeTime } from "@features/pool-capacity";
 import { useAccountHistory } from "../hooks/useAccountHistory";
 import { laneWindows } from "../model/board";
@@ -161,7 +161,7 @@ function Body({
           <Skeleton className="h-40" rounded="lg" />
         </div>
       ) : (
-        <p className="py-10 text-center text-sm text-sn-label3">{t("usage_board.no_periods")}</p>
+        <EmptyState compact scene="chart" title={t("usage_board.no_periods")} />
       )}
     </div>
   );

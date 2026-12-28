@@ -274,141 +274,10 @@
 }
 .dk-detail {
   display: grid;
-  grid-template-columns: 20rem minmax(0, 1fr);
+  grid-template-columns: 20.5rem minmax(0, 1fr);
   gap: 2.5rem;
   align-items: start;
 }
-/* 出纸口：一道深色的缝，小票从里面出来。 */
-.dk-receipt-slot {
-  position: relative;
-  overflow: hidden;
-  padding: 3px 0.75rem 1rem;
-  border-radius: 999px 999px 0 0 / 4px 4px 0 0;
-  filter: drop-shadow(0 10px 14px rgb(20 50 120 / 0.12));
-}
-.dk-receipt-slot::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: 1;
-  height: 6px;
-  border-radius: var(--dk-r-pill);
-  background: linear-gradient(180deg, #0d1a38, #27406f);
-}
-.dark .dk-receipt-slot::before {
-  background: #000000;
-}
-.dk-receipt {
-  --tooth: 0.5rem;
-  position: relative;
-  padding: 1.375rem 1.25rem 1.75rem;
-  background: linear-gradient(180deg, rgb(20 40 90 / 0.12), transparent 0.75rem) var(--dk-paper);
-  font-size: 0.8125rem;
-  line-height: 1.5rem;
-  font-variant-numeric: tabular-nums;
-  clip-path: polygon(var(--teeth));
-  animation: dk-print 0.62s linear(0, 0.18 12%, 0.22 18%, 0.46 34%, 0.5 40%, 0.76 58%, 0.8 64%, 1.02 86%, 1) both;
-  --teeth:
-    0 0, 100% 0, 100% calc(100% - var(--tooth)),
-    95% 100%, 90% calc(100% - var(--tooth)), 85% 100%, 80% calc(100% - var(--tooth)),
-    75% 100%, 70% calc(100% - var(--tooth)), 65% 100%, 60% calc(100% - var(--tooth)),
-    55% 100%, 50% calc(100% - var(--tooth)), 45% 100%, 40% calc(100% - var(--tooth)),
-    35% 100%, 30% calc(100% - var(--tooth)), 25% 100%, 20% calc(100% - var(--tooth)),
-    15% 100%, 10% calc(100% - var(--tooth)), 5% 100%, 0 calc(100% - var(--tooth));
-}
-.dark .dk-receipt {
-  background: #262c39;
-}
-@keyframes dk-print {
-  from {
-    translate: 0 -100%;
-  }
-}
-.dk-receipt-model {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  font-size: 1rem;
-  font-weight: 700;
-}
-.dk-receipt-model > span {
-  overflow-wrap: anywhere;
-}
-.dk-receipt-at {
-  color: var(--dk-ink3);
-  text-align: center;
-}
-.dk-receipt dl {
-  margin-top: 0.75rem;
-  padding-top: 0.75rem;
-  border-top: 1.5px dashed var(--dk-line2);
-}
-.dk-receipt-line {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-}
-.dk-receipt-line dt {
-  color: var(--dk-ink2);
-}
-.dk-receipt-line dd {
-  font-weight: 600;
-}
-.dk-receipt-line[data-sub] {
-  padding-left: 0.875rem;
-}
-.dk-receipt-line[data-sub] :is(dt, dd) {
-  color: var(--dk-ink3);
-  font-weight: 400;
-}
-.dk-receipt-total {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin-top: 0.75rem;
-  padding-top: 0.75rem;
-  border-top: 1.5px dashed var(--dk-line2);
-  font-weight: 650;
-}
-.dk-receipt-total strong {
-  color: var(--dk-blue-ink);
-  font-size: 1.5rem;
-  font-weight: 750;
-  letter-spacing: -0.03em;
-}
-.dk-stamp {
-  position: absolute;
-  /* 盖在合计那一行中间的空处：左边是字、右边是钱，都不压。 */
-  bottom: 1.875rem;
-  left: 48%;
-  translate: -50% 0;
-  padding: 0.125rem 0.625rem;
-  border: 2.5px solid currentcolor;
-  border-radius: var(--sn-r-md);
-  color: var(--dk-red);
-  font-size: 1rem;
-  font-weight: 750;
-  line-height: 1.5rem;
-  white-space: nowrap;
-  rotate: -11deg;
-  opacity: 0.9;
-  mix-blend-mode: multiply;
-  animation: dk-stamp 0.3s 0.62s cubic-bezier(0.3, 1.4, 0.6, 1) both;
-}
-.dark .dk-stamp {
-  mix-blend-mode: normal;
-}
-.dk-stamp[data-guard] {
-  color: var(--dk-amber);
-}
-@keyframes dk-stamp {
-  from {
-    scale: 2.4;
-    opacity: 0;
-  }
-}
-
 .dk-facts {
   min-width: 0;
   padding-top: 0.75rem;
@@ -448,8 +317,23 @@
   font-weight: 550;
   line-height: 1.375rem;
 }
+/* 重试过程要另外查，晚一点才到：慢慢展开，不把下面的行猛地顶下去。 */
 .dk-facts > :last-child:not(dl) {
   margin-top: 1rem;
+  interpolate-size: allow-keywords;
+  animation: dk-unfold 0.35s var(--dk-ease);
+}
+@keyframes dk-unfold {
+  from {
+    overflow: clip;
+    height: 0;
+    margin-top: 0;
+    opacity: 0;
+  }
+  to {
+    overflow: clip;
+    height: auto;
+  }
 }
 .dk-copy {
   display: inline-flex;
@@ -505,30 +389,6 @@
 }
 .dk-pager-size {
   margin-left: auto;
-}
-
-.dk-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.25rem;
-  padding-block: 3.5rem;
-  text-align: center;
-  font-size: 0.9375rem;
-  line-height: 1.5rem;
-}
-.dk-empty .dk-bot {
-  width: 8rem;
-  margin-bottom: 1rem;
-  color: var(--dk-ink);
-}
-.dk-empty > p:first-of-type {
-  font-size: 1.25rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-.dk-empty > :is(button) {
-  margin-top: 1rem;
 }
 
 @media (max-width: 64rem) and (min-width: 48rem) {

@@ -287,6 +287,7 @@ export function ProxiesPage() {
     () => [
       {
         id: "name",
+        skeleton: "two-line",
         header: t("proxies.name"),
         width: 184,
         minWidth: 144,

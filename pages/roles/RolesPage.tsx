@@ -175,6 +175,7 @@ export function RolesPage() {
     () => [
       {
         id: "role",
+        skeleton: "two-line",
         header: t("identity_admin.roles"),
         width: 256,
         cell: (role) => (

@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Boxes, CornerDownRight, Plus, Trash2 } from "@code-proxy/ui/icons";
+import { CornerDownRight, Plus, Trash2 } from "@code-proxy/ui/icons";
 import type { QuotaUsageView } from "@code-proxy/api-client";
 import { Button, EmptyState, HUE_GLYPH, TextInput, cn } from "@code-proxy/ui";
 import { emptyRuleDraft, type ModelRuleDraft } from "../model/policyDraft";
@@ -53,7 +53,8 @@ export function ModelRulesEditor({
   if (value.length === 0) {
     return (
       <EmptyState
-        icon={<Boxes size={28} className={cn("text-sn-label3", HUE_GLYPH.indigo)} />}
+        compact
+        scene="folder"
         title={t("access_policy.rules_empty_title")}
         description={t(readOnly ? "access_policy.rules_empty_readonly" : "access_policy.rules_empty_desc")}
         action={
