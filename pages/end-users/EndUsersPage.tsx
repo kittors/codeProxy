@@ -5,6 +5,7 @@ import { Lock, ShieldCheck } from "@code-proxy/ui/icons";
 import {
   apiKeyEntriesApi,
   apiKeyPermissionProfilesApi,
+  effectiveQuotaLimits,
   endUsersApi,
   type ApiKeyEntry,
   type CreateEndUserResult,
@@ -47,6 +48,7 @@ import {
 import { useApiKeyPermissionOptions } from "@features/api-key-restrictions";
 import { resolvePasswordApiError } from "@features/password-policy";
 import { PeriodQuotaResetModal, formatQuotaValidationError } from "@features/period-spending";
+import { SubjectPortalAccessModal, type PortalSubject } from "@features/portal-access";
 import { ApiKeyUsageDialogs } from "../api-keys/components/ApiKeyUsageDialogs";
 import { useApiKeyUsageView } from "../api-keys/hooks/useApiKeyUsageView";
 import { EndUserBindProfileModal } from "./components/EndUserBindProfileModal";
@@ -60,10 +62,10 @@ import { EndUserCreatedSecretsModal } from "./components/EndUserCreatedSecretsMo
 import { EndUserCreateModal } from "./components/EndUserCreateModal";
 import { EndUserEditModal } from "./components/EndUserEditModal";
 import { EndUserKeysModal } from "./components/EndUserKeysModal";
-import { EndUserPortalAccessModal } from "./components/EndUserPortalAccessModal";
 import { EndUserResetHistoryModal } from "./components/EndUserResetHistoryModal";
 import {
   EndUserToolbar,
+  matchesEndUserFilters,
   type EndUserSourceFilter,
   type EndUserStatusFilter,
 } from "./components/EndUserToolbar";
@@ -116,7 +118,7 @@ export function EndUsersPage() {
   const [resetQuotaError, setResetQuotaError] = useState("");
   const [generatedReset, setGeneratedReset] = useState("");
   const [deleteUser, setDeleteUser] = useState<EndUser | null>(null);
-  const [portalUser, setPortalUser] = useState<EndUser | null>(null);
+  const [portalSubject, setPortalSubject] = useState<PortalSubject | null>(null);
   const [historyUser, setHistoryUser] = useState<EndUser | null>(null);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyEvents, setHistoryEvents] = useState<EndUserDailySpendingResetEvent[]>([]);
@@ -221,18 +223,10 @@ export function EndUsersPage() {
     return counts;
   }, [users]);
 
-  const filteredUsers = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    return users.filter((user) => {
-      if (statusFilter === "active" && user.status !== "active") return false;
-      if (statusFilter === "frozen" && user.status === "active") return false;
-      const profileId = user["permission-profile-id"]?.trim() ?? "";
-      if (sourceFilter === "custom" && profileId) return false;
-      if (sourceFilter !== "all" && sourceFilter !== "custom" && profileId !== sourceFilter) return false;
-      if (!query) return true;
-      return [user.username, user.display_name, user.id].some((value) => value.toLowerCase().includes(query));
-    });
-  }, [search, sourceFilter, statusFilter, users]);
+  const filteredUsers = useMemo(
+    () => users.filter((user) => matchesEndUserFilters(user, search, statusFilter, sourceFilter)),
+    [search, sourceFilter, statusFilter, users],
+  );
 
   const totalPages = Math.max(1, Math.ceil(filteredUsers.length / pageSize));
   const currentPage = Math.min(page, totalPages);
@@ -346,7 +340,7 @@ export function EndUsersPage() {
     () =>
       measureQuotaColumnWidths(
         pageUsers.map((user) => ({
-          limits: user["quota-limits"],
+          limits: effectiveQuotaLimits(user),
           usage: user["quota-usage"]?.total,
           inFlight: user["quota-usage"]?.["in-flight"],
         })),
@@ -379,7 +373,9 @@ export function EndUsersPage() {
                 `/access/billing?tab=bindings&target_kind=end_user&target_id=${encodeURIComponent(user.id)}`,
               )
           : undefined,
-        onViewPortalAccess: capabilities.portalFeatures ? setPortalUser : undefined,
+        onViewPortalAccess: capabilities.portalFeatures
+          ? (user) => setPortalSubject({ kind: "account", id: user.id, name: endUserLabel(user) })
+          : undefined,
         onViewUsage: viewUsage,
         onManageKeys: (user) => {
           ensurePolicyOptions();
@@ -503,7 +499,7 @@ export function EndUsersPage() {
   };
 
   const resetWindows = resetQuotaUser
-    ? resettableWindows(resetQuotaUser["quota-limits"], resetQuotaUser["model-rules"], resetQuotaUser["quota-usage"])
+    ? resettableWindows(effectiveQuotaLimits(resetQuotaUser), resetQuotaUser["model-rules"], resetQuotaUser["quota-usage"])
     : [];
 
   const hasFreezes = freezeEnabled && accessFreezes.freezes.length > 0;
@@ -571,6 +567,9 @@ export function EndUsersPage() {
                 rows={unassignedKeys}
                 loading={loading}
                 canWrite={canWriteApiKeys}
+                capabilities={capabilities}
+                catalog={catalog}
+                onOpenEditor={ensurePolicyOptions}
                 onReload={load}
                 onDeleted={(row) => setKeyEntries((prev) => removeUnassignedApiKey(prev, row))}
               />
@@ -764,7 +763,7 @@ export function EndUsersPage() {
           })
         }
       />
-      <EndUserPortalAccessModal user={portalUser} can={can} onClose={() => setPortalUser(null)} />
+      <SubjectPortalAccessModal subject={portalSubject} can={can} onClose={() => setPortalSubject(null)} />
       <EndUserResetHistoryModal
         open={historyUser !== null}
         onClose={() => setHistoryUser(null)}

@@ -257,10 +257,16 @@
   background: linear-gradient(180deg, var(--ps-paper), color-mix(in srgb, var(--ps-sky) 18%, var(--ps-paper)));
   box-shadow: var(--ps-lift);
 }
-.ps-tank b {
+.ps-tank > b,
+.ps-left {
   position: absolute;
   top: 0.3em;
   left: 0.42em;
+}
+.ps-left {
+  --r: 0.4em;
+}
+.ps-tank b {
   font-size: 3.6em;
   font-weight: 750;
   letter-spacing: -0.045em;
@@ -417,6 +423,95 @@
 }
 .ps-pool::after {
   inset: -0.35em;
+}
+
+/* 自己的几个数字：一张卡分三栏。 */
+.ps-figures {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 1.2em;
+  padding: 1em 1.2em;
+  border-radius: 1.6em;
+  background: var(--ps-paper);
+  box-shadow: var(--ps-lift);
+}
+.ps-figure {
+  --r: 0.9em;
+}
+.ps-figure > .ps-real {
+  display: grid;
+  gap: 0.1em;
+  padding: 0.4em 0.7em;
+}
+.ps-figure small {
+  justify-self: start;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--ps-ink3);
+  font-size: 1.05em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ps-figure b {
+  font-size: 1.9em;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--ps-blue);
+}
+.ps-figure[data-scene="requests-left"] b {
+  color: var(--ps-violet);
+}
+.ps-figure[data-scene="balance"] b {
+  color: var(--ps-teal);
+}
+
+/* 花在哪了：条一直在，条后面的金额是另一项。 */
+.ps-spend {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 5em;
+  gap: 0.7em 1em;
+  padding: 1.1em 1.5em;
+  border-radius: 1.6em;
+  background: var(--ps-paper);
+  box-shadow: var(--ps-lift);
+}
+.ps-spend > strong {
+  grid-column: 1 / -1;
+  justify-self: start;
+  font-size: 1.3em;
+}
+.ps-bars {
+  display: grid;
+  gap: 0.6em;
+}
+.ps-bars i {
+  height: 1.2em;
+  border-radius: 99em;
+  background: var(--ps-amber);
+}
+.ps-bars i:nth-child(2) {
+  background: var(--ps-green);
+}
+.ps-bars i:nth-child(3) {
+  background: var(--ps-blue);
+}
+.ps-costs {
+  --r: 0.6em;
+}
+.ps-costs > .ps-real {
+  display: grid;
+  gap: 0.6em;
+}
+.ps-costs span {
+  font-size: 1.1em;
+  line-height: 1.09;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ps-figure::after,
+.ps-costs::after {
+  inset: -0.3em;
 }
 
 .ps-resets > .ps-real {

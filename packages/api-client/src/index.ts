@@ -70,12 +70,14 @@ export {
 export type { PortalAuthSnapshot, SavedPortalAccount } from "./client/portal-client";
 export type * from "./dto/types";
 export {
+  effectiveQuotaLimits,
   endUsersApi,
   normalizeEndUser,
   normalizeEndUserAPIKey,
   portalApi,
 } from "./endpoints/end-users";
 export * from "./endpoints/access-policy";
+export * from "./endpoints/pricing";
 export type * from "./endpoints/end-users";
 export {
   accessFreezesApi,
@@ -205,6 +207,7 @@ export type * from "./endpoints/service-status";
 export { quotaResetsApi } from "./endpoints/quota-resets";
 export type * from "./endpoints/quota-resets";
 export {
+  apiKeyPortalAccessApi,
   endUserPortalAccessApi,
   portalAccessApi,
   portalSwitchesApi,

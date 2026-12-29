@@ -1,10 +1,11 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Boxes, Gauge, KeyRound, Tag } from "@code-proxy/ui/icons";
+import { Boxes, Coins, Gauge, KeyRound, Tag } from "@code-proxy/ui/icons";
 import {
   LEGACY_KEY_CELLS,
   emptyQuotaMatrix,
   type ModelRule,
+  type Pricing,
   type QuotaMatrix,
   type QuotaUsageView,
 } from "@code-proxy/api-client";
@@ -17,20 +18,25 @@ import {
   type AccessPolicyDraft,
 } from "../model/policyDraft";
 import { issueSection, validatePolicyDraft } from "../model/policyValidation";
+import { draftToPricing, pricingToDraft, validatePricingDraft, type PricingDraft } from "../model/pricingDraft";
 import type { ModelOption } from "./ModelPatternInput";
 import { ModelRulesEditor } from "./ModelRulesEditor";
 import { NavCountBadge, PolicyEditorLayout, type PolicyEditorSection } from "./PolicyEditorLayout";
+import { PricingEditor, type PricingBase } from "./PricingEditor";
 import { QuotaMatrixEditor } from "./QuotaMatrixEditor";
 
 export interface KeyPolicyValue {
   name: string;
   limits: QuotaMatrix;
   rules: ModelRule[];
+  /** Key 自己的倍率；没有给 pricingBase 时始终缺省。 */
+  pricing?: Pricing;
 }
 
 interface KeyForm {
   name: string;
   policy: AccessPolicyDraft;
+  pricing: PricingDraft;
 }
 
 const toForm = (initial?: KeyPolicyValue): KeyForm => ({
@@ -40,6 +46,7 @@ const toForm = (initial?: KeyPolicyValue): KeyForm => ({
     rules: (initial?.rules ?? []).map(ruleToDraft),
     routes: [],
   },
+  pricing: pricingToDraft(initial?.pricing),
 });
 
 /**
@@ -47,7 +54,8 @@ const toForm = (initial?: KeyPolicyValue): KeyForm => ({
  *
  * 子额度每格都不能超过账号同一格（账号该格不限制时随意），格子下方常驻「≤ 账号上限」；
  * 留空表示这一格不单独限制，只受账号额度约束。路由只在账号 / 模板上配置，Key 上没有。
- * 旧后端只认识美元四周期，其余格子与规则都不显示。
+ * 旧后端只认识美元四周期，其余格子与规则都不显示。给了 pricingBase 才有「计费倍率」：门户用户给自己
+ * 建 Key 时没有这一段，也看不到倍率。
  *
  * 页面可以在「策略」组末尾追加别的功能的一段（extraSection，例如循环保护），并在校验通过后、
  * 提交前先保存它（beforeSubmit）：那些段属于别的功能，由页面组装，这里不认识它们。
@@ -59,6 +67,7 @@ export function KeyPolicyModal({
   initial,
   ceiling,
   allowedModels,
+  pricingBase,
   capabilities,
   catalog,
   usage,
@@ -79,6 +88,8 @@ export function KeyPolicyModal({
   ceiling: QuotaMatrix;
   /** 账号的生效模型白名单：降级模型必须在其中。 */
   allowedModels?: readonly string[];
+  /** 这把 Key 没设倍率时跟随谁（管理端才给）。 */
+  pricingBase?: PricingBase;
   capabilities: { accessPolicy: boolean; modelFallback: boolean };
   catalog: readonly ModelOption[];
   usage?: QuotaUsageView;
@@ -124,15 +135,17 @@ export function KeyPolicyModal({
       ? t("validation.duplicate_name")
       : "";
   const issues = useMemo(
-    () =>
-      validatePolicyDraft(form.policy, {
+    () => ({
+      ...validatePolicyDraft(form.policy, {
         editableCells: capabilities.accessPolicy ? undefined : LEGACY_KEY_CELLS,
         ceiling,
         allowedModels,
         rules: capabilities.accessPolicy,
         routes: false,
       }),
-    [allowedModels, capabilities.accessPolicy, ceiling, form.policy],
+      ...(pricingBase ? validatePricingDraft(form.pricing) : {}),
+    }),
+    [allowedModels, capabilities.accessPolicy, ceiling, form.policy, form.pricing, pricingBase],
   );
   const visibleIssues = submitted ? issues : {};
   const invalidSections = new Set(Object.keys(visibleIssues).map(issueSection));
@@ -146,13 +159,14 @@ export function KeyPolicyModal({
     }
     const first = Object.keys(issues).map(issueSection).find(Boolean);
     if (first) {
-      setSection(first === "limits" ? "limits" : "rules");
+      setSection(first);
       return;
     }
     const value: KeyPolicyValue = {
       name: form.name.trim(),
       limits: parseMatrixDraft(form.policy.limits).matrix,
       rules: capabilities.accessPolicy ? draftToRules(form.policy.rules) : [],
+      ...(pricingBase ? { pricing: draftToPricing(form.pricing) } : {}),
     };
     if (!beforeSubmit) {
       onSubmit(value);
@@ -216,6 +230,27 @@ export function KeyPolicyModal({
       ),
     },
   ];
+  if (pricingBase) {
+    sections.push({
+      id: "pricing",
+      group: "policy",
+      label: t("billing_rate.section"),
+      icon: <Coins />,
+      invalid: invalidSections.has("pricing"),
+      title: t("billing_rate.section"),
+      description: t("billing_rate.key_desc"),
+      content: (
+        <PricingEditor
+          value={form.pricing}
+          onChange={(pricing) => setForm((current) => ({ ...current, pricing }))}
+          base={pricingBase}
+          catalog={catalog}
+          issues={visibleIssues}
+          idPrefix={`key-${mode}-pricing`}
+        />
+      ),
+    });
+  }
   if (capabilities.accessPolicy) {
     sections.push({
       id: "rules",

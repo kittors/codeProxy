@@ -3930,7 +3930,9 @@
     "guard_filter_all": "全部请求",
     "guard_filter_any": "被循环保护拦截的",
     "guard_filter_reply_loop": "被截断的复读回复",
-    "guard_filter_tool_loop": "网关代答的工具调用死循环"
+    "guard_filter_tool_loop": "网关代答的工具调用死循环",
+    "charged": "从额度扣掉",
+    "charged_value": "{{cost}}（{{rate}} 倍）"
   },
   "api_keys_page": {
     "title": "API 密钥管理",
@@ -4610,23 +4612,7 @@
     "unassigned_keys_delete_failed": "删除无归属 API Key 失败",
     "copy_invitation": "复制邀请信息",
     "portal_address": "门户地址",
-    "portal_access": {
-      "action": "门户功能",
-      "title": "{{name}} 的门户功能",
-      "follows_settings": "没绑额度模板，按门户设置来。",
-      "follows_template": "用的是额度模板「{{name}}」。",
-      "allowed": "能用",
-      "denied": "看不到",
-      "source_profile": "由额度模板「{{name}}」单独设置",
-      "source_account": "给这个用户单独设置的",
-      "blocked": "「{{name}}」关着，所以看不到",
-      "change_words": "去内容审核改",
-      "change_all": "改所有人的：门户设置",
-      "change_template": "改用同一个模板的人：额度模板",
-      "load_failed": "没读到这个用户的门户功能",
-      "scene_legend": "虚线框是这个用户现在看不到的",
-      "rest_follows": "没写原因的，都跟着门户设置。"
-    }
+    "portal_access_action": "门户设置"
   },
   "apikey_lookup": {
     "route_trace": {
@@ -8465,7 +8451,7 @@
     "footer_custom": "保存后对该账号的全部 Key 立即生效",
     "section_limits": "额度",
     "account_limits_title": "账号额度",
-    "account_limits_desc": "账号下全部 Key 共用的总额度。累计消费是发给这个账号的额度，绑定模板时也可单独设置。",
+    "account_limits_desc": "账号下全部 Key 共用的额度。花费的「累计」一格是账号自己的总额度，绑定模板时也能单独填，和模板给的加在一起用。",
     "profile_limits_title": "模板额度",
     "profile_limits_desc": "绑定这个模板的每个账号各自拥有一份这样的额度（不是共享）。",
     "profile_lifetime_unavailable": "累计消费是发给每个账号的额度，在账号上单独设置，不属于模板",
@@ -8600,7 +8586,9 @@
     "portal_own_tag": "单独设置",
     "portal_follow_again": "改回跟随门户设置",
     "portal_words_elsewhere": "「我的敏感词」不跟模板走，要按用户单独给，在「内容审核」里改。",
-    "scope_portal": "门户功能 {{count}} 项单独设置"
+    "scope_portal": "门户功能 {{count}} 项单独设置",
+    "granted_total": "花费总额度：模板给 {{granted}}，这个用户另外加 {{extra}}，一共 {{total}}。",
+    "profile_lifetime_hint": "花费的「累计」一格是给每个用户的总额度：各算各的，用完为止，不会自动重置。用户自己另外设的会加在上面。"
   },
   "metrics_export": {
     "enable_label": "开启指标接口",
@@ -9782,7 +9770,7 @@
     "word_exceptions": "{{count}} 个用户单独设置了这一项",
     "see_words": "去内容审核看",
     "words_failed": "没读到现在的设置。",
-    "exceptions_hint": "想让一部分人不一样，在他们用的额度模板里设置「门户功能」。",
+    "exceptions_hint": "想让一部分人不一样，在他们用的额度模板里设置「门户功能」；只改某个用户或某把 Key，去「门户用户」里点「门户设置」。",
     "exceptions_old_backend": "额度模板的单独设置要升级后端后才能改，已经设置的照样有效。",
     "feed": {
       "wave": "账号池最近一次提前回满：{{time}}，{{count}}/{{total}} 个账号",
@@ -9792,13 +9780,16 @@
       "pending": "正在读 Codex 雷达的公开页面",
       "failed": "{{time}} 没读到 Codex 雷达的公开页面，用户看到的是上一次的内容"
     },
-    "scene_legend": "虚线框是用户现在看不到的"
+    "scene_legend": "虚线框是用户现在看不到的",
+    "exceptions_hint_templates": "想让一部分人不一样，在他们用的额度模板里设置「门户功能」。",
+    "key_exceptions": "{{count}} 把 Key 单独设置了这一项"
   },
   "portal_features": {
     "group": {
       "usage": "用量页",
       "keys": "我的 Key",
-      "pages": "单独的页面"
+      "pages": "单独的页面",
+      "figures": "自己的用量和余额"
     },
     "name": {
       "service-status": "服务状态",
@@ -9808,7 +9799,11 @@
       "manage-keys": "自己管理 Key",
       "sensitive-words": "我的敏感词",
       "privacy-masking": "隐私脱敏",
-      "billing": "充值续费"
+      "billing": "充值续费",
+      "today-usage": "今天用了多少",
+      "requests-left": "还可以请求多少",
+      "balance": "还有多少钱",
+      "request-costs": "每次请求花了多少"
     },
     "desc": {
       "service-status": "每家上游现在正不正常、过去 24 小时怎么样。不带账号名、渠道名和金额。",
@@ -9818,7 +9813,11 @@
       "manage-keys": "新建、修改、更换、删除自己的 Key。关掉后只能查看。",
       "sensitive-words": "给自己的请求加敏感词，命中就拦下。",
       "privacy-masking": "看自己的请求里遮住了什么。关掉只是不给看，遮盖照常进行。",
-      "billing": "看套餐、下单付款。已有的订单一直能查。"
+      "billing": "看套餐、下单付款。已有的订单一直能查。",
+      "today-usage": "今天的请求数、Token 和花费。",
+      "requests-left": "次数和 Token 的限额还剩多少、什么时候恢复。",
+      "balance": "总额度、今天和本月的金额额度还剩多少。关掉后水箱也不写余额。",
+      "request-costs": "图表、按模型的花费和请求记录里的金额。模型页的单价一直能看。"
     },
     "missing": {
       "switch": "还没开通自助充值，用户现在看不到。",
@@ -10166,6 +10165,11 @@
       "need_key": "先要有一把 Key",
       "need_key_hint": "模型列表按 Key 查询。用量和请求记录不受影响。",
       "go_keys": "去新建"
+    },
+    "figures": {
+      "today-usage": "今天用了",
+      "requests-left": "还可以请求",
+      "balance": "还剩"
     }
   },
   "filter_bar": {
@@ -10194,5 +10198,67 @@
     "seek": "播放进度",
     "open_original": "打开原视频",
     "video_load_failed": "视频已生成，但在这里打不开。可能是地址过期，或浏览器不支持这种格式。"
+  },
+  "billing_rate": {
+    "section": "计费倍率",
+    "unit": "倍",
+    "value": "{{rate}} 倍",
+    "tag_by_model": "按模型计费",
+    "all_models": "所有模型",
+    "all_models_label": "所有模型的倍率",
+    "example_real": "真实花费",
+    "example_charged": "扣掉",
+    "follow": "留空就跟随{{source}}：{{rate}} 倍。",
+    "follow_cost": "留空就是 1 倍，按真实花费扣。",
+    "by_model": "按模型单独设",
+    "by_model_desc": "写在这里的模型用自己的倍率，其余的用上面那个。可以写 claude-* 这样的一类模型。",
+    "add": "添加",
+    "row": "第 {{index}} 条倍率",
+    "row_models": "第 {{index}} 条的模型",
+    "row_rate": "第 {{index}} 条的倍率",
+    "remove": "删除第 {{index}} 条",
+    "inherited": "下面这些来自{{source}}。在上面写同一个模型就能换成自己的倍率。",
+    "tooltip_row": "{{models}}：{{rate}} 倍",
+    "note": "倍率只影响用户和 Key 看到的金额，以及从额度里扣的数。后台的统计、请求日志和 AI 账号花费一直是真实金额。改了只影响之后的请求。",
+    "profile_desc": "绑定这个模板的用户，额度按真实花费乘以倍率扣。用户和 Key 可以各自另设。",
+    "account_desc": "这个用户的额度按真实花费乘以倍率扣。名下的 Key 可以各自另设。",
+    "account_bound_desc": "绑定了模板也能单独给这个用户设倍率，优先于模板的。名下的 Key 还可以各自另设。",
+    "key_desc": "只对这把 Key 生效，优先于用户和模板的倍率。",
+    "source_profile": "模板「{{name}}」",
+    "source_account": "这个用户",
+    "charged_tooltip": "这里是真实花费。按倍率从额度里扣了：今日 {{day}}，累计 {{lifetime}}",
+    "issue_rate": "请填 0 到 {{max}} 的数字，最多四位小数",
+    "issue_too_many": "最多 {{max}} 条",
+    "issue_models_required": "至少写一个模型",
+    "issue_star_only": "不能只写 *：所有模型的倍率填在上面",
+    "issue_repeated": "{{model}} 已经在另一条里了",
+    "saved": "倍率已保存",
+    "title_for": "{{name}} 的计费倍率",
+    "source_template": "额度模板"
+  },
+  "portal_subject": {
+    "title": "{{name}} 的门户设置",
+    "account_follows_template": "没单独设置的，跟着额度模板「{{name}}」。",
+    "account_follows_settings": "没单独设置的，跟着门户设置。",
+    "key_follows_account": "拿这把 Key 查用量的人看到什么。没单独设置的，跟着用户「{{name}}」。",
+    "key_follows_template": "拿这把 Key 查用量的人看到什么。没单独设置的，跟着额度模板「{{name}}」。",
+    "key_follows_settings": "拿这把 Key 查用量的人看到什么。没单独设置的，跟着门户设置。",
+    "allowed": "能用",
+    "denied": "看不到",
+    "own_tag": "单独设置",
+    "follow_again": "恢复跟随",
+    "from_profile": "由额度模板「{{name}}」设置",
+    "from_account": "由用户「{{name}}」的门户设置决定",
+    "set_for_account": "给这个用户单独设置的。",
+    "change_words": "去内容审核改",
+    "blocked": "「{{name}}」关着，所以看不到",
+    "saved": "门户设置已保存，刷新页面就能看到",
+    "save_failed": "没存上",
+    "load_failed": "没读到门户设置",
+    "scene_legend": "虚线框是现在看不到的",
+    "rest_editable": "点一下「单独设置」，就恢复跟随。",
+    "rest_follows": "没写原因的，都跟着门户设置。",
+    "change_all": "改所有人的：门户设置",
+    "change_template": "改用同一个模板的人：额度模板"
   }
 }

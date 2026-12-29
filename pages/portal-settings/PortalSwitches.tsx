@@ -29,7 +29,7 @@ const LOADING_ITEMS = PORTAL_FEATURE_GROUPS.flatMap((group) =>
 
 /**
  * 「门户里有什么」：一项功能一个开关，对所有用户生效，拨一下就存。
- * 某些人要不一样，在他们的额度模板里单独设置；这里只告诉你有几个模板单独设置了。
+ * 某些人要不一样，在额度模板、某个用户或某把 Key 上单独设置；这里只告诉你有几处单独设置了。
  */
 export function PortalSwitches({
   capabilities,
@@ -80,14 +80,30 @@ export function PortalSwitches({
         />
       ) : null;
     }
-    const count = Object.keys(byId.get(id)?.exceptions ?? {}).length;
-    if (count === 0) return null;
-    const text = t("portal_settings.template_exceptions", { count });
-    // 旧后端的例外只能在旧面板里改，指过去也没有这一项。
-    return capabilities.portalFeatures && can("api_key_profiles.read") ? (
-      <PortalFeatureNote to="/access/api-key-permissions" action={text} />
-    ) : (
-      <PortalFeatureNote>{text}</PortalFeatureNote>
+    const feature = byId.get(id);
+    const note = (key: string, count: number | undefined, to?: string) => {
+      if (!count) return null;
+      const text = t(`portal_settings.${key}`, { count });
+      return to ? (
+        <PortalFeatureNote to={to} action={text} />
+      ) : (
+        <PortalFeatureNote>{text}</PortalFeatureNote>
+      );
+    };
+    const users = can("end_users.read") ? "/access/end-users" : undefined;
+    return (
+      <>
+        {note(
+          "template_exceptions",
+          Object.keys(feature?.exceptions ?? {}).length,
+          // 旧后端的例外只能在旧面板里改，指过去也没有这一项。
+          capabilities.portalFeatures && can("api_key_profiles.read")
+            ? "/access/api-key-permissions"
+            : undefined,
+        )}
+        {note("word_exceptions", feature?.accounts, users)}
+        {note("key_exceptions", feature?.keys, users)}
+      </>
     );
   };
 
@@ -170,9 +186,11 @@ export function PortalSwitches({
           />
           <p className="mt-5 text-xs leading-5 text-pretty text-sn-label3">
             {t(
-              capabilities.portalFeatures
+              capabilities.portalSubjects
                 ? "portal_settings.exceptions_hint"
-                : "portal_settings.exceptions_old_backend",
+                : capabilities.portalFeatures
+                  ? "portal_settings.exceptions_hint_templates"
+                  : "portal_settings.exceptions_old_backend",
             )}
           </p>
         </div>

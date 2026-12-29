@@ -665,7 +665,10 @@ export interface UsageLogItem {
   cache_write_tokens?: number | null;
   prompt_tokens?: number | null;
   total_tokens: number;
+  /** The real cost by the model's price, whatever the key was charged. */
   cost: number;
+  /** The rate the key and its account were charged at; absent when that was 1. */
+  billing_rate?: number;
   has_content: boolean;
   /**
    * Which loop protection check ended the request, "reply_loop" (the reply was cut)

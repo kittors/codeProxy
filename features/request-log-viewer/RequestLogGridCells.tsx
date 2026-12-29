@@ -485,6 +485,17 @@ export function RequestLogThroughputCell({ row }: { row: RequestLogsRow }) {
   );
 }
 
+/** 用户那边被扣了多少：「$0.60（0.6 倍）」。 */
+export const formatChargedCost = (
+  t: (key: string, options?: Record<string, unknown>) => string,
+  cost: number,
+  rate: number,
+) =>
+  t("request_logs.charged_value", {
+    cost: formatUsd(cost * rate, { minimumFractionDigits: 2, maximumFractionDigits: 6 }),
+    rate,
+  });
+
 export function RequestLogCostCell({ row }: { row: RequestLogsRow }) {
   const { t } = useTranslation();
   if (!(row.cost > 0)) return <Dash />;
@@ -493,7 +504,17 @@ export function RequestLogCostCell({ row }: { row: RequestLogsRow }) {
       content={
         <GridTooltipRows
           title={`${t("request_logs.col_cost")} ${formatUsd(row.cost, { minimumFractionDigits: 2, maximumFractionDigits: 6 })}`}
-          rows={[[t("request_logs.col_total_token"), formatInteger(row.totalTokens)]]}
+          rows={[
+            [t("request_logs.col_total_token"), formatInteger(row.totalTokens)],
+            ...(row.billingRate === undefined
+              ? []
+              : [
+                  [t("request_logs.charged"), formatChargedCost(t, row.cost, row.billingRate)] as [
+                    string,
+                    string,
+                  ],
+                ]),
+          ]}
           footnote={t("request_logs.cost_estimated")}
         />
       }

@@ -1,4 +1,4 @@
-import type { EndUser } from "@code-proxy/api-client";
+import { effectiveQuotaLimits, type EndUser } from "@code-proxy/api-client";
 import { resettableWindows } from "@features/access-policy";
 
 /**
@@ -8,7 +8,7 @@ import { resettableWindows } from "@features/access-policy";
  * spent-out account usable.
  */
 export const hasResettableQuota = (user: EndUser): boolean =>
-  resettableWindows(user["quota-limits"], user["model-rules"]).length > 0;
+  resettableWindows(effectiveQuotaLimits(user), user["model-rules"]).length > 0;
 
 /**
  * 弹窗标题、对象卡片里的账号名：昵称和用户名不同时写成「昵称 / 用户名」，

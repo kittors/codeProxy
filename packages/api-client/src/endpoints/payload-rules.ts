@@ -87,8 +87,12 @@ export interface ConfigCapabilities {
    * 账号池剩余」另存在 /service-status 里，见 portalSwitchesApi。
    */
   portalFeatures: boolean;
+  /** 单个用户、单把 Key 也能单独设置，门户设置里多出用量和余额的开关。 */
+  portalSubjects: boolean;
   /** Codex 额度重置情况（/quota-resets）。 */
   quotaResets: boolean;
+  /** 公告能定时、能选发给谁、有历史（/announcements）。之前只有 /service-status 里的一条。 */
+  announcements: boolean;
 }
 
 export function readConfigCapabilities(
@@ -109,6 +113,8 @@ export function readConfigCapabilities(
     serviceStatus: capabilities["service-status"] === true,
     portalAccess: capabilities["portal-access"] === true,
     portalFeatures: capabilities["portal-features"] === true,
+    portalSubjects: capabilities["portal-subjects"] === true,
     quotaResets: capabilities["quota-resets"] === true,
+    announcements: capabilities["announcements"] === true,
   };
 }

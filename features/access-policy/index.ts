@@ -55,6 +55,18 @@ export type { PolicyIssue, PolicyIssues, PolicyValidationOptions } from "./model
 export { describeWindowParts, resettableWindows, ruleLabel } from "./model/resettableWindows";
 export type { ResettableWindow, WindowLimitPart } from "./model/resettableWindows";
 export { METRIC_META, MetricGlyph, MetricTile, metricSoftClass } from "./components/metricMeta";
+export {
+  draftToPricing,
+  emptyPricingDraft,
+  foldPricing,
+  pricingToDraft,
+  samePricing,
+  validatePricingDraft,
+} from "./model/pricingDraft";
+export type { ModelRateDraft, PricingDraft } from "./model/pricingDraft";
+export { PricingEditor } from "./components/PricingEditor";
+export type { PricingBase } from "./components/PricingEditor";
+export { RateTag } from "./components/RateTag";
 export { QuotaMatrixEditor } from "./components/QuotaMatrixEditor";
 export type { QuotaMatrixEditorProps } from "./components/QuotaMatrixEditor";
 export { ModelPatternChip, ModelPatternInput } from "./components/ModelPatternInput";

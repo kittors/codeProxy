@@ -1,16 +1,26 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Trash2 } from "@code-proxy/ui/icons";
-import { apiKeyEntriesApi, type ApiKeyEntry } from "@code-proxy/api-client";
+import { useCan } from "@app/providers/useCan";
+import { Coins, LayoutGrid, Trash2 } from "@code-proxy/ui/icons";
 import {
-  Button,
+  apiKeyEntriesApi,
+  isPricingEmpty,
+  type AccessPolicyCapabilities,
+  type ApiKeyEntry,
+} from "@code-proxy/api-client";
+import {
   Checkbox,
   ConfirmModal,
   DataGrid,
+  GridRowActions,
   Tag,
+  gridRowActionsColumn,
   useToast,
   type DataGridColumn,
 } from "@code-proxy/ui";
+import { RateTag, type ModelOption } from "@features/access-policy";
+import { SubjectPortalAccessModal, type PortalSubject } from "@features/portal-access";
+import { KeyPricingModal } from "./KeyPricingModal";
 
 export interface UnassignedApiKeyRow {
   entry: ApiKeyEntry;
@@ -35,7 +45,7 @@ export const maskUnassignedApiKey = (key: string | undefined): string => {
   return `${trimmed.slice(0, 5)}${"•".repeat(Math.min(trimmed.length - 8, 12))}${trimmed.slice(-3)}`;
 };
 
-/** 删除报错或提示里绝不出现完整 Key 明文。 */
+/** 报错或提示里绝不出现完整 Key 明文。 */
 export const sanitizeUnassignedKeyError = (
   err: unknown,
   secretKey: string | undefined,
@@ -93,17 +103,27 @@ export function UnassignedApiKeysSection({
   rows,
   loading,
   canWrite,
+  capabilities,
+  catalog,
+  onOpenEditor,
   onReload,
   onDeleted,
 }: {
   rows: readonly UnassignedApiKeyRow[];
   loading: boolean;
   canWrite: boolean;
+  capabilities: Pick<AccessPolicyCapabilities, "billingRates" | "portalSubjects">;
+  /** 按模型设倍率时可选的模型；打开编辑前由 onOpenEditor 去取。 */
+  catalog: readonly ModelOption[];
+  onOpenEditor: () => void;
   onReload: () => Promise<void>;
   onDeleted?: (row: UnassignedApiKeyRow) => void;
 }) {
   const { t, i18n } = useTranslation();
   const { notify } = useToast();
+  const can = useCan();
+  const [pricingTarget, setPricingTarget] = useState<ApiKeyEntry | null>(null);
+  const [portalTarget, setPortalTarget] = useState<PortalSubject | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<UnassignedApiKeyRow | null>(null);
   const [deleteLogs, setDeleteLogs] = useState(true);
   const [deleting, setDeleting] = useState(false);
@@ -151,8 +171,13 @@ export function UnassignedApiKeysSection({
         width: 220,
         minWidth: 160,
         cell: (row) => (
-          <span className="truncate font-medium text-sn-label">
-            {row.entry.name?.trim() || t("api_keys_page.unnamed")}
+          <span className="flex min-w-0 items-center gap-2">
+            <span className="truncate font-medium text-sn-label">
+              {row.entry.name?.trim() || t("api_keys_page.unnamed")}
+            </span>
+            {isPricingEmpty(row.entry.pricing) ? null : (
+              <RateTag pricing={row.entry.pricing} explicit />
+            )}
           </span>
         ),
       },
@@ -191,38 +216,62 @@ export function UnassignedApiKeysSection({
           </span>
         ),
       },
-      ...(canWrite
+      ...(canWrite || capabilities.portalSubjects
         ? [
             {
               id: "actions",
               header: t("common.action"),
-              align: "end" as const,
-              width: 110,
-              minWidth: 96,
+              ...gridRowActionsColumn(3),
               cell: (row: UnassignedApiKeyRow) => {
-                const display = row.entry.name?.trim() || maskUnassignedApiKey(row.entry.key);
+                const { entry } = row;
+                const display = entry.name?.trim() || maskUnassignedApiKey(entry.key);
                 return (
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="text-rose-600 hover:bg-rose-500/10 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300"
-                    aria-label={t("end_users.unassigned_keys_delete_aria", { name: display })}
-                    onClick={() => {
-                      setDeleteError("");
-                      setDeleteLogs(true);
-                      setDeleteTarget(row);
-                    }}
-                  >
-                    <Trash2 size={14} aria-hidden="true" />
-                    {t("common.delete")}
-                  </Button>
+                  <GridRowActions
+                    actions={[
+                      {
+                        key: "pricing",
+                        label: t("billing_rate.title_for", { name: display }),
+                        tooltip: t("billing_rate.section"),
+                        icon: <Coins />,
+                        visible: canWrite && capabilities.billingRates,
+                        unavailable: !entry.id,
+                        onClick: () => {
+                          onOpenEditor();
+                          setPricingTarget(entry);
+                        },
+                      },
+                      {
+                        key: "portal-access",
+                        label: t("portal_subject.title", { name: display }),
+                        tooltip: t("end_users.portal_access_action"),
+                        icon: <LayoutGrid />,
+                        visible: capabilities.portalSubjects,
+                        unavailable: !entry.id,
+                        onClick: () =>
+                          setPortalTarget({ kind: "key", id: entry.id ?? "", name: display }),
+                      },
+                      {
+                        key: "delete",
+                        label: t("end_users.unassigned_keys_delete_aria", { name: display }),
+                        tooltip: t("common.delete"),
+                        icon: <Trash2 />,
+                        visible: canWrite,
+                        destructive: true,
+                        onClick: () => {
+                          setDeleteError("");
+                          setDeleteLogs(true);
+                          setDeleteTarget(row);
+                        },
+                      },
+                    ]}
+                  />
                 );
               },
             },
           ]
         : []),
     ],
-    [canWrite, language, t],
+    [canWrite, capabilities.billingRates, capabilities.portalSubjects, language, onOpenEditor, t],
   );
 
   return (
@@ -237,6 +286,21 @@ export function UnassignedApiKeysSection({
         rows={rows}
         columns={columns}
         rowKey={getUnassignedRowKey}
+      />
+      <KeyPricingModal
+        entry={pricingTarget}
+        name={pricingTarget?.name?.trim() || maskUnassignedApiKey(pricingTarget?.key)}
+        catalog={catalog}
+        describeError={(reason) =>
+          sanitizeUnassignedKeyError(reason, pricingTarget?.key, t("common.operation_failed"))
+        }
+        onClose={() => setPricingTarget(null)}
+        onSaved={onReload}
+      />
+      <SubjectPortalAccessModal
+        subject={portalTarget}
+        can={can}
+        onClose={() => setPortalTarget(null)}
       />
       <ConfirmModal
         open={deleteTarget !== null}

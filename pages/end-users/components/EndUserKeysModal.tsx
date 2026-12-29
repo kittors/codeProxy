@@ -1,8 +1,12 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useCan } from "@app/providers/useCan";
 import { CalendarClock, Plus, QrCode, RefreshCw, RotateCw, Trash2 } from "@code-proxy/ui/icons";
 import {
+  effectiveQuotaLimits,
   endUsersApi,
+  isPricingEmpty,
+  pricingOver,
   quotaMatrixEquals,
   quotaMatrixToPatch,
   type ApiKeyDailySpendingResetEvent,
@@ -24,8 +28,10 @@ import {
 import {
   PolicyBadges,
   QuotaUsageCell,
+  RateTag,
   describeWindowParts,
   resettableWindows,
+  samePricing,
   type KeyPolicyValue,
   type ModelOption,
 } from "@features/access-policy";
@@ -35,6 +41,7 @@ import {
   SpendingResetHistoryModal,
   formatQuotaValidationError,
 } from "@features/period-spending";
+import { SubjectPortalAccessModal, type PortalSubject } from "@features/portal-access";
 import { useOwnedKeys } from "../hooks/useOwnedKeys";
 import { endUserLabel } from "../endUserForm";
 import { EndUserKeyPolicyModal } from "./EndUserKeyPolicyModal";
@@ -74,6 +81,7 @@ export function EndUserKeysModal({
 }) {
   const { t } = useTranslation();
   const { notify } = useToast();
+  const can = useCan();
   const owned = useOwnedKeys(user?.id ?? null);
   const { keys, capabilities, loading, busyKeyId, setBusyKeyId, load, resolveSecret } = owned;
   const [editor, setEditor] = useState<EditorState>(null);
@@ -84,12 +92,15 @@ export function EndUserKeysModal({
   const [deleteTarget, setDeleteTarget] = useState<EndUserAPIKey | null>(null);
   const [resetTarget, setResetTarget] = useState<EndUserAPIKey | null>(null);
   const [resetError, setResetError] = useState("");
+  const [portalKey, setPortalKey] = useState<PortalSubject | null>(null);
   const [historyTarget, setHistoryTarget] = useState<EndUserAPIKey | null>(null);
   const [historyEvents, setHistoryEvents] = useState<ApiKeyDailySpendingResetEvent[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
   const policyCaps = capabilities.accessPolicy;
   const userId = user?.id ?? "";
-  const accountLimits = user?.["quota-limits"];
+  const accountLimits = user ? effectiveQuotaLimits(user) : undefined;
+  // Key 没设到的模型用账号的倍率：账号自己的盖过模板的。
+  const accountPricing = user ? pricingOver(user.pricing, user["profile-pricing"]) : undefined;
 
   const showSecret = (plain: string | undefined) => {
     if (!plain) return;
@@ -168,6 +179,7 @@ export function EndUserKeysModal({
           body["quota-limits"] = quotaMatrixToPatch(value.limits);
         }
         if (!previous || !sameRules(value.rules, previous["model-rules"])) body["model-rules"] = value.rules;
+        if (value.pricing && !samePricing(value.pricing, previous?.pricing)) body.pricing = value.pricing;
       } else {
         // 旧后端只认识美元四周期子额度。
         body["daily-spending-limit"] = value.limits.cost.day;
@@ -314,6 +326,7 @@ export function EndUserKeysModal({
                 <span className="shrink-0 text-xs font-medium text-sn-label3">
                   {t("access_policy.account_ceiling")}
                 </span>
+                <RateTag pricing={accountPricing} />
                 <QuotaUsageCell
                   limits={accountLimits}
                   usage={user?.["quota-usage"]?.total}
@@ -361,6 +374,7 @@ export function EndUserKeysModal({
               compact
               quotaLabel={policyCaps ? t("access_policy.col_quota") : undefined}
               canDelete={() => keys.length > 1}
+              renderNameTag={(row) => (isPricingEmpty(row.pricing) ? null : <RateTag pricing={row.pricing} explicit />)}
               copyOnDemand
               renderQuota={
                 policyCaps
@@ -396,6 +410,12 @@ export function EndUserKeysModal({
                     }
                   : {}),
                 onViewResetHistory: (key) => void openHistory(key),
+                ...(capabilities.portalSubjects
+                  ? {
+                      onPortalAccess: (key: EndUserAPIKey) =>
+                        setPortalKey({ kind: "key", id: key.id, name: key.name || t("api_keys_page.unnamed") }),
+                    }
+                  : {}),
               }}
             />
           </div>
@@ -411,10 +431,18 @@ export function EndUserKeysModal({
           subtitle={editing ? editing.name || t("api_keys_page.unnamed") : endUserLabel(user)}
           initial={
             editing
-              ? { name: editing.name, limits: editing["quota-limits"], rules: editing["model-rules"] }
+              ? {
+                  name: editing.name,
+                  limits: editing["quota-limits"],
+                  rules: editing["model-rules"],
+                  pricing: editing.pricing,
+                }
               : undefined
           }
-          ceiling={user["quota-limits"]}
+          ceiling={effectiveQuotaLimits(user)}
+          pricingBase={
+            capabilities.billingRates ? { label: t("billing_rate.source_account"), pricing: accountPricing } : undefined
+          }
           allowedModels={user["allowed-models"]}
           capabilities={{ accessPolicy: policyCaps, modelFallback: capabilities.modelFallback }}
           catalog={catalog}
@@ -487,6 +515,8 @@ export function EndUserKeysModal({
         loading={historyLoading}
         events={historyEvents}
       />
+
+      <SubjectPortalAccessModal subject={portalKey} can={can} onClose={() => setPortalKey(null)} />
 
       <SecretRevealModal
         open={Boolean(secret)}

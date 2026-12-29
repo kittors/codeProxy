@@ -154,6 +154,8 @@ describe("endUsersApi", () => {
       ownedKeyAdmin: false,
       accessFreezes: false,
       portalFeatures: false,
+      billingRates: false,
+      portalSubjects: false,
     });
     const [fresh, legacy] = items;
     expect(fresh["quota-limits"].cost.day).toBe(10);

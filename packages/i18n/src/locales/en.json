@@ -3603,7 +3603,9 @@
     "guard_filter_all": "All requests",
     "guard_filter_any": "Stopped by loop protection",
     "guard_filter_reply_loop": "Replies cut for repeating",
-    "guard_filter_tool_loop": "Tool-call loops answered"
+    "guard_filter_tool_loop": "Tool-call loops answered",
+    "charged": "Charged to the quota",
+    "charged_value": "{{cost}} ({{rate}}x)"
   },
   "api_keys_page": {
     "title": "API Keys Management",
@@ -4289,23 +4291,7 @@
     "unassigned_keys_delete_failed": "Failed to delete unassigned API key",
     "copy_invitation": "Copy invitation",
     "portal_address": "Portal address",
-    "portal_access": {
-      "action": "Portal features",
-      "title": "Portal features of {{name}}",
-      "follows_settings": "No quota template, so the portal settings apply.",
-      "follows_template": "Uses the quota template “{{name}}”.",
-      "allowed": "Available",
-      "denied": "Not shown",
-      "source_profile": "Set in the quota template “{{name}}”",
-      "source_account": "Set for this user",
-      "blocked": "“{{name}}” is off, so this is not shown either",
-      "change_words": "Change it in Content Moderation",
-      "change_all": "Change it for everybody: Portal Settings",
-      "change_template": "Change it for people on the same template: Quota Templates",
-      "load_failed": "Could not read the portal features of this user",
-      "scene_legend": "Dashed boxes are what they do not see now",
-      "rest_follows": "Where no reason is given, the portal settings decide."
-    }
+    "portal_access_action": "Portal settings"
   },
   "apikey_lookup": {
     "route_trace": {
@@ -8523,7 +8509,7 @@
     "footer_custom": "Applies to every key of this account as soon as you save",
     "section_limits": "Quota",
     "account_limits_title": "Account quota",
-    "account_limits_desc": "The overall quota shared by every key of this account. Total spend is the credit issued to this account and can be set even while a template is bound.",
+    "account_limits_desc": "Shared by every key of the account. The Total cell of Spending is the account's own allowance: it can be set even when bound to a template, and adds to what the template gives.",
     "profile_limits_title": "Template quota",
     "profile_limits_desc": "Every account bound to this template gets its own copy of this quota; it is not shared.",
     "profile_lifetime_unavailable": "Total spend is the credit issued to each account and is set on the account, not in the template",
@@ -8675,7 +8661,9 @@
     "portal_follow_again": "Follow the portal settings again",
     "portal_words_elsewhere": "“My sensitive words” does not come with the template. Give it per user, on the Content Moderation page.",
     "scope_portal_one": "{{count}} portal feature set here",
-    "scope_portal_other": "{{count}} portal features set here"
+    "scope_portal_other": "{{count}} portal features set here",
+    "granted_total": "Total spending allowance: {{granted}} from the template plus {{extra}} of the user's own, {{total}} in all.",
+    "profile_lifetime_hint": "The Total cell of Spending is each user's total allowance: counted separately, spent once, never reset on its own. What a user has of their own is added on top."
   },
   "metrics_export": {
     "enable_label": "Enable the metrics endpoint",
@@ -9865,7 +9853,7 @@
     "word_exceptions_other": "{{count}} users have settings of their own here",
     "see_words": "See Content Moderation",
     "words_failed": "Could not read the current setting.",
-    "exceptions_hint": "To treat some people differently, set Portal features in the quota template they use.",
+    "exceptions_hint": "To treat some people differently, set Portal features in the quota template they use. For one user or one key, pick Portal settings under Portal Users.",
     "exceptions_old_backend": "What a quota template sets itself can be changed once the backend is upgraded. What is set already keeps working.",
     "feed": {
       "wave_one": "Last early refill of the pool: {{time}}, {{count}} of {{total}} accounts",
@@ -9877,13 +9865,17 @@
       "pending": "Reading the public page of Codex Radar",
       "failed": "Could not read the public page of Codex Radar at {{time}}. People see what was read before"
     },
-    "scene_legend": "Dashed boxes are what users do not see now"
+    "scene_legend": "Dashed boxes are what users do not see now",
+    "exceptions_hint_templates": "To treat some people differently, set Portal features in the quota template they use.",
+    "key_exceptions_one": "{{count}} key has a setting of its own here",
+    "key_exceptions_other": "{{count}} keys have settings of their own here"
   },
   "portal_features": {
     "group": {
       "usage": "Usage page",
       "keys": "My keys",
-      "pages": "Pages of their own"
+      "pages": "Pages of their own",
+      "figures": "Their own use and balance"
     },
     "name": {
       "service-status": "Service status",
@@ -9893,7 +9885,11 @@
       "manage-keys": "Manage their own keys",
       "sensitive-words": "My sensitive words",
       "privacy-masking": "Privacy masking",
-      "billing": "Top up and renew"
+      "billing": "Top up and renew",
+      "today-usage": "What they used today",
+      "requests-left": "How many requests are left",
+      "balance": "How much money is left",
+      "request-costs": "What each request cost"
     },
     "desc": {
       "service-status": "Whether each upstream works now and how the last 24 hours went. No account names, channel names or amounts.",
@@ -9903,7 +9899,11 @@
       "manage-keys": "Create, change, rotate and delete their own keys. When off, they can only look.",
       "sensitive-words": "Add words to their own requests. A match is blocked.",
       "privacy-masking": "See what was masked in their requests. Off only hides the record; masking goes on.",
-      "billing": "Pick a plan and pay. Past orders stay visible."
+      "billing": "Pick a plan and pay. Past orders stay visible.",
+      "today-usage": "Requests, tokens and money used today.",
+      "requests-left": "What is left of the limits on requests and tokens, and when they refill.",
+      "balance": "What is left of the total budget and of the daily and monthly ones. When off, the tank shows no balance either.",
+      "request-costs": "Amounts in the charts, by model and in the request log. Prices on the models page stay visible."
     },
     "missing": {
       "switch": "Self-service payment is not turned on yet, so nobody sees it.",
@@ -10255,6 +10255,11 @@
       "need_key": "You need a key first",
       "need_key_hint": "The model list is looked up by key. Usage and requests work without one.",
       "go_keys": "Create one"
+    },
+    "figures": {
+      "today-usage": "Used today",
+      "requests-left": "Requests left",
+      "balance": "Money left"
     }
   },
   "filter_bar": {
@@ -10283,5 +10288,67 @@
     "seek": "Playback position",
     "open_original": "Open the original",
     "video_load_failed": "The video was generated but can't play here. Its link may have expired, or the browser may not support the format."
+  },
+  "billing_rate": {
+    "section": "Billing rate",
+    "unit": "x",
+    "value": "{{rate}}x",
+    "tag_by_model": "Per-model rates",
+    "all_models": "All models",
+    "all_models_label": "Rate for all models",
+    "example_real": "Real cost",
+    "example_charged": "Charged",
+    "follow": "Leave empty to follow {{source}}: {{rate}}x.",
+    "follow_cost": "Leave empty for 1x: the real cost is charged.",
+    "by_model": "Per model",
+    "by_model_desc": "Models listed here use their own rate, the rest use the one above. A pattern such as claude-* covers a family.",
+    "add": "Add",
+    "row": "Rate {{index}}",
+    "row_models": "Models of rate {{index}}",
+    "row_rate": "Value of rate {{index}}",
+    "remove": "Remove rate {{index}}",
+    "inherited": "These come from {{source}}. Add the same model above to give it a rate of its own.",
+    "tooltip_row": "{{models}}: {{rate}}x",
+    "note": "The rate only changes the amounts users and keys see, and what is taken off their quota. Console statistics, request logs and AI account spending always show the real cost. A change applies to later requests only.",
+    "profile_desc": "Users bound to this template are charged the real cost times the rate. A user or a key can have a rate of its own.",
+    "account_desc": "This user is charged the real cost times the rate. Each key can have a rate of its own.",
+    "account_bound_desc": "A user bound to a template can still have a rate of their own, which wins over the template's. Each key can have its own too.",
+    "key_desc": "Applies to this key only and wins over the user's and the template's rate.",
+    "source_profile": "template “{{name}}”",
+    "source_account": "this user",
+    "charged_tooltip": "This is the real cost. Charged to the quota at the rate: {{day}} today, {{lifetime}} in total",
+    "issue_rate": "Enter a number from 0 to {{max}} with up to four decimals",
+    "issue_too_many": "At most {{max}} entries",
+    "issue_models_required": "Add at least one model",
+    "issue_star_only": "A lone * is not allowed: set the rate for all models above",
+    "issue_repeated": "{{model}} is already in another entry",
+    "saved": "Rate saved",
+    "title_for": "Billing rate of {{name}}",
+    "source_template": "the quota template"
+  },
+  "portal_subject": {
+    "title": "Portal settings of {{name}}",
+    "account_follows_template": "What is not set here follows the quota template “{{name}}”.",
+    "account_follows_settings": "What is not set here follows the portal settings.",
+    "key_follows_account": "What somebody sees who looks this key up. What is not set here follows the user “{{name}}”.",
+    "key_follows_template": "What somebody sees who looks this key up. What is not set here follows the quota template “{{name}}”.",
+    "key_follows_settings": "What somebody sees who looks this key up. What is not set here follows the portal settings.",
+    "allowed": "Available",
+    "denied": "Not shown",
+    "own_tag": "Set here",
+    "follow_again": "Follow again",
+    "from_profile": "Set in the quota template “{{name}}”",
+    "from_account": "Set for the user “{{name}}”",
+    "set_for_account": "Set for this user.",
+    "change_words": "Change it in Content Moderation",
+    "blocked": "“{{name}}” is off, so this is not shown either",
+    "saved": "Saved. It shows after a page refresh",
+    "save_failed": "Could not save",
+    "load_failed": "Could not read the portal settings",
+    "scene_legend": "Dashed boxes are what is not shown now",
+    "rest_editable": "Click “Set here” to follow along again.",
+    "rest_follows": "Where no reason is given, the portal settings decide.",
+    "change_all": "Change it for everybody: Portal Settings",
+    "change_template": "Change it for people on the same template: Quota Templates"
   }
 }

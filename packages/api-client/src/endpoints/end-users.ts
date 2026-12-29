@@ -26,6 +26,7 @@ import {
   type QuotaMatrixPatch,
   type QuotaUsageView,
 } from "./access-policy";
+import { normalizePricing, normalizeRealSpending, type Pricing, type RealSpending } from "./pricing";
 import { isRecord } from "../client/response";
 import {
   buildPortalAccountKey,
@@ -62,7 +63,9 @@ export interface EndUser {
   "permission-profile-id"?: string;
   "daily-limit"?: number;
   "total-quota"?: number;
+  /** 账号自己的花费总额度；模板另外给的那份见下一项，两份加起来才是能用的。 */
   "spending-limit"?: number;
+  "profile-spending-limit"?: number;
   "daily-spending-limit"?: number;
   "concurrency-limit"?: number;
   "rpm-limit"?: number;
@@ -71,9 +74,15 @@ export interface EndUser {
   "allowed-channels"?: string[];
   "allowed-channel-groups"?: string[];
   "system-prompt"?: string;
+  /** 账号自己的计费倍率，没设到的模型看模板的（profile-pricing）。 */
+  pricing?: Pricing;
+  "profile-pricing"?: Pricing;
+  /** 倍率之前的真实花费；其余 *-spending-used 都是乘过倍率、从额度里扣的数。 */
+  "real-spending"?: RealSpending;
   /**
-   * 生效的总额度矩阵、按模型规则与模型路由（绑定模板时就是模板的值）。后端不支持访问策略
-   * 时由面板用旧字段拼出矩阵，规则与路由为空。
+   * 生效的总额度矩阵、按模型规则与模型路由（绑定模板时就是模板的值；花费的累计格例外，它始终是
+   * 账号自己的那份，见 effectiveQuotaLimits）。后端不支持访问策略时由面板用旧字段拼出矩阵，规则与
+   * 路由为空。
    */
   "quota-limits": QuotaMatrix;
   "model-rules": ModelRule[];
@@ -106,6 +115,8 @@ export type EndUserUpdateBody = {
   "quota-limits"?: QuotaMatrixPatch;
   "model-rules"?: ModelRule[];
   "model-routes"?: ModelRoute[];
+  /** 整体替换；空对象表示清掉。只在后端声明 billing-rates 时提交，下同。 */
+  pricing?: Pricing;
 };
 
 export interface EndUserDailySpendingResetResult {
@@ -159,6 +170,9 @@ export interface EndUserAPIKey {
   "quota-limits": QuotaMatrix;
   "model-rules": ModelRule[];
   "quota-usage"?: QuotaUsageView;
+  /** Key 自己的倍率，没设到的模型看账号的。门户接口不下发。 */
+  pricing?: Pricing;
+  "real-spending"?: RealSpending;
   expires_at?: string | null;
 }
 
@@ -168,6 +182,8 @@ export interface EndUserAPIKeyMutationBody {
   "period-spending-limits"?: PeriodSpendingLimitsPatch;
   "quota-limits"?: QuotaMatrixPatch;
   "model-rules"?: ModelRule[];
+  /** 仅管理端。 */
+  pricing?: Pricing;
   /** 暂停 / 恢复（仅管理端）。 */
   disabled?: boolean;
 }
@@ -209,7 +225,19 @@ export const normalizeEndUser = (raw: unknown): EndUser => {
     "model-routes": normalizeModelRoutes(record["model-routes"]),
     "quota-usage": normalizeQuotaUsageView(record["quota-usage"]),
     "capped-cells": normalizeCappedCells(record["capped-cells"]),
+    pricing: normalizePricing(record.pricing),
+    "profile-pricing": normalizePricing(record["profile-pricing"]),
+    "real-spending": normalizeRealSpending(record["real-spending"]),
   };
+};
+
+/** 账号真正能用的额度：花费的累计格 = 账号自己的 + 模板给的，其余格子原样。 */
+export const effectiveQuotaLimits = (user: Pick<EndUser, "quota-limits" | "profile-spending-limit">): QuotaMatrix => {
+  const limits = user["quota-limits"];
+  const granted = user["profile-spending-limit"] ?? 0;
+  return granted > 0
+    ? { ...limits, cost: { ...limits.cost, lifetime: limits.cost.lifetime + granted } }
+    : limits;
 };
 
 export const normalizeEndUserAPIKey = (raw: unknown): EndUserAPIKey => {
@@ -225,6 +253,8 @@ export const normalizeEndUserAPIKey = (raw: unknown): EndUserAPIKey => {
         }),
     "model-rules": normalizeModelRules(record["model-rules"]),
     "quota-usage": normalizeQuotaUsageView(record["quota-usage"]),
+    pricing: normalizePricing(record.pricing),
+    "real-spending": normalizeRealSpending(record["real-spending"]),
   };
 };
 

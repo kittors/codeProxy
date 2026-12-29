@@ -93,3 +93,19 @@ describe("toRequestLogsRow loop protection kind", () => {
     expect(row.maskedApiKey).toBe("--");
   });
 });
+
+describe("toRequestLogsRow billing rate", () => {
+  test("keeps the real cost and says at what rate the quota was charged", () => {
+    expect(toRequestLogsRow(apiItem({ cost: 1, billing_rate: 0.6 }))).toMatchObject({
+      cost: 1,
+      billingRate: 0.6,
+    });
+    // 0 是「不扣额度」，不是没有。
+    expect(toRequestLogsRow(apiItem({ cost: 1, billing_rate: 0 })).billingRate).toBe(0);
+  });
+
+  test("says nothing when the real cost was charged", () => {
+    expect(toRequestLogsRow(apiItem({ cost: 1 }))).not.toHaveProperty("billingRate");
+    expect(toRequestLogsRow(apiItem({ cost: 1, billing_rate: 1 }))).not.toHaveProperty("billingRate");
+  });
+});

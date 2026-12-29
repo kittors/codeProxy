@@ -13,11 +13,17 @@ import {
   type QuotaMatrix,
 } from "@code-proxy/api-client";
 import {
+  draftToPricing,
   draftToRoutes,
   draftToRules,
+  foldPricing,
   parseMatrixDraft,
+  parseQuotaInput,
   policyToDraft,
+  pricingToDraft,
+  samePricing,
   type AccessPolicyDraft,
+  type PricingDraft,
 } from "@features/access-policy";
 import type { AccessScopeValue } from "@features/api-key-restrictions";
 
@@ -32,6 +38,8 @@ export interface AccountEditForm {
   /** source 为 template 时选中的模板。 */
   permissionProfileId: string;
   policy: AccessPolicyDraft;
+  /** 账号自己的倍率：绑定模板时也能改，没设到的模型看模板的。 */
+  pricing: PricingDraft;
   access: AccessScopeValue;
   concurrencyLimit: string;
   rpmLimit: string;
@@ -39,7 +47,7 @@ export interface AccountEditForm {
   systemPrompt: string;
 }
 
-/** 模板管理的那部分（除资料与累计消费以外的全部）。 */
+/** 模板管理的那部分（除资料、累计消费与倍率以外的全部）。 */
 export type ManagedPolicy = Pick<
   AccountEditForm,
   "policy" | "access" | "concurrencyLimit" | "rpmLimit" | "tpmLimit" | "systemPrompt"
@@ -47,6 +55,38 @@ export type ManagedPolicy = Pick<
 
 /** 绑定模板后账号上唯一还能单独改的格子：累计消费是发给账号的额度，不是模板属性。 */
 export const ACCOUNT_OWNED_CELLS: ReadonlySet<QuotaCellKey> = new Set(["cost.lifetime"]);
+
+/** 账号自己拥有、和模板给的那份合起来用的两样。 */
+export interface OwnAllowance {
+  lifetime: string;
+  pricing: PricingDraft;
+}
+
+export const pickOwnAllowance = (form: AccountEditForm): OwnAllowance => ({
+  lifetime: form.policy.limits.cost.lifetime,
+  pricing: form.pricing,
+});
+
+export const withOwnAllowance = (form: AccountEditForm, own: OwnAllowance): AccountEditForm => ({
+  ...form,
+  policy: {
+    ...form.policy,
+    limits: { ...form.policy.limits, cost: { ...form.policy.limits.cost, lifetime: own.lifetime } },
+  },
+  pricing: own.pricing,
+});
+
+/**
+ * 绑定着模板的账号改成单独设置：模板另给的总额度与倍率并进账号自己的，和后端解绑时的做法一致——
+ * 不会一解绑就少了额度、或悄悄变回原价。
+ */
+export const foldProfileAllowance = (own: OwnAllowance, user: EndUser): OwnAllowance => {
+  const granted = user["profile-spending-limit"] ?? 0;
+  return {
+    lifetime: granted > 0 ? String((parseQuotaInput("cost", own.lifetime).value ?? 0) + granted) : own.lifetime,
+    pricing: foldPricing(own.pricing, user["profile-pricing"]),
+  };
+};
 
 const countText = (value: number | undefined) => (value && value > 0 ? String(value) : "");
 
@@ -80,6 +120,7 @@ export const accountToForm = (user: EndUser): AccountEditForm => {
       rules: user["model-rules"],
       routes: user["model-routes"],
     }),
+    pricing: pricingToDraft(user.pricing),
     access: accessOf(user),
     concurrencyLimit: countText(user["concurrency-limit"]),
     rpmLimit: countText(user["rpm-limit"]),
@@ -170,8 +211,8 @@ const legacyMatrixPatch = (next: QuotaMatrix, prev: QuotaMatrix): EndUserUpdateB
 /**
  * 把表单翻译成 PATCH 请求体，只带有变化的字段。
  *
- * - 绑定模板：模板是权威，只提交模板 id 与账号自己的累计消费额度；
- * - 单独设置：提交改动过的额度、规则、路由、访问范围与速率。从模板解绑时后端会清掉模板
+ * - 绑定模板：模板是权威，只提交模板 id 与账号自己的累计消费额度、倍率；
+ * - 单独设置：提交改动过的额度、倍率、规则、路由、访问范围与速率。从模板解绑时后端会清掉模板
  *   带来的规则、路由与访问范围（旧面板看不到它们），所以解绑这一次把要保留的值全部显式带上。
  */
 export const buildAccountUpdate = (
@@ -192,6 +233,10 @@ export const buildAccountUpdate = (
   if (nextProfile !== prevProfile) body["permission-profile-id"] = nextProfile;
   const next = parseMatrixDraft(form.policy.limits).matrix;
   const prev = user["quota-limits"];
+  if (capabilities.billingRates) {
+    const pricing = draftToPricing(form.pricing);
+    if ((prevProfile && !nextProfile) || !samePricing(pricing, user.pricing)) body.pricing = pricing;
+  }
 
   if (nextProfile) {
     if (next.cost.lifetime !== prev.cost.lifetime) {
