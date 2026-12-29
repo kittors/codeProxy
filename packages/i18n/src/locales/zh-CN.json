@@ -1769,8 +1769,6 @@
     "failure": "失败"
   },
   "status_bar": {
-    "success_short": "✓",
-    "failure_short": "✗",
     "no_requests": "无请求"
   },
   "service_health": {
@@ -9793,7 +9791,7 @@
       "account-pools": "每家还剩百分之几、什么时候恢复。",
       "reset-periods": "每天用掉多少、哪天回来多少。",
       "quota-resets": "Codex 官方有没有提前回满额度、有没有预告。",
-      "manage-keys": "新建、修改、更换、删除自己的 Key。关掉后只能查看和复制。",
+      "manage-keys": "新建、修改、更换、删除自己的 Key。关掉后只能查看。",
       "sensitive-words": "给自己的请求加敏感词，命中就拦下。",
       "privacy-masking": "看自己的请求里遮住了什么。关掉只是不给看，遮盖照常进行。",
       "billing": "看套餐、下单付款。已有的订单一直能查。"

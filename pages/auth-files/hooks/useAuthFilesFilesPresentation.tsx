@@ -8,6 +8,7 @@ import {
   KeyRound,
   RefreshCw,
   Tags,
+  X,
   Zap,
 } from "@code-proxy/ui/icons";
 import type { AuthFileItem } from "@code-proxy/api-client";
@@ -514,7 +515,7 @@ export function useAuthFilesFilesPresentation({
               aria-label={t("auth_files.check_connectivity")}
             >
               {state?.error ? (
-                <span className="font-bold text-rose-500">✕</span>
+                <X size={12} className="text-rose-500" />
               ) : state?.latencyMs != null ? (
                 <span className="font-medium">{formatLatency(state.latencyMs)}</span>
               ) : state?.loading ? (
