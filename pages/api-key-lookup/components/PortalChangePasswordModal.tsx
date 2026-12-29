@@ -3,6 +3,7 @@ import { LockKeyhole } from "@code-proxy/ui/icons";
 import {
   Button,
   Callout,
+  CurrentPasswordInput,
   FormField,
   Modal,
   TextInput,
@@ -10,7 +11,6 @@ import {
   useFormValidation,
 } from "@code-proxy/ui";
 import { passwordRules } from "@features/identity-rules";
-import { CurrentPasswordInput } from "@features/password-policy";
 
 const FORM_ID = "portal-change-password-form";
 
@@ -53,6 +53,8 @@ export function PortalChangePasswordModal({
   const formRef = useRef<HTMLFormElement | null>(null);
   const [confirm, setConfirm] = useState("");
   const [closeBlocked, setCloseBlocked] = useState(false);
+  // 错误也存在页面上：这次打开后还没提交过，就不是这次的错误。
+  const [submitted, setSubmitted] = useState(false);
   // Policy check. The save button used to gate on an 8-character minimum,
   // which stopped matching the server once portal accounts adopted the identity
   // password policy — leaving the server's English rejection as the only signal
@@ -78,6 +80,7 @@ export function PortalChangePasswordModal({
     setConfirm("");
     reset();
     setCloseBlocked(false);
+    setSubmitted(false);
   }, [open, reset, setForm]);
 
   return (
@@ -115,6 +118,7 @@ export function PortalChangePasswordModal({
             validation.focusFirstInvalid(formRef.current);
             return;
           }
+          setSubmitted(true);
           onSubmit();
         }}
       >
@@ -167,7 +171,7 @@ export function PortalChangePasswordModal({
             {...validation.bind("confirm")}
           />
         </FormField>
-        {error ? (
+        {error && submitted ? (
           <Callout tone="danger" role="alert">
             {error}
           </Callout>

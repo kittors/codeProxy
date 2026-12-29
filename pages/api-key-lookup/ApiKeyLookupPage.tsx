@@ -1080,10 +1080,7 @@ export function ApiKeyLookupPage() {
         busy={portalKeysBusy}
         forced={Boolean(portalUser?.must_change_password)}
         onSubmit={submitPortalPasswordChange}
-        onClose={() => {
-          setPwdError(null);
-          setChangePasswordOpen(false);
-        }}
+        onClose={() => setChangePasswordOpen(false)}
       />
 
       <PortalDeleteKeyModal

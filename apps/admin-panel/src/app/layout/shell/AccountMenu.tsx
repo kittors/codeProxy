@@ -1,7 +1,10 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Avatar, Icon } from "satin-ui/react";
-import { DropdownMenu, useTheme } from "@code-proxy/ui";
+import { identityApi } from "@code-proxy/api-client";
+import { DropdownMenu, useTheme, useToast } from "@code-proxy/ui";
+import { AccountProfileModal, type AccountNames } from "@features/identity-rules";
 import { useOptionalAuth } from "@app/providers/AuthProvider";
 import { sidebarFadeClass, SidebarRowLabel } from "./sidebarRow";
 import { useAccountIdentity } from "./useShellNav";
@@ -49,81 +52,106 @@ export function AccountMenu({
     actions: { toggle },
   } = useTheme();
 
+  const { notify } = useToast();
+  const user = auth?.state.principal?.user;
+  const [profile, setProfile] = useState<AccountNames | null>(null);
+  const saveProfile = async (changes: Partial<AccountNames> & { current_password?: string }) => {
+    if (!user) return;
+    await identityApi.updateOwnProfile({ ...changes, version: user.version });
+    setProfile(null);
+    notify({ type: "success", message: t("identity_admin.account_renamed") });
+    await auth?.actions.restore();
+  };
+
   const handleLogout = () => {
     navigate("/login", { replace: true, viewTransition: true });
     onLogout();
   };
 
   return (
-    <DropdownMenu.Root>
-      <DropdownMenu.Trigger asChild>
-        <button
-          type="button"
-          aria-label={account.name}
-          data-tooltip={collapsed ? account.name : undefined}
-          data-tooltip-placement="right"
-          className="relative flex h-[40px] w-full min-w-0 items-center rounded-lg text-left outline-none transition-[background-color,scale] duration-150 ease-[var(--sn-ease-out)] hover:bg-[var(--sn-fill-hover)] active:scale-[0.98] data-[state=open]:bg-[var(--sn-fill-hover)]"
-        >
-          <span className="grid h-[36px] w-[36px] shrink-0 place-items-center">
-            <AccountAvatar initials={account.initials} name={account.name} />
-          </span>
-          <SidebarRowLabel collapsed={collapsed} trailingSpace>
-            <span className="block truncate text-sm font-medium text-[var(--sn-label)]">
-              {account.name}
+    <>
+      <DropdownMenu.Root>
+        <DropdownMenu.Trigger asChild>
+          <button
+            type="button"
+            aria-label={account.name}
+            data-tooltip={collapsed ? account.name : undefined}
+            data-tooltip-placement="right"
+            className="relative flex h-[40px] w-full min-w-0 items-center rounded-lg text-left outline-none transition-[background-color,scale] duration-150 ease-[var(--sn-ease-out)] hover:bg-[var(--sn-fill-hover)] active:scale-[0.98] data-[state=open]:bg-[var(--sn-fill-hover)]"
+          >
+            <span className="grid h-[36px] w-[36px] shrink-0 place-items-center">
+              <AccountAvatar initials={account.initials} name={account.name} />
             </span>
-            <span className="mt-0.5 block truncate text-xs text-[var(--sn-label3)]">
-              {account.tenant}
-            </span>
-          </SidebarRowLabel>
-          <Icon
-            name="chevrons-up-down"
-            size={14}
-            className={`pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[var(--sn-label3)] ${sidebarFadeClass(collapsed)}`}
-          />
-        </button>
-      </DropdownMenu.Trigger>
-      <DropdownMenu.Portal>
-        <DropdownMenu.Content
-          data-sidebar-account-menu="true"
-          side={collapsed ? "right" : "top"}
-          align={collapsed ? "end" : "start"}
-          sideOffset={collapsed ? 10 : 6}
-          collisionPadding={8}
-          className="w-64"
-        >
-          <div className="flex items-center gap-3 px-2 py-2 [--sn-av-ring:var(--sn-overlay)]">
-            <AccountAvatar initials={account.initials} name={account.name} size="lg" />
-            <div className="min-w-0 flex-1 leading-tight">
-              <div className="truncate text-sm font-semibold text-[var(--sn-label)]">
+            <SidebarRowLabel collapsed={collapsed} trailingSpace>
+              <span className="block truncate text-sm font-medium text-[var(--sn-label)]">
                 {account.name}
-              </div>
-              <div className="mt-0.5 truncate text-xs text-[var(--sn-label3)]">
+              </span>
+              <span className="mt-0.5 block truncate text-xs text-[var(--sn-label3)]">
                 {account.tenant}
+              </span>
+            </SidebarRowLabel>
+            <Icon
+              name="chevrons-up-down"
+              size={14}
+              className={`pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[var(--sn-label3)] ${sidebarFadeClass(collapsed)}`}
+            />
+          </button>
+        </DropdownMenu.Trigger>
+        <DropdownMenu.Portal>
+          <DropdownMenu.Content
+            data-sidebar-account-menu="true"
+            side={collapsed ? "right" : "top"}
+            align={collapsed ? "end" : "start"}
+            sideOffset={collapsed ? 10 : 6}
+            collisionPadding={8}
+            className="w-64"
+          >
+            <div className="flex items-center gap-3 px-2 py-2 [--sn-av-ring:var(--sn-overlay)]">
+              <AccountAvatar initials={account.initials} name={account.name} size="lg" />
+              <div className="min-w-0 flex-1 leading-tight">
+                <div className="truncate text-sm font-semibold text-[var(--sn-label)]">
+                  {account.name}
+                </div>
+                <div className="mt-0.5 truncate text-xs text-[var(--sn-label3)]">
+                  {account.tenant}
+                </div>
               </div>
             </div>
-          </div>
-          <DropdownMenu.Separator />
-          <DropdownMenu.Item onSelect={() => navigate("/change-password", { viewTransition: true })}>
-            <Icon name="shield" size={16} />
-            {t("identity_admin.change_password")}
-          </DropdownMenu.Item>
-          {can("system.config.read") ? (
-            <DropdownMenu.Item onSelect={() => navigate("/system/config", { viewTransition: true })}>
-              <Icon name="settings" size={16} />
-              {t("shell.nav_config")}
+            <DropdownMenu.Separator />
+            {user && auth?.state.principal?.account_profiles ? (
+              <DropdownMenu.Item onSelect={() => setProfile(user)}>
+                <Icon name="user" size={16} />
+                {t("identity_admin.my_account")}
+              </DropdownMenu.Item>
+            ) : null}
+            <DropdownMenu.Item onSelect={() => navigate("/change-password", { viewTransition: true })}>
+              <Icon name="shield" size={16} />
+              {t("identity_admin.change_password")}
             </DropdownMenu.Item>
-          ) : null}
-          <DropdownMenu.Item onSelect={toggle}>
-            <Icon name={mode === "dark" ? "sun" : "moon"} size={16} />
-            {mode === "dark" ? t("theme.switch_to_light") : t("theme.switch_to_dark")}
-          </DropdownMenu.Item>
-          <DropdownMenu.Separator />
-          <DropdownMenu.Item tone="danger" onSelect={handleLogout}>
-            <Icon name="log-out" size={16} />
-            {t("shell.logout_button")}
-          </DropdownMenu.Item>
-        </DropdownMenu.Content>
-      </DropdownMenu.Portal>
-    </DropdownMenu.Root>
+            {can("system.config.read") ? (
+              <DropdownMenu.Item onSelect={() => navigate("/system/config", { viewTransition: true })}>
+                <Icon name="settings" size={16} />
+                {t("shell.nav_config")}
+              </DropdownMenu.Item>
+            ) : null}
+            <DropdownMenu.Item onSelect={toggle}>
+              <Icon name={mode === "dark" ? "sun" : "moon"} size={16} />
+              {mode === "dark" ? t("theme.switch_to_light") : t("theme.switch_to_dark")}
+            </DropdownMenu.Item>
+            <DropdownMenu.Separator />
+            <DropdownMenu.Item tone="danger" onSelect={handleLogout}>
+              <Icon name="log-out" size={16} />
+              {t("shell.logout_button")}
+            </DropdownMenu.Item>
+          </DropdownMenu.Content>
+        </DropdownMenu.Portal>
+      </DropdownMenu.Root>
+      <AccountProfileModal
+        account={profile}
+        own
+        onSubmit={saveProfile}
+        onClose={() => setProfile(null)}
+      />
+    </>
   );
 }

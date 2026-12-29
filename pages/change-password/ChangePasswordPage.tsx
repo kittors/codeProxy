@@ -7,6 +7,7 @@ import { identityApi } from "@code-proxy/api-client";
 import {
   Button,
   Checkbox,
+  CurrentPasswordInput,
   PageBackground,
   TextInput,
   ThemeToggleButton,
@@ -14,11 +15,7 @@ import {
   useToast,
 } from "@code-proxy/ui";
 import { useAuth } from "@app/providers/AuthProvider";
-import {
-  CurrentPasswordInput,
-  resolvePasswordApiError,
-  validatePasswordField,
-} from "@features/password-policy";
+import { resolvePasswordApiError, validatePasswordField } from "@features/password-policy";
 import { PasswordChecklist } from "./PasswordChecklist";
 
 const NEW_PASSWORD_ERROR_ID = "change-password-new-error";

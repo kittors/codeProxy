@@ -1,5 +1,5 @@
-import { forwardRef, useState, type ComponentPropsWithoutRef } from "react";
-import { TextInput } from "@code-proxy/ui";
+import { forwardRef, useState } from "react";
+import { TextInput, type TextInputProps } from "./Input";
 
 /**
  * 改密时的「当前密码」框：打开时一定是空的，只有用户自己动手才会有内容。
@@ -10,10 +10,10 @@ import { TextInput } from "@code-proxy/ui";
  *
  * 聚焦不算动手：弹窗打开时会自动把焦点放进第一个框。用 Tab 切进来时，松开 Tab 的那一下就解锁。
  */
-export const CurrentPasswordInput = forwardRef<
-  HTMLInputElement,
-  ComponentPropsWithoutRef<typeof TextInput>
->(function CurrentPasswordInput({ onChange, onPointerDown, onKeyDown, onKeyUp, ...props }, ref) {
+export const CurrentPasswordInput = forwardRef<HTMLInputElement, TextInputProps>(function CurrentPasswordInput(
+  { onChange, onPointerDown, onKeyDown, onKeyUp, ...props },
+  ref,
+) {
   const [touched, setTouched] = useState(false);
   return (
     <TextInput
