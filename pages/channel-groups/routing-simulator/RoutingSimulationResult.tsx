@@ -285,9 +285,9 @@ function GroupSection({ group, nowMs }: { group: RoutingSimulationGroup; nowMs: 
         </div>
       ) : null}
       {candidates.length > 0 ? (
-        // 浅底框里的小表：不再套外框，按行收高，放不下时横向在表格里滚。
-        // 浅底框不设 --sn-backdrop，这里补上，表格的行底色、悬停色才和框一致。
-        <div className="mt-3 [--sn-backdrop:var(--sn-fill-subtle)]">
+        // 框里的小表：不再套外框，按行收高，放不下时横向在表格里滚。底色跟着外面的框（Surface
+        // 自己带 --sn-backdrop）；换成半透明色会在表格的几层底上叠成一块深灰。
+        <div className="mt-3">
           <DataGrid<RoutingSimulationCredential>
             frame={false}
             density="compact"

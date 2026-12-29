@@ -72,6 +72,25 @@ function checkLoaders(filePath) {
   }
 }
 
+/**
+ * 页面里不用系统图标：emoji 和 ✓ ✕ ★ ▶ 这类字形由系统字体来画，每台机器都不一样。
+ * 图标一律用 @code-proxy/ui/icons。⌘ 这类按键名不算图标；注释和测试不查。
+ */
+const SYSTEM_GLYPHS = /[\u{1F000}-\u{1FAFF}\u2600-\u27BF\u2B00-\u2BFF\u25A0-\u25FF\uFE0F]/u;
+
+function checkSystemGlyphs(filePath) {
+  if (filePath.includes("__tests__")) return;
+  const content = readFileSync(filePath, "utf8");
+  let start = 0;
+  for (const line of content.split("\n")) {
+    const glyph = /^\s*(\/\/|\/?\*|\{\/\*)/.test(line) ? null : SYSTEM_GLYPHS.exec(line);
+    if (glyph) {
+      report(filePath, content, start, `用了系统图标 ${glyph[0]}，请改用 @code-proxy/ui/icons 的图标`);
+    }
+    start += line.length + 1;
+  }
+}
+
 function walk(dirPath) {
   for (const entry of readdirSync(dirPath, { withFileTypes: true })) {
     if (entry.name === "node_modules" || entry.name === "dist" || entry.name.startsWith(".")) {
@@ -83,6 +102,9 @@ function walk(dirPath) {
     } else if (entry.name.endsWith(".ts") || entry.name.endsWith(".tsx")) {
       checkFile(fullPath);
       checkLoaders(fullPath);
+      checkSystemGlyphs(fullPath);
+    } else if (/\.(css|json)$/.test(entry.name)) {
+      checkSystemGlyphs(fullPath);
     }
   }
 }
@@ -99,4 +121,4 @@ if (violations.length > 0) {
   exit(1);
 }
 
-console.log("\n✅ Typography, radius and loading indicators are consistent.\n");
+console.log("\n✅ Typography, radius, loading indicators and icons are consistent.\n");
