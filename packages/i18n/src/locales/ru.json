@@ -9608,7 +9608,6 @@
       "requests": "запр.",
       "tokens": "ток."
     },
-    "left_percent": "Осталось {{percent}}%",
     "key_left": "ост. {{percent}}%",
     "period": {
       "5h": "5 часов",

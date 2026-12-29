@@ -421,12 +421,6 @@
 .dk-periods button[data-tone="out"] .dk-period-left {
   color: var(--dk-red-ink);
 }
-.dk-quota-percent {
-  color: var(--dk-ink2);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
 .dk-plan {
   display: flex;
   flex: 1 1 auto;

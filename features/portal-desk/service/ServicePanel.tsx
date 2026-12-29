@@ -1,8 +1,10 @@
-import { useId, useState, type CSSProperties } from "react";
+import { useId, useRef, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { formatDurationMs } from "@code-proxy/domain";
+import { ScrollFade } from "@code-proxy/ui";
 import { ChevronDown } from "@code-proxy/ui/icons";
 import { VendorMark } from "../shell/VendorMark";
+import { useIsPhone } from "../shell/useDeskSkin";
 import type {
   ServiceHour,
   ServicePool,
@@ -12,6 +14,7 @@ import type {
 } from "../data/serviceStatusApi";
 import { vendorTint } from "../shell/brand";
 import { formatClock, formatMoment, sentenceGap } from "../shell/deskTime";
+import { prefersReducedMotion } from "../shell/motion";
 import { LoadMeter } from "./LoadMeter";
 import {
   poolTone,
@@ -117,10 +120,12 @@ function VendorRow({
   vendor,
   open,
   onToggle,
+  onUnfolded,
 }: {
   vendor: ServiceVendor;
   open: boolean;
   onToggle: () => void;
+  onUnfolded: (row: HTMLElement) => void;
 }) {
   const { t, i18n } = useTranslation();
   const language = i18n.resolvedLanguage;
@@ -168,7 +173,16 @@ function VendorRow({
         </span>
         <ChevronDown size={16} aria-hidden="true" />
       </button>
-      <div className="dk-vendor-more" id={id} inert={!open}>
+      <div
+        className="dk-vendor-more"
+        id={id}
+        inert={!open}
+        onTransitionEnd={(event) => {
+          const { currentTarget: more, target, propertyName } = event;
+          if (open && target === more && propertyName === "grid-template-rows" && more.parentElement)
+            onUnfolded(more.parentElement);
+        }}
+      >
         <div>
           <p className="dk-vendor-facts">
             {vendor.success_rate === undefined
@@ -228,18 +242,38 @@ const LAMP: Record<ReturnType<typeof serviceHeadline>["kind"], ServiceState> = {
   "all-down": "down",
 };
 
+/** 名单上下两端各虚化多长。 */
+const FADE = 56;
+/** 展开的那家离名单两端至少留这么远，头尾不落在虚化里。 */
+const CLEAR = 40;
+
+/** 名单滚得动时，把刚展开的那家带进视野；只动名单，不动整页。 */
+function revealRow(list: HTMLElement | null, row: HTMLElement) {
+  if (!list || list.scrollHeight <= list.clientHeight) return;
+  const view = list.getBoundingClientRect();
+  const box = row.getBoundingClientRect();
+  const above = box.top - view.top - CLEAR;
+  const below = box.bottom - view.bottom + CLEAR;
+  const top = above < 0 ? above : Math.max(0, Math.min(below, above));
+  if (top) list.scrollBy({ top, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+}
+
 /**
  * 「现在能不能用」：一句结论、每家上游一行，点开看成功率、首字、近 24 小时和账号池剩余。
  * 有问题的那家默认展开——用户多半就是因为请求失败才来看的，不该让他自己找。
+ * 只有一家时没有可挑的，电脑上也直接展开；手机上收着，不把下面的内容推远。
  */
 export function ServicePanel({ status }: { status: ServiceStatus }) {
   const { t, i18n } = useTranslation();
+  const list = useRef<HTMLDivElement | null>(null);
+  const isPhone = useIsPhone();
   const vendors = sortVendors(status.vendors ?? []);
   const headline = serviceHeadline(status);
   const troubled =
     vendors.find((vendor) => vendor.state === "down" || vendor.state === "degraded")?.id ?? null;
+  const only = vendors.length === 1 && !isPhone ? vendors[0].id : null;
   const [picked, setPicked] = useState<string | null | undefined>(undefined);
-  const open = picked === undefined ? troubled : picked;
+  const open = picked === undefined ? (troubled ?? only) : picked;
   const names = headline.vendors
     .slice(0, 2)
     .map((id) => vendorName(id) ?? t("portal_desk.vendor_other"))
@@ -268,16 +302,21 @@ export function ServicePanel({ status }: { status: ServiceStatus }) {
       </header>
       {status.load_percent === undefined ? null : <LoadMeter percent={status.load_percent} />}
       {vendors.length > 0 ? (
-        <ul className="dk-vendors">
-          {vendors.map((vendor) => (
-            <VendorRow
-              key={vendor.id}
-              vendor={vendor}
-              open={open === vendor.id}
-              onToggle={() => setPicked(open === vendor.id ? null : vendor.id)}
-            />
-          ))}
-        </ul>
+        <div className="dk-vendor-list">
+          <ScrollFade ref={list} overlayScrollbar fadeSize={FADE} overscroll="chain">
+            <ul className="dk-vendors">
+              {vendors.map((vendor) => (
+                <VendorRow
+                  key={vendor.id}
+                  vendor={vendor}
+                  open={open === vendor.id}
+                  onToggle={() => setPicked(open === vendor.id ? null : vendor.id)}
+                  onUnfolded={(row) => revealRow(list.current, row)}
+                />
+              ))}
+            </ul>
+          </ScrollFade>
+        </div>
       ) : (
         <p className="dk-service-quiet">{t("portal_desk.no_vendors")}</p>
       )}

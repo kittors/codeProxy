@@ -23,7 +23,7 @@ const outOf = (value: number, low: number, high: number) =>
  * 让水面不从任何一行字上穿过：字被一条浪切成两截，颜色再对也读着费劲。
  *
  * 水面碰到大数字时，标题和数字一起沉到水下；水面碰到底下的小字时，小字浮到水面上方。
- * 两块字之间放不下时才动水面本身，最多差几像素，准确的数字就写在旁边。
+ * 两块字之间放不下时才动水面本身，最多差几像素，准确的数字就写在箱里。
  */
 export function placeWords(surface: number, main: WordBox, foot: WordBox | null): WordPlacement {
   const mainEnd = main.top + main.height;

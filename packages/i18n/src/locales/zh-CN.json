@@ -9717,7 +9717,6 @@
       "requests": "次",
       "tokens": "Token"
     },
-    "left_percent": "还剩 {{percent}}%",
     "key_left": "剩 {{percent}}%",
     "period": {
       "5h": "5 小时",
