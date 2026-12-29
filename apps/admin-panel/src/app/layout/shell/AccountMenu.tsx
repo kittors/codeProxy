@@ -1,13 +1,20 @@
-import { useState } from "react";
+import { Suspense, lazy, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Avatar, Icon } from "satin-ui/react";
 import { identityApi } from "@code-proxy/api-client";
 import { DropdownMenu, useTheme, useToast } from "@code-proxy/ui";
-import { AccountProfileModal, type AccountNames } from "@features/identity-rules";
+import type { AccountNames } from "@features/identity-rules";
 import { useOptionalAuth } from "@app/providers/AuthProvider";
 import { sidebarFadeClass, SidebarRowLabel } from "./sidebarRow";
 import { useAccountIdentity } from "./useShellNav";
+
+/** 很少有人点开，不放进入口包。 */
+const AccountProfileModal = lazy(() =>
+  import("@features/identity-rules/AccountProfileModal").then((mod) => ({
+    default: mod.AccountProfileModal,
+  })),
+);
 
 /**
  * Satin 账号头像：遵循 Satin 规范，摒弃单调文字字母头像，采用 `<Avatar />` 稳定几何预设头像
@@ -55,6 +62,7 @@ export function AccountMenu({
   const { notify } = useToast();
   const user = auth?.state.principal?.user;
   const [profile, setProfile] = useState<AccountNames | null>(null);
+  const [profileUsed, setProfileUsed] = useState(false);
   const saveProfile = async (changes: Partial<AccountNames> & { current_password?: string }) => {
     if (!user) return;
     await identityApi.updateOwnProfile({ ...changes, version: user.version });
@@ -119,7 +127,12 @@ export function AccountMenu({
             </div>
             <DropdownMenu.Separator />
             {user && auth?.state.principal?.account_profiles ? (
-              <DropdownMenu.Item onSelect={() => setProfile(user)}>
+              <DropdownMenu.Item
+                onSelect={() => {
+                  setProfileUsed(true);
+                  setProfile(user);
+                }}
+              >
                 <Icon name="user" size={16} />
                 {t("identity_admin.my_account")}
               </DropdownMenu.Item>
@@ -146,12 +159,16 @@ export function AccountMenu({
           </DropdownMenu.Content>
         </DropdownMenu.Portal>
       </DropdownMenu.Root>
-      <AccountProfileModal
-        account={profile}
-        own
-        onSubmit={saveProfile}
-        onClose={() => setProfile(null)}
-      />
+      {profileUsed ? (
+        <Suspense fallback={null}>
+          <AccountProfileModal
+            account={profile}
+            own
+            onSubmit={saveProfile}
+            onClose={() => setProfile(null)}
+          />
+        </Suspense>
+      ) : null}
     </>
   );
 }

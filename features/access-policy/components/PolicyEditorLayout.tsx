@@ -120,7 +120,7 @@ export function PolicyEditorLayout({
             panelId={panelId}
           />
           {related ? (
-            <div className="-mt-3.5 hidden px-3 pb-4 sm:block">
+            <div className="-mt-3 hidden px-3 pb-4 sm:block">
               <button
                 type="button"
                 onClick={related.onClick}
