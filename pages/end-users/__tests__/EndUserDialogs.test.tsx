@@ -28,6 +28,7 @@ const FULL: AccessPolicyCapabilities = {
   createWithProfile: true,
   ownedKeyAdmin: true,
   accessFreezes: false,
+  portalFeatures: false,
 };
 
 const alice: EndUser = normalizeEndUser({

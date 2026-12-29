@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
-import { Boxes, Gauge, ListFilter, Route, ShieldCheck, SlidersHorizontal, Tag } from "@code-proxy/ui/icons";
+import { Boxes, Gauge, LayoutGrid, ListFilter, Route, ShieldCheck, SlidersHorizontal, Tag } from "@code-proxy/ui/icons";
 import {
   LEGACY_PROFILE_CELLS,
   QUOTA_METRICS,
   QUOTA_WINDOWS,
   quotaCellKey,
   type AccessPolicyCapabilities,
+  type PortalFeatureSwitch,
   type QuotaCellKey,
 } from "@code-proxy/api-client";
 import {
@@ -32,6 +33,7 @@ import {
   type PolicyEditorSection,
 } from "@features/access-policy";
 import { AccessScopeFields } from "@features/api-key-restrictions";
+import { ProfilePortalSection } from "./ProfilePortalSection";
 import type { ProfileDraft } from "./profileDraft";
 
 const RATE_FIELDS = ["concurrencyLimit", "rpmLimit", "tpmLimit"] as const;
@@ -46,14 +48,14 @@ const PROFILE_CELLS: ReadonlySet<QuotaCellKey> = new Set(
   ),
 );
 
-type SectionId = "basics" | "limits" | "rules" | "routes" | "access" | "rate";
+type SectionId = "basics" | "limits" | "rules" | "routes" | "access" | "rate" | "portal";
 
 /**
- * 新增 / 编辑权限模板：额度矩阵、按模型规则、模型路由、访问范围、速率与系统提示词。
+ * 新增 / 编辑权限模板：额度矩阵、按模型规则、模型路由、访问范围、速率与系统提示词、门户功能。
  *
  * 模板是成批管理账号权限的入口：保存后同步到所有绑定它的账号（后端在一个事务里完成，
  * 并把超出新额度的 Key 子额度自动压低）。累计消费不在模板里——那是发给每个账号的额度。
- * 旧后端只显示它能保存的格子，没有规则与路由。
+ * 旧后端只显示它能保存的格子，没有规则、路由与门户功能。
  */
 export function PermissionProfileFormModal({
   open,
@@ -61,6 +63,7 @@ export function PermissionProfileFormModal({
   setDraft,
   saving,
   capabilities,
+  portalSwitches,
   catalog,
   boundCount,
   availableChannelGroups,
@@ -74,6 +77,8 @@ export function PermissionProfileFormModal({
   setDraft: Dispatch<SetStateAction<ProfileDraft>>;
   saving: boolean;
   capabilities: AccessPolicyCapabilities;
+  /** 门户设置里对所有人的开关，「门户功能」对照它显示。 */
+  portalSwitches: readonly PortalFeatureSwitch[];
   catalog: readonly ModelOption[];
   /** 当前绑定这个模板的账号数（保存会同步到它们）。 */
   boundCount: number;
@@ -311,6 +316,27 @@ export function PermissionProfileFormModal({
     },
   );
 
+  if (capabilities.portalFeatures) {
+    sections.push({
+      id: "portal",
+      group: "portal",
+      label: t("access_policy.section_portal"),
+      icon: <LayoutGrid />,
+      badge: (
+        <NavCountBadge count={draft.portal.own ? Object.keys(draft.portal.exceptions).length : 0} />
+      ),
+      title: t("access_policy.section_portal"),
+      description: t("access_policy.portal_desc"),
+      content: (
+        <ProfilePortalSection
+          value={draft.portal}
+          onChange={(portal) => setDraft((prev) => ({ ...prev, portal }))}
+          switches={portalSwitches}
+        />
+      ),
+    });
+  }
+
   const title = draft.id ? t("api_key_permissions_page.edit_config") : t("api_key_permissions_page.create_config");
 
   return (
@@ -334,6 +360,7 @@ export function PermissionProfileFormModal({
           { id: "quota", label: t("access_policy.group_quota") },
           { id: "model", label: t("access_policy.group_model") },
           { id: "access", label: t("access_policy.group_access") },
+          { id: "portal", label: t("access_policy.group_portal") },
         ]}
         sections={sections}
         value={section}

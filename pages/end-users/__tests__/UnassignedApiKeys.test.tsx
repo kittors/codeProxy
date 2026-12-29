@@ -15,7 +15,7 @@ import { EndUsersPage } from "../EndUsersPage";
 const mocks = vi.hoisted(() => ({
   listUsers: vi.fn(),
   listProfiles: vi.fn(
-    async (): Promise<ApiKeyPermissionProfileList> => ({ items: [], capabilities: {} as never }),
+    async (): Promise<ApiKeyPermissionProfileList> => ({ items: [], capabilities: {} as never, portalFeatures: [] }),
   ),
   listKeyEntries: vi.fn(),
   deleteKeyEntry: vi.fn(),
@@ -88,6 +88,7 @@ const fullCaps = {
   createWithProfile: true,
   ownedKeyAdmin: true,
   accessFreezes: false,
+  portalFeatures: false,
 };
 
 function makeEntries(): ApiKeyEntry[] {
@@ -143,7 +144,7 @@ describe("EndUsersPage unassigned API keys", () => {
     window.localStorage.clear();
     await i18n.changeLanguage("zh-CN");
     mocks.listUsers.mockResolvedValue({ items: [baseUser], capabilities: fullCaps });
-    mocks.listProfiles.mockResolvedValue({ items: [], capabilities: fullCaps });
+    mocks.listProfiles.mockResolvedValue({ items: [], capabilities: fullCaps, portalFeatures: [] });
     mocks.listKeyEntries.mockResolvedValue(makeEntries());
     mocks.deleteKeyEntry.mockResolvedValue({ status: "ok" });
   });

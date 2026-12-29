@@ -204,7 +204,12 @@ export { serviceStatusSettingsApi } from "./endpoints/service-status";
 export type * from "./endpoints/service-status";
 export { quotaResetsApi } from "./endpoints/quota-resets";
 export type * from "./endpoints/quota-resets";
-export { portalAccessApi } from "./endpoints/portal-access";
+export {
+  endUserPortalAccessApi,
+  portalAccessApi,
+  portalSwitchesApi,
+  SENSITIVE_WORDS_FEATURE,
+} from "./endpoints/portal-access";
 export type * from "./endpoints/portal-access";
 export { poolCapacityApi } from "./endpoints/poolCapacity";
 export type * from "./endpoints/poolCapacity";

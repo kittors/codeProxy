@@ -10,6 +10,7 @@ import {
 import {
   NO_ACCESS_POLICY_CAPABILITIES,
   type AccessPolicyCapabilities,
+  type PortalFeatureSwitch,
 } from "@code-proxy/api-client";
 import {
   Button,
@@ -43,12 +44,14 @@ import {
   draftToProfile,
   duplicateDraft,
   emptyDraft,
+  portalExceptionCount,
   readDraft,
   type ProfileDraft,
 } from "./profileDraft";
 
 function ScopeLine({ profile }: { profile: ApiKeyPermissionProfile }) {
   const { t } = useTranslation();
+  const portalExceptions = portalExceptionCount(profile);
   const parts = [
     profile["allowed-channel-groups"].length > 0
       ? t("access_policy.scope_groups", { count: profile["allowed-channel-groups"].length })
@@ -71,9 +74,11 @@ function ScopeLine({ profile }: { profile: ApiKeyPermissionProfile }) {
         })
       : null,
   ].filter(Boolean);
+  if (parts.length === 0) parts.push(t("access_policy.scope_unrestricted"));
+  if (portalExceptions > 0) parts.push(t("access_policy.scope_portal", { count: portalExceptions }));
   return (
     <p className="truncate text-xs text-sn-label3">
-      {parts.length > 0 ? parts.join(" · ") : t("access_policy.scope_unrestricted")}
+      {parts.join(" · ")}
     </p>
   );
 }
@@ -91,6 +96,7 @@ export function ApiKeyPermissionsPage() {
   const canWrite = useCan()("api_key_profiles.write");
   const [profiles, setProfiles] = useState<ApiKeyPermissionProfile[]>([]);
   const [capabilities, setCapabilities] = useState<AccessPolicyCapabilities>(NO_ACCESS_POLICY_CAPABILITIES);
+  const [portalSwitches, setPortalSwitches] = useState<PortalFeatureSwitch[]>([]);
   const [accounts, setAccounts] = useState<EndUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -117,6 +123,7 @@ export function ApiKeyPermissionsPage() {
       ]);
       setProfiles(profileList.items);
       setCapabilities(profileList.capabilities);
+      setPortalSwitches(profileList.portalFeatures);
       setAccounts(accountResponse.items);
     } catch (err: unknown) {
       notify({
@@ -175,6 +182,7 @@ export function ApiKeyPermissionsPage() {
       const result = await apiKeyPermissionProfilesApi.replace(nextProfiles, {
         syncAccounts: true,
         accessPolicy: capabilities.accessPolicy,
+        portalFeaturesOf: capabilities.portalFeatures ? profile.id : undefined,
       });
       setModalOpen(false);
       const capped = result.cappedCells.length || result.cappedKeys.length;
@@ -361,6 +369,7 @@ export function ApiKeyPermissionsPage() {
         setDraft={setDraft}
         saving={saving}
         capabilities={capabilities}
+        portalSwitches={portalSwitches}
         catalog={catalog}
         boundCount={editingBound}
         availableChannelGroups={availableChannelGroups}
@@ -384,7 +393,12 @@ export function ApiKeyPermissionsPage() {
             </span>
           ) : null
         }
-        consequences={[t("api_key_permissions_page.delete_consequence_accounts")]}
+        consequences={[
+          t("api_key_permissions_page.delete_consequence_accounts"),
+          ...(deleteTarget && portalExceptionCount(deleteTarget) > 0
+            ? [t("api_key_permissions_page.delete_consequence_portal")]
+            : []),
+        ]}
         confirmText={t("api_key_permissions_page.delete_confirm")}
         busy={saving}
         onConfirm={() => void handleDelete()}

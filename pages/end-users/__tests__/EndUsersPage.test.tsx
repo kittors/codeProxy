@@ -23,6 +23,7 @@ const FULL: AccessPolicyCapabilities = {
   createWithProfile: true,
   ownedKeyAdmin: true,
   accessFreezes: false,
+  portalFeatures: false,
 };
 
 const mocks = vi.hoisted(() => ({
@@ -35,7 +36,8 @@ const mocks = vi.hoisted(() => ({
   freezes: vi.fn(),
   freezeStrikes: vi.fn(),
   keyEntries: vi.fn(),
-  profiles: vi.fn(async (): Promise<ApiKeyPermissionProfileList> => ({ items: [], capabilities: {} as never })),
+  portalAccess: vi.fn(),
+  profiles: vi.fn(async (): Promise<ApiKeyPermissionProfileList> => ({ items: [], capabilities: {} as never, portalFeatures: [] })),
 }));
 
 // Permissions the signed-in admin lacks; a plain set, so a mock reset leaves it alone.
@@ -70,6 +72,7 @@ vi.mock("@code-proxy/api-client", async (importOriginal) => {
     ...actual,
     apiKeyPermissionProfilesApi: { ...actual.apiKeyPermissionProfilesApi, listDetailed: mocks.profiles },
     usageApi: { ...actual.usageApi, getUsageLogs: mocks.getUsageLogs },
+    endUserPortalAccessApi: { get: mocks.portalAccess },
     accessFreezesApi: { ...actual.accessFreezesApi, list: mocks.freezes, strikes: mocks.freezeStrikes },
     apiKeyEntriesApi: { ...actual.apiKeyEntriesApi, list: mocks.keyEntries },
     endUsersApi: {
@@ -204,7 +207,7 @@ describe("EndUsersPage", () => {
     mocks.freezeStrikes.mockResolvedValue([]);
     mocks.keyEntries.mockResolvedValue([]);
     mocks.list.mockResolvedValue({ items: users, capabilities: FULL });
-    mocks.profiles.mockResolvedValue({ items: [gold], capabilities: FULL });
+    mocks.profiles.mockResolvedValue({ items: [gold], capabilities: FULL, portalFeatures: [] });
     mocks.update.mockResolvedValue(users[0]);
     mocks.bindProfile.mockResolvedValue({ updated: 2 });
     mocks.resetPeriodSpending.mockResolvedValue({ status: "ok" });
@@ -222,6 +225,24 @@ describe("EndUsersPage", () => {
       "raw-today-cost": 175.5,
       "daily-spending-used": 28.25,
     });
+  });
+
+  test("an account's portal features are in its menu once the backend can tell them", async () => {
+    mocks.portalAccess.mockResolvedValue({ features: [], profile_id: "", profile_name: "" });
+    const { unmount } = renderPage();
+    await screen.findByText("Alice");
+    await userEvent.click(within(rowOf("Alice")).getByRole("button", { name: "More actions" }));
+    await screen.findByRole("menuitem", { name: "Reset password" });
+    expect(screen.queryByRole("menuitem", { name: "Portal features" })).toBeNull();
+    unmount();
+
+    mocks.list.mockResolvedValue({ items: users, capabilities: { ...FULL, portalFeatures: true } });
+    renderPage();
+    await screen.findByText("Alice");
+    await userEvent.click(within(rowOf("Alice")).getByRole("button", { name: "More actions" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Portal features" }));
+    expect(await screen.findByRole("dialog", { name: /Portal features of Alice/ })).toBeInTheDocument();
+    expect(mocks.portalAccess).toHaveBeenCalledWith("user-active");
   });
 
   test("one row reads the source, the tightest limits, model policy, spend and rate", async () => {

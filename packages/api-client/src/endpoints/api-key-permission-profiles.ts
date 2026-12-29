@@ -8,6 +8,7 @@ import {
 } from "./period-spending";
 import { apiClient } from "../client/client";
 import { isRecord } from "../client/response";
+import type { PortalFeatureSwitch } from "./portal-access";
 import {
   PROFILE_FORBIDDEN_CELLS,
   QUOTA_METRICS,
@@ -47,12 +48,19 @@ export interface ApiKeyPermissionProfile {
   "quota-limits": QuotaMatrix;
   "model-rules": ModelRule[];
   "model-routes": ModelRoute[];
+  /** 这个模板单独设置的门户功能（功能 → 给不给），没列出的跟随门户设置；旧后端没有这个字段。 */
+  "portal-features"?: Record<string, boolean>;
 }
 
 export interface ReplaceApiKeyPermissionProfilesOptions {
   syncAccounts?: boolean;
   /** 后端声明了 access-policy 时才提交矩阵、规则与路由。 */
   accessPolicy?: boolean;
+  /**
+   * 只提交这个模板的门户功能（后端声明了 portal-features 时才给）。整表保存会带上所有模板，别的模板
+   * 手里这份可能是旧的，不带这个字段后端就保留原样。
+   */
+  portalFeaturesOf?: string;
 }
 
 export interface ReplaceApiKeyPermissionProfilesResult {
@@ -64,6 +72,8 @@ export interface ReplaceApiKeyPermissionProfilesResult {
 export interface ApiKeyPermissionProfileList {
   items: ApiKeyPermissionProfile[];
   capabilities: AccessPolicyCapabilities;
+  /** 门户功能对所有人的开关，编辑模板时对照用；旧后端是空的。 */
+  portalFeatures: PortalFeatureSwitch[];
 }
 
 /** 清掉模板不拥有的格子（累计消费）。 */
@@ -76,6 +86,28 @@ const stripProfileForbiddenCells = (matrix: QuotaMatrix): QuotaMatrix => {
   }
   return out;
 };
+
+const normalizePortalExceptions = (value: unknown): Record<string, boolean> =>
+  isRecord(value)
+    ? Object.fromEntries(
+        Object.entries(value).filter((entry): entry is [string, boolean] => typeof entry[1] === "boolean"),
+      )
+    : {};
+
+const normalizePortalSwitches = (value: unknown): PortalFeatureSwitch[] =>
+  Array.isArray(value)
+    ? value.filter(isRecord).flatMap((item) =>
+        typeof item.id === "string"
+          ? [
+              {
+                id: item.id,
+                default: item.default === true,
+                ...(typeof item.requires === "string" && item.requires ? { requires: item.requires } : {}),
+              },
+            ]
+          : [],
+      )
+    : [];
 
 const normalizeString = (value: unknown): string => String(value ?? "").trim();
 
@@ -157,9 +189,12 @@ export function normalizeApiKeyPermissionProfiles(raw: unknown): ApiKeyPermissio
         ),
         "model-rules": normalizeModelRules(record["model-rules"]),
         "model-routes": normalizeModelRoutes(record["model-routes"]),
-      };
+        ...(isRecord(record["portal-features"])
+          ? { "portal-features": normalizePortalExceptions(record["portal-features"]) }
+          : {}),
+      } satisfies ApiKeyPermissionProfile;
     })
-    .filter((profile): profile is ApiKeyPermissionProfile => profile !== null);
+    .filter((profile) => profile !== null);
 }
 
 /**
@@ -168,7 +203,7 @@ export function normalizeApiKeyPermissionProfiles(raw: unknown): ApiKeyPermissio
  */
 export const serializeApiKeyPermissionProfile = (
   profile: ApiKeyPermissionProfile,
-  options: { accessPolicy?: boolean } = {},
+  options: { accessPolicy?: boolean; portalFeatures?: boolean } = {},
 ) => {
   const matrix = stripProfileForbiddenCells(
     profile["quota-limits"] ??
@@ -194,6 +229,7 @@ export const serializeApiKeyPermissionProfile = (
     "allowed-channels": normalizeStringList(profile["allowed-channels"]),
     "allowed-models": normalizeStringList(profile["allowed-models"]),
     "system-prompt": normalizeString(profile["system-prompt"]),
+    ...(options.portalFeatures ? { "portal-features": profile["portal-features"] ?? {} } : {}),
   };
   if (!options.accessPolicy) return base;
   return {
@@ -318,6 +354,7 @@ export const apiKeyPermissionProfilesApi = {
         record["api-key-permission-profiles"] ?? record.items ?? data,
       ),
       capabilities: readAccessPolicyCapabilities(record.capabilities),
+      portalFeatures: normalizePortalSwitches(record["portal-features"]),
     };
   },
 
@@ -326,7 +363,10 @@ export const apiKeyPermissionProfilesApi = {
     options: ReplaceApiKeyPermissionProfilesOptions = {},
   ): Promise<ReplaceApiKeyPermissionProfilesResult> {
     const items = profiles.map((profile) =>
-      serializeApiKeyPermissionProfile(profile, { accessPolicy: options.accessPolicy }),
+      serializeApiKeyPermissionProfile(profile, {
+        accessPolicy: options.accessPolicy,
+        portalFeatures: profile.id === options.portalFeaturesOf,
+      }),
     );
     const data = await apiClient.put<{
       applied_count?: unknown;

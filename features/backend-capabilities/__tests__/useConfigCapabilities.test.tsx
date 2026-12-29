@@ -70,6 +70,7 @@ describe("useConfigCapabilities", () => {
       billing: false,
       serviceStatus: false,
       portalAccess: false,
+      portalFeatures: false,
       quotaResets: false,
     });
   });
