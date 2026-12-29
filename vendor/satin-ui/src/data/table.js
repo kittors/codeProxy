@@ -503,7 +503,9 @@ export function mountTable(wrap, o0 = {}, emit) {
   if (o.maxHeight != null) { const v = px(o.maxHeight); if (wrap.style.getPropertyValue("--sn-tbl-max") !== v) wrap.style.setProperty("--sn-tbl-max", v); }
   // 表格内置封装 Satin 滚动区域：隐藏丑陋原生滚动条、启用细腻悬浮细条；横向锁死不回弹且不误触浏览器左右滑动返回；竖向滚到头停住不拉扯 sticky 表头；不加边缘渐隐免得表头和固定列被淡掉
   const scEl = $(".sn-tbl-sc", wrap);
-  const saInst = scEl ? scrollArea(scEl, { fade: "none", overscroll: "auto" }) : null;
+  // 例外：没有外框、又限了高的表，底边外面什么都没有，露半行就是硬切，只在底边渐隐（表头在顶上，不受影响；有合计行吸在底部时不加）
+  const saFade = () => (o.plain && !o.fill && o.maxHeight != null && !$(":scope > table > tfoot", scEl) ? "bottom" : "none");
+  const saInst = scEl ? scrollArea(scEl, { fade: saFade(), overscroll: "auto" }) : null;
   let pgCfg = normPageCfg(o.pagination), pgPage = pgCfg?.page ?? 1, pgSize = pgCfg?.pageSize ?? 10, pgInst = null, psInst = null, footEl = $(":scope > .sn-tbl-foot", wrap), pgTotalItems = 0;
   let table, thead, tbody, emptyRow, all, TR = new Map(), DTR = new Map();
   const detTimers = new Map(), detPainted = new Set();
@@ -906,10 +908,14 @@ export function mountTable(wrap, o0 = {}, emit) {
   const syncViewportMetrics = () => {
     if (!scEl) return;
     // 纯读阶段：先一次性读取所有几何属性，避免读写交错触发强制同步布局
-    const cw = scEl.clientWidth, ch = scEl.clientHeight, sw = scEl.scrollWidth, sh = scEl.scrollHeight, stTop = scEl.scrollTop;
+    const cw = scEl.clientWidth, ch = scEl.clientHeight, sh = scEl.scrollHeight, stTop = scEl.scrollTop;
+    // 横向溢出只看表格自己的宽度，不看 scrollWidth：无外框的表按这个标记决定首末列留不留内边距，
+    // 而格子里伸出去的装饰（排序按钮左右各 6px）留了内边距就不算溢出、不留又算溢出，
+    // 拿 scrollWidth 判断会每次滚动翻转一次，整列文字来回跳 12px
+    const tw = table.offsetWidth;
     const hh = thead?.offsetHeight || 40;
     const emptyH = o.fill ? Math.max(180, ch - hh) : 220;
-    const xOv = sw > cw + 1 ? "true" : "false";
+    const xOv = tw > cw + 1 ? "true" : "false";
     const yOv = sh > ch + 1 ? "true" : "false";
     const ySc = stTop > 1 ? "true" : "false";
     // 纯写阶段：仅在值确实发生变化时写入，且绝不在根 .sn-tbl-wrap 写高频变化的 --sn-tbl-vw
@@ -2289,6 +2295,7 @@ export function mountTable(wrap, o0 = {}, emit) {
       if (!!prev.rowDragDisabled !== !!o.rowDragDisabled) for (const g of $$("[data-row-grip]", tbody)) g.disabled = !!o.rowDragDisabled;
       if (prev.resizeMode !== o.resizeMode) { if (o.resizeMode === "single") wrap.dataset.resize = "single"; else delete wrap.dataset.resize; }
       if (prev.maxHeight !== o.maxHeight) { if (o.maxHeight != null) wrap.style.setProperty("--sn-tbl-max", px(o.maxHeight)); else wrap.style.removeProperty("--sn-tbl-max"); }
+      if (saInst && saInst.options.fade !== saFade()) saInst.set({ fade: saFade() });
       if (prev.label !== o.label) { if (o.label) table.setAttribute("aria-label", o.label); else table.removeAttribute("aria-label"); }
       if (prev.wrapClassName !== o.wrapClassName) {
         for (const c of String(prev.wrapClassName || "").split(/\s+/).filter(Boolean)) wrap.classList.remove(c);
