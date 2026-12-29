@@ -9876,7 +9876,7 @@
       "account-pools": "What share is left at each vendor, and when it comes back.",
       "reset-periods": "How much goes each day, and how much returns when.",
       "quota-resets": "Whether Codex refilled quotas early, or announced that it will.",
-      "manage-keys": "Create, change, rotate and delete their own keys. When off, they can only look and copy.",
+      "manage-keys": "Create, change, rotate and delete their own keys. When off, they can only look.",
       "sensitive-words": "Add words to their own requests. A match is blocked.",
       "privacy-masking": "See what was masked in their requests. Off only hides the record; masking goes on.",
       "billing": "Pick a plan and pay. Past orders stay visible."
