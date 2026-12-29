@@ -8,8 +8,8 @@ import {
 import {
   Button,
   Callout,
-  Card,
   Checkbox,
+  SectionHeader,
   Skeleton,
   StatusTag,
   Textarea,
@@ -23,8 +23,14 @@ type Saved = Pick<
 
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-/** 「公告」：写一句，点发布就挂到门户顶部，点撤下就没了。 */
-export function PortalNoticeCard({ canWrite }: { canWrite: boolean }) {
+/** 「公告」：写一句，点发布就挂到门户顶部，点撤下就没了。写的时候旁边的画面跟着变。 */
+export function PortalNoticeCard({
+  canWrite,
+  onPreview,
+}: {
+  canWrite: boolean;
+  onPreview?: (preview: { text: string; draft: boolean }) => void;
+}) {
   const { t, i18n } = useTranslation();
   const { notify } = useToast();
   const [saved, setSaved] = useState<Saved | null>(null);
@@ -64,6 +70,10 @@ export function PortalNoticeCard({ canWrite }: { canWrite: boolean }) {
   const canBeQuiet = changed && live && saved?.notice_edits === true;
   const publishedAt = live && saved?.notice_at ? Date.parse(saved.notice_at) : Number.NaN;
   const locked = !canWrite || busy !== null || !saved;
+
+  // 框里清空了但还没撤下的，用户看到的仍是挂着的那条。
+  const shown = changed ? notice : (saved?.notice ?? "");
+  useEffect(() => onPreview?.({ text: shown, draft: changed }), [onPreview, shown, changed]);
 
   useEffect(() => {
     if (!changed) return;
@@ -123,28 +133,29 @@ export function PortalNoticeCard({ canWrite }: { canWrite: boolean }) {
   };
 
   return (
-    <Card
-      title={t("portal_settings.notice.title")}
-      description={t("portal_settings.notice.desc")}
-      actions={
-        saved ? (
-          <StatusTag tone={live ? "ok" : "neutral"}>
-            {Number.isFinite(publishedAt)
-              ? t("portal_settings.notice.live_since", {
-                  time: new Intl.DateTimeFormat(i18n.resolvedLanguage, {
-                    month: "short",
-                    day: "numeric",
-                    hour: "2-digit",
-                    minute: "2-digit",
-                    hourCycle: "h23",
-                  }).format(publishedAt),
-                })
-              : t(live ? "portal_settings.notice.live" : "portal_settings.notice.none")}
-          </StatusTag>
-        ) : null
-      }
-    >
-      <div className="space-y-3">
+    <section>
+      <SectionHeader
+        title={t("portal_settings.notice.title")}
+        description={t("portal_settings.notice.desc")}
+        meta={
+          saved ? (
+            <StatusTag tone={live ? "ok" : "neutral"}>
+              {Number.isFinite(publishedAt)
+                ? t("portal_settings.notice.live_since", {
+                    time: new Intl.DateTimeFormat(i18n.resolvedLanguage, {
+                      month: "short",
+                      day: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                      hourCycle: "h23",
+                    }).format(publishedAt),
+                  })
+                : t(live ? "portal_settings.notice.live" : "portal_settings.notice.none")}
+            </StatusTag>
+          ) : null
+        }
+      />
+      <div className="mt-3 space-y-3">
         {error ? (
           <Callout
             tone="danger"
@@ -223,6 +234,6 @@ export function PortalNoticeCard({ canWrite }: { canWrite: boolean }) {
           </>
         ) : null}
       </div>
-    </Card>
+    </section>
   );
 }

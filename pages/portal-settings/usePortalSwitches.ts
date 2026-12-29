@@ -3,6 +3,7 @@ import {
   portalSwitchesApi,
   SENSITIVE_WORDS_FEATURE,
   wordPolicyApi,
+  type BillingMissingStep,
   type ConfigCapabilities,
   type PortalFeatureAccess,
 } from "@code-proxy/api-client";
@@ -100,5 +101,15 @@ export function usePortalSwitches(
     });
   };
 
-  return { features, words, wordsFailed, error, status, isOn, set, reload: load };
+  return { features, words, readWords, wordsFailed, error, status, isOn, set, reload: load };
+}
+
+export type PortalSwitchesState = ReturnType<typeof usePortalSwitches>;
+
+/** 充值还差哪一步。旧后端只说得出「没配好」，当成总开关没开。 */
+export function billingMissing(
+  features: readonly PortalFeatureAccess[] | null,
+): BillingMissingStep | undefined {
+  const billing = features?.find((feature) => feature.id === "billing");
+  return billing?.missing ?? (billing && !billing.ready ? "switch" : undefined);
 }

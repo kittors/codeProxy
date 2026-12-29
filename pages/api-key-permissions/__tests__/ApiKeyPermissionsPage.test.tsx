@@ -320,12 +320,14 @@ describe("ApiKeyPermissionsPage", () => {
       return Object.fromEntries(savedItems().map((item) => [item.id, item["portal-features"]]));
     };
     const toggle = (dialog: HTMLElement, name: string) => within(dialog).getByRole("switch", { name });
+    const picture = (dialog: HTMLElement) => within(dialog).getByRole("img", { name: /用户看到的门户/ });
 
     test("a template follows the portal settings until it is set by itself, and stores only what differs", async () => {
       const dialog = await edit("标准配置");
       expect(within(dialog).getByRole("radio", { name: /跟随门户设置/ })).toBeChecked();
-      expect(toggle(dialog, "自己管理 Key")).toBeChecked();
-      expect(toggle(dialog, "自己管理 Key")).toBeDisabled();
+      // 跟随时没有可拨的，只给看结果。
+      expect(within(dialog).queryByRole("switch")).toBeNull();
+      expect(picture(dialog)).toHaveAccessibleName(/能用：.*自己管理 Key.*看不到/);
 
       await userEvent.click(within(dialog).getByRole("radio", { name: /这个模板单独设置/ }));
       await userEvent.click(toggle(dialog, "自己管理 Key"));
@@ -341,16 +343,16 @@ describe("ApiKeyPermissionsPage", () => {
       expect(toggle(dialog, "充值续费")).toBeChecked();
       await userEvent.click(toggle(dialog, "服务状态"));
       const pools = toggle(dialog, "账号池还剩多少");
-      expect(pools).not.toBeChecked();
-      expect(pools).toBeDisabled();
-      expect(within(dialog).getByText("要先打开「服务状态」。")).toBeInTheDocument();
+      expect(pools.closest("[inert]")).not.toBeNull();
+      expect(within(dialog).getByText("打开后，还能选择公开：账号池还剩多少。")).toBeInTheDocument();
+      expect(picture(dialog)).toHaveAccessibleName(/看不到：服务状态、账号池还剩多少/);
       expect(await save(dialog)).toEqual({ standard: undefined, vip: { billing: true, "service-status": false } });
     });
 
     test("going back to the portal settings clears it, but only once it is saved", async () => {
       const dialog = await edit("VIP");
       await userEvent.click(within(dialog).getByRole("radio", { name: /跟随门户设置/ }));
-      expect(toggle(dialog, "充值续费")).not.toBeChecked();
+      expect(picture(dialog)).toHaveAccessibleName(/看不到：.*充值续费/);
       await userEvent.click(within(dialog).getByRole("radio", { name: /这个模板单独设置/ }));
       expect(toggle(dialog, "充值续费")).toBeChecked();
       await userEvent.click(within(dialog).getByRole("radio", { name: /跟随门户设置/ }));

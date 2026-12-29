@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { QuotaResetsOverview } from "@code-proxy/api-client";
+import { PortalFeatureNote } from "@features/portal-access";
 
 /** 「额度重置」那行的现状：账号池最近一次提前回满，和公开页面读得怎么样。 */
 export function ResetFeedLine({ feed }: { feed: QuotaResetsOverview }) {
@@ -27,22 +28,24 @@ export function ResetFeedLine({ feed }: { feed: QuotaResetsOverview }) {
   const failed = Boolean(
     feed.failed_at && (!checked || Date.parse(feed.failed_at) > Date.parse(checked)),
   );
+  // 读得好好的就不用说；没读到、还没开始读，才补一句。
   const news = !feed.reading
     ? t("portal_settings.feed.idle")
     : failed
       ? t("portal_settings.feed.failed", { time: at(feed.failed_at ?? "") })
       : checked
-        ? t("portal_settings.feed.checked", { time: at(checked) })
+        ? null
         : t("portal_settings.feed.pending");
   return (
-    <ul className="mt-2 space-y-1 rounded-lg bg-sn-subtle px-3 py-2 text-xs leading-5 text-sn-label2">
-      <li>{pool}</li>
-      <li
-        className={failed && feed.reading ? "text-amber-700 dark:text-amber-300" : undefined}
-        title={failed ? feed.error : undefined}
-      >
-        {news}
-      </li>
-    </ul>
+    <>
+      <PortalFeatureNote>{pool}</PortalFeatureNote>
+      {news ? (
+        <div title={failed ? feed.error : undefined}>
+          <PortalFeatureNote tone={failed && feed.reading ? "warn" : "muted"}>
+            {news}
+          </PortalFeatureNote>
+        </div>
+      ) : null}
+    </>
   );
 }

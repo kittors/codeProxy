@@ -6,5 +6,8 @@ export {
   PORTAL_FEATURE_GROUPS,
   type KnownPortalFeature,
 } from "./model";
+export { PortalFeatureList } from "./PortalFeatureList";
 export { PortalFeatureNote } from "./PortalFeatureNote";
-export { PortalFeatureRow, portalFeatureDescId } from "./PortalFeatureRow";
+export { portalFeatureDescId } from "./PortalFeatureRow";
+export { PortalScene, scenePageOf, type ScenePage, type SceneState } from "./PortalScene";
+export { useSceneFocus } from "./useSceneFocus";

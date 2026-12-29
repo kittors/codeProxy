@@ -1,14 +1,15 @@
-import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import type { PortalFeatureSwitch } from "@code-proxy/api-client";
 import { ChoiceCards, StatusTag, ToggleSwitch } from "@code-proxy/ui";
 import { Undo2 } from "@code-proxy/ui/icons";
 import {
   blockedBy,
-  groupPortalFeatures,
-  PortalFeatureNote,
-  PortalFeatureRow,
+  PortalFeatureList,
   portalFeatureDescId,
+  PortalScene,
+  useSceneFocus,
+  type KnownPortalFeature,
+  type SceneState,
 } from "@features/portal-access";
 import type { ProfilePortalDraft } from "./profileDraft";
 
@@ -31,10 +32,16 @@ export function ProfilePortalSection({
   switches: readonly PortalFeatureSwitch[];
 }) {
   const { t } = useTranslation();
-  const groups = useMemo(() => groupPortalFeatures(switches), [switches]);
   const exceptions = value.own ? value.exceptions : {};
   const defaultOf = (id: string) => switches.find((item) => item.id === id)?.default ?? false;
   const isOn = (id: string) => exceptions[id] ?? defaultOf(id);
+
+  const scene = useSceneFocus();
+  const stateOf = (id: KnownPortalFeature): SceneState => {
+    if (!switches.some((item) => item.id === id)) return "none";
+    return isOn(id) && blockedBy(switches, id, isOn) === null ? "on" : "off";
+  };
+  const picture = <PortalScene stateOf={stateOf} page={scene.page} lit={scene.lit} />;
 
   const set = (id: string, on: boolean) => {
     const { [id]: _previous, ...rest } = value.exceptions;
@@ -60,67 +67,53 @@ export function ProfilePortalSection({
           },
         ]}
       />
-      <div>
-        {groups.map((group) => (
-          <section
-            key={group.id}
-            aria-labelledby={`profile-portal-group-${group.id}`}
-            className="border-t border-sn-line pt-3 pb-1 first:border-t-0 first:pt-0"
-          >
-            <h5
-              id={`profile-portal-group-${group.id}`}
-              className="text-xs leading-5 font-medium text-sn-label3"
-            >
-              {t(`portal_features.group.${group.id}`)}
-            </h5>
-            <ul>
-              {group.features.map(({ id, item }) => {
-                const own = id in exceptions;
-                const parent = blockedBy(switches, id, isOn);
-                return (
-                  <PortalFeatureRow
-                    key={id}
-                    id={id}
-                    scope={SCOPE}
-                    nested={Boolean(item.requires)}
-                    badge={
-                      own ? (
-                        <StatusTag
-                          tone="need"
-                          dot={false}
-                          onClick={() => set(id, defaultOf(id))}
-                          title={t("access_policy.portal_follow_again")}
-                        >
-                          {t("access_policy.portal_own_tag")}
-                          <Undo2 size={12} aria-hidden="true" />
-                        </StatusTag>
-                      ) : null
-                    }
-                    notes={
-                      parent ? (
-                        <PortalFeatureNote>
-                          {t("portal_features.needs", {
-                            name: t(`portal_features.name.${parent}`),
-                          })}
-                        </PortalFeatureNote>
-                      ) : null
-                    }
-                    control={
-                      <ToggleSwitch
-                        checked={isOn(id) && !parent}
-                        disabled={!value.own || Boolean(parent)}
-                        onCheckedChange={(on) => set(id, on)}
-                        ariaLabel={t(`portal_features.name.${id}`)}
-                        aria-describedby={portalFeatureDescId(SCOPE, id)}
-                      />
-                    }
-                  />
-                );
-              })}
-            </ul>
-          </section>
-        ))}
-      </div>
+      {value.own ? (
+        <div className="grid gap-x-6 gap-y-4 sm:grid-cols-[minmax(0,1fr)_17rem]">
+          <PortalFeatureList
+            items={switches}
+            scope={SCOPE}
+            isOn={isOn}
+            onLook={scene.look}
+            badge={(id) =>
+              id in exceptions ? (
+                <StatusTag
+                  tone="need"
+                  dot={false}
+                  onClick={() => set(id, defaultOf(id))}
+                  title={t("access_policy.portal_follow_again")}
+                >
+                  {t("access_policy.portal_own_tag")}
+                  <Undo2 size={12} aria-hidden="true" />
+                </StatusTag>
+              ) : null
+            }
+            control={(id) => (
+              <ToggleSwitch
+                checked={isOn(id)}
+                onCheckedChange={(on) => {
+                  scene.show(id);
+                  set(id, on);
+                }}
+                ariaLabel={t(`portal_features.name.${id}`)}
+                aria-describedby={portalFeatureDescId(SCOPE, id)}
+              />
+            )}
+          />
+          <div className="max-sm:hidden">
+            <div className="sticky top-0 space-y-2">
+              {picture}
+              <p className="text-xs leading-5 text-sn-label3">
+                {t("portal_settings.scene_legend")}
+              </p>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="mx-auto max-w-lg space-y-2">
+          {picture}
+          <p className="text-xs leading-5 text-sn-label3">{t("portal_settings.scene_legend")}</p>
+        </div>
+      )}
       <p className="text-xs leading-5 text-sn-label3">
         {t("access_policy.portal_words_elsewhere")}
       </p>

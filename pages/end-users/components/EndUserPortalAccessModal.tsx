@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import {
   endUserPortalAccessApi,
-  SENSITIVE_WORDS_FEATURE,
   type EndUser,
   type EndUserPortalAccess,
   type EndUserPortalFeature,
@@ -16,8 +15,10 @@ import {
   isKnownPortalFeature,
   PORTAL_FEATURE_GROUPS,
   PortalFeatureNote,
-  PortalFeatureRow,
+  PortalScene,
+  useSceneFocus,
   type KnownPortalFeature,
+  type SceneState,
 } from "@features/portal-access";
 import { endUserLabel } from "../endUserForm";
 
@@ -61,43 +62,58 @@ export function EndUserPortalAccessModal({
   }, [userId]);
   useEffect(() => load(), [load]);
 
+  const scene = useSceneFocus();
   const byId = new Map(access?.features.map((feature) => [feature.id as string, feature]) ?? []);
 
-  const sourceNote = (feature: EndUserPortalFeature) => {
-    if (feature.source === "account") return t("end_users.portal_access.source_account");
-    if (feature.source === "profile") {
-      return t("end_users.portal_access.source_profile", { name: access?.profile_name });
-    }
-    return t("end_users.portal_access.source_tenant");
+  const visible = (feature: EndUserPortalFeature | undefined) =>
+    // 给了却还差一步的，用户眼下照样看不到。
+    Boolean(feature?.allowed && !feature.missing);
+
+  const stateOf = (id: KnownPortalFeature): SceneState => {
+    if (!access) return "off";
+    const feature = byId.get(id);
+    return feature ? (visible(feature) ? "on" : "off") : "none";
   };
 
-  const notes = (feature: EndUserPortalFeature) => {
+  /** 只写和大家不一样、或者看不到的原因；跟着门户设置的，最后统一说一句。 */
+  const reason = (feature: EndUserPortalFeature): ReactNode => {
     const parent = feature.blocked_by;
-    return (
-      <>
+    if (feature.missing) {
+      return (
         <PortalFeatureNote
-          to={
-            feature.id === SENSITIVE_WORDS_FEATURE && can("content_moderation.read")
-              ? "/access/content-moderation"
-              : undefined
-          }
+          tone="warn"
+          to={can("billing.read") ? BILLING_STEP_PATH[feature.missing] : undefined}
+          action={t(`portal_features.missing_action.${feature.missing}`)}
+        >
+          {t(`portal_features.missing.${feature.missing}`)}
+        </PortalFeatureNote>
+      );
+    }
+    if (parent && isKnownPortalFeature(parent)) {
+      return (
+        <PortalFeatureNote>
+          {t("end_users.portal_access.blocked", { name: t(`portal_features.name.${parent}`) })}
+        </PortalFeatureNote>
+      );
+    }
+    if (feature.source === "profile") {
+      return (
+        <PortalFeatureNote>
+          {t("end_users.portal_access.source_profile", { name: access?.profile_name })}
+        </PortalFeatureNote>
+      );
+    }
+    if (feature.source === "account") {
+      return (
+        <PortalFeatureNote
+          to={can("content_moderation.read") ? "/access/content-moderation" : undefined}
           action={t("end_users.portal_access.change_words")}
         >
-          {parent && isKnownPortalFeature(parent)
-            ? t("end_users.portal_access.blocked", { name: t(`portal_features.name.${parent}`) })
-            : sourceNote(feature)}
+          {t("end_users.portal_access.source_account")}
         </PortalFeatureNote>
-        {feature.missing ? (
-          <PortalFeatureNote
-            tone="warn"
-            to={can("billing.read") ? BILLING_STEP_PATH[feature.missing] : undefined}
-            action={t(`portal_features.missing_action.${feature.missing}`)}
-          >
-            {t(`portal_features.missing.${feature.missing}`)}
-          </PortalFeatureNote>
-        ) : null}
-      </>
-    );
+      );
+    }
+    return null;
   };
 
   return (
@@ -128,53 +144,67 @@ export function EndUserPortalAccessModal({
           {t("end_users.portal_access.load_failed")}: {error}
         </Callout>
       ) : (
-        <div aria-busy={!access || undefined}>
-          {groupPortalFeatures<{ id: string }>(access?.features ?? LOADING_ITEMS).map((group) => (
-            <section
-              key={group.id}
-              aria-labelledby={`user-portal-group-${group.id}`}
-              className="border-t border-sn-line pt-3 pb-1 first:border-t-0 first:pt-0"
-            >
-              <h4
-                id={`user-portal-group-${group.id}`}
-                className="text-xs leading-5 font-medium text-sn-label3"
-              >
-                {t(`portal_features.group.${group.id}`)}
-              </h4>
-              <ul>
-                {group.features.map(({ id }) => {
-                  const feature = byId.get(id);
-                  // 给了却还差一步的，用户眼下照样看不到。
-                  const visible = Boolean(feature?.allowed && !feature.missing);
-                  return (
-                    <PortalFeatureRow
-                      key={id}
-                      id={id}
-                      scope="user"
-                      brief
-                      notes={
-                        feature ? notes(feature) : <Skeleton className="mt-1.5 block h-3 w-32" />
-                      }
-                      control={
-                        feature ? (
-                          <StatusTag tone={visible ? "ok" : "neutral"}>
+        <div
+          className="grid gap-x-6 gap-y-4 sm:grid-cols-[minmax(0,1fr)_17rem]"
+          aria-busy={!access || undefined}
+        >
+          <div className="space-y-4">
+            {groupPortalFeatures<{ id: string }>(access?.features ?? LOADING_ITEMS).map((group) => (
+              <section key={group.id} aria-labelledby={`user-portal-group-${group.id}`}>
+                <h4
+                  id={`user-portal-group-${group.id}`}
+                  className="text-xs leading-5 font-medium text-sn-label3"
+                >
+                  {t(`portal_features.group.${group.id}`)}
+                </h4>
+                <ul>
+                  {group.features.map(({ id }) => {
+                    const feature = byId.get(id);
+                    const on = visible(feature);
+                    return (
+                      <li
+                        key={id}
+                        data-portal-feature={id}
+                        className="-mx-3 flex items-start justify-between gap-4 rounded-xl px-3 py-1.5 transition-colors hover:bg-sn-hover"
+                        onPointerEnter={() => scene.look(id)}
+                        onPointerLeave={() => scene.look(null)}
+                      >
+                        <div className="min-w-0">
+                          <p
+                            className={`text-sm leading-5 font-medium ${!feature || on ? "text-sn-label" : "text-sn-label3"}`}
+                          >
+                            {t(`portal_features.name.${id}`)}
+                          </p>
+                          {feature ? reason(feature) : null}
+                        </div>
+                        {feature ? (
+                          <StatusTag tone={on ? "ok" : "neutral"}>
                             {t(
-                              visible
+                              on
                                 ? "end_users.portal_access.allowed"
                                 : "end_users.portal_access.denied",
                             )}
                           </StatusTag>
                         ) : (
                           <Skeleton className="h-5 w-12" />
-                        )
-                      }
-                    />
-                  );
-                })}
-              </ul>
-            </section>
-          ))}
-          <p className="flex flex-wrap gap-x-4 gap-y-1 border-t border-sn-line pt-3 text-xs leading-5">
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ))}
+          </div>
+          <div className="max-sm:hidden">
+            <div className="sticky top-0 space-y-2">
+              <PortalScene stateOf={stateOf} page={scene.page} lit={scene.lit} />
+              <p className="text-xs leading-5 text-sn-label3">
+                {t("end_users.portal_access.scene_legend")}
+              </p>
+            </div>
+          </div>
+          <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs leading-5 sm:col-span-2">
+            <span className="text-sn-label3">{t("end_users.portal_access.rest_follows")}</span>
             {can("tenant_settings.read") ? (
               <Link className="sn-link" to="/access/portal-settings">
                 {t("end_users.portal_access.change_all")}

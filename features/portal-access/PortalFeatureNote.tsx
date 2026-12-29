@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 
-/** 一行提示，后面可以跟一个去处理它的入口。 */
+/** 一行提示，后面可以跟一个去处理它的入口；只有入口时，整句就是链接。 */
 export function PortalFeatureNote({
   tone = "muted",
   to,
@@ -11,7 +11,7 @@ export function PortalFeatureNote({
   tone?: "muted" | "warn";
   to?: string;
   action?: string;
-  children: ReactNode;
+  children?: ReactNode;
 }) {
   return (
     <p
@@ -20,8 +20,8 @@ export function PortalFeatureNote({
       {children}
       {to && action ? (
         <>
-          {" "}
-          <Link to={to} className="sn-link whitespace-nowrap">
+          {children ? " " : null}
+          <Link to={to} className="sn-link">
             {action}
           </Link>
         </>

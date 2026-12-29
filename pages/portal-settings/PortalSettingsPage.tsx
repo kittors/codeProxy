@@ -2,9 +2,8 @@ import { useTranslation } from "react-i18next";
 import { useCan } from "@app/providers/useCan";
 import { Button, Callout, DocsLink, PageHeader, Skeleton } from "@code-proxy/ui";
 import { useConfigCapabilities } from "@features/backend-capabilities";
-import { PortalAddressMenus } from "./PortalAddressMenus";
-import { PortalNoticeCard } from "./PortalNoticeCard";
-import { PortalSwitchesCard } from "./PortalSwitchesCard";
+import { PortalAddresses } from "./PortalAddresses";
+import { PortalBoard } from "./PortalBoard";
 
 /**
  * 门户设置只管所有人看到什么：一条公告、一组开关。
@@ -25,14 +24,13 @@ export function PortalSettingsPage() {
         title={t("shell.nav_portal_settings")}
         meta={<DocsLink page="admin/portal-settings" />}
         description={t("portal_settings.description")}
-        actions={<PortalAddressMenus />}
       />
       <div className="flex flex-col gap-4">
         {state.status === "loading" ? (
-          <>
-            <Skeleton className="block h-40 w-full" rounded="lg" />
-            <Skeleton className="block h-[36rem] w-full" rounded="lg" />
-          </>
+          <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(20rem,3fr)_minmax(0,5fr)]">
+            <Skeleton className="block h-[36rem] w-full max-lg:order-2" rounded="lg" />
+            <Skeleton className="block h-60 w-full lg:h-[30rem]" rounded="lg" />
+          </div>
         ) : null}
         {state.status === "error" ? (
           <Callout
@@ -51,9 +49,10 @@ export function PortalSettingsPage() {
         {capabilities && !supported ? (
           <Callout tone="info">{t("portal_settings.unsupported")}</Callout>
         ) : null}
-        {capabilities?.serviceStatus ? <PortalNoticeCard canWrite={canWrite} /> : null}
+        {/* 没有画面可挨着时，地址照样给：发给用户的就是它们。 */}
+        {state.status === "error" || (capabilities && !supported) ? <PortalAddresses /> : null}
         {capabilities && supported ? (
-          <PortalSwitchesCard capabilities={capabilities} canWrite={canWrite} />
+          <PortalBoard capabilities={capabilities} canWrite={canWrite} />
         ) : null}
       </div>
     </section>

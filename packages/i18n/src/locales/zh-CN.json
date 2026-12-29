@@ -4619,14 +4619,15 @@
       "follows_template": "用的是额度模板「{{name}}」。",
       "allowed": "能用",
       "denied": "看不到",
-      "source_tenant": "由门户设置决定",
       "source_profile": "由额度模板「{{name}}」单独设置",
       "source_account": "给这个用户单独设置的",
       "blocked": "「{{name}}」关着，所以看不到",
       "change_words": "去内容审核改",
       "change_all": "改所有人的：门户设置",
       "change_template": "改用同一个模板的人：额度模板",
-      "load_failed": "没读到这个用户的门户功能"
+      "load_failed": "没读到这个用户的门户功能",
+      "scene_legend": "虚线框是这个用户现在看不到的",
+      "rest_follows": "没写原因的，都跟着门户设置。"
     }
   },
   "apikey_lookup": {
@@ -9725,17 +9726,19 @@
     "unsupported": "当前后端还没有门户设置，升级后端后再来。",
     "address": {
       "copy": "复制地址",
-      "open": "看看用户看到的",
+      "open": "打开看看",
       "portal": "用户门户",
-      "portal_hint": "给有用户名和密码的人，要先登录",
+      "portal_hint": "有用户名和密码的人用",
       "key": "Key 查询",
-      "key_hint": "给手里只有 Key 的人，贴上就能看",
+      "key_hint": "手里只有 Key 的人用",
       "copied": "已复制「{{name}}」的地址，可以发给用户了",
-      "copy_failed": "没复制成功，地址是 {{url}}"
+      "copy_failed": "没复制成功，地址是 {{url}}",
+      "copy_named": "复制「{{name}}」的地址",
+      "open_named": "打开「{{name}}」"
     },
     "notice": {
       "title": "公告",
-      "desc": "显示在门户和 Key 查询页的顶部。用户点「知道了」后折成一行，换了新公告才会再摊开。",
+      "desc": "挂在门户最上面，用户点「知道了」就折成一行。",
       "placeholder": "例如：今晚 23:00 维护 10 分钟，期间请求会失败。",
       "live_since": "正在显示，{{time}} 发布",
       "live": "正在显示",
@@ -9749,16 +9752,15 @@
       "withdrawn": "公告已撤下"
     },
     "features_title": "门户里有什么",
-    "features_desc": "对所有用户生效，拨一下就存。",
+    "features_desc": "拨一下就生效。",
     "switch_saving": "正在保存…",
     "switch_saved": "已生效，用户刷新页面就能看到",
     "switch_failed": "没存上，已拨回原样：{{message}}",
-    "template_exceptions": "{{count}} 个额度模板单独设置了这一项。",
-    "see_templates": "去额度模板看",
-    "word_exceptions": "{{count}} 个用户单独设置了这一项。",
+    "template_exceptions": "{{count}} 个额度模板单独设置了这一项",
+    "word_exceptions": "{{count}} 个用户单独设置了这一项",
     "see_words": "去内容审核看",
     "words_failed": "没读到现在的设置。",
-    "exceptions_hint": "想让一部分人不一样，在他们用的额度模板里单独设置「门户功能」。",
+    "exceptions_hint": "想让一部分人不一样，在他们用的额度模板里设置「门户功能」。",
     "exceptions_old_backend": "额度模板的单独设置要升级后端后才能改，已经设置的照样有效。",
     "feed": {
       "wave": "账号池最近一次提前回满：{{time}}，{{count}}/{{total}} 个账号",
@@ -9766,20 +9768,15 @@
       "no_accounts": "没有 Codex 账号，用户只能看到官方消息",
       "idle": "有人能看之后，才开始读 Codex 雷达的公开页面",
       "pending": "正在读 Codex 雷达的公开页面",
-      "checked": "Codex 雷达的公开页面 {{time}} 读过",
       "failed": "{{time}} 没读到 Codex 雷达的公开页面，用户看到的是上一次的内容"
-    }
+    },
+    "scene_legend": "虚线框是用户现在看不到的"
   },
   "portal_features": {
     "group": {
       "usage": "用量页",
       "keys": "我的 Key",
       "pages": "单独的页面"
-    },
-    "group_desc": {
-      "usage": "用户打开门户，先看到的就是这一页。",
-      "keys": "用户看自己 Key 的那一页。",
-      "pages": "关掉后，菜单里就没有这一页。"
     },
     "name": {
       "service-status": "服务状态",
@@ -9792,16 +9789,15 @@
       "billing": "充值续费"
     },
     "desc": {
-      "service-status": "每家上游现在是否正常、过去 24 小时怎么样。看不到账号和渠道的名字、请求数和金额。",
-      "account-pools": "每家账号池还剩百分之几、什么时候恢复。",
-      "reset-periods": "每家账号池每天用掉多少、哪天回来多少。",
-      "quota-resets": "Codex 官方有没有提前回满额度、什么时候到的、有没有预告。",
-      "manage-keys": "新建、修改、更换、删除自己的 Key，用重置次数恢复额度。关掉后只能查看和复制。",
+      "service-status": "每家上游现在正不正常、过去 24 小时怎么样。不带账号名、渠道名和金额。",
+      "account-pools": "每家还剩百分之几、什么时候恢复。",
+      "reset-periods": "每天用掉多少、哪天回来多少。",
+      "quota-resets": "Codex 官方有没有提前回满额度、有没有预告。",
+      "manage-keys": "新建、修改、更换、删除自己的 Key。关掉后只能查看和复制。",
       "sensitive-words": "给自己的请求加敏感词，命中就拦下。",
-      "privacy-masking": "看自己的请求里哪些内容被遮住了。关掉只是不给看，遮盖照常进行。",
-      "billing": "看套餐、下单付款。已有的订单始终能查。"
+      "privacy-masking": "看自己的请求里遮住了什么。关掉只是不给看，遮盖照常进行。",
+      "billing": "看套餐、下单付款。已有的订单一直能查。"
     },
-    "needs": "要先打开「{{name}}」。",
     "missing": {
       "switch": "还没开通自助充值，用户现在看不到。",
       "channel": "还没有收款方式，用户现在没法付款。",
@@ -9813,7 +9809,12 @@
       "channel": "去添加收款方式",
       "plan": "去添加套餐",
       "binding": "去分配套餐"
-    }
+    },
+    "separator": "、",
+    "nothing": "没有",
+    "opens": "打开后，还能选择公开：{{names}}。",
+    "scene_label": "用户看到的门户。能用：{{on}}。看不到：{{off}}。",
+    "scene_new_key": "新建 Key"
   },
   "portal_desk": {
     "deck_label": "剩余额度",

@@ -57,7 +57,10 @@ describe("EndUserPortalAccessModal", () => {
     expect(within(pools).getByText(/“Service status” is off/)).toBeInTheDocument();
     const keys = await row("Manage their own keys");
     expect(within(keys).getByText("Available")).toBeInTheDocument();
-    expect(within(keys).getByText("Decided by the portal settings")).toBeInTheDocument();
+    // 跟着大家走的不逐条写，最后统一说一句。
+    expect(keys.querySelectorAll("p")).toHaveLength(1);
+    expect(screen.getByText(/the portal settings decide/)).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /do not see: .*Service status/ })).toBeInTheDocument();
     expect(
       within(await row("My sensitive words")).getByText(/Set for this user/),
     ).toBeInTheDocument();

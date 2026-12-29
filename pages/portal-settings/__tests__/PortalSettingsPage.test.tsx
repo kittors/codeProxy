@@ -70,7 +70,10 @@ const renderPage = () =>
   );
 
 const toggle = (name: string) => screen.findByRole("switch", { name });
-const row = async (name: string) => (await toggle(name)).closest("li")!;
+const row = async (name: string) =>
+  (await toggle(name)).closest<HTMLElement>("[data-portal-feature]")!;
+
+const picture = () => screen.getByRole("img", { name: /The portal as users see it/ });
 
 describe("PortalSettingsPage", () => {
   beforeEach(async () => {
@@ -131,20 +134,24 @@ describe("PortalSettingsPage", () => {
     renderPage();
     const status = await toggle("Service status");
     const pools = await toggle("What the account pools have left");
-    // 自己的开关是开的，但它属于还没打开的服务状态：用户看不到，也拨不动。
-    expect(pools).not.toBeChecked();
-    expect(pools).toBeDisabled();
+    // 它属于还没打开的服务状态：整个收起，只在上一级说打开后还有什么。
+    expect(pools.closest("[inert]")).not.toBeNull();
     expect(
-      within(await row("What the account pools have left")).getByText(
-        "Turn on “Service status” first.",
+      within(await row("Service status")).getByText(
+        "Once on, you can also publish: What the account pools have left.",
       ),
     ).toBeInTheDocument();
+    expect(picture()).toHaveAccessibleName(/do not see: Service status, /);
 
     await userEvent.click(status);
     expect(mocks.setSwitch).toHaveBeenCalledWith(expect.anything(), "service-status", true);
     expect(status).toBeChecked();
+    expect(pools.closest("[inert]")).toBeNull();
     expect(pools).toBeChecked();
-    expect(pools).toBeEnabled();
+    // 画面跟着变，充值还差一步，照样算看不到。
+    expect(picture()).toHaveAccessibleName(
+      /They have: Service status, What the account pools have left, .*do not see: .*Top up and renew/,
+    );
     expect(await screen.findByText(/In effect/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument();
   });
@@ -247,18 +254,37 @@ describe("PortalSettingsPage", () => {
     expect(await within(resets).findByText(/no Codex accounts/)).toBeInTheDocument();
   });
 
-  test("the two addresses are in the header, each with who it is for", async () => {
+  test("a notice shows in the picture while it is being written", async () => {
+    renderPage();
+    const box = await screen.findByRole("textbox", { name: "Notice" });
+    await userEvent.type(box, "Back at 23:10");
+    const letter = document.querySelector(".ps-letter .ps-real")!;
+    expect(letter).toHaveTextContent("Back at 23:10");
+    expect(letter).toHaveAttribute("data-draft");
+  });
+
+  test("looking at a feature turns the picture to its page", async () => {
+    renderPage();
+    await userEvent.hover(await row("Manage their own keys"));
+    await waitFor(() => expect(document.querySelector(".ps-keys")).toHaveAttribute("data-show"));
+    expect(document.querySelector('[data-scene="manage-keys"]')).toHaveAttribute("data-lit");
+    // 离开后停在原页，不跳回去。
+    await userEvent.unhover(await row("Manage their own keys"));
+    expect(document.querySelector("[data-lit]")).toBeNull();
+    expect(document.querySelector(".ps-keys")).toHaveAttribute("data-show");
+  });
+
+  test("the two addresses are next to the picture, each with who it is for", async () => {
     const user = userEvent.setup();
     const open = vi.spyOn(window, "open").mockReturnValue(null);
     renderPage();
-    await user.click(screen.getByRole("button", { name: "Copy address" }));
     await user.click(
-      await screen.findByRole("menuitem", { name: /User portal.*username and password/ }),
+      await screen.findByRole("button", { name: "Copy the address of User portal" }),
     );
     expect(await screen.findByText(/Copied the User portal address/)).toBeInTheDocument();
     expect(await navigator.clipboard.readText()).toBe(`${window.location.origin}/manage/portal`);
-    await user.click(screen.getByRole("button", { name: "See what users see" }));
-    await user.click(await screen.findByRole("menuitem", { name: /Key lookup/ }));
+    expect(screen.getByText("For people who only have a key")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Open Key lookup" }));
     expect(open).toHaveBeenCalledWith(
       `${window.location.origin}/manage/key`,
       "_blank",
@@ -271,7 +297,7 @@ describe("PortalSettingsPage", () => {
     mocks.getConfig.mockResolvedValue({ capabilities: {} });
     renderPage();
     expect(await screen.findByText(/no portal settings yet/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Copy address" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Copy the address of User portal/ })).toBeVisible();
     expect(screen.queryByRole("switch")).not.toBeInTheDocument();
     for (const call of [mocks.status, mocks.switches, mocks.words, mocks.feed])
       expect(call).not.toHaveBeenCalled();

@@ -4298,14 +4298,15 @@
       "follows_template": "Uses the quota template “{{name}}”.",
       "allowed": "Available",
       "denied": "Not shown",
-      "source_tenant": "Decided by the portal settings",
       "source_profile": "Set in the quota template “{{name}}”",
       "source_account": "Set for this user",
       "blocked": "“{{name}}” is off, so this is not shown either",
       "change_words": "Change it in Content Moderation",
       "change_all": "Change it for everybody: Portal Settings",
       "change_template": "Change it for people on the same template: Quota Templates",
-      "load_failed": "Could not read the portal features of this user"
+      "load_failed": "Could not read the portal features of this user",
+      "scene_legend": "Dashed boxes are what they do not see now",
+      "rest_follows": "Where no reason is given, the portal settings decide."
     }
   },
   "apikey_lookup": {
@@ -9806,17 +9807,19 @@
     "unsupported": "This backend has no portal settings yet. Upgrade it first.",
     "address": {
       "copy": "Copy address",
-      "open": "See what users see",
+      "open": "Open",
       "portal": "User portal",
-      "portal_hint": "For people with a username and password; they sign in",
+      "portal_hint": "For people with a username and password",
       "key": "Key lookup",
-      "key_hint": "For people who only have a key; they paste it",
+      "key_hint": "For people who only have a key",
       "copied": "Copied the {{name}} address. You can share it now",
-      "copy_failed": "Could not copy. The address is {{url}}"
+      "copy_failed": "Could not copy. The address is {{url}}",
+      "copy_named": "Copy the address of {{name}}",
+      "open_named": "Open {{name}}"
     },
     "notice": {
       "title": "Notice",
-      "desc": "Shown at the top of the portal and the key lookup page. It folds into one line after somebody presses Got it, and opens again only for a new notice.",
+      "desc": "Sits at the top of the portal. Got it folds it to one line.",
       "placeholder": "For example: maintenance tonight at 23:00 for 10 minutes. Requests will fail during that time.",
       "live_since": "Showing now, published {{time}}",
       "live": "Showing now",
@@ -9830,18 +9833,17 @@
       "withdrawn": "Notice taken down"
     },
     "features_title": "What the portal has",
-    "features_desc": "Applies to every user. A switch saves as soon as you flip it.",
+    "features_desc": "Takes effect as soon as you flip it.",
     "switch_saving": "Saving…",
     "switch_saved": "In effect. Users see it when they reload the page",
     "switch_failed": "Not saved, so the switch is back where it was: {{message}}",
-    "template_exceptions_one": "{{count}} quota template sets this one itself.",
-    "template_exceptions_other": "{{count}} quota templates set this one themselves.",
-    "see_templates": "See the templates",
-    "word_exceptions_one": "{{count}} user has a setting of their own here.",
-    "word_exceptions_other": "{{count}} users have settings of their own here.",
+    "template_exceptions_one": "{{count}} quota template sets this one itself",
+    "template_exceptions_other": "{{count}} quota templates set this one themselves",
+    "word_exceptions_one": "{{count}} user has a setting of their own here",
+    "word_exceptions_other": "{{count}} users have settings of their own here",
     "see_words": "See Content Moderation",
     "words_failed": "Could not read the current setting.",
-    "exceptions_hint": "To make it different for some people, set Portal features in the quota template they use.",
+    "exceptions_hint": "To treat some people differently, set Portal features in the quota template they use.",
     "exceptions_old_backend": "What a quota template sets itself can be changed once the backend is upgraded. What is set already keeps working.",
     "feed": {
       "wave_one": "Last early refill of the pool: {{time}}, {{count}} of {{total}} accounts",
@@ -9851,20 +9853,15 @@
       "no_accounts": "There are no Codex accounts, so people only see the official news",
       "idle": "The public page of Codex Radar is read once somebody may see it",
       "pending": "Reading the public page of Codex Radar",
-      "checked": "Public page of Codex Radar read {{time}}",
       "failed": "Could not read the public page of Codex Radar at {{time}}. People see what was read before"
-    }
+    },
+    "scene_legend": "Dashed boxes are what users do not see now"
   },
   "portal_features": {
     "group": {
       "usage": "Usage page",
       "keys": "My keys",
       "pages": "Pages of their own"
-    },
-    "group_desc": {
-      "usage": "The page people land on when they open the portal.",
-      "keys": "The page where people see their own keys.",
-      "pages": "Off takes the page out of the menu."
     },
     "name": {
       "service-status": "Service status",
@@ -9877,16 +9874,15 @@
       "billing": "Top up and renew"
     },
     "desc": {
-      "service-status": "Whether each upstream works now and how the last 24 hours went. Never the names of accounts or channels, request counts or amounts.",
-      "account-pools": "The percentage each account pool has left and when it comes back.",
-      "reset-periods": "How much of each pool goes every day and which day brings how much back.",
-      "quota-resets": "Whether Codex refilled quotas ahead of schedule, when it arrived, and what is announced.",
-      "manage-keys": "Create, edit, replace and delete their own keys, and use a reset to restore quota. When off, keys can only be viewed and copied.",
-      "sensitive-words": "Add sensitive words to their own requests. A match stops the request.",
-      "privacy-masking": "See what was masked in their own requests. Turning it off only hides the records; masking goes on.",
-      "billing": "See plans, order and pay. Existing orders can always be looked up."
+      "service-status": "Whether each upstream works now and how the last 24 hours went. No account names, channel names or amounts.",
+      "account-pools": "What share is left at each vendor, and when it comes back.",
+      "reset-periods": "How much goes each day, and how much returns when.",
+      "quota-resets": "Whether Codex refilled quotas early, or announced that it will.",
+      "manage-keys": "Create, change, rotate and delete their own keys. When off, they can only look and copy.",
+      "sensitive-words": "Add words to their own requests. A match is blocked.",
+      "privacy-masking": "See what was masked in their requests. Off only hides the record; masking goes on.",
+      "billing": "Pick a plan and pay. Past orders stay visible."
     },
-    "needs": "Turn on “{{name}}” first.",
     "missing": {
       "switch": "Self-service payment is not turned on yet, so nobody sees it.",
       "channel": "There is no way to pay yet, so nobody can.",
@@ -9898,7 +9894,12 @@
       "channel": "Add a way to pay",
       "plan": "Add a plan",
       "binding": "Assign a plan"
-    }
+    },
+    "separator": ", ",
+    "nothing": "nothing",
+    "opens": "Once on, you can also publish: {{names}}.",
+    "scene_label": "The portal as users see it. They have: {{on}}. They do not see: {{off}}.",
+    "scene_new_key": "New key"
   },
   "portal_desk": {
     "deck_label": "Remaining quota",

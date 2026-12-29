@@ -213,23 +213,40 @@ test("one switch for everybody, an exception in a template, and why one user doe
   await page.goto("/#/access/portal-settings");
 
   const toggle = (name: string) => page.getByRole("switch", { name, exact: true });
+  // 旁边那幅画：看得到的是实物，看不到的是虚线空位。
+  const inScene = (id: string) => page.locator(`[data-scene="${id}"]`).first();
+  // 归在它下面的几项收起来了，不再灰着摆一排。
+  const folded = (id: string) => page.locator(`[inert] [data-portal-feature="${id}"]`);
   await expect(toggle("自己管理 Key")).toBeChecked();
-  // 自己的开关开着，但服务状态没开：看不到，也拨不动。
-  await expect(toggle("账号池还剩多少")).not.toBeChecked();
-  await expect(toggle("账号池还剩多少")).toBeDisabled();
+  await expect(folded("account-pools")).toHaveCount(1);
+  await expect(page.getByText(/打开后，还能选择公开：账号池还剩多少/)).toBeVisible();
+  await expect(inScene("service-status")).not.toHaveAttribute("data-on");
   await shot(page, "settings");
 
   await toggle("服务状态").click();
+  await expect(folded("account-pools")).toHaveCount(0);
   await expect(toggle("账号池还剩多少")).toBeChecked();
+  await expect(inScene("service-status")).toHaveAttribute("data-on");
+  await expect(inScene("account-pools")).toHaveAttribute("data-on");
   await expect(page.getByText("已生效，用户刷新页面就能看到")).toBeVisible();
   expect(portal.writes).toEqual([
     { path: "/portal-access", body: { default: { "service-status": true } } },
   ]);
 
+  // 公告边写边出现在画面里，发布前是虚线边。
+  const letter = page.locator(".ps-letter .ps-real");
   await page.getByRole("textbox", { name: "公告" }).fill("今晚 23:00 维护 10 分钟");
+  await expect(letter).toHaveText("今晚 23:00 维护 10 分钟");
+  await expect(letter).toHaveAttribute("data-draft");
   await page.getByRole("button", { name: "发布" }).click();
   await expect(page.getByText(/^正在显示/)).toBeVisible();
+  await expect(letter).not.toHaveAttribute("data-draft");
   await shot(page, "settings-on");
+  // 看哪一项，画面就翻到它所在的那一页，并描一圈。
+  await page.locator('[data-portal-feature="manage-keys"]').hover();
+  await expect(page.locator(".ps-keys")).toHaveAttribute("data-show");
+  await expect(inScene("manage-keys")).toHaveAttribute("data-lit");
+  await shot(page, "settings-keys");
   await page.getByRole("button", { name: "撤下" }).click();
   await expect(page.getByText("现在没有公告")).toBeVisible();
 
@@ -237,11 +254,13 @@ test("one switch for everybody, an exception in a template, and why one user doe
   await page.getByRole("button", { name: "编辑「VIP 套餐」" }).click();
   await page.getByRole("tab", { name: /门户功能/ }).click();
   await expect(page.getByRole("radio", { name: /跟随门户设置/ })).toBeChecked();
-  await expect(toggle("服务状态")).toBeDisabled();
+  await expect(toggle("服务状态")).toHaveCount(0);
+  await expect(inScene("service-status")).toHaveAttribute("data-on");
   await shot(page, "template-follow");
   await page.getByRole("radio", { name: /这个模板单独设置/ }).click();
   await toggle("服务状态").click();
-  await expect(toggle("账号池还剩多少")).toBeDisabled();
+  await expect(folded("account-pools")).toHaveCount(1);
+  await expect(inScene("service-status")).not.toHaveAttribute("data-on");
   await shot(page, "template-own");
   await page.getByRole("button", { name: "保存" }).click();
   await expect(page.getByText(/门户功能 1 项单独设置/).first()).toBeVisible();
@@ -260,6 +279,7 @@ test("one switch for everybody, an exception in a template, and why one user doe
   await expect(row("service-status")).toContainText("由额度模板「VIP 套餐」单独设置");
   await expect(row("account-pools")).toContainText("「服务状态」关着，所以看不到");
   await expect(row("manage-keys")).toContainText("能用");
+  await expect(inScene("service-status")).not.toHaveAttribute("data-on");
   await shot(page, "user");
 });
 
