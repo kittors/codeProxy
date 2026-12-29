@@ -12,12 +12,13 @@ const display = (over: Partial<PortalDisplay> = {}): PortalDisplay => ({
   "request-costs": true,
   ...over,
 });
-const show = (shown?: PortalDisplay, today: number | null = 2.36) => {
+const show = (shown?: PortalDisplay, today: number | null = 2.36, shared = false) => {
   render(
     <QuotaTank
       readings={[]}
       spend={{ today, recentDaily: null }}
       display={shown}
+      shared={shared}
       service={null}
       loading={false}
       refreshing={false}
@@ -40,6 +41,12 @@ describe("QuotaTank without a quota to show", () => {
       expect(tank).toHaveTextContent("今天已用");
       document.body.innerHTML = "";
     }
+  });
+
+  test("a key drawing on its account's quota is not called unlimited", () => {
+    const tank = show(display(), 2.36, true);
+    expect(tank).toHaveTextContent("和账号里的其他 Key 共用额度");
+    expect(tank).not.toHaveTextContent("没有设置额度上限");
   });
 
   test("a withheld quota is not called unlimited", () => {

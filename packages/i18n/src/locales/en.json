@@ -10303,7 +10303,8 @@
     "quota_private": "Your quota is not shown",
     "usage_title": "Where it was used",
     "year_day_plain": "{{date}}: {{requests}} requests, {{tokens}} tokens",
-    "ledger_sum_plain": "{{total}} in total, {{rate}} succeeded"
+    "ledger_sum_plain": "{{total}} in total, {{rate}} succeeded",
+    "limit_shared": "This key has no limit of its own; it shares the account's quota with the other keys"
   },
   "filter_bar": {
     "all": "All",

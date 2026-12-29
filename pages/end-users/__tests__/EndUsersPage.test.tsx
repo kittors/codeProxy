@@ -451,6 +451,25 @@ describe("EndUsersPage", () => {
     expect(mocks.list).toHaveBeenCalledTimes(2);
   });
 
+  test("the editor's sidebar tells what each part is set to, and leads to the portal settings", async () => {
+    mocks.portalAccess.mockResolvedValue({ features: [], profile_id: "", profile_name: "" });
+    mocks.list.mockResolvedValue({
+      items: [normalizeEndUser({ ...users[2], pricing: { rate: 0.6 } })],
+      capabilities: { ...FULL, billingRates: true, portalSubjects: true },
+    });
+    renderPage();
+    await screen.findByText("Carol");
+    await userEvent.click(within(rowOf("Carol")).getByRole("button", { name: "Edit portal user" }));
+    const dialog = await screen.findByRole("dialog", { name: "Edit portal user" });
+    expect(within(dialog).getByRole("tab", { name: /^Quota.*\$100/ })).toBeInTheDocument();
+    expect(within(dialog).getByRole("tab", { name: /^Billing rate.*0\.6x/ })).toBeInTheDocument();
+
+    await userEvent.click(within(dialog).getByRole("button", { name: "Portal settings" }));
+    expect(await screen.findByRole("dialog", { name: /Portal settings of Carol/ })).toBeInTheDocument();
+    expect(mocks.portalAccess).toHaveBeenCalledWith("user-carol");
+    expect(mocks.update).not.toHaveBeenCalled();
+  });
+
   test("a rejected save keeps the editor open with the reason", async () => {
     mocks.update.mockRejectedValueOnce(new Error("boom"));
     renderPage();

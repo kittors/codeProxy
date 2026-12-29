@@ -10109,7 +10109,8 @@
     "quota_private": "Квота не показана",
     "usage_title": "На что ушли запросы",
     "year_day_plain": "{{date}}: {{requests}} запр., {{tokens}} ток.",
-    "ledger_sum_plain": "Всего {{total}}, успешно {{rate}}"
+    "ledger_sum_plain": "Всего {{total}}, успешно {{rate}}",
+    "limit_shared": "У этого ключа нет своего лимита: он делит квоту аккаунта с другими ключами"
   },
   "filter_bar": {
     "all": "Все",

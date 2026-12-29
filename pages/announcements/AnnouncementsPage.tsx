@@ -93,7 +93,11 @@ export function AnnouncementsPage() {
   }, [load, loadRecipients]);
   useInterval(() => void load(true), REFRESH_MS);
 
-  const items = useMemo(() => list?.items ?? [], [list]);
+  // 还看得到、还会出现的在前，已经结束的沉到后面；同一种里照后端给的顺序，新的在前。
+  const items = useMemo(
+    () => [...(list?.items ?? [])].sort((a, b) => STATUSES.indexOf(a.status) - STATUSES.indexOf(b.status)),
+    [list],
+  );
   const names = useMemo(
     () => ({
       accounts: new Map(recipients?.accounts.map((account) => [account.id, accountName(account)])),

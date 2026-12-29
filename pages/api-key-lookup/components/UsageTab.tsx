@@ -79,6 +79,7 @@ export function UsageTab({
             readings={readings}
             spend={spend}
             display={summary?.display}
+            shared={summary?.["quota-left"]?.some((item) => item.shared)}
             service={overallState(status)}
             loading={!quotaReady}
             refreshing={refreshing}

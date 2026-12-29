@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Boxes, Coins, Gauge, KeyRound, Layers, Tag } from "@code-proxy/ui/icons";
+import { Boxes, Coins, Gauge, KeyRound, Layers, LayoutGrid, Tag } from "@code-proxy/ui/icons";
 import {
   LEGACY_KEY_CELLS,
   emptyQuotaMatrix,
@@ -22,6 +22,7 @@ import { draftToPricing, pricingToDraft, validatePricingDraft, type PricingDraft
 import type { ModelOption } from "./ModelPatternInput";
 import { ProfilePicker, type PickableProfile } from "./ProfilePicker";
 import { ModelRulesEditor } from "./ModelRulesEditor";
+import { NavLimitsValue, NavRateValue } from "./NavValues";
 import { NavCountBadge, PolicyEditorLayout, type PolicyEditorSection } from "./PolicyEditorLayout";
 import { PricingEditor, type PricingBase } from "./PricingEditor";
 import { QuotaMatrixEditor } from "./QuotaMatrixEditor";
@@ -87,6 +88,7 @@ export function KeyPolicyModal({
   serverError,
   extraSection,
   beforeSubmit,
+  onOpenPortalAccess,
   onSubmit,
   onClose,
 }: {
@@ -119,6 +121,8 @@ export function KeyPolicyModal({
    * （那一段校验没过或写入失败，原因已经写在它里面），弹窗留在原地并切到那一段。
    */
   beforeSubmit?: () => Promise<boolean>;
+  /** 打开这把 Key 的门户设置；新建时、后端不支持时不给。 */
+  onOpenPortalAccess?: () => void;
   onSubmit: (value: KeyPolicyValue) => void;
   onClose: () => void;
 }) {
@@ -258,6 +262,7 @@ export function KeyPolicyModal({
       group: "policy",
       label: t("access_policy.section_limits"),
       icon: <Gauge />,
+      badge: <NavLimitsValue limits={form.policy.limits} />,
       invalid: invalidSections.has("limits"),
       title: limitsTitle,
       description: t(isTemplate ? "key_templates.limits_desc" : "access_policy.key_limits_desc"),
@@ -282,6 +287,7 @@ export function KeyPolicyModal({
       group: "policy",
       label: t("billing_rate.section"),
       icon: <Coins />,
+      badge: <NavRateValue pricing={form.pricing} base={pricingBase.pricing} />,
       invalid: invalidSections.has("pricing"),
       title: t("billing_rate.section"),
       description: t("billing_rate.key_desc"),
@@ -351,6 +357,11 @@ export function KeyPolicyModal({
         value={section}
         onChange={setSection}
         ariaLabel={isTemplate ? title : t("access_policy.key_editor_nav")}
+        related={
+          onOpenPortalAccess
+            ? { icon: <LayoutGrid />, label: t("end_users.portal_access_action"), onClick: onOpenPortalAccess }
+            : undefined
+        }
         sidebarNote={
           isTemplate
             ? t("key_templates.desc")

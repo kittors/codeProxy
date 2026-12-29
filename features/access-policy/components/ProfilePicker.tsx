@@ -1,9 +1,10 @@
 import { useRef, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Check, ShieldCheck, SlidersHorizontal } from "@code-proxy/ui/icons";
-import type { ModelRoute, ModelRule, QuotaMatrix } from "@code-proxy/api-client";
+import type { ModelRoute, ModelRule, Pricing, QuotaMatrix } from "@code-proxy/api-client";
 import { HUE_SOLID, HUE_TILE, cn } from "@code-proxy/ui";
 import { summarizePolicy } from "../model/policySummary";
+import { RateTag } from "./RateTag";
 
 export interface PickableProfile {
   id: string;
@@ -12,6 +13,7 @@ export interface PickableProfile {
   "model-rules": ModelRule[];
   /** Key 权限模板没有路由。 */
   "model-routes"?: ModelRoute[];
+  pricing?: Pricing;
 }
 
 /**
@@ -41,10 +43,11 @@ export function ProfilePicker({
   const { t } = useTranslation();
   const buttonsRef = useRef<Record<string, HTMLButtonElement | null>>({});
   const options = [
-    ...(own ? [{ id: "", name: own.name, hint: own.hint }] : []),
+    ...(own ? [{ id: "", name: own.name, hint: own.hint, pricing: undefined }] : []),
     ...profiles.map((profile) => ({
       id: profile.id,
       name: profile.name,
+      pricing: profile.pricing,
       hint: summarizePolicy(t, {
         limits: profile["quota-limits"],
         rules: profile["model-rules"],
@@ -102,7 +105,10 @@ export function ProfilePicker({
               <Icon size={16} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-semibold text-sn-label">{profile.name}</span>
+              <span className="flex min-w-0 items-center gap-1.5">
+                <span className="truncate text-sm font-semibold text-sn-label">{profile.name}</span>
+                <RateTag pricing={profile.pricing} />
+              </span>
               <span className="mt-0.5 block truncate text-xs text-sn-label3">{profile.hint}</span>
             </span>
             {typeof count === "number" ? (

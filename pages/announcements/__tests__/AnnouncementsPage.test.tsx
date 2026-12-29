@@ -115,6 +115,14 @@ describe("AnnouncementsPage", () => {
     expect(await rowOf("Body of a-over")).toHaveTextContent("Over");
   });
 
+  test("what people still get to see comes first, what is over goes last", async () => {
+    items = [items[2]!, items[1]!, items[0]!];
+    renderPage();
+    await rowOf("Maintenance tonight");
+    const bodies = screen.getAllByText(/^Body of a-/).map((node) => node.textContent);
+    expect(bodies).toEqual(["Body of a-live", "Body of a-later", "Body of a-over"]);
+  });
+
   test("publishes at once to everyone unless told otherwise", async () => {
     renderPage();
     await userEvent.click(await screen.findByRole("button", { name: "Write announcement" }));

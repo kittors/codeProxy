@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactElement } from "react";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, test, vi } from "vitest";
@@ -14,6 +14,8 @@ import {
   type PricingDraft,
 } from "../../model/pricingDraft";
 import { PricingEditor, type PricingBase } from "../PricingEditor";
+import { emptyMatrixDraft } from "../../model/policyDraft";
+import { NavLimitsValue, NavRateValue } from "../NavValues";
 import { RateTag } from "../RateTag";
 
 const draft = (pricing: Pricing) => pricingToDraft(pricing);
@@ -167,4 +169,39 @@ test("the tag is only there when something is not at cost, or it is somebody's o
   expect(screen.getByText("0.6x")).toBeInTheDocument();
   rerender(<RateTag pricing={{ "model-rates": [{ id: "c", models: ["claude-*"], rate: 2 }] }} />);
   expect(screen.getByText("Per-model rates")).toBeInTheDocument();
+});
+
+describe("what the editor's sidebar says next to a section", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("en");
+  });
+  const text = (node: ReactElement) => {
+    const { container, unmount } = render(node);
+    const said = container.textContent;
+    unmount();
+    return said;
+  };
+
+  test("the first limit and how many more there are; nothing when there is none", () => {
+    const limits = emptyMatrixDraft();
+    expect(text(<NavLimitsValue limits={limits} />)).toBe("");
+    limits.cost.day = "5";
+    expect(text(<NavLimitsValue limits={limits} />)).toMatch(/\$5$/);
+    limits.requests.month = "1K";
+    expect(text(<NavLimitsValue limits={limits} />)).toMatch(/\$5 \+1$/);
+  });
+
+  test("a total counts what the template gives on top", () => {
+    const limits = emptyMatrixDraft();
+    expect(text(<NavLimitsValue limits={limits} granted={3} />)).toMatch(/\$3$/);
+    limits.cost.lifetime = "10";
+    expect(text(<NavLimitsValue limits={limits} granted={3} />)).toMatch(/\$13$/);
+  });
+
+  test("the rate that applies: one's own, else the one above; at cost it says nothing", () => {
+    expect(text(<NavRateValue pricing={draft({})} />)).toBe("");
+    expect(text(<NavRateValue pricing={draft({})} base={{ rate: 0.6 }} />)).toBe("0.6x");
+    expect(text(<NavRateValue pricing={draft({ rate: 0.5 })} base={{ rate: 0.6 }} />)).toBe("0.5x");
+    expect(text(<NavRateValue pricing={draft({ rate: 1 })} base={{ rate: 0.6 }} />)).toBe("1x");
+  });
 });

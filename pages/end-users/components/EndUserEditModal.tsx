@@ -5,6 +5,7 @@ import {
   Boxes,
   Coins,
   Gauge,
+  LayoutGrid,
   ListFilter,
   Route,
   ShieldCheck,
@@ -38,6 +39,8 @@ import {
   ModelRoutesEditor,
   ModelRulesEditor,
   NavCountBadge,
+  NavLimitsValue,
+  NavRateValue,
   PolicyEditorLayout,
   PolicyTester,
   PricingEditor,
@@ -109,6 +112,7 @@ export function EndUserEditModal({
   onAccessScopeChange,
   saving,
   serverError,
+  onOpenPortalAccess,
   onSubmit,
   onClose,
 }: {
@@ -126,6 +130,8 @@ export function EndUserEditModal({
   onAccessScopeChange: (channels: string[], groups: string[]) => void;
   saving: boolean;
   serverError?: string;
+  /** 打开这个用户的门户设置；后端不支持就不给。 */
+  onOpenPortalAccess?: () => void;
   onSubmit: (body: EndUserUpdateBody) => void;
   onClose: () => void;
 }) {
@@ -442,6 +448,7 @@ export function EndUserEditModal({
       group: SECTION_GROUP.limits,
       label: t("access_policy.section_limits"),
       icon: <Gauge />,
+      badge: <NavLimitsValue limits={form.policy.limits} granted={granted} />,
       invalid: invalidSections.has("limits"),
       title: t("access_policy.account_limits_title"),
       description: t("access_policy.account_limits_desc"),
@@ -487,6 +494,7 @@ export function EndUserEditModal({
       group: SECTION_GROUP.pricing,
       label: t("billing_rate.section"),
       icon: <Coins />,
+      badge: <NavRateValue pricing={form.pricing} base={selectedProfile?.pricing} />,
       invalid: invalidSections.has("pricing"),
       title: t("billing_rate.section"),
       description: t(bound ? "billing_rate.account_bound_desc" : "billing_rate.account_desc"),
@@ -663,6 +671,11 @@ export function EndUserEditModal({
         value={section}
         onChange={(id) => setSection(id as SectionId)}
         ariaLabel={t("access_policy.account_editor_nav")}
+        related={
+          onOpenPortalAccess
+            ? { icon: <LayoutGrid />, label: t("end_users.portal_access_action"), onClick: onOpenPortalAccess }
+            : undefined
+        }
         sidebarNote={
           selectedProfile
             ? t("access_policy.footer_profile", { profile: selectedProfile.name })

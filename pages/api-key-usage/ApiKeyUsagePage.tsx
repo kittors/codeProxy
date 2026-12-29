@@ -502,6 +502,7 @@ export function ApiKeyUsagePage() {
                     readings={readings}
                     spend={spend}
                     display={summary?.display}
+                    shared={summary?.["quota-left"]?.some((item) => item.shared)}
                     service={keyFound === false ? "down" : overallState(status)}
                     loading={!quotaReady}
                     refreshing={loading || chartLoading}

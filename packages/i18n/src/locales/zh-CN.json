@@ -10212,7 +10212,8 @@
     "quota_private": "额度没有公开",
     "usage_title": "用在哪了",
     "year_day_plain": "{{date}}，{{requests}} 个请求，{{tokens}} Token",
-    "ledger_sum_plain": "共 {{total}} 次，{{rate}} 成功"
+    "ledger_sum_plain": "共 {{total}} 次，{{rate}} 成功",
+    "limit_shared": "这把 Key 没有单独的上限，和账号里的其他 Key 共用额度"
   },
   "filter_bar": {
     "all": "全部",

@@ -116,6 +116,7 @@ export function QuotaTank({
   readings,
   spend,
   display,
+  shared,
   service,
   loading,
   refreshing,
@@ -128,6 +129,8 @@ export function QuotaTank({
   spend: TankSpend;
   /** 哪些数字给看；旧后端没有，都给看。 */
   display?: PortalDisplay;
+  /** 查的 Key 自己没设上限，但和账号里的其他 Key 共用一份有上限的额度：不能说成「没有上限」。 */
+  shared?: boolean;
   service: ServiceState | null;
   /** 第一次读额度，还没有可显示的数。 */
   loading: boolean;
@@ -194,7 +197,9 @@ export function QuotaTank({
   // 只有一道额度时没有可切的，水箱下面就不摆东西：还剩多少，水位和箱里的字已经说清了。
   const hasBar = readings.length > 1 || Boolean(expiry) || Boolean(expiryAction);
 
-  const noQuota = t(withheld ? "portal_desk.quota_private" : "portal_desk.no_limit");
+  const noQuota = t(
+    withheld ? "portal_desk.quota_private" : shared ? "portal_desk.limit_shared" : "portal_desk.no_limit",
+  );
   /** 水上水下各画一遍，读屏只读水上那遍。 */
   const words = (submerged: boolean) =>
     loading ? (

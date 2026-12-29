@@ -93,6 +93,8 @@ export function EndUserKeysModal({
   const [resetTarget, setResetTarget] = useState<EndUserAPIKey | null>(null);
   const [resetError, setResetError] = useState("");
   const [portalKey, setPortalKey] = useState<PortalSubject | null>(null);
+  const openPortalAccess = (key: EndUserAPIKey) =>
+    setPortalKey({ kind: "key", id: key.id, name: key.name || t("api_keys_page.unnamed") });
   const [historyTarget, setHistoryTarget] = useState<EndUserAPIKey | null>(null);
   const [historyEvents, setHistoryEvents] = useState<ApiKeyDailySpendingResetEvent[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
@@ -420,12 +422,7 @@ export function EndUserKeysModal({
                     }
                   : {}),
                 onViewResetHistory: (key) => void openHistory(key),
-                ...(capabilities.portalSubjects
-                  ? {
-                      onPortalAccess: (key: EndUserAPIKey) =>
-                        setPortalKey({ kind: "key", id: key.id, name: key.name || t("api_keys_page.unnamed") }),
-                    }
-                  : {}),
+                ...(capabilities.portalSubjects ? { onPortalAccess: openPortalAccess } : {}),
               }}
             />
           </div>
@@ -463,6 +460,7 @@ export function EndUserKeysModal({
           existingNames={keys.filter((key) => key.id !== editing?.id).map((key) => key.name)}
           saving={saving}
           serverError={serverError}
+          onOpenPortalAccess={editing && capabilities.portalSubjects ? () => openPortalAccess(editing) : undefined}
           onSubmit={(value) => void submitKey(value)}
           onClose={() => setEditor(null)}
         />

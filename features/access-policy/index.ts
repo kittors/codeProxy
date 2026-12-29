@@ -80,6 +80,7 @@ export { PolicyTester } from "./components/PolicyTester";
 export { QuotaUsageCell, UnlimitedChip, measureQuotaColumnWidths } from "./components/QuotaUsageCell";
 export type { QuotaColumnSizing } from "./components/QuotaUsageCell";
 export { PolicyBadges } from "./components/PolicyBadges";
+export { NavLimitsValue, NavRateValue } from "./components/NavValues";
 export { NavCountBadge, PolicyEditorLayout } from "./components/PolicyEditorLayout";
 export type { PolicyEditorSection } from "./components/PolicyEditorLayout";
 export { useIssueText } from "./components/useIssueText";

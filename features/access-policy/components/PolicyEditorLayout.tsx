@@ -1,14 +1,22 @@
 import { useId, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { CircleAlert } from "@code-proxy/ui/icons";
-import { CountBadge, DialogIcon, NavList, useScrollFade, type NavListGroup } from "@code-proxy/ui";
+import { ChevronRight, CircleAlert } from "@code-proxy/ui/icons";
+import {
+  CountBadge,
+  DialogIcon,
+  NavList,
+  cn,
+  dialogToneClass,
+  useScrollFade,
+  type NavListGroup,
+} from "@code-proxy/ui";
 
 export interface PolicyEditorSection {
   id: string;
   group: string;
   label: string;
   icon: ReactNode;
-  /** 导航右侧的小标记（规则数、路由数……）。 */
+  /** 导航右侧的小标记（规则数、现在的额度和倍率……）。 */
   badge?: ReactNode;
   /** 这一段有待修改的错误：导航上显示红色提示图标。 */
   invalid?: boolean;
@@ -34,6 +42,7 @@ export function PolicyEditorLayout({
   value,
   onChange,
   ariaLabel,
+  related,
   sidebarNote,
   footerStart,
   footer,
@@ -47,6 +56,8 @@ export function PolicyEditorLayout({
   value: string;
   onChange: (id: string) => void;
   ariaLabel: string;
+  /** 同一个对象的另一张设置（门户设置）：接在导航后面，点了在上面另开一层，这里填的不丢。 */
+  related?: { icon: ReactNode; label: string; onClick: () => void };
   /** 侧栏底部的常驻说明（例如「跟随模板「Pro」」「保存后立即生效」）。 */
   sidebarNote?: ReactNode;
   /** 按钮左侧的辅助信息（服务端拒绝的原因）。 */
@@ -108,6 +119,26 @@ export function PolicyEditorLayout({
             idPrefix={idPrefix}
             panelId={panelId}
           />
+          {related ? (
+            <div className="-mt-3.5 hidden px-3 pb-4 sm:block">
+              <button
+                type="button"
+                onClick={related.onClick}
+                className="flex w-full items-center gap-2 rounded-xl px-2 py-2 text-left text-sm text-sn-label2 transition-colors hover:bg-sn-hover hover:text-sn-label"
+              >
+                <span
+                  className={cn(
+                    "grid h-7 w-7 shrink-0 place-items-center rounded-lg [&_svg:is(.lucide,.sn-ic)]:size-[16px]",
+                    dialogToneClass("auto", related.icon),
+                  )}
+                >
+                  {related.icon}
+                </span>
+                <span className="min-w-0 flex-1 truncate font-medium">{related.label}</span>
+                <ChevronRight size={14} aria-hidden="true" className="shrink-0 text-sn-label3" />
+              </button>
+            </div>
+          ) : null}
         </nav>
         {sidebarNote ? (
           <div className="hidden px-5 pb-5 pt-2 text-2xs leading-5 text-sn-label3 sm:block">{sidebarNote}</div>

@@ -119,6 +119,7 @@ export function EndUsersPage() {
   const [generatedReset, setGeneratedReset] = useState("");
   const [deleteUser, setDeleteUser] = useState<EndUser | null>(null);
   const [portalSubject, setPortalSubject] = useState<PortalSubject | null>(null);
+  const openPortalAccess = (user: EndUser) => setPortalSubject({ kind: "account", id: user.id, name: endUserLabel(user) });
   const [historyUser, setHistoryUser] = useState<EndUser | null>(null);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyEvents, setHistoryEvents] = useState<EndUserDailySpendingResetEvent[]>([]);
@@ -373,9 +374,7 @@ export function EndUsersPage() {
                 `/access/billing?tab=bindings&target_kind=end_user&target_id=${encodeURIComponent(user.id)}`,
               )
           : undefined,
-        onViewPortalAccess: capabilities.portalFeatures
-          ? (user) => setPortalSubject({ kind: "account", id: user.id, name: endUserLabel(user) })
-          : undefined,
+        onViewPortalAccess: capabilities.portalFeatures ? openPortalAccess : undefined,
         onViewUsage: viewUsage,
         onManageKeys: (user) => {
           ensurePolicyOptions();
@@ -679,6 +678,7 @@ export function EndUsersPage() {
         onAccessScopeChange={(channels, groups) => void loadModels(channels, groups)}
         saving={busy}
         serverError={editError}
+        onOpenPortalAccess={editUser && capabilities.portalSubjects ? () => openPortalAccess(editUser) : undefined}
         onSubmit={(body) => void onEdit(body)}
         onClose={() => setEditUser(null)}
       />
