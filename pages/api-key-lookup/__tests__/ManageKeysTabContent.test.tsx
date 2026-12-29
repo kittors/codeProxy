@@ -4,6 +4,7 @@ import { ThemeProvider, ToastProvider } from "@code-proxy/ui";
 import i18n from "@code-proxy/i18n";
 import { emptyQuotaMatrix, normalizeEndUser, normalizeEndUserAPIKey } from "@code-proxy/api-client";
 import { ManageKeysTabContent } from "../components/ManageKeysTabContent";
+import { NO_PORTAL_GRANTS } from "../portalGrants";
 
 const mocks = vi.hoisted(() => ({ attempts: vi.fn() }));
 
@@ -58,7 +59,7 @@ describe("ManageKeysTabContent", () => {
             t={t}
             keys={[key]}
             account={account}
-            accessPolicy
+            capabilities={{ accessPolicy: true, modelFallback: true }}
             onRefresh={vi.fn()}
             onCreate={vi.fn()}
             onRotate={vi.fn()}
@@ -92,8 +93,8 @@ describe("ManageKeysTabContent", () => {
             t={t}
             keys={[key]}
             account={account}
-            accessPolicy
-            figures={figures}
+            capabilities={{ accessPolicy: true, modelFallback: true }}
+            grants={{ ...NO_PORTAL_GRANTS, figures }}
             onRefresh={vi.fn()}
             onCreate={vi.fn()}
             onRotate={vi.fn()}
@@ -134,7 +135,7 @@ describe("ManageKeysTabContent", () => {
             t={t}
             keys={[key("laptop", false), key("old-box", true)]}
             account={null}
-            accessPolicy
+            capabilities={{ accessPolicy: true, modelFallback: true }}
             onRefresh={vi.fn()}
             onCreate={vi.fn()}
             onRotate={vi.fn()}
@@ -172,8 +173,8 @@ describe("ManageKeysTabContent", () => {
             t={t}
             keys={[row]}
             account={null}
-            accessPolicy
-            manageable={manageable}
+            capabilities={{ accessPolicy: true, modelFallback: true }}
+            grants={{ ...NO_PORTAL_GRANTS, manageKeys: manageable }}
             onRefresh={vi.fn()}
             onCreate={vi.fn()}
             onRotate={vi.fn()}

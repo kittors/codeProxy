@@ -27,6 +27,14 @@ describe("portal grants", () => {
     expect(portalGrantsOf({ features: { "quota-resets": false } }).quotaResets).toBe(false);
   });
 
+  test("limits on one's own keys are there unless withheld, templates only when given", () => {
+    expect(portalGrantsOf({ features: {} })).toMatchObject({ keyLimits: true, keyTemplates: false });
+    expect(portalGrantsOf({ features: { "key-limits": false, "key-templates": true } })).toMatchObject({
+      keyLimits: false,
+      keyTemplates: true,
+    });
+  });
+
   test("figures are shown until the administrator withholds them", () => {
     const figures = portalGrantsOf({ features: { "today-usage": true, "requests-left": false, balance: false } }).figures;
     expect(figures).toEqual({ today: true, requests: false, balance: false });

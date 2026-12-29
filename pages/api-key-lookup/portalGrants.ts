@@ -35,6 +35,10 @@ export interface PortalGrants {
   billing: boolean;
   /** 新建、修改、更换、删除自己的 Key。没有时仍能看到和复制。 */
   manageKeys: boolean;
+  /** 给自己的 Key 设额度和按模型规则。没有时由管理员定，自己只能新建、改名、更换、删除。 */
+  keyLimits: boolean;
+  /** 把 Key 的额度存成模板，几把 Key 共用。 */
+  keyTemplates: boolean;
   /** 看 Codex 额度重置的消息。 */
   quotaResets: boolean;
   /** 看账号池每天用掉多少、什么时候重置。 */
@@ -47,6 +51,8 @@ export const NO_PORTAL_GRANTS: PortalGrants = {
   privacyMasking: false,
   billing: false,
   manageKeys: true,
+  keyLimits: true,
+  keyTemplates: false,
   quotaResets: false,
   resetPeriods: false,
   figures: { today: true, requests: true, balance: true },
@@ -63,6 +69,8 @@ export const portalGrantsOf = (me: {
   privacyMasking: me.privacyMasking === true && me.features?.["privacy-masking"] !== false,
   billing: me.billingEnabled === true,
   manageKeys: me.features?.["manage-keys"] !== false,
+  keyLimits: me.features?.["key-limits"] !== false,
+  keyTemplates: me.features?.["key-templates"] === true,
   quotaResets: me.features?.["quota-resets"] === true,
   resetPeriods: me.features?.["reset-periods"] === true,
   figures: {

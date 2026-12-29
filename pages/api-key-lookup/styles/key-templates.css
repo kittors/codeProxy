@@ -1,0 +1,86 @@
+/* 「Key 模板」一栏：接在钥匙牌下面，比「我的 Key」低一级。 */
+.dk-tpls {
+  margin-top: 2.25rem;
+}
+.dk-tpls > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1rem;
+}
+.dk-tpls h4 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.75rem;
+  letter-spacing: -0.015em;
+}
+.dk-tpls p {
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+.dk-tpls > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: 1rem;
+}
+.dk-tpls > ul > li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem 1.125rem;
+}
+.dk-tpls > ul > li > .grid {
+  width: 100%;
+  row-gap: 0.875rem;
+}
+.dk-tpl-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+}
+.dk-tpl-head > strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+.dk-tpl-head > span {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin-right: -0.5rem;
+}
+/* 哪几把在用：色点和上面那把钥匙牌同色。 */
+.dk-tpl-users {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-top: auto;
+  color: var(--dk-ink3);
+}
+.dk-tpl-users > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--dk-ink2);
+}
+.dk-tpl-users i {
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--brand);
+}
+.dk-tpls-none {
+  padding: 1.25rem;
+  border-radius: var(--dk-r-card);
+  background: var(--dk-blue-soft);
+  color: var(--dk-ink2);
+}

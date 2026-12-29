@@ -7,7 +7,7 @@ import {
   type EndUserAPIKey,
 } from "@code-proxy/api-client";
 import { Button, DropdownMenu } from "@code-proxy/ui";
-import { KeyRound, MoreHorizontal, Pencil, RotateCcw, Trash2 } from "@code-proxy/ui/icons";
+import { KeyRound, Layers, MoreHorizontal, Pencil, RotateCcw, Trash2 } from "@code-proxy/ui/icons";
 import { PolicyBadges, QuotaUsageCell, resettableWindows } from "@features/access-policy";
 import { PeriodSpendingCell, formatQuotaUsdAmount } from "@features/period-spending";
 import { paletteTint } from "@features/portal-desk";
@@ -42,6 +42,7 @@ export function KeyTag({
   row,
   accessPolicy,
   manageable,
+  limitable,
   figures,
   busy,
   deletable,
@@ -55,6 +56,8 @@ export function KeyTag({
   accessPolicy: boolean;
   /** 能不能自己改、换、删；不能时整组按钮都不出现。 */
   manageable: boolean;
+  /** 额度是不是自己定；不是时只能改名，也不能重置用量。 */
+  limitable: boolean;
   /** 自己的哪几样数字给看。 */
   figures: PortalFigures;
   busy: boolean;
@@ -108,9 +111,15 @@ export function KeyTag({
           </div>
           {manageable ? (
             <div className="dk-tag-acts">
-              <Button size="sm" variant="ghost" disabled={busy} aria-label={t("api_keys_page.edit_key_quota")} onClick={onEdit}>
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={busy}
+                aria-label={t(limitable ? "api_keys_page.edit_key_quota" : "portal_desk.keys.rename")}
+                onClick={onEdit}
+              >
                 <Pencil size={14} />
-                <span>{t("common.edit")}</span>
+                <span>{t(limitable ? "common.edit" : "portal_desk.keys.rename_short")}</span>
               </Button>
               <DropdownMenu.Root>
                 <DropdownMenu.Trigger asChild>
@@ -120,10 +129,12 @@ export function KeyTag({
                 </DropdownMenu.Trigger>
                 <DropdownMenu.Portal>
                   <DropdownMenu.Content align="end" sideOffset={6} className="min-w-44">
-                    <DropdownMenu.Item disabled={!resettable} onSelect={onReset}>
-                      <RotateCcw size={16} />
-                      {t(resettable ? "api_keys_page.reset_period_spending" : "api_keys_page.reset_period_spending_disabled")}
-                    </DropdownMenu.Item>
+                    {limitable ? (
+                      <DropdownMenu.Item disabled={!resettable} onSelect={onReset}>
+                        <RotateCcw size={16} />
+                        {t(resettable ? "api_keys_page.reset_period_spending" : "api_keys_page.reset_period_spending_disabled")}
+                      </DropdownMenu.Item>
+                    ) : null}
                     <DropdownMenu.Item onSelect={onRotate}>
                       <KeyRound size={16} />
                       {t("end_users.rotate_key")}
@@ -154,6 +165,12 @@ export function KeyTag({
           </dl>
         ) : null}
         <div className="dk-tag-quota">
+          {row.template_name ? (
+            <p className="dk-tag-tpl">
+              <Layers size={14} aria-hidden="true" />
+              {t("key_templates.follows", { name: row.template_name })}
+            </p>
+          ) : null}
           {noLimit ? (
             <p>{t("portal_desk.keys.no_limit")}</p>
           ) : limits && isQuotaMatrixEmpty(limits) ? (

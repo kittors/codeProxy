@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Boxes, Coins, Gauge, KeyRound, Tag } from "@code-proxy/ui/icons";
+import { Boxes, Coins, Gauge, KeyRound, Layers, Tag } from "@code-proxy/ui/icons";
 import {
   LEGACY_KEY_CELLS,
   emptyQuotaMatrix,
@@ -9,7 +9,7 @@ import {
   type QuotaMatrix,
   type QuotaUsageView,
 } from "@code-proxy/api-client";
-import { Button, FormField, Modal, TextInput } from "@code-proxy/ui";
+import { Button, Callout, FormField, Modal, TextInput } from "@code-proxy/ui";
 import {
   draftToRules,
   matrixToDraft,
@@ -20,6 +20,7 @@ import {
 import { issueSection, validatePolicyDraft } from "../model/policyValidation";
 import { draftToPricing, pricingToDraft, validatePricingDraft, type PricingDraft } from "../model/pricingDraft";
 import type { ModelOption } from "./ModelPatternInput";
+import { ProfilePicker, type PickableProfile } from "./ProfilePicker";
 import { ModelRulesEditor } from "./ModelRulesEditor";
 import { NavCountBadge, PolicyEditorLayout, type PolicyEditorSection } from "./PolicyEditorLayout";
 import { PricingEditor, type PricingBase } from "./PricingEditor";
@@ -31,12 +32,15 @@ export interface KeyPolicyValue {
   rules: ModelRule[];
   /** Key 自己的倍率；没有给 pricingBase 时始终缺省。 */
   pricing?: Pricing;
+  /** 跟随的模板，空串是单独设置；没有给 templates 时始终缺省。跟随时 limits 和 rules 不作数。 */
+  templateId?: string;
 }
 
 interface KeyForm {
   name: string;
   policy: AccessPolicyDraft;
   pricing: PricingDraft;
+  templateId: string;
 }
 
 const toForm = (initial?: KeyPolicyValue): KeyForm => ({
@@ -47,6 +51,7 @@ const toForm = (initial?: KeyPolicyValue): KeyForm => ({
     routes: [],
   },
   pricing: pricingToDraft(initial?.pricing),
+  templateId: initial?.templateId ?? "",
 });
 
 /**
@@ -57,14 +62,20 @@ const toForm = (initial?: KeyPolicyValue): KeyForm => ({
  * 旧后端只认识美元四周期，其余格子与规则都不显示。给了 pricingBase 才有「计费倍率」：门户用户给自己
  * 建 Key 时没有这一段，也看不到倍率。
  *
+ * 给了 templates（门户用户自己的 Key 权限模板）时，先选跟随哪个模板还是单独设置；跟随时额度和规则
+ * 都来自模板，那两段不出现。purpose 为 template 时编辑的就是这样一个模板：内容一样，只是不属于某把 Key。
+ *
  * 页面可以在「策略」组末尾追加别的功能的一段（extraSection，例如循环保护），并在校验通过后、
  * 提交前先保存它（beforeSubmit）：那些段属于别的功能，由页面组装，这里不认识它们。
  */
 export function KeyPolicyModal({
   open,
   mode,
+  purpose = "key",
   subtitle,
   initial,
+  templates,
+  limitsNote,
   ceiling,
   allowedModels,
   pricingBase,
@@ -81,9 +92,14 @@ export function KeyPolicyModal({
 }: {
   open: boolean;
   mode: "create" | "edit";
+  purpose?: "key" | "template";
   /** 写在标题下面的对象（Key 所属的账号、正在编辑的 Key）。 */
   subtitle?: ReactNode;
   initial?: KeyPolicyValue;
+  /** 可以跟随的模板；一个都没有时不出现这一项。 */
+  templates?: readonly PickableProfile[];
+  /** 写在额度和规则上面的一句提醒（例如改了会影响哪些 Key）。 */
+  limitsNote?: ReactNode;
   /** 账号的生效额度（模板覆盖后）。 */
   ceiling: QuotaMatrix;
   /** 账号的生效模型白名单：降级模型必须在其中。 */
@@ -147,7 +163,8 @@ export function KeyPolicyModal({
     }),
     [allowedModels, capabilities.accessPolicy, ceiling, form.policy, form.pricing, pricingBase],
   );
-  const visibleIssues = submitted ? issues : {};
+  const following = Boolean(templates?.some((template) => template.id === form.templateId));
+  const visibleIssues = submitted && !following ? issues : {};
   const invalidSections = new Set(Object.keys(visibleIssues).map(issueSection));
 
   const submit = () => {
@@ -157,7 +174,7 @@ export function KeyPolicyModal({
       setSection("basics");
       return;
     }
-    const first = Object.keys(issues).map(issueSection).find(Boolean);
+    const first = following ? undefined : Object.keys(issues).map(issueSection).find(Boolean);
     if (first) {
       setSection(first);
       return;
@@ -167,6 +184,7 @@ export function KeyPolicyModal({
       limits: parseMatrixDraft(form.policy.limits).matrix,
       rules: capabilities.accessPolicy ? draftToRules(form.policy.rules) : [],
       ...(pricingBase ? { pricing: draftToPricing(form.pricing) } : {}),
+      ...(templates ? { templateId: following ? form.templateId : "" } : {}),
     };
     if (!beforeSubmit) {
       onSubmit(value);
@@ -186,6 +204,18 @@ export function KeyPolicyModal({
   const setPolicy = (patch: Partial<AccessPolicyDraft>) =>
     setForm((current) => ({ ...current, policy: { ...current.policy, ...patch } }));
 
+  const isTemplate = purpose === "template";
+  const nameLabel = t(isTemplate ? "key_templates.name" : "api_keys_page.form_name_label");
+  const limitsTitle = t(isTemplate ? "access_policy.section_limits" : "access_policy.key_limits_title");
+  const withNote = (content: ReactNode) =>
+    limitsNote ? (
+      <div className="space-y-4">
+        <Callout tone="info">{limitsNote}</Callout>
+        {content}
+      </div>
+    ) : (
+      content
+    );
   const sections: PolicyEditorSection[] = [
     {
       id: "basics",
@@ -194,28 +224,44 @@ export function KeyPolicyModal({
       icon: <Tag />,
       invalid: submitted && Boolean(nameIssue),
       title: t("access_policy.key_section_basics"),
-      description: t("api_keys_page.owned_key_name_hint"),
+      description: t(isTemplate ? "key_templates.name_hint" : "api_keys_page.owned_key_name_hint"),
       content: (
-        <FormField label={t("api_keys_page.form_name_label")} required error={submitted ? nameIssue : undefined}>
-          <TextInput
-            value={form.name}
-            onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))}
-            placeholder={t("api_keys_page.form_name_placeholder")}
-            aria-label={t("api_keys_page.form_name_label")}
-            aria-invalid={submitted && nameIssue ? true : undefined}
-          />
-        </FormField>
+        <div className="space-y-5">
+          <FormField label={nameLabel} required error={submitted ? nameIssue : undefined}>
+            <TextInput
+              value={form.name}
+              onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))}
+              placeholder={t(isTemplate ? "key_templates.name_placeholder" : "api_keys_page.form_name_placeholder")}
+              aria-label={nameLabel}
+              aria-invalid={submitted && nameIssue ? true : undefined}
+              maxLength={isTemplate ? 60 : undefined}
+            />
+          </FormField>
+          {templates && templates.length > 0 ? (
+            <FormField label={t("key_templates.choose")} description={t("key_templates.choose_hint")}>
+              <ProfilePicker
+                profiles={templates}
+                value={following ? form.templateId : ""}
+                onChange={(templateId) => setForm((current) => ({ ...current, templateId }))}
+                own={{ name: t("key_templates.own"), hint: t("key_templates.own_hint") }}
+                ariaLabel={t("key_templates.choose")}
+              />
+            </FormField>
+          ) : null}
+        </div>
       ),
     },
-    {
+  ];
+  if (!following) {
+    sections.push({
       id: "limits",
       group: "policy",
       label: t("access_policy.section_limits"),
       icon: <Gauge />,
       invalid: invalidSections.has("limits"),
-      title: t("access_policy.key_limits_title"),
-      description: t("access_policy.key_limits_desc"),
-      content: (
+      title: limitsTitle,
+      description: t(isTemplate ? "key_templates.limits_desc" : "access_policy.key_limits_desc"),
+      content: withNote(
         <QuotaMatrixEditor
           value={form.policy.limits}
           onChange={(limits) => setPolicy({ limits })}
@@ -225,11 +271,11 @@ export function KeyPolicyModal({
           inFlight={usage?.["in-flight"]}
           issues={visibleIssues}
           idPrefix={`key-${mode}-limits`}
-          label={t("access_policy.key_limits_title")}
-        />
+          label={limitsTitle}
+        />,
       ),
-    },
-  ];
+    });
+  }
   if (pricingBase) {
     sections.push({
       id: "pricing",
@@ -251,7 +297,7 @@ export function KeyPolicyModal({
       ),
     });
   }
-  if (capabilities.accessPolicy) {
+  if (capabilities.accessPolicy && !following) {
     sections.push({
       id: "rules",
       group: "policy",
@@ -260,8 +306,8 @@ export function KeyPolicyModal({
       badge: <NavCountBadge count={form.policy.rules.length} />,
       invalid: invalidSections.has("rules"),
       title: t("access_policy.section_rules"),
-      description: t("access_policy.key_rules_desc"),
-      content: (
+      description: t(isTemplate ? "key_templates.rules_desc" : "access_policy.key_rules_desc"),
+      content: withNote(
         <ModelRulesEditor
           value={form.policy.rules}
           onChange={(rules) => setPolicy({ rules })}
@@ -270,14 +316,16 @@ export function KeyPolicyModal({
           usage={usage}
           allowFallback={capabilities.modelFallback}
           idPrefix={`key-${mode}`}
-        />
+        />,
       ),
     });
   }
 
   if (extraSection) sections.push({ ...extraSection, group: "policy" });
 
-  const title = mode === "create" ? t("api_keys_page.create_key") : t("api_keys_page.edit_key_quota");
+  const title = isTemplate
+    ? t(mode === "create" ? "key_templates.create" : "key_templates.edit")
+    : t(mode === "create" ? "api_keys_page.create_key" : "api_keys_page.edit_key_quota");
 
   return (
     <Modal
@@ -292,19 +340,21 @@ export function KeyPolicyModal({
       onSubmitShortcut={submit}
     >
       <PolicyEditorLayout
-        icon={<KeyRound />}
+        icon={isTemplate ? <Layers /> : <KeyRound />}
         title={title}
         subtitle={subtitle}
         groups={[
-          { id: "key", label: t("access_policy.group_key") },
+          { id: "key", label: t(isTemplate ? "access_policy.group_profile" : "access_policy.group_key") },
           { id: "policy", label: t("access_policy.group_policy") },
         ]}
         sections={sections}
         value={section}
         onChange={setSection}
-        ariaLabel={t("access_policy.key_editor_nav")}
+        ariaLabel={isTemplate ? title : t("access_policy.key_editor_nav")}
         sidebarNote={
-          mode === "create" ? t("api_keys_page.owned_key_create_desc") : t("api_keys_page.owned_key_edit_desc")
+          isTemplate
+            ? t("key_templates.desc")
+            : t(mode === "create" ? "api_keys_page.owned_key_create_desc" : "api_keys_page.owned_key_edit_desc")
         }
         footerStart={
           serverError ? (

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useCan } from "@app/providers/useCan";
-import { CalendarClock, Plus, QrCode, RefreshCw, RotateCw, Trash2 } from "@code-proxy/ui/icons";
+import { CalendarClock, Layers, Plus, QrCode, RefreshCw, RotateCw, Trash2 } from "@code-proxy/ui/icons";
 import {
   effectiveQuotaLimits,
   endUsersApi,
@@ -374,7 +374,17 @@ export function EndUserKeysModal({
               compact
               quotaLabel={policyCaps ? t("access_policy.col_quota") : undefined}
               canDelete={() => keys.length > 1}
-              renderNameTag={(row) => (isPricingEmpty(row.pricing) ? null : <RateTag pricing={row.pricing} explicit />)}
+              renderNameTag={(row) => (
+                <>
+                  {row.template_name ? (
+                    <Tag size="compact" title={t("key_templates.follows_user", { name: row.template_name })}>
+                      <Layers size={12} aria-hidden="true" />
+                      <span className="max-w-32 truncate">{row.template_name}</span>
+                    </Tag>
+                  ) : null}
+                  {isPricingEmpty(row.pricing) ? null : <RateTag pricing={row.pricing} explicit />}
+                </>
+              )}
               copyOnDemand
               renderQuota={
                 policyCaps
@@ -438,6 +448,9 @@ export function EndUserKeysModal({
                   pricing: editing.pricing,
                 }
               : undefined
+          }
+          limitsNote={
+            editing?.template_name ? t("key_templates.admin_note", { name: editing.template_name }) : undefined
           }
           ceiling={effectiveQuotaLimits(user)}
           pricingBase={

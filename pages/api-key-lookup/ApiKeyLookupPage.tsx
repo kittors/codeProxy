@@ -1007,9 +1007,9 @@ export function ApiKeyLookupPage() {
                 loading={portalKeysLoading}
                 onRefresh={() => void syncPortalKeys()}
                 account={portalUser}
-                accessPolicy={portalCaps.accessPolicy}
-                manageable={portalGrants.manageKeys}
-                figures={portalGrants.figures}
+                capabilities={portalCaps}
+                catalog={portalModelCatalog}
+                grants={portalGrants}
                 onCreate={() => setKeyEditor({ mode: "create" })}
                 onRotate={rotateOwnedKey}
                 onEdit={(key) => setKeyEditor({ mode: "edit", key })}
@@ -1109,7 +1109,7 @@ export function ApiKeyLookupPage() {
         account={portalUser}
         keys={portalKeys}
         capabilities={portalCaps}
-        figures={portalGrants.figures}
+        grants={portalGrants}
         catalog={portalModelCatalog}
         busy={portalKeysBusy}
         onBusyChange={setPortalKeysBusy}

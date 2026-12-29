@@ -13,6 +13,8 @@ export type PortalFeature =
   | "reset-periods"
   | "quota-resets"
   | "manage-keys"
+  | "key-limits"
+  | "key-templates"
   | "privacy-masking"
   | "billing";
 

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { LogoMark, VendorIcon } from "@code-proxy/assets";
 import type { KnownPortalFeature } from "./model";
 import "./portal-scene.css";
+import "./portal-scene-keys.css";
 
 /** 画面里的一块：用户看得到、看不到，或者这个后端根本没有这一项。 */
 export type SceneState = "on" | "off" | "none";
@@ -35,6 +36,8 @@ const PAGE_OF: Partial<Record<KnownPortalFeature, ScenePage>> = {
   "reset-periods": "usage",
   "quota-resets": "usage",
   "manage-keys": "keys",
+  "key-limits": "keys",
+  "key-templates": "keys",
 };
 
 export type ScenePage = "usage" | "keys";
@@ -127,6 +130,8 @@ export function PortalScene({
       "reset-periods",
       "quota-resets",
       "manage-keys",
+      "key-limits",
+      "key-templates",
       "billing",
       "sensitive-words",
       "privacy-masking",
@@ -311,8 +316,11 @@ export function PortalScene({
                     <b className="ps-w">{key}</b>
                     <small className="ps-w">sk-9fK2••••a81f</small>
                     <em>${["4.31", "2.11", "0.86"][index]}</em>
-                    <span className="ps-quota">
-                      <i style={{ width: `${[42, 64, 18][index]}%` }} />
+                    <span className="ps-limit">
+                      <span className="ps-quota">
+                        <i style={{ width: `${[42, 64, 18][index]}%` }} />
+                      </span>
+                      {slot("key-limits", "ps-set", <span className="ps-w">{t("portal_features.scene_set_limit")}</span>, "")}
                     </span>
                   </span>
                   {slot(
@@ -337,6 +345,20 @@ export function PortalScene({
                 "",
               )}
             </div>
+            {slot(
+              "key-templates",
+              "ps-tpls",
+              <>
+                <strong className="ps-w">{name("key-templates")}</strong>
+                {([0, 1] as const).map((index) => (
+                  <span key={index} data-hue={index}>
+                    <i />
+                    <i />
+                    <em>${[10, 30][index]}</em>
+                  </span>
+                ))}
+              </>,
+            )}
           </div>
         </div>
       </div>

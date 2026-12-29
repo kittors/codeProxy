@@ -38,6 +38,8 @@ const LOADING_ITEMS = PORTAL_FEATURE_GROUPS.flatMap((group) =>
 /** 只有登录门户的用户才有的几项；查询页没有。 */
 const ACCOUNT_ONLY: ReadonlySet<string> = new Set([
   "manage-keys",
+  "key-limits",
+  "key-templates",
   "privacy-masking",
   "billing",
   SENSITIVE_WORDS_FEATURE,

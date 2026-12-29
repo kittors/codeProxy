@@ -302,6 +302,19 @@
   font-size: 0.8125rem;
   line-height: 1.25rem;
 }
+.dk-tag-quota > .dk-tag-tpl {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: var(--dk-ink2);
+  font-weight: 600;
+}
+.dk-tag-tpl > svg {
+  flex: none;
+  color: var(--brand);
+}
 .dk-tag-foot {
   display: flex;
   flex-wrap: wrap;

@@ -9898,7 +9898,9 @@
       "today-usage": "What they used today",
       "requests-left": "How many requests are left",
       "balance": "How much money is left",
-      "request-costs": "What each request cost"
+      "request-costs": "What each request cost",
+      "key-limits": "Set limits on their keys",
+      "key-templates": "Key templates"
     },
     "desc": {
       "service-status": "Whether each upstream works now and how the last 24 hours went. No account names, channel names or amounts.",
@@ -9912,7 +9914,9 @@
       "today-usage": "Requests, tokens and money used today.",
       "requests-left": "What is left of the limits on requests and tokens, and when they refill.",
       "balance": "What is left of the total budget and of the daily and monthly ones. When off, the tank shows no balance either.",
-      "request-costs": "Amounts in the charts, by model and in the request log. Prices on the models page stay visible."
+      "request-costs": "Amounts in the charts, by model and in the request log. Prices on the models page stay visible.",
+      "key-limits": "Set limits and per-model rules on each of their keys, within the account's own. When off, only an administrator can.",
+      "key-templates": "Save a set of limits as a template that several keys share and follow."
     },
     "missing": {
       "switch": "Self-service payment is not turned on yet, so nobody sees it.",
@@ -9930,7 +9934,8 @@
     "nothing": "nothing",
     "opens": "Once on, you can also publish: {{names}}.",
     "scene_label": "The portal as users see it. They have: {{on}}. They do not see: {{off}}.",
-    "scene_new_key": "New key"
+    "scene_new_key": "New key",
+    "scene_set_limit": "Limit"
   },
   "portal_desk": {
     "deck_label": "Remaining quota",
@@ -10260,7 +10265,10 @@
       "flip": "Flip through keys",
       "prev": "Previous key",
       "next": "Next key",
-      "limit_private": "Has a limit of its own; its usage is not shown."
+      "limit_private": "Has a limit of its own; its usage is not shown.",
+      "rename": "Rename key",
+      "rename_short": "Rename",
+      "limits_managed": "Your administrator sets the limits of your keys. Only the name is yours to choose."
     },
     "models": {
       "hint": "Prices are per million tokens. Click a model name to copy it.",
@@ -10473,5 +10481,42 @@
     "accounts_count_other": "{{count}} portal users",
     "keys_count_one": "{{count}} key",
     "keys_count_other": "{{count}} keys"
+  },
+  "key_templates": {
+    "title": "Key templates",
+    "desc": "Several keys share one set of limits and rules. Change it once and they all follow.",
+    "create": "New template",
+    "edit": "Edit template",
+    "name": "Template name",
+    "name_hint": "Name it after what it is for, such as Interns or Staging.",
+    "name_placeholder": "e.g. Interns",
+    "limits_desc": "Each key that follows it gets this much. No cell can exceed the account's; leave one empty to be bound by the account only.",
+    "rules_desc": "Limits for particular models, counted separately for each key.",
+    "choose": "Limits",
+    "choose_hint": "A key on a template takes its limits and rules from it, and changes with it.",
+    "own": "Its own limits",
+    "own_hint": "Set for this key only",
+    "follows": "On template {{name}}",
+    "follows_user": "On the user's own template {{name}}",
+    "admin_note": "This key follows the user's own template {{name}}. Changing its limits or rules here takes it off the template.",
+    "changes_keys_one": "Saving also changes the {{count}} key on this template.",
+    "changes_keys_other": "Saving also changes the {{count}} keys on this template.",
+    "changes_keys": null,
+    "no_limits": "No limits of its own; only the account's apply.",
+    "unused": "No key follows it yet",
+    "empty": "No templates yet. Once you have one, you can pick it when creating or editing a key.",
+    "full_one": "You have reached the limit of {{count}} template.",
+    "full_other": "You have reached the limit of {{count}} templates.",
+    "full": null,
+    "load_failed": "The templates could not be loaded.",
+    "created": "Template created",
+    "saved": "Template saved",
+    "deleted": "Template deleted",
+    "delete_named": "Delete template {{name}}",
+    "delete_title": "Delete template",
+    "delete_desc": "The keys that follow it keep their current limits and are changed one by one from then on.",
+    "error_name": "There is already a template with this name.",
+    "error_limit": "You cannot have more templates.",
+    "error_conflict": "The template has just been changed elsewhere. Save again to overwrite it with what is here."
   }
 }

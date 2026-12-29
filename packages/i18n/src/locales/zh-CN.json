@@ -9812,7 +9812,9 @@
       "today-usage": "今天用了多少",
       "requests-left": "还可以请求多少",
       "balance": "还有多少钱",
-      "request-costs": "每次请求花了多少"
+      "request-costs": "每次请求花了多少",
+      "key-limits": "给 Key 设额度",
+      "key-templates": "Key 模板"
     },
     "desc": {
       "service-status": "每家上游现在正不正常、过去 24 小时怎么样。不带账号名、渠道名和金额。",
@@ -9826,7 +9828,9 @@
       "today-usage": "今天的请求数、Token 和花费。",
       "requests-left": "次数和 Token 的限额还剩多少、什么时候恢复。",
       "balance": "总额度、今天和本月的金额额度还剩多少。关掉后水箱也不写余额。",
-      "request-costs": "图表、按模型的花费和请求记录里的金额。模型页的单价一直能看。"
+      "request-costs": "图表、按模型的花费和请求记录里的金额。模型页的单价一直能看。",
+      "key-limits": "给自己的每把 Key 设额度和按模型的规则，不能超过账号的额度。关掉后只能由管理员设。",
+      "key-templates": "把一套额度存成模板，几把 Key 一起用，改一次一起变。"
     },
     "missing": {
       "switch": "还没开通自助充值，用户现在看不到。",
@@ -9844,7 +9848,8 @@
     "nothing": "没有",
     "opens": "打开后，还能选择公开：{{names}}。",
     "scene_label": "用户看到的门户。能用：{{on}}。看不到：{{off}}。",
-    "scene_new_key": "新建 Key"
+    "scene_new_key": "新建 Key",
+    "scene_set_limit": "额度"
   },
   "portal_desk": {
     "deck_label": "剩余额度",
@@ -10169,7 +10174,10 @@
       "flip": "翻找 Key",
       "prev": "上一把",
       "next": "下一把",
-      "limit_private": "单独设了额度，用了多少没有公开。"
+      "limit_private": "单独设了额度，用了多少没有公开。",
+      "rename": "改名",
+      "rename_short": "改名",
+      "limits_managed": "Key 的额度由管理员定，这里只填名称。"
     },
     "models": {
       "hint": "价格按每百万 Token 计，点模型名就能复制。",
@@ -10380,5 +10388,42 @@
     "none_found": "没有符合的公告",
     "accounts_count": "{{count}} 个门户用户",
     "keys_count": "{{count}} 把 Key"
+  },
+  "key_templates": {
+    "title": "Key 模板",
+    "desc": "几把 Key 用同一套额度和规则，改一次一起变。",
+    "create": "新建模板",
+    "edit": "编辑模板",
+    "name": "模板名称",
+    "name_hint": "按用途起名，例如「实习生」「测试环境」。",
+    "name_placeholder": "例如：实习生",
+    "limits_desc": "跟着它的每把 Key 各用这么多，每格不能超过账号同一格；留空表示只受账号额度约束。",
+    "rules_desc": "给某些模型单独设的额度，每把 Key 各算各的。",
+    "choose": "额度怎么定",
+    "choose_hint": "跟随模板的 Key，额度和规则都由模板定，模板改了它也跟着变。",
+    "own": "单独设置",
+    "own_hint": "只给这一把 Key 设",
+    "follows": "跟随模板「{{name}}」",
+    "follows_user": "跟随用户自己的模板「{{name}}」",
+    "admin_note": "这把 Key 跟随用户自己的模板「{{name}}」。在这里改了额度或规则，它就不再跟随。",
+    "changes_keys_one": null,
+    "changes_keys_other": null,
+    "changes_keys": "保存后，跟随它的 {{count}} 把 Key 会一起改。",
+    "no_limits": "没有设限，只受账号额度约束。",
+    "unused": "还没有 Key 跟随它",
+    "empty": "还没有模板。建好之后，新建或编辑 Key 时就能选它。",
+    "full_one": null,
+    "full_other": null,
+    "full": "最多建 {{count}} 个模板，已经满了。",
+    "load_failed": "模板没有读到。",
+    "created": "模板已建好",
+    "saved": "模板已保存",
+    "deleted": "模板已删除",
+    "delete_named": "删除模板「{{name}}」",
+    "delete_title": "删除模板",
+    "delete_desc": "跟随它的 Key 保留现在的额度，以后各改各的。",
+    "error_name": "已经有同名的模板。",
+    "error_limit": "模板数量已经到上限。",
+    "error_conflict": "模板刚在别处改过。再点一次保存，会用这里的内容覆盖。"
   }
 }

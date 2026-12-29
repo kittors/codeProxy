@@ -170,6 +170,9 @@ export interface EndUserAPIKey {
   "quota-limits": QuotaMatrix;
   "model-rules": ModelRule[];
   "quota-usage"?: QuotaUsageView;
+  /** 它跟着的 Key 权限模板（门户用户自己建的，见 key-templates.ts）；没跟随或旧后端都没有。 */
+  template_id?: string;
+  template_name?: string;
   /** Key 自己的倍率，没设到的模型看账号的。门户接口不下发。 */
   pricing?: Pricing;
   "real-spending"?: RealSpending;
@@ -182,6 +185,8 @@ export interface EndUserAPIKeyMutationBody {
   "period-spending-limits"?: PeriodSpendingLimitsPatch;
   "quota-limits"?: QuotaMatrixPatch;
   "model-rules"?: ModelRule[];
+  /** 跟随一个 Key 权限模板，不能和额度、规则一起提交；空串是不再跟随、保留现在的值。 */
+  template_id?: string;
   /** 仅管理端。 */
   pricing?: Pricing;
   /** 暂停 / 恢复（仅管理端）。 */
