@@ -278,6 +278,8 @@ export interface PortalBillingTarget {
   expires_at?: string | null;
   lifetime_limit_usd: number;
   lifetime_used_usd: number;
+  /** 管理员没让看余额：上面两个是 0，不代表不限。 */
+  balance_hidden?: boolean;
   note?: string;
   plans: PortalBillingPlan[];
 }

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@code-proxy/ui";
 import type { TimeRange } from "@features/monitor-widgets/monitor-constants";
 import {
+  FiguresCard,
   PeriodPanel,
   QuotaTank,
   RangeSwitch,
@@ -10,19 +11,19 @@ import {
   ServicePanel,
   SpendSection,
   describeExpiry,
-  localDateKey,
   overallState,
-  recentDailySpend,
+  todaySpend,
   useDeckInView,
   type usePublicPanels,
 } from "@features/portal-desk";
-import type { ChartDataResponse } from "@features/portal-desk/data/types";
+import type { ChartDataResponse, PublicUsageSummaryResponse } from "@features/portal-desk/data/types";
 
 type Panels = ReturnType<typeof usePublicPanels>;
 
-/** 「用量」：左边水箱，右边服务状态（管理员没公开时水箱占满整行），往下是钱花在哪。 */
+/** 「用量」：左边水箱，右边服务状态（管理员没公开时水箱占满整行），下面是自己的三个数，再往下是钱花在哪。 */
 export function UsageTab({
   subjectKey,
+  summary,
   readings,
   quotaReady,
   chartData,
@@ -41,6 +42,7 @@ export function UsageTab({
 }: {
   /** 换了账号，水箱要从头来，不带着上一个账号选中的周期。 */
   subjectKey: string;
+  summary: PublicUsageSummaryResponse | null;
   readings: Parameters<typeof QuotaTank>[0]["readings"];
   quotaReady: boolean;
   chartData: ChartDataResponse | null;
@@ -65,13 +67,7 @@ export function UsageTab({
   const deckRef = useRef<HTMLDivElement | null>(null);
   useDeckInView(deckRef, subjectKey);
 
-  const spend = useMemo(() => {
-    const today = localDateKey(new Date(now));
-    return {
-      today: chartData ? (chartData.heatmap_series?.find((point) => point.date === today)?.cost ?? 0) : null,
-      recentDaily: recentDailySpend(chartData?.heatmap_series, now),
-    };
-  }, [chartData, now]);
+  const spend = useMemo(() => todaySpend(summary, chartData, now), [summary, chartData, now]);
   const expiry = describeExpiry(expiresAt, now, t, i18n.language);
 
   return (
@@ -82,6 +78,7 @@ export function UsageTab({
             key={subjectKey}
             readings={readings}
             spend={spend}
+            display={summary?.display}
             service={overallState(status)}
             loading={!quotaReady}
             refreshing={refreshing}
@@ -102,6 +99,7 @@ export function UsageTab({
             }
           />
         </div>
+        <FiguresCard summary={summary} loading={!quotaReady} now={now} />
         {status?.enabled ? <ServicePanel status={status} /> : null}
       </div>
       {resets === null ? null : <ResetPanel resets={resets} now={now} />}

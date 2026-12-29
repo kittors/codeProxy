@@ -12,6 +12,7 @@ import {
 } from "@code-proxy/api-client";
 import { KeyPolicyModal, formatAccessPolicyError, type KeyPolicyValue, type ModelOption } from "@features/access-policy";
 import { formatQuotaValidationError } from "@features/period-spending";
+import type { PortalFigures } from "../portalGrants";
 
 export type PortalKeyEditorState = { mode: "create" } | { mode: "edit"; key: EndUserAPIKey } | null;
 
@@ -24,6 +25,7 @@ export function PortalKeyEditor({
   account,
   keys,
   capabilities,
+  figures,
   catalog,
   busy,
   onBusyChange,
@@ -35,6 +37,7 @@ export function PortalKeyEditor({
   account: EndUser | null;
   keys: EndUserAPIKey[];
   capabilities: AccessPolicyCapabilities;
+  figures: PortalFigures;
   catalog: readonly ModelOption[];
   busy: boolean;
   onBusyChange: (busy: boolean) => void;
@@ -95,7 +98,8 @@ export function PortalKeyEditor({
       allowedModels={account?.["allowed-models"]}
       capabilities={{ accessPolicy: policyCaps, modelFallback: capabilities.modelFallback }}
       catalog={catalog}
-      usage={editing?.["quota-usage"]}
+      // 有一样没给看，用量里就混着假的 0：整份不画。
+      usage={figures.balance && figures.requests ? editing?.["quota-usage"] : undefined}
       existingNames={keys.filter((key) => key.id !== editing?.id).map((key) => key.name || "")}
       saving={busy}
       serverError={serverError}

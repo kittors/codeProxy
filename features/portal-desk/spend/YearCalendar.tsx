@@ -28,10 +28,12 @@ function levelsOf(days: readonly SpendDay[], metric: SpendMetric): (day: SpendDa
 export function YearCalendar({
   series,
   metric,
+  costs,
   now,
 }: {
   series: NonNullable<ChartDataResponse["heatmap_series"]>;
   metric: SpendMetric;
+  costs: boolean;
   now: number;
 }) {
   const { t, i18n } = useTranslation();
@@ -79,7 +81,7 @@ export function YearCalendar({
         <span>
           {day
             ? day.requests > 0
-              ? t("portal_desk.year_day", {
+              ? t(costs ? "portal_desk.year_day" : "portal_desk.year_day_plain", {
                   date: formatDayHeading(day.atMs, now, language),
                   cost: formatUsd(day.cost),
                   requests: formatInteger(day.requests),

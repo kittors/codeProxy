@@ -77,6 +77,43 @@ describe("ManageKeysTabContent", () => {
     ).toHaveLength(2);
   });
 
+  test("figures the administrator withholds are not shown as zero or as unlimited", () => {
+    const limits = emptyQuotaMatrix();
+    limits.cost.day = 20;
+    const used = { total: emptyQuotaMatrix(), rules: [] };
+    const base = { tenant_id: "t1", created_at: "", updated_at: "", version: 1 };
+    // 账号的额度没给看，后端发来的是空表；Key 自己的上限照给，用量是 0。
+    const account = normalizeEndUser({ ...base, id: "user-1", username: "alice", status: "active", must_change_password: false, "quota-limits": emptyQuotaMatrix(), "quota-usage": used });
+    const key = normalizeEndUserAPIKey({ id: "k1", tenant_id: "t1", end_user_id: "user-1", name: "laptop", key_masked: "sk-****1111", disabled: false, is_default: false, "quota-limits": limits, "model-rules": [], "quota-usage": used });
+    const view = (figures: { today: boolean; requests: boolean; balance: boolean }) => (
+      <ThemeProvider>
+        <ToastProvider>
+          <ManageKeysTabContent
+            t={t}
+            keys={[key]}
+            account={account}
+            accessPolicy
+            figures={figures}
+            onRefresh={vi.fn()}
+            onCreate={vi.fn()}
+            onRotate={vi.fn()}
+            onDelete={vi.fn()}
+            onEdit={vi.fn()}
+            onResetPeriodSpending={vi.fn()}
+          />
+        </ToastProvider>
+      </ThemeProvider>
+    );
+    const { rerender } = render(view({ today: true, requests: true, balance: false }));
+    const tag = screen.getByTestId("portal-key-tag");
+    expect(tag).toHaveTextContent(t("portal_desk.keys.limit_private"));
+    expect(tag).toHaveTextContent(t("portal_desk.keys.today"));
+    expect(tag).not.toHaveTextContent(t("portal_desk.keys.total"));
+    expect(screen.queryByText(t("portal_desk.keys.shared"))).toBeNull();
+    rerender(view({ today: false, requests: true, balance: false }));
+    expect(screen.getByTestId("portal-key-tag")).not.toHaveTextContent("$");
+  });
+
   test("each key hangs from its own strap, and a disabled one loses its color and gets a stamp", () => {
     const key = (id: string, disabled: boolean) =>
       normalizeEndUserAPIKey({

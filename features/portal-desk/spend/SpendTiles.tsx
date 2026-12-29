@@ -49,11 +49,14 @@ export function SpendTiles({
   data,
   days,
   metric,
+  costs,
   onMetric,
 }: {
   data: ChartDataResponse | null;
   days: readonly SpendDay[];
   metric: SpendMetric;
+  /** 花了多少钱给不给看；不给看就没有「费用」这一块。 */
+  costs: boolean;
   onMetric: (metric: SpendMetric) => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -74,10 +77,11 @@ export function SpendTiles({
     <div
       className="dk-stats"
       data-short={sessionsUnknown ? "" : undefined}
+      data-costs={costs ? undefined : "none"}
       data-testid="portal-spend-summary"
     >
       <div className="contents" role="group" aria-label={t("portal_desk.metric_label")}>
-        {METRICS.map((item) => (
+        {METRICS.filter((item) => costs || item !== "cost").map((item) => (
           <button
             key={item}
             type="button"

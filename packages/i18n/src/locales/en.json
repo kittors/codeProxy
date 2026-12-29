@@ -10181,7 +10181,10 @@
       "vendors": "Choose a vendor",
       "chart": "Daily use and resets of the {{name}} pool",
       "foot": "Percentages are of the whole shared pool, not of your own limits.",
-      "since": "Records start on {{date}}."
+      "since": "Records start on {{date}}.",
+      "mine_used": "I used",
+      "mine_round_plain": "You sent {{requests}} this round.",
+      "mine_week_plain": "You sent {{requests}} in the last 7 days."
     },
     "nav": {
       "usage": "Usage",
@@ -10243,7 +10246,8 @@
       "unfold_hint": "Spread all keys out",
       "flip": "Flip through keys",
       "prev": "Previous key",
-      "next": "Next key"
+      "next": "Next key",
+      "limit_private": "Has a limit of its own; its usage is not shown."
     },
     "models": {
       "hint": "Prices are per million tokens. Click a model name to copy it.",
@@ -10259,8 +10263,26 @@
     "figures": {
       "today-usage": "Used today",
       "requests-left": "Requests left",
-      "balance": "Money left"
-    }
+      "balance": "Money left",
+      "from": {
+        "5h": "5-hour quota",
+        "day": "Today's quota",
+        "week": "This week's quota",
+        "month": "This month's quota",
+        "lifetime": "Total quota"
+      },
+      "shared": "Shared with the account's other keys",
+      "also": "{{period}}: {{value}}",
+      "unlimited": {
+        "requests-left": "No limit",
+        "balance": "No limit"
+      }
+    },
+    "day_tokens": "{{tokens}} tokens",
+    "quota_private": "Your quota is not shown",
+    "usage_title": "Where it was used",
+    "year_day_plain": "{{date}}: {{requests}} requests, {{tokens}} tokens",
+    "ledger_sum_plain": "{{total}} in total, {{rate}} succeeded"
   },
   "filter_bar": {
     "all": "All",

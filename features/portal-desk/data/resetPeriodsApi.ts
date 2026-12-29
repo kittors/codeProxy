@@ -28,7 +28,7 @@ export interface VendorPeriods {
   reset: number[];
   early: number[];
   due: PeriodDue[];
-  /** 查询的这个人自己用了多少。 */
+  /** 查询的这个人自己用了多少。费用没给看时 cost 是空数组。 */
   mine?: { requests: number[]; tokens: number[]; cost: number[] };
 }
 

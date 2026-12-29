@@ -112,6 +112,40 @@ describe("ApiKeyUsagePage", () => {
     });
   });
 
+  test("shows the figures the administrator lets this key's holder see, and no costs otherwise", async () => {
+    const display = { "today-usage": true, "requests-left": true, balance: false, "request-costs": false };
+    const logs = await mocks.fetchPublicLogs();
+    mocks.fetchPublicLogs.mockReset();
+    mocks.fetchPublicLogs.mockResolvedValue({ ...logs, display });
+    mocks.fetchPublicChartData.mockResolvedValue({
+      daily_series: [],
+      heatmap_series: [],
+      model_distribution: [],
+      stats: { total: 1, success_rate: 100, total_tokens: 3, total_cost: 0 },
+      display,
+    });
+    mocks.fetchPublicUsageSummary.mockResolvedValue({
+      found: true,
+      range: "today",
+      stats: { total_calls: 12, total_tokens: 3_000, quota_cost: 0.6 },
+      "quota-scopes": [{ scope: "key", "period-spending": [], "daily-spending-used": 0, "lifetime-spending-used": 0, "quota-limits": { requests: { day: 50 } }, "quota-usage": { total: { requests: { day: 12 } } } }],
+      "quota-left": [{ metric: "requests", window: "day", left: 38 }],
+      display,
+    });
+    window.history.replaceState({}, "", "/manage/apikey-usage?api_key=sk-demo");
+    renderPage();
+
+    const figures = await screen.findByTestId("portal-figures");
+    expect(within(figures).getByTestId("portal-figure-today-usage")).toHaveTextContent("$0.60");
+    expect(within(figures).getByTestId("portal-figure-requests-left")).toHaveTextContent("38");
+    expect(within(figures).queryByTestId("portal-figure-balance")).toBeNull();
+    const ledger = await screen.findByTestId("portal-ledger");
+    expect(ledger).toHaveTextContent("共 1 次，100% 成功");
+    expect(within(ledger).queryByRole("columnheader", { name: "费用" })).toBeNull();
+    expect(ledger).not.toHaveTextContent("$");
+    expect(screen.getByTestId("portal-spend")).not.toHaveTextContent("$");
+  });
+
   test("takes the key on the page itself, remembers it, and signs out", async () => {
     renderPage();
 

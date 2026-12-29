@@ -1,0 +1,82 @@
+/* 自己的三个数，一张卡里分栏，不用线隔开。 */
+.dk-figures {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 1rem 2rem;
+  padding: 1.375rem 1.75rem 1.25rem;
+}
+.dk-figures,
+.dk-figures-wait {
+  grid-column: 1 / -1;
+}
+.dk-figures-wait {
+  height: 7.25rem;
+  border-radius: var(--dk-r-card);
+}
+.dk-figures > div {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+}
+.dk-figures dt {
+  color: var(--dk-ink2);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+}
+.dk-figures dd:not(.dk-figure-notes) {
+  color: var(--dk-blue-ink);
+  font-size: 1.75rem;
+  font-weight: 750;
+  line-height: 2.375rem;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+.dk-figures [data-figure="requests-left"] dd:not(.dk-figure-notes) {
+  color: var(--dk-violet-ink);
+}
+.dk-figures [data-figure="balance"] dd:not(.dk-figure-notes) {
+  color: var(--dk-teal-ink);
+}
+.dk-figures [data-out] dd:not(.dk-figure-notes) {
+  color: var(--dk-red-ink);
+}
+.dk-figures dd small {
+  margin-left: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.dk-figure-notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  color: var(--dk-ink3);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 手机上一行一个：名字和说明在左，数字在右。 */
+@media (max-width: 47.99rem) {
+  .dk-figures {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    gap: 1rem;
+    padding: 1.125rem 1.25rem;
+  }
+  .dk-figures-wait {
+    height: 11rem;
+  }
+  .dk-figures > div {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 1rem;
+  }
+  .dk-figures dd:not(.dk-figure-notes) {
+    grid-area: 1 / 2 / 3 / 3;
+    font-size: 1.5rem;
+    line-height: 2rem;
+  }
+}

@@ -542,7 +542,11 @@ button.dk-brand:active > svg {
   }
   .dk-hero[data-solo] {
     grid-template-columns: minmax(0, 1fr) minmax(0, 0fr);
-    gap: 0;
+    column-gap: 0;
+  }
+  /* 手机上三个数紧跟着水箱、排在状态卡前面；桌面上它们另起一行，状态卡回到水箱右边。 */
+  .dk-hero > .dk-service {
+    grid-area: 1 / 2;
   }
 }
 .dk-hero > .dk-service {

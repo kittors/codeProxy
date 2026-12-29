@@ -10091,7 +10091,10 @@
       "vendors": "选择厂商",
       "chart": "{{name}} 账号池每天的用量和重置",
       "foot": "百分比按大家共用的整个账号池算，和你自己的限额无关。",
-      "since": "{{date}} 起才有记录。"
+      "since": "{{date}} 起才有记录。",
+      "mine_used": "我用了",
+      "mine_round_plain": "这一轮你发了 {{requests}}。",
+      "mine_week_plain": "近 7 天你发了 {{requests}}。"
     },
     "nav": {
       "usage": "用量",
@@ -10153,7 +10156,8 @@
       "unfold_hint": "把 Key 全部铺开",
       "flip": "翻找 Key",
       "prev": "上一把",
-      "next": "下一把"
+      "next": "下一把",
+      "limit_private": "单独设了额度，用了多少没有公开。"
     },
     "models": {
       "hint": "价格按每百万 Token 计，点模型名就能复制。",
@@ -10169,8 +10173,26 @@
     "figures": {
       "today-usage": "今天用了",
       "requests-left": "还可以请求",
-      "balance": "还剩"
-    }
+      "balance": "还剩",
+      "from": {
+        "5h": "这 5 小时的额度",
+        "day": "今天的额度",
+        "week": "本周的额度",
+        "month": "本月的额度",
+        "lifetime": "总额度"
+      },
+      "shared": "和账号里的其他 Key 共用",
+      "also": "{{period}} {{value}}",
+      "unlimited": {
+        "requests-left": "不限次数",
+        "balance": "不限金额"
+      }
+    },
+    "day_tokens": "{{tokens}} Token",
+    "quota_private": "额度没有公开",
+    "usage_title": "用在哪了",
+    "year_day_plain": "{{date}}，{{requests}} 个请求，{{tokens}} Token",
+    "ledger_sum_plain": "共 {{total}} 次，{{rate}} 成功"
   },
   "filter_bar": {
     "all": "全部",

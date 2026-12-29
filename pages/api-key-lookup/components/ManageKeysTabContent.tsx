@@ -1,6 +1,6 @@
 import { useMemo, type CSSProperties } from "react";
 import { Plus } from "@code-proxy/ui/icons";
-import type { EndUser, EndUserAPIKey } from "@code-proxy/api-client";
+import { isQuotaMatrixEmpty, type EndUser, type EndUserAPIKey } from "@code-proxy/api-client";
 import { Button, Skeleton } from "@code-proxy/ui";
 import { PolicyBadges, QuotaUsageCell } from "@features/access-policy";
 import { RefreshButton } from "@features/portal-desk";
@@ -10,6 +10,7 @@ import { DeckLoop } from "../keys/DeckLoop";
 import { DeckRail } from "../keys/DeckRail";
 import { FoldButton } from "../keys/FoldButton";
 import { useFoldedKeys } from "../keys/useFoldedKeys";
+import { NO_PORTAL_GRANTS, type PortalFigures } from "../portalGrants";
 import { CopyLine } from "./CopyLine";
 import { KeyTag } from "./KeyTag";
 import { PortalRecentSignIns } from "./PortalRecentSignIns";
@@ -24,6 +25,7 @@ export function ManageKeysTabContent({
   account,
   accessPolicy = false,
   manageable = true,
+  figures = NO_PORTAL_GRANTS.figures,
   busy = false,
   loading = false,
   onRefresh,
@@ -41,6 +43,8 @@ export function ManageKeysTabContent({
   accessPolicy?: boolean;
   /** 管理员让不让这个账号自己增删改 Key；不让时只能看和复制。 */
   manageable?: boolean;
+  /** 自己的哪几样数字给看。 */
+  figures?: PortalFigures;
   busy?: boolean;
   loading?: boolean;
   onRefresh: () => void;
@@ -53,6 +57,10 @@ export function ManageKeysTabContent({
   // 旧后端没有访问策略，账号上也就没有这两组规则。
   const hasPolicy =
     accessPolicy && Boolean(account && (account["model-rules"].length > 0 || account["model-routes"].length > 0));
+  // 有额度没给看、剩下的又是空的，就不摆这一条：空的会写成「不限制」。
+  const unknownQuota = Boolean(
+    account && !(figures.balance && figures.requests) && isQuotaMatrixEmpty(account["quota-limits"]),
+  );
   const ids = useMemo(() => keys.map((row) => row.id), [keys]);
   const { list, deck, folded, wanted, toggle } = useFoldedKeys(ids);
   // 收起、展开只换摆法，牌子里的内容不用重画；Key 有几百把时，重画一遍要停顿一下才动得起来。
@@ -64,6 +72,7 @@ export function ManageKeysTabContent({
           row={row}
           accessPolicy={accessPolicy}
           manageable={manageable}
+          figures={figures}
           busy={busy}
           deletable={keys.length > 1}
           onEdit={() => onEdit(row)}
@@ -72,7 +81,7 @@ export function ManageKeysTabContent({
           onDelete={() => onDelete(row)}
         />
       )),
-    [accessPolicy, busy, keys, manageable, onDelete, onEdit, onResetPeriodSpending, onRotate],
+    [accessPolicy, busy, figures, keys, manageable, onDelete, onEdit, onResetPeriodSpending, onRotate],
   );
   return (
     <>
@@ -91,17 +100,19 @@ export function ManageKeysTabContent({
           </div>
         </header>
         {manageable ? null : <p className="dk-dim">{t("portal_desk.keys.managed")}</p>}
-        {accessPolicy && account ? (
+        {accessPolicy && account && (hasPolicy || !unknownQuota) ? (
           <div className="dk-card dk-share">
             <p>{t("portal_desk.keys.shared")}</p>
-            <QuotaUsageCell
-              limits={account["quota-limits"]}
-              usage={account["quota-usage"]?.total}
-              inFlight={account["quota-usage"]?.["in-flight"]}
-              max={4}
-              order="period"
-              className="min-w-0 flex-1 gap-x-6 sm:[grid-template-columns:repeat(auto-fit,minmax(9rem,1fr))]"
-            />
+            {unknownQuota ? null : (
+              <QuotaUsageCell
+                limits={account["quota-limits"]}
+                usage={account["quota-usage"]?.total}
+                inFlight={account["quota-usage"]?.["in-flight"]}
+                max={4}
+                order="period"
+                className="min-w-0 flex-1 gap-x-6 sm:[grid-template-columns:repeat(auto-fit,minmax(9rem,1fr))]"
+              />
+            )}
             {hasPolicy ? (
               <PolicyBadges
                 rules={account["model-rules"]}

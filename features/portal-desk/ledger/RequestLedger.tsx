@@ -46,6 +46,7 @@ function LedgerRow({
   slowest,
   showKey,
   showClient,
+  showCost,
   onToggle,
   footer,
   columns,
@@ -55,6 +56,7 @@ function LedgerRow({
   slowest: number;
   showKey: boolean;
   showClient: boolean;
+  showCost: boolean;
   onToggle: () => void;
   footer?: ReactNode;
   columns: number;
@@ -138,7 +140,7 @@ function LedgerRow({
             {time.first === null ? null : <i style={{ width: width(time.total - time.first) }} />}
           </span>
         </td>
-        <td className="dk-c-cost dk-num">{formatCost(row.cost)}</td>
+        {showCost ? <td className="dk-c-cost dk-num">{formatCost(row.cost)}</td> : null}
         <td className="dk-c-more">
           <button
             type="button"
@@ -153,7 +155,7 @@ function LedgerRow({
       {open ? (
         <tr className="dk-row-detail">
           <td colSpan={columns}>
-            <RequestReceipt row={row} footer={footer} />
+            <RequestReceipt row={row} costs={showCost} footer={footer} />
           </td>
         </tr>
       ) : null}
@@ -206,12 +208,12 @@ export function RequestLedger({
   const { t, i18n } = useTranslation();
   const language = i18n.resolvedLanguage;
   const [openId, setOpenId] = useState<string | null>(null);
-  const { filters, setFilters, options, clients } = logFilters;
+  const { filters, setFilters, options, clients, costs: showCost } = logFilters;
   const days = useMemo(() => groupByDay(rows), [rows]);
   const slowest = useMemo(() => Math.max(0, ...rows.map((row) => row.latencyMs ?? 0)), [rows]);
   const showKey = identity === "key" && options.identity.length > 1;
   const showClient = clients === "supported";
-  const columns = 7 + (showKey ? 1 : 0) + (showClient ? 1 : 0);
+  const columns = 6 + (showKey ? 1 : 0) + (showClient ? 1 : 0) + (showCost ? 1 : 0);
   const pending = lastUpdatedAt === null;
   const now = lastUpdatedAt ?? Date.now();
   const pages = Math.max(1, Math.ceil(total / pageSize));
@@ -241,7 +243,7 @@ export function RequestLedger({
         <h3 className="dk-title">{title}</h3>
         {!pending && total > 0 ? (
           <p className="dk-ledger-sum">
-            {t("portal_desk.ledger_sum", {
+            {t(showCost ? "portal_desk.ledger_sum" : "portal_desk.ledger_sum_plain", {
               total: formatInteger(stats.total),
               rate: `${new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format(Math.floor(stats.success_rate * 10) / 10)}%`,
               cost: formatUsd(stats.total_cost),
@@ -332,7 +334,7 @@ export function RequestLedger({
                 <th className="dk-c-in dk-num">{t("portal_desk.col.input")}</th>
                 <th className="dk-c-out dk-num">{t("portal_desk.col.output")}</th>
                 <th className="dk-c-took">{t("portal_desk.col.took")}</th>
-                <th className="dk-c-cost dk-num">{t("portal_desk.col.cost")}</th>
+                {showCost ? <th className="dk-c-cost dk-num">{t("portal_desk.col.cost")}</th> : null}
                 <th className="dk-c-more">
                   <span className="sr-only">{t("portal_desk.col.detail")}</span>
                 </th>
@@ -353,6 +355,7 @@ export function RequestLedger({
                       slowest={slowest}
                       showKey={showKey}
                       showClient={showClient}
+                      showCost={showCost}
                       columns={columns}
                       onToggle={() => setOpenId((current) => (current === row.id ? null : row.id))}
                       footer={openId === row.id ? renderDetailFooter?.(row) : undefined}
