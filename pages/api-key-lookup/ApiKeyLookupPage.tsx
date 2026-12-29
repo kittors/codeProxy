@@ -596,8 +596,6 @@ export function ApiKeyLookupPage() {
         setPortalUser((u) => (u ? { ...u, must_change_password: false } : u));
         try {
           await adoptKeys();
-          setPwdForm({ current: "", next: "" });
-          setPwdError(null);
           setChangePasswordOpen(false);
         } catch (err) {
           setPortalKeys([]);
@@ -1082,7 +1080,10 @@ export function ApiKeyLookupPage() {
         busy={portalKeysBusy}
         forced={Boolean(portalUser?.must_change_password)}
         onSubmit={submitPortalPasswordChange}
-        onClose={() => setChangePasswordOpen(false)}
+        onClose={() => {
+          setPwdError(null);
+          setChangePasswordOpen(false);
+        }}
       />
 
       <PortalDeleteKeyModal

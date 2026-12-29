@@ -4,3 +4,4 @@ export {
   resolvePasswordApiError,
   type PasswordPolicyTranslate,
 } from "./passwordPolicyErrors";
+export { CurrentPasswordInput } from "./CurrentPasswordInput";

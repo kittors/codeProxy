@@ -10,6 +10,7 @@ import {
   useFormValidation,
 } from "@code-proxy/ui";
 import { passwordRules } from "@features/identity-rules";
+import { CurrentPasswordInput } from "@features/password-policy";
 
 const FORM_ID = "portal-change-password-form";
 
@@ -72,11 +73,12 @@ export function PortalChangePasswordModal({
   const { reset } = validation;
 
   useEffect(() => {
-    if (!open) return;
-    reset();
+    // 表单放在页面上：打开和关上都清空，上次取消、失败或换账号留下的密码不能带进下一次。
+    setForm({ current: "", next: "" });
     setConfirm("");
+    reset();
     setCloseBlocked(false);
-  }, [open, reset]);
+  }, [open, reset, setForm]);
 
   return (
     <Modal
@@ -130,11 +132,9 @@ export function PortalChangePasswordModal({
           required
           error={validation.error("current")}
         >
-          <TextInput
-            type="password"
+          <CurrentPasswordInput
             value={form.current}
             onChange={(e) => setForm((f) => ({ ...f, current: e.target.value }))}
-            autoComplete="current-password"
             {...validation.bind("current")}
           />
         </FormField>

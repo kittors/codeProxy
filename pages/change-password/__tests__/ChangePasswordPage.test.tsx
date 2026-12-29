@@ -101,6 +101,7 @@ describe("ChangePasswordPage", () => {
 
   test("still blocks a password that breaks the policy on submit", async () => {
     renderPage();
+    fireEvent.pointerDown(screen.getByLabelText("identity_admin.current_password"));
     fireEvent.change(screen.getByLabelText("identity_admin.current_password"), {
       target: { value: "old-password" },
     });
@@ -116,6 +117,7 @@ describe("ChangePasswordPage", () => {
     mocks.changePassword.mockResolvedValue(undefined);
     mocks.restore.mockResolvedValue(undefined);
     renderPage();
+    fireEvent.pointerDown(screen.getByLabelText("identity_admin.current_password"));
     fireEvent.change(screen.getByLabelText("identity_admin.current_password"), {
       target: { value: "old-password" },
     });

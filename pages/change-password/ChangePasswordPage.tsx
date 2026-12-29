@@ -14,7 +14,11 @@ import {
   useToast,
 } from "@code-proxy/ui";
 import { useAuth } from "@app/providers/AuthProvider";
-import { resolvePasswordApiError, validatePasswordField } from "@features/password-policy";
+import {
+  CurrentPasswordInput,
+  resolvePasswordApiError,
+  validatePasswordField,
+} from "@features/password-policy";
 import { PasswordChecklist } from "./PasswordChecklist";
 
 const NEW_PASSWORD_ERROR_ID = "change-password-new-error";
@@ -171,11 +175,10 @@ export function ChangePasswordPage() {
             <form className="space-y-4" onSubmit={submit}>
               <label className="group block space-y-2">
                 <span className={FIELD_LABEL}>{t("identity_admin.current_password")}</span>
-                <TextInput
+                <CurrentPasswordInput
                   {...passwordFieldProps}
                   value={currentPassword}
                   onChange={(event) => setCurrentPassword(event.target.value)}
-                  autoComplete="current-password"
                   required
                 />
               </label>
