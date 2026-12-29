@@ -9797,7 +9797,6 @@
       "requests": "requests",
       "tokens": "tokens"
     },
-    "left_percent": "{{percent}}% left",
     "key_left": "{{percent}}% left",
     "period": {
       "5h": "5 hours",

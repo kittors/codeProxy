@@ -517,11 +517,26 @@ button.dk-brand:active > svg {
   gap: 1.75rem;
   align-items: start;
 }
-/* 状态面板展开后比水箱长，水箱跟着停在旁边，不留一大块空。 */
+/*
+ * 两张卡底边对齐：状态面板展开变长时，水箱跟着长高。长到一屏就停，跟着滚动停在旁边，
+ * 滚到底时底边还是齐的。
+ */
 @media (min-width: 64.01rem) {
   .dk-hero:not([data-solo]) > :first-child {
+    display: flex;
     position: sticky;
     top: calc(var(--dk-stick) + 0.75rem);
+    align-self: stretch;
+    max-height: max(38rem, 100dvh - var(--dk-stick) - 1.5rem);
+  }
+  .dk-hero:not([data-solo]) .dk-quota {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .dk-hero:not([data-solo]) .dk-tank {
+    flex: 1 0 25rem;
   }
 }
 /* 服务状态读到之后才从右边让出位置：水箱收窄，水跟着晃一下，不是整块跳一下。 */
@@ -538,6 +553,23 @@ button.dk-brand:active > svg {
 }
 .dk-hero > .dk-service {
   animation: dk-arrive 0.6s 0.12s var(--dk-ease) backwards;
+}
+/*
+ * 右边让出位置的那 0.7 秒里，状态卡先按最终宽度排版：跟着窄缝排会折成很多行，
+ * 高度猛冲一下，水箱和下面的内容都跟着跳。74rem、4.75rem、2.34 对应 .dk-wrap 和上面的两列。
+ */
+@media (min-width: 64.01rem) {
+  .dk-hero > .dk-service {
+    animation:
+      dk-arrive 0.6s 0.12s var(--dk-ease) backwards,
+      dk-arrive-width 0.75s;
+  }
+}
+@keyframes dk-arrive-width {
+  from,
+  to {
+    min-width: calc((min(100vw, 74rem) - 4.75rem) / 2.34);
+  }
 }
 @keyframes dk-arrive {
   from {
