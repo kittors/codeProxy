@@ -15,25 +15,25 @@ export function ResetFeedLine({ feed }: { feed: QuotaResetsOverview }) {
   const wave = feed.waves[0];
   const pool =
     feed.accounts === 0
-      ? t("portal_desk.access.feed.no_accounts")
+      ? t("portal_settings.feed.no_accounts")
       : wave
-        ? t("portal_desk.access.feed.wave", {
+        ? t("portal_settings.feed.wave", {
             time: at(wave.started_at),
             count: wave.accounts,
             total: wave.total,
           })
-        : t("portal_desk.access.feed.no_wave", { count: feed.accounts });
+        : t("portal_settings.feed.no_wave", { count: feed.accounts });
   const checked = feed.news?.checked_at;
   const failed = Boolean(
     feed.failed_at && (!checked || Date.parse(feed.failed_at) > Date.parse(checked)),
   );
   const news = !feed.reading
-    ? t("portal_desk.access.feed.idle")
+    ? t("portal_settings.feed.idle")
     : failed
-      ? t("portal_desk.access.feed.failed", { time: at(feed.failed_at ?? "") })
+      ? t("portal_settings.feed.failed", { time: at(feed.failed_at ?? "") })
       : checked
-        ? t("portal_desk.access.feed.checked", { time: at(checked) })
-        : t("portal_desk.access.feed.pending");
+        ? t("portal_settings.feed.checked", { time: at(checked) })
+        : t("portal_settings.feed.pending");
   return (
     <ul className="mt-2 space-y-1 rounded-lg bg-sn-subtle px-3 py-2 text-xs leading-5 text-sn-label2">
       <li>{pool}</li>

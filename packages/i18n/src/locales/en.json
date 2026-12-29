@@ -3835,7 +3835,8 @@
     "system_prompt_placeholder": "e.g. Always answer in English.",
     "delete_lead": "This can't be undone.",
     "delete_consequence_accounts": "Accounts using it keep the copied limits and permissions as individual settings.",
-    "delete_confirm": "Delete template"
+    "delete_confirm": "Delete template",
+    "delete_consequence_portal": "The portal features set for this template go with it. People on it follow the portal settings again."
   },
   "channel_groups_page": {
     "title": "Channel Groups Management",
@@ -4289,7 +4290,23 @@
     "unassigned_keys_deleted": "Unassigned API key deleted",
     "unassigned_keys_delete_failed": "Failed to delete unassigned API key",
     "copy_invitation": "Copy invitation",
-    "portal_address": "Portal address"
+    "portal_address": "Portal address",
+    "portal_access": {
+      "action": "Portal features",
+      "title": "Portal features of {{name}}",
+      "follows_settings": "No quota template, so the portal settings apply.",
+      "follows_template": "Uses the quota template “{{name}}”.",
+      "allowed": "Available",
+      "denied": "Not shown",
+      "source_tenant": "Decided by the portal settings",
+      "source_profile": "Set in the quota template “{{name}}”",
+      "source_account": "Set for this user",
+      "blocked": "“{{name}}” is off, so this is not shown either",
+      "change_words": "Change it in Content Moderation",
+      "change_all": "Change it for everybody: Portal Settings",
+      "change_template": "Change it for people on the same template: Quota Templates",
+      "load_failed": "Could not read the portal features of this user"
+    }
   },
   "apikey_lookup": {
     "route_trace": {
@@ -8622,7 +8639,20 @@
     "scope_channels_other": "{{count}} channels",
     "scope_models_one": "{{count}} model",
     "scope_models_other": "{{count}} models",
-    "scope_unrestricted": "Any channel and model"
+    "scope_unrestricted": "Any channel and model",
+    "group_portal": "Portal",
+    "section_portal": "Portal features",
+    "portal_desc": "What people on this template can use in the portal.",
+    "portal_mode": "What applies",
+    "portal_follow": "Follow the portal settings",
+    "portal_follow_desc": "The same as everybody, also when the portal settings change.",
+    "portal_own": "Set for this template",
+    "portal_own_desc": "The switches you flip apply here; the rest keep following the portal settings.",
+    "portal_own_tag": "Set here",
+    "portal_follow_again": "Follow the portal settings again",
+    "portal_words_elsewhere": "“My sensitive words” does not come with the template. Give it per user, on the Content Moderation page.",
+    "scope_portal_one": "{{count}} portal feature set here",
+    "scope_portal_other": "{{count}} portal features set here"
   },
   "metrics_export": {
     "enable_label": "Enable the metrics endpoint",
@@ -9772,17 +9802,103 @@
     "open_first": "Go to {{name}}"
   },
   "portal_settings": {
-    "description": "The portal is what the people using your gateway see. The addresses to share, what is published and which features they get are all here.",
-    "addresses_title": "Addresses to share",
-    "addresses_desc": "Nobody needs to sign in to this admin panel. Share the one that fits what they have.",
-    "portal_label": "User portal",
-    "portal_hint": "For people with a username and password: quota, usage and their own keys.",
-    "key_label": "Key lookup",
-    "key_hint": "For people who only have a key: paste it to see its usage, no sign-in.",
-    "copy_address": "Copy the {{name}} address",
-    "open_address": "Open {{name}}",
-    "unsaved": "Unsaved changes",
-    "discard": "Discard"
+    "description": "What every user sees in the portal is decided here.",
+    "unsupported": "This backend has no portal settings yet. Upgrade it first.",
+    "address": {
+      "copy": "Copy address",
+      "open": "See what users see",
+      "portal": "User portal",
+      "portal_hint": "For people with a username and password; they sign in",
+      "key": "Key lookup",
+      "key_hint": "For people who only have a key; they paste it",
+      "copied": "Copied the {{name}} address. You can share it now",
+      "copy_failed": "Could not copy. The address is {{url}}"
+    },
+    "notice": {
+      "title": "Notice",
+      "desc": "Shown at the top of the portal and the key lookup page. It folds into one line after somebody presses Got it, and opens again only for a new notice.",
+      "placeholder": "For example: maintenance tonight at 23:00 for 10 minutes. Requests will fail during that time.",
+      "live_since": "Showing now, published {{time}}",
+      "live": "Showing now",
+      "none": "No notice right now",
+      "publish": "Publish",
+      "withdraw": "Take down",
+      "quiet": "Small correction: do not show it again to people who pressed Got it",
+      "changed": "Somebody just changed the notice to “{{notice}}”. Press Publish again to replace it with yours.",
+      "removed": "Somebody just took the notice down. Press Publish again to put yours up.",
+      "published": "Notice published. Users see it within a minute or two",
+      "withdrawn": "Notice taken down"
+    },
+    "features_title": "What the portal has",
+    "features_desc": "Applies to every user. A switch saves as soon as you flip it.",
+    "switch_saving": "Saving…",
+    "switch_saved": "In effect. Users see it when they reload the page",
+    "switch_failed": "Not saved, so the switch is back where it was: {{message}}",
+    "template_exceptions_one": "{{count}} quota template sets this one itself.",
+    "template_exceptions_other": "{{count}} quota templates set this one themselves.",
+    "see_templates": "See the templates",
+    "word_exceptions_one": "{{count}} user has a setting of their own here.",
+    "word_exceptions_other": "{{count}} users have settings of their own here.",
+    "see_words": "See Content Moderation",
+    "words_failed": "Could not read the current setting.",
+    "exceptions_hint": "To make it different for some people, set Portal features in the quota template they use.",
+    "exceptions_old_backend": "What a quota template sets itself can be changed once the backend is upgraded. What is set already keeps working.",
+    "feed": {
+      "wave_one": "Last early refill of the pool: {{time}}, {{count}} of {{total}} accounts",
+      "wave_other": "Last early refill of the pool: {{time}}, {{count}} of {{total}} accounts",
+      "no_wave_one": "No early refill in the last eight days, {{count}} Codex account",
+      "no_wave_other": "No early refill in the last eight days, {{count}} Codex accounts",
+      "no_accounts": "There are no Codex accounts, so people only see the official news",
+      "idle": "The public page of Codex Radar is read once somebody may see it",
+      "pending": "Reading the public page of Codex Radar",
+      "checked": "Public page of Codex Radar read {{time}}",
+      "failed": "Could not read the public page of Codex Radar at {{time}}. People see what was read before"
+    }
+  },
+  "portal_features": {
+    "group": {
+      "usage": "Usage page",
+      "keys": "My keys",
+      "pages": "Pages of their own"
+    },
+    "group_desc": {
+      "usage": "The page people land on when they open the portal.",
+      "keys": "The page where people see their own keys.",
+      "pages": "Off takes the page out of the menu."
+    },
+    "name": {
+      "service-status": "Service status",
+      "account-pools": "What the account pools have left",
+      "reset-periods": "Daily use and return of the pools",
+      "quota-resets": "Codex quota resets",
+      "manage-keys": "Manage their own keys",
+      "sensitive-words": "My sensitive words",
+      "privacy-masking": "Privacy masking",
+      "billing": "Top up and renew"
+    },
+    "desc": {
+      "service-status": "Whether each upstream works now and how the last 24 hours went. Never the names of accounts or channels, request counts or amounts.",
+      "account-pools": "The percentage each account pool has left and when it comes back.",
+      "reset-periods": "How much of each pool goes every day and which day brings how much back.",
+      "quota-resets": "Whether Codex refilled quotas ahead of schedule, when it arrived, and what is announced.",
+      "manage-keys": "Create, edit, replace and delete their own keys, and use a reset to restore quota. When off, keys can only be viewed and copied.",
+      "sensitive-words": "Add sensitive words to their own requests. A match stops the request.",
+      "privacy-masking": "See what was masked in their own requests. Turning it off only hides the records; masking goes on.",
+      "billing": "See plans, order and pay. Existing orders can always be looked up."
+    },
+    "needs": "Turn on “{{name}}” first.",
+    "missing": {
+      "switch": "Self-service payment is not turned on yet, so nobody sees it.",
+      "channel": "There is no way to pay yet, so nobody can.",
+      "plan": "There is no plan on sale yet, so there is nothing to buy.",
+      "binding": "No plan is assigned to a user yet, so there is nothing for them to buy."
+    },
+    "missing_action": {
+      "switch": "Turn it on",
+      "channel": "Add a way to pay",
+      "plan": "Add a plan",
+      "binding": "Assign a plan"
+    }
   },
   "portal_desk": {
     "deck_label": "Remaining quota",
@@ -10043,73 +10159,6 @@
       "chart": "Daily use and resets of the {{name}} pool",
       "foot": "Percentages are of the whole shared pool, not of your own limits.",
       "since": "Records start on {{date}}."
-    },
-    "access": {
-      "title": "Portal features",
-      "desc": "Choose by quota template what people can use in the portal and on the key lookup page.",
-      "roles": "Quota template",
-      "default": "Default",
-      "accounts_one": "{{count}} account",
-      "accounts_other": "{{count}} accounts",
-      "different_one": "{{count}} differs",
-      "different_other": "{{count}} differ",
-      "default_desc_one": "Applies to the {{count}} account without a profile, and to every profile that has no setting of its own.",
-      "default_desc_other": "Applies to the {{count}} accounts without a profile, and to every profile that has no setting of its own.",
-      "role_desc_one": "{{count}} account uses this profile. Features without a setting of their own follow the default.",
-      "role_desc_other": "{{count}} accounts use this profile. Features without a setting of their own follow the default.",
-      "own": "Set separately",
-      "others_one": "{{count}} profile differs",
-      "others_other": "{{count}} profiles differ",
-      "follow_default": "Follow the default again",
-      "words_elsewhere": "Sensitive words are granted per account on the Content Moderation page, under Sensitive words.",
-      "saved": "Saved. People see it after they reload the page",
-      "feature": {
-        "quota-resets": "Codex quota resets",
-        "service-status": "Service status and account pools",
-        "manage-keys": "Manage their own keys",
-        "privacy-masking": "Privacy masking records",
-        "billing": "Top up and renew",
-        "reset-periods": "Pool reset periods"
-      },
-      "feature_desc": {
-        "quota-resets": "Whether Codex refilled quotas ahead of schedule, when it arrived, and what is announced.",
-        "service-status": "Whether each upstream works and how much the pools have left. The notice always shows.",
-        "manage-keys": "Create, edit, replace and delete their own keys, and use a reset to restore quota. When off, keys can only be viewed and copied.",
-        "privacy-masking": "See what was masked in their own requests. Turning it off only hides the records; masking goes on.",
-        "billing": "See plans, order and pay. Existing orders can always be looked up.",
-        "reset-periods": "How much of each shared pool goes every day and when it comes back, next to the user’s own use. It shows how busy the pool is, never accounts or amounts."
-      },
-      "not_ready": {
-        "service-status": "Service status is not published yet, so nobody sees it. Turn it on in the card above.",
-        "billing": "Self-service payment is not set up yet, so nobody sees it. Set it up under Billing & Payments."
-      },
-      "feed": {
-        "wave_one": "Last early refill of the pool: {{time}}, {{count}} of {{total}} accounts",
-        "wave_other": "Last early refill of the pool: {{time}}, {{count}} of {{total}} accounts",
-        "no_wave_one": "No early refill in the last eight days, {{count}} Codex account",
-        "no_wave_other": "No early refill in the last eight days, {{count}} Codex accounts",
-        "no_accounts": "There are no Codex accounts, so people only see the official news",
-        "idle": "The public page of Codex Radar is read once somebody may see it",
-        "pending": "Reading the public page of Codex Radar",
-        "checked": "Public page of Codex Radar read {{time}}",
-        "failed": "Could not read the public page of Codex Radar at {{time}}. People see what was read before"
-      }
-    },
-    "publish": {
-      "title": "Portal status and notice",
-      "desc": "Shown on the usage page to portal users and to anyone looking up a key.",
-      "status": "Publish service status",
-      "status_desc": "Whether each upstream works now and how the last 24 hours went. No accounts, channels or request counts.",
-      "pools": "Publish what the pools have left",
-      "pools_desc": "The percentage each account pool has left and when it resets. Needs service status to be published.",
-      "notice": "Notice",
-      "notice_placeholder": "For example: maintenance tonight at 23:00 for 10 minutes. Requests will fail during that time.",
-      "notice_hint": "Shown at the top of the portal and the key lookup page. It folds into one line after somebody presses Got it, and opens again only for a new notice. Clear it to take it down.",
-      "notice_live": "Showing now, published {{time}}",
-      "notice_quiet": "Small correction: do not show it again to people who pressed Got it",
-      "notice_changed": "Somebody just changed the notice to “{{notice}}”. Save again to replace it with yours.",
-      "notice_removed": "Somebody just took the notice down. Save again to publish yours.",
-      "saved": "Saved. Users see it within a minute or two"
     },
     "nav": {
       "usage": "Usage",

@@ -82,6 +82,11 @@ export interface ConfigCapabilities {
   serviceStatus: boolean;
   /** 按权限模板决定门户用户有哪些功能（/portal-access）。 */
   portalAccess: boolean;
+  /**
+   * 门户功能只有 /portal-access 这一组开关，例外跟着额度模板走。之前的后端把「公开服务状态」「公开
+   * 账号池剩余」另存在 /service-status 里，见 portalSwitchesApi。
+   */
+  portalFeatures: boolean;
   /** Codex 额度重置情况（/quota-resets）。 */
   quotaResets: boolean;
 }
@@ -103,6 +108,7 @@ export function readConfigCapabilities(
     billing: capabilities["billing"] === true,
     serviceStatus: capabilities["service-status"] === true,
     portalAccess: capabilities["portal-access"] === true,
+    portalFeatures: capabilities["portal-features"] === true,
     quotaResets: capabilities["quota-resets"] === true,
   };
 }

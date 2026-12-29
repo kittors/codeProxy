@@ -13,6 +13,9 @@ import {
 } from "@features/access-policy";
 import type { AccessScopeValue } from "@features/api-key-restrictions";
 
+/** 门户功能：跟着门户设置，或者这个模板单独设置（只记和门户设置不同的几项）。 */
+export type ProfilePortalDraft = { own: boolean; exceptions: Record<string, boolean> };
+
 /** 权限模板表单的草稿：数字字段保留输入框里的原始文本，保存时再转换。 */
 export type ProfileDraft = {
   id: string;
@@ -23,6 +26,7 @@ export type ProfileDraft = {
   rpmLimit: string;
   tpmLimit: string;
   systemPrompt: string;
+  portal: ProfilePortalDraft;
 };
 
 export const emptyDraft = (): ProfileDraft => ({
@@ -34,6 +38,7 @@ export const emptyDraft = (): ProfileDraft => ({
   rpmLimit: "",
   tpmLimit: "",
   systemPrompt: "",
+  portal: { own: false, exceptions: {} },
 });
 
 const limitToText = (value: number | undefined) => (value && value > 0 ? String(value) : "");
@@ -42,6 +47,10 @@ const limitFromText = (value: string) => {
   const parsed = Number.parseInt(value.trim(), 10);
   return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
 };
+
+/** 这个模板单独设置了几项门户功能。 */
+export const portalExceptionCount = (profile: ApiKeyPermissionProfile): number =>
+  Object.keys(profile["portal-features"] ?? {}).length;
 
 export const readDraft = (profile: ApiKeyPermissionProfile): ProfileDraft => ({
   id: profile.id,
@@ -61,6 +70,10 @@ export const readDraft = (profile: ApiKeyPermissionProfile): ProfileDraft => ({
   rpmLimit: limitToText(profile["rpm-limit"]),
   tpmLimit: limitToText(profile["tpm-limit"]),
   systemPrompt: profile["system-prompt"],
+  portal: {
+    own: portalExceptionCount(profile) > 0,
+    exceptions: { ...profile["portal-features"] },
+  },
 });
 
 /** 复制一个模板做变体：值全部带上，id 清空（保存时按名称生成新的），规则与路由换新 id。 */
@@ -107,6 +120,7 @@ export const draftToProfile = (draft: ProfileDraft): ApiKeyPermissionProfile => 
     "quota-limits": limits,
     "model-rules": draftToRules(draft.policy.rules),
     "model-routes": draftToRoutes(draft.policy.routes),
+    "portal-features": draft.portal.own ? draft.portal.exceptions : {},
   };
 };
 

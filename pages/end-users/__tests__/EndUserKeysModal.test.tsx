@@ -19,6 +19,7 @@ const FULL: AccessPolicyCapabilities = {
   createWithProfile: true,
   ownedKeyAdmin: true,
   accessFreezes: false,
+  portalFeatures: false,
 };
 
 const mocks = vi.hoisted(() => ({

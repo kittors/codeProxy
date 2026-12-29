@@ -4162,7 +4162,8 @@
     "system_prompt_placeholder": "例如：请始终使用简体中文回答。",
     "delete_lead": "删除后无法恢复。",
     "delete_consequence_accounts": "正在使用它的门户用户会保留已复制的限额与权限，转为单独设置。",
-    "delete_confirm": "删除模板"
+    "delete_confirm": "删除模板",
+    "delete_consequence_portal": "这个模板单独设置的门户功能一起删掉，用它的人改回跟随门户设置。"
   },
   "channel_groups_page": {
     "title": "渠道分组管理",
@@ -4610,7 +4611,23 @@
     "unassigned_keys_deleted": "已删除无归属 API Key",
     "unassigned_keys_delete_failed": "删除无归属 API Key 失败",
     "copy_invitation": "复制邀请信息",
-    "portal_address": "门户地址"
+    "portal_address": "门户地址",
+    "portal_access": {
+      "action": "门户功能",
+      "title": "{{name}} 的门户功能",
+      "follows_settings": "没绑额度模板，按门户设置来。",
+      "follows_template": "用的是额度模板「{{name}}」。",
+      "allowed": "能用",
+      "denied": "看不到",
+      "source_tenant": "由门户设置决定",
+      "source_profile": "由额度模板「{{name}}」单独设置",
+      "source_account": "给这个用户单独设置的",
+      "blocked": "「{{name}}」关着，所以看不到",
+      "change_words": "去内容审核改",
+      "change_all": "改所有人的：门户设置",
+      "change_template": "改用同一个模板的人：额度模板",
+      "load_failed": "没读到这个用户的门户功能"
+    }
   },
   "apikey_lookup": {
     "route_trace": {
@@ -8548,7 +8565,19 @@
     "scope_groups": "渠道分组 {{count}}",
     "scope_channels": "渠道 {{count}}",
     "scope_models": "模型 {{count}}",
-    "scope_unrestricted": "渠道与模型不限"
+    "scope_unrestricted": "渠道与模型不限",
+    "group_portal": "门户",
+    "section_portal": "门户功能",
+    "portal_desc": "用这个模板的人，在门户里能用哪些功能。",
+    "portal_mode": "按什么来",
+    "portal_follow": "跟随门户设置",
+    "portal_follow_desc": "和所有人一样，门户设置改了跟着变。",
+    "portal_own": "这个模板单独设置",
+    "portal_own_desc": "拨过的几项按这里来，其余照样跟着门户设置。",
+    "portal_own_tag": "单独设置",
+    "portal_follow_again": "改回跟随门户设置",
+    "portal_words_elsewhere": "「我的敏感词」不跟模板走，要按用户单独给，在「内容审核」里改。",
+    "scope_portal": "门户功能 {{count}} 项单独设置"
   },
   "metrics_export": {
     "enable_label": "开启指标接口",
@@ -9692,17 +9721,99 @@
     "open_first": "去「{{name}}」"
   },
   "portal_settings": {
-    "description": "门户是给用网关的人看的。发给他们的地址、公开什么、能用哪些功能，都在这一页。",
-    "addresses_title": "发给用户的地址",
-    "addresses_desc": "他们不用登录后台。按手里有什么，发对应的那个。",
-    "portal_label": "用户门户",
-    "portal_hint": "给有用户名和密码的人：看额度和用量、管理自己的 Key。",
-    "key_label": "Key 查询",
-    "key_hint": "给手里只有 Key 的人：贴上 Key 就能看用量，不用登录。",
-    "copy_address": "复制「{{name}}」的地址",
-    "open_address": "打开「{{name}}」",
-    "unsaved": "有改动没保存",
-    "discard": "放弃改动"
+    "description": "所有用户在门户里看到什么，都在这一页定。",
+    "unsupported": "当前后端还没有门户设置，升级后端后再来。",
+    "address": {
+      "copy": "复制地址",
+      "open": "看看用户看到的",
+      "portal": "用户门户",
+      "portal_hint": "给有用户名和密码的人，要先登录",
+      "key": "Key 查询",
+      "key_hint": "给手里只有 Key 的人，贴上就能看",
+      "copied": "已复制「{{name}}」的地址，可以发给用户了",
+      "copy_failed": "没复制成功，地址是 {{url}}"
+    },
+    "notice": {
+      "title": "公告",
+      "desc": "显示在门户和 Key 查询页的顶部。用户点「知道了」后折成一行，换了新公告才会再摊开。",
+      "placeholder": "例如：今晚 23:00 维护 10 分钟，期间请求会失败。",
+      "live_since": "正在显示，{{time}} 发布",
+      "live": "正在显示",
+      "none": "现在没有公告",
+      "publish": "发布",
+      "withdraw": "撤下",
+      "quiet": "只是小改，点过「知道了」的人不用再看一遍",
+      "changed": "公告刚被别人改过，现在写的是「{{notice}}」，要换成你写的，再点一次「发布」。",
+      "removed": "公告刚被别人撤下了。要发布你写的，再点一次「发布」。",
+      "published": "公告已发布，用户一两分钟内就能看到",
+      "withdrawn": "公告已撤下"
+    },
+    "features_title": "门户里有什么",
+    "features_desc": "对所有用户生效，拨一下就存。",
+    "switch_saving": "正在保存…",
+    "switch_saved": "已生效，用户刷新页面就能看到",
+    "switch_failed": "没存上，已拨回原样：{{message}}",
+    "template_exceptions": "{{count}} 个额度模板单独设置了这一项。",
+    "see_templates": "去额度模板看",
+    "word_exceptions": "{{count}} 个用户单独设置了这一项。",
+    "see_words": "去内容审核看",
+    "words_failed": "没读到现在的设置。",
+    "exceptions_hint": "想让一部分人不一样，在他们用的额度模板里单独设置「门户功能」。",
+    "exceptions_old_backend": "额度模板的单独设置要升级后端后才能改，已经设置的照样有效。",
+    "feed": {
+      "wave": "账号池最近一次提前回满：{{time}}，{{count}}/{{total}} 个账号",
+      "no_wave": "账号池最近八天没有提前回满，一共 {{count}} 个 Codex 账号",
+      "no_accounts": "没有 Codex 账号，用户只能看到官方消息",
+      "idle": "有人能看之后，才开始读 Codex 雷达的公开页面",
+      "pending": "正在读 Codex 雷达的公开页面",
+      "checked": "Codex 雷达的公开页面 {{time}} 读过",
+      "failed": "{{time}} 没读到 Codex 雷达的公开页面，用户看到的是上一次的内容"
+    }
+  },
+  "portal_features": {
+    "group": {
+      "usage": "用量页",
+      "keys": "我的 Key",
+      "pages": "单独的页面"
+    },
+    "group_desc": {
+      "usage": "用户打开门户，先看到的就是这一页。",
+      "keys": "用户看自己 Key 的那一页。",
+      "pages": "关掉后，菜单里就没有这一页。"
+    },
+    "name": {
+      "service-status": "服务状态",
+      "account-pools": "账号池还剩多少",
+      "reset-periods": "账号池每天的用量和恢复时间",
+      "quota-resets": "Codex 额度重置",
+      "manage-keys": "自己管理 Key",
+      "sensitive-words": "我的敏感词",
+      "privacy-masking": "隐私脱敏",
+      "billing": "充值续费"
+    },
+    "desc": {
+      "service-status": "每家上游现在是否正常、过去 24 小时怎么样。看不到账号和渠道的名字、请求数和金额。",
+      "account-pools": "每家账号池还剩百分之几、什么时候恢复。",
+      "reset-periods": "每家账号池每天用掉多少、哪天回来多少。",
+      "quota-resets": "Codex 官方有没有提前回满额度、什么时候到的、有没有预告。",
+      "manage-keys": "新建、修改、更换、删除自己的 Key，用重置次数恢复额度。关掉后只能查看和复制。",
+      "sensitive-words": "给自己的请求加敏感词，命中就拦下。",
+      "privacy-masking": "看自己的请求里哪些内容被遮住了。关掉只是不给看，遮盖照常进行。",
+      "billing": "看套餐、下单付款。已有的订单始终能查。"
+    },
+    "needs": "要先打开「{{name}}」。",
+    "missing": {
+      "switch": "还没开通自助充值，用户现在看不到。",
+      "channel": "还没有收款方式，用户现在没法付款。",
+      "plan": "还没有在售的套餐，用户没东西可买。",
+      "binding": "还没给用户分配套餐，他们没东西可买。"
+    },
+    "missing_action": {
+      "switch": "去开通",
+      "channel": "去添加收款方式",
+      "plan": "去添加套餐",
+      "binding": "去分配套餐"
+    }
   },
   "portal_desk": {
     "deck_label": "剩余额度",
@@ -9959,66 +10070,6 @@
       "chart": "{{name}} 账号池每天的用量和重置",
       "foot": "百分比按大家共用的整个账号池算，和你自己的限额无关。",
       "since": "{{date}} 起才有记录。"
-    },
-    "access": {
-      "title": "门户功能",
-      "desc": "按额度模板决定用户在门户和 Key 查询页能用哪些功能。",
-      "roles": "额度模板",
-      "default": "默认",
-      "accounts": "{{count}} 个账号",
-      "different": "{{count}} 项不同",
-      "default_desc": "没绑模板的 {{count}} 个账号按这里来；模板里没单独设置的功能也跟着这里走。",
-      "role_desc": "{{count}} 个账号绑了这个模板。没单独设置的功能跟着「默认」走。",
-      "own": "单独设置",
-      "others": "{{count}} 个模板不同",
-      "follow_default": "改回跟随默认",
-      "words_elsewhere": "敏感词按账号授权，在「内容审核」的「敏感词」里设置。",
-      "saved": "已保存，用户刷新页面后生效",
-      "feature": {
-        "quota-resets": "Codex 额度重置",
-        "service-status": "服务状态与账号池",
-        "manage-keys": "自己管理 Key",
-        "privacy-masking": "隐私脱敏记录",
-        "billing": "充值续费",
-        "reset-periods": "账号池重置周期"
-      },
-      "feature_desc": {
-        "quota-resets": "Codex 官方有没有提前回满额度、什么时候到的、有没有预告。",
-        "service-status": "每家上游是否正常、账号池还剩多少。公告不受影响，始终显示。",
-        "manage-keys": "新建、修改、更换、删除自己的 Key，用重置次数恢复额度。关掉后只能查看和复制。",
-        "privacy-masking": "看自己的请求里哪些内容被遮住了。关掉只是不给看，遮盖照常进行。",
-        "billing": "看套餐、下单付款。已有的订单始终能查。",
-        "reset-periods": "每家账号池每天用掉多少、什么时候回来多少，旁边是用户自己的用量。用户能看出账号池忙不忙，看不到账号和金额。"
-      },
-      "not_ready": {
-        "service-status": "还没公开服务状态，用户现在看不到。在上面的「门户状态与公告」里打开。",
-        "billing": "还没开通自助充值，用户现在看不到。先到「支付与收款」里开通。"
-      },
-      "feed": {
-        "wave": "账号池最近一次提前回满：{{time}}，{{count}}/{{total}} 个账号",
-        "no_wave": "账号池最近八天没有提前回满，一共 {{count}} 个 Codex 账号",
-        "no_accounts": "没有 Codex 账号，用户只能看到官方消息",
-        "idle": "有人能看之后，才开始读 Codex 雷达的公开页面",
-        "pending": "正在读 Codex 雷达的公开页面",
-        "checked": "Codex 雷达的公开页面 {{time}} 读过",
-        "failed": "{{time}} 没读到 Codex 雷达的公开页面，用户看到的是上一次的内容"
-      }
-    },
-    "publish": {
-      "title": "门户状态与公告",
-      "desc": "登录门户的用户和用 Key 查用量的人会在用量页看到。",
-      "status": "公开服务状态",
-      "status_desc": "每家上游现在是否正常、过去 24 小时怎么样。不显示账号、渠道和请求数。",
-      "pools": "公开账号池剩余",
-      "pools_desc": "每家账号池还剩百分之几、什么时候恢复。要先公开服务状态。",
-      "notice": "公告",
-      "notice_placeholder": "例如：今晚 23:00 维护 10 分钟，期间请求会失败。",
-      "notice_hint": "显示在门户和 Key 查询页的顶部。用户点「知道了」后折成一行，换了新公告才会再摊开。清空就撤下。",
-      "notice_live": "正在显示，{{time}} 发布",
-      "notice_quiet": "只是小改，点过「知道了」的人不用再看一遍",
-      "notice_changed": "公告刚被别人改过，现在写的是「{{notice}}」，要换成你写的，再点一次保存。",
-      "notice_removed": "公告刚被别人撤下了。要发布你写的，再点一次保存。",
-      "saved": "已保存，用户一两分钟内就能看到"
     },
     "nav": {
       "usage": "用量",
