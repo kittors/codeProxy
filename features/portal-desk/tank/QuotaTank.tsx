@@ -182,7 +182,8 @@ export function QuotaTank({
   const level = loading ? WAITING_LEVEL : active ? active.left : UNLIMITED_LEVEL;
   const placed = useWordPlacement(root, level, loading ? "loading" : (active?.key ?? "unlimited"));
 
-  const hasBar = active !== null || Boolean(expiry) || Boolean(expiryAction);
+  // 只有一道额度时没有可切的，水箱下面就不摆东西：还剩多少，水位和箱里的字已经说清了。
+  const hasBar = readings.length > 1 || Boolean(expiry) || Boolean(expiryAction);
 
   /** 水上水下各画一遍，读屏只读水上那遍。 */
   const words = (submerged: boolean) =>
@@ -324,10 +325,6 @@ export function QuotaTank({
                 </button>
               ))}
             </div>
-          ) : active ? (
-            <p className="dk-quota-percent">
-              {t("portal_desk.left_percent", { percent: Math.floor(active.left * 100) })}
-            </p>
           ) : null}
           {expiry || expiryAction ? (
             <div className="dk-plan">

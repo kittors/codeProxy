@@ -1,8 +1,14 @@
-/* 服务状态：一张白卡，和水箱并排、一样高。 */
+/*
+ * 服务状态：一张白卡，和水箱并排、一样高。
+ * 间距只有两档：字、图标、灯的左边都离卡边 1.5rem；灰底块离卡边一律 --inset，圆角和卡片同心。
+ */
 
 .dk-service {
+  --inset: 0.75rem;
+  --bleed: -0.75rem;
+  --inner-r: calc(var(--dk-r-card) - var(--inset));
   align-self: stretch;
-  padding: 1.5rem 1.5rem 0.75rem;
+  padding: 1.5rem 1.5rem var(--inset);
   border-radius: var(--dk-r-card);
   background: var(--dk-paper);
   box-shadow: var(--dk-lift);
@@ -70,9 +76,9 @@
 /* ── 忙闲条 ── */
 
 .dk-load {
-  margin: 1.125rem 0 0.75rem;
-  padding: 0.75rem 0.875rem 0.625rem;
-  border-radius: var(--dk-r-block);
+  margin: 1rem var(--bleed) 0.5rem;
+  padding: 0.75rem;
+  border-radius: var(--inner-r);
   background: var(--dk-sunk);
 }
 .dk-load-bars {
@@ -81,6 +87,36 @@
   justify-content: space-between;
   gap: 3px;
   height: 1.75rem;
+}
+/*
+ * 和水箱并排时：最高 38.5rem（两家、展开一家放得下；第三家露出半行，看得出后面还有），
+ * 上游再多就在名单里滚，不把水箱越拉越高。
+ * 忙闲条挪到卡底，空出来的高度由它的柱子长高填上；放在名单上面的话，一展开整排都要往上挪。
+ */
+@media (min-width: 64.01rem) {
+  .dk-service {
+    display: flex;
+    flex-direction: column;
+    max-height: 38.5rem;
+  }
+  .dk-service-head {
+    margin-bottom: 0.75rem;
+  }
+  .dk-load {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    order: 1;
+    max-height: 9rem;
+    margin-block: auto 0;
+  }
+  .dk-load-bars {
+    flex: 1 0 1.75rem;
+    height: auto;
+  }
+  .dk-vendors {
+    padding-bottom: 0.75rem;
+  }
 }
 .dk-load-bars i {
   flex: 1;
@@ -119,13 +155,19 @@
 
 /* ── 每家一行 ── */
 
+/* 外扩写在这一层：滚动条贴着它的右边，落在灰块边上的空隙里，不压到字。 */
+.dk-vendor-list {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin-inline: var(--bleed);
+}
 .dk-vendors {
   display: grid;
   gap: 0.125rem;
-  margin-inline: -0.75rem;
 }
 .dk-vendor {
-  border-radius: var(--dk-r-block);
+  border-radius: var(--inner-r);
   transition: background-color 0.25s ease;
 }
 .dk-vendor[data-open] {
@@ -139,7 +181,7 @@
   width: 100%;
   min-height: 4.25rem;
   padding: 0.625rem 0.75rem;
-  border-radius: var(--dk-r-block);
+  border-radius: var(--inner-r);
   text-align: left;
   transition:
     background-color 0.18s ease,
@@ -252,13 +294,20 @@
   grid-template-rows: 1fr;
   opacity: 1;
 }
+/* 一进来就展开的那家也从收着长出来，水箱跟着慢慢长高，不是整页跳一下。 */
+@starting-style {
+  .dk-vendor[data-open] .dk-vendor-more {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
 .dk-vendor-more > div {
   min-height: 0;
   overflow: hidden;
-  padding-inline: 1rem;
+  padding-inline: 0.75rem;
 }
 .dk-vendor-more > div > :last-child {
-  margin-bottom: 1.125rem;
+  margin-bottom: 0.75rem;
 }
 .dk-vendor-facts {
   color: var(--dk-ink2);
@@ -368,8 +417,8 @@
 
 @media (max-width: 47.99rem) {
   .dk-service {
-    padding: 1.25rem 1.125rem 0.625rem;
-    border-radius: var(--dk-r-card);
+    --inset: 0.5rem;
+    padding: 1.25rem 1.25rem var(--inset);
   }
   .dk-vendor > button {
     grid-template-columns: auto minmax(0, 1fr) 5.5rem auto;
