@@ -11,7 +11,7 @@ import {
 import { ArrowRight, Check, Copy, FileInput, FileOutput } from "@code-proxy/ui/icons";
 import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { formatTokensPerSecondValue } from "./RequestLogGridCells";
+import { formatChargedCost, formatTokensPerSecondValue } from "./RequestLogGridCells";
 import { describeRequestLogClient } from "./requestLogClients";
 import { loopStoppedExplanation } from "./requestLogGuard";
 import { computeOutputTokensPerSecond, describeThroughput } from "./requestLogMetrics";
@@ -244,6 +244,9 @@ export function RequestLogDetailPanel({
             <span className="tabular-nums">
               {row.cost > 0 ? formatUsd(row.cost, { minimumFractionDigits: 2, maximumFractionDigits: 6 }) : DASH}
             </span>
+            {row.cost > 0 && row.billingRate !== undefined
+              ? muted(`${t("request_logs.charged")} ${formatChargedCost(t, row.cost, row.billingRate)}`)
+              : null}
           </Field>
           {row.hasContent && onOpenContent ? (
             <div className="mt-2 flex flex-wrap gap-2">

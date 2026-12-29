@@ -15,7 +15,13 @@ import {
   Unlock,
   Wallet,
 } from "@code-proxy/ui/icons";
-import type { AccessFreeze, ApiKeyPermissionProfile, EndUser } from "@code-proxy/api-client";
+import {
+  effectiveQuotaLimits,
+  pricingOver,
+  type AccessFreeze,
+  type ApiKeyPermissionProfile,
+  type EndUser,
+} from "@code-proxy/api-client";
 import {
   Avatar,
   GRID_WIDTH,
@@ -35,6 +41,7 @@ import { AccessFreezeChips } from "@features/access-freeze";
 import {
   PolicyBadges,
   QuotaUsageCell,
+  RateTag,
   formatQuotaAmount,
   formatUsdAmount,
   type QuotaColumnSizing,
@@ -150,6 +157,41 @@ function SourceCell({
       <ShieldCheck size={12} aria-hidden="true" className={cn("shrink-0 text-sn-label3", HUE_GLYPH.violet)} />
       <span className="truncate">{profile.name}</span>
     </Tag>
+  );
+}
+
+/**
+ * 今日与累计消费，写的是真实花费。按倍率计费时从额度里扣的是另一个数（额度列用的就是它），悬停说明，
+ * 免得两列对不上。
+ */
+function SpendCell({ row, t }: { row: EndUser; t: Translate }) {
+  const real = row["real-spending"];
+  const cell = (
+    <GridTwoLineCell
+      primary={
+        <span className="text-xs text-sn-label2">
+          <span className="mr-1 text-sn-label3">{t("access_policy.spend_today")}</span>
+          {formatUsdAmount(real?.day ?? row["daily-spending-used"])}
+        </span>
+      }
+      secondary={
+        <span className="text-xs text-sn-label2">
+          <span className="mr-1 text-sn-label3">{t("access_policy.spend_lifetime")}</span>
+          {formatUsdAmount(real?.lifetime ?? row["lifetime-spending-used"])}
+        </span>
+      }
+    />
+  );
+  if (!real) return cell;
+  return (
+    <HoverTooltip
+      content={t("billing_rate.charged_tooltip", {
+        day: formatUsdAmount(row["daily-spending-used"]),
+        lifetime: formatUsdAmount(row["lifetime-spending-used"]),
+      })}
+    >
+      {cell}
+    </HoverTooltip>
   );
 }
 
@@ -291,7 +333,13 @@ export function getEndUserColumns({
       header: t("access_policy.col_source"),
       width: 124,
       minWidth: 108,
-      cell: (row) => <SourceCell row={row} profileById={profileById} t={t} />,
+      overflowTooltip: false,
+      cell: (row) => (
+        <div className="flex min-w-0 flex-col items-start gap-1">
+          <SourceCell row={row} profileById={profileById} t={t} />
+          <RateTag pricing={pricingOver(row.pricing, row["profile-pricing"])} />
+        </div>
+      ),
     },
     {
       id: "quota",
@@ -305,7 +353,7 @@ export function getEndUserColumns({
       cell: (row) => (
         <div className="flex w-full min-w-0 items-center">
           <QuotaUsageCell
-            limits={row["quota-limits"]}
+            limits={effectiveQuotaLimits(row)}
             usage={row["quota-usage"]?.total}
             inFlight={row["quota-usage"]?.["in-flight"]}
             adaptiveColumns
@@ -334,22 +382,7 @@ export function getEndUserColumns({
       width: 136,
       minWidth: 120,
       className: "whitespace-nowrap tabular-nums",
-      cell: (row) => (
-        <GridTwoLineCell
-          primary={
-            <span className="text-xs text-sn-label2">
-              <span className="mr-1 text-sn-label3">{t("access_policy.spend_today")}</span>
-              {formatUsdAmount(row["daily-spending-used"])}
-            </span>
-          }
-          secondary={
-            <span className="text-xs text-sn-label2">
-              <span className="mr-1 text-sn-label3">{t("access_policy.spend_lifetime")}</span>
-              {formatUsdAmount(row["lifetime-spending-used"])}
-            </span>
-          }
-        />
-      ),
+      cell: (row) => <SpendCell row={row} t={t} />,
     },
     {
       id: "rate",
@@ -440,7 +473,7 @@ export function getEndUserColumns({
               },
               {
                 key: "portal-access",
-                label: t("end_users.portal_access.action"),
+                label: t("end_users.portal_access_action"),
                 icon: <LayoutGrid className="h-4 w-4" />,
                 visible: Boolean(onViewPortalAccess),
                 onClick: () => onViewPortalAccess?.(row),

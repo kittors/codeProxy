@@ -30,6 +30,13 @@
 .dk-stats[data-short] {
   grid-template-columns: repeat(3, minmax(0, 1.25fr)) minmax(0, 1fr);
 }
+/* 费用没给看：剩两块开关。 */
+.dk-stats[data-costs="none"] {
+  grid-template-columns: repeat(2, minmax(0, 1.25fr)) repeat(2, minmax(0, 1fr));
+}
+.dk-stats[data-costs="none"][data-short] {
+  grid-template-columns: repeat(2, minmax(0, 1.25fr)) minmax(0, 1fr);
+}
 .dk-stat {
   position: relative;
   display: flex;
@@ -432,7 +439,9 @@ button.dk-stat:hover .dk-stat-trend {
 }
 @media (max-width: 47.99rem) {
   .dk-stats,
-  .dk-stats[data-short] {
+  .dk-stats[data-short],
+  .dk-stats[data-costs="none"],
+  .dk-stats[data-costs="none"][data-short] {
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 0.5rem;
     margin-bottom: 2.25rem;
@@ -442,6 +451,9 @@ button.dk-stat:hover .dk-stat-trend {
     min-height: 6rem;
     padding: 0.875rem;
     border-radius: var(--dk-r-block);
+  }
+  .dk-stats[data-costs="none"] .dk-stat {
+    grid-column: span 3;
   }
   .dk-stat strong {
     font-size: 1.25rem;

@@ -11,6 +11,7 @@ import {
   type KnownPortalFeature,
   type SceneState,
 } from "@features/portal-access";
+import { AnnouncementsNow } from "./AnnouncementsNow";
 import { PortalAddresses } from "./PortalAddresses";
 import { PortalNoticeCard } from "./PortalNoticeCard";
 import { PortalSwitches } from "./PortalSwitches";
@@ -51,7 +52,9 @@ export function PortalBoard({
   return (
     <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(20rem,3fr)_minmax(0,5fr)]">
       <div className="space-y-8 max-lg:order-2">
-        {capabilities.serviceStatus ? (
+        {capabilities.announcements ? (
+          <AnnouncementsNow canWrite={canWrite} onPreview={setNotice} />
+        ) : capabilities.serviceStatus ? (
           <PortalNoticeCard canWrite={canWrite} onPreview={setNotice} />
         ) : null}
         <PortalSwitches
@@ -74,7 +77,7 @@ export function PortalBoard({
               stateOf={stateOf}
               page={scene.page}
               lit={scene.lit}
-              notice={capabilities.serviceStatus ? notice.text : undefined}
+              notice={capabilities.announcements || capabilities.serviceStatus ? notice.text : undefined}
               noticeDraft={notice.draft}
             />
             <p className="flex min-h-5 flex-wrap justify-between gap-x-4 text-xs leading-5 text-sn-label3">

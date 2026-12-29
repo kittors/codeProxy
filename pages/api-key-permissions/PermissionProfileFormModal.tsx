@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
-import { Boxes, Gauge, LayoutGrid, ListFilter, Route, ShieldCheck, SlidersHorizontal, Tag } from "@code-proxy/ui/icons";
+import { Boxes, Coins, Gauge, LayoutGrid, ListFilter, Route, ShieldCheck, SlidersHorizontal, Tag } from "@code-proxy/ui/icons";
 import {
   LEGACY_PROFILE_CELLS,
   QUOTA_METRICS,
@@ -24,11 +24,15 @@ import {
   ModelRoutesEditor,
   ModelRulesEditor,
   NavCountBadge,
+  NavLimitsValue,
+  NavRateValue,
   PolicyEditorLayout,
   PolicyTester,
+  PricingEditor,
   QuotaMatrixEditor,
   issueSection,
   validatePolicyDraft,
+  validatePricingDraft,
   type ModelOption,
   type PolicyEditorSection,
 } from "@features/access-policy";
@@ -39,7 +43,7 @@ import type { ProfileDraft } from "./profileDraft";
 const RATE_FIELDS = ["concurrencyLimit", "rpmLimit", "tpmLimit"] as const;
 const countRules = [rules.integer({ min: 0 })];
 
-/** 模板拥有的格子：除累计消费（发给账号的额度）以外的全部。 */
+/** 没有声明 billing-rates 的后端不让模板设累计消费，收到会整表拒绝。 */
 const PROFILE_CELLS: ReadonlySet<QuotaCellKey> = new Set(
   QUOTA_METRICS.flatMap((metric) =>
     QUOTA_WINDOWS.flatMap((window) =>
@@ -48,14 +52,14 @@ const PROFILE_CELLS: ReadonlySet<QuotaCellKey> = new Set(
   ),
 );
 
-type SectionId = "basics" | "limits" | "rules" | "routes" | "access" | "rate" | "portal";
+type SectionId = "basics" | "limits" | "pricing" | "rules" | "routes" | "access" | "rate" | "portal";
 
 /**
- * 新增 / 编辑权限模板：额度矩阵、按模型规则、模型路由、访问范围、速率与系统提示词、门户功能。
+ * 新增 / 编辑权限模板：额度矩阵、计费倍率、按模型规则、模型路由、访问范围、速率与系统提示词、门户功能。
  *
  * 模板是成批管理账号权限的入口：保存后同步到所有绑定它的账号（后端在一个事务里完成，
- * 并把超出新额度的 Key 子额度自动压低）。累计消费不在模板里——那是发给每个账号的额度。
- * 旧后端只显示它能保存的格子，没有规则、路由与门户功能。
+ * 并把超出新额度的 Key 子额度自动压低）。花费的累计格是给每个账号的一份总额度，各算各的，和账号
+ * 自己的那份相加。旧后端只显示它能保存的格子，没有倍率、规则、路由与门户功能。
  */
 export function PermissionProfileFormModal({
   open,
@@ -116,22 +120,28 @@ export function PermissionProfileFormModal({
     setSubmitted(false);
   }, [open, reset]);
 
-  const editableCells = policyCaps ? PROFILE_CELLS : LEGACY_PROFILE_CELLS;
+  const rateCaps = capabilities.billingRates;
+  const editableCells = !policyCaps ? LEGACY_PROFILE_CELLS : rateCaps ? undefined : PROFILE_CELLS;
   const issues = useMemo(
-    () =>
-      validatePolicyDraft(draft.policy, {
+    () => ({
+      ...validatePolicyDraft(draft.policy, {
         editableCells,
         allowedModels: draft.access.allowedModels,
         rules: policyCaps,
         routes: policyCaps,
       }),
-    [draft.access.allowedModels, draft.policy, editableCells, policyCaps],
+      ...(rateCaps ? validatePricingDraft(draft.pricing) : {}),
+    }),
+    [draft.access.allowedModels, draft.policy, draft.pricing, editableCells, policyCaps, rateCaps],
   );
   const visibleIssues = submitted ? issues : {};
   const invalidSections = new Set(Object.keys(visibleIssues).map(issueSection));
   const unavailableCells = useMemo(
-    () => new Map<QuotaCellKey, string>([["cost.lifetime", t("access_policy.profile_lifetime_unavailable")]]),
-    [t],
+    () =>
+      rateCaps
+        ? undefined
+        : new Map<QuotaCellKey, string>([["cost.lifetime", t("access_policy.profile_lifetime_unavailable")]]),
+    [rateCaps, t],
   );
 
   const setPolicy = (patch: Partial<ProfileDraft["policy"]>) =>
@@ -189,6 +199,7 @@ export function PermissionProfileFormModal({
       group: "quota",
       label: t("access_policy.section_limits"),
       icon: <Gauge />,
+      badge: <NavLimitsValue limits={draft.policy.limits} />,
       invalid: invalidSections.has("limits"),
       title: t("access_policy.profile_limits_title"),
       description: t("access_policy.profile_limits_desc"),
@@ -204,10 +215,34 @@ export function PermissionProfileFormModal({
             label={t("access_policy.profile_limits_title")}
           />
           <p className="mt-4 text-2xs leading-5 text-sn-label3">{t("access_policy.limits_input_hint")}</p>
+          {rateCaps ? (
+            <p className="mt-1 text-2xs leading-5 text-sn-label3">{t("access_policy.profile_lifetime_hint")}</p>
+          ) : null}
         </div>
       ),
     },
   ];
+  if (rateCaps) {
+    sections.push({
+      id: "pricing",
+      group: "quota",
+      label: t("billing_rate.section"),
+      icon: <Coins />,
+      badge: <NavRateValue pricing={draft.pricing} />,
+      invalid: invalidSections.has("pricing"),
+      title: t("billing_rate.section"),
+      description: t("billing_rate.profile_desc"),
+      content: (
+        <PricingEditor
+          value={draft.pricing}
+          onChange={(pricing) => setDraft((prev) => ({ ...prev, pricing }))}
+          catalog={catalog}
+          issues={visibleIssues}
+          idPrefix="profile-pricing"
+        />
+      ),
+    });
+  }
   if (policyCaps) {
     sections.push(
       {

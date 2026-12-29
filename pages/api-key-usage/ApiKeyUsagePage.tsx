@@ -10,6 +10,7 @@ import {
   DeskMain,
   DeskNav,
   DeskTop,
+  FiguresCard,
   QuotaChip,
   QuotaTank,
   RangeSwitch,
@@ -21,11 +22,10 @@ import {
   SpendSection,
   buildQuotaReadings,
   describeExpiry,
-  localDateKey,
   localizeLookupError,
   overallState,
   readKeyFromUrl,
-  recentDailySpend,
+  todaySpend,
   useDeskSkin,
   useDeckInView,
   useIsPhone,
@@ -43,8 +43,7 @@ import { toLogRow } from "@features/portal-desk/data/toLogRow";
 import type {
   ChartDataResponse,
   PublicLogItem,
-  PublicQuotaScope,
-  PublicUsageLimits,
+  PublicUsageSummaryResponse,
 } from "@features/portal-desk/data/types";
 import { usePublicLogFilters } from "@features/portal-desk/data/usePublicLogFilters";
 import { PORTAL_PATH } from "@features/portal-links";
@@ -139,8 +138,7 @@ export function ApiKeyUsagePage() {
   const paginationInFlightRef = useRef(false);
   const restoredLookupFetchedRef = useRef(false);
 
-  const [quotaLimits, setQuotaLimits] = useState<PublicUsageLimits | null>(null);
-  const [quotaScopes, setQuotaScopes] = useState<PublicQuotaScope[]>([]);
+  const [summary, setSummary] = useState<PublicUsageSummaryResponse | null>(null);
   const [quotaReady, setQuotaReady] = useState(false);
   // 后端对不存在的 Key 也回 200 加空数据，只有汇总里的 found 说得出它在不在（停用的也是 false）。
   const [keyFound, setKeyFound] = useState<boolean | null>(null);
@@ -172,8 +170,7 @@ export function ApiKeyUsagePage() {
     setStats(NO_STATS);
     logFilters.reset();
     setApiKeyName("");
-    setQuotaLimits(null);
-    setQuotaScopes([]);
+    setSummary(null);
     setQuotaReady(false);
     setKeyFound(null);
     setBillingOverview(null);
@@ -206,20 +203,18 @@ export function ApiKeyUsagePage() {
     summaryAbortControllerRef.current = controller;
     const myFetchId = ++summaryFetchIdRef.current;
     try {
-      const summary = await fetchPublicUsageSummary({
+      const next = await fetchPublicUsageSummary({
         apiKey: trimmed,
         signal: controller.signal,
       });
       if (myFetchId !== summaryFetchIdRef.current || controller.signal.aborted) return true;
-      setQuotaLimits(summary.limits ?? null);
-      setQuotaScopes(summary["quota-scopes"] ?? []);
-      setKeyFound(summary.found !== false);
+      setSummary(next);
+      setKeyFound(next.found !== false);
       return true;
     } catch {
       if (myFetchId !== summaryFetchIdRef.current || controller.signal.aborted) return true;
       if (quiet) return false;
-      setQuotaLimits(null);
-      setQuotaScopes([]);
+      setSummary(null);
       return false;
     } finally {
       if (summaryAbortControllerRef.current === controller && !controller.signal.aborted) {
@@ -303,8 +298,7 @@ export function ApiKeyUsagePage() {
         setRawItems([]);
         setTotalCount(0);
         setStats(NO_STATS);
-        setQuotaLimits(null);
-        setQuotaScopes([]);
+        setSummary(null);
         return false;
       } finally {
         if (myFetchId === fetchIdRef.current) {
@@ -398,16 +392,10 @@ export function ApiKeyUsagePage() {
   );
   const now = lastUpdatedAt ?? Date.now();
   const expiry = describeExpiry(billingOverview?.target?.expires_at, now, t, i18n.language);
-  const readings = useMemo(() => buildQuotaReadings(quotaLimits, quotaScopes, now), [quotaLimits, quotaScopes, now]);
-  const spend = useMemo(() => {
-    const today = localDateKey(new Date(now));
-    return {
-      today: chartData ? (chartData.heatmap_series?.find((point) => point.date === today)?.cost ?? 0) : null,
-      recentDaily: recentDailySpend(chartData?.heatmap_series, now),
-    };
-  }, [chartData, now]);
+  const readings = useMemo(() => buildQuotaReadings(summary?.limits, summary?.["quota-scopes"], now), [summary, now]);
+  const spend = useMemo(() => todaySpend(summary, chartData, now), [summary, chartData, now]);
   const publicSubject = queriedKey && lastUpdatedAt !== null ? { apiKey: queriedKey, portal: false } : null;
-  const { status, resets, periods, readNow } = usePublicPanels(publicSubject);
+  const { notices, status, resets, periods, readNow } = usePublicPanels(publicSubject);
 
   // 一次都没查成功过（Key 无效、网络不通）就留在输入页，把原因说在那里；别进到一个空的结果页。
   const settled = Boolean(queriedKey) && lastUpdatedAt !== null && quotaReady;
@@ -503,7 +491,7 @@ export function ApiKeyUsagePage() {
               {t("portal_desk.key_disabled")}
             </Callout>
           ) : null}
-          <ServiceNotice status={status} unreadOnly={activeTab !== "usage"} />
+          <ServiceNotice notices={notices} unreadOnly={activeTab !== "usage"} />
           </div>
 
           {activeTab === "usage" ? (
@@ -513,6 +501,8 @@ export function ApiKeyUsagePage() {
                   <QuotaTank
                     readings={readings}
                     spend={spend}
+                    display={summary?.display}
+                    shared={summary?.["quota-left"]?.some((item) => item.shared)}
                     service={keyFound === false ? "down" : overallState(status)}
                     loading={!quotaReady}
                     refreshing={loading || chartLoading}
@@ -533,6 +523,7 @@ export function ApiKeyUsagePage() {
                     }
                   />
                 </div>
+                <FiguresCard summary={summary} loading={!quotaReady} now={now} />
                 {status?.enabled ? <ServicePanel status={status} /> : null}
               </div>
               {resets ? <ResetPanel resets={resets} now={now} /> : null}

@@ -71,7 +71,9 @@ describe("useConfigCapabilities", () => {
       serviceStatus: false,
       portalAccess: false,
       portalFeatures: false,
+      portalSubjects: false,
       quotaResets: false,
+      announcements: false,
     });
   });
 

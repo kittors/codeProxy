@@ -1,27 +1,33 @@
 import { useRef, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Check, ShieldCheck } from "@code-proxy/ui/icons";
-import type { ModelRoute, ModelRule, QuotaMatrix } from "@code-proxy/api-client";
+import { Check, ShieldCheck, SlidersHorizontal } from "@code-proxy/ui/icons";
+import type { ModelRoute, ModelRule, Pricing, QuotaMatrix } from "@code-proxy/api-client";
 import { HUE_SOLID, HUE_TILE, cn } from "@code-proxy/ui";
 import { summarizePolicy } from "../model/policySummary";
+import { RateTag } from "./RateTag";
 
 export interface PickableProfile {
   id: string;
   name: string;
   "quota-limits": QuotaMatrix;
   "model-rules": ModelRule[];
-  "model-routes": ModelRoute[];
+  /** Key 权限模板没有路由。 */
+  "model-routes"?: ModelRoute[];
+  pricing?: Pricing;
 }
 
 /**
  * 选择权限模板：每个模板一行，写明它限了什么、有几条规则 / 路由、多少账号在用——
  * 下拉框只给名字，选之前不知道选的是什么。语义是 radiogroup，方向键移动并选中。
+ *
+ * 给了 own 时，最前面多一项「不用模板」（id 为空串）。
  */
 export function ProfilePicker({
   profiles,
   value,
   onChange,
   boundCounts,
+  own,
   ariaLabel,
   disabled = false,
 }: {
@@ -30,29 +36,44 @@ export function ProfilePicker({
   onChange: (id: string) => void;
   /** 每个模板绑定的账号数。 */
   boundCounts?: ReadonlyMap<string, number>;
+  own?: { name: string; hint: string };
   ariaLabel: string;
   disabled?: boolean;
 }) {
   const { t } = useTranslation();
   const buttonsRef = useRef<Record<string, HTMLButtonElement | null>>({});
-  const selectedIndex = profiles.findIndex((profile) => profile.id === value);
+  const options = [
+    ...(own ? [{ id: "", name: own.name, hint: own.hint, pricing: undefined }] : []),
+    ...profiles.map((profile) => ({
+      id: profile.id,
+      name: profile.name,
+      pricing: profile.pricing,
+      hint: summarizePolicy(t, {
+        limits: profile["quota-limits"],
+        rules: profile["model-rules"],
+        routes: profile["model-routes"],
+      }),
+    })),
+  ];
+  const selectedIndex = options.findIndex((option) => option.id === value);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const forward = event.key === "ArrowDown" || event.key === "ArrowRight";
     const backward = event.key === "ArrowUp" || event.key === "ArrowLeft";
-    if ((!forward && !backward) || disabled || profiles.length === 0) return;
+    if ((!forward && !backward) || disabled || options.length === 0) return;
     event.preventDefault();
     const base = selectedIndex < 0 ? (forward ? -1 : 0) : selectedIndex;
-    const next = profiles[(base + (forward ? 1 : -1) + profiles.length) % profiles.length];
+    const next = options[(base + (forward ? 1 : -1) + options.length) % options.length];
     onChange(next.id);
     buttonsRef.current[next.id]?.focus();
   };
 
   return (
     <div role="radiogroup" aria-label={ariaLabel} className="space-y-1.5" onKeyDown={onKeyDown}>
-      {profiles.map((profile, index) => {
+      {options.map((profile, index) => {
         const selected = profile.id === value;
         const count = boundCounts?.get(profile.id);
+        const Icon = profile.id ? ShieldCheck : SlidersHorizontal;
         return (
           <button
             key={profile.id}
@@ -81,17 +102,14 @@ export function ProfilePicker({
                 selected ? HUE_SOLID.violet : HUE_TILE.violet,
               )}
             >
-              <ShieldCheck size={16} />
+              <Icon size={16} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-semibold text-sn-label">{profile.name}</span>
-              <span className="mt-0.5 block truncate text-xs text-sn-label3">
-                {summarizePolicy(t, {
-                  limits: profile["quota-limits"],
-                  rules: profile["model-rules"],
-                  routes: profile["model-routes"],
-                })}
+              <span className="flex min-w-0 items-center gap-1.5">
+                <span className="truncate text-sm font-semibold text-sn-label">{profile.name}</span>
+                <RateTag pricing={profile.pricing} />
               </span>
+              <span className="mt-0.5 block truncate text-xs text-sn-label3">{profile.hint}</span>
             </span>
             {typeof count === "number" ? (
               <span className="shrink-0 text-2xs tabular-nums text-sn-label3">

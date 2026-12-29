@@ -13,6 +13,7 @@ import { NumberFlow } from "@code-proxy/ui";
 import { RefreshCw } from "@code-proxy/ui/icons";
 import { formatInteger } from "@code-proxy/domain";
 import type { ServiceState } from "../data/serviceStatusApi";
+import type { PortalDisplay } from "../data/types";
 import { describeReset, formatClock, formatMoment } from "../shell/deskTime";
 import { useThumb } from "../shell/useThumb";
 import type { RouterMood } from "./RouterFace";
@@ -49,6 +50,8 @@ const USED_OF: Record<QuotaReading["unit"], string> = {
 
 /** 没有上限时水总是满的。 */
 const UNLIMITED_LEVEL = 0.94;
+/** 有额度没给看：水位说明不了什么，停在一半。 */
+const PRIVATE_LEVEL = 0.5;
 /** 还没读到额度时先停在低处，读到了再涨上去。 */
 const WAITING_LEVEL = 0.16;
 
@@ -112,6 +115,8 @@ function useWordPlacement(root: RefObject<HTMLElement | null>, level: number, ke
 export function QuotaTank({
   readings,
   spend,
+  display,
+  shared,
   service,
   loading,
   refreshing,
@@ -122,6 +127,10 @@ export function QuotaTank({
 }: {
   readings: readonly QuotaReading[];
   spend: TankSpend;
+  /** 哪些数字给看；旧后端没有，都给看。 */
+  display?: PortalDisplay;
+  /** 查的 Key 自己没设上限，但和账号里的其他 Key 共用一份有上限的额度：不能说成「没有上限」。 */
+  shared?: boolean;
   service: ServiceState | null;
   /** 第一次读额度，还没有可显示的数。 */
   loading: boolean;
@@ -141,6 +150,9 @@ export function QuotaTank({
   const bothScopes =
     readings.some((item) => item.scope === "account") &&
     readings.some((item) => item.scope === "key");
+  // 一道额度都没读到，可能是真没设，也可能是没给看：后一种不能说成「没有上限」。
+  const withheld = Boolean(display && !(display.balance && display["requests-left"]));
+  const showsToday = display?.["today-usage"] !== false;
   const mixedUnits = readings.some((item) => item.unit !== readings[0].unit);
   const language = i18n.resolvedLanguage;
   const pace = active ? quotaPace(active, now, spend.recentDaily) : null;
@@ -179,12 +191,15 @@ export function QuotaTank({
   }, [readings, spend, loading, refreshing]);
   const long = format(active ? active.remaining : (spend.today ?? 0)).length > 8;
 
-  const level = loading ? WAITING_LEVEL : active ? active.left : UNLIMITED_LEVEL;
+  const level = loading ? WAITING_LEVEL : active ? active.left : withheld ? PRIVATE_LEVEL : UNLIMITED_LEVEL;
   const placed = useWordPlacement(root, level, loading ? "loading" : (active?.key ?? "unlimited"));
 
   // 只有一道额度时没有可切的，水箱下面就不摆东西：还剩多少，水位和箱里的字已经说清了。
   const hasBar = readings.length > 1 || Boolean(expiry) || Boolean(expiryAction);
 
+  const noQuota = t(
+    withheld ? "portal_desk.quota_private" : shared ? "portal_desk.limit_shared" : "portal_desk.no_limit",
+  );
   /** 水上水下各画一遍，读屏只读水上那遍。 */
   const words = (submerged: boolean) =>
     loading ? (
@@ -200,18 +215,24 @@ export function QuotaTank({
               ? undefined
               : active
                 ? `api-key-lookup-quota-${active.key}`
-                : "portal-quota-unlimited"
+                : withheld
+                  ? "portal-quota-private"
+                  : "portal-quota-unlimited"
           }
         >
           <p className="dk-tank-title">
             {active
               ? t(`portal_desk.${tone === "out" ? "out_title" : "left_title"}.${active.period}`)
-              : t("portal_desk.today_spent")}
+              : showsToday
+                ? t("portal_desk.today_spent")
+                : noQuota}
           </p>
-          <p className="dk-tank-amount" data-long={long ? "" : undefined}>
-            <NumberFlow value={amount} format={format} />
-            {unit === "usd" ? null : <small>{t(`portal_desk.unit.${unit}`)}</small>}
-          </p>
+          {active || showsToday ? (
+            <p className="dk-tank-amount" data-long={long ? "" : undefined}>
+              <NumberFlow value={amount} format={format} />
+              {unit === "usd" ? null : <small>{t(`portal_desk.unit.${unit}`)}</small>}
+            </p>
+          ) : null}
         </div>
         <p className="dk-tank-foot">
           <span>
@@ -220,7 +241,9 @@ export function QuotaTank({
                   used: formatSpent(active.unit, active.used),
                   limit: formatSpent(active.unit, active.limit),
                 })
-              : t("portal_desk.no_limit")}
+              : showsToday
+                ? noQuota
+                : null}
           </span>
           {pace && tone !== "out" ? <span>{paceText(pace)}</span> : null}
           {resetText ? <span>{resetText}</span> : null}

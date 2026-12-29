@@ -129,6 +129,24 @@ describe("PortalBillingTab", () => {
     });
   });
 
+  test("a withheld balance is left out instead of reading as unlimited", async () => {
+    const [target] = SAMPLE_OVERVIEW.targets;
+    portalBillingMock.overview.mockResolvedValue({
+      ...SAMPLE_OVERVIEW,
+      targets: [{ ...target, lifetime_limit_usd: 0, lifetime_used_usd: 0, balance_hidden: true }],
+    });
+    render(
+      <ThemeProvider>
+        <ToastProvider>
+          <PortalBillingTab active />
+        </ToastProvider>
+      </ThemeProvider>,
+    );
+    expect(await screen.findByText("Production Key", { exact: false })).toBeInTheDocument();
+    expect(screen.queryByText(i18n.t("billing.lifetime_quota_label"))).toBeNull();
+    expect(screen.queryByText(i18n.t("billing.unlimited_quota"))).toBeNull();
+  });
+
   test("renders bound plans, supports custom amount estimation, and checks out with QR modal", async () => {
     const onFulfilled = vi.fn();
     render(

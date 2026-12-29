@@ -100,6 +100,16 @@ export interface AccessPolicyCapabilities {
    * 能用哪些。旧后端没有：模板编辑器不出现这一项，用户的更多操作里也没有。
    */
   portalFeatures: boolean;
+  /**
+   * 计费倍率（Key、账号、模板三处的 pricing），以及模板也能设花费总额度。旧后端会静默丢弃这两样，
+   * 所以编辑器里都不出现。
+   */
+  billingRates: boolean;
+  /**
+   * 单个用户、单把 Key 能单独设置门户里看到什么（PUT /end-users/:id/portal-access 和
+   * /api-key-entries/:id/portal-access）。旧后端只能看单个用户的，Key 的接口还没有。
+   */
+  portalSubjects: boolean;
 }
 
 export const NO_ACCESS_POLICY_CAPABILITIES: AccessPolicyCapabilities = {
@@ -110,6 +120,8 @@ export const NO_ACCESS_POLICY_CAPABILITIES: AccessPolicyCapabilities = {
   ownedKeyAdmin: false,
   accessFreezes: false,
   portalFeatures: false,
+  billingRates: false,
+  portalSubjects: false,
 };
 
 /** 只认显式 true：旧后端没有这个对象，缺省一律当作不支持。 */
@@ -123,6 +135,8 @@ export const readAccessPolicyCapabilities = (value: unknown): AccessPolicyCapabi
     ownedKeyAdmin: value["owned-key-admin"] === true,
     accessFreezes: value["access-freezes"] === true,
     portalFeatures: value["portal-features"] === true,
+    billingRates: value["billing-rates"] === true,
+    portalSubjects: value["portal-subjects"] === true,
   };
 };
 

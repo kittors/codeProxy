@@ -200,8 +200,8 @@ describe("apiKeyPermissionProfilesApi", () => {
     expect(result.capabilities).toMatchObject({ accessPolicy: true, modelFallback: false });
     const [gold] = result.items;
     expect(gold["quota-limits"].requests.week).toBe(900);
-    // 累计消费是发给账号的额度，不属于模板，读进来时就清掉。
-    expect(gold["quota-limits"].cost.lifetime).toBe(0);
+    expect(gold["quota-limits"].cost.lifetime).toBe(50);
+    expect(gold.pricing).toEqual({});
     expect(gold["model-rules"][0]).toMatchObject({ id: "opus", models: ["claude-opus-*"] });
     expect(gold["model-routes"]).toEqual([{ id: "r", from: ["gpt-5"], to: "gpt-5-mini" }]);
   });
@@ -245,6 +245,42 @@ describe("apiKeyPermissionProfilesApi", () => {
     expect(body["quota-limits"].tokens.month).toBe(5_000_000);
     expect(body["model-rules"]).toHaveLength(1);
     expect(body["model-routes"]).toEqual([]);
+  });
+
+  test("sends the total budget and the billing rate only to a backend that knows them", async () => {
+    const limits = emptyQuotaMatrix();
+    limits.cost.lifetime = 50;
+    mocks.get.mockResolvedValue({
+      items: [
+        {
+          id: "gold",
+          name: "Gold",
+          "quota-limits": limits,
+          pricing: { rate: 0.6, "model-rates": [{ id: "a", models: ["claude-*"], rate: 2 }] },
+        },
+      ],
+      capabilities: { "access-policy": true, "billing-rates": true },
+    });
+    mocks.put.mockResolvedValue({});
+    const { items, capabilities } = await apiKeyPermissionProfilesApi.listDetailed();
+    expect(capabilities.billingRates).toBe(true);
+    const sent = () => mocks.put.mock.calls.at(-1)![1].items[0];
+
+    // 不认识的后端收到累计消费会整表拒绝，收到倍率会悄悄丢掉。
+    await apiKeyPermissionProfilesApi.replace(items, { syncAccounts: true, accessPolicy: true });
+    expect(sent()["quota-limits"].cost.lifetime).toBe(0);
+    expect(sent()).not.toHaveProperty("pricing");
+
+    await apiKeyPermissionProfilesApi.replace(items, {
+      syncAccounts: true,
+      accessPolicy: true,
+      billingRates: true,
+    });
+    expect(sent()["quota-limits"].cost.lifetime).toBe(50);
+    expect(sent().pricing).toEqual({
+      rate: 0.6,
+      "model-rates": [{ id: "a", models: ["claude-*"], rate: 2 }],
+    });
   });
 
   test("reads the portal features, and sends them only for the template that was edited", async () => {

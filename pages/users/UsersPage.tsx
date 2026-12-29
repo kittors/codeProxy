@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { KeyRound, Plus, Shield, Trash2 } from "@code-proxy/ui/icons";
+import { KeyRound, Pencil, Plus, Shield, Trash2 } from "@code-proxy/ui/icons";
 import { identityApi, type RoleIdentity, type UserIdentity } from "@code-proxy/api-client";
 import {
   Avatar,
@@ -26,6 +26,7 @@ import {
   sortRoles,
   useRoleText,
 } from "@features/admin-roles";
+import { AccountProfileModal } from "@features/identity-rules";
 import { resolvePasswordApiError } from "@features/password-policy";
 import { CreateUserModal } from "./CreateUserModal";
 import {
@@ -57,6 +58,7 @@ export function UsersPage() {
   const [rolesUser, setRolesUser] = useState<UserIdentity | null>(null);
   const [deleteUser, setDeleteUser] = useState<UserIdentity | null>(null);
   const [disableUser, setDisableUser] = useState<UserIdentity | null>(null);
+  const [renameUser, setRenameUser] = useState<UserIdentity | null>(null);
   // 刚创建的账号：用户名和服务端生成的初始密码一起展示，方便整组复制给对方。
   const [revealed, setRevealed] = useState<{ username: string; password: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -64,6 +66,8 @@ export function UsersPage() {
   const canAssignRoles = can("tenant.users.assign_roles");
   const canResetPassword = can("tenant.users.reset_password");
   const canDeleteUsers = can("tenant.users.delete");
+  // 旧后端不能改名，principal 里没有这个标记。
+  const canRename = can("tenant.users.update") && Boolean(principal?.account_profiles);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -273,14 +277,26 @@ export function UsersPage() {
         id: "actions",
         header: t("identity_admin.actions"),
         ...gridRowActionsColumn(
-          Math.max(1, (canAssignRoles ? 1 : 0) + (canResetPassword ? 1 : 0) + (canDeleteUsers ? 1 : 0)),
+          Math.max(
+            1,
+            [canRename, canAssignRoles, canResetPassword, canDeleteUsers].filter(Boolean).length,
+          ),
         ),
         cell: (user) => {
           const protectedUser = isProtected(user);
           const deleteDisabled = cannotDelete(user);
           return (
             <GridRowActions
+              maxInline={4}
               actions={[
+                {
+                  key: "rename",
+                  label: t("identity_admin.rename_account"),
+                  icon: <Pencil />,
+                  visible: canRename,
+                  disabled: protectedUser || busy,
+                  onClick: () => setRenameUser(user),
+                },
                 {
                   key: "roles",
                   label: t("identity_admin.set_roles"),
@@ -320,6 +336,7 @@ export function UsersPage() {
       canAssignRoles,
       canDeleteUsers,
       canReadRoles,
+      canRename,
       canResetPassword,
       cannotDelete,
       i18n.language,
@@ -377,6 +394,14 @@ export function UsersPage() {
     return policyError;
   };
 
+  const submitNames = async (changes: { username?: string; display_name?: string }) => {
+    if (!renameUser) return;
+    await identityApi.updateUser(renameUser.id, { ...changes, version: renameUser.version });
+    setRenameUser(null);
+    notify({ type: "success", message: t("identity_admin.account_renamed") });
+    await load();
+  };
+
   const submitRoles = async (roleIds: string[]) => {
     if (!rolesUser || rolesLockedReason(rolesUser)) return;
     const success = await run(
@@ -428,6 +453,12 @@ export function UsersPage() {
         roleOptions={roleOptions}
         onSubmit={createUser}
         onClose={() => setCreateOpen(false)}
+      />
+
+      <AccountProfileModal
+        account={renameUser}
+        onSubmit={submitNames}
+        onClose={() => setRenameUser(null)}
       />
 
       <ResetPasswordModal

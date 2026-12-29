@@ -14,6 +14,7 @@ import type {
 } from "@features/portal-desk/data/types";
 
 const mocks = vi.hoisted(() => ({
+  fetchAnnouncements: vi.fn(async (): Promise<unknown[] | null> => null),
   fetchServiceStatus: vi.fn(async (): Promise<unknown> => null),
   fetchPublicLogs: vi.fn(
     async (_params?: Record<string, unknown>): Promise<PublicLogsResponse> => ({
@@ -104,6 +105,10 @@ vi.mock("@features/portal-desk/data/publicUsageApi", () => ({
   fetchPublicChartData: mocks.fetchPublicChartData,
   fetchAvailableModels: mocks.fetchAvailableModels,
   fetchPublicUsageSummary: mocks.fetchPublicUsageSummary,
+}));
+
+vi.mock("@features/portal-desk/data/announcementsApi", () => ({
+  fetchAnnouncements: mocks.fetchAnnouncements,
 }));
 
 vi.mock("@features/portal-desk/data/serviceStatusApi", () => ({
@@ -1240,6 +1245,8 @@ describe("ApiKeyLookupPage", () => {
       stats: { total_calls: 25, quota_cost: 0 },
       limits: { "daily-spending-limit": 10, "daily-spending-used": 9.5 },
     });
+    // 旧后端没有公告接口：看服务状态里带的那条。
+    mocks.fetchAnnouncements.mockResolvedValue(null);
     mocks.fetchServiceStatus.mockResolvedValue({
       enabled: true,
       pools: true,

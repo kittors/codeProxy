@@ -195,6 +195,7 @@ export type {
   FormErrorProps,
 } from "./primitives/Form";
 export { TextInput } from "./primitives/Input";
+export { CurrentPasswordInput } from "./primitives/CurrentPasswordInput";
 export { MultiSelect } from "./primitives/MultiSelect";
 export type { MultiSelectOption } from "./primitives/MultiSelect";
 export { ScrollArea } from "./primitives/ScrollArea";

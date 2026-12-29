@@ -51,6 +51,8 @@ export type RequestLogsRow = {
   /** 整个提示的大小（含缓存读取），缓存命中率的分母；后端没给时为 null，用 inputTokens 代替。 */
   promptTokens: number | null;
   cost: number;
+  /** 从 Key 和账号的额度里扣时乘的倍率；按原价就没有。cost 始终是真实花费。 */
+  billingRate?: number;
   hasContent: boolean;
   /**
    * 调用方（Agent 列）：归一化的客户端 ID（"claude-code"、认不得时是 UA 的第一个产品名），
@@ -150,6 +152,9 @@ export const toRequestLogsRow = (item: UsageLogItem): RequestLogsRow => {
     totalTokens: item.total_tokens,
     promptTokens: readPromptTokens(item.prompt_tokens),
     cost: item.cost ?? 0,
+    ...(typeof item.billing_rate === "number" && item.billing_rate !== 1
+      ? { billingRate: item.billing_rate }
+      : {}),
     hasContent: item.has_content ?? false,
     ...readRequestLogClient(item),
   };

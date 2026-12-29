@@ -1,0 +1,129 @@
+/*
+ * 对外查询页的颜色、圆角和动效。整页用时挂在 <html data-skin="desk"> 上；后台要照原样画出门户里的一小块
+ * （写公告时的预览）时，给那一块加 dk-tokens。
+ */
+
+:root[data-skin="desk"],
+.dk-tokens {
+  /* 圆角一共四档：卡片、卡片里的块、小块、胶囊。标签和一行高的控件一律胶囊，下拉浮层用 --sn-menu-r。 */
+  --dk-r-card: 1.75rem;
+  --dk-r-block: 1.25rem;
+  --dk-r-item: 0.875rem;
+  --dk-r-pill: 999px;
+  /* 同一行里的控件一样高。 */
+  --dk-ctl: 2.25rem;
+  --dk-page: #ffffff;
+  --dk-paper: #ffffff;
+  --dk-sunk: #f3f5f9;
+  --dk-hover: #f3f6fb;
+  --dk-ink: #15171c;
+  --dk-ink2: #525866;
+  --dk-ink3: #6c7281;
+  --dk-line: #edeff4;
+  --dk-line2: #dbdfe8;
+  --dk-blue: #2b6ff6;
+  --dk-blue-ink: #1f5fe0;
+  --dk-blue-soft: #e9f1ff;
+  --dk-sky: #6cb6ff;
+  --dk-green: #14b872;
+  --dk-green-ink: #0a7d4c;
+  --dk-green-soft: #e3f8ee;
+  --dk-amber: #ff9f1a;
+  --dk-amber-ink: #a35200;
+  --dk-amber-soft: #fff2de;
+  --dk-red: #ff4b4b;
+  --dk-red-ink: #cf2331;
+  --dk-red-soft: #ffecec;
+  --dk-violet: #7b5cff;
+  --dk-violet-ink: #6340ee;
+  --dk-violet-soft: #f0ecff;
+  --dk-teal: #06b3a4;
+  --dk-teal-ink: #067a70;
+  --dk-teal-soft: #dff7f4;
+  --dk-idle: #d3d8e2;
+  --dk-glow: #e3efff;
+  --dk-lift: 0 0 0 1px rgb(20 40 90 / 0.05), 0 1px 2px rgb(20 40 90 / 0.05), 0 18px 40px -22px rgb(20 50 120 / 0.22);
+  --dk-pill: 0 0 0 1px rgb(20 40 90 / 0.05), 0 2px 6px rgb(20 40 90 / 0.12);
+  --dk-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dk-spring: linear(
+    0,
+    0.009,
+    0.035 2.1%,
+    0.141 4.4%,
+    0.723 12.9%,
+    0.938 16.7%,
+    1.017,
+    1.077,
+    1.121,
+    1.149 24.3%,
+    1.159,
+    1.163,
+    1.161,
+    1.154 29.9%,
+    1.129 32.8%,
+    1.051 39.6%,
+    1.017 43.1%,
+    0.991,
+    0.977 51%,
+    0.974 53.8%,
+    0.975 57.1%,
+    0.997 69.8%,
+    1.003 76.9%,
+    1
+  );
+
+  /* Satin 组件跟着换：弹窗、输入框、菜单、按钮都用这套底色和蓝。 */
+  --sn-workspace: var(--dk-paper);
+  --sn-backdrop: var(--dk-page);
+  --sn-accent: var(--dk-blue);
+  --sn-on-primary: #ffffff;
+  --sn-accent-ink: var(--dk-blue-ink);
+  --sn-focus: rgb(43 111 246 / 0.5);
+  --sn-success: var(--dk-green);
+  --sn-warning: var(--dk-amber-ink);
+  --sn-danger: var(--dk-red);
+}
+
+:root[data-skin="desk"].dark,
+:root[data-skin="desk"][data-theme="dark"],
+.dark .dk-tokens,
+[data-theme="dark"] .dk-tokens {
+  --dk-page: #0b0d12;
+  --dk-paper: #151820;
+  --dk-sunk: #1c202a;
+  --dk-hover: #1d222d;
+  --dk-ink: #f1f3f8;
+  --dk-ink2: #b3b9c7;
+  --dk-ink3: #8e95a6;
+  --dk-line: #20242f;
+  --dk-line2: #323846;
+  --dk-blue: #4d8bff;
+  --dk-blue-ink: #86b1ff;
+  --dk-blue-soft: #15274a;
+  --dk-sky: #7cc0ff;
+  --dk-green: #2fd48d;
+  --dk-green-ink: #5be3a8;
+  --dk-green-soft: #0f3325;
+  --dk-amber: #ffb340;
+  --dk-amber-ink: #ffc46b;
+  --dk-amber-soft: #3a2709;
+  --dk-red: #ff6464;
+  --dk-red-ink: #ff9090;
+  --dk-red-soft: #41191d;
+  --dk-violet: #9a83ff;
+  --dk-violet-ink: #b4a3ff;
+  --dk-violet-soft: #251f4a;
+  --dk-teal: #2dd4c4;
+  --dk-teal-ink: #5fe3d6;
+  --dk-teal-soft: #0c3532;
+  --dk-idle: #3a4150;
+  --dk-glow: #10203f;
+  --dk-lift: 0 0 0 1px rgb(255 255 255 / 0.05), 0 20px 44px -24px rgb(0 0 0 / 0.9);
+  --dk-pill: 0 0 0 1px rgb(255 255 255 / 0.06), 0 2px 8px rgb(0 0 0 / 0.5);
+  /* 实心按钮上是白字，用深一档的蓝才压得住。 */
+  --sn-accent: #2f6df0;
+  /* 菜单、弹窗、底部弹层是同一种浮层底色；控制台那种暖灰放在蓝夜里发褐。 */
+  --sn-menu-bg: #1a1e28;
+  --sn-overlay: #1a1e28;
+  --sn-focus: rgb(77 139 255 / 0.6);
+}

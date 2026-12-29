@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { LogoMark, VendorIcon } from "@code-proxy/assets";
 import type { KnownPortalFeature } from "./model";
 import "./portal-scene.css";
+import "./portal-scene-keys.css";
 
 /** 画面里的一块：用户看得到、看不到，或者这个后端根本没有这一项。 */
 export type SceneState = "on" | "off" | "none";
@@ -19,12 +20,24 @@ const DAYS = [3, 5, 8, 6, 9, 12, 7, 4, 6, 10, 13, 8, 5, 3];
 const RETURNS = new Set([2, 6, 11]);
 const REFILLS = new Set([4, 12, 18]);
 
+const SPENT = [
+  { name: "claude", share: 92, cost: "$1.42" },
+  { name: "openai", share: 58, cost: "$0.71" },
+  { name: "gemini", share: 26, cost: "$0.23" },
+] as const;
+
 const PAGE_OF: Partial<Record<KnownPortalFeature, ScenePage>> = {
+  "today-usage": "usage",
+  "requests-left": "usage",
+  balance: "usage",
+  "request-costs": "usage",
   "service-status": "usage",
   "account-pools": "usage",
   "reset-periods": "usage",
   "quota-resets": "usage",
   "manage-keys": "keys",
+  "key-limits": "keys",
+  "key-templates": "keys",
 };
 
 export type ScenePage = "usage" | "keys";
@@ -44,6 +57,7 @@ export function PortalScene({
   lit,
   notice,
   noticeDraft = false,
+  forKey = false,
 }: {
   stateOf: (id: KnownPortalFeature) => SceneState;
   page?: ScenePage;
@@ -53,6 +67,8 @@ export function PortalScene({
   notice?: string;
   /** 公告还没发布。 */
   noticeDraft?: boolean;
+  /** 画的是拿一把 Key 打开的查询页：没有「我的 Key」那一页。 */
+  forKey?: boolean;
 }) {
   const { t } = useTranslation();
   const water = useId();
@@ -89,13 +105,33 @@ export function PortalScene({
   const pageTab = (id: KnownPortalFeature, label: string) =>
     slot(id, "ps-page", <span className="ps-w">{label}</span>, label);
 
+  const figure = (id: "today-usage" | "requests-left" | "balance", value: ReactNode) =>
+    slot(
+      id,
+      "ps-figure",
+      <>
+        <small className="ps-w">{t(`portal_desk.figures.${id}`)}</small>
+        <b>{value}</b>
+      </>,
+      "",
+    );
+  const offered = (...ids: KnownPortalFeature[]) => ids.some((id) => stateOf(id) !== "none");
+  // 旧后端没有「还有多少钱」这一项，水箱里的数一直在。
+  const left = <b>$13.80</b>;
+
   const known = (
     [
+      "today-usage",
+      "requests-left",
+      "balance",
+      "request-costs",
       "service-status",
       "account-pools",
       "reset-periods",
       "quota-resets",
       "manage-keys",
+      "key-limits",
+      "key-templates",
       "billing",
       "sensitive-words",
       "privacy-masking",
@@ -122,7 +158,7 @@ export function PortalScene({
           <div className="ps-nav">
             {tab(t("portal_desk.nav.usage"), page === "usage")}
             {tab(t("portal_desk.nav.requests_short"), false, true)}
-            {tab(t("portal_desk.nav.keys_short"), page === "keys")}
+            {forKey ? null : tab(t("portal_desk.nav.keys_short"), page === "keys")}
             {tab(t("portal_desk.nav.models_short"), false, true)}
             {pageTab("billing", t("portal_desk.nav.billing"))}
             {pageTab("sensitive-words", t("portal_desk.nav.words_short"))}
@@ -150,7 +186,7 @@ export function PortalScene({
           <div className="ps-usage" data-show={page === "usage" || undefined}>
             <div className="ps-hero">
               <div className="ps-tank">
-                <b>$13.80</b>
+                {offered("balance") ? slot("balance", "ps-left", left, "") : left}
                 <svg viewBox="0 0 280 170" preserveAspectRatio="none" className="ps-water">
                   <defs>
                     <linearGradient id={water} x1="0" y1="0" x2="0" y2="1">
@@ -209,6 +245,13 @@ export function PortalScene({
                 </>,
               )}
             </div>
+            {offered("today-usage", "requests-left", "balance") ? (
+              <div className="ps-figures">
+                {figure("today-usage", "$2.36")}
+                {figure("requests-left", "864")}
+                {figure("balance", "$13.80")}
+              </div>
+            ) : null}
             {slot(
               "quota-resets",
               "ps-resets",
@@ -237,6 +280,22 @@ export function PortalScene({
                 </span>
               </>,
             )}
+            {offered("request-costs") ? (
+              <div className="ps-spend">
+                <strong className="ps-w">{t("portal_desk.spend_title")}</strong>
+                <span className="ps-bars">
+                  {SPENT.map((item) => (
+                    <i key={item.name} style={{ width: `${item.share}%` }} />
+                  ))}
+                </span>
+                {slot(
+                  "request-costs",
+                  "ps-costs",
+                  SPENT.map((item) => <span key={item.name}>{item.cost}</span>),
+                  "",
+                )}
+              </div>
+            ) : null}
           </div>
 
           <div className="ps-keys" data-show={page === "keys" || undefined}>
@@ -257,8 +316,11 @@ export function PortalScene({
                     <b className="ps-w">{key}</b>
                     <small className="ps-w">sk-9fK2••••a81f</small>
                     <em>${["4.31", "2.11", "0.86"][index]}</em>
-                    <span className="ps-quota">
-                      <i style={{ width: `${[42, 64, 18][index]}%` }} />
+                    <span className="ps-limit">
+                      <span className="ps-quota">
+                        <i style={{ width: `${[42, 64, 18][index]}%` }} />
+                      </span>
+                      {slot("key-limits", "ps-set", <span className="ps-w">{t("portal_features.scene_set_limit")}</span>, "")}
                     </span>
                   </span>
                   {slot(
@@ -283,6 +345,20 @@ export function PortalScene({
                 "",
               )}
             </div>
+            {slot(
+              "key-templates",
+              "ps-tpls",
+              <>
+                <strong className="ps-w">{name("key-templates")}</strong>
+                {([0, 1] as const).map((index) => (
+                  <span key={index} data-hue={index}>
+                    <i />
+                    <i />
+                    <em>${[10, 30][index]}</em>
+                  </span>
+                ))}
+              </>,
+            )}
           </div>
         </div>
       </div>

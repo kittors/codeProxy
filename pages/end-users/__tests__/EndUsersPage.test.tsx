@@ -24,6 +24,8 @@ const FULL: AccessPolicyCapabilities = {
   ownedKeyAdmin: true,
   accessFreezes: false,
   portalFeatures: false,
+  billingRates: false,
+  portalSubjects: false,
 };
 
 const mocks = vi.hoisted(() => ({
@@ -227,22 +229,53 @@ describe("EndUsersPage", () => {
     });
   });
 
-  test("an account's portal features are in its menu once the backend can tell them", async () => {
+  test("an account's portal settings are in its menu once the backend can tell them", async () => {
     mocks.portalAccess.mockResolvedValue({ features: [], profile_id: "", profile_name: "" });
     const { unmount } = renderPage();
     await screen.findByText("Alice");
     await userEvent.click(within(rowOf("Alice")).getByRole("button", { name: "More actions" }));
     await screen.findByRole("menuitem", { name: "Reset password" });
-    expect(screen.queryByRole("menuitem", { name: "Portal features" })).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: "Portal settings" })).toBeNull();
     unmount();
 
-    mocks.list.mockResolvedValue({ items: users, capabilities: { ...FULL, portalFeatures: true } });
+    mocks.list.mockResolvedValue({ items: users, capabilities: { ...FULL, portalFeatures: true, billingRates: false } });
     renderPage();
     await screen.findByText("Alice");
     await userEvent.click(within(rowOf("Alice")).getByRole("button", { name: "More actions" }));
-    await userEvent.click(await screen.findByRole("menuitem", { name: "Portal features" }));
-    expect(await screen.findByRole("dialog", { name: /Portal features of Alice/ })).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Portal settings" }));
+    expect(await screen.findByRole("dialog", { name: /Portal settings of Alice/ })).toBeInTheDocument();
     expect(mocks.portalAccess).toHaveBeenCalledWith("user-active");
+  });
+
+  test("spending is the real cost; what the rate took off the quota is said on top of it", async () => {
+    const charged = emptyQuotaMatrix();
+    charged.cost.day = 6;
+    charged.cost.lifetime = 60;
+    const own = emptyQuotaMatrix();
+    own.cost.lifetime = 50;
+    mocks.list.mockResolvedValue({
+      items: [
+        normalizeEndUser({
+          ...users[0],
+          pricing: { rate: 0.6 },
+          "daily-spending-used": 6,
+          "lifetime-spending-used": 60,
+          "quota-limits": own,
+          "profile-spending-limit": 40,
+          "quota-usage": { total: charged, rules: [] },
+          "real-spending": { day: 10, lifetime: 100 },
+        }),
+      ],
+      capabilities: { ...FULL, billingRates: true },
+    });
+    renderPage();
+    await screen.findByText("Alice");
+    const alice = rowOf("Alice");
+    expect(within(alice).getByText("0.6x")).toBeInTheDocument();
+    expect(within(alice).getByText("$100.00")).toBeInTheDocument();
+    expect(within(alice).queryByText("$60.00")).toBeNull();
+    // 总额度是自己的 50 加模板给的 40，按倍率后的 60 扣。
+    expect(within(alice).getByText("$60 / $90")).toBeInTheDocument();
   });
 
   test("one row reads the source, the tightest limits, model policy, spend and rate", async () => {
@@ -416,6 +449,25 @@ describe("EndUsersPage", () => {
     await waitFor(() => expect(mocks.update).toHaveBeenCalledWith("user-active", { "rpm-limit": 60 }));
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Edit portal user" })).toBeNull());
     expect(mocks.list).toHaveBeenCalledTimes(2);
+  });
+
+  test("the editor's sidebar tells what each part is set to, and leads to the portal settings", async () => {
+    mocks.portalAccess.mockResolvedValue({ features: [], profile_id: "", profile_name: "" });
+    mocks.list.mockResolvedValue({
+      items: [normalizeEndUser({ ...users[2], pricing: { rate: 0.6 } })],
+      capabilities: { ...FULL, billingRates: true, portalSubjects: true },
+    });
+    renderPage();
+    await screen.findByText("Carol");
+    await userEvent.click(within(rowOf("Carol")).getByRole("button", { name: "Edit portal user" }));
+    const dialog = await screen.findByRole("dialog", { name: "Edit portal user" });
+    expect(within(dialog).getByRole("tab", { name: /^Quota.*\$100/ })).toBeInTheDocument();
+    expect(within(dialog).getByRole("tab", { name: /^Billing rate.*0\.6x/ })).toBeInTheDocument();
+
+    await userEvent.click(within(dialog).getByRole("button", { name: "Portal settings" }));
+    expect(await screen.findByRole("dialog", { name: /Portal settings of Carol/ })).toBeInTheDocument();
+    expect(mocks.portalAccess).toHaveBeenCalledWith("user-carol");
+    expect(mocks.update).not.toHaveBeenCalled();
   });
 
   test("a rejected save keeps the editor open with the reason", async () => {

@@ -39,7 +39,7 @@ const page = (ids: string[], onEdit = noop) => (
       <ManageKeysTabContent
         t={t}
         keys={ids.map(key)}
-        accessPolicy
+        capabilities={{ accessPolicy: true, modelFallback: true }}
         onRefresh={noop}
         onCreate={noop}
         onRotate={noop}

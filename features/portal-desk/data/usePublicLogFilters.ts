@@ -10,7 +10,7 @@ import {
 } from "@features/request-log-viewer";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { PublicLogsResponse } from "./types";
+import { showsCosts, type PublicLogsResponse } from "./types";
 
 type PublicLogFacet = {
   apiKeyIds: string[];
@@ -21,6 +21,8 @@ type PublicLogFacet = {
   clientNames: string[];
   clientNameCounts: Record<string, number>;
   clients: RequestLogClientsSupport;
+  /** 每次请求花了多少钱给不给看。 */
+  costs: boolean;
 };
 
 const EMPTY_FACET: PublicLogFacet = {
@@ -32,6 +34,7 @@ const EMPTY_FACET: PublicLogFacet = {
   clientNames: [],
   clientNameCounts: {},
   clients: "pending",
+  costs: true,
 };
 
 /**
@@ -86,6 +89,7 @@ export function usePublicLogFilters() {
         : [],
       clientNameCounts: resp.filters?.client_name_counts ?? {},
       clients: supported ? "supported" : "unsupported",
+      costs: showsCosts(resp),
     });
     if (!supported) {
       setFilters((prev) => {
@@ -104,7 +108,7 @@ export function usePublicLogFilters() {
     setFacet(EMPTY_FACET);
   }, []);
 
-  return { filters, setFilters, options, query, clients: facet.clients, readResponse, reset };
+  return { filters, setFilters, options, query, clients: facet.clients, costs: facet.costs, readResponse, reset };
 }
 
 export type PublicLogFilters = ReturnType<typeof usePublicLogFilters>;

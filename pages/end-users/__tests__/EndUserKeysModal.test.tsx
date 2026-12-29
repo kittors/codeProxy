@@ -1,5 +1,6 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { ThemeProvider, ToastProvider } from "@code-proxy/ui";
 import i18n from "@code-proxy/i18n";
@@ -20,6 +21,8 @@ const FULL: AccessPolicyCapabilities = {
   ownedKeyAdmin: true,
   accessFreezes: false,
   portalFeatures: false,
+  billingRates: false,
+  portalSubjects: false,
 };
 
 const mocks = vi.hoisted(() => ({
@@ -33,6 +36,7 @@ const mocks = vi.hoisted(() => ({
   copy: vi.fn(async () => true),
   // The editor also asks for the key's loop protection; this suite is about everything else,
   // so the backend has no such route (see EndUserKeysModalLoopGuard.test.tsx for the rest).
+  keyPortalAccess: vi.fn(),
   loopGuardGetKey: vi.fn(async (_id: string): Promise<unknown> => null),
 }));
 
@@ -49,6 +53,7 @@ vi.mock("@code-proxy/api-client", async (importOriginal) => {
       createKey: mocks.createKey,
       resetKeyPeriodSpending: mocks.resetKeyPeriodSpending,
     },
+    apiKeyPortalAccessApi: { get: mocks.keyPortalAccess, update: vi.fn() },
     loopGuardApi: { ...actual.loopGuardApi, getKey: mocks.loopGuardGetKey },
   };
 });
@@ -106,11 +111,13 @@ const keys = [
 
 function renderModal(onViewKeyUsage = vi.fn(), user = account, usageById = false) {
   render(
-    <ThemeProvider>
-      <ToastProvider>
-        <EndUserKeysModal user={user} catalog={[]} canWrite canReveal usageById={usageById} onViewKeyUsage={onViewKeyUsage} onClose={vi.fn()} />
-      </ToastProvider>
-    </ThemeProvider>,
+    <MemoryRouter>
+      <ThemeProvider>
+        <ToastProvider>
+          <EndUserKeysModal user={user} catalog={[]} canWrite canReveal usageById={usageById} onViewKeyUsage={onViewKeyUsage} onClose={vi.fn()} />
+        </ToastProvider>
+      </ThemeProvider>
+    </MemoryRouter>,
   );
   return screen.getByRole("dialog", { name: "Manage keys · Alice / alice" });
 }
@@ -235,6 +242,51 @@ describe("EndUserKeysModal", () => {
       ),
     );
     expect(await screen.findByText("sk-new-secret")).toBeInTheDocument();
+  });
+
+  test("a key's own rate is tagged, edited against the account's, and sent only when it changed", async () => {
+    const user = userEvent.setup();
+    const cheap = normalizeEndUserAPIKey({ ...keys[0], pricing: { rate: 0.5 }, "real-spending": { day: 2, lifetime: 20 } });
+    mocks.listKeys.mockResolvedValue({ items: [cheap, keys[1]], capabilities: { ...FULL, billingRates: true } });
+    renderModal(vi.fn(), normalizeEndUser({ ...account, pricing: { rate: 0.8 } }));
+    await screen.findByText("primary");
+    expect(within(rowOf("primary")).getByText("0.5x")).toBeInTheDocument();
+    expect(within(rowOf("spare")).queryByText(/x$/)).toBeNull();
+
+    await user.click(within(rowOf("spare")).getByRole("button", { name: /Edit/ }));
+    const editor = await screen.findByRole("dialog", { name: /Edit/ });
+    await user.click(within(editor).getByRole("tab", { name: /Billing rate/ }));
+    const rate = within(editor).getByRole("textbox", { name: "Rate for all models" });
+    expect(rate).toHaveAttribute("placeholder", "0.8");
+    await user.type(rate, "1");
+    await user.click(within(editor).getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(mocks.updateKey).toHaveBeenCalled());
+    expect(mocks.updateKey.mock.calls[0]![2]).toMatchObject({ pricing: { rate: 1 } });
+  });
+
+  test("an older backend has no rate section and no portal settings for a key", async () => {
+    const user = userEvent.setup();
+    renderModal();
+    await screen.findByText("primary");
+    await user.click(within(rowOf("primary")).getByRole("button", { name: "More actions" }));
+    await screen.findByRole("menuitem", { name: /Rotate/ });
+    expect(screen.queryByRole("menuitem", { name: "Portal settings" })).toBeNull();
+    await user.keyboard("{Escape}");
+    await user.click(within(rowOf("primary")).getByRole("button", { name: /Edit/ }));
+    const editor = await screen.findByRole("dialog", { name: /Edit/ });
+    expect(within(editor).queryByRole("tab", { name: /Billing rate/ })).toBeNull();
+  });
+
+  test("a key's portal settings are in its menu", async () => {
+    const user = userEvent.setup();
+    mocks.keyPortalAccess.mockResolvedValue({ features: [], profile_id: "", profile_name: "", account_id: "user-1", account_name: "Alice" });
+    mocks.listKeys.mockResolvedValue({ items: keys, capabilities: { ...FULL, portalSubjects: true } });
+    renderModal();
+    await screen.findByText("primary");
+    await user.click(within(rowOf("primary")).getByRole("button", { name: "More actions" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Portal settings" }));
+    expect(await screen.findByRole("dialog", { name: "Portal settings of primary" })).toBeInTheDocument();
+    expect(mocks.keyPortalAccess).toHaveBeenCalledWith("k1");
   });
 
   test("lets the per-key usage view open with that key's secret", async () => {

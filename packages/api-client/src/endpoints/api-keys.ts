@@ -1,4 +1,6 @@
 import { apiClient } from "../client/client";
+import { normalizePricing, normalizeRealSpending, type Pricing, type RealSpending } from "./pricing";
+import { isRecord } from "../client/response";
 import type {
   PeriodSpendingItem,
   PeriodSpendingLimits,
@@ -13,7 +15,9 @@ export interface ApiKeyEntry {
   disabled?: boolean;
   "daily-limit"?: number;
   "total-quota"?: number;
+  /** Key 自己的花费总额度；绑定的模板另外给的那份见下一项，两份相加。 */
   "spending-limit"?: number;
+  "profile-spending-limit"?: number;
   /** Project-timezone daily USD cap; 0 = unlimited. Key-owned, independent of permission profiles. */
   "daily-spending-limit"?: number;
   "period-spending-limits"?: PeriodSpendingLimits | PeriodSpendingLimitsPatch;
@@ -33,6 +37,11 @@ export interface ApiKeyEntry {
   "allowed-channel-groups"?: string[];
   "permission-profile-id"?: string;
   "system-prompt"?: string;
+  /** 计费倍率：Key 自己的，没设到的模型看 profile-pricing（有归属时是账号与模板合起来的）。 */
+  pricing?: Pricing;
+  "profile-pricing"?: Pricing;
+  /** 倍率之前的真实花费；其余 *-spending-used 都乘过倍率。 */
+  "real-spending"?: RealSpending;
   "created-at"?: string;
   /** Portal end-user ownership (management list). */
   end_user_id?: string;
@@ -86,7 +95,17 @@ export const apiKeyEntriesApi = {
   async list(): Promise<ApiKeyEntry[]> {
     const data = await apiClient.get<Record<string, unknown>>("/api-key-entries");
     const entries = data?.["api-key-entries"] as unknown;
-    return Array.isArray(entries) ? entries : [];
+    if (!Array.isArray(entries)) return [];
+    return entries.map((entry) =>
+      isRecord(entry) && (entry.pricing || entry["profile-pricing"] || entry["real-spending"])
+        ? ({
+            ...entry,
+            pricing: normalizePricing(entry.pricing),
+            "profile-pricing": normalizePricing(entry["profile-pricing"]),
+            "real-spending": normalizeRealSpending(entry["real-spending"]),
+          } as ApiKeyEntry)
+        : entry,
+    );
   },
 
   replace: (entries: ApiKeyEntry[]) => apiClient.put("/api-key-entries", entries),

@@ -286,23 +286,25 @@ export function KeyBillingPanel({
                 </span>
               </div>
             </div>
-            <div className="space-y-0.5">
-              <div className="text-[var(--sn-label3)]">{t("billing.lifetime_quota_label")}</div>
-              <div className="font-mono font-semibold tabular-nums text-[var(--sn-label)]">
-                {target.lifetime_limit_usd > 0 ? (
-                  <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                    <NumberFlow value={remainingUsd} format={(v) => formatUsd(v)} />
-                    <span>/</span>
-                    <NumberFlow
-                      value={target.lifetime_limit_usd}
-                      format={(v) => formatUsd(v)}
-                    />
-                  </span>
-                ) : (
-                  t("billing.unlimited_quota")
-                )}
+            {target.balance_hidden ? null : (
+              <div className="space-y-0.5">
+                <div className="text-[var(--sn-label3)]">{t("billing.lifetime_quota_label")}</div>
+                <div className="font-mono font-semibold tabular-nums text-[var(--sn-label)]">
+                  {target.lifetime_limit_usd > 0 ? (
+                    <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                      <NumberFlow value={remainingUsd} format={(v) => formatUsd(v)} />
+                      <span>/</span>
+                      <NumberFlow
+                        value={target.lifetime_limit_usd}
+                        format={(v) => formatUsd(v)}
+                      />
+                    </span>
+                  ) : (
+                    t("billing.unlimited_quota")
+                  )}
+                </div>
               </div>
-            </div>
+            )}
             <Button size="sm" variant="secondary" data-refresh="" onClick={() => void loadAll()} disabled={loading}>
               <Icon name="refresh-cw" size={14} className={loading ? "animate-spin" : ""} />
               {t("common.refresh")}

@@ -4,11 +4,17 @@ import { serviceStatusSettingsApi } from "./service-status";
 
 /** 门户里能开关的部分（后端 internal/portalaccess），按用户看到它们的顺序。 */
 export type PortalFeature =
+  | "today-usage"
+  | "requests-left"
+  | "balance"
+  | "request-costs"
   | "service-status"
   | "account-pools"
   | "reset-periods"
   | "quota-resets"
   | "manage-keys"
+  | "key-limits"
+  | "key-templates"
   | "privacy-masking"
   | "billing";
 
@@ -36,6 +42,9 @@ export interface PortalFeatureAccess extends PortalFeatureSwitch {
   missing?: BillingMissingStep;
   /** 单独设置了这一项的模板。 */
   exceptions: Record<string, boolean>;
+  /** 单独设置了这一项的用户数和 Key 数；没有就不带。 */
+  accounts?: number;
+  keys?: number;
 }
 
 export interface PortalAccess {
@@ -126,26 +135,48 @@ export const portalSwitchesApi = {
   },
 };
 
-/** 某个用户能不能用一项功能，由谁决定。 */
-export interface EndUserPortalFeature {
+/** 决定一项功能的那一层：门户设置、额度模板、这个用户自己、这把 Key 自己。越往后越优先。 */
+export type PortalAccessSource = "tenant" | "profile" | "account" | "key";
+
+/** 某个用户（或拿某把 Key 查用量的人）能不能用一项功能，由谁决定。 */
+export interface SubjectPortalFeature {
   id: PortalFeatureId;
   allowed: boolean;
-  /** 门户设置、他的额度模板，或者这个账号自己（只有敏感词）。 */
-  source: "tenant" | "profile" | "account";
+  source: PortalAccessSource;
   /** 因为它所属的那一项关着才看不到；source 说的是那一项由谁决定。 */
   blocked_by?: string;
   /** 给了，但还差这一步才看得到东西。 */
   missing?: BillingMissingStep;
+  /** 单独给这个用户 / 这把 Key 设的；没有就是跟着上一层。 */
+  own?: boolean;
+  /** 不单独设时是什么、由谁决定。只有能单独设置的后端才带（config 能力 portal-subjects）。 */
+  inherited?: boolean;
+  inherited_from?: PortalAccessSource;
+  /** 它是哪一项的一部分。 */
+  requires?: string;
 }
 
-export interface EndUserPortalAccess {
-  features: EndUserPortalFeature[];
+export interface SubjectPortalAccess {
+  features: SubjectPortalFeature[];
   /** 绑定的额度模板，没绑是空字符串。 */
   profile_id: string;
   profile_name: string;
+  /** Key 归哪个用户；没有归属就不带。 */
+  account_id?: string;
+  account_name?: string;
 }
 
-export const endUserPortalAccessApi = {
-  get: (endUserId: string) =>
-    apiClient.get<EndUserPortalAccess>(`/end-users/${encodeURIComponent(endUserId)}/portal-access`),
+/** 只写改了的那几项；null 是不再单独设、改回跟着上一层。 */
+export type SubjectPortalChange = Record<string, boolean | null>;
+
+const subjectPortalAccessApi = (path: string) => {
+  const url = (id: string) => `/${path}/${encodeURIComponent(id)}/portal-access`;
+  return {
+    get: (id: string) => apiClient.get<SubjectPortalAccess>(url(id)),
+    update: (id: string, features: SubjectPortalChange) =>
+      apiClient.put<SubjectPortalAccess>(url(id), { features }),
+  };
 };
+
+export const endUserPortalAccessApi = subjectPortalAccessApi("end-users");
+export const apiKeyPortalAccessApi = subjectPortalAccessApi("api-key-entries");

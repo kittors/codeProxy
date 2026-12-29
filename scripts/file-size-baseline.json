@@ -2,7 +2,7 @@
   "comment": "Files already over the line limit. They may only shrink — see scripts/check-file-size.mjs.",
   "maxLines": 800,
   "files": {
-    "pages/api-key-lookup/ApiKeyLookupPage.tsx": 1152,
+    "pages/api-key-lookup/ApiKeyLookupPage.tsx": 1147,
     "pages/api-keys/ApiKeysPage.tsx": 890,
     "pages/auth-files/hooks/useAuthFilesDetailEditors.ts": 1154,
     "pages/auth-files/hooks/useAuthFilesStatusState.ts": 1265,

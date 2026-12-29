@@ -1,4 +1,25 @@
-import type { PeriodSpendingItem, QuotaMatrix, QuotaUsageView } from "@code-proxy/api-client";
+import type {
+  PeriodSpendingItem,
+  QuotaMatrix,
+  QuotaMetric,
+  QuotaUsageView,
+  QuotaWindow,
+} from "@code-proxy/api-client";
+
+/**
+ * 管理员让看哪几样自己的数字。不让看的后端根本不发，那几处缺失或是 0；页面靠它区分「没给看」和
+ * 「就是 0」。旧后端没有这个字段，什么都给看，但也没有概览卡要的数据。
+ */
+export interface PortalDisplay {
+  "today-usage": boolean;
+  "requests-left": boolean;
+  balance: boolean;
+  "request-costs": boolean;
+}
+
+/** 每次请求、每天、每个模型花了多少钱，给不给看。 */
+export const showsCosts = (answer: { display?: PortalDisplay } | null | undefined): boolean =>
+  answer?.display?.["request-costs"] !== false;
 
 export interface PublicChannelFilterOption {
   value: string;
@@ -75,6 +96,7 @@ export interface PublicLogsResponse {
     client_names?: string[];
     client_name_counts?: Record<string, number>;
   };
+  display?: PortalDisplay;
 }
 
 export interface ChartDataResponse {
@@ -114,6 +136,7 @@ export interface ChartDataResponse {
     total_sessions?: number;
     total_cost: number;
   };
+  display?: PortalDisplay;
 }
 
 /** Only present fields mean that limit is configured on the key. */
@@ -138,15 +161,31 @@ export interface PublicQuotaScope {
   "quota-usage"?: Pick<QuotaUsageView, "total" | "five-hour-window-start" | "five-hour-resets-at">;
 }
 
+/** 一道额度还剩多少：Key 和它的账号都有上限时，是两者里剩得少的那个。 */
+export interface PublicQuotaLeft {
+  metric: QuotaMetric;
+  window: QuotaWindow;
+  left: number;
+  /** 查的是一把 Key，卡住它的是整个账号的额度。 */
+  shared?: boolean;
+  /** 只有 5 小时窗口有准确时刻，其余按日历恢复。 */
+  "resets-at"?: string;
+}
+
 export interface PublicUsageSummaryResponse {
   found: boolean;
   range: string;
-  stats: {
+  /** 今天的合计；管理员不让看时整个没有。 */
+  stats?: {
     total_calls: number;
+    /** 旧后端没有。 */
+    total_tokens?: number;
     quota_cost: number;
   };
   limits?: PublicUsageLimits | null;
   "quota-scopes"?: PublicQuotaScope[];
+  "quota-left"?: PublicQuotaLeft[];
+  display?: PortalDisplay;
 }
 
 export interface TableColumn<T> {

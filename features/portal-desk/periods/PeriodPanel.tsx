@@ -75,8 +75,10 @@ function Reading({
   );
 }
 
-function DayReading({ day, vendorHasMine }: { day: PeriodDay; vendorHasMine: boolean }) {
+/** own：自己那份按什么说，费用没给看时只说次数；null 是没有自己那份。 */
+function DayReading({ day, own }: { day: PeriodDay; own: "cost" | "requests" | null }) {
   const { t, i18n } = useTranslation();
+  const sent = (count: number) => t("portal_desk.periods.requests", { count, value: formatInteger(count) });
   const language = i18n.resolvedLanguage;
   const drop = dropOf(day);
   const { due, mine } = day;
@@ -106,20 +108,21 @@ function DayReading({ day, vendorHasMine }: { day: PeriodDay; vendorHasMine: boo
               ? t("portal_desk.periods.untracked")
               : formatShare(day.taken, language)}
         </Reading>
-        {vendorHasMine ? (
-          <Reading swatch="mine" label={t("portal_desk.periods.mine")} none={!mine?.requests}>
+        {own ? (
+          <Reading
+            swatch="mine"
+            label={t(own === "cost" ? "portal_desk.periods.mine" : "portal_desk.periods.mine_used")}
+            none={!mine?.requests}
+          >
             {ahead || !mine ? (
               t("portal_desk.periods.not_yet")
-            ) : (
+            ) : own === "cost" ? (
               <>
-                {formatUsd(mine.cost)}
-                <small>
-                  {t("portal_desk.periods.requests", {
-                    count: mine.requests,
-                    value: formatInteger(mine.requests),
-                  })}
-                </small>
+                {formatUsd(mine.cost ?? 0)}
+                <small>{sent(mine.requests)}</small>
               </>
+            ) : (
+              sent(mine.requests)
             )}
           </Reading>
         ) : null}
@@ -154,7 +157,7 @@ function PeriodChart({
   const { t, i18n } = useTranslation();
   const language = i18n.resolvedLanguage;
   const pool = barHeights(days.map((day) => day.taken));
-  const mine = barHeights(days.map((day) => day.mine?.cost));
+  const mine = barHeights(days.map((day) => day.mine?.cost ?? day.mine?.requests));
   const today = days.findIndex((day) => day.when === "today");
   const hasMine = days.some((day) => day.mine);
   const at = (event: PointerEvent<HTMLElement>) => {
@@ -335,9 +338,9 @@ export function PeriodPanel({ periods, now }: { periods: ResetPeriods | undefine
               <>
                 {gap}
                 {t(
-                  mine.round ? "portal_desk.periods.mine_round" : "portal_desk.periods.mine_week",
+                  `portal_desk.periods.${mine.round ? "mine_round" : "mine_week"}${mine.cost === undefined ? "_plain" : ""}`,
                   {
-                    cost: formatUsd(mine.cost),
+                    cost: formatUsd(mine.cost ?? 0),
                     requests: t("portal_desk.periods.requests", {
                       count: mine.requests,
                       value: formatInteger(mine.requests),
@@ -352,7 +355,10 @@ export function PeriodPanel({ periods, now }: { periods: ResetPeriods | undefine
           <VendorSwitch vendors={vendors} value={vendor.vendor} onChange={setChosen} />
         ) : null}
       </header>
-      <DayReading day={days[index]} vendorHasMine={Boolean(vendor.mine)} />
+      <DayReading
+        day={days[index]}
+        own={vendor.mine ? (vendor.mine.cost.length > 0 ? "cost" : "requests") : null}
+      />
       <PeriodChart
         days={days}
         picked={index}
