@@ -517,17 +517,11 @@ button.dk-brand:active > svg {
   gap: 1.75rem;
   align-items: start;
 }
-/*
- * 两张卡底边对齐：状态面板展开变长时，水箱跟着长高。长到一屏就停，跟着滚动停在旁边，
- * 滚到底时底边还是齐的。
- */
+/* 两张卡底边对齐：状态卡展开变长时，水箱跟着长高。封顶写在 .dk-service 上，再多就在卡里滚。 */
 @media (min-width: 64.01rem) {
   .dk-hero:not([data-solo]) > :first-child {
     display: flex;
-    position: sticky;
-    top: calc(var(--dk-stick) + 0.75rem);
     align-self: stretch;
-    max-height: max(38rem, 100dvh - var(--dk-stick) - 1.5rem);
   }
   .dk-hero:not([data-solo]) .dk-quota {
     display: flex;

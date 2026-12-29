@@ -128,12 +128,10 @@ test("API Key Lookup: model description clamps to two complete lines", async ({ 
   expect(metrics.scrollHeight).toBeGreaterThan(metrics.height);
 });
 
-test("API Key Lookup: the tank and the service card end on the same line, open or closed", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+/** The usage tab with one daily limit and these providers in the service card. */
+const usageWith = (vendorIds: string[]): Record<string, Json> => {
   const now = Date.now();
-  await openPortal(page, {
+  return {
     "/usage/summary": {
       found: true,
       range: "7d",
@@ -145,43 +143,87 @@ test("API Key Lookup: the tank and the service card end on the same line, open o
       pools: true,
       generated_at: new Date(now).toISOString(),
       load_percent: 2,
-      vendors: [
-        {
-          id: "grok",
-          state: "idle",
-          window_minutes: 60,
-          hours: Array.from({ length: 24 }, (_, index) => ({
-            start: new Date(now - (24 - index) * 3_600_000).toISOString(),
-            state: "operational",
-            activity: 0.5,
-          })),
-          pools: [
-            { window_key: "month", window_seconds: 2_592_000, remaining_percent: 100 },
-            { window_key: "week", window_seconds: 604_800, remaining_percent: 86 },
-          ],
-        },
-      ],
+      vendors: vendorIds.map((id) => ({
+        id,
+        state: "idle",
+        window_minutes: 60,
+        hours: Array.from({ length: 24 }, (_, index) => ({
+          start: new Date(now - (24 - index) * 3_600_000).toISOString(),
+          state: "operational",
+          activity: 0.5,
+        })),
+        pools: [
+          { window_key: "month", window_seconds: 2_592_000, remaining_percent: 100 },
+          { window_key: "week", window_seconds: 604_800, remaining_percent: 86 },
+        ],
+      })),
     },
-  });
+  };
+};
 
+const heroCards = (page: Page) => {
   const quota = page.getByTestId("portal-quota");
   const tank = quota.locator(".dk-tank");
   const service = page.getByTestId("portal-service-status");
-  const bottom = async (target: typeof tank) => {
-    const box = (await target.boundingBox())!;
-    return box.y + box.height;
+  const height = async () => (await tank.boundingBox())!.height;
+  /** How far apart the two cards end. */
+  const offset = async () => {
+    const [left, right] = [(await tank.boundingBox())!, (await service.boundingBox())!];
+    return Math.abs(left.y + left.height - right.y - right.height);
   };
-  const offset = async () => Math.abs((await bottom(tank)) - (await bottom(service)));
+  return { quota, service, height, offset };
+};
+
+test("API Key Lookup: the tank and the service card end on the same line, open or closed", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openPortal(page, usageWith(["grok"]));
+  const { quota, service, height, offset } = heroCards(page);
 
   await expect(quota).toContainText("2,000");
   // One limit leaves nothing to switch between, so nothing hangs below the tank.
   await expect(quota.locator(".dk-quota-bar")).toHaveCount(0);
+
+  // A single provider has nothing to pick from, so it starts open.
+  const only = service.getByRole("button", { name: /Grok/ });
+  await expect(only).toHaveAttribute("aria-expanded", "true");
+  await expect.poll(height).toBeGreaterThan(450);
   await expect.poll(offset).toBeLessThan(1);
 
-  const closed = (await tank.boundingBox())!.height;
-  await service.getByRole("button", { name: /Grok/ }).click();
-  await expect.poll(async () => (await tank.boundingBox())!.height).toBeGreaterThan(closed + 50);
+  await only.click();
+  await expect.poll(height).toBe(400);
   await expect.poll(offset).toBeLessThan(1);
+});
+
+test("API Key Lookup: many providers scroll inside the card and fade at its edges", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openPortal(
+    page,
+    usageWith(["openai", "claude", "gemini", "grok", "kimi", "qwen", "deepseek", "zhipu"]),
+  );
+  const { service, height, offset } = heroCards(page);
+  const list = service.locator(".dk-vendor-list [data-scroll-more-bottom]");
+
+  await expect(list).toBeVisible();
+  await expect.poll(height).toBeLessThan(620);
+  await expect.poll(offset).toBeLessThan(1);
+
+  // A provider opened further down comes into view by scrolling the list, not the page.
+  const row = service.getByRole("button", { name: /DeepSeek/ });
+  await row.click();
+  const details = page.locator(`[id="${await row.getAttribute("aria-controls")}"]`);
+  await expect
+    .poll(async () => {
+      const [card, box] = [(await service.boundingBox())!, (await details.boundingBox())!];
+      return box.height > 200 && box.y + box.height < card.y + card.height;
+    })
+    .toBe(true);
+  await expect(service.locator(".dk-vendor-list [data-scroll-more-top]")).toHaveCount(1);
+  await expect.poll(height).toBeLessThan(620);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
 
 test("API Key Lookup: pointing at a day in the year calendar reads that day out in place", async ({
