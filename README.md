@@ -55,8 +55,8 @@ One bundle holds three entrances:
 | Page | Address | Who it is for | Sign-in |
 | :-- | :-- | :-- | :-- |
 | **Management panel** | `/manage` | Administrators and operators | Admin account |
-| **User portal** | `/manage/apikey-lookup` | People who use the gateway | Portal account (username and password) |
-| **Key usage** | `/manage/apikey-usage` | Anyone holding an API key | None, the key is enough |
+| **User portal** | `/manage/portal` | People who use the gateway | Portal user (username and password) |
+| **Key usage** | `/manage/key` | Anyone holding an API key | None, the key is enough |
 
 ## Highlights
 
@@ -67,10 +67,11 @@ One bundle holds three entrances:
 | 🖥️ **Server nodes** | One card per node and one for the shared PostgreSQL: CPU with the hypervisor's steal shown apart, memory, disks, quota and throttling, egress, replication and WAL. Whatever is off colours its card and is named in the badge; the details open in a side drawer. |
 | 🔔 **Alerts** | Webhook, Feishu and Telegram messages when an account is close to its quota or keeps failing, a key nears its spending limit, an egress proxy trips, or unused quota is about to reset. |
 | 🔑 **Guided account setup** | One "Add AI account" dialog for browser sign-in, device codes and credential import, with the real steps of each provider and checks before anything is sent. Held credentials can be pasted in bulk; providers can be exported and imported as JSON. |
-| 💳 **Keys, quotas and spend** | Portal accounts that own several client keys, reusable permission templates, limits on cost, requests and tokens per 5 hours, day, week, month or in total, per-model rules, rate limits, plans and top-ups. |
+| 💳 **Keys, quotas and spend** | Portal users that own several client keys, reusable quota templates, limits on cost, requests and tokens per 5 hours, day, week, month or in total, per-model rules, billing rates per template, user, key or model, rate limits, plans and top-ups. The editors show what each part is set to before you open it. |
+| 📣 **Portal settings and announcements** | One switch per portal feature, next to a picture of what people will see, for everybody, one template, one user or one key. Announcements go out now or on schedule, to everybody or to the users and keys you pick. |
 | 🧭 **Models and routing** | A model plaza and catalog with capabilities and pricing, virtual models that fall back from one real model to the next, channel groups with scheduling and pool capacity, a simulator that shows where a request would go, and a shared outbound proxy pool. Prices follow OpenRouter every 30 minutes, with a list of what changed; prices you set by hand stay. |
-| 🛡️ **What leaves the gateway** | Privacy masking swaps keys, tokens, passwords and personal data for placeholders before a request goes out and puts them back in the reply. Sensitive-word rules apply in order: platform, tenant, key, portal account. |
-| 🏛️ **Multi-tenant governance** | Tenants, users, roles with `resource.action` permissions, per-tenant menus, IP access rules and an audit trail. |
+| 🛡️ **What leaves the gateway** | Privacy masking swaps keys, tokens, passwords and personal data for placeholders before a request goes out and puts them back in the reply. Sensitive-word rules apply in order: platform, tenant, key, portal user. |
+| 🏛️ **Multi-tenant governance** | Tenants with sign-in details to hand over, administrators you can rename or give a new password, roles with `resource.action` permissions, per-tenant menus, IP access rules and an audit trail. |
 | 🧩 **Forms that explain themselves** | Consequences spelled out before destructive actions, inline validation, and a config editor that switches between grouped forms and YAML. |
 | 🎨 **Yours to adjust** | Light and dark themes, a colourful or a quiet look, accent colour, corner radius, interface and text size. Quick jump with ⌘K / Ctrl+K, a sidebar that folds with ⌘B / Ctrl+B, layouts down to phones, and English, Simplified Chinese and Russian. |
 
@@ -82,13 +83,14 @@ The portal answers three questions for the people who use the gateway: how much 
   <img src="docs/images/portal-home.png" width="100%" alt="User portal home: remaining quota shown as a water tank next to the service status board" />
 </p>
 
-- **What is left comes first.** The tank shows the remaining quota of each window, when it resets, and whether it lasts at the current pace.
+- **What is left comes first.** The tank shows the remaining quota of each window, when it resets, and whether it lasts at the current pace. Below it: what was used today, how many requests are left and how much money is left.
 - **Is it me or the service?** An optional board shows whether each upstream works now, how the last 24 hours went, how busy the service is and what the account pools have left. It names no account and no channel.
 - **Did Codex refill early?** A card says when the account pool last got its quota back ahead of schedule and when the next refill is due.
-- **How the pool refills.** Turn on **Account pool reset periods** and users see, per upstream vendor, how much of the weekly quota went each day, when it was reset, and what comes back over the next seven days. Shares only, never account names or totals.
+- **How the pool refills.** Turn on **Daily use and return of the pools** and users see, per upstream vendor, how much of the weekly quota went each day, when it was reset, and what comes back over the next seven days. Shares only, never account names or totals.
 - **Every request has a receipt.** Tokens, cache, time to first token, speed, cost and each retry, in one place.
-- **My keys.** Create, rename, limit, rotate and disable keys; each shows what it spent today and in total. Got many? **Stack** hangs them on one ring: flick, swipe or use the arrow keys to leaf through.
-- **More tabs when granted.** Billing, privacy masking, quota resets, reset periods and the status board can be switched on per permission profile; sensitive words are granted per account.
+- **My keys.** Create, rename, limit, rotate and disable keys; each shows what it spent today and in total. Got many? **Stack** hangs them on one ring: flick, swipe or use the arrow keys to leaf through. Several keys can share a template of limits and change with it.
+- **Your announcements** sit at the top of the page, important ones first. Got it folds them away.
+- **You decide what is shown.** Today's usage, requests left, the balance, the cost of each request, key limits, key templates, billing, privacy masking, quota resets and the status board each have a switch, down to a single user or key; sensitive words are granted per user.
 - **At home on a phone.** The page keeps itself up to date and refreshes when you pull down. The top bar is just your avatar and name; tap it for a side sheet with other accounts, language, theme and sign-out.
 
 | Requests | My keys |
@@ -99,7 +101,7 @@ The portal answers three questions for the people who use the gateway: how much 
 | :-- | :-- |
 | <img src="docs/images/api-key-usage.png" width="100%" alt="Key usage page for one API key" /> | <img src="docs/images/portal-mobile.png" width="100%" alt="The portal on three phones: pulling down to refresh, the request list, and the side sheet with accounts, language and theme" /> |
 
-**To open it for your users:** create an account under **Portal Accounts** in the management panel, then share the portal address, username and password. Accounts marked for a first-time reset are asked to change the password after signing in. The status board and the notice line are off until you turn them on with **Portal status and notice** on the same page.
+**To open it for your users:** create somebody under **Portal Users** in the management panel, then share the portal address, username and password. They are asked to choose their own password on the first sign-in. The status board is off until you turn it on under **Portal Settings**.
 
 ## Screenshots
 
@@ -129,9 +131,9 @@ These show the current panel with made-up sample data; no real account, key or a
 | :-- | :-- |
 | <img src="docs/images/ai-accounts.png" width="100%" alt="AI account cards with plan badges and quota windows" /> | <img src="docs/images/ai-providers.png" width="100%" alt="Provider key cards grouped by upstream type" /> |
 
-| Portal accounts | Privacy masking |
+| Portal users | Privacy masking |
 | :-- | :-- |
-| <img src="docs/images/portal-accounts.png" width="100%" alt="Portal accounts with keys, quotas and spend" /> | <img src="docs/images/privacy-masking.png" width="100%" alt="Masked values flowing from clients to channels, with a list of recent requests" /> |
+| <img src="docs/images/portal-accounts.png" width="100%" alt="Portal users with keys, quotas and spend" /> | <img src="docs/images/privacy-masking.png" width="100%" alt="Masked values flowing from clients to channels, with a list of recent requests" /> |
 
 | Model plaza | Channel groups |
 | :-- | :-- |
@@ -166,7 +168,7 @@ bun install
 bun run dev        # http://localhost:5173/manage/
 ```
 
-The dev server uses hash routes, so the portal is at `http://localhost:5173/manage/#/apikey-lookup` and the key page at `#/apikey-usage`. A production build uses real paths under `/manage` ([`apps/admin-panel/src/manage-entry.tsx`](apps/admin-panel/src/manage-entry.tsx)). The two pages live in [`pages/api-key-lookup`](pages/api-key-lookup) and [`pages/api-key-usage`](pages/api-key-usage) and share [`features/portal-desk`](features/portal-desk).
+The dev server uses hash routes, so the portal is at `http://localhost:5173/manage/#/portal` and the key page at `#/key`. A production build uses real paths under `/manage` ([`apps/admin-panel/src/manage-entry.tsx`](apps/admin-panel/src/manage-entry.tsx)). The two pages live in [`pages/api-key-lookup`](pages/api-key-lookup) and [`pages/api-key-usage`](pages/api-key-usage) and share [`features/portal-desk`](features/portal-desk).
 
 ```bash
 bun run build      # type-check (tsc --noEmit) and build into dist/
@@ -248,7 +250,7 @@ The panel uses CliRelay's management API under `{apiBase}/v0/management` (the ba
 | Session and identity | `/v0/auth/*`, `/tenants`, `/users`, `/roles`, `/menus`, `/audit-logs` |
 | Monitoring | `/usage/monitor/overview`, `/usage/monitor/realtime`, `/usage/monitor/in-flight`, `/usage/chart-data`, `/usage/logs`, `/system-stats/ws`, `/cluster`, `/alerts/*` |
 | AI accounts and providers | `/auth-files`, `/*-auth-url`, `/oauth-import/*`, `/*-api-key`, `/openai-compatibility` |
-| Keys, quotas and billing | `/end-users`, `/api-key-entries`, `/api-key-permission-profiles`, `/billing/*`, `/service-status` |
+| Keys, quotas and billing | `/end-users`, `/api-key-entries`, `/api-key-permission-profiles`, `/portal-access`, `/announcements`, `/billing/*`, `/service-status` |
 | Content and access | `/content-moderation/*`, `/privacy-masking/*`, `/loop-guard`, `/ip-access/*` |
 | Models and routing | `/model-configs`, `/routing-config`, `/routing-simulation`, `/channel-groups`, `/proxy-pool` |
 | Configuration and system | `/config`, `/config.yaml`, `/update/*`, `/logs` |

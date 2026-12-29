@@ -35,7 +35,7 @@ import {
   type MultiSelectOption,
 } from "@code-proxy/ui";
 import { useCan } from "@app/providers/useCan";
-import { PolicyBadges, QuotaUsageCell, formatAccessPolicyError, formatQuotaAmount } from "@features/access-policy";
+import { PolicyBadges, QuotaUsageCell, formatAccessPolicyError, formatQuotaAmount, RateTag } from "@features/access-policy";
 import { useApiKeyPermissionOptions } from "@features/api-key-restrictions";
 import { formatQuotaValidationError } from "@features/period-spending";
 import { PermissionProfileFormModal } from "./PermissionProfileFormModal";
@@ -182,6 +182,7 @@ export function ApiKeyPermissionsPage() {
       const result = await apiKeyPermissionProfilesApi.replace(nextProfiles, {
         syncAccounts: true,
         accessPolicy: capabilities.accessPolicy,
+        billingRates: capabilities.billingRates,
         portalFeaturesOf: capabilities.portalFeatures ? profile.id : undefined,
       });
       setModalOpen(false);
@@ -210,6 +211,7 @@ export function ApiKeyPermissionsPage() {
       await apiKeyPermissionProfilesApi.replace(nextProfiles, {
         syncAccounts: true,
         accessPolicy: capabilities.accessPolicy,
+        billingRates: capabilities.billingRates,
       });
       setDeleteTarget(null);
       notify({ type: "success", message: t("api_key_permissions_page.profile_deleted") });
@@ -298,14 +300,17 @@ export function ApiKeyPermissionsPage() {
                     title={profile.name}
                     fill
                     titleAdornment={
-                      <Tag className={cn(HUE_SOFT.violet)}>
-                        <Users size={12} aria-hidden="true" className={cn("text-sn-label3", HUE_GLYPH.violet)} />
-                        <NumberFlowText
-                          effect="fade"
-                          template={t("access_policy.bound_accounts", { count: bound, skipInterpolation: true })}
-                          tokens={{ count: { value: bound, format: (v) => String(Math.round(v)) } }}
-                        />
-                      </Tag>
+                      <span className="flex items-center gap-1.5">
+                        <RateTag pricing={profile.pricing} />
+                        <Tag className={cn(HUE_SOFT.violet)}>
+                          <Users size={12} aria-hidden="true" className={cn("text-sn-label3", HUE_GLYPH.violet)} />
+                          <NumberFlowText
+                            effect="fade"
+                            template={t("access_policy.bound_accounts", { count: bound, skipInterpolation: true })}
+                            tokens={{ count: { value: bound, format: (v) => String(Math.round(v)) } }}
+                          />
+                        </Tag>
+                      </span>
                     }
                     header={<ScopeLine profile={profile} />}
                     footer={

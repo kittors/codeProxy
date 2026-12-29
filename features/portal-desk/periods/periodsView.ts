@@ -13,7 +13,8 @@ export interface PeriodDay {
   reset: number;
   early: number;
   due?: { atMs: number; share: number; returns: number };
-  mine?: { requests: number; tokens: number; cost: number };
+  /** 费用没给看时没有 cost。 */
+  mine?: { requests: number; tokens: number; cost?: number };
 }
 
 const dayMsOf = (day: string): number => {
@@ -42,7 +43,7 @@ export function periodDays(
       mine: mine && {
         requests: mine.requests[at] ?? 0,
         tokens: mine.tokens[at] ?? 0,
-        cost: mine.cost[at] ?? 0,
+        cost: mine.cost.length > 0 ? (mine.cost[at] ?? 0) : undefined,
       },
     };
   });
@@ -88,7 +89,7 @@ export interface PeriodSummary {
   next?: { atMs: number; returns: number };
   /** 看得到的将来一共回来多少。 */
   total: number;
-  mine?: { cost: number; requests: number; round: boolean };
+  mine?: { cost?: number; requests: number; round: boolean };
 }
 
 /** 标题下面那几句：接下来回来多少，自己这一轮用了多少。各账号步调不一致时没有「一轮」，按近 7 天算。 */
@@ -115,7 +116,9 @@ export function periodSummary(
     mine:
       counted.length > 0
         ? {
-            cost: counted.reduce((sum, day) => sum + day.cost, 0),
+            cost: counted.some((day) => day.cost !== undefined)
+              ? counted.reduce((sum, day) => sum + (day.cost ?? 0), 0)
+              : undefined,
             requests: counted.reduce((sum, day) => sum + day.requests, 0),
             round,
           }
@@ -129,10 +132,10 @@ export function barHeights(values: readonly (number | null | undefined)[], floor
   return values.map((value) => (value && top > 0 ? Math.max(0.05, value / top) : 0));
 }
 
-/** 先看自己用得最多的那家；都没用过就看第一家。 */
+/** 先看自己用得最多的那家（费用没给看就按请求数）；都没用过就看第一家。 */
 export function startingVendor(vendors: readonly VendorPeriods[]): string {
-  const spent = (vendor: VendorPeriods) =>
-    (vendor.mine?.cost ?? []).reduce((sum, cost) => sum + cost, 0);
+  const spent = ({ mine }: VendorPeriods) =>
+    (mine?.cost.length ? mine.cost : (mine?.requests ?? [])).reduce((sum, value) => sum + value, 0);
   return vendors.reduce((best, vendor) => (spent(vendor) > spent(best) ? vendor : best)).vendor;
 }
 

@@ -12,18 +12,24 @@ import {
 } from "@code-proxy/api-client";
 import { KeyPolicyModal, formatAccessPolicyError, type KeyPolicyValue, type ModelOption } from "@features/access-policy";
 import { formatQuotaValidationError } from "@features/period-spending";
+import { useKeyTemplates } from "../keys/useKeyTemplates";
+import type { PortalGrants } from "../portalGrants";
+import { KeyNameModal } from "./KeyNameModal";
 
 export type PortalKeyEditorState = { mode: "create" } | { mode: "edit"; key: EndUserAPIKey } | null;
 
 /**
  * 门户里新建 / 编辑自己的 Key：名称、子额度矩阵与 Key 自己的按模型规则（后端支持时）。
  * 子额度每格不能超过账号同一格；账号的额度与路由由管理员在账号或模板上配置。
+ *
+ * 管理员不让自己设额度的账号只能填名称；开放了 Key 模板的，可以让 Key 跟随一个模板。
  */
 export function PortalKeyEditor({
   state,
   account,
   keys,
   capabilities,
+  grants,
   catalog,
   busy,
   onBusyChange,
@@ -35,6 +41,7 @@ export function PortalKeyEditor({
   account: EndUser | null;
   keys: EndUserAPIKey[];
   capabilities: AccessPolicyCapabilities;
+  grants: PortalGrants;
   catalog: readonly ModelOption[];
   busy: boolean;
   onBusyChange: (busy: boolean) => void;
@@ -46,11 +53,16 @@ export function PortalKeyEditor({
   const [serverError, setServerError] = useState("");
   const editing = state?.mode === "edit" ? state.key : null;
   const policyCaps = capabilities.accessPolicy;
+  const { items: templates } = useKeyTemplates(grants.keyTemplates && state !== null);
 
   const submit = async (value: KeyPolicyValue) => {
     const body: EndUserAPIKeyMutationBody = {};
     if (!editing || value.name !== editing.name) body.name = value.name;
-    if (policyCaps) {
+    const followed = editing?.template_id ?? "";
+    if (value.templateId !== undefined && value.templateId !== followed) body.template_id = value.templateId;
+    if (!grants.keyLimits || value.templateId) {
+      // 额度不归自己定，或者来自模板：只交名称和跟随哪个模板。
+    } else if (policyCaps) {
       if (!editing || !quotaMatrixEquals(value.limits, editing["quota-limits"])) {
         body["quota-limits"] = quotaMatrixToPatch(value.limits);
       }
@@ -85,26 +97,52 @@ export function PortalKeyEditor({
     }
   };
 
+  const existingNames = keys.filter((key) => key.id !== editing?.id).map((key) => key.name || "");
+  const close = () => {
+    if (busy) return;
+    setServerError("");
+    onClose();
+  };
+  if (!grants.keyLimits) {
+    return state ? (
+      <KeyNameModal
+        key={editing?.id ?? "new"}
+        initial={editing?.name}
+        existingNames={existingNames}
+        saving={busy}
+        serverError={serverError}
+        onSubmit={(name) => void submit({ name, limits: emptyQuotaMatrix(), rules: [] })}
+        onClose={close}
+      />
+    ) : null;
+  }
   return (
     <KeyPolicyModal
       open={state !== null}
       mode={state?.mode ?? "create"}
       subtitle={editing ? editing.name || t("api_keys_page.unnamed") : undefined}
-      initial={editing ? { name: editing.name, limits: editing["quota-limits"], rules: editing["model-rules"] } : undefined}
+      initial={
+        editing
+          ? {
+              name: editing.name,
+              limits: editing["quota-limits"],
+              rules: editing["model-rules"],
+              templateId: editing.template_id,
+            }
+          : undefined
+      }
+      templates={templates}
       ceiling={account?.["quota-limits"] ?? emptyQuotaMatrix()}
       allowedModels={account?.["allowed-models"]}
       capabilities={{ accessPolicy: policyCaps, modelFallback: capabilities.modelFallback }}
       catalog={catalog}
-      usage={editing?.["quota-usage"]}
-      existingNames={keys.filter((key) => key.id !== editing?.id).map((key) => key.name || "")}
+      // 有一样没给看，用量里就混着假的 0：整份不画。
+      usage={grants.figures.balance && grants.figures.requests ? editing?.["quota-usage"] : undefined}
+      existingNames={existingNames}
       saving={busy}
       serverError={serverError}
       onSubmit={(value) => void submit(value)}
-      onClose={() => {
-        if (busy) return;
-        setServerError("");
-        onClose();
-      }}
+      onClose={close}
     />
   );
 }

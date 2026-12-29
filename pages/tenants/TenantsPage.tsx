@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Ban, CalendarClock, Eye, Pencil, Plus } from "@code-proxy/ui/icons";
-import { identityApi, type TenantIdentity } from "@code-proxy/api-client";
+import { Ban, CalendarClock, Eye, Pencil, Plus, UserCog } from "@code-proxy/ui/icons";
+import { identityApi, type TenantAdminIdentity, type TenantIdentity } from "@code-proxy/api-client";
 import {
   Button,
   DataGrid,
@@ -9,22 +9,33 @@ import {
   GRID_WIDTH,
   GridRowActions,
   PageHeader,
+  SecretRevealModal,
   StatusTag,
   useToast,
   type DataGridColumn,
 } from "@code-proxy/ui";
 import { PermissionGate } from "@app/providers/PermissionGate";
 import { useAuth } from "@app/providers/AuthProvider";
+import { AccountProfileModal, useLoginAddress } from "@features/identity-rules";
 import { resolvePasswordApiError } from "@features/password-policy";
 import { CreateTenantModal, type CreateTenantForm } from "./CreateTenantModal";
 import { EditTenantModal, type EditTenantValues } from "./EditTenantModal";
+import {
+  TenantAdminPasswordModal,
+  TenantAdminsModal,
+  type TenantAdminPasswordForm,
+} from "./TenantAdminModals";
 import { DisableTenantConfirm, RenewTenantModal, TenantDetailsModal } from "./TenantDialogs";
 import { toIsoDateTime } from "./tenantForm";
 
 export function TenantsPage() {
   const { notify } = useToast();
   const { t, i18n } = useTranslation();
-  const { can } = useAuth();
+  const {
+    state: { principal },
+    can,
+  } = useAuth();
+  const loginAddress = useLoginAddress();
   const [items, setItems] = useState<TenantIdentity[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -33,7 +44,16 @@ export function TenantsPage() {
   const [editTenant, setEditTenant] = useState<TenantIdentity | null>(null);
   const [renewTenant, setRenewTenant] = useState<TenantIdentity | null>(null);
   const [disableTenant, setDisableTenant] = useState<TenantIdentity | null>(null);
+  const [adminsOf, setAdminsOf] = useState<string | null>(null);
+  const [renameAdmin, setRenameAdmin] = useState<TenantAdminIdentity | null>(null);
+  const [passwordAdmin, setPasswordAdmin] = useState<TenantAdminIdentity | null>(null);
+  /** 刚建好或刚改过密码的账号：地址、用户名、密码一起给出，整组复制给对方。 */
+  const [handover, setHandover] = useState<{ username: string; password: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const adminsTenant = items.find((item) => item.id === adminsOf) ?? null;
+  // 旧后端的列表不带管理员，也没有改名改密的接口。
+  const showAdmins = items.some((item) => item.admins);
+  const manageAdmins = showAdmins && Boolean(principal?.platform_admin);
 
   const tenantName = useCallback(
     (tenant: TenantIdentity) => (tenant.type === "system" ? t("shell.system_tenant") : tenant.name),
@@ -130,6 +150,29 @@ export function TenantsPage() {
           </div>
         ),
       },
+      ...(showAdmins
+        ? [
+            {
+              id: "admins",
+              header: t("identity_admin.admin_username"),
+              width: GRID_WIDTH.name,
+              cell: (item: TenantIdentity) => {
+                const [first, ...others] = item.admins ?? [];
+                if (!first) {
+                  return <span className="text-sn-warning">{t("identity_admin.no_admin")}</span>;
+                }
+                return (
+                  <div className="truncate">
+                    {first.username}
+                    {others.length ? (
+                      <span className="text-sn-label3">{` +${others.length}`}</span>
+                    ) : null}
+                  </div>
+                );
+              },
+            },
+          ]
+        : []),
       {
         id: "status",
         header: t("identity_admin.status"),
@@ -166,7 +209,9 @@ export function TenantsPage() {
       {
         id: "actions",
         header: t("identity_admin.actions"),
-        ...gridRowActionsColumn(can("platform.tenants.update") ? 4 : 1),
+        ...gridRowActionsColumn(
+          (can("platform.tenants.update") ? 4 : 1) + (manageAdmins ? 1 : 0),
+        ),
         cell: (item) => {
           // 没有权限：整列都没有这几个按钮（visible）。系统租户：只是这一行不能改，
           // 位置留空（unavailable），查看按钮和别的行对齐。
@@ -174,7 +219,7 @@ export function TenantsPage() {
           const isSystemTenant = item.type === "system";
           return (
             <GridRowActions
-              maxInline={4}
+              maxInline={5}
               moreLabel={t("common.more_actions")}
               actions={[
                 {
@@ -190,6 +235,14 @@ export function TenantsPage() {
                   visible: canUpdateTenants,
                   unavailable: isSystemTenant,
                   onClick: () => setEditTenant(item),
+                },
+                {
+                  key: "admins",
+                  label: t("identity_admin.tenant_admins"),
+                  icon: <UserCog size={14} />,
+                  visible: manageAdmins,
+                  unavailable: isSystemTenant,
+                  onClick: () => setAdminsOf(item.id),
                 },
                 {
                   key: "renew",
@@ -214,7 +267,7 @@ export function TenantsPage() {
         },
       },
     ],
-    [can, i18n.language, statusLabel, t, tenantName],
+    [can, i18n.language, manageAdmins, showAdmins, statusLabel, t, tenantName],
   );
 
   /** 创建成功返回 null；服务端拒绝管理员密码时返回该错误，由弹窗显示在密码框下。 */
@@ -236,7 +289,50 @@ export function TenantsPage() {
         return policyError;
       },
     );
-    if (success) setCreateOpen(false);
+    if (success) {
+      setCreateOpen(false);
+      setHandover({
+        username: form.admin_username.trim(),
+        password: form.admin_password,
+      });
+    }
+    return policyError;
+  };
+
+  const renameTenantAdmin = async (changes: { username?: string; display_name?: string }) => {
+    if (!adminsTenant || !renameAdmin) return;
+    await identityApi.renameTenantAdmin(adminsTenant.id, renameAdmin.id, {
+      ...changes,
+      version: renameAdmin.version,
+    });
+    setRenameAdmin(null);
+    notify({ type: "success", message: t("identity_admin.account_renamed") });
+    await load();
+  };
+
+  const setAdminPassword = async (form: TenantAdminPasswordForm): Promise<string | null> => {
+    if (!adminsTenant || !passwordAdmin) return null;
+    let policyError: string | null = null;
+    let generated = "";
+    const success = await run(
+      async () => {
+        const saved = await identityApi.setTenantAdminPassword(
+          adminsTenant.id,
+          passwordAdmin.id,
+          form,
+        );
+        generated = saved.generated_password;
+      },
+      t("identity_admin.password_reset"),
+      (error) => {
+        policyError = resolvePasswordApiError(error, t);
+        return policyError;
+      },
+    );
+    if (success) {
+      setPasswordAdmin(null);
+      setHandover({ username: passwordAdmin.username, password: generated || form.password });
+    }
     return policyError;
   };
 
@@ -333,6 +429,44 @@ export function TenantsPage() {
         dateTimePickerLabels={dateTimePickerLabels}
         onSubmit={(iso) => void renew(iso)}
         onClose={() => setRenewTenant(null)}
+      />
+
+      <TenantAdminsModal
+        tenant={adminsTenant}
+        name={adminsTenant ? tenantName(adminsTenant) : ""}
+        locale={i18n.language}
+        onRename={setRenameAdmin}
+        onSetPassword={setPasswordAdmin}
+        onClose={() => setAdminsOf(null)}
+      />
+
+      <AccountProfileModal
+        account={renameAdmin}
+        onSubmit={renameTenantAdmin}
+        onClose={() => setRenameAdmin(null)}
+      />
+
+      <TenantAdminPasswordModal
+        admin={passwordAdmin}
+        busy={busy}
+        onSubmit={setAdminPassword}
+        onClose={() => setPasswordAdmin(null)}
+      />
+
+      <SecretRevealModal
+        open={handover !== null}
+        title={t("identity_admin.admin_handover_title")}
+        description={t("identity_admin.admin_handover_desc")}
+        items={
+          handover
+            ? [
+                { label: t("identity_admin.login_address"), value: loginAddress },
+                { label: t("identity_admin.username"), value: handover.username },
+                { label: t("identity_admin.password"), value: handover.password },
+              ]
+            : []
+        }
+        onClose={() => setHandover(null)}
       />
 
       <DisableTenantConfirm

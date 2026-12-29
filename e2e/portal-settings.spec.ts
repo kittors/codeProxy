@@ -2,7 +2,7 @@ import { expect, test, type Page, type Route } from "@playwright/test";
 
 /**
  * 门户功能从头走一遍：在门户设置里对所有人开关，在额度模板里给一部分人单独设置，再到门户用户里
- * 看某个人能用哪些、由谁决定。后端是内存里的假数据，三处读写的是同一份。
+ * 看某个人能用哪些、由谁决定；后端支持时还能给他单独设置。后端是内存里的假数据，几处读写的是同一份。
  *
  * 设 PORTAL_SHOTS_DIR 时顺便截图（本地看效果用，CI 不设）；PORTAL_SHOTS_THEME=dark 拍深色。
  */
@@ -36,12 +36,23 @@ class FakePortal {
     { id: "vip", name: "VIP 套餐" },
     { id: "trial", name: "试用" },
   ];
+  /** 后端能不能给单个用户单独设置；旧后端只说得清由谁决定。 */
+  subjects = false;
+  own: Record<string, boolean> = {};
   words = true;
   notice = "";
   writes: Array<{ path: string; body: Record<string, unknown> }> = [];
 
-  on(profile: string, id: string): boolean {
+  inherited(profile: string, id: string): boolean {
     return this.exceptions[profile]?.[id] ?? this.defaults[id]!;
+  }
+
+  on(profile: string, id: string): boolean {
+    return this.own[id] ?? this.inherited(profile, id);
+  }
+
+  layer(profile: string, id: string) {
+    return id in (this.exceptions[profile] ?? {}) ? "profile" : "tenant";
   }
 
   blockedBy(profile: string, id: string): string | undefined {
@@ -82,14 +93,21 @@ class FakePortal {
       profile_name: this.profiles.find((item) => item.id === profile)?.name ?? "",
       features: [
         ...Object.keys(this.defaults).map((id) => {
-          const own = this.on(profile, id);
-          const parent = own ? this.blockedBy(profile, id) : undefined;
+          const on = this.on(profile, id);
+          const parent = on ? this.blockedBy(profile, id) : undefined;
+          const decider = parent ?? id;
           return {
             id,
-            allowed: own && !parent,
-            source: (parent ?? id) in (this.exceptions[profile] ?? {}) ? "profile" : "tenant",
+            allowed: on && !parent,
+            source: decider in this.own ? "account" : this.layer(profile, decider),
             blocked_by: parent,
-            missing: id === "billing" && own ? "switch" : undefined,
+            missing: id === "billing" && on ? "switch" : undefined,
+            ...(this.subjects && {
+              requires: REQUIRES[id],
+              own: this.own[id],
+              inherited: this.inherited(profile, id),
+              inherited_from: this.layer(profile, id),
+            }),
           };
         }),
         { id: "sensitive-words", allowed: this.words, source: "tenant" },
@@ -131,6 +149,7 @@ async function mockBackend(page: Page, portal: FakePortal) {
           "portal-access": true,
           "portal-features": true,
           "quota-resets": true,
+          "portal-subjects": portal.subjects,
         },
       });
     }
@@ -195,10 +214,22 @@ async function mockBackend(page: Page, portal: FakePortal) {
             "permission-profile-id": "vip",
           },
         ],
-        capabilities: { "access-policy": true, "portal-features": true },
+        capabilities: {
+          "access-policy": true,
+          "portal-features": true,
+          "portal-subjects": portal.subjects,
+        },
       });
     }
-    if (path === "/end-users/u-1/portal-access") return json(route, portal.user("vip"));
+    if (path === "/end-users/u-1/portal-access") {
+      for (const [id, on] of Object.entries(
+        (body.features ?? {}) as Record<string, boolean | null>,
+      )) {
+        if (on === null) delete portal.own[id];
+        else portal.own[id] = on;
+      }
+      return json(route, portal.user("vip"));
+    }
     if (path === "/update/check") return json(route, { has_update: false });
     return json(route, { items: [], files: [], data: [], total: 0 });
   });
@@ -273,14 +304,51 @@ test("one switch for everybody, an exception in a template, and why one user doe
 
   await page.goto("/#/access/end-users");
   await page.getByRole("button", { name: "更多操作" }).click();
-  await page.getByRole("menuitem", { name: "门户功能" }).click();
-  const dialog = page.getByRole("dialog", { name: /Alice 工作室.*的门户功能/ });
+  await page.getByRole("menuitem", { name: "门户设置" }).click();
+  const dialog = page.getByRole("dialog", { name: /Alice 工作室.*的门户设置/ });
   const row = (id: string) => dialog.locator(`[data-portal-feature="${id}"]`);
-  await expect(row("service-status")).toContainText("由额度模板「VIP 套餐」单独设置");
+  await expect(row("service-status")).toContainText("由额度模板「VIP 套餐」设置");
   await expect(row("account-pools")).toContainText("「服务状态」关着，所以看不到");
   await expect(row("manage-keys")).toContainText("能用");
   await expect(inScene("service-status")).not.toHaveAttribute("data-on");
   await shot(page, "user");
+});
+
+test("one user gets settings of their own, and can go back to following", async ({ page }) => {
+  const portal = new FakePortal();
+  portal.subjects = true;
+  portal.exceptions.vip = { "service-status": true };
+  await mockBackend(page, portal);
+  await page.goto("/#/access/end-users");
+  await page.getByRole("button", { name: "更多操作" }).click();
+  await page.getByRole("menuitem", { name: "门户设置" }).click();
+  const dialog = page.getByRole("dialog", { name: /Alice 工作室.*的门户设置/ });
+  const toggle = (name: string) => dialog.getByRole("switch", { name, exact: true });
+  const save = dialog.getByRole("button", { name: "保存" });
+
+  await expect(toggle("自己管理 Key")).toBeChecked();
+  await expect(toggle("服务状态")).toBeChecked();
+  await expect(save).toBeDisabled();
+  await toggle("自己管理 Key").click();
+  await save.click();
+  await expect(page.getByText("门户设置已保存，刷新页面就能看到")).toBeVisible();
+  expect(portal.writes).toEqual([
+    { path: "/end-users/u-1/portal-access", body: { features: { "manage-keys": false } } },
+  ]);
+  // 只动这个用户，所有人的和模板的都没变。
+  expect(portal.defaults["manage-keys"]).toBe(true);
+  expect(portal.exceptions.vip).toEqual({ "service-status": true });
+
+  await page.getByRole("button", { name: "更多操作" }).click();
+  await page.getByRole("menuitem", { name: "门户设置" }).click();
+  await expect(toggle("自己管理 Key")).not.toBeChecked();
+  // 拨回和上一层一样，就是不再单独设置。
+  await toggle("自己管理 Key").click();
+  await save.click();
+  await expect
+    .poll(() => portal.writes.at(-1)?.body)
+    .toEqual({ features: { "manage-keys": null } });
+  expect(portal.own).toEqual({});
 });
 
 test("the page fits a phone", async ({ page }) => {

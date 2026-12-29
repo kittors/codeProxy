@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { ThemeProvider } from "@code-proxy/ui";
+import { ThemeProvider, ToastProvider } from "@code-proxy/ui";
 import { IDENTITY_TENANTS_UPDATED_EVENT, type MenuIdentity, type TenantIdentity } from "@code-proxy/api-client";
 import { preloadPageRoute } from "@pages/registry";
 import { recoverFromChunkLoadError } from "@pages/chunkLoadRecovery";
@@ -30,6 +30,7 @@ vi.mock("@code-proxy/api-client", async (importOriginal) => {
 });
 
 type AuthPrincipal = {
+  account_profiles?: boolean;
   kind?: string;
   platform_admin?: boolean;
   menus: MenuIdentity[];
@@ -223,12 +224,14 @@ function LocationEcho() {
 function renderShell(initialPath = "/dashboard", onLogout?: () => void) {
   return render(
     <ThemeProvider>
-      <MemoryRouter initialEntries={[initialPath]}>
-        <AppShell onLogout={onLogout}>
-          <div>Dashboard route</div>
-          <LocationEcho />
-        </AppShell>
-      </MemoryRouter>
+      <ToastProvider>
+        <MemoryRouter initialEntries={[initialPath]}>
+          <AppShell onLogout={onLogout}>
+            <div>Dashboard route</div>
+            <LocationEcho />
+          </AppShell>
+        </MemoryRouter>
+      </ToastProvider>
     </ThemeProvider>,
   );
 }
@@ -719,6 +722,22 @@ describe("AppShell account menu", () => {
     await user.click(screen.getByRole("menuitem", { name: /Logout|退出登录/i }));
     expect(onLogout).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId("location")).toHaveTextContent("/login");
+  });
+
+  test("opens one's own account, on backends where it can be renamed", async () => {
+    const user = userEvent.setup();
+    const { unmount } = renderShell("/dashboard");
+    await user.click(screen.getByRole("button", { name: "Admin" }));
+    expect(screen.queryByRole("menuitem", { name: /My account|我的账号/i })).toBeNull();
+    unmount();
+
+    authPrincipal = { ...defaultPrincipal(), account_profiles: true };
+    renderShell("/dashboard");
+    await user.click(screen.getByRole("button", { name: "Admin" }));
+    await user.click(screen.getByRole("menuitem", { name: /My account|我的账号/i }));
+    // 弹窗点开才加载，等它转完模块。
+    await act(() => vi.dynamicImportSettled());
+    expect(await screen.findByRole("dialog", { name: /My account|我的账号/i })).toBeInTheDocument();
   });
 
   test("hides the config entry without system.config.read", async () => {

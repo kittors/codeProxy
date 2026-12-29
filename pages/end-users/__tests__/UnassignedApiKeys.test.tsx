@@ -19,6 +19,8 @@ const mocks = vi.hoisted(() => ({
   ),
   listKeyEntries: vi.fn(),
   deleteKeyEntry: vi.fn(),
+  updateKeyEntry: vi.fn(),
+  keyPortalAccess: vi.fn(),
 }));
 
 const denied = vi.hoisted(() => new Set<string>());
@@ -57,7 +59,9 @@ vi.mock("@code-proxy/api-client", async (importOriginal) => {
       ...actual.apiKeyEntriesApi,
       list: mocks.listKeyEntries,
       delete: mocks.deleteKeyEntry,
+      update: mocks.updateKeyEntry,
     },
+    apiKeyPortalAccessApi: { get: mocks.keyPortalAccess, update: vi.fn() },
     endUsersApi: {
       ...actual.endUsersApi,
       list: mocks.listUsers,
@@ -89,6 +93,8 @@ const fullCaps = {
   ownedKeyAdmin: true,
   accessFreezes: false,
   portalFeatures: false,
+  billingRates: false,
+  portalSubjects: false,
 };
 
 function makeEntries(): ApiKeyEntry[] {
@@ -277,6 +283,48 @@ describe("EndUsersPage unassigned API keys", () => {
     });
     expect(document.body.textContent).not.toContain(SECRET_ALPHA);
     expect(document.body.innerHTML).not.toContain(SECRET_ALPHA);
+  });
+
+  test("a key of nobody gets a billing rate and portal settings of its own", async () => {
+    const user = userEvent.setup();
+    const caps = { ...fullCaps, billingRates: true, portalSubjects: true };
+    mocks.listUsers.mockResolvedValue({ items: [baseUser], capabilities: caps });
+    mocks.listProfiles.mockResolvedValue({ items: [], capabilities: caps, portalFeatures: [] });
+    mocks.updateKeyEntry.mockResolvedValue({ status: "ok" });
+    mocks.keyPortalAccess.mockResolvedValue({ features: [], profile_id: "", profile_name: "" });
+    renderPage();
+    await user.click(await screen.findByRole("radio", { name: /无归属 API Key/ }));
+    const row = (await screen.findByText("Legacy CI Key")).closest("tr") as HTMLElement;
+
+    await user.click(within(row).getByRole("button", { name: "Legacy CI Key 的计费倍率" }));
+    let dialog = await screen.findByRole("dialog", { name: "Legacy CI Key 的计费倍率" });
+    const rate = within(dialog).getByRole("textbox", { name: "所有模型的倍率" });
+    await user.type(rate, "abc");
+    await user.click(within(dialog).getByRole("button", { name: "保存" }));
+    expect(within(dialog).getByText(/请填 0 到 1000 的数字/)).toBeInTheDocument();
+    expect(mocks.updateKeyEntry).not.toHaveBeenCalled();
+    await user.clear(rate);
+    await user.type(rate, "0.6");
+    await user.click(within(dialog).getByRole("button", { name: "保存" }));
+    await waitFor(() =>
+      expect(mocks.updateKeyEntry).toHaveBeenCalledWith({
+        id: "entry-orphan-1",
+        value: { pricing: { rate: 0.6 } },
+      }),
+    );
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
+    await user.click(within(row).getByRole("button", { name: "Legacy CI Key 的门户设置" }));
+    dialog = await screen.findByRole("dialog", { name: "Legacy CI Key 的门户设置" });
+    expect(mocks.keyPortalAccess).toHaveBeenCalledWith("entry-orphan-1");
+  });
+
+  test("an older backend offers neither", async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(await screen.findByRole("radio", { name: /无归属 API Key/ }));
+    await screen.findByText("Legacy CI Key");
+    expect(screen.queryByRole("button", { name: /计费倍率|门户设置$/ })).toBeNull();
   });
 
   test("respects api_keys.read and api_keys.write permissions", async () => {

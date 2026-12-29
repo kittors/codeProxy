@@ -33,6 +33,8 @@ export interface QuotaMatrixEditorProps {
   editableCells?: ReadonlySet<QuotaCellKey>;
   /** 对象根本不拥有的格子 → 不可用的原因（悬停显示），例如模板没有累计消费。 */
   unavailableCells?: ReadonlyMap<QuotaCellKey, string>;
+  /** 这一格之外另有的份额（模板给的花费总额度）：两份相加才是上限，用量颜色按合计算。 */
+  granted?: ReadonlyMap<QuotaCellKey, number>;
   /** 上级天花板（Key 编辑时是账号的额度）：每格下方提示「≤ 上限」。 */
   ceiling?: QuotaMatrix;
   /** 当前用量：每格下方提示「已用 X」，接近上限时变色。 */
@@ -63,6 +65,7 @@ export function QuotaMatrixEditor({
   readOnly = false,
   editableCells,
   unavailableCells,
+  granted,
   ceiling,
   usage,
   inFlight,
@@ -119,7 +122,8 @@ export function QuotaMatrixEditor({
             const hintId = `${inputId}-hint`;
             const cellLabel = `${t(`access_policy.metric.${metric}`)} · ${t(`access_policy.window.${window}`)}`;
             const parsed = parseQuotaInput(metric, raw);
-            const limit = parsed.value ?? 0;
+            const extra = granted?.get(cell) ?? 0;
+            const limit = (parsed.value ?? 0) + extra;
             const used = usage?.[metric][window];
             const ceilingValue = ceiling?.[metric][window] ?? 0;
             let hint: ReactNode = null;
@@ -165,7 +169,7 @@ export function QuotaMatrixEditor({
                     size="sm"
                     inputMode={metric === "cost" ? "decimal" : "text"}
                     value={raw}
-                    placeholder={t("access_policy.unlimited_short")}
+                    placeholder={extra > 0 ? "0" : t("access_policy.unlimited_short")}
                     aria-label={cellLabel}
                     aria-invalid={issue ? true : undefined}
                     aria-describedby={hint ? hintId : undefined}

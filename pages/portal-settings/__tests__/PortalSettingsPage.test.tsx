@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
   words: vi.fn(),
   setWords: vi.fn(),
   feed: vi.fn(),
+  announcements: vi.fn(),
   auth: { current: { can: (_permission: string): boolean => true } },
 }));
 
@@ -31,6 +32,7 @@ vi.mock("@code-proxy/api-client", async (importOriginal) => {
       setPortalDefault: mocks.setWords,
     },
     quotaResetsApi: { get: mocks.feed },
+    announcementsApi: { ...actual.announcementsApi, list: mocks.announcements },
   };
 });
 
@@ -261,6 +263,28 @@ describe("PortalSettingsPage", () => {
     const letter = document.querySelector(".ps-letter .ps-real")!;
     expect(letter).toHaveTextContent("Back at 23:10");
     expect(letter).toHaveAttribute("data-draft");
+  });
+
+  test("with the announcements page the settings only say how many are up and lead there", async () => {
+    mocks.getConfig.mockResolvedValue({ capabilities: { ...CURRENT, announcements: true } });
+    const item = { title: "", level: "normal", status: "live" };
+    mocks.announcements.mockResolvedValue({
+      items: [
+        { ...item, id: "1", body: "Prices went down" },
+        { ...item, id: "2", body: "Long text", title: "Maintenance", level: "important" },
+        { ...item, id: "3", body: "Next week", status: "scheduled" },
+        { ...item, id: "4", body: "Last week", status: "over" },
+      ],
+    });
+    renderPage();
+    expect(await screen.findByText("2 showing")).toBeInTheDocument();
+    expect(screen.getByText("1 scheduled")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Write one" })).toHaveAttribute("href", "/access/announcements");
+    expect(screen.queryByRole("textbox", { name: "Notice" })).not.toBeInTheDocument();
+    // 画面里放的是用户最先看到的那条
+    await waitFor(() =>
+      expect(document.querySelector(".ps-letter .ps-real")).toHaveTextContent("Maintenance"),
+    );
   });
 
   test("looking at a feature turns the picture to its page", async () => {

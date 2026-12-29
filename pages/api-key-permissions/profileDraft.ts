@@ -4,12 +4,16 @@ import {
   type ApiKeyPermissionProfile,
 } from "@code-proxy/api-client/endpoints/api-key-permission-profiles";
 import {
+  draftToPricing,
   draftToRoutes,
   draftToRules,
   emptyMatrixDraft,
+  emptyPricingDraft,
   parseMatrixDraft,
   policyToDraft,
+  pricingToDraft,
   type AccessPolicyDraft,
+  type PricingDraft,
 } from "@features/access-policy";
 import type { AccessScopeValue } from "@features/api-key-restrictions";
 
@@ -21,6 +25,7 @@ export type ProfileDraft = {
   id: string;
   name: string;
   policy: AccessPolicyDraft;
+  pricing: PricingDraft;
   access: AccessScopeValue;
   concurrencyLimit: string;
   rpmLimit: string;
@@ -33,6 +38,7 @@ export const emptyDraft = (): ProfileDraft => ({
   id: "",
   name: "",
   policy: { limits: emptyMatrixDraft(), rules: [], routes: [] },
+  pricing: emptyPricingDraft(),
   access: { allowedModels: [], allowedChannels: [], allowedChannelGroups: [], useExactChannels: false },
   concurrencyLimit: "",
   rpmLimit: "",
@@ -60,6 +66,7 @@ export const readDraft = (profile: ApiKeyPermissionProfile): ProfileDraft => ({
     rules: profile["model-rules"],
     routes: profile["model-routes"],
   }),
+  pricing: pricingToDraft(profile.pricing),
   access: {
     allowedModels: [...profile["allowed-models"]],
     allowedChannels: [...profile["allowed-channels"]],
@@ -88,16 +95,16 @@ export const duplicateDraft = (profile: ApiKeyPermissionProfile, name: string): 
       rules: draft.policy.rules.map((rule) => ({ ...rule, id: "" })),
       routes: draft.policy.routes.map((route) => ({ ...route, id: "" })),
     },
+    pricing: { ...draft.pricing, rates: draft.pricing.rates.map((item) => ({ ...item, id: "" })) },
   };
 };
 
 /**
  * 草稿转成模板。扁平的旧字段（每日请求、总请求、美元四周期）由序列化时从矩阵同步，
- * 这里只需要给出矩阵；累计消费不属于模板，始终为 0。
+ * 这里只需要给出矩阵；后端不认模板的累计消费与倍率时，也由序列化去掉。
  */
 export const draftToProfile = (draft: ProfileDraft): ApiKeyPermissionProfile => {
   const limits = parseMatrixDraft(draft.policy.limits).matrix;
-  limits.cost.lifetime = 0;
   return {
     id: draft.id || makePermissionProfileId(draft.name),
     name: draft.name.trim(),
@@ -120,6 +127,7 @@ export const draftToProfile = (draft: ProfileDraft): ApiKeyPermissionProfile => 
     "quota-limits": limits,
     "model-rules": draftToRules(draft.policy.rules),
     "model-routes": draftToRoutes(draft.policy.routes),
+    pricing: draftToPricing(draft.pricing),
     "portal-features": draft.portal.own ? draft.portal.exceptions : {},
   };
 };

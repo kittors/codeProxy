@@ -71,6 +71,34 @@ describe("portal dialogs", () => {
     expect(onSubmit).toHaveBeenCalledTimes(1);
   });
 
+  test("reopening the dialog never brings the previous attempt back", async () => {
+    function Reopen() {
+      const [open, setOpen] = useState(true);
+      const [form, setForm] = useState<PortalPasswordForm>({ current: "", next: "" });
+      return (
+        <>
+          <button onClick={() => setOpen(true)}>open again</button>
+          <PortalChangePasswordModal
+            t={t}
+            open={open}
+            form={form}
+            setForm={setForm}
+            error={null}
+            busy={false}
+            forced={false}
+            onSubmit={vi.fn()}
+            onClose={() => setOpen(false)}
+          />
+        </>
+      );
+    }
+    render(<Reopen />);
+    await userEvent.type(screen.getByLabelText(/Current password/), "Someone-Elses-1!");
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await userEvent.click(screen.getByRole("button", { name: "open again" }));
+    expect(screen.getByLabelText(/Current password/)).toHaveValue("");
+  });
+
   test("a forced change explains why the dialog can't be dismissed", async () => {
     render(<PasswordHarness forced onSubmit={vi.fn()} />);
     const dialog = screen.getByRole("dialog", { name: "Change password" });

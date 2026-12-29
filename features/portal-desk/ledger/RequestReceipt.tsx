@@ -55,14 +55,16 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
 }
 
 /**
- * 一次请求的小票：用了多少、等了多久、花了多少钱，一行一项，最后是合计。
+ * 一次请求的小票：用了多少、等了多久、花了多少钱，一行一项，最后是合计。费用没给看时，合计写 Token。
  * 右边是小票上不该有的东西——谁发的、实际是哪个模型答的、路上试了几次。
  */
 export function RequestReceipt({
   row,
+  costs = true,
   footer,
 }: {
   row: RequestLogsRow;
+  costs?: boolean;
   footer?: ReactNode;
 }) {
   const { t, i18n } = useTranslation();
@@ -110,7 +112,7 @@ export function RequestReceipt({
             {use.cacheRead ? <Line sub label={t("portal_desk.receipt.cache_read")} value={formatInteger(use.cacheRead)} /> : null}
             {use.cacheWrite ? <Line sub label={t("portal_desk.receipt.cache_write")} value={formatInteger(use.cacheWrite)} /> : null}
             <Line label={t("portal_desk.receipt.output")} value={formatInteger(row.outputTokens)} />
-            <Line label={t("portal_desk.receipt.tokens")} value={formatInteger(row.totalTokens)} />
+            {costs ? <Line label={t("portal_desk.receipt.tokens")} value={formatInteger(row.totalTokens)} /> : null}
           </dl>
           <i className="dk-receipt-rule" data-ink="" />
           <dl>
@@ -121,8 +123,10 @@ export function RequestReceipt({
           </dl>
           <i className="dk-receipt-rule" data-ink="" />
           <p className="dk-receipt-total" data-ink="">
-            <span>{t("portal_desk.receipt.total")}</span>
-            <strong>{formatUsd(row.cost, { minimumFractionDigits: 2, maximumFractionDigits: 6 })}</strong>
+            <span>{t(costs ? "portal_desk.receipt.total" : "portal_desk.receipt.tokens")}</span>
+            <strong>
+              {costs ? formatUsd(row.cost, { minimumFractionDigits: 2, maximumFractionDigits: 6 }) : formatInteger(row.totalTokens)}
+            </strong>
             {row.failed ? (
               <span className="dk-stamp" data-guard={row.guardKind ? "" : undefined} aria-hidden="true">
                 {t(row.guardKind ? "portal_desk.stamp_stopped" : "portal_desk.stamp_failed")}

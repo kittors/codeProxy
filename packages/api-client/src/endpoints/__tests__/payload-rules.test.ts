@@ -31,7 +31,9 @@ describe("payload rules dry-run", () => {
       serviceStatus: false,
       portalAccess: false,
       portalFeatures: false,
+      portalSubjects: false,
       quotaResets: false,
+      announcements: false,
     });
     for (const config of [
       { capabilities: { "payload-rules-dry-run": "true" } },
@@ -51,7 +53,9 @@ describe("payload rules dry-run", () => {
         serviceStatus: false,
         portalAccess: false,
       portalFeatures: false,
+      portalSubjects: false,
         quotaResets: false,
+        announcements: false,
       });
     }
   });
@@ -70,7 +74,9 @@ describe("payload rules dry-run", () => {
       serviceStatus: false,
       portalAccess: false,
       portalFeatures: false,
+      portalSubjects: false,
       quotaResets: false,
+      announcements: false,
     });
     // Only an explicit true unlocks a page: a truthy string or a camelCase key is not a declaration.
     expect(
@@ -85,7 +91,9 @@ describe("payload rules dry-run", () => {
       serviceStatus: false,
       portalAccess: false,
       portalFeatures: false,
+      portalSubjects: false,
       quotaResets: false,
+      announcements: false,
     });
   });
 
@@ -94,6 +102,9 @@ describe("payload rules dry-run", () => {
     expect(
       readConfigCapabilities({ capabilities: { "portal-access": true, "quota-resets": true } }),
     ).toMatchObject({ portalAccess: true, quotaResets: true });
+    expect(
+      readConfigCapabilities({ capabilities: { "portal-subjects": true, announcements: true } }),
+    ).toMatchObject({ portalSubjects: true, announcements: true });
     expect(
       readConfigCapabilities({ capabilities: { portalAccess: true, "quota-resets": "true" } }),
     ).toMatchObject({ portalAccess: false, quotaResets: false });

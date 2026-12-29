@@ -56,6 +56,17 @@ describe("PeriodPanel", () => {
     expect(within(panel).getByRole("heading")).toHaveTextContent("62% of the OpenAI pool");
   });
 
+  test("without costs to show, my part is told in requests", () => {
+    const noCosts = (of: ReturnType<typeof vendor>) => ({ ...of, mine: { ...of.mine, cost: [] } });
+    render(<PeriodPanel periods={{ ...periods, vendors: periods.vendors?.map((item) => noCosts(item as never)) }} now={NOW} />);
+    const panel = screen.getByTestId("portal-reset-periods");
+    expect(panel).toHaveTextContent("You sent 30 requests this round.");
+    expect(panel).toHaveTextContent("I used10 requests");
+    expect(panel).not.toHaveTextContent("$");
+    // 自己那份的柱子还在，按次数画。
+    expect(panel.querySelector('[data-when="today"]')?.getAttribute("style")).toContain("--mine: 1.000");
+  });
+
   test("starts on today and walks day by day with the arrow keys", () => {
     render(<PeriodPanel periods={periods} now={NOW} />);
     const panel = screen.getByTestId("portal-reset-periods");

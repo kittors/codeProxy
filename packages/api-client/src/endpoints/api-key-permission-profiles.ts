@@ -7,6 +7,7 @@ import {
   type PeriodSpendingLimits,
 } from "./period-spending";
 import { apiClient } from "../client/client";
+import { normalizePricing, type Pricing } from "./pricing";
 import { isRecord } from "../client/response";
 import type { PortalFeatureSwitch } from "./portal-access";
 import {
@@ -44,10 +45,15 @@ export interface ApiKeyPermissionProfile {
   "allowed-channels": string[];
   "allowed-channel-groups": string[];
   "system-prompt": string;
-  /** 模板的完整额度矩阵（不含累计消费，那一格属于账号）；旧后端时由扁平字段拼出。 */
+  /**
+   * 模板的完整额度矩阵；旧后端时由扁平字段拼出。累计消费是给每个账号的一份，和账号自己的那份相加，
+   * 只有声明 billing-rates 的后端认。
+   */
   "quota-limits": QuotaMatrix;
   "model-rules": ModelRule[];
   "model-routes": ModelRoute[];
+  /** 计费倍率，账号和 Key 可以各自改；没有设时是空对象。 */
+  pricing?: Pricing;
   /** 这个模板单独设置的门户功能（功能 → 给不给），没列出的跟随门户设置；旧后端没有这个字段。 */
   "portal-features"?: Record<string, boolean>;
 }
@@ -56,6 +62,8 @@ export interface ReplaceApiKeyPermissionProfilesOptions {
   syncAccounts?: boolean;
   /** 后端声明了 access-policy 时才提交矩阵、规则与路由。 */
   accessPolicy?: boolean;
+  /** 后端声明了 billing-rates 时才提交累计消费与倍率。 */
+  billingRates?: boolean;
   /**
    * 只提交这个模板的门户功能（后端声明了 portal-features 时才给）。整表保存会带上所有模板，别的模板
    * 手里这份可能是旧的，不带这个字段后端就保留原样。
@@ -76,7 +84,7 @@ export interface ApiKeyPermissionProfileList {
   portalFeatures: PortalFeatureSwitch[];
 }
 
-/** 清掉模板不拥有的格子（累计消费）。 */
+/** 清掉旧后端不让模板设的格子（累计消费）：它收到会整表拒绝。 */
 const stripProfileForbiddenCells = (matrix: QuotaMatrix): QuotaMatrix => {
   const out = normalizeQuotaMatrix(matrix);
   for (const metric of QUOTA_METRICS) {
@@ -177,18 +185,17 @@ export function normalizeApiKeyPermissionProfiles(raw: unknown): ApiKeyPermissio
           record["allowed-channel-groups"] ?? record.allowedChannelGroups,
         ),
         "system-prompt": normalizeString(record["system-prompt"] ?? record.systemPrompt),
-        "quota-limits": stripProfileForbiddenCells(
-          isRecord(record["quota-limits"])
-            ? normalizeQuotaMatrix(record["quota-limits"])
-            : legacyQuotaMatrix({
-                periodSpendingLimits: record["period-spending-limits"] ?? record.periodSpendingLimits,
-                dailySpendingLimit: record["daily-spending-limit"] ?? record.dailySpendingLimit,
-                dailyLimit: record["daily-limit"] ?? record.dailyLimit,
-                totalQuota: record["total-quota"] ?? record.totalQuota,
-              }),
-        ),
+        "quota-limits": isRecord(record["quota-limits"])
+          ? normalizeQuotaMatrix(record["quota-limits"])
+          : legacyQuotaMatrix({
+              periodSpendingLimits: record["period-spending-limits"] ?? record.periodSpendingLimits,
+              dailySpendingLimit: record["daily-spending-limit"] ?? record.dailySpendingLimit,
+              dailyLimit: record["daily-limit"] ?? record.dailyLimit,
+              totalQuota: record["total-quota"] ?? record.totalQuota,
+            }),
         "model-rules": normalizeModelRules(record["model-rules"]),
         "model-routes": normalizeModelRoutes(record["model-routes"]),
+        pricing: normalizePricing(record.pricing),
         ...(isRecord(record["portal-features"])
           ? { "portal-features": normalizePortalExceptions(record["portal-features"]) }
           : {}),
@@ -203,17 +210,17 @@ export function normalizeApiKeyPermissionProfiles(raw: unknown): ApiKeyPermissio
  */
 export const serializeApiKeyPermissionProfile = (
   profile: ApiKeyPermissionProfile,
-  options: { accessPolicy?: boolean; portalFeatures?: boolean } = {},
+  options: { accessPolicy?: boolean; billingRates?: boolean; portalFeatures?: boolean } = {},
 ) => {
-  const matrix = stripProfileForbiddenCells(
+  const own =
     profile["quota-limits"] ??
-      legacyQuotaMatrix({
-        periodSpendingLimits: profile["period-spending-limits"],
-        dailySpendingLimit: profile["daily-spending-limit"],
-        dailyLimit: profile["daily-limit"],
-        totalQuota: profile["total-quota"],
-      }),
-  );
+    legacyQuotaMatrix({
+      periodSpendingLimits: profile["period-spending-limits"],
+      dailySpendingLimit: profile["daily-spending-limit"],
+      dailyLimit: profile["daily-limit"],
+      totalQuota: profile["total-quota"],
+    });
+  const matrix = options.billingRates ? normalizeQuotaMatrix(own) : stripProfileForbiddenCells(own);
   const period = periodLimitsFromQuotaMatrix(matrix);
   const base = {
     id: profile.id,
@@ -237,6 +244,7 @@ export const serializeApiKeyPermissionProfile = (
     "quota-limits": matrix,
     "model-rules": profile["model-rules"] ?? [],
     "model-routes": profile["model-routes"] ?? [],
+    ...(options.billingRates ? { pricing: profile.pricing ?? {} } : {}),
   };
 };
 
@@ -365,6 +373,7 @@ export const apiKeyPermissionProfilesApi = {
     const items = profiles.map((profile) =>
       serializeApiKeyPermissionProfile(profile, {
         accessPolicy: options.accessPolicy,
+        billingRates: options.billingRates,
         portalFeatures: profile.id === options.portalFeaturesOf,
       }),
     );

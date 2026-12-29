@@ -1,4 +1,22 @@
+import { emptyQuotaMatrix, type QuotaMatrix } from "@code-proxy/api-client";
 import type { ApiKeyLookupTab } from "./tabs";
+
+/** 自己的哪几样数字给看。不给看的后端发来是 0 或缺失，页面不能照着写成 0。 */
+export interface PortalFigures {
+  today: boolean;
+  requests: boolean;
+  balance: boolean;
+}
+
+/** 看得到用量的那些额度：限额本身一直给，用了多少没给看的不画进度。 */
+export const figuredLimits = (limits: QuotaMatrix, figures: PortalFigures): QuotaMatrix => {
+  const none = emptyQuotaMatrix();
+  return {
+    cost: figures.balance ? limits.cost : none.cost,
+    requests: figures.requests ? limits.requests : none.requests,
+    tokens: figures.requests ? limits.tokens : none.tokens,
+  };
+};
 
 /**
  * 门户账号从 /v0/portal/auth/me 拿到的权限。
@@ -17,10 +35,15 @@ export interface PortalGrants {
   billing: boolean;
   /** 新建、修改、更换、删除自己的 Key。没有时仍能看到和复制。 */
   manageKeys: boolean;
+  /** 给自己的 Key 设额度和按模型规则。没有时由管理员定，自己只能新建、改名、更换、删除。 */
+  keyLimits: boolean;
+  /** 把 Key 的额度存成模板，几把 Key 共用。 */
+  keyTemplates: boolean;
   /** 看 Codex 额度重置的消息。 */
   quotaResets: boolean;
   /** 看账号池每天用掉多少、什么时候重置。 */
   resetPeriods: boolean;
+  figures: PortalFigures;
 }
 
 export const NO_PORTAL_GRANTS: PortalGrants = {
@@ -28,8 +51,11 @@ export const NO_PORTAL_GRANTS: PortalGrants = {
   privacyMasking: false,
   billing: false,
   manageKeys: true,
+  keyLimits: true,
+  keyTemplates: false,
   quotaResets: false,
   resetPeriods: false,
+  figures: { today: true, requests: true, balance: true },
 };
 
 /** 字段缺省按旧后端处理（单测里 me() 的假数据也常常不带它们）。 */
@@ -43,8 +69,15 @@ export const portalGrantsOf = (me: {
   privacyMasking: me.privacyMasking === true && me.features?.["privacy-masking"] !== false,
   billing: me.billingEnabled === true,
   manageKeys: me.features?.["manage-keys"] !== false,
+  keyLimits: me.features?.["key-limits"] !== false,
+  keyTemplates: me.features?.["key-templates"] === true,
   quotaResets: me.features?.["quota-resets"] === true,
   resetPeriods: me.features?.["reset-periods"] === true,
+  figures: {
+    today: me.features?.["today-usage"] !== false,
+    requests: me.features?.["requests-left"] !== false,
+    balance: me.features?.balance !== false,
+  },
 });
 
 /**

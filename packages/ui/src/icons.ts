@@ -163,6 +163,7 @@ export const LoaderCircle = /*#__PURE__*/ makeSatinIcon("loader-circle", "Loader
 export const Lock = /*#__PURE__*/ makeSatinIcon("lock", "Lock");
 export const LockKeyhole = /*#__PURE__*/ makeSatinIcon("lock", "LockKeyhole");
 export const LogOut = /*#__PURE__*/ makeSatinIcon("log-out", "LogOut");
+export const Megaphone = /*#__PURE__*/ makeSatinIcon("volume-2", "Megaphone");
 export const MemoryStick = /*#__PURE__*/ makeSatinIcon("cpu", "MemoryStick");
 export const Menu = /*#__PURE__*/ makeSatinIcon("menu", "Menu");
 export const MessageSquare = /*#__PURE__*/ makeSatinIcon("message-square", "MessageSquare");

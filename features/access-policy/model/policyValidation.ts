@@ -34,7 +34,7 @@ export interface PolicyIssue {
   params?: Record<string, string | number>;
 }
 
-/** 按位置索引的错误，例如 "limits.cost.day"、"rules.<key>.fallback"、"routes.<key>.to"。 */
+/** 按位置索引的错误，例如 "limits.cost.day"、"rules.<key>.fallback"、"routes.<key>.to"、"pricing.rate"。 */
 export type PolicyIssues = Record<string, PolicyIssue>;
 
 export interface PolicyValidationOptions {
@@ -204,8 +204,9 @@ export const validatePolicyDraft = (
 };
 
 /** 错误所在的分区，用于在导航上标红点、提交失败时跳到第一处错误。 */
-export const issueSection = (path: string): "limits" | "rules" | "routes" | null => {
+export const issueSection = (path: string): "limits" | "pricing" | "rules" | "routes" | null => {
   if (path.startsWith("limits")) return "limits";
+  if (path.startsWith("pricing")) return "pricing";
   if (path.startsWith("rules")) return "rules";
   if (path.startsWith("routes")) return "routes";
   return null;

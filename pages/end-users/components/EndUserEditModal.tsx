@@ -3,7 +3,9 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import {
   Boxes,
+  Coins,
   Gauge,
+  LayoutGrid,
   ListFilter,
   Route,
   ShieldCheck,
@@ -37,12 +39,18 @@ import {
   ModelRoutesEditor,
   ModelRulesEditor,
   NavCountBadge,
+  NavLimitsValue,
+  NavRateValue,
   PolicyEditorLayout,
   PolicyTester,
+  PricingEditor,
   ProfilePicker,
   QuotaMatrixEditor,
+  formatQuotaAmount,
   issueSection,
+  parseQuotaInput,
   validatePolicyDraft,
+  validatePricingDraft,
   type ModelOption,
   type PolicyEditorSection,
 } from "@features/access-policy";
@@ -52,10 +60,14 @@ import {
   ACCOUNT_OWNED_CELLS,
   accountToForm,
   buildAccountUpdate,
+  foldProfileAllowance,
   pickManagedPolicy,
+  pickOwnAllowance,
   profileToManagedPolicy,
+  withOwnAllowance,
   type AccountEditForm,
   type ManagedPolicy,
+  type OwnAllowance,
   type PolicySource,
 } from "../accountEditForm";
 import { endUserLabel } from "../endUserForm";
@@ -68,6 +80,7 @@ const SECTION_GROUP = {
   profile: "account",
   source: "account",
   limits: "quota",
+  pricing: "quota",
   rules: "model",
   routes: "model",
   access: "access",
@@ -77,11 +90,12 @@ const SECTION_GROUP = {
 type SectionId = keyof typeof SECTION_GROUP;
 
 /**
- * 编辑门户账号：资料、额度来源、额度矩阵、按模型规则、模型路由、访问范围、速率与提示词。
+ * 编辑门户账号：资料、额度来源、额度矩阵、计费倍率、按模型规则、模型路由、访问范围、速率与提示词。
  *
  * 模板是成批管理的主入口：选「使用权限模板」时其余各段只读、显示模板的值，改模板即同步全部
- * 绑定账号；只有累计消费额度属于账号本身，绑定时也能单独改。选「单独设置」时全部可改；从模板
- * 切过来时以模板当前的值为起点。误点一次模板再切回去，之前手填的值会恢复，不会丢。
+ * 绑定账号；只有累计消费额度和倍率账号自己也有一份（总额度与模板给的相加，倍率盖过模板的），绑定时
+ * 也能单独改。选「单独设置」时全部可改；从模板切过来时以模板当前的值为起点。误点一次模板再切回去，
+ * 之前手填的值会恢复，不会丢。
  * 旧后端（没有声明 access-policy）只显示它能保存的格子，没有规则、路由与访问范围。
  */
 export function EndUserEditModal({
@@ -98,6 +112,7 @@ export function EndUserEditModal({
   onAccessScopeChange,
   saving,
   serverError,
+  onOpenPortalAccess,
   onSubmit,
   onClose,
 }: {
@@ -115,6 +130,8 @@ export function EndUserEditModal({
   onAccessScopeChange: (channels: string[], groups: string[]) => void;
   saving: boolean;
   serverError?: string;
+  /** 打开这个用户的门户设置；后端不支持就不给。 */
+  onOpenPortalAccess?: () => void;
   onSubmit: (body: EndUserUpdateBody) => void;
   onClose: () => void;
 }) {
@@ -122,10 +139,13 @@ export function EndUserEditModal({
   const [form, setForm] = useState<AccountEditForm | null>(null);
   const [initial, setInitial] = useState<AccountEditForm | null>(null);
   const [stash, setStash] = useState<ManagedPolicy | null>(null);
+  /** 本来绑着模板的账号：账号自己那份在两种来源下各是什么（单独设置时并进了模板给的）。 */
+  const [own, setOwn] = useState<Partial<Record<PolicySource, OwnAllowance>>>({});
   const [section, setSection] = useState<SectionId>("profile");
   const [submitted, setSubmitted] = useState(false);
   const [session, setSession] = useState<{ open: boolean; userId?: string }>({ open: false });
   const policyCaps = capabilities.accessPolicy;
+  const rateCaps = capabilities.billingRates;
 
   // 打开（或换了一个账号）时在渲染期间重置表单，而不是等 effect：effect 晚一帧，打开的第一帧
   // 会闪出空白或上一个账号的值。列表刷新带来的新对象（同一个 id）不能冲掉正在编辑的内容。
@@ -136,6 +156,7 @@ export function EndUserEditModal({
       setForm(next);
       setInitial(next);
       setStash(null);
+      setOwn({});
       setSection("profile");
       setSubmitted(false);
     }
@@ -192,14 +213,17 @@ export function EndUserEditModal({
   const policyIssues = useMemo(
     () =>
       form
-        ? validatePolicyDraft(form.policy, {
-            editableCells: bound ? ACCOUNT_OWNED_CELLS : policyCaps ? undefined : LEGACY_ACCOUNT_CELLS,
-            allowedModels: bound ? undefined : form.access.allowedModels,
-            rules: policyCaps && !bound,
-            routes: policyCaps && !bound,
-          })
+        ? {
+            ...validatePolicyDraft(form.policy, {
+              editableCells: bound ? ACCOUNT_OWNED_CELLS : policyCaps ? undefined : LEGACY_ACCOUNT_CELLS,
+              allowedModels: bound ? undefined : form.access.allowedModels,
+              rules: policyCaps && !bound,
+              routes: policyCaps && !bound,
+            }),
+            ...(rateCaps ? validatePricingDraft(form.pricing) : {}),
+          }
         : {},
-    [bound, form, policyCaps],
+    [bound, form, policyCaps, rateCaps],
   );
 
   if (!form || !user) {
@@ -214,15 +238,24 @@ export function EndUserEditModal({
   const setPolicy = (patch: Partial<AccountEditForm["policy"]>) =>
     setForm((current) => (current ? { ...current, policy: { ...current.policy, ...patch } } : current));
 
+  // 本来就绑着模板的账号才要在两种来源之间换算；本来单独设置的，账号自己那份两边都一样。
+  const convertsOwn = initial?.source === "template";
+
   const applyProfile = (profileId: string) => {
     const profile = profiles.find((item) => item.id === profileId);
     if (!profile) return;
     // 第一次从「单独设置」切到模板时记下手填的值，切回去时恢复。
     if (form.source === "custom" && !stash) setStash(pickManagedPolicy(form));
-    update({
+    let current = form;
+    if (convertsOwn && form.source === "custom" && own.template) {
+      setOwn({ ...own, custom: pickOwnAllowance(form) });
+      current = withOwnAllowance(form, own.template);
+    }
+    setForm({
+      ...current,
       source: "template",
       permissionProfileId: profileId,
-      ...profileToManagedPolicy(profile, form.policy.limits.cost.lifetime),
+      ...profileToManagedPolicy(profile, current.policy.limits.cost.lifetime),
     });
   };
 
@@ -234,14 +267,15 @@ export function EndUserEditModal({
       else update({ source: "template" });
       return;
     }
-    // 切回单独设置：有之前手填的值就恢复，否则以模板当前的值为起点继续改。累计消费在绑定
+    // 切回单独设置：有之前手填的值就恢复，否则以模板当前的值为起点继续改。累计消费与倍率在绑定
     // 模板期间也能改，以当前值为准，不被暂存的旧值覆盖。
-    if (stash) {
-      const limits = { ...stash.policy.limits, cost: { ...stash.policy.limits.cost, lifetime: form.policy.limits.cost.lifetime } };
-      update({ source: "custom", ...stash, policy: { ...stash.policy, limits } });
-    } else {
-      update({ source: "custom" });
+    let next = pickOwnAllowance(form);
+    if (convertsOwn) {
+      const untouched = JSON.stringify(own.template) === JSON.stringify(next);
+      setOwn({ template: next });
+      next = untouched && own.custom ? own.custom : foldProfileAllowance(next, user);
     }
+    setForm(withOwnAllowance({ ...form, ...stash, source: "custom" }, next));
     setStash(null);
   };
 
@@ -260,6 +294,7 @@ export function EndUserEditModal({
       ["profile", !identityOk && identityInvalid],
       ["source", profileMissing],
       ["limits", Object.keys(policyIssues).some((path) => issueSection(path) === "limits")],
+      ["pricing", Object.keys(policyIssues).some((path) => issueSection(path) === "pricing")],
       ["rules", Object.keys(policyIssues).some((path) => issueSection(path) === "rules")],
       ["routes", Object.keys(policyIssues).some((path) => issueSection(path) === "routes")],
       ["rate", rateInvalid],
@@ -271,6 +306,10 @@ export function EndUserEditModal({
     }
     onSubmit(buildAccountUpdate(user, form, profiles, capabilities));
   };
+
+  // 模板另给的总额度：只在绑定模板时有，和账号自己填的那份相加才是能用的。
+  const granted = rateCaps ? (selectedProfile?.["quota-limits"].cost.lifetime ?? 0) : 0;
+  const extra = parseQuotaInput("cost", form.policy.limits.cost.lifetime).value ?? 0;
 
   const readOnlyNote = selectedProfile ? (
     <Callout tone="info" icon={<ShieldCheck />} className="mb-4">
@@ -409,6 +448,7 @@ export function EndUserEditModal({
       group: SECTION_GROUP.limits,
       label: t("access_policy.section_limits"),
       icon: <Gauge />,
+      badge: <NavLimitsValue limits={form.policy.limits} granted={granted} />,
       invalid: invalidSections.has("limits"),
       title: t("access_policy.account_limits_title"),
       description: t("access_policy.account_limits_desc"),
@@ -419,12 +459,22 @@ export function EndUserEditModal({
             value={form.policy.limits}
             onChange={(limits) => setPolicy({ limits })}
             editableCells={bound ? ACCOUNT_OWNED_CELLS : policyCaps ? undefined : LEGACY_ACCOUNT_CELLS}
+            granted={granted > 0 ? new Map([["cost.lifetime", granted]]) : undefined}
             usage={user["quota-usage"]?.total}
             inFlight={user["quota-usage"]?.["in-flight"]}
             issues={visiblePolicyIssues}
             idPrefix="account-limits"
             label={t("access_policy.account_limits_title")}
           />
+          {granted > 0 ? (
+            <p className="mt-4 text-xs leading-5 text-sn-label2">
+              {t("access_policy.granted_total", {
+                granted: formatQuotaAmount("cost", granted),
+                extra: formatQuotaAmount("cost", extra),
+                total: formatQuotaAmount("cost", granted + extra),
+              })}
+            </p>
+          ) : null}
           <p className="mt-4 text-2xs leading-5 text-sn-label3">{t("access_policy.limits_input_hint")}</p>
           {user["quota-usage"]?.["five-hour-resets-at"] ? (
             <p className="mt-1 text-2xs leading-5 text-sn-label3">
@@ -437,6 +487,36 @@ export function EndUserEditModal({
       ),
     },
   ];
+
+  if (rateCaps) {
+    sections.push({
+      id: "pricing",
+      group: SECTION_GROUP.pricing,
+      label: t("billing_rate.section"),
+      icon: <Coins />,
+      badge: <NavRateValue pricing={form.pricing} base={selectedProfile?.pricing} />,
+      invalid: invalidSections.has("pricing"),
+      title: t("billing_rate.section"),
+      description: t(bound ? "billing_rate.account_bound_desc" : "billing_rate.account_desc"),
+      content: (
+        <PricingEditor
+          value={form.pricing}
+          onChange={(pricing) => update({ pricing })}
+          base={
+            selectedProfile
+              ? {
+                  label: t("billing_rate.source_profile", { name: selectedProfile.name }),
+                  pricing: selectedProfile.pricing,
+                }
+              : undefined
+          }
+          catalog={catalog}
+          issues={visiblePolicyIssues}
+          idPrefix="account-pricing"
+        />
+      ),
+    });
+  }
 
   if (policyCaps) {
     sections.push(
@@ -591,6 +671,11 @@ export function EndUserEditModal({
         value={section}
         onChange={(id) => setSection(id as SectionId)}
         ariaLabel={t("access_policy.account_editor_nav")}
+        related={
+          onOpenPortalAccess
+            ? { icon: <LayoutGrid />, label: t("end_users.portal_access_action"), onClick: onOpenPortalAccess }
+            : undefined
+        }
         sidebarNote={
           selectedProfile
             ? t("access_policy.footer_profile", { profile: selectedProfile.name })

@@ -10,7 +10,7 @@ import {
   type SavedPortalAccount,
 } from "@code-proxy/api-client";
 import type { LoginFailure } from "@features/login-lock";
-import { describeLoginFailure } from "../login/loginErrors";
+import { describeLoginFailure, describePasswordChangeFailure } from "../login/loginErrors";
 import { Button, Callout, GitHubRepoLink, Modal, SecretRevealModal, useToast } from "@code-proxy/ui";
 import { FileText, Gauge, Key, Layers, ShieldAlert, ShieldCheck, Wallet } from "@code-proxy/ui/icons";
 import { PortalAccessFreezes } from "@features/access-freeze";
@@ -45,8 +45,7 @@ import { toLogRow } from "@features/portal-desk/data/toLogRow";
 import type {
   ChartDataResponse,
   PublicLogItem,
-  PublicQuotaScope,
-  PublicUsageLimits,
+  PublicUsageSummaryResponse,
 } from "@features/portal-desk/data/types";
 import { usePublicLogFilters } from "@features/portal-desk/data/usePublicLogFilters";
 import { AccountMenu } from "./components/AccountMenu";
@@ -145,8 +144,7 @@ export function ApiKeyLookupPage() {
   // ── Chart state ──
   const [chartData, setChartData] = useState<ChartDataResponse | null>(null);
   const [chartLoading, setChartLoading] = useState(false);
-  const [quotaLimits, setQuotaLimits] = useState<PublicUsageLimits | null>(null);
-  const [quotaScopes, setQuotaScopes] = useState<PublicQuotaScope[]>([]);
+  const [summary, setSummary] = useState<PublicUsageSummaryResponse | null>(null);
   const [quotaReady, setQuotaReady] = useState(false);
   // 额度、节奏、到期都按上次读到数据的时刻算；用渲染时刻的话每次重绘都会变。
   const [readAt, setReadAt] = useState(() => Date.now());
@@ -248,21 +246,19 @@ export function ApiKeyLookupPage() {
     summaryAbortControllerRef.current = controller;
     const myFetchId = ++summaryFetchIdRef.current;
     try {
-      const summary = await fetchPublicUsageSummary({
+      const next = await fetchPublicUsageSummary({
         apiKey: subject.apiKey,
         portalAccount: subject.mode === "portal",
         signal: controller.signal,
       });
       if (myFetchId !== summaryFetchIdRef.current || controller.signal.aborted) return true;
-      setQuotaLimits(summary.limits ?? null);
-      setQuotaScopes(summary["quota-scopes"] ?? []);
+      setSummary(next);
       return true;
     } catch {
       // 静默更新读不到就留着上一份，别把水箱清空。
       if (myFetchId !== summaryFetchIdRef.current || controller.signal.aborted) return true;
       if (quiet) return false;
-      setQuotaLimits(null);
-      setQuotaScopes([]);
+      setSummary(null);
       return false;
     } finally {
       if (summaryAbortControllerRef.current === controller && !controller.signal.aborted) {
@@ -451,8 +447,7 @@ export function ApiKeyLookupPage() {
     modelsCacheRef.current = {};
     setAvailableModels([]);
     setChartData(null);
-    setQuotaLimits(null);
-    setQuotaScopes([]);
+    setSummary(null);
     setQuotaReady(false);
 
     setRawItems([]);
@@ -586,7 +581,7 @@ export function ApiKeyLookupPage() {
   // Owns the session state the dialog has to update on success, so it stays on
   // the page rather than moving into the presentational modal.
   const submitPortalPasswordChange = useCallback(() => {
-    const describe = (err: unknown) => describeLoginFailure(t, err).message;
+    const describe = (err: unknown) => describePasswordChangeFailure(t, err);
 
     setPwdError(null);
     setPortalKeysBusy(true);
@@ -596,8 +591,6 @@ export function ApiKeyLookupPage() {
         setPortalUser((u) => (u ? { ...u, must_change_password: false } : u));
         try {
           await adoptKeys();
-          setPwdForm({ current: "", next: "" });
-          setPwdError(null);
           setChangePasswordOpen(false);
         } catch (err) {
           setPortalKeys([]);
@@ -661,8 +654,7 @@ export function ApiKeyLookupPage() {
       setLastUpdatedAt(null);
       setStats(NO_STATS);
       logFilters.reset();
-      setQuotaLimits(null);
-      setQuotaScopes([]);
+      setSummary(null);
       setQuotaReady(false);
 
       // Prefill usage from this account's cache; cold accounts still skeleton.
@@ -837,9 +829,9 @@ export function ApiKeyLookupPage() {
     setLoginModalOpen(false);
   }, []);
 
-  const readings = useMemo(() => buildQuotaReadings(quotaLimits, quotaScopes, readAt), [quotaLimits, quotaScopes, readAt]);
+  const readings = useMemo(() => buildQuotaReadings(summary?.limits, summary?.["quota-scopes"], readAt), [summary, readAt]);
   const publicSubject = publicSubjectOf(portalUser, queriedKey);
-  const { status, resets, periods, readNow } = usePublicPanels(publicSubject, portalUser ? portalGrants : undefined);
+  const { notices, status, resets, periods, readNow } = usePublicPanels(publicSubject, portalUser ? portalGrants : undefined);
 
   /** 不出声地把当前标签重读一遍，返回读成没有。后台每分钟的更新和下拉刷新都走它。 */
   const billingRef = useRef<{ refresh: () => Promise<boolean> } | null>(null);
@@ -961,12 +953,13 @@ export function ApiKeyLookupPage() {
                 </Callout>
               ) : null}
               {portalUser ? <PortalAccessFreezes enabled={portalCaps.accessFreezes} accountId={portalUser.id} /> : null}
-              {activeTab === "usage" || activeTab === "logs" ? <ServiceNotice status={status} unreadOnly={activeTab === "logs"} /> : null}
+              {activeTab === "usage" || activeTab === "logs" ? <ServiceNotice notices={notices} unreadOnly={activeTab === "logs"} /> : null}
             </div>
 
             {activeTab === "usage" ? (
               <UsageTab
                 subjectKey={usageSubject?.cacheKey ?? ""}
+                summary={summary}
                 readings={readings}
                 quotaReady={quotaReady}
                 chartData={chartData}
@@ -1014,8 +1007,9 @@ export function ApiKeyLookupPage() {
                 loading={portalKeysLoading}
                 onRefresh={() => void syncPortalKeys()}
                 account={portalUser}
-                accessPolicy={portalCaps.accessPolicy}
-                manageable={portalGrants.manageKeys}
+                capabilities={portalCaps}
+                catalog={portalModelCatalog}
+                grants={portalGrants}
                 onCreate={() => setKeyEditor({ mode: "create" })}
                 onRotate={rotateOwnedKey}
                 onEdit={(key) => setKeyEditor({ mode: "edit", key })}
@@ -1115,6 +1109,7 @@ export function ApiKeyLookupPage() {
         account={portalUser}
         keys={portalKeys}
         capabilities={portalCaps}
+        grants={portalGrants}
         catalog={portalModelCatalog}
         busy={portalKeysBusy}
         onBusyChange={setPortalKeysBusy}

@@ -22,6 +22,8 @@ const FULL: AccessPolicyCapabilities = {
   ownedKeyAdmin: true,
   accessFreezes: false,
   portalFeatures: false,
+  billingRates: false,
+  portalSubjects: false,
 };
 
 const NONE: AccessPolicyCapabilities = {
@@ -32,6 +34,8 @@ const NONE: AccessPolicyCapabilities = {
   ownedKeyAdmin: false,
   accessFreezes: false,
   portalFeatures: false,
+  billingRates: false,
+  portalSubjects: false,
 };
 
 const PORTAL_SWITCHES = vi.hoisted(() => [
@@ -92,11 +96,17 @@ vi.mock("@code-proxy/api-client/endpoints/api-key-permission-profiles", async (i
       }),
       replace: async (
         profiles: ApiKeyPermissionProfile[],
-        options?: { syncAccounts?: boolean; accessPolicy?: boolean; portalFeaturesOf?: string },
+        options?: {
+          syncAccounts?: boolean;
+          accessPolicy?: boolean;
+          billingRates?: boolean;
+          portalFeaturesOf?: string;
+        },
       ) => {
         const items = profiles.map((profile) =>
           mod.serializeApiKeyPermissionProfile(profile, {
             accessPolicy: options?.accessPolicy,
+            billingRates: options?.billingRates,
             portalFeatures: profile.id === options?.portalFeaturesOf,
           }),
         );
@@ -214,7 +224,8 @@ describe("ApiKeyPermissionsPage", () => {
     await userEvent.type(within(dialog).getByRole("textbox", { name: "花费 · 每日" }), "300");
     await userEvent.type(within(dialog).getByRole("textbox", { name: "请求次数 · 每日" }), "15000");
     await userEvent.type(within(dialog).getByRole("textbox", { name: "Token 用量 · 每月" }), "50M");
-    // 累计消费不属于模板。
+    // 旧后端不认模板的总额度，也不认倍率。
+    expect(within(dialog).queryByRole("tab", { name: /计费倍率/ })).toBeNull();
     expect(within(dialog).queryByRole("textbox", { name: "花费 · 累计" })).toBeNull();
 
     await openSection(dialog, /访问范围/);
@@ -237,7 +248,11 @@ describe("ApiKeyPermissionsPage", () => {
       "system-prompt": "专业系统提示词",
     });
     expect((created["quota-limits"] as { tokens: { month: number } }).tokens.month).toBe(50_000_000);
-    expect(mocks.replace.mock.calls.at(-1)?.[1]).toEqual({ syncAccounts: true, accessPolicy: true });
+    expect(mocks.replace.mock.calls.at(-1)?.[1]).toEqual({
+      syncAccounts: true,
+      accessPolicy: true,
+      billingRates: false,
+    });
   });
 
   test("edits a template's rule and keeps the others intact", async () => {
@@ -301,10 +316,27 @@ describe("ApiKeyPermissionsPage", () => {
     expect(within(confirm).getByRole("button", { name: "删除模板" })).toBeInTheDocument();
   });
 
+  test("a template sets a total budget for each user and a billing rate", async () => {
+    state.capabilities = { ...FULL, billingRates: true };
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: "编辑「标准配置」" }));
+    const dialog = await screen.findByRole("dialog", { name: "编辑额度模板" });
+    await openSection(dialog, /额度/);
+    await userEvent.type(within(dialog).getByRole("textbox", { name: "花费 · 累计" }), "200");
+    await openSection(dialog, /计费倍率/);
+    await userEvent.type(within(dialog).getByRole("textbox", { name: "所有模型的倍率" }), "0.6");
+    await userEvent.click(within(dialog).getByRole("button", { name: "保存" }));
+    await waitFor(() => expect(mocks.replace).toHaveBeenCalled());
+    const [standard] = savedItems();
+    expect(standard!.pricing).toEqual({ rate: 0.6 });
+    expect((standard!["quota-limits"] as { cost: { lifetime: number } }).cost.lifetime).toBe(200);
+    expect(await screen.findByText("0.6 倍")).toBeInTheDocument();
+  });
+
   describe("portal features", () => {
     const vip = { id: "vip", name: "VIP", "portal-features": { billing: true } };
     beforeEach(() => {
-      state.capabilities = { ...FULL, portalFeatures: true };
+      state.capabilities = { ...FULL, portalFeatures: true, billingRates: false };
       state.permissionProfiles = [...state.permissionProfiles, vip];
     });
     const edit = async (name: string) => {

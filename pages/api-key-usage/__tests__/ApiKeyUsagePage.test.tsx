@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   fetchPublicLogs: vi.fn(),
   fetchPublicUsageSummary: vi.fn(),
   fetchPublicChartData: vi.fn(),
+  fetchAnnouncements: vi.fn(),
   fetchServiceStatus: vi.fn(),
   apiKeyBillingApi: {
     overview: vi.fn(),
@@ -29,6 +30,10 @@ vi.mock("@features/portal-desk/data/publicUsageApi", () => ({
   fetchPublicLogs: mocks.fetchPublicLogs,
   fetchPublicUsageSummary: mocks.fetchPublicUsageSummary,
   fetchPublicChartData: mocks.fetchPublicChartData,
+}));
+
+vi.mock("@features/portal-desk/data/announcementsApi", () => ({
+  fetchAnnouncements: mocks.fetchAnnouncements,
 }));
 
 vi.mock("@features/portal-desk/data/serviceStatusApi", () => ({
@@ -65,6 +70,8 @@ describe("ApiKeyUsagePage", () => {
     });
     mocks.fetchServiceStatus.mockReset();
     mocks.fetchServiceStatus.mockResolvedValue(null);
+    // 旧后端没有公告接口：看服务状态里带的那条。
+    mocks.fetchAnnouncements.mockReset().mockResolvedValue(null);
     mocks.apiKeyBillingApi.overview.mockReset();
     mocks.apiKeyBillingApi.createOrder.mockReset();
     mocks.apiKeyBillingApi.listOrders.mockReset();
@@ -110,6 +117,40 @@ describe("ApiKeyUsagePage", () => {
       },
       "quota-scopes": [],
     });
+  });
+
+  test("shows the figures the administrator lets this key's holder see, and no costs otherwise", async () => {
+    const display = { "today-usage": true, "requests-left": true, balance: false, "request-costs": false };
+    const logs = await mocks.fetchPublicLogs();
+    mocks.fetchPublicLogs.mockReset();
+    mocks.fetchPublicLogs.mockResolvedValue({ ...logs, display });
+    mocks.fetchPublicChartData.mockResolvedValue({
+      daily_series: [],
+      heatmap_series: [],
+      model_distribution: [],
+      stats: { total: 1, success_rate: 100, total_tokens: 3, total_cost: 0 },
+      display,
+    });
+    mocks.fetchPublicUsageSummary.mockResolvedValue({
+      found: true,
+      range: "today",
+      stats: { total_calls: 12, total_tokens: 3_000, quota_cost: 0.6 },
+      "quota-scopes": [{ scope: "key", "period-spending": [], "daily-spending-used": 0, "lifetime-spending-used": 0, "quota-limits": { requests: { day: 50 } }, "quota-usage": { total: { requests: { day: 12 } } } }],
+      "quota-left": [{ metric: "requests", window: "day", left: 38 }],
+      display,
+    });
+    window.history.replaceState({}, "", "/manage/apikey-usage?api_key=sk-demo");
+    renderPage();
+
+    const figures = await screen.findByTestId("portal-figures");
+    expect(within(figures).getByTestId("portal-figure-today-usage")).toHaveTextContent("$0.60");
+    expect(within(figures).getByTestId("portal-figure-requests-left")).toHaveTextContent("38");
+    expect(within(figures).queryByTestId("portal-figure-balance")).toBeNull();
+    const ledger = await screen.findByTestId("portal-ledger");
+    expect(ledger).toHaveTextContent("共 1 次，100% 成功");
+    expect(within(ledger).queryByRole("columnheader", { name: "费用" })).toBeNull();
+    expect(ledger).not.toHaveTextContent("$");
+    expect(screen.getByTestId("portal-spend")).not.toHaveTextContent("$");
   });
 
   test("takes the key on the page itself, remembers it, and signs out", async () => {
@@ -196,6 +237,25 @@ describe("ApiKeyUsagePage", () => {
     renderPage();
     expect(await screen.findByTestId("portal-service-notice")).toHaveTextContent("今晚 23:00 维护 10 分钟");
     expect(screen.getByTestId("portal-service-status")).toHaveTextContent("42%");
+  });
+
+  test("the announcements for this key replace the single notice of an older backend", async () => {
+    mocks.fetchServiceStatus.mockResolvedValue({ enabled: false, pools: false, notice: "Old notice" });
+    const item = { published_at: "2026-12-29T01:00:00Z", revision: "2026-12-29T01:00:00Z" };
+    mocks.fetchAnnouncements.mockResolvedValue([
+      { ...item, id: "1", title: "Maintenance", body: "From 23:00", level: "important" },
+      { ...item, id: "2", body: "For this key only", level: "normal" },
+    ]);
+    window.localStorage.setItem("apiKeyUsage.lastApiKey.v1", JSON.stringify({ apiKey: "sk-demo" }));
+    renderPage();
+    const letters = await screen.findAllByTestId("portal-service-notice");
+    expect(letters.map((letter) => letter.querySelector("p")!.textContent)).toEqual([
+      "Maintenance\nFrom 23:00",
+      "For this key only",
+    ]);
+    expect(mocks.fetchAnnouncements).toHaveBeenCalledWith(
+      expect.objectContaining({ apiKey: "sk-demo", portalAccount: false }),
+    );
   });
 
   test("restores the last API key from localStorage", async () => {

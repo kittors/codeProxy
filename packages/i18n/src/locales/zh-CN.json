@@ -2705,7 +2705,8 @@
     "cmdk_enter": "打开",
     "cmdk_empty": "没有找到匹配项",
     "nav_group_portal": "门户与用户",
-    "nav_portal_settings": "门户设置"
+    "nav_portal_settings": "门户设置",
+    "nav_announcements": "公告"
   },
   "proxies": {
     "latency_untested": "未测",
@@ -3930,7 +3931,9 @@
     "guard_filter_all": "全部请求",
     "guard_filter_any": "被循环保护拦截的",
     "guard_filter_reply_loop": "被截断的复读回复",
-    "guard_filter_tool_loop": "网关代答的工具调用死循环"
+    "guard_filter_tool_loop": "网关代答的工具调用死循环",
+    "charged": "从额度扣掉",
+    "charged_value": "{{cost}}（{{rate}} 倍）"
   },
   "api_keys_page": {
     "title": "API 密钥管理",
@@ -4610,23 +4613,7 @@
     "unassigned_keys_delete_failed": "删除无归属 API Key 失败",
     "copy_invitation": "复制邀请信息",
     "portal_address": "门户地址",
-    "portal_access": {
-      "action": "门户功能",
-      "title": "{{name}} 的门户功能",
-      "follows_settings": "没绑额度模板，按门户设置来。",
-      "follows_template": "用的是额度模板「{{name}}」。",
-      "allowed": "能用",
-      "denied": "看不到",
-      "source_profile": "由额度模板「{{name}}」单独设置",
-      "source_account": "给这个用户单独设置的",
-      "blocked": "「{{name}}」关着，所以看不到",
-      "change_words": "去内容审核改",
-      "change_all": "改所有人的：门户设置",
-      "change_template": "改用同一个模板的人：额度模板",
-      "load_failed": "没读到这个用户的门户功能",
-      "scene_legend": "虚线框是这个用户现在看不到的",
-      "rest_follows": "没写原因的，都跟着门户设置。"
-    }
+    "portal_access_action": "门户设置"
   },
   "apikey_lookup": {
     "route_trace": {
@@ -6539,7 +6526,7 @@
     "initial_password_mode": "初始密码方式",
     "password_mode_auto": "自动生成",
     "password_mode_manual": "手动设置",
-    "username_hint": "仅允许字母、数字及 . _ - @；保存时会去除首尾空格并转为小写。",
+    "username_hint": "仅允许字母、数字及 . _ - @；首尾空格会去掉，登录时不分大小写。",
     "display_name_hint": "用于界面展示的名称，最多 128 字节。",
     "password_auto_hint": "留空将由服务端生成强密码，创建成功后仅展示一次。",
     "set_roles": "设置角色",
@@ -6963,7 +6950,31 @@
     "roles_empty_hint": "至少留一个角色。不想让他再登录，请停用这个成员。",
     "roles_locked_system_user": "这是系统自带的管理员账号，角色固定不变。",
     "menu_route_locked": "系统菜单的地址和组件是面板的一部分，不能改；名称、图标、分组、顺序和谁能看到都可以调。",
-    "roles_locked_stronger": "这位成员的角色里有你自己没有的权限，请找租户管理员来改。"
+    "roles_locked_stronger": "这位成员的角色里有你自己没有的权限，请找租户管理员来改。",
+    "username_taken": "这个用户名已经有人用了，换一个。",
+    "current_password_wrong": "当前密码不对。",
+    "account_changed_elsewhere": "这个账号刚刚在别处改过，请关闭后重新打开再改。",
+    "my_account": "我的账号",
+    "edit_account": "修改账号",
+    "rename_account": "改名",
+    "account_renamed": "账号已修改。",
+    "username_rename_effect": "保存后要用新用户名登录，旧的不能再用；已经登录的不受影响。",
+    "rename_needs_password": "改用户名需要确认是你本人。",
+    "tenant_admins": "管理员账号",
+    "tenant_admins_title": "「{{name}}」的管理员账号",
+    "login_address": "登录地址",
+    "last_login_at": "最后登录 {{time}}",
+    "never_logged_in": "还没登录过",
+    "set_password": "设置密码",
+    "tenant_without_admin": "这个租户没有管理员账号。切换到这个租户，在「后台成员」里给某个人「租户管理员」角色。",
+    "no_admin": "没有管理员",
+    "password_generate_desc": "由服务器生成强密码，保存后只显示这一次。",
+    "must_change_on_login": "下次登录时要求改密码",
+    "must_change_on_login_desc": "关掉后，对方可以一直用这个密码。",
+    "set_password_effects": "保存后这个账号的所有登录会立即失效，之前输错密码的锁定也会解除。",
+    "admin_handover_title": "把这些交给管理员",
+    "admin_handover_desc": "登录时按这里的用户名和密码填写。",
+    "password": "密码"
   },
   "apikey_usage": {
     "title": "API 密钥用量查询",
@@ -8226,7 +8237,10 @@
     "url_missing_host": "缺少主机名或 IP 地址，例如 https://example.com",
     "url_invalid_host": "主机名 {{host}} 格式不正确，请填有效域名、IPv4 或 IPv6",
     "url_invalid_port": "端口号无效，应为 1–65535 之间的整数",
-    "role_required": "请选一个角色，不然他登录后什么都看不到"
+    "role_required": "请选一个角色，不然他登录后什么都看不到",
+    "at_most": "最多选 {{max}} 个",
+    "somebody_required": "至少选一个门户用户或一把 Key",
+    "after_start": "要晚于发布时间"
   },
   "proxy_input": {
     "scheme": "代理协议",
@@ -8441,7 +8455,7 @@
     "footer_custom": "保存后对该账号的全部 Key 立即生效",
     "section_limits": "额度",
     "account_limits_title": "账号额度",
-    "account_limits_desc": "账号下全部 Key 共用的总额度。累计消费是发给这个账号的额度，绑定模板时也可单独设置。",
+    "account_limits_desc": "账号下全部 Key 共用的额度。花费的「累计」一格是账号自己的总额度，绑定模板时也能单独填，和模板给的加在一起用。",
     "profile_limits_title": "模板额度",
     "profile_limits_desc": "绑定这个模板的每个账号各自拥有一份这样的额度（不是共享）。",
     "profile_lifetime_unavailable": "累计消费是发给每个账号的额度，在账号上单独设置，不属于模板",
@@ -8576,7 +8590,9 @@
     "portal_own_tag": "单独设置",
     "portal_follow_again": "改回跟随门户设置",
     "portal_words_elsewhere": "「我的敏感词」不跟模板走，要按用户单独给，在「内容审核」里改。",
-    "scope_portal": "门户功能 {{count}} 项单独设置"
+    "scope_portal": "门户功能 {{count}} 项单独设置",
+    "granted_total": "花费总额度：模板给 {{granted}}，这个用户另外加 {{extra}}，一共 {{total}}。",
+    "profile_lifetime_hint": "花费的「累计」一格是给每个用户的总额度：各算各的，用完为止，不会自动重置。用户自己另外设的会加在上面。"
   },
   "metrics_export": {
     "enable_label": "开启指标接口",
@@ -9747,7 +9763,12 @@
       "changed": "公告刚被别人改过，现在写的是「{{notice}}」，要换成你写的，再点一次「发布」。",
       "removed": "公告刚被别人撤下了。要发布你写的，再点一次「发布」。",
       "published": "公告已发布，用户一两分钟内就能看到",
-      "withdrawn": "公告已撤下"
+      "withdrawn": "公告已撤下",
+      "page_desc": "写公告、定时、选发给谁，都在「公告」页。",
+      "go_write": "去写公告",
+      "go_see": "去看看",
+      "live_count": "正在显示 {{count}} 条",
+      "scheduled_count": "定时 {{count}} 条"
     },
     "features_title": "门户里有什么",
     "features_desc": "拨一下就生效。",
@@ -9758,7 +9779,7 @@
     "word_exceptions": "{{count}} 个用户单独设置了这一项",
     "see_words": "去内容审核看",
     "words_failed": "没读到现在的设置。",
-    "exceptions_hint": "想让一部分人不一样，在他们用的额度模板里设置「门户功能」。",
+    "exceptions_hint": "想让一部分人不一样，在他们用的额度模板里设置「门户功能」；只改某个用户或某把 Key，去「门户用户」里点「门户设置」。",
     "exceptions_old_backend": "额度模板的单独设置要升级后端后才能改，已经设置的照样有效。",
     "feed": {
       "wave": "账号池最近一次提前回满：{{time}}，{{count}}/{{total}} 个账号",
@@ -9768,13 +9789,16 @@
       "pending": "正在读 Codex 雷达的公开页面",
       "failed": "{{time}} 没读到 Codex 雷达的公开页面，用户看到的是上一次的内容"
     },
-    "scene_legend": "虚线框是用户现在看不到的"
+    "scene_legend": "虚线框是用户现在看不到的",
+    "exceptions_hint_templates": "想让一部分人不一样，在他们用的额度模板里设置「门户功能」。",
+    "key_exceptions": "{{count}} 把 Key 单独设置了这一项"
   },
   "portal_features": {
     "group": {
       "usage": "用量页",
       "keys": "我的 Key",
-      "pages": "单独的页面"
+      "pages": "单独的页面",
+      "figures": "自己的用量和余额"
     },
     "name": {
       "service-status": "服务状态",
@@ -9784,7 +9808,13 @@
       "manage-keys": "自己管理 Key",
       "sensitive-words": "我的敏感词",
       "privacy-masking": "隐私脱敏",
-      "billing": "充值续费"
+      "billing": "充值续费",
+      "today-usage": "今天用了多少",
+      "requests-left": "还可以请求多少",
+      "balance": "还有多少钱",
+      "request-costs": "每次请求花了多少",
+      "key-limits": "给 Key 设额度",
+      "key-templates": "Key 模板"
     },
     "desc": {
       "service-status": "每家上游现在正不正常、过去 24 小时怎么样。不带账号名、渠道名和金额。",
@@ -9794,7 +9824,13 @@
       "manage-keys": "新建、修改、更换、删除自己的 Key。关掉后只能查看。",
       "sensitive-words": "给自己的请求加敏感词，命中就拦下。",
       "privacy-masking": "看自己的请求里遮住了什么。关掉只是不给看，遮盖照常进行。",
-      "billing": "看套餐、下单付款。已有的订单一直能查。"
+      "billing": "看套餐、下单付款。已有的订单一直能查。",
+      "today-usage": "今天的请求数、Token 和花费。",
+      "requests-left": "次数和 Token 的限额还剩多少、什么时候恢复。",
+      "balance": "总额度、今天和本月的金额额度还剩多少。关掉后水箱也不写余额。",
+      "request-costs": "图表、按模型的花费和请求记录里的金额。模型页的单价一直能看。",
+      "key-limits": "给自己的每把 Key 设额度和按模型的规则，不能超过账号的额度。关掉后只能由管理员设。",
+      "key-templates": "把一套额度存成模板，几把 Key 一起用，改一次一起变。"
     },
     "missing": {
       "switch": "还没开通自助充值，用户现在看不到。",
@@ -9812,7 +9848,8 @@
     "nothing": "没有",
     "opens": "打开后，还能选择公开：{{names}}。",
     "scene_label": "用户看到的门户。能用：{{on}}。看不到：{{off}}。",
-    "scene_new_key": "新建 Key"
+    "scene_new_key": "新建 Key",
+    "scene_set_limit": "额度"
   },
   "portal_desk": {
     "deck_label": "剩余额度",
@@ -9907,7 +9944,10 @@
     "notice": {
       "got_it": "知道了",
       "more": "展开",
-      "less": "收起"
+      "less": "收起",
+      "important": "重要公告",
+      "fold": "收起",
+      "others": "还有 {{count}} 条公告"
     },
     "spend_title": "花在哪了",
     "metric_label": "按什么统计",
@@ -10068,7 +10108,10 @@
       "vendors": "选择厂商",
       "chart": "{{name}} 账号池每天的用量和重置",
       "foot": "百分比按大家共用的整个账号池算，和你自己的限额无关。",
-      "since": "{{date}} 起才有记录。"
+      "since": "{{date}} 起才有记录。",
+      "mine_used": "我用了",
+      "mine_round_plain": "这一轮你发了 {{requests}}。",
+      "mine_week_plain": "近 7 天你发了 {{requests}}。"
     },
     "nav": {
       "usage": "用量",
@@ -10130,7 +10173,11 @@
       "unfold_hint": "把 Key 全部铺开",
       "flip": "翻找 Key",
       "prev": "上一把",
-      "next": "下一把"
+      "next": "下一把",
+      "limit_private": "单独设了额度，用了多少没有公开。",
+      "rename": "改名",
+      "rename_short": "改名",
+      "limits_managed": "Key 的额度由管理员定，这里只填名称。"
     },
     "models": {
       "hint": "价格按每百万 Token 计，点模型名就能复制。",
@@ -10142,7 +10189,31 @@
       "need_key": "先要有一把 Key",
       "need_key_hint": "模型列表按 Key 查询。用量和请求记录不受影响。",
       "go_keys": "去新建"
-    }
+    },
+    "figures": {
+      "today-usage": "今天用了",
+      "requests-left": "还可以请求",
+      "balance": "还剩",
+      "from": {
+        "5h": "这 5 小时的额度",
+        "day": "今天的额度",
+        "week": "本周的额度",
+        "month": "本月的额度",
+        "lifetime": "总额度"
+      },
+      "shared": "和账号里的其他 Key 共用",
+      "also": "{{period}} {{value}}",
+      "unlimited": {
+        "requests-left": "不限次数",
+        "balance": "不限金额"
+      }
+    },
+    "day_tokens": "{{tokens}} Token",
+    "quota_private": "额度没有公开",
+    "usage_title": "用在哪了",
+    "year_day_plain": "{{date}}，{{requests}} 个请求，{{tokens}} Token",
+    "ledger_sum_plain": "共 {{total}} 次，{{rate}} 成功",
+    "limit_shared": "这把 Key 没有单独的上限，和账号里的其他 Key 共用额度"
   },
   "filter_bar": {
     "all": "全部",
@@ -10170,5 +10241,190 @@
     "seek": "播放进度",
     "open_original": "打开原视频",
     "video_load_failed": "视频已生成，但在这里打不开。可能是地址过期，或浏览器不支持这种格式。"
+  },
+  "billing_rate": {
+    "section": "计费倍率",
+    "unit": "倍",
+    "value": "{{rate}} 倍",
+    "tag_by_model": "按模型计费",
+    "all_models": "所有模型",
+    "all_models_label": "所有模型的倍率",
+    "example_real": "真实花费",
+    "example_charged": "扣掉",
+    "follow": "留空就跟随{{source}}：{{rate}} 倍。",
+    "follow_cost": "留空就是 1 倍，按真实花费扣。",
+    "by_model": "按模型单独设",
+    "by_model_desc": "写在这里的模型用自己的倍率，其余的用上面那个。可以写 claude-* 这样的一类模型。",
+    "add": "添加",
+    "row": "第 {{index}} 条倍率",
+    "row_models": "第 {{index}} 条的模型",
+    "row_rate": "第 {{index}} 条的倍率",
+    "remove": "删除第 {{index}} 条",
+    "inherited": "下面这些来自{{source}}。在上面写同一个模型就能换成自己的倍率。",
+    "tooltip_row": "{{models}}：{{rate}} 倍",
+    "note": "倍率只影响用户和 Key 看到的金额，以及从额度里扣的数。后台的统计、请求日志和 AI 账号花费一直是真实金额。改了只影响之后的请求。",
+    "profile_desc": "绑定这个模板的用户，额度按真实花费乘以倍率扣。用户和 Key 可以各自另设。",
+    "account_desc": "这个用户的额度按真实花费乘以倍率扣。名下的 Key 可以各自另设。",
+    "account_bound_desc": "绑定了模板也能单独给这个用户设倍率，优先于模板的。名下的 Key 还可以各自另设。",
+    "key_desc": "只对这把 Key 生效，优先于用户和模板的倍率。",
+    "source_profile": "模板「{{name}}」",
+    "source_account": "这个用户",
+    "charged_tooltip": "这里是真实花费。按倍率从额度里扣了：今日 {{day}}，累计 {{lifetime}}",
+    "issue_rate": "请填 0 到 {{max}} 的数字，最多四位小数",
+    "issue_too_many": "最多 {{max}} 条",
+    "issue_models_required": "至少写一个模型",
+    "issue_star_only": "不能只写 *：所有模型的倍率填在上面",
+    "issue_repeated": "{{model}} 已经在另一条里了",
+    "saved": "倍率已保存",
+    "title_for": "{{name}} 的计费倍率",
+    "source_template": "额度模板"
+  },
+  "portal_subject": {
+    "title": "{{name}} 的门户设置",
+    "account_follows_template": "没单独设置的，跟着额度模板「{{name}}」。",
+    "account_follows_settings": "没单独设置的，跟着门户设置。",
+    "key_follows_account": "拿这把 Key 查用量的人看到什么。没单独设置的，跟着用户「{{name}}」。",
+    "key_follows_template": "拿这把 Key 查用量的人看到什么。没单独设置的，跟着额度模板「{{name}}」。",
+    "key_follows_settings": "拿这把 Key 查用量的人看到什么。没单独设置的，跟着门户设置。",
+    "allowed": "能用",
+    "denied": "看不到",
+    "own_tag": "单独设置",
+    "follow_again": "恢复跟随",
+    "from_profile": "由额度模板「{{name}}」设置",
+    "from_account": "由用户「{{name}}」的门户设置决定",
+    "set_for_account": "给这个用户单独设置的。",
+    "change_words": "去内容审核改",
+    "blocked": "「{{name}}」关着，所以看不到",
+    "saved": "门户设置已保存，刷新页面就能看到",
+    "save_failed": "没存上",
+    "load_failed": "没读到门户设置",
+    "scene_legend": "虚线框是现在看不到的",
+    "rest_editable": "点一下「单独设置」，就恢复跟随。",
+    "rest_follows": "没写原因的，都跟着门户设置。",
+    "change_all": "改所有人的：门户设置",
+    "change_template": "改用同一个模板的人：额度模板"
+  },
+  "announcements": {
+    "description": "写给门户用户和 Key 使用者的话，显示在他们页面的最上面。",
+    "write": "写公告",
+    "edit_title": "修改公告",
+    "search": "搜索内容、对象",
+    "col_words": "公告",
+    "col_status": "状态",
+    "col_time": "显示时间",
+    "col_author": "谁写的",
+    "col_actions": "操作",
+    "status_all": "全部状态",
+    "status": {
+      "live": "正在显示",
+      "scheduled": "定时",
+      "over": "已结束"
+    },
+    "important": "重要公告",
+    "important_hint": "排在最前面，换成醒目的颜色",
+    "important_tag": "重要",
+    "title": "标题",
+    "title_placeholder": "例如：今晚维护",
+    "body": "内容",
+    "body_placeholder": "例如：23:00 起维护 10 分钟，期间请求会失败。",
+    "preview": "用户看到的样子",
+    "preview_empty": "写了内容，这里就会跟着变",
+    "to": "发给谁",
+    "audience": {
+      "everyone": "所有人",
+      "accounts": "所有门户用户",
+      "keys": "所有 Key",
+      "selected": "指定的人"
+    },
+    "audience_hint": {
+      "everyone": "门户用户和用 Key 查询的人都能看到",
+      "accounts": "登录门户后看到",
+      "keys": "用 Key 打开查询页时看到",
+      "selected": "挑几个门户用户或几把 Key"
+    },
+    "pick_accounts": "门户用户",
+    "pick_keys": "Key",
+    "pick_keys_hint": "Key 归哪个门户用户，那个用户登录后也能看到。",
+    "pick_none": "还没选",
+    "pick_nobody": "没有找到",
+    "pick_search": "搜索",
+    "pick_found": "选中搜到的",
+    "unpick_found": "取消搜到的",
+    "picked": "已选 {{count}} 个",
+    "and": "、",
+    "start": "什么时候发布",
+    "start_at": "发布时间",
+    "now": "立即发布",
+    "later": "定时发布",
+    "end": "什么时候撤下",
+    "end_at": "撤下时间",
+    "until_withdrawn": "手动撤下",
+    "until_time": "到时自动撤下",
+    "live_since": "{{time}} 已经发布",
+    "quiet": "只是小改，点过「知道了」的人不用再看一遍",
+    "publish": "发布",
+    "schedule": "定时发布",
+    "from": "{{time}} 起",
+    "ends": "{{time}} 自动撤下",
+    "ended": "{{time}} 结束",
+    "no_end": "直到手动撤下",
+    "edit": "修改",
+    "withdraw": "撤下",
+    "call_off": "取消发布",
+    "again": "照着再发一条",
+    "withdraw_title": "撤下这条公告？",
+    "call_off_title": "取消这条定时公告？",
+    "withdraw_desc": "用户不会再看到它，记录会留在「已结束」里。",
+    "remove_title": "删除这条公告？",
+    "remove_desc": "只删除记录，用户那边没有变化。",
+    "remove_shown_desc": "用户不会再看到它，记录也不保留。只想撤下的话，用「撤下」。",
+    "published": "已发布，用户一两分钟内就能看到",
+    "scheduled_for": "已定时，{{time}} 发布",
+    "saved": "已保存",
+    "withdrawn": "已撤下",
+    "removed": "已删除",
+    "changed": "{{name}} 刚改过这条公告，现在写的是「{{text}}」。要换成你写的，再点一次「保存」。",
+    "none": "还没有公告",
+    "none_hint": "要维护、换价格、出了问题，写一句让大家知道。",
+    "none_found": "没有符合的公告",
+    "accounts_count": "{{count}} 个门户用户",
+    "keys_count": "{{count}} 把 Key"
+  },
+  "key_templates": {
+    "title": "Key 模板",
+    "desc": "几把 Key 用同一套额度和规则，改一次一起变。",
+    "create": "新建模板",
+    "edit": "编辑模板",
+    "name": "模板名称",
+    "name_hint": "按用途起名，例如「实习生」「测试环境」。",
+    "name_placeholder": "例如：实习生",
+    "limits_desc": "跟着它的每把 Key 各用这么多，每格不能超过账号同一格；留空表示只受账号额度约束。",
+    "rules_desc": "给某些模型单独设的额度，每把 Key 各算各的。",
+    "choose": "额度怎么定",
+    "choose_hint": "跟随模板的 Key，额度和规则都由模板定，模板改了它也跟着变。",
+    "own": "单独设置",
+    "own_hint": "只给这一把 Key 设",
+    "follows": "跟随模板「{{name}}」",
+    "follows_user": "跟随用户自己的模板「{{name}}」",
+    "admin_note": "这把 Key 跟随用户自己的模板「{{name}}」。在这里改了额度或规则，它就不再跟随。",
+    "changes_keys_one": null,
+    "changes_keys_other": null,
+    "changes_keys": "保存后，跟随它的 {{count}} 把 Key 会一起改。",
+    "no_limits": "没有设限，只受账号额度约束。",
+    "unused": "还没有 Key 跟随它",
+    "empty": "还没有模板。建好之后，新建或编辑 Key 时就能选它。",
+    "full_one": null,
+    "full_other": null,
+    "full": "最多建 {{count}} 个模板，已经满了。",
+    "load_failed": "模板没有读到。",
+    "created": "模板已建好",
+    "saved": "模板已保存",
+    "deleted": "模板已删除",
+    "delete_named": "删除模板「{{name}}」",
+    "delete_title": "删除模板",
+    "delete_desc": "跟随它的 Key 保留现在的额度，以后各改各的。",
+    "error_name": "已经有同名的模板。",
+    "error_limit": "模板数量已经到上限。",
+    "error_conflict": "模板刚在别处改过。再点一次保存，会用这里的内容覆盖。"
   }
 }

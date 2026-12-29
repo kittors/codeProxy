@@ -2705,7 +2705,8 @@
     "cmdk_enter": "Open",
     "cmdk_empty": "No matching results",
     "nav_group_portal": "Portal & Users",
-    "nav_portal_settings": "Portal Settings"
+    "nav_portal_settings": "Portal Settings",
+    "nav_announcements": "Announcements"
   },
   "proxies": {
     "latency_untested": "Untested",
@@ -3603,7 +3604,9 @@
     "guard_filter_all": "All requests",
     "guard_filter_any": "Stopped by loop protection",
     "guard_filter_reply_loop": "Replies cut for repeating",
-    "guard_filter_tool_loop": "Tool-call loops answered"
+    "guard_filter_tool_loop": "Tool-call loops answered",
+    "charged": "Charged to the quota",
+    "charged_value": "{{cost}} ({{rate}}x)"
   },
   "api_keys_page": {
     "title": "API Keys Management",
@@ -4289,23 +4292,7 @@
     "unassigned_keys_delete_failed": "Failed to delete unassigned API key",
     "copy_invitation": "Copy invitation",
     "portal_address": "Portal address",
-    "portal_access": {
-      "action": "Portal features",
-      "title": "Portal features of {{name}}",
-      "follows_settings": "No quota template, so the portal settings apply.",
-      "follows_template": "Uses the quota template “{{name}}”.",
-      "allowed": "Available",
-      "denied": "Not shown",
-      "source_profile": "Set in the quota template “{{name}}”",
-      "source_account": "Set for this user",
-      "blocked": "“{{name}}” is off, so this is not shown either",
-      "change_words": "Change it in Content Moderation",
-      "change_all": "Change it for everybody: Portal Settings",
-      "change_template": "Change it for people on the same template: Quota Templates",
-      "load_failed": "Could not read the portal features of this user",
-      "scene_legend": "Dashed boxes are what they do not see now",
-      "rest_follows": "Where no reason is given, the portal settings decide."
-    }
+    "portal_access_action": "Portal settings"
   },
   "apikey_lookup": {
     "route_trace": {
@@ -6576,7 +6563,7 @@
     "initial_password_mode": "Initial password mode",
     "password_mode_auto": "Generate automatically",
     "password_mode_manual": "Set manually",
-    "username_hint": "Letters, digits, and . _ - @ only. Saved value is trimmed and lowercased.",
+    "username_hint": "Letters, digits, and . _ - @ only. Spaces around it are dropped; case does not matter when signing in.",
     "display_name_hint": "Display name shown in the UI, max 128 bytes.",
     "password_auto_hint": "Leave empty to let the server generate a strong password. It is shown only once after create.",
     "set_roles": "Set roles",
@@ -7005,7 +6992,31 @@
     "roles_empty_hint": "Keep at least one role. To stop them from signing in, disable the member instead.",
     "roles_locked_system_user": "This is the administrator account the system came with; its role is fixed.",
     "menu_route_locked": "The path and component of a system menu are part of the panel and cannot be changed. Its name, icon, group, order and who sees it can.",
-    "roles_locked_stronger": "This member has a role with permissions you do not hold. Ask a tenant administrator to change it."
+    "roles_locked_stronger": "This member has a role with permissions you do not hold. Ask a tenant administrator to change it.",
+    "username_taken": "That username is already taken. Try another one.",
+    "current_password_wrong": "That isn't your current password.",
+    "account_changed_elsewhere": "This account was just changed somewhere else. Close this and open it again.",
+    "my_account": "My account",
+    "edit_account": "Edit account",
+    "rename_account": "Rename",
+    "account_renamed": "Account updated.",
+    "username_rename_effect": "After saving, sign in with the new username. The old one stops working; current sessions stay signed in.",
+    "rename_needs_password": "Changing your username needs your password.",
+    "tenant_admins": "Administrators",
+    "tenant_admins_title": "Administrators of {{name}}",
+    "login_address": "Sign-in address",
+    "last_login_at": "Last sign-in {{time}}",
+    "never_logged_in": "Never signed in",
+    "set_password": "Set password",
+    "tenant_without_admin": "This tenant has no administrator. Switch to it and give someone the Tenant Administrator role under Admin Members.",
+    "no_admin": "No administrator",
+    "password_generate_desc": "The server generates a strong password and shows it once after you save.",
+    "must_change_on_login": "Require a new password at next sign-in",
+    "must_change_on_login_desc": "When off, they can keep using this password.",
+    "set_password_effects": "All of this account's sessions end immediately, and any lockout from wrong passwords is cleared.",
+    "admin_handover_title": "Hand these to the administrator",
+    "admin_handover_desc": "They sign in with exactly this username and password.",
+    "password": "Password"
   },
   "apikey_usage": {
     "title": "API key usage",
@@ -8283,7 +8294,10 @@
     "url_missing_host": "Missing hostname or IP address, e.g. https://example.com",
     "url_invalid_host": "Invalid hostname {{host}}; enter a valid domain, IPv4, or IPv6",
     "url_invalid_port": "Invalid port number; must be an integer between 1 and 65535",
-    "role_required": "Pick a role, or they will see nothing after signing in"
+    "role_required": "Pick a role, or they will see nothing after signing in",
+    "at_most": "Pick at most {{max}}",
+    "somebody_required": "Pick at least one portal user or key",
+    "after_start": "Must be later than the start"
   },
   "proxy_input": {
     "scheme": "Proxy protocol",
@@ -8499,7 +8513,7 @@
     "footer_custom": "Applies to every key of this account as soon as you save",
     "section_limits": "Quota",
     "account_limits_title": "Account quota",
-    "account_limits_desc": "The overall quota shared by every key of this account. Total spend is the credit issued to this account and can be set even while a template is bound.",
+    "account_limits_desc": "Shared by every key of the account. The Total cell of Spending is the account's own allowance: it can be set even when bound to a template, and adds to what the template gives.",
     "profile_limits_title": "Template quota",
     "profile_limits_desc": "Every account bound to this template gets its own copy of this quota; it is not shared.",
     "profile_lifetime_unavailable": "Total spend is the credit issued to each account and is set on the account, not in the template",
@@ -8651,7 +8665,9 @@
     "portal_follow_again": "Follow the portal settings again",
     "portal_words_elsewhere": "“My sensitive words” does not come with the template. Give it per user, on the Content Moderation page.",
     "scope_portal_one": "{{count}} portal feature set here",
-    "scope_portal_other": "{{count}} portal features set here"
+    "scope_portal_other": "{{count}} portal features set here",
+    "granted_total": "Total spending allowance: {{granted}} from the template plus {{extra}} of the user's own, {{total}} in all.",
+    "profile_lifetime_hint": "The Total cell of Spending is each user's total allowance: counted separately, spent once, never reset on its own. What a user has of their own is added on top."
   },
   "metrics_export": {
     "enable_label": "Enable the metrics endpoint",
@@ -9828,7 +9844,12 @@
       "changed": "Somebody just changed the notice to “{{notice}}”. Press Publish again to replace it with yours.",
       "removed": "Somebody just took the notice down. Press Publish again to put yours up.",
       "published": "Notice published. Users see it within a minute or two",
-      "withdrawn": "Notice taken down"
+      "withdrawn": "Notice taken down",
+      "page_desc": "Writing, scheduling and choosing who sees one all happen on the Announcements page.",
+      "go_write": "Write one",
+      "go_see": "See them",
+      "live_count": "{{count}} showing",
+      "scheduled_count": "{{count}} scheduled"
     },
     "features_title": "What the portal has",
     "features_desc": "Takes effect as soon as you flip it.",
@@ -9841,7 +9862,7 @@
     "word_exceptions_other": "{{count}} users have settings of their own here",
     "see_words": "See Content Moderation",
     "words_failed": "Could not read the current setting.",
-    "exceptions_hint": "To treat some people differently, set Portal features in the quota template they use.",
+    "exceptions_hint": "To treat some people differently, set Portal features in the quota template they use. For one user or one key, pick Portal settings under Portal Users.",
     "exceptions_old_backend": "What a quota template sets itself can be changed once the backend is upgraded. What is set already keeps working.",
     "feed": {
       "wave_one": "Last early refill of the pool: {{time}}, {{count}} of {{total}} accounts",
@@ -9853,13 +9874,17 @@
       "pending": "Reading the public page of Codex Radar",
       "failed": "Could not read the public page of Codex Radar at {{time}}. People see what was read before"
     },
-    "scene_legend": "Dashed boxes are what users do not see now"
+    "scene_legend": "Dashed boxes are what users do not see now",
+    "exceptions_hint_templates": "To treat some people differently, set Portal features in the quota template they use.",
+    "key_exceptions_one": "{{count}} key has a setting of its own here",
+    "key_exceptions_other": "{{count}} keys have settings of their own here"
   },
   "portal_features": {
     "group": {
       "usage": "Usage page",
       "keys": "My keys",
-      "pages": "Pages of their own"
+      "pages": "Pages of their own",
+      "figures": "Their own use and balance"
     },
     "name": {
       "service-status": "Service status",
@@ -9869,7 +9894,13 @@
       "manage-keys": "Manage their own keys",
       "sensitive-words": "My sensitive words",
       "privacy-masking": "Privacy masking",
-      "billing": "Top up and renew"
+      "billing": "Top up and renew",
+      "today-usage": "What they used today",
+      "requests-left": "How many requests are left",
+      "balance": "How much money is left",
+      "request-costs": "What each request cost",
+      "key-limits": "Set limits on their keys",
+      "key-templates": "Key templates"
     },
     "desc": {
       "service-status": "Whether each upstream works now and how the last 24 hours went. No account names, channel names or amounts.",
@@ -9879,7 +9910,13 @@
       "manage-keys": "Create, change, rotate and delete their own keys. When off, they can only look.",
       "sensitive-words": "Add words to their own requests. A match is blocked.",
       "privacy-masking": "See what was masked in their requests. Off only hides the record; masking goes on.",
-      "billing": "Pick a plan and pay. Past orders stay visible."
+      "billing": "Pick a plan and pay. Past orders stay visible.",
+      "today-usage": "Requests, tokens and money used today.",
+      "requests-left": "What is left of the limits on requests and tokens, and when they refill.",
+      "balance": "What is left of the total budget and of the daily and monthly ones. When off, the tank shows no balance either.",
+      "request-costs": "Amounts in the charts, by model and in the request log. Prices on the models page stay visible.",
+      "key-limits": "Set limits and per-model rules on each of their keys, within the account's own. When off, only an administrator can.",
+      "key-templates": "Save a set of limits as a template that several keys share and follow."
     },
     "missing": {
       "switch": "Self-service payment is not turned on yet, so nobody sees it.",
@@ -9897,7 +9934,8 @@
     "nothing": "nothing",
     "opens": "Once on, you can also publish: {{names}}.",
     "scene_label": "The portal as users see it. They have: {{on}}. They do not see: {{off}}.",
-    "scene_new_key": "New key"
+    "scene_new_key": "New key",
+    "scene_set_limit": "Limit"
   },
   "portal_desk": {
     "deck_label": "Remaining quota",
@@ -9992,7 +10030,11 @@
     "notice": {
       "got_it": "Got it",
       "more": "Show all",
-      "less": "Show less"
+      "less": "Show less",
+      "important": "Important notice",
+      "fold": "Fold up",
+      "others_one": "{{count}} more notice",
+      "others_other": "{{count}} more notices"
     },
     "spend_title": "Where it went",
     "metric_label": "Count by",
@@ -10157,7 +10199,10 @@
       "vendors": "Choose a vendor",
       "chart": "Daily use and resets of the {{name}} pool",
       "foot": "Percentages are of the whole shared pool, not of your own limits.",
-      "since": "Records start on {{date}}."
+      "since": "Records start on {{date}}.",
+      "mine_used": "I used",
+      "mine_round_plain": "You sent {{requests}} this round.",
+      "mine_week_plain": "You sent {{requests}} in the last 7 days."
     },
     "nav": {
       "usage": "Usage",
@@ -10219,7 +10264,11 @@
       "unfold_hint": "Spread all keys out",
       "flip": "Flip through keys",
       "prev": "Previous key",
-      "next": "Next key"
+      "next": "Next key",
+      "limit_private": "Has a limit of its own; its usage is not shown.",
+      "rename": "Rename key",
+      "rename_short": "Rename",
+      "limits_managed": "Your administrator sets the limits of your keys. Only the name is yours to choose."
     },
     "models": {
       "hint": "Prices are per million tokens. Click a model name to copy it.",
@@ -10231,7 +10280,31 @@
       "need_key": "You need a key first",
       "need_key_hint": "The model list is looked up by key. Usage and requests work without one.",
       "go_keys": "Create one"
-    }
+    },
+    "figures": {
+      "today-usage": "Used today",
+      "requests-left": "Requests left",
+      "balance": "Money left",
+      "from": {
+        "5h": "5-hour quota",
+        "day": "Today's quota",
+        "week": "This week's quota",
+        "month": "This month's quota",
+        "lifetime": "Total quota"
+      },
+      "shared": "Shared with the account's other keys",
+      "also": "{{period}}: {{value}}",
+      "unlimited": {
+        "requests-left": "No limit",
+        "balance": "No limit"
+      }
+    },
+    "day_tokens": "{{tokens}} tokens",
+    "quota_private": "Your quota is not shown",
+    "usage_title": "Where it was used",
+    "year_day_plain": "{{date}}: {{requests}} requests, {{tokens}} tokens",
+    "ledger_sum_plain": "{{total}} in total, {{rate}} succeeded",
+    "limit_shared": "This key has no limit of its own; it shares the account's quota with the other keys"
   },
   "filter_bar": {
     "all": "All",
@@ -10259,5 +10332,192 @@
     "seek": "Playback position",
     "open_original": "Open the original",
     "video_load_failed": "The video was generated but can't play here. Its link may have expired, or the browser may not support the format."
+  },
+  "billing_rate": {
+    "section": "Billing rate",
+    "unit": "x",
+    "value": "{{rate}}x",
+    "tag_by_model": "Per-model rates",
+    "all_models": "All models",
+    "all_models_label": "Rate for all models",
+    "example_real": "Real cost",
+    "example_charged": "Charged",
+    "follow": "Leave empty to follow {{source}}: {{rate}}x.",
+    "follow_cost": "Leave empty for 1x: the real cost is charged.",
+    "by_model": "Per model",
+    "by_model_desc": "Models listed here use their own rate, the rest use the one above. A pattern such as claude-* covers a family.",
+    "add": "Add",
+    "row": "Rate {{index}}",
+    "row_models": "Models of rate {{index}}",
+    "row_rate": "Value of rate {{index}}",
+    "remove": "Remove rate {{index}}",
+    "inherited": "These come from {{source}}. Add the same model above to give it a rate of its own.",
+    "tooltip_row": "{{models}}: {{rate}}x",
+    "note": "The rate only changes the amounts users and keys see, and what is taken off their quota. Console statistics, request logs and AI account spending always show the real cost. A change applies to later requests only.",
+    "profile_desc": "Users bound to this template are charged the real cost times the rate. A user or a key can have a rate of its own.",
+    "account_desc": "This user is charged the real cost times the rate. Each key can have a rate of its own.",
+    "account_bound_desc": "A user bound to a template can still have a rate of their own, which wins over the template's. Each key can have its own too.",
+    "key_desc": "Applies to this key only and wins over the user's and the template's rate.",
+    "source_profile": "template “{{name}}”",
+    "source_account": "this user",
+    "charged_tooltip": "This is the real cost. Charged to the quota at the rate: {{day}} today, {{lifetime}} in total",
+    "issue_rate": "Enter a number from 0 to {{max}} with up to four decimals",
+    "issue_too_many": "At most {{max}} entries",
+    "issue_models_required": "Add at least one model",
+    "issue_star_only": "A lone * is not allowed: set the rate for all models above",
+    "issue_repeated": "{{model}} is already in another entry",
+    "saved": "Rate saved",
+    "title_for": "Billing rate of {{name}}",
+    "source_template": "the quota template"
+  },
+  "portal_subject": {
+    "title": "Portal settings of {{name}}",
+    "account_follows_template": "What is not set here follows the quota template “{{name}}”.",
+    "account_follows_settings": "What is not set here follows the portal settings.",
+    "key_follows_account": "What somebody sees who looks this key up. What is not set here follows the user “{{name}}”.",
+    "key_follows_template": "What somebody sees who looks this key up. What is not set here follows the quota template “{{name}}”.",
+    "key_follows_settings": "What somebody sees who looks this key up. What is not set here follows the portal settings.",
+    "allowed": "Available",
+    "denied": "Not shown",
+    "own_tag": "Set here",
+    "follow_again": "Follow again",
+    "from_profile": "Set in the quota template “{{name}}”",
+    "from_account": "Set for the user “{{name}}”",
+    "set_for_account": "Set for this user.",
+    "change_words": "Change it in Content Moderation",
+    "blocked": "“{{name}}” is off, so this is not shown either",
+    "saved": "Saved. It shows after a page refresh",
+    "save_failed": "Could not save",
+    "load_failed": "Could not read the portal settings",
+    "scene_legend": "Dashed boxes are what is not shown now",
+    "rest_editable": "Click “Set here” to follow along again.",
+    "rest_follows": "Where no reason is given, the portal settings decide.",
+    "change_all": "Change it for everybody: Portal Settings",
+    "change_template": "Change it for people on the same template: Quota Templates"
+  },
+  "announcements": {
+    "description": "What you tell portal users and key holders, shown at the top of their page.",
+    "write": "Write announcement",
+    "edit_title": "Edit announcement",
+    "search": "Search text or recipients",
+    "col_words": "Announcement",
+    "col_status": "Status",
+    "col_time": "Shown",
+    "col_author": "By",
+    "col_actions": "Actions",
+    "status_all": "Any status",
+    "status": {
+      "live": "Showing",
+      "scheduled": "Scheduled",
+      "over": "Over"
+    },
+    "important": "Important",
+    "important_hint": "Goes first, in a color that stands out",
+    "important_tag": "Important",
+    "title": "Title",
+    "title_placeholder": "For example: Maintenance tonight",
+    "body": "Message",
+    "body_placeholder": "For example: 10 minutes of maintenance from 23:00. Requests will fail meanwhile.",
+    "preview": "What people will see",
+    "preview_empty": "Your message appears here as you type",
+    "to": "For",
+    "audience": {
+      "everyone": "Everyone",
+      "accounts": "All portal users",
+      "keys": "All keys",
+      "selected": "Chosen ones"
+    },
+    "audience_hint": {
+      "everyone": "Portal users and anyone who looks up a key",
+      "accounts": "Seen after signing in to the portal",
+      "keys": "Seen on the key lookup page",
+      "selected": "Pick portal users or keys"
+    },
+    "pick_accounts": "Portal users",
+    "pick_keys": "Keys",
+    "pick_keys_hint": "If a key belongs to a portal user, that user sees it too.",
+    "pick_none": "Nobody yet",
+    "pick_nobody": "Nothing found",
+    "pick_search": "Search",
+    "pick_found": "Pick what is found",
+    "unpick_found": "Unpick what is found",
+    "picked": "{{count}} picked",
+    "and": ", ",
+    "start": "When to publish",
+    "start_at": "Publish at",
+    "now": "Now",
+    "later": "At a set time",
+    "end": "When to take it down",
+    "end_at": "Take down at",
+    "until_withdrawn": "By hand",
+    "until_time": "At a set time",
+    "live_since": "Published {{time}}",
+    "quiet": "A small fix: people who dismissed it need not see it again",
+    "publish": "Publish",
+    "schedule": "Schedule",
+    "from": "From {{time}}",
+    "ends": "Until {{time}}",
+    "ended": "Ended {{time}}",
+    "no_end": "Until taken down",
+    "edit": "Edit",
+    "withdraw": "Take down",
+    "call_off": "Call off",
+    "again": "Publish again",
+    "withdraw_title": "Take this announcement down?",
+    "call_off_title": "Call off this scheduled announcement?",
+    "withdraw_desc": "People stop seeing it. It stays on record as over.",
+    "remove_title": "Delete this announcement?",
+    "remove_desc": "Only the record goes. Nothing changes for users.",
+    "remove_shown_desc": "People stop seeing it and no record is kept. To keep the record, take it down instead.",
+    "published": "Published. People see it within a minute or two",
+    "scheduled_for": "Scheduled for {{time}}",
+    "saved": "Saved",
+    "withdrawn": "Taken down",
+    "removed": "Deleted",
+    "changed": "{{name}} has just changed this announcement. It now says: {{text}} Save again to replace it with yours.",
+    "none": "No announcements yet",
+    "none_hint": "Planned maintenance, a price change, an outage: let people know.",
+    "none_found": "No announcement matches",
+    "accounts_count_one": "{{count}} portal user",
+    "accounts_count_other": "{{count}} portal users",
+    "keys_count_one": "{{count}} key",
+    "keys_count_other": "{{count}} keys"
+  },
+  "key_templates": {
+    "title": "Key templates",
+    "desc": "Several keys share one set of limits and rules. Change it once and they all follow.",
+    "create": "New template",
+    "edit": "Edit template",
+    "name": "Template name",
+    "name_hint": "Name it after what it is for, such as Interns or Staging.",
+    "name_placeholder": "e.g. Interns",
+    "limits_desc": "Each key that follows it gets this much. No cell can exceed the account's; leave one empty to be bound by the account only.",
+    "rules_desc": "Limits for particular models, counted separately for each key.",
+    "choose": "Limits",
+    "choose_hint": "A key on a template takes its limits and rules from it, and changes with it.",
+    "own": "Its own limits",
+    "own_hint": "Set for this key only",
+    "follows": "On template {{name}}",
+    "follows_user": "On the user's own template {{name}}",
+    "admin_note": "This key follows the user's own template {{name}}. Changing its limits or rules here takes it off the template.",
+    "changes_keys_one": "Saving also changes the {{count}} key on this template.",
+    "changes_keys_other": "Saving also changes the {{count}} keys on this template.",
+    "changes_keys": null,
+    "no_limits": "No limits of its own; only the account's apply.",
+    "unused": "No key follows it yet",
+    "empty": "No templates yet. Once you have one, you can pick it when creating or editing a key.",
+    "full_one": "You have reached the limit of {{count}} template.",
+    "full_other": "You have reached the limit of {{count}} templates.",
+    "full": null,
+    "load_failed": "The templates could not be loaded.",
+    "created": "Template created",
+    "saved": "Template saved",
+    "deleted": "Template deleted",
+    "delete_named": "Delete template {{name}}",
+    "delete_title": "Delete template",
+    "delete_desc": "The keys that follow it keep their current limits and are changed one by one from then on.",
+    "error_name": "There is already a template with this name.",
+    "error_limit": "You cannot have more templates.",
+    "error_conflict": "The template has just been changed elsewhere. Save again to overwrite it with what is here."
   }
 }

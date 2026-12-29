@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BarChart3, Copy, History, Pencil, Power, RotateCcw, Trash2 } from "@code-proxy/ui/icons";
+import { BarChart3, Copy, History, LayoutGrid, Pencil, Power, RotateCcw, Trash2 } from "@code-proxy/ui/icons";
 import {
   hasPeriodSpendingLimits,
   normalizePeriodSpendingLimits,
@@ -25,6 +25,8 @@ export interface OwnedApiKeyActions {
   onEdit?: (key: EndUserAPIKey) => void;
   onResetPeriodSpending?: (key: EndUserAPIKey) => void;
   onViewResetHistory?: (key: EndUserAPIKey) => void;
+  /** 单把 Key 的门户设置：拿它打开查询页的人看到什么。 */
+  onPortalAccess?: (key: EndUserAPIKey) => void;
   onDelete?: (key: EndUserAPIKey) => void;
 }
 
@@ -39,6 +41,8 @@ export interface OwnedApiKeyColumnOptions {
   renderQuota?: (key: EndUserAPIKey) => ReactNode;
   /** 额度列之后追加的列（例如 Key 的按模型规则）。 */
   extraColumns?: DataGridColumn<EndUserAPIKey>[];
+  /** 名称旁的小标记（例如这把 Key 自己的计费倍率），由页面给。 */
+  renderNameTag?: (key: EndUserAPIKey) => ReactNode;
   /** 复制时再按需取明文：列表里没有明文也不禁用复制。 */
   copyOnDemand?: boolean;
   /** 能否重置额度；缺省只看美元四周期。 */
@@ -59,6 +63,7 @@ const buildOwnedApiKeyColumns = ({
   busy: busyAll = false,
   canDelete = () => true,
   renderQuota,
+  renderNameTag,
   extraColumns = [],
   copyOnDemand = false,
   canResetQuota,
@@ -96,6 +101,7 @@ const buildOwnedApiKeyColumns = ({
               default
             </Tag>
           ) : null}
+          {renderNameTag?.(row)}
           {compact && row.disabled ? (
             <Tag size="compact" className="text-sn-label3">
               {t("common.disabled")}
@@ -152,7 +158,7 @@ const buildOwnedApiKeyColumns = ({
     width: GRID_WIDTH.compact,
     cell: (row) => (
       <span className="truncate whitespace-nowrap tabular-nums text-sn-label2">
-        {formatQuotaUsdAmount(row["daily-spending-used"])}
+        {formatQuotaUsdAmount(row["real-spending"]?.day ?? row["daily-spending-used"])}
       </span>
     ),
   },
@@ -164,7 +170,7 @@ const buildOwnedApiKeyColumns = ({
     minWidth: 104,
     cell: (row) => (
       <span className="truncate whitespace-nowrap tabular-nums text-sn-label2">
-        {formatQuotaUsdAmount(row["lifetime-spending-used"])}
+        {formatQuotaUsdAmount(row["real-spending"]?.lifetime ?? row["lifetime-spending-used"])}
       </span>
     ),
   },
@@ -279,6 +285,13 @@ const buildOwnedApiKeyColumns = ({
               icon: <BarChart3 size={16} />,
               visible: Boolean(actions.onViewUsage),
               onClick: () => actions.onViewUsage?.(row),
+            },
+            {
+              key: "portal-access",
+              label: t("end_users.portal_access_action"),
+              icon: <LayoutGrid size={16} />,
+              visible: Boolean(actions.onPortalAccess),
+              onClick: () => actions.onPortalAccess?.(row),
             },
             {
               key: "delete",

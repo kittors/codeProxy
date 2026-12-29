@@ -29,6 +29,8 @@ const FULL: AccessPolicyCapabilities = {
   ownedKeyAdmin: true,
   accessFreezes: false,
   portalFeatures: false,
+  billingRates: false,
+  portalSubjects: false,
 };
 
 const alice: EndUser = normalizeEndUser({
@@ -93,10 +95,12 @@ function CreateHarness({ onSubmit, allowProfile = false }: { onSubmit: (form: En
 function renderEditor({
   user = alice,
   capabilities = FULL,
+  profiles = [standard],
   onSubmit = vi.fn(),
 }: {
   user?: EndUser;
   capabilities?: AccessPolicyCapabilities;
+  profiles?: ApiKeyPermissionProfile[];
   onSubmit?: (body: EndUserUpdateBody) => void;
 } = {}) {
   render(
@@ -104,7 +108,7 @@ function renderEditor({
       <EndUserEditModal
         open
         user={user}
-        profiles={[standard]}
+        profiles={profiles}
         boundCounts={new Map([["standard", 3]])}
         capabilities={capabilities}
         catalog={[{ value: "claude-opus-4-5" }, { value: "claude-sonnet-4-5" }, { value: "gpt-5" }]}
@@ -299,6 +303,68 @@ describe("end-user dialogs", () => {
     expect(body["model-routes"]).toEqual([]);
     expect(body["allowed-models"]).toEqual([]);
     expect(body["rpm-limit"]).toBe(120);
+  });
+
+  describe("edit: the billing rate", () => {
+    const RATES = { ...FULL, billingRates: true };
+    const cheap = { ...standard, pricing: { rate: 0.8 } };
+    const bound = normalizeEndUser({
+      ...alice,
+      "permission-profile-id": "standard",
+      "quota-limits": standardLimits,
+      "spending-limit": 0,
+      "profile-spending-limit": 40,
+      "profile-pricing": { rate: 0.8 },
+    });
+
+    test("can be the user's own while a template manages the rest", async () => {
+      const onSubmit = vi.fn();
+      const dialog = renderEditor({ user: bound, capabilities: RATES, profiles: [cheap], onSubmit });
+      await openSection(dialog, "Billing rate");
+      const rate = within(dialog).getByRole("textbox", { name: "Rate for all models" });
+      expect(rate).toHaveAttribute("placeholder", "0.8");
+      await userEvent.type(rate, "0.6");
+      await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+      expect(onSubmit).toHaveBeenCalledWith({ pricing: { rate: 0.6 } });
+    });
+
+    test("leaving the template keeps its rate and its total budget", async () => {
+      const onSubmit = vi.fn();
+      const dialog = renderEditor({ user: bound, capabilities: RATES, profiles: [cheap], onSubmit });
+      await openSection(dialog, "Quota source");
+      await userEvent.click(within(dialog).getByRole("radio", { name: /Set individually/ }));
+      await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+      expect(onSubmit).toHaveBeenCalledTimes(1);
+      const body = onSubmit.mock.calls[0]![0] as EndUserUpdateBody;
+      expect(body["permission-profile-id"]).toBe("");
+      expect(body.pricing).toEqual({ rate: 0.8 });
+      expect(body["quota-limits"]?.cost?.lifetime).toBe(40);
+    });
+
+    test("going back to the template undoes that, so nothing is counted twice", async () => {
+      const onSubmit = vi.fn();
+      const dialog = renderEditor({ user: bound, capabilities: RATES, profiles: [cheap], onSubmit });
+      await openSection(dialog, "Quota source");
+      await userEvent.click(within(dialog).getByRole("radio", { name: /Set individually/ }));
+      await userEvent.click(within(dialog).getByRole("radio", { name: /quota template/i }));
+      await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+      expect(onSubmit).toHaveBeenCalledWith({});
+    });
+
+    test("a rate that is not a number is not saved", async () => {
+      const onSubmit = vi.fn();
+      const dialog = renderEditor({ capabilities: RATES, onSubmit });
+      await openSection(dialog, "Billing rate");
+      await userEvent.type(within(dialog).getByRole("textbox", { name: "Rate for all models" }), "cheap");
+      await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+      expect(within(dialog).getByText(/Enter a number from 0 to 1000/)).toBeInTheDocument();
+      expect(onSubmit).not.toHaveBeenCalled();
+    });
+
+    test("is not offered by a backend that would drop it", () => {
+      const dialog = renderEditor();
+      expect(within(dialog).queryByRole("tab", { name: /Billing rate/ })).toBeNull();
+    });
   });
 
   test("edit: an old backend only edits the cells it can store, with the legacy field names", async () => {

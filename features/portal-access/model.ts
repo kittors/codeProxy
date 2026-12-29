@@ -10,8 +10,9 @@ export type KnownPortalFeature = PortalFeature | typeof SENSITIVE_WORDS_FEATURE;
 
 /** 按用户在门户里看到它们的地方分组，组内也是看到的顺序。 */
 export const PORTAL_FEATURE_GROUPS = [
+  { id: "figures", features: ["today-usage", "requests-left", "balance", "request-costs"] },
   { id: "usage", features: ["service-status", "account-pools", "reset-periods", "quota-resets"] },
-  { id: "keys", features: ["manage-keys"] },
+  { id: "keys", features: ["manage-keys", "key-limits", "key-templates"] },
   { id: "pages", features: [SENSITIVE_WORDS_FEATURE, "privacy-masking", "billing"] },
 ] as const satisfies readonly { id: string; features: readonly KnownPortalFeature[] }[];
 

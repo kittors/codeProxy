@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { formatInteger, formatUsd } from "@code-proxy/domain";
+import { formatCompactNumber, formatInteger, formatUsd } from "@code-proxy/domain";
 import { VendorMark } from "../shell/VendorMark";
 import { NumberFlow, Skeleton } from "@code-proxy/ui";
-import type { ChartDataResponse } from "../data/types";
+import { showsCosts, type ChartDataResponse } from "../data/types";
 import { vendorTint, paletteTint } from "../shell/brand";
 import { formatDayHeading } from "../shell/deskTime";
 import { SpendTiles, formatMetric } from "./SpendTiles";
@@ -26,10 +26,12 @@ const TOP = 6;
 function DayBars({
   days,
   metric,
+  costs,
   now,
 }: {
   days: readonly SpendDay[];
   metric: SpendMetric;
+  costs: boolean;
   now: number;
 }) {
   const { t, i18n } = useTranslation();
@@ -58,9 +60,11 @@ function DayBars({
         </strong>
         <span>{formatDayHeading(active.atMs, now, language)}</span>
         <span className="dk-dim">
-          {metric === "cost"
+          {metric === "cost" || (!costs && metric === "tokens")
             ? t("portal_desk.day_requests", { requests: formatInteger(active.requests) })
-            : t("portal_desk.day_cost", { cost: formatUsd(active.cost) })}
+            : costs
+              ? t("portal_desk.day_cost", { cost: formatUsd(active.cost) })
+              : t("portal_desk.day_tokens", { tokens: formatCompactNumber(active.tokens) })}
         </span>
       </p>
       <div
@@ -197,7 +201,10 @@ export function SpendSection({
   now: number;
 }) {
   const { t } = useTranslation();
-  const [metric, setMetric] = useState<SpendMetric>("cost");
+  const [picked, setMetric] = useState<SpendMetric>("cost");
+  const costs = showsCosts(data);
+  // 费用没给看时后端发的都是 0：这个口径不出现，默认按请求算。
+  const metric: SpendMetric = costs || picked !== "cost" ? picked : "requests";
   const series = useMemo(
     () => buildSpendDays(data?.heatmap_series, Math.max(7, days), now),
     [data, days, now],
@@ -235,16 +242,16 @@ export function SpendSection({
   return (
     <section className="dk-spend" data-metric={metric} data-testid="portal-spend">
       <header className="dk-head">
-        <h3 className="dk-title">{t("portal_desk.spend_title")}</h3>
+        <h3 className="dk-title">{t(costs ? "portal_desk.spend_title" : "portal_desk.usage_title")}</h3>
         <div className="dk-head-end">{rangeControl}</div>
       </header>
       {loading && !data ? (
         <SpendSkeleton />
       ) : (
         <>
-          <SpendTiles data={data} days={series} metric={metric} onMetric={setMetric} />
+          <SpendTiles data={data} days={series} metric={metric} costs={costs} onMetric={setMetric} />
           <div className="dk-spend-grid">
-            <DayBars days={series} metric={metric} now={now} />
+            <DayBars days={series} metric={metric} costs={costs} now={now} />
             <RankList
               title={t(`portal_desk.models_by.${rankMetric}`)}
               items={models}
@@ -256,7 +263,7 @@ export function SpendSection({
             ) : null}
           </div>
           {showYear && data?.heatmap_series?.length ? (
-            <YearCalendar series={data.heatmap_series} metric={metric} now={now} />
+            <YearCalendar series={data.heatmap_series} metric={metric} costs={costs} now={now} />
           ) : null}
         </>
       )}

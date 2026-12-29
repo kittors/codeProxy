@@ -3,6 +3,7 @@ import { LockKeyhole } from "@code-proxy/ui/icons";
 import {
   Button,
   Callout,
+  CurrentPasswordInput,
   FormField,
   Modal,
   TextInput,
@@ -52,6 +53,8 @@ export function PortalChangePasswordModal({
   const formRef = useRef<HTMLFormElement | null>(null);
   const [confirm, setConfirm] = useState("");
   const [closeBlocked, setCloseBlocked] = useState(false);
+  // 错误也存在页面上：这次打开后还没提交过，就不是这次的错误。
+  const [submitted, setSubmitted] = useState(false);
   // Policy check. The save button used to gate on an 8-character minimum,
   // which stopped matching the server once portal accounts adopted the identity
   // password policy — leaving the server's English rejection as the only signal
@@ -72,11 +75,13 @@ export function PortalChangePasswordModal({
   const { reset } = validation;
 
   useEffect(() => {
-    if (!open) return;
-    reset();
+    // 表单放在页面上：打开和关上都清空，上次取消、失败或换账号留下的密码不能带进下一次。
+    setForm({ current: "", next: "" });
     setConfirm("");
+    reset();
     setCloseBlocked(false);
-  }, [open, reset]);
+    setSubmitted(false);
+  }, [open, reset, setForm]);
 
   return (
     <Modal
@@ -113,6 +118,7 @@ export function PortalChangePasswordModal({
             validation.focusFirstInvalid(formRef.current);
             return;
           }
+          setSubmitted(true);
           onSubmit();
         }}
       >
@@ -130,11 +136,9 @@ export function PortalChangePasswordModal({
           required
           error={validation.error("current")}
         >
-          <TextInput
-            type="password"
+          <CurrentPasswordInput
             value={form.current}
             onChange={(e) => setForm((f) => ({ ...f, current: e.target.value }))}
-            autoComplete="current-password"
             {...validation.bind("current")}
           />
         </FormField>
@@ -167,7 +171,7 @@ export function PortalChangePasswordModal({
             {...validation.bind("confirm")}
           />
         </FormField>
-        {error ? (
+        {error && submitted ? (
           <Callout tone="danger" role="alert">
             {error}
           </Callout>

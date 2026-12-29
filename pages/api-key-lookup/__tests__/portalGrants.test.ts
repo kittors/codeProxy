@@ -1,5 +1,13 @@
 import { describe, expect, test } from "vitest";
-import { NO_PORTAL_GRANTS, portalGrantsOf, portalTabAvailable, publicSubjectOf, type PortalGrants } from "../portalGrants";
+import { emptyQuotaMatrix } from "@code-proxy/api-client";
+import {
+  NO_PORTAL_GRANTS,
+  figuredLimits,
+  portalGrantsOf,
+  portalTabAvailable,
+  publicSubjectOf,
+  type PortalGrants,
+} from "../portalGrants";
 
 const grants = (over: Partial<PortalGrants>): PortalGrants => ({ ...NO_PORTAL_GRANTS, ...over });
 
@@ -17,6 +25,26 @@ describe("portal grants", () => {
     const features = { "manage-keys": false, "privacy-masking": false, "quota-resets": true };
     expect(portalGrantsOf({ privacyMasking: true, features })).toEqual(grants({ manageKeys: false, quotaResets: true }));
     expect(portalGrantsOf({ features: { "quota-resets": false } }).quotaResets).toBe(false);
+  });
+
+  test("limits on one's own keys are there unless withheld, templates only when given", () => {
+    expect(portalGrantsOf({ features: {} })).toMatchObject({ keyLimits: true, keyTemplates: false });
+    expect(portalGrantsOf({ features: { "key-limits": false, "key-templates": true } })).toMatchObject({
+      keyLimits: false,
+      keyTemplates: true,
+    });
+  });
+
+  test("figures are shown until the administrator withholds them", () => {
+    const figures = portalGrantsOf({ features: { "today-usage": true, "requests-left": false, balance: false } }).figures;
+    expect(figures).toEqual({ today: true, requests: false, balance: false });
+    const limits = emptyQuotaMatrix();
+    limits.cost.day = 5;
+    limits.requests.day = 10;
+    expect(figuredLimits(limits, { today: true, requests: true, balance: false })).toEqual({
+      ...limits,
+      cost: emptyQuotaMatrix().cost,
+    });
   });
 
   test("public data is read as the account, else as the key that was looked up", () => {

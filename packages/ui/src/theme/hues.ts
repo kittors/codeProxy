@@ -288,6 +288,8 @@ const ICON_HUE: Record<string, Hue> = {
   Wand2: "purple",
   WandSparkles: "purple",
   Brain: "pink",
+  // 公告
+  Megaphone: "pink",
   Layers: "orange",
   Boxes: "indigo",
   Box: "indigo",

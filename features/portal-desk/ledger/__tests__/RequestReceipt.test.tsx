@@ -90,6 +90,18 @@ describe("RequestReceipt", () => {
     expect(view.container.querySelector(".dk-stamp")).not.toBeNull();
   });
 
+  test("without costs to show, the receipt totals the tokens", () => {
+    const view = render(
+      <ThemeProvider>
+        <RequestReceipt row={row({ failed: true, cost: 0 })} costs={false} />
+      </ThemeProvider>,
+    );
+    expect(view.container.querySelector(".dk-receipt-total")).toHaveTextContent("109,523");
+    expect(screen.getAllByText("109,523")).toHaveLength(1);
+    expect(view.container.querySelector(".dk-stamp")).not.toBeNull();
+    expect(view.container).not.toHaveTextContent("$");
+  });
+
   test("without a canvas the printed state shows straight away", () => {
     const view = render(
       <ThemeProvider>
