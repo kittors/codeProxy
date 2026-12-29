@@ -95,6 +95,11 @@ export interface AccessPolicyCapabilities {
    * 冻结的界面，也不请求它们。
    */
   accessFreezes: boolean;
+  /**
+   * 模板自带「门户功能」的例外（portal-features），`GET /end-users/:id/portal-access` 能说清某个用户
+   * 能用哪些。旧后端没有：模板编辑器不出现这一项，用户的更多操作里也没有。
+   */
+  portalFeatures: boolean;
 }
 
 export const NO_ACCESS_POLICY_CAPABILITIES: AccessPolicyCapabilities = {
@@ -104,6 +109,7 @@ export const NO_ACCESS_POLICY_CAPABILITIES: AccessPolicyCapabilities = {
   createWithProfile: false,
   ownedKeyAdmin: false,
   accessFreezes: false,
+  portalFeatures: false,
 };
 
 /** 只认显式 true：旧后端没有这个对象，缺省一律当作不支持。 */
@@ -116,6 +122,7 @@ export const readAccessPolicyCapabilities = (value: unknown): AccessPolicyCapabi
     createWithProfile: value["create-with-profile"] === true,
     ownedKeyAdmin: value["owned-key-admin"] === true,
     accessFreezes: value["access-freezes"] === true,
+    portalFeatures: value["portal-features"] === true,
   };
 };
 

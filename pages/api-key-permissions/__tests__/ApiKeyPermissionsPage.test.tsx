@@ -21,6 +21,7 @@ const FULL: AccessPolicyCapabilities = {
   createWithProfile: true,
   ownedKeyAdmin: true,
   accessFreezes: false,
+  portalFeatures: false,
 };
 
 const NONE: AccessPolicyCapabilities = {
@@ -30,7 +31,15 @@ const NONE: AccessPolicyCapabilities = {
   createWithProfile: false,
   ownedKeyAdmin: false,
   accessFreezes: false,
+  portalFeatures: false,
 };
+
+const PORTAL_SWITCHES = vi.hoisted(() => [
+  { id: "service-status", default: true },
+  { id: "account-pools", default: true, requires: "service-status" },
+  { id: "manage-keys", default: true },
+  { id: "billing", default: false },
+]);
 
 const state = vi.hoisted(() => ({
   accounts: [] as EndUser[],
@@ -79,10 +88,17 @@ vi.mock("@code-proxy/api-client/endpoints/api-key-permission-profiles", async (i
       listDetailed: async () => ({
         items: mod.normalizeApiKeyPermissionProfiles(state.permissionProfiles),
         capabilities: state.capabilities,
+        portalFeatures: PORTAL_SWITCHES,
       }),
-      replace: async (profiles: ApiKeyPermissionProfile[], options?: { syncAccounts?: boolean; accessPolicy?: boolean }) => {
+      replace: async (
+        profiles: ApiKeyPermissionProfile[],
+        options?: { syncAccounts?: boolean; accessPolicy?: boolean; portalFeaturesOf?: string },
+      ) => {
         const items = profiles.map((profile) =>
-          mod.serializeApiKeyPermissionProfile(profile, { accessPolicy: options?.accessPolicy }),
+          mod.serializeApiKeyPermissionProfile(profile, {
+            accessPolicy: options?.accessPolicy,
+            portalFeatures: profile.id === options?.portalFeaturesOf,
+          }),
         );
         mocks.replace(items, options);
         state.permissionProfiles = items;
@@ -283,6 +299,90 @@ describe("ApiKeyPermissionsPage", () => {
     expect(within(confirm).getByText("已绑定 2 个账号")).toBeInTheDocument();
     expect(within(confirm).getByText(/转为单独设置/)).toBeInTheDocument();
     expect(within(confirm).getByRole("button", { name: "删除模板" })).toBeInTheDocument();
+  });
+
+  describe("portal features", () => {
+    const vip = { id: "vip", name: "VIP", "portal-features": { billing: true } };
+    beforeEach(() => {
+      state.capabilities = { ...FULL, portalFeatures: true };
+      state.permissionProfiles = [...state.permissionProfiles, vip];
+    });
+    const edit = async (name: string) => {
+      renderPage();
+      await userEvent.click(await screen.findByRole("button", { name: `编辑「${name}」` }));
+      const dialog = await screen.findByRole("dialog", { name: "编辑额度模板" });
+      await openSection(dialog, /门户功能/);
+      return dialog;
+    };
+    const save = async (dialog: HTMLElement) => {
+      await userEvent.click(within(dialog).getByRole("button", { name: "保存" }));
+      await waitFor(() => expect(mocks.replace).toHaveBeenCalled());
+      return Object.fromEntries(savedItems().map((item) => [item.id, item["portal-features"]]));
+    };
+    const toggle = (dialog: HTMLElement, name: string) => within(dialog).getByRole("switch", { name });
+    const picture = (dialog: HTMLElement) => within(dialog).getByRole("img", { name: /用户看到的门户/ });
+
+    test("a template follows the portal settings until it is set by itself, and stores only what differs", async () => {
+      const dialog = await edit("标准配置");
+      expect(within(dialog).getByRole("radio", { name: /跟随门户设置/ })).toBeChecked();
+      // 跟随时没有可拨的，只给看结果。
+      expect(within(dialog).queryByRole("switch")).toBeNull();
+      expect(picture(dialog)).toHaveAccessibleName(/能用：.*自己管理 Key.*看不到/);
+
+      await userEvent.click(within(dialog).getByRole("radio", { name: /这个模板单独设置/ }));
+      await userEvent.click(toggle(dialog, "自己管理 Key"));
+      await userEvent.click(toggle(dialog, "充值续费"));
+      await userEvent.click(toggle(dialog, "充值续费"));
+      expect(within(dialog).getAllByText("单独设置")).toHaveLength(1);
+      // 别的模板不带这个字段，后端就保留它们原来的，不会被这里的旧数据盖掉。
+      expect(await save(dialog)).toEqual({ standard: { "manage-keys": false }, vip: undefined });
+    });
+
+    test("what is part of something turned off is off too, and keeps its own setting", async () => {
+      const dialog = await edit("VIP");
+      expect(toggle(dialog, "充值续费")).toBeChecked();
+      await userEvent.click(toggle(dialog, "服务状态"));
+      const pools = toggle(dialog, "账号池还剩多少");
+      expect(pools.closest("[inert]")).not.toBeNull();
+      expect(within(dialog).getByText("打开后，还能选择公开：账号池还剩多少。")).toBeInTheDocument();
+      expect(picture(dialog)).toHaveAccessibleName(/看不到：服务状态、账号池还剩多少/);
+      expect(await save(dialog)).toEqual({ standard: undefined, vip: { billing: true, "service-status": false } });
+    });
+
+    test("going back to the portal settings clears it, but only once it is saved", async () => {
+      const dialog = await edit("VIP");
+      await userEvent.click(within(dialog).getByRole("radio", { name: /跟随门户设置/ }));
+      expect(picture(dialog)).toHaveAccessibleName(/看不到：.*充值续费/);
+      await userEvent.click(within(dialog).getByRole("radio", { name: /这个模板单独设置/ }));
+      expect(toggle(dialog, "充值续费")).toBeChecked();
+      await userEvent.click(within(dialog).getByRole("radio", { name: /跟随门户设置/ }));
+      expect(await save(dialog)).toEqual({ standard: undefined, vip: {} });
+    });
+
+    test("the card says so, a copy takes it along, and deleting spells out that it goes", async () => {
+      renderPage();
+      expect(await screen.findByText("渠道与模型不限 · 门户功能 1 项单独设置")).toBeInTheDocument();
+      await userEvent.click(screen.getByRole("button", { name: "删除「VIP」" }));
+      const confirm = await screen.findByRole("dialog", { name: "删除额度模板" });
+      expect(within(confirm).getByText(/改回跟随门户设置/)).toBeInTheDocument();
+      await userEvent.click(within(confirm).getByRole("button", { name: "取消" }));
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+
+      await userEvent.click(screen.getByRole("button", { name: "复制「VIP」" }));
+      const dialog = await screen.findByRole("dialog", { name: "新建额度模板" });
+      await userEvent.click(within(dialog).getByRole("button", { name: "新建模板" }));
+      await waitFor(() => expect(mocks.replace).toHaveBeenCalled());
+      expect(savedItems().at(-1)).toMatchObject({ name: "VIP 副本", "portal-features": { billing: true } });
+    });
+
+    test("a backend that does not store it is neither shown nor sent any of it", async () => {
+      state.capabilities = FULL;
+      renderPage();
+      await userEvent.click(await screen.findByRole("button", { name: "编辑「标准配置」" }));
+      const dialog = await screen.findByRole("dialog", { name: "编辑额度模板" });
+      expect(within(dialog).queryByRole("tab", { name: /门户功能/ })).toBeNull();
+      expect(await save(dialog)).toEqual({ standard: undefined, vip: undefined });
+    });
   });
 
   test("an old backend only offers the cells it can store and no rules", async () => {

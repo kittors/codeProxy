@@ -14,7 +14,7 @@ import { EndUsersPage } from "../EndUsersPage";
 const mocks = vi.hoisted(() => ({
   list: vi.fn(),
   permissionProfiles: vi.fn(
-    async (): Promise<ApiKeyPermissionProfileList> => ({ items: [], capabilities: {} as never }),
+    async (): Promise<ApiKeyPermissionProfileList> => ({ items: [], capabilities: {} as never, portalFeatures: [] }),
   ),
 }));
 

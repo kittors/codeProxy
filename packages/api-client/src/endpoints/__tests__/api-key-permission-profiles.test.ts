@@ -246,4 +246,39 @@ describe("apiKeyPermissionProfilesApi", () => {
     expect(body["model-rules"]).toHaveLength(1);
     expect(body["model-routes"]).toEqual([]);
   });
+
+  test("reads the portal features, and sends them only for the template that was edited", async () => {
+    mocks.get.mockResolvedValue({
+      items: [
+        { id: "gold", name: "Gold", "portal-features": { billing: false, bogus: "yes" } },
+        { id: "basic", name: "Basic", "portal-features": {} },
+      ],
+      "portal-features": [
+        { id: "service-status", default: true },
+        { id: "account-pools", default: false, requires: "service-status" },
+        "junk",
+      ],
+      capabilities: { "portal-features": true },
+    });
+    const list = await apiKeyPermissionProfilesApi.listDetailed();
+    expect(list.capabilities.portalFeatures).toBe(true);
+    expect(list.portalFeatures).toEqual([
+      { id: "service-status", default: true },
+      { id: "account-pools", default: false, requires: "service-status" },
+    ]);
+    expect(list.items[0]["portal-features"]).toEqual({ billing: false });
+
+    mocks.put.mockResolvedValue({});
+    const sent = () =>
+      mocks.put.mock.calls
+        .at(-1)![1]
+        .items.map((item: Record<string, unknown>) => item["portal-features"]);
+    await apiKeyPermissionProfilesApi.replace(list.items, {
+      syncAccounts: true,
+      portalFeaturesOf: "gold",
+    });
+    expect(sent()).toEqual([{ billing: false }, undefined]);
+    await apiKeyPermissionProfilesApi.replace(list.items, { syncAccounts: true });
+    expect(sent()).toEqual([undefined, undefined]);
+  });
 });

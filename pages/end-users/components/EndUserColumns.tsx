@@ -3,6 +3,7 @@ import {
   History,
   Key,
   KeyRound,
+  LayoutGrid,
   Lock,
   Pencil,
   RotateCcw,
@@ -198,6 +199,8 @@ export interface EndUserColumnsParams {
   /** 打开某个账号的上游冻结详情；不传时没有这个入口。 */
   onViewAccessFreezes?: (user: EndUser) => void;
   onConfigureBilling?: (user: EndUser) => void;
+  /** 看这个用户在门户里能用哪些功能、由谁决定；旧后端没有这个接口时不传。 */
+  onViewPortalAccess?: (user: EndUser) => void;
   onViewUsage: (user: EndUser) => void;
   onManageKeys: (user: EndUser) => void;
   onEdit: (user: EndUser) => void;
@@ -225,6 +228,7 @@ export function getEndUserColumns({
   accessFreezes,
   onViewAccessFreezes,
   onConfigureBilling,
+  onViewPortalAccess,
   onViewUsage,
   onManageKeys,
   onEdit,
@@ -433,6 +437,13 @@ export function getEndUserColumns({
                 icon: <Wallet className="h-4 w-4" />,
                 visible: Boolean(onConfigureBilling),
                 onClick: () => onConfigureBilling?.(row),
+              },
+              {
+                key: "portal-access",
+                label: t("end_users.portal_access.action"),
+                icon: <LayoutGrid className="h-4 w-4" />,
+                visible: Boolean(onViewPortalAccess),
+                onClick: () => onViewPortalAccess?.(row),
               },
               {
                 key: "reset-password",

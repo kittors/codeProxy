@@ -30,6 +30,7 @@ describe("payload rules dry-run", () => {
       billing: false,
       serviceStatus: false,
       portalAccess: false,
+      portalFeatures: false,
       quotaResets: false,
     });
     for (const config of [
@@ -49,6 +50,7 @@ describe("payload rules dry-run", () => {
         billing: false,
         serviceStatus: false,
         portalAccess: false,
+      portalFeatures: false,
         quotaResets: false,
       });
     }
@@ -67,6 +69,7 @@ describe("payload rules dry-run", () => {
       billing: false,
       serviceStatus: false,
       portalAccess: false,
+      portalFeatures: false,
       quotaResets: false,
     });
     // Only an explicit true unlocks a page: a truthy string or a camelCase key is not a declaration.
@@ -81,6 +84,7 @@ describe("payload rules dry-run", () => {
       billing: false,
       serviceStatus: false,
       portalAccess: false,
+      portalFeatures: false,
       quotaResets: false,
     });
   });

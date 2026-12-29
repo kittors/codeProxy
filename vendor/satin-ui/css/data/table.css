@@ -287,8 +287,12 @@
 /* 仅纯静态无固定列、无横向溢出的轻量卡片内嵌表允许首末列齐平外层容器；fill / 固定列 / 溢出表保留安全内边距杜绝 0px 贴壁 */
 .sn-tbl-wrap.sn-plain:not(.sn-tbl-fill):not(.sn-has-pin):not([data-x-overflow="true"]) .sn-tbl th:first-child:not(.sn-ck):not(.sn-ck-only):not(.sn-tbl-pick):not(.sn-tbl-exp),
 .sn-tbl-wrap.sn-plain:not(.sn-tbl-fill):not(.sn-has-pin):not([data-x-overflow="true"]) .sn-tbl td:first-child:not(.sn-ck):not(.sn-ck-only):not(.sn-tbl-pick):not(.sn-tbl-exp) { padding-left: 0; }
-.sn-tbl-wrap.sn-plain:not(.sn-tbl-fill):not(.sn-has-pin):not([data-x-overflow="true"]) .sn-tbl th:last-child,
-.sn-tbl-wrap.sn-plain:not(.sn-tbl-fill):not(.sn-has-pin):not([data-x-overflow="true"]) .sn-tbl td:last-child { padding-right: 0; }
+/* 能上下滚时最后一列照样留右内边距：悬浮滚动条就在那一条里，不压在数字上 */
+.sn-tbl-wrap.sn-plain:not(.sn-tbl-fill):not(.sn-has-pin):not([data-x-overflow="true"]):not([data-y-overflow="true"]) .sn-tbl th:last-child,
+.sn-tbl-wrap.sn-plain:not(.sn-tbl-fill):not(.sn-has-pin):not([data-x-overflow="true"]):not([data-y-overflow="true"]) .sn-tbl td:last-child { padding-right: 0; }
+/* 首末列贴边时没有内边距可借，排序按钮在贴边那一侧也不往外伸：否则伸出表格的 6px 会撑出一条横向滚动条 */
+.sn-tbl-wrap.sn-plain:not(.sn-tbl-fill):not(.sn-has-pin):not([data-x-overflow="true"]) .sn-tbl th:first-child:not(.sn-ck):not(.sn-ck-only):not(.sn-tbl-pick):not(.sn-tbl-exp) .sn-sort { margin-left: 0; padding-left: 0; }
+.sn-tbl-wrap.sn-plain:not(.sn-tbl-fill):not(.sn-has-pin):not([data-x-overflow="true"]):not([data-y-overflow="true"]) .sn-tbl th:last-child .sn-sort { margin-right: 0; padding-right: 0; }
 /* 放入无内边距卡片（.sn-panel.sn-flush）时，首末列自动对齐面板 20px 内边距，避免文字贴壁 0px 裁切 */
 .sn-panel.sn-flush > .sn-tbl-wrap.sn-plain .sn-tbl th:first-child,
 .sn-panel.sn-flush > .sn-tbl-wrap.sn-plain .sn-tbl td:first-child { padding-left: var(--sn-sp-20); }

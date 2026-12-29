@@ -1,0 +1,182 @@
+import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import {
+  quotaResetsApi,
+  SENSITIVE_WORDS_FEATURE,
+  type ConfigCapabilities,
+  type PortalFeatureAccess,
+  type QuotaResetsOverview,
+} from "@code-proxy/api-client";
+import { Button, Callout, SectionHeader, Skeleton, ToggleSwitch } from "@code-proxy/ui";
+import { useCan } from "@app/providers/useCan";
+import {
+  BILLING_STEP_PATH,
+  PORTAL_FEATURE_GROUPS,
+  PortalFeatureList,
+  PortalFeatureNote,
+  portalFeatureDescId,
+  type KnownPortalFeature,
+} from "@features/portal-access";
+import { ResetFeedLine } from "./ResetFeedLine";
+import { billingMissing, type PortalSwitchesState } from "./usePortalSwitches";
+
+const SCOPE = "settings";
+
+/** 加载时照样列出全部名字，只有开关是骨架，读到以后不跳。 */
+const LOADING_ITEMS = PORTAL_FEATURE_GROUPS.flatMap((group) =>
+  group.features.map((id: KnownPortalFeature) => ({ id })),
+);
+
+/**
+ * 「门户里有什么」：一项功能一个开关，对所有用户生效，拨一下就存。
+ * 某些人要不一样，在他们的额度模板里单独设置；这里只告诉你有几个模板单独设置了。
+ */
+export function PortalSwitches({
+  capabilities,
+  canWrite,
+  switches,
+  onLook,
+}: {
+  capabilities: ConfigCapabilities;
+  canWrite: boolean;
+  switches: PortalSwitchesState;
+  onLook: (id: KnownPortalFeature | null) => void;
+}) {
+  const { t } = useTranslation();
+  const can = useCan();
+  const { features, words, readWords, wordsFailed, error, isOn } = switches;
+
+  const [feed, setFeed] = useState<QuotaResetsOverview | null>(null);
+  useEffect(() => {
+    if (!capabilities.quotaResets) return;
+    let cancelled = false;
+    // 只是给「额度重置」那行补一句现状，读不到就不写。
+    quotaResetsApi
+      .get()
+      .then((next) => {
+        if (!cancelled) setFeed(next);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [capabilities.quotaResets]);
+
+  const items = useMemo(
+    () =>
+      (features ?? LOADING_ITEMS)
+        .filter((item) => item.id !== SENSITIVE_WORDS_FEATURE)
+        .concat(readWords ? [{ id: SENSITIVE_WORDS_FEATURE } as PortalFeatureAccess] : []),
+    [features, readWords],
+  );
+  const byId = new Map((features ?? []).map((feature) => [feature.id as string, feature]));
+
+  const exceptionsNote = (id: KnownPortalFeature) => {
+    if (id === SENSITIVE_WORDS_FEATURE) {
+      return words && words.users > 0 ? (
+        <PortalFeatureNote
+          to="/access/content-moderation"
+          action={t("portal_settings.word_exceptions", { count: words.users })}
+        />
+      ) : null;
+    }
+    const count = Object.keys(byId.get(id)?.exceptions ?? {}).length;
+    if (count === 0) return null;
+    const text = t("portal_settings.template_exceptions", { count });
+    // 旧后端的例外只能在旧面板里改，指过去也没有这一项。
+    return capabilities.portalFeatures && can("api_key_profiles.read") ? (
+      <PortalFeatureNote to="/access/api-key-permissions" action={text} />
+    ) : (
+      <PortalFeatureNote>{text}</PortalFeatureNote>
+    );
+  };
+
+  const billingNote = () => {
+    const missing = billingMissing(features);
+    if (!missing || !isOn("billing")) return null;
+    return (
+      <PortalFeatureNote
+        tone="warn"
+        to={can("billing.read") ? BILLING_STEP_PATH[missing] : undefined}
+        action={t(`portal_features.missing_action.${missing}`)}
+      >
+        {t(`portal_features.missing.${missing}`)}
+      </PortalFeatureNote>
+    );
+  };
+
+  const notes = (id: KnownPortalFeature) => (
+    <>
+      {id === "billing" ? billingNote() : null}
+      {id === SENSITIVE_WORDS_FEATURE && wordsFailed ? (
+        <PortalFeatureNote
+          tone="warn"
+          to="/access/content-moderation"
+          action={t("portal_settings.see_words")}
+        >
+          {t("portal_settings.words_failed")}
+        </PortalFeatureNote>
+      ) : null}
+      {id === "quota-resets" && feed && (isOn(id) || feed.reading) ? (
+        <ResetFeedLine feed={feed} />
+      ) : null}
+      {exceptionsNote(id)}
+    </>
+  );
+
+  const control = (id: KnownPortalFeature) => {
+    const isWords = id === SENSITIVE_WORDS_FEATURE;
+    if (isWords && wordsFailed) return null;
+    if (isWords ? !words : !features) return <Skeleton className="h-5 w-9 rounded-full" />;
+    return (
+      <ToggleSwitch
+        checked={isOn(id)}
+        disabled={!(isWords ? can("content_moderation.write") : canWrite)}
+        onCheckedChange={(on) => switches.set(id, on)}
+        ariaLabel={t(`portal_features.name.${id}`)}
+        aria-describedby={portalFeatureDescId(SCOPE, id)}
+      />
+    );
+  };
+
+  return (
+    <section>
+      <SectionHeader
+        title={t("portal_settings.features_title")}
+        description={t("portal_settings.features_desc")}
+      />
+      {error && !features ? (
+        <Callout
+          className="mt-3"
+          tone="danger"
+          role="alert"
+          actions={
+            <Button size="sm" onClick={() => switches.reload()}>
+              {t("common.retry")}
+            </Button>
+          }
+        >
+          {error}
+        </Callout>
+      ) : (
+        <div className="mt-4" aria-busy={!features || undefined}>
+          <PortalFeatureList
+            items={items}
+            scope={SCOPE}
+            isOn={(id) => !features || isOn(id)}
+            notes={notes}
+            control={control}
+            onLook={onLook}
+          />
+          <p className="mt-5 text-xs leading-5 text-pretty text-sn-label3">
+            {t(
+              capabilities.portalFeatures
+                ? "portal_settings.exceptions_hint"
+                : "portal_settings.exceptions_old_backend",
+            )}
+          </p>
+        </div>
+      )}
+    </section>
+  );
+}

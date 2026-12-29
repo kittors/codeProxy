@@ -1,0 +1,683 @@
+/*
+ * 「用户看到的门户」小画面（PortalScene）。
+ *
+ * 颜色取自门户自己的一套（features/portal-desk/styles/desk.css 的 --dk-*）。那套只在门户页挂着时
+ * 写在根上，后台页面拿不到，所以这里留一份要用的几个。尺寸全部用 em：画面多宽，字和块就多大。
+ */
+
+.ps {
+  --ps-glow: #dbeaff;
+  --ps-page: #f7faff;
+  --ps-paper: #ffffff;
+  --ps-sunk: #eef3fb;
+  --ps-ink: #15171c;
+  --ps-ink3: #6c7281;
+  --ps-dash: #b5c3dc;
+  --ps-blue: #2b6ff6;
+  --ps-deep: #1a50dc;
+  --ps-sky: #6cb6ff;
+  --ps-green: #14b872;
+  --ps-amber: #ff9f1a;
+  --ps-violet: #7b5cff;
+  --ps-violet-soft: #ece6ff;
+  --ps-teal: #06b3a4;
+  --ps-bot: #ffffff;
+  --ps-bot-ink: #1c3266;
+  --ps-lift: 0 0 0 1px rgb(20 40 90 / 0.05), 0 1.4em 2.6em -1.6em rgb(20 50 120 / 0.28);
+  --ps-spring: linear(0, 0.14 4.4%, 0.72 12.9%, 1.02 20%, 1.12 24%, 1.05 40%, 0.99 48%, 0.975 55%, 1);
+
+  container-type: inline-size;
+  border-radius: 1.5rem;
+  background: linear-gradient(180deg, var(--ps-glow), var(--ps-page));
+  color: var(--ps-ink);
+}
+.dark .ps {
+  --ps-glow: #14284f;
+  --ps-page: #0e1320;
+  --ps-paper: #181d29;
+  --ps-sunk: #232a39;
+  --ps-ink: #f1f3f8;
+  --ps-ink3: #8e95a6;
+  --ps-dash: #3f4d6b;
+  --ps-blue: #4d8bff;
+  --ps-deep: #2a5fdc;
+  --ps-sky: #7cc0ff;
+  --ps-green: #2fd48d;
+  --ps-amber: #ffb340;
+  --ps-violet: #9a83ff;
+  --ps-violet-soft: #2b2456;
+  --ps-teal: #2dd4c4;
+  --ps-bot: #26324f;
+  --ps-bot-ink: #dbe6ff;
+  --ps-lift: 0 0 0 1px rgb(255 255 255 / 0.06), 0 1.6em 2.8em -1.6em rgb(0 0 0 / 0.9);
+}
+
+.ps-in {
+  display: grid;
+  gap: 1.4em;
+  max-width: 60em;
+  margin-inline: auto;
+  padding: 2em 2.4em 2.6em;
+  font-size: clamp(4.5px, 100cqw / 60, 15px);
+  line-height: 1.4;
+}
+.ps-in strong {
+  font-weight: 650;
+}
+
+/* ── 出现与空位 ── */
+
+/* 实物和空位叠在同一格：拨开关时原地换，旁边的不动。 */
+.ps-slot {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  border-radius: var(--r, 1.6em);
+}
+.ps-slot > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+  border-radius: inherit;
+}
+.ps-real {
+  opacity: 0;
+  scale: 0.94;
+  transition:
+    opacity 0.18s ease,
+    scale 0.18s ease;
+}
+.ps-slot[data-on] > .ps-real {
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity 0.2s ease,
+    scale 0.6s var(--ps-spring);
+}
+.ps-ghost {
+  display: grid;
+  place-items: center;
+  border: max(1px, 0.14em) dashed var(--ps-dash);
+  color: var(--ps-ink3);
+  font-size: 1.15em;
+  text-align: center;
+  transition: opacity 0.2s ease;
+}
+.ps-slot[data-on] > .ps-ghost {
+  opacity: 0;
+}
+/* 正在看的那一项描一圈，圈在外面，不挤里面的东西。 */
+.ps-slot::after {
+  content: "";
+  position: absolute;
+  inset: -0.5em;
+  border: max(1.5px, 0.22em) solid var(--ps-blue);
+  border-radius: calc(var(--r, 1.6em) + 0.5em);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease;
+}
+.ps-slot[data-lit]::after {
+  opacity: 1;
+}
+
+/* ── 顶栏 ── */
+
+.ps-top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1em;
+}
+.ps-logo {
+  width: 2.6em;
+  height: 2.6em;
+}
+.ps-nav {
+  display: flex;
+  justify-content: center;
+  gap: 0.3em;
+  min-width: 0;
+  font-weight: 600;
+}
+.ps-tab,
+.ps-page > * {
+  min-width: 0;
+  overflow: hidden;
+  padding: 0.35em 0.9em;
+  font-size: 1.15em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ps-tab {
+  border-radius: 99em;
+  color: var(--ps-ink3);
+}
+.ps-tab[data-active] {
+  background: var(--ps-paper);
+  color: var(--ps-ink);
+  box-shadow: var(--ps-lift);
+}
+.ps-page {
+  --r: 99em;
+}
+.ps-page > .ps-real {
+  color: var(--ps-ink3);
+}
+.ps-page > .ps-ghost {
+  padding-block: calc(0.35em - 1px);
+}
+.ps-page::after {
+  inset: -0.2em;
+}
+.ps-me {
+  width: 2.4em;
+  height: 2.4em;
+  border-radius: 50%;
+  background: linear-gradient(160deg, var(--ps-sky), var(--ps-violet));
+}
+
+/* ── 公告 ── */
+
+.ps-letter {
+  --r: 1.3em;
+}
+.ps-letter > .ps-real {
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  min-height: 3.4em;
+  padding: 0.7em 1.3em;
+  background: var(--ps-violet-soft);
+}
+.ps-letter > .ps-real[data-draft] {
+  outline: max(1px, 0.14em) dashed var(--ps-violet);
+  outline-offset: calc(max(1px, 0.14em) * -1);
+}
+.ps-letter .ps-real span {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 1.2em;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.ps-envelope {
+  flex: none;
+  width: 2em;
+  fill: var(--ps-paper);
+  stroke: var(--ps-violet);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+/* ── 用量页 ── */
+
+/* 两页叠在同一格，换页时高度不跳。 */
+.ps-pages {
+  display: grid;
+}
+.ps-pages > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+  opacity: 0;
+  translate: 0.8em 0;
+  visibility: hidden;
+  transition:
+    opacity 0.16s ease,
+    translate 0.16s ease,
+    visibility 0s 0.16s;
+}
+.ps-pages > .ps-usage {
+  translate: -0.8em 0;
+}
+.ps-pages > [data-show] {
+  opacity: 1;
+  translate: 0;
+  visibility: visible;
+  transition:
+    opacity 0.24s 0.08s ease,
+    translate 0.4s 0.08s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ps-usage {
+  display: grid;
+  gap: 1.4em;
+  align-content: start;
+}
+.ps-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 1.4em;
+}
+.ps-tank {
+  position: relative;
+  overflow: hidden;
+  height: 17em;
+  border-radius: 1.8em;
+  background: linear-gradient(180deg, var(--ps-paper), color-mix(in srgb, var(--ps-sky) 18%, var(--ps-paper)));
+  box-shadow: var(--ps-lift);
+}
+.ps-tank b {
+  position: absolute;
+  top: 0.3em;
+  left: 0.42em;
+  font-size: 3.6em;
+  font-weight: 750;
+  letter-spacing: -0.045em;
+}
+.ps-water {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ps-wave {
+  fill: var(--ps-sky);
+}
+.ps-water-top {
+  stop-color: color-mix(in srgb, var(--ps-blue) 82%, var(--ps-sky));
+}
+.ps-water-end {
+  stop-color: var(--ps-deep);
+}
+/* 水里那两行「共多少、什么时候恢复」，只画个影子。 */
+.ps-lines {
+  position: absolute;
+  bottom: 1.6em;
+  left: 1.6em;
+  z-index: 2;
+  display: grid;
+  gap: 0.7em;
+}
+.ps-lines i {
+  width: 11em;
+  height: 0.75em;
+  border-radius: 99em;
+  background: rgb(255 255 255 / 0.75);
+}
+.ps-lines i:last-child {
+  width: 7em;
+  background: rgb(255 255 255 / 0.4);
+}
+.ps-bot {
+  position: absolute;
+  top: 2.2em;
+  right: 1.6em;
+  width: 8em;
+  overflow: visible;
+  fill: none;
+  stroke: var(--ps-bot-ink);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.ps-bot-body {
+  fill: var(--ps-bot);
+}
+.ps-bot circle {
+  fill: var(--ps-bot-ink);
+}
+/* 机器人半截在水里：水盖在它前面。 */
+.ps-water {
+  z-index: 1;
+}
+
+.ps-service {
+  --r: 1.8em;
+}
+.ps-service > .ps-real,
+.ps-resets > .ps-real,
+.ps-periods > .ps-real {
+  background: var(--ps-paper);
+  box-shadow: var(--ps-lift);
+}
+.ps-service > .ps-real {
+  padding: 1.3em 1.5em;
+}
+.ps-service p {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+}
+.ps-service p strong {
+  overflow: hidden;
+  font-size: 1.5em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ps-lamp {
+  flex: none;
+  width: 0.95em;
+  height: 0.95em;
+  border-radius: 50%;
+  background: var(--ps-green);
+}
+.ps-service ul {
+  display: grid;
+  gap: 1.1em;
+  margin-top: 1.3em;
+}
+.ps-service li {
+  display: grid;
+  grid-template-columns: 2.6em minmax(0, 1fr) 5.4em auto;
+  align-items: center;
+  gap: 0.7em;
+}
+.ps-mark {
+  display: grid;
+  place-items: center;
+  width: 2.6em;
+  height: 2.6em;
+  border-radius: 0.8em;
+  background: var(--ps-sunk);
+}
+/* 图标自己写死了像素，这里要跟着画面缩。 */
+.ps-mark :is(svg, img) {
+  width: 1.5em !important;
+  height: 1.5em !important;
+}
+.ps-vendor {
+  overflow: hidden;
+  font-size: 1.15em;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ps-ticks {
+  display: flex;
+  align-items: center;
+  gap: 0.15em;
+}
+.ps-ticks i {
+  width: 0.22em;
+  border-radius: 1em;
+  background: var(--ps-green);
+}
+/* 账号池还剩多少：一小管水。 */
+.ps-pool {
+  --r: 99em;
+  height: 1.7em;
+}
+.ps-pool > .ps-real {
+  position: relative;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ps-sky) 28%, var(--ps-paper));
+}
+.ps-pool .ps-real i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--ps-blue);
+}
+.ps-pool .ps-real span {
+  position: absolute;
+  inset: 0 auto 0 0.6em;
+  color: #fff;
+  font-size: 1em;
+  font-weight: 650;
+  line-height: 1.7em;
+}
+.ps-pool::after {
+  inset: -0.35em;
+}
+
+.ps-resets > .ps-real {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.1em;
+  padding: 1em 1.5em;
+}
+.ps-resets strong,
+.ps-periods strong {
+  justify-self: start;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 1.3em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ps-well {
+  width: 3em;
+  height: 3em;
+  border-radius: 50%;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ps-sky) 28%, var(--ps-paper)) 32%, var(--ps-blue) 32%);
+}
+.ps-cells {
+  display: flex;
+  gap: 0.3em;
+}
+.ps-cells i {
+  width: 0.85em;
+  height: 1.9em;
+  border-radius: 0.3em;
+  background: var(--ps-sunk);
+}
+.ps-cells i[data-hit] {
+  background: var(--ps-teal);
+}
+
+.ps-periods > .ps-real {
+  display: grid;
+  gap: 0.6em;
+  padding: 1.1em 1.5em;
+}
+.ps-days {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: 0.6em;
+  height: 6em;
+}
+.ps-days > span {
+  position: relative;
+  display: grid;
+  grid-template-rows: 4.4em 1.4em;
+  gap: 0.2em;
+}
+.ps-days i {
+  border-radius: 0.35em;
+}
+.ps-days i:first-child {
+  align-self: end;
+  background: var(--ps-blue);
+}
+.ps-days i:nth-child(2) {
+  background: var(--ps-violet);
+}
+.ps-days > [data-back] > i:first-child {
+  background: var(--ps-teal);
+}
+
+/* ── 我的 Key ── */
+
+.ps-keys {
+  display: grid;
+  gap: 1.4em;
+  align-content: start;
+}
+.ps-keys header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+}
+.ps-keys header > strong {
+  font-size: 2em;
+}
+.ps-new {
+  --r: 99em;
+}
+.ps-new > * {
+  padding: 0.5em 1.2em;
+  font-size: 1.15em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ps-new > .ps-real {
+  background: var(--ps-blue);
+  color: #fff;
+}
+.ps-tags {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.4em;
+}
+.ps-key {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3em minmax(0, 1fr);
+  overflow: hidden;
+  height: 14.6em;
+  border-radius: 1.6em;
+  background: var(--ps-paper);
+  box-shadow: var(--ps-lift);
+}
+.ps-key > i {
+  --hue: var(--ps-blue);
+  background: radial-gradient(circle at 50% 1.7em, var(--ps-page) 0.55em, transparent 0.6em), var(--hue);
+}
+.ps-key[data-hue="1"] > i {
+  --hue: var(--ps-violet);
+}
+.ps-key[data-hue="2"] > i {
+  --hue: var(--ps-teal);
+}
+.ps-key > span {
+  display: grid;
+  justify-items: start;
+  padding: 1.2em 1.4em;
+}
+.ps-key b {
+  font-size: 1.4em;
+}
+.ps-key small {
+  color: var(--ps-ink3);
+  font-size: 1em;
+  white-space: nowrap;
+}
+.ps-key em {
+  margin-top: 0.5em;
+  font-size: 2em;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.ps-key > span {
+  grid-template-rows: auto auto auto 1fr;
+}
+.ps-quota {
+  align-self: end;
+  overflow: hidden;
+  width: 100%;
+  height: 0.7em;
+  margin-bottom: 0.4em;
+  border-radius: 99em;
+  background: var(--ps-sunk);
+}
+.ps-quota i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ps-green);
+}
+/* 三处都是「自己管理 Key」：描一个就够，别满屏都是圈。 */
+.ps-tools::after,
+.ps-new::after {
+  display: none;
+}
+.ps-tools {
+  --r: 99em;
+  position: absolute;
+  top: 1.1em;
+  right: 1.2em;
+  width: 4.4em;
+  height: 2em;
+}
+.ps-tools > .ps-real {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  background: var(--ps-sunk);
+}
+.ps-tools i {
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: var(--ps-blue);
+}
+.ps-more {
+  height: 14.6em;
+}
+.ps-more > .ps-real {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.6em;
+  background: color-mix(in srgb, var(--ps-blue) 9%, transparent);
+  color: var(--ps-blue);
+  font-weight: 600;
+}
+.ps-more i {
+  display: grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  background: var(--ps-paper);
+  font-size: 1.9em;
+  font-style: normal;
+  line-height: 1;
+}
+.ps-more .ps-real span {
+  font-size: 1.15em;
+}
+
+/* 手机宽：少画几样，剩下的放大，字还看得清。 */
+@container (max-width: 30rem) {
+  .ps-in {
+    padding: 1.8em 1.8em 2.2em;
+    font-size: clamp(4.5px, 100cqw / 45, 15px);
+  }
+  .ps-tab[data-extra],
+  .ps-ticks {
+    display: none;
+  }
+  .ps-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .ps-service li {
+    grid-template-columns: 2.6em minmax(0, 1fr) 5em;
+  }
+  .ps-service > .ps-real {
+    padding-inline: 1.2em;
+  }
+  .ps-bot {
+    top: 4.2em;
+    right: 0.9em;
+    width: 5.6em;
+  }
+  .ps-cells i:nth-child(-n + 9) {
+    display: none;
+  }
+  .ps-tags {
+    gap: 1.2em;
+  }
+}
+
+/* 再窄（弹窗边上那一小幅），字缩成灰条，还是一眼认得出是哪一块。 */
+@container (max-width: 17.5rem) {
+  .ps-w {
+    border-radius: 99em;
+    background: linear-gradient(currentcolor, currentcolor) center / 100% 0.62em no-repeat;
+    -webkit-text-fill-color: transparent;
+    opacity: 0.28;
+  }
+  .ps-ghost > .ps-w {
+    background: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps * {
+    transition-duration: 0.01ms !important;
+  }
+}

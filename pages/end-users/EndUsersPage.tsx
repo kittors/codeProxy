@@ -60,6 +60,7 @@ import { EndUserCreatedSecretsModal } from "./components/EndUserCreatedSecretsMo
 import { EndUserCreateModal } from "./components/EndUserCreateModal";
 import { EndUserEditModal } from "./components/EndUserEditModal";
 import { EndUserKeysModal } from "./components/EndUserKeysModal";
+import { EndUserPortalAccessModal } from "./components/EndUserPortalAccessModal";
 import { EndUserResetHistoryModal } from "./components/EndUserResetHistoryModal";
 import {
   EndUserToolbar,
@@ -115,6 +116,7 @@ export function EndUsersPage() {
   const [resetQuotaError, setResetQuotaError] = useState("");
   const [generatedReset, setGeneratedReset] = useState("");
   const [deleteUser, setDeleteUser] = useState<EndUser | null>(null);
+  const [portalUser, setPortalUser] = useState<EndUser | null>(null);
   const [historyUser, setHistoryUser] = useState<EndUser | null>(null);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyEvents, setHistoryEvents] = useState<EndUserDailySpendingResetEvent[]>([]);
@@ -377,6 +379,7 @@ export function EndUsersPage() {
                 `/access/billing?tab=bindings&target_kind=end_user&target_id=${encodeURIComponent(user.id)}`,
               )
           : undefined,
+        onViewPortalAccess: capabilities.portalFeatures ? setPortalUser : undefined,
         onViewUsage: viewUsage,
         onManageKeys: (user) => {
           ensurePolicyOptions();
@@ -393,7 +396,7 @@ export function EndUsersPage() {
         onDelete: setDeleteUser,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [accessFreezes.byEndUser, busy, can, canWrite, ensurePolicyOptions, freezeEnabled, i18n.resolvedLanguage, masked, openEdit, openHistory, profileById, quotaColumnSizing, t, toggleFrozen, viewUsage],
+    [accessFreezes.byEndUser, busy, can, canWrite, capabilities.portalFeatures, ensurePolicyOptions, freezeEnabled, i18n.resolvedLanguage, masked, openEdit, openHistory, profileById, quotaColumnSizing, t, toggleFrozen, viewUsage],
   );
 
   const onCreate = async (event: FormEvent) => {
@@ -761,6 +764,7 @@ export function EndUsersPage() {
           })
         }
       />
+      <EndUserPortalAccessModal user={portalUser} can={can} onClose={() => setPortalUser(null)} />
       <EndUserResetHistoryModal
         open={historyUser !== null}
         onClose={() => setHistoryUser(null)}
