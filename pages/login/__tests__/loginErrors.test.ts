@@ -1,7 +1,11 @@
 import { describe, expect, test } from "vitest";
 import type { TFunction } from "i18next";
 import { ApiError } from "@code-proxy/api-client";
-import { describeLoginFailure, resolveLoginErrorMessage } from "../loginErrors";
+import {
+  describeLoginFailure,
+  describePasswordChangeFailure,
+  resolveLoginErrorMessage,
+} from "../loginErrors";
 
 const messages: Record<string, string> = {
   "login.error_invalid_credentials": "用户名或密码错误",
@@ -18,6 +22,7 @@ const messages: Record<string, string> = {
   "login.error_invalid": "登录失败",
   "login.error_rate_limited_seconds": "请 {{seconds}} 秒后重试",
   "login.error_rate_limited_minutes": "请 {{minutes}} 分钟后重试",
+  "identity_admin.current_password_wrong": "当前密码不对。",
   "identity_admin.password_missing_upper": "密码须包含至少一个大写字母。",
   "identity_admin.password_requirement": "至少 12 个字符。",
 };
@@ -223,5 +228,18 @@ describe("describeLoginFailure", () => {
     expect(describeLoginFailure(t, new TypeError("Failed to fetch"), { now })).toEqual({
       message: "网络失败",
     });
+  });
+});
+
+describe("describePasswordChangeFailure", () => {
+  const failed = (code: string) =>
+    new ApiError({ message: code, status: 401, payload: { error: { code, message: code } } });
+
+  test("talks about the current password, since there is no username on that form", () => {
+    expect(describePasswordChangeFailure(t, failed("invalid_credentials"))).toBe("当前密码不对。");
+  });
+
+  test("keeps the sign-in wording for everything else", () => {
+    expect(describePasswordChangeFailure(t, failed("account_locked"))).toBe("账号不可用");
   });
 });

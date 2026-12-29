@@ -6563,7 +6563,7 @@
     "initial_password_mode": "Initial password mode",
     "password_mode_auto": "Generate automatically",
     "password_mode_manual": "Set manually",
-    "username_hint": "Letters, digits, and . _ - @ only. Saved value is trimmed and lowercased.",
+    "username_hint": "Letters, digits, and . _ - @ only. Spaces around it are dropped; case does not matter when signing in.",
     "display_name_hint": "Display name shown in the UI, max 128 bytes.",
     "password_auto_hint": "Leave empty to let the server generate a strong password. It is shown only once after create.",
     "set_roles": "Set roles",

@@ -18,7 +18,6 @@ import { PermissionGate } from "@app/providers/PermissionGate";
 import { useAuth } from "@app/providers/AuthProvider";
 import { AccountProfileModal, useLoginAddress } from "@features/identity-rules";
 import { resolvePasswordApiError } from "@features/password-policy";
-import { normalizeUsername } from "@code-proxy/domain";
 import { CreateTenantModal, type CreateTenantForm } from "./CreateTenantModal";
 import { EditTenantModal, type EditTenantValues } from "./EditTenantModal";
 import {
@@ -293,7 +292,7 @@ export function TenantsPage() {
     if (success) {
       setCreateOpen(false);
       setHandover({
-        username: normalizeUsername(form.admin_username),
+        username: form.admin_username.trim(),
         password: form.admin_password,
       });
     }

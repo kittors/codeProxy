@@ -6526,7 +6526,7 @@
     "initial_password_mode": "初始密码方式",
     "password_mode_auto": "自动生成",
     "password_mode_manual": "手动设置",
-    "username_hint": "仅允许字母、数字及 . _ - @；保存时会去除首尾空格并转为小写。",
+    "username_hint": "仅允许字母、数字及 . _ - @；首尾空格会去掉，登录时不分大小写。",
     "display_name_hint": "用于界面展示的名称，最多 128 字节。",
     "password_auto_hint": "留空将由服务端生成强密码，创建成功后仅展示一次。",
     "set_roles": "设置角色",

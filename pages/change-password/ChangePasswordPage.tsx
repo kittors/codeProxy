@@ -15,6 +15,7 @@ import {
   useToast,
 } from "@code-proxy/ui";
 import { useAuth } from "@app/providers/AuthProvider";
+import { isWrongCurrentPassword } from "@features/identity-rules";
 import { resolvePasswordApiError, validatePasswordField } from "@features/password-policy";
 import { PasswordChecklist } from "./PasswordChecklist";
 
@@ -111,7 +112,11 @@ export function ChangePasswordPage() {
       notify({
         type: "error",
         message:
-          error instanceof Error ? error.message : t("identity_admin.password_change_failed"),
+          isWrongCurrentPassword(error)
+            ? t("identity_admin.current_password_wrong")
+            : error instanceof Error
+              ? error.message
+              : t("identity_admin.password_change_failed"),
       });
     } finally {
       setLoading(false);

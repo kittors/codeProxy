@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
+import { ApiClientError } from "@code-proxy/api-client";
 import { ChangePasswordPage } from "../ChangePasswordPage";
 
 const mocks = vi.hoisted(() => ({
@@ -97,6 +98,30 @@ describe("ChangePasswordPage", () => {
     renderPage();
     expect(screen.queryByRole("button", { name: "common.back" })).toBeNull();
     expect(screen.getByText("identity_admin.change_password_forced_hint")).toBeInTheDocument();
+  });
+
+  test("says the current password is wrong instead of repeating the server's login error", async () => {
+    mocks.changePassword.mockRejectedValue(
+      new ApiClientError({
+        message: "invalid username or password",
+        status: 401,
+        payload: { error: { code: "invalid_credentials", message: "invalid username or password" } },
+      }),
+    );
+    renderPage();
+    fireEvent.pointerDown(screen.getByLabelText("identity_admin.current_password"));
+    fireEvent.change(screen.getByLabelText("identity_admin.current_password"), {
+      target: { value: "not-the-password" },
+    });
+    fireEvent.change(newPasswordInput(), { target: { value: "Correct-Horse-1!" } });
+    fireEvent.change(confirmInput(), { target: { value: "Correct-Horse-1!" } });
+    fireEvent.submit(newPasswordInput().closest("form") as HTMLFormElement);
+
+    await waitFor(() =>
+      expect(mocks.notify).toHaveBeenCalledWith(
+        expect.objectContaining({ message: "identity_admin.current_password_wrong" }),
+      ),
+    );
   });
 
   test("still blocks a password that breaks the policy on submit", async () => {

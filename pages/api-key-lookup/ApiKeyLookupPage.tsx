@@ -10,7 +10,7 @@ import {
   type SavedPortalAccount,
 } from "@code-proxy/api-client";
 import type { LoginFailure } from "@features/login-lock";
-import { describeLoginFailure } from "../login/loginErrors";
+import { describeLoginFailure, describePasswordChangeFailure } from "../login/loginErrors";
 import { Button, Callout, GitHubRepoLink, Modal, SecretRevealModal, useToast } from "@code-proxy/ui";
 import { FileText, Gauge, Key, Layers, ShieldAlert, ShieldCheck, Wallet } from "@code-proxy/ui/icons";
 import { PortalAccessFreezes } from "@features/access-freeze";
@@ -581,7 +581,7 @@ export function ApiKeyLookupPage() {
   // Owns the session state the dialog has to update on success, so it stays on
   // the page rather than moving into the presentational modal.
   const submitPortalPasswordChange = useCallback(() => {
-    const describe = (err: unknown) => describeLoginFailure(t, err).message;
+    const describe = (err: unknown) => describePasswordChangeFailure(t, err);
 
     setPwdError(null);
     setPortalKeysBusy(true);

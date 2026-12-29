@@ -13,6 +13,7 @@ import {
   useFormValidation,
 } from "@code-proxy/ui";
 import { displayNameRules, usernameRules } from "./rules";
+import { isWrongCurrentPassword } from "./wrongPassword";
 
 const FORM_ID = "account-profile-form";
 
@@ -90,7 +91,7 @@ export function AccountProfileModal({
       const code = isApiClientError(error) ? extractApiErrorCode(error.payload) : "";
       if (code === "username_taken") {
         setFailure({ field: "username", text: t("identity_admin.username_taken") });
-      } else if (code === "invalid_credentials") {
+      } else if (isWrongCurrentPassword(error)) {
         setFailure({ field: "password", text: t("identity_admin.current_password_wrong") });
       } else if (code === "version_conflict") {
         setFailure({ text: t("identity_admin.account_changed_elsewhere") });

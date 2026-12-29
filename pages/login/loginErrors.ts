@@ -5,6 +5,7 @@ import {
   isApiClientError,
 } from "@code-proxy/api-client";
 import { isPasswordPolicyCode } from "@code-proxy/domain";
+import { isWrongCurrentPassword } from "@features/identity-rules/wrongPassword";
 import { normalizeLoginUsername, type LoginFailure } from "@features/login-lock";
 import { passwordPolicyMessage } from "@features/password-policy";
 
@@ -169,4 +170,11 @@ export function describeLoginFailure(
     failure.remainingAttempts = remaining;
   }
   return failure;
+}
+
+/** 改密码失败时的说明。当前密码填错用的也是登录那个错误码，但这里没有用户名可言，要另说。 */
+export function describePasswordChangeFailure(t: TFunction, error: unknown): string {
+  return isWrongCurrentPassword(error)
+    ? t("identity_admin.current_password_wrong")
+    : describeLoginFailure(t, error).message;
 }
