@@ -7008,7 +7008,7 @@
     "last_login_at": "Last sign-in {{time}}",
     "never_logged_in": "Never signed in",
     "set_password": "Set password",
-    "tenant_without_admin": "This tenant has no administrator. Switch to it and give someone the Tenant Administrator role on the Users page.",
+    "tenant_without_admin": "This tenant has no administrator. Switch to it and give someone the Tenant Administrator role under Admin Members.",
     "no_admin": "No administrator",
     "password_generate_desc": "The server generates a strong password and shows it once after you save.",
     "must_change_on_login": "Require a new password at next sign-in",

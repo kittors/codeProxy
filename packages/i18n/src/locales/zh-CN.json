@@ -6966,7 +6966,7 @@
     "last_login_at": "最后登录 {{time}}",
     "never_logged_in": "还没登录过",
     "set_password": "设置密码",
-    "tenant_without_admin": "这个租户没有管理员账号。切换到这个租户，在「用户管理」里给某个人「租户管理员」角色。",
+    "tenant_without_admin": "这个租户没有管理员账号。切换到这个租户，在「后台成员」里给某个人「租户管理员」角色。",
     "no_admin": "没有管理员",
     "password_generate_desc": "由服务器生成强密码，保存后只显示这一次。",
     "must_change_on_login": "下次登录时要求改密码",
