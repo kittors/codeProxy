@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   fetchPublicLogs: vi.fn(),
   fetchPublicUsageSummary: vi.fn(),
   fetchPublicChartData: vi.fn(),
+  fetchAnnouncements: vi.fn(),
   fetchServiceStatus: vi.fn(),
   apiKeyBillingApi: {
     overview: vi.fn(),
@@ -29,6 +30,10 @@ vi.mock("@features/portal-desk/data/publicUsageApi", () => ({
   fetchPublicLogs: mocks.fetchPublicLogs,
   fetchPublicUsageSummary: mocks.fetchPublicUsageSummary,
   fetchPublicChartData: mocks.fetchPublicChartData,
+}));
+
+vi.mock("@features/portal-desk/data/announcementsApi", () => ({
+  fetchAnnouncements: mocks.fetchAnnouncements,
 }));
 
 vi.mock("@features/portal-desk/data/serviceStatusApi", () => ({
@@ -65,6 +70,8 @@ describe("ApiKeyUsagePage", () => {
     });
     mocks.fetchServiceStatus.mockReset();
     mocks.fetchServiceStatus.mockResolvedValue(null);
+    // 旧后端没有公告接口：看服务状态里带的那条。
+    mocks.fetchAnnouncements.mockReset().mockResolvedValue(null);
     mocks.apiKeyBillingApi.overview.mockReset();
     mocks.apiKeyBillingApi.createOrder.mockReset();
     mocks.apiKeyBillingApi.listOrders.mockReset();
@@ -230,6 +237,25 @@ describe("ApiKeyUsagePage", () => {
     renderPage();
     expect(await screen.findByTestId("portal-service-notice")).toHaveTextContent("今晚 23:00 维护 10 分钟");
     expect(screen.getByTestId("portal-service-status")).toHaveTextContent("42%");
+  });
+
+  test("the announcements for this key replace the single notice of an older backend", async () => {
+    mocks.fetchServiceStatus.mockResolvedValue({ enabled: false, pools: false, notice: "Old notice" });
+    const item = { published_at: "2026-12-29T01:00:00Z", revision: "2026-12-29T01:00:00Z" };
+    mocks.fetchAnnouncements.mockResolvedValue([
+      { ...item, id: "1", title: "Maintenance", body: "From 23:00", level: "important" },
+      { ...item, id: "2", body: "For this key only", level: "normal" },
+    ]);
+    window.localStorage.setItem("apiKeyUsage.lastApiKey.v1", JSON.stringify({ apiKey: "sk-demo" }));
+    renderPage();
+    const letters = await screen.findAllByTestId("portal-service-notice");
+    expect(letters.map((letter) => letter.querySelector("p")!.textContent)).toEqual([
+      "Maintenance\nFrom 23:00",
+      "For this key only",
+    ]);
+    expect(mocks.fetchAnnouncements).toHaveBeenCalledWith(
+      expect.objectContaining({ apiKey: "sk-demo", portalAccount: false }),
+    );
   });
 
   test("restores the last API key from localStorage", async () => {

@@ -1,4 +1,5 @@
 import { useLayoutEffect, useSyncExternalStore } from "react";
+import "../styles/tokens.css";
 import "../styles/desk.css";
 import "../styles/controls.css";
 import "../styles/shared.css";
@@ -7,7 +8,7 @@ import "../styles/phone.css";
 let mounted = 0;
 
 /**
- * 页面挂着时给 <html> 加上 data-skin="desk"（样式见 styles/desk.css），离开时去掉。
+ * 页面挂着时给 <html> 加上 data-skin="desk"（样式见 styles/tokens.css、desk.css），离开时去掉。
  * 加在根上而不是页面容器上：弹窗、菜单都 portal 到 body，只有根上的变量它们才继承得到。
  * 两页互相跳转时新页先挂、旧页后卸，所以按引用计数，不会在切换那一刻闪回控制台外观。
  */

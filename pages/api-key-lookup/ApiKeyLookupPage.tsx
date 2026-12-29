@@ -831,7 +831,7 @@ export function ApiKeyLookupPage() {
 
   const readings = useMemo(() => buildQuotaReadings(summary?.limits, summary?.["quota-scopes"], readAt), [summary, readAt]);
   const publicSubject = publicSubjectOf(portalUser, queriedKey);
-  const { status, resets, periods, readNow } = usePublicPanels(publicSubject, portalUser ? portalGrants : undefined);
+  const { notices, status, resets, periods, readNow } = usePublicPanels(publicSubject, portalUser ? portalGrants : undefined);
 
   /** 不出声地把当前标签重读一遍，返回读成没有。后台每分钟的更新和下拉刷新都走它。 */
   const billingRef = useRef<{ refresh: () => Promise<boolean> } | null>(null);
@@ -953,7 +953,7 @@ export function ApiKeyLookupPage() {
                 </Callout>
               ) : null}
               {portalUser ? <PortalAccessFreezes enabled={portalCaps.accessFreezes} accountId={portalUser.id} /> : null}
-              {activeTab === "usage" || activeTab === "logs" ? <ServiceNotice status={status} unreadOnly={activeTab === "logs"} /> : null}
+              {activeTab === "usage" || activeTab === "logs" ? <ServiceNotice notices={notices} unreadOnly={activeTab === "logs"} /> : null}
             </div>
 
             {activeTab === "usage" ? (

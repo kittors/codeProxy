@@ -20,6 +20,7 @@ export { describeExpiry } from "./tank/expiry";
 export { FiguresCard } from "./figures/FiguresCard";
 export { todaySpend } from "./figures/todaySpend";
 export { ServiceNotice } from "./service/ServiceNotice";
+export type { Notice } from "./service/notices";
 export { ServicePanel } from "./service/ServicePanel";
 export { overallState } from "./service/serviceView";
 export { ResetPanel } from "./resets/ResetPanel";

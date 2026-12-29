@@ -395,7 +395,7 @@ export function ApiKeyUsagePage() {
   const readings = useMemo(() => buildQuotaReadings(summary?.limits, summary?.["quota-scopes"], now), [summary, now]);
   const spend = useMemo(() => todaySpend(summary, chartData, now), [summary, chartData, now]);
   const publicSubject = queriedKey && lastUpdatedAt !== null ? { apiKey: queriedKey, portal: false } : null;
-  const { status, resets, periods, readNow } = usePublicPanels(publicSubject);
+  const { notices, status, resets, periods, readNow } = usePublicPanels(publicSubject);
 
   // 一次都没查成功过（Key 无效、网络不通）就留在输入页，把原因说在那里；别进到一个空的结果页。
   const settled = Boolean(queriedKey) && lastUpdatedAt !== null && quotaReady;
@@ -491,7 +491,7 @@ export function ApiKeyUsagePage() {
               {t("portal_desk.key_disabled")}
             </Callout>
           ) : null}
-          <ServiceNotice status={status} unreadOnly={activeTab !== "usage"} />
+          <ServiceNotice notices={notices} unreadOnly={activeTab !== "usage"} />
           </div>
 
           {activeTab === "usage" ? (

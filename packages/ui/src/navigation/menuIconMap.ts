@@ -51,6 +51,7 @@ const LayersIcon = makeSatinMenuIcon("layers", "Layers");
 const LayoutDashboardIcon = makeSatinMenuIcon("layout-dashboard", "LayoutDashboard");
 const LayoutGridIcon = makeSatinMenuIcon("layout-grid", "LayoutGrid");
 const Link2Icon = makeSatinMenuIcon("link", "Link2");
+const MegaphoneIcon = makeSatinMenuIcon("volume-2", "Megaphone");
 const MenuGlyphIcon = makeSatinMenuIcon("menu", "Menu");
 const NetworkIcon = makeSatinMenuIcon("workflow", "Network");
 const ScrollTextIcon = makeSatinMenuIcon("clipboard", "ScrollText");
@@ -88,6 +89,7 @@ const ICON_MAP: Record<string, MenuIconComponent> = {
   "layout-dashboard": LayoutDashboardIcon,
   "layout-grid": LayoutGridIcon,
   link: Link2Icon,
+  megaphone: MegaphoneIcon,
   menu: MenuGlyphIcon,
   network: NetworkIcon,
   "scroll-text": ScrollTextIcon,

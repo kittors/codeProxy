@@ -202,6 +202,8 @@ export type * from "./endpoints/privacy-masking";
 export { privacyMaskingPortalApi } from "./endpoints/privacy-masking-portal";
 export type * from "./endpoints/privacy-masking-portal";
 export type * from "./endpoints/alerts";
+export { announcementsApi } from "./endpoints/announcements";
+export type * from "./endpoints/announcements";
 export { serviceStatusSettingsApi } from "./endpoints/service-status";
 export type * from "./endpoints/service-status";
 export { quotaResetsApi } from "./endpoints/quota-resets";

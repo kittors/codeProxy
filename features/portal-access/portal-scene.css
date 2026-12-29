@@ -1,7 +1,7 @@
 /*
  * 「用户看到的门户」小画面（PortalScene）。
  *
- * 颜色取自门户自己的一套（features/portal-desk/styles/desk.css 的 --dk-*）。那套只在门户页挂着时
+ * 颜色取自门户自己的一套（features/portal-desk/styles/tokens.css 的 --dk-*）。那套只在门户页挂着时
  * 写在根上，后台页面拿不到，所以这里留一份要用的几个。尺寸全部用 em：画面多宽，字和块就多大。
  */
 

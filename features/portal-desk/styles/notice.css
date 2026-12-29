@@ -1,13 +1,39 @@
 /* 公告：一封信。没看过时摊开，点「知道了」折成一行。 */
 
+.dk-letters {
+  display: grid;
+  gap: 0.5rem;
+  outline: none;
+}
+/* 其余几条：一行小字，不跟信抢。 */
+.dk-letters-more {
+  justify-self: start;
+  min-height: 1.75rem;
+  margin-left: 0.5rem;
+  padding-inline: 0.75rem;
+  border-radius: var(--dk-r-pill);
+  color: var(--dk-ink3);
+  font-size: 0.8125rem;
+  transition:
+    color 0.18s ease,
+    background-color 0.18s ease;
+}
+.dk-letters-more:hover {
+  background: var(--dk-hover);
+  color: var(--dk-ink);
+}
+
 .dk-letter {
+  --tone: var(--dk-violet);
+  --tone-ink: var(--dk-violet-ink);
+  --tone-soft: var(--dk-violet-soft);
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.875rem;
   padding: 0.875rem 1.25rem;
   border-radius: var(--dk-r-block);
-  background: var(--dk-violet-soft);
+  background: var(--tone-soft);
   color: var(--dk-ink);
   font-size: 0.9375rem;
   font-weight: 500;
@@ -18,6 +44,12 @@
     background-color 0.3s ease;
   animation: dk-letter-in 0.5s var(--dk-spring) backwards;
 }
+/* 重要的：琥珀色，一眼分得出来，又不像出了故障。 */
+.dk-letter[data-important] {
+  --tone: var(--dk-amber);
+  --tone-ink: var(--dk-amber-ink);
+  --tone-soft: var(--dk-amber-soft);
+}
 @keyframes dk-letter-in {
   from {
     opacity: 0;
@@ -27,7 +59,7 @@
 .dk-letter svg {
   width: 2rem;
   fill: var(--dk-paper);
-  stroke: var(--dk-violet);
+  stroke: var(--tone);
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -44,6 +76,9 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 4;
 }
+.dk-letter strong {
+  font-weight: 700;
+}
 .dk-letter-end {
   display: flex;
   align-items: center;
@@ -52,7 +87,7 @@
 }
 .dk-letter time {
   margin-right: 0.5rem;
-  color: var(--dk-violet-ink);
+  color: var(--tone-ink);
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -61,7 +96,7 @@
   min-height: 2rem;
   padding-inline: 0.75rem;
   border-radius: var(--dk-r-pill);
-  color: var(--dk-violet-ink);
+  color: var(--tone-ink);
   font-size: 0.8125rem;
   font-weight: 600;
   white-space: nowrap;
@@ -70,7 +105,7 @@
     scale 0.35s var(--dk-spring);
 }
 .dk-letter button:hover {
-  background: color-mix(in srgb, var(--dk-violet) 12%, transparent);
+  background: color-mix(in srgb, var(--tone) 12%, transparent);
 }
 .dk-letter button:active {
   scale: 0.95;
@@ -79,7 +114,7 @@
   background: var(--dk-paper);
 }
 .dk-letter button[data-main]:hover {
-  background: color-mix(in srgb, var(--dk-violet) 10%, var(--dk-paper));
+  background: color-mix(in srgb, var(--tone) 10%, var(--dk-paper));
 }
 
 /* 长的：信封和按钮一直跟着第一行，展开收起时不跳。 */
@@ -146,4 +181,15 @@
   .dk-letter[data-read]:not([data-open]) time {
     display: none;
   }
+}
+
+/* 后台写公告时的预览：垫一块门户的底色，边写边变，不要入场动作。 */
+.dk-letter-preview {
+  padding: 0.75rem;
+  border-radius: 1rem;
+  background: var(--dk-page);
+  box-shadow: inset 0 0 0 1px var(--dk-line);
+}
+.dk-letter-preview .dk-letter {
+  animation: none;
 }
