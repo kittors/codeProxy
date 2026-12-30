@@ -44,7 +44,7 @@ export function RateWindows({
 
   return (
     <div className="mt-3 rounded-xl bg-sn-subtle p-3">
-      <ol className="space-y-2.5">
+      <ol className="space-y-2">
         {value.map((item, index) => {
           const position = index + 1;
           const issue = issues[`${issuePrefix}.windows.${item.key}`];
@@ -135,7 +135,7 @@ export function RateWindows({
           );
         })}
       </ol>
-      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <Button
           size="xs"
           variant="ghost"
