@@ -1,9 +1,10 @@
 import { useState, type ReactElement } from "react";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import i18n from "@code-proxy/i18n";
 import type { Pricing } from "@code-proxy/api-client";
+import { forgetBillingClock, rememberBillingClock } from "@code-proxy/api-client";
 import {
   draftToPricing,
   foldPricing,
@@ -75,11 +76,12 @@ describe("the pricing draft", () => {
   test("says what is wrong, entry by entry", () => {
     const bad: PricingDraft = {
       rate: "abc",
+      windows: [],
       rates: [
-        { key: "none", id: "", models: [], rate: "1" },
-        { key: "star", id: "", models: ["*"], rate: "1" },
-        { key: "one", id: "", models: ["GPT-5"], rate: "-1" },
-        { key: "two", id: "", models: ["gpt-5"], rate: "1" },
+        { key: "none", id: "", models: [], rate: "1", windows: [] },
+        { key: "star", id: "", models: ["*"], rate: "1", windows: [] },
+        { key: "one", id: "", models: ["GPT-5"], rate: "-1", windows: [] },
+        { key: "two", id: "", models: ["gpt-5"], rate: "1", windows: [] },
       ],
     };
     const keys = Object.entries(validatePricingDraft(bad)).map(([path, issue]) => [path, issue.key]);
@@ -95,6 +97,7 @@ describe("the pricing draft", () => {
 });
 
 describe("PricingEditor", () => {
+  afterEach(forgetBillingClock);
   beforeEach(async () => {
     await i18n.changeLanguage("en");
   });
@@ -157,6 +160,42 @@ describe("PricingEditor", () => {
     await user.click(within(row).getByRole("button", { name: "Remove rate 1" }));
     expect(onChange).toHaveBeenLastCalledWith({ rate: 0.6 });
   });
+
+  test("a rate can depend on the hour, and a whole kind of model can have one", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<Harness />);
+    // 旧后端会静默丢掉时段和一整类模型，所以都不给。
+    expect(screen.queryByRole("button", { name: "Rates by time for all models" })).toBeNull();
+    unmount();
+
+    rememberBillingClock({ "rate-schedules": true, "rate-utc-offset-minutes": 480 });
+    render(<Harness base={{ label: "this user", pricing: { rate: 0.8 } }} />);
+    await user.click(screen.getByRole("button", { name: "Rates by time for all models" }));
+    // 平时的倍率没填，先写上正在用的那个：分时段要有它。
+    expect(screen.getByRole("textbox", { name: "Rate for all models" })).toHaveValue("0.8");
+    const first = screen.getByRole("listitem", { name: "Time 1" });
+    await user.type(within(first).getByRole("textbox", { name: "Rate of time 1" }), "1.2");
+    await user.click(within(first).getByRole("combobox", { name: "Days of time 1" }));
+    await user.click(await screen.findByRole("option", { name: "Weekdays" }));
+    expect(onChange).toHaveBeenLastCalledWith({
+      rate: 0.8,
+      schedule: [{ days: [1, 2, 3, 4, 5], from: "09:00", to: "18:00", rate: 1.2 }],
+    });
+    expect(screen.getByRole("figure", { name: /The rate at every hour of the week/ })).toBeInTheDocument();
+    expect(screen.getByText(/\(UTC\+8\)/)).toBeInTheDocument();
+    await user.click(within(first).getByRole("button", { name: "Remove time 1" }));
+
+    await user.click(screen.getByRole("button", { name: "Add" }));
+    await user.click(screen.getByRole("combobox", { name: "Models of rate 1" }));
+    // 只列目录里有的那几家。
+    expect(screen.queryByRole("option", { name: "All Gemini models" })).toBeNull();
+    await user.click(screen.getByRole("option", { name: "All Claude models" }));
+    await user.type(screen.getByRole("textbox", { name: "Value of rate 1" }), "2");
+    expect(onChange).toHaveBeenLastCalledWith({
+      rate: 0.8,
+      "model-rates": [{ id: "", models: ["series:claude"], rate: 2 }],
+    });
+  });
 });
 
 test("the tag is only there when something is not at cost, or it is somebody's own", async () => {
@@ -169,6 +208,9 @@ test("the tag is only there when something is not at cost, or it is somebody's o
   expect(screen.getByText("0.6x")).toBeInTheDocument();
   rerender(<RateTag pricing={{ "model-rates": [{ id: "c", models: ["claude-*"], rate: 2 }] }} />);
   expect(screen.getByText("Per-model rates")).toBeInTheDocument();
+  // 分时段的写此刻的，不是平时的。
+  rerender(<RateTag pricing={{ rate: 1, schedule: [{ from: "00:00", to: "24:00", rate: 0.3 }] }} />);
+  expect(screen.getByText("0.3x")).toBeInTheDocument();
 });
 
 describe("what the editor's sidebar says next to a section", () => {

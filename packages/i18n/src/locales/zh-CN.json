@@ -10279,7 +10279,8 @@
       "no_match_hint": "换个关键词，或者看看其他厂商。",
       "need_key": "先要有一把 Key",
       "need_key_hint": "模型列表按 Key 查询。用量和请求记录不受影响。",
-      "go_keys": "去新建"
+      "go_keys": "去新建",
+      "rate_next": "{{time}} 起 {{rate}} 倍"
     },
     "figures": {
       "today-usage": "今天用了",
@@ -10371,7 +10372,50 @@
     "source_template": "额度模板",
     "own_hint": "这把 Key 单独设的倍率，点一下修改",
     "follow_hint": "跟随用户的倍率，点一下给这把 Key 单独设",
-    "edit_for": "设置「{{name}}」的计费倍率"
+    "edit_for": "设置「{{name}}」的计费倍率",
+    "by_time": "分时段",
+    "by_time_all": "所有模型的倍率分时段",
+    "by_time_row": "第 {{index}} 条的倍率分时段",
+    "by_time_mark": "（分时段）",
+    "by_model_desc_groups": "写在这里的用自己的倍率，其余的用上面那个。可以选一家的全部模型、能生图这类模型，也可以写 claude-opus-* 这样的一批。写得越具体越优先。",
+    "series": "{{name}} 全部模型",
+    "tag": {
+      "vision": "能看图的模型",
+      "image": "生图模型",
+      "video": "生视频模型",
+      "audio": "语音模型"
+    },
+    "window": "第 {{index}} 段时间",
+    "window_days": "第 {{index}} 段是哪几天",
+    "window_from": "第 {{index}} 段从几点",
+    "window_to": "第 {{index}} 段到几点",
+    "window_rate": "第 {{index}} 段的倍率",
+    "window_remove": "删除第 {{index}} 段",
+    "window_until": "到",
+    "window_add": "再加一段",
+    "window_zone": "钟点按服务器的时区算（{{zone}}）",
+    "window_row": "{{days}} {{from}}–{{to}}：{{rate}} 倍",
+    "days": {
+      "every": "每天",
+      "workdays": "工作日",
+      "weekend": "周末",
+      "some": "选几天"
+    },
+    "day_short": {
+      "1": "一",
+      "2": "二",
+      "3": "三",
+      "4": "四",
+      "5": "五",
+      "6": "六",
+      "7": "日"
+    },
+    "week_label": "一周里每个钟点的倍率，现在是 {{rate}} 倍",
+    "now": "现在是 {{rate}} 倍，没画颜色的时间按平时的算。",
+    "issue_time": "请填 09:00 这样的时间",
+    "issue_no_length": "开始和结束不能一样",
+    "issue_overlap": "和第 {{index}} 段重叠了",
+    "issue_unknown_group": "不认得这一类模型，请从列表里选"
   },
   "portal_subject": {
     "title": "{{name}} 的门户设置",

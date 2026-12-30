@@ -42,13 +42,23 @@ function Price({ label, amount }: { label: string; amount: number }) {
   );
 }
 
-/** 按几倍算：便宜了、贵了、按原价，颜色各不一样。 */
-function Rate({ value }: { value: number }) {
-  const { t } = useTranslation();
+/** 今天就变的只写钟点，隔天的带上星期。 */
+const whenText = (at: number, locale: string) => {
+  const date = new Date(at);
+  const today = date.toDateString() === new Date().toDateString();
+  return date.toLocaleString(locale, { ...(today ? {} : { weekday: "short" }), hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+};
+
+/** 按几倍算：便宜了、贵了、按原价，颜色各不一样；分时段的写下次什么时候变成多少。 */
+function Rate({ value, next }: { value: number; next?: PublicModelItem["rateNext"] }) {
+  const { t, i18n } = useTranslation();
   return (
     <span role="cell" className="dk-price dk-rate" data-rate={value < 1 ? "less" : value > 1 ? "more" : undefined}>
       <span className="dk-cap">{t("portal_desk.models.rate")}</span>
       <span>{t("billing_rate.value", { rate: value })}</span>
+      {next ? (
+        <small>{t("portal_desk.models.rate_next", { time: whenText(next.at, i18n.language), rate: next.rate })}</small>
+      ) : null}
     </span>
   );
 }
@@ -104,7 +114,7 @@ function ModelRow({ model, rated }: { model: PublicModelItem; rated: boolean }) 
           </p>
         ) : null}
       </div>
-      {model.rate === undefined ? null : <Rate value={model.rate} />}
+      {model.rate === undefined ? null : <Rate value={model.rate} next={model.rateNext} />}
       {!hasModelPricing(pricing) ? (
         <span role="cell" className="dk-price dk-price-wide" data-none="" data-whole={rated && model.rate === undefined ? "" : undefined}>
           {t("portal_desk.models.no_price")}
@@ -211,7 +221,7 @@ export function PortalModels({ source: { models, loading, error, refresh } }: { 
       {loading && models.length === 0 ? (
         <SectionLoader text={t("model_plaza.loading")} />
       ) : groups.length > 0 ? (
-        <div role="table" aria-label={t("portal_desk.nav.models")} className="dk-menu" data-rated={rated ? "" : undefined} data-testid="apikey-lookup-model-grid">
+        <div role="table" aria-label={t("portal_desk.nav.models")} className="dk-menu" data-rated={rated ? "" : undefined} data-changes={models.some((model) => model.rateNext) ? "" : undefined} data-testid="apikey-lookup-model-grid">
           {groups.map((group) => (
             <div role="rowgroup" key={group.key} className="dk-card dk-branded dk-menu-group" style={vendorTint(group.key)}>
               <div role="row" className="dk-menu-row dk-menu-head">

@@ -208,6 +208,13 @@ export { keyTemplatesApi } from "./endpoints/key-templates";
 export type * from "./endpoints/key-templates";
 export { serviceStatusSettingsApi } from "./endpoints/service-status";
 export type * from "./endpoints/service-status";
+export {
+  billingClockNow,
+  billingClockZone,
+  forgetBillingClock,
+  rememberBillingClock,
+  supportsRateSchedules,
+} from "./client/billing-clock";
 export { quotaGrantsApi } from "./endpoints/quota-grants";
 export type * from "./endpoints/quota-grants";
 export { quotaResetsApi } from "./endpoints/quota-resets";

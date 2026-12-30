@@ -28,6 +28,8 @@ export type PublicModelItem = {
   pricing: ModelPricing;
   /** 按几倍算；没定价的、旧后端没说的不带。 */
   rate?: number;
+  /** 倍率分时段的：什么时候（毫秒时间戳）变成多少。 */
+  rateNext?: { rate: number; at: number };
   inputModalities: string[];
   outputModalities: string[];
   supportsVision: boolean;
@@ -53,6 +55,8 @@ export const normalizePublicModelItem = (item: unknown): PublicModelItem | null 
     item.output_modalities ?? item.outputModalities,
   );
   const rate = isRecord(item.pricing) ? item.pricing.billing_rate : undefined;
+  const next = isRecord(item.pricing) ? item.pricing.billing_rate_next : undefined;
+  const nextAt = isRecord(next) ? Date.parse(String(next.at)) : Number.NaN;
   const explicitVision = item.supports_vision ?? item.supportsVision;
   const supportsVision =
     typeof explicitVision === "boolean"
@@ -65,6 +69,9 @@ export const normalizePublicModelItem = (item: unknown): PublicModelItem | null 
     ownedBy: String(item.owned_by ?? item.ownedBy ?? "").trim(),
     pricing: isRecord(item.pricing) ? normalizeModelPricing(item) : emptyModelPricing(),
     ...(typeof rate === "number" && rate >= 0 ? { rate } : {}),
+    ...(isRecord(next) && typeof next.rate === "number" && Number.isFinite(nextAt)
+      ? { rateNext: { rate: next.rate, at: nextAt } }
+      : {}),
     inputModalities,
     outputModalities,
     supportsVision,

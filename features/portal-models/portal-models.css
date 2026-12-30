@@ -111,6 +111,9 @@
 .dk-menu[data-rated] .dk-menu-row {
   grid-template-columns: minmax(0, 1fr) 4.5rem repeat(3, 6rem);
 }
+.dk-menu[data-changes] .dk-menu-row {
+  grid-template-columns: minmax(0, 1fr) 8rem repeat(3, 5.5rem);
+}
 .dk-menu-row:not(.dk-menu-head):hover {
   background: color-mix(in srgb, var(--brand) 6%, transparent);
 }
@@ -233,7 +236,7 @@
   display: none;
 }
 /* 倍率不是价钱：放进小色块里，和右边的数字分开。 */
-.dk-rate > span:last-child {
+.dk-rate > span:not(.dk-cap) {
   display: inline-block;
   padding-inline: 0.5rem;
   border-radius: 999px;
@@ -243,11 +246,19 @@
   font-weight: 600;
   white-space: nowrap;
 }
-.dk-rate[data-rate="less"] > span:last-child {
+.dk-rate[data-rate="less"] > span:not(.dk-cap) {
   background: var(--dk-green-soft);
   color: var(--dk-green-ink);
 }
-.dk-rate[data-rate="more"] > span:last-child {
+.dk-rate > small {
+  display: block;
+  white-space: nowrap;
+  color: var(--dk-ink3);
+  font-size: calc(0.75rem * var(--sn-pref-text-scale, 1));
+  font-weight: 400;
+  line-height: calc(1.125rem * var(--sn-pref-text-scale, 1));
+}
+.dk-rate[data-rate="more"] > span:not(.dk-cap) {
   background: var(--dk-amber-soft);
   color: var(--dk-amber-ink);
 }
@@ -289,6 +300,9 @@
   .dk-menu[data-rated] .dk-menu-row {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+  .dk-menu[data-changes] .dk-menu-row {
+    grid-template-columns: minmax(7rem, 1.4fr) repeat(3, minmax(0, 1fr));
+  }
   .dk-menu-row {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.5rem 1rem;
@@ -301,7 +315,7 @@
   .dk-price {
     text-align: left;
   }
-  .dk-rate > span:last-child {
+  .dk-rate > span:not(.dk-cap) {
     margin-left: -0.125rem;
   }
   .dk-price .dk-cap {

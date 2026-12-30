@@ -5,6 +5,8 @@ import { fetchAvailableModels, type PublicModelItem } from "@features/portal-des
 import { readStoredModelsCache, samePublicModelArray, writeStoredModelsCache } from "./modelsCache";
 
 const NONE: PublicModelItem[] = [];
+/** 再远的不用等：页面不会开那么久，定时器也有上限。 */
+const MAX_WAIT = 24 * 60 * 60 * 1000;
 
 export interface PublicModels {
   models: PublicModelItem[];
@@ -54,5 +56,15 @@ export function usePublicModels(apiKey: string, active: boolean): PublicModels {
     if (active && key) void refresh();
   }, [active, key, refresh]);
 
-  return { models: held.key === key ? held.models : NONE, loading, error, refresh };
+  const models = held.key === key ? held.models : NONE;
+  // 倍率到点就变：开着这一页的人不用自己刷新。晚两秒再问，免得正好踩在变之前那一刻。
+  const changesAt = Math.min(...models.map((model) => model.rateNext?.at ?? Infinity));
+  useEffect(() => {
+    const wait = changesAt - Date.now() + 2000;
+    if (!active || !(wait > 0 && wait < MAX_WAIT)) return;
+    const timer = window.setTimeout(() => void refresh({ quiet: true }), wait);
+    return () => window.clearTimeout(timer);
+  }, [active, changesAt, refresh]);
+
+  return { models, loading, error, refresh };
 }
