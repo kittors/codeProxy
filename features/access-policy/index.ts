@@ -89,4 +89,7 @@ export type { KeyPolicyValue } from "./components/KeyPolicyModal";
 export { describeCell, summarizePolicy } from "./model/policySummary";
 export { ProfilePicker } from "./components/ProfilePicker";
 export type { PickableProfile } from "./components/ProfilePicker";
+export { WithAddQuota } from "./components/AddQuotaButton";
+export { QuotaGrantModal } from "./components/QuotaGrantModal";
+export type { QuotaGrantTarget } from "./components/QuotaGrantModal";
 export { formatAccessPolicyError } from "./model/policyErrors";

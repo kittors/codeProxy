@@ -12,7 +12,6 @@ import {
   type EndUser,
   type EndUserDailySpendingResetEvent,
   type EndUserUpdateBody,
-  type QuotaResetPeriod,
 } from "@code-proxy/api-client";
 import {
   Button,
@@ -39,15 +38,10 @@ import {
   useAccessFreezeOverview,
   type AccessFreezeSubjectRef,
 } from "@features/access-freeze";
-import {
-  describeWindowParts,
-  formatAccessPolicyError,
-  measureQuotaColumnWidths,
-  resettableWindows,
-} from "@features/access-policy";
+import { formatAccessPolicyError, measureQuotaColumnWidths } from "@features/access-policy";
 import { useApiKeyPermissionOptions } from "@features/api-key-restrictions";
 import { resolvePasswordApiError } from "@features/password-policy";
-import { PeriodQuotaResetModal, formatQuotaValidationError } from "@features/period-spending";
+import { formatQuotaValidationError } from "@features/period-spending";
 import { SubjectPortalAccessModal, type PortalSubject } from "@features/portal-access";
 import { ApiKeyUsageDialogs } from "../api-keys/components/ApiKeyUsageDialogs";
 import { useApiKeyUsageView } from "../api-keys/hooks/useApiKeyUsageView";
@@ -62,6 +56,7 @@ import { EndUserCreatedSecretsModal } from "./components/EndUserCreatedSecretsMo
 import { EndUserCreateModal } from "./components/EndUserCreateModal";
 import { EndUserEditModal } from "./components/EndUserEditModal";
 import { EndUserKeysModal } from "./components/EndUserKeysModal";
+import { EndUserQuotaDialogs, type EndUserQuotaRequest } from "./components/EndUserQuotaDialogs";
 import { EndUserResetHistoryModal } from "./components/EndUserResetHistoryModal";
 import {
   EndUserToolbar,
@@ -114,8 +109,7 @@ export function EndUsersPage() {
   const [keysUser, setKeysUser] = useState<EndUser | null>(null);
   const [bindOpen, setBindOpen] = useState(false);
   const [resetUser, setResetUser] = useState<EndUser | null>(null);
-  const [resetQuotaUser, setResetQuotaUser] = useState<EndUser | null>(null);
-  const [resetQuotaError, setResetQuotaError] = useState("");
+  const [quotaRequest, setQuotaRequest] = useState<EndUserQuotaRequest | null>(null);
   const [generatedReset, setGeneratedReset] = useState("");
   const [deleteUser, setDeleteUser] = useState<EndUser | null>(null);
   const [portalSubject, setPortalSubject] = useState<PortalSubject | null>(null);
@@ -382,16 +376,15 @@ export function EndUsersPage() {
         },
         onEdit: openEdit,
         onToggleFrozen: (user) => void toggleFrozen(user),
-        onResetQuota: (user) => {
-          setResetQuotaError("");
-          setResetQuotaUser(user);
-        },
+        onAddQuota:
+          canWrite && capabilities.quotaGrants ? (user) => setQuotaRequest({ action: "add", user }) : undefined,
+        onResetQuota: (user) => setQuotaRequest({ action: "reset", user }),
         onViewResetHistory: (user) => void openHistory(user),
         onResetPassword: setResetUser,
         onDelete: setDeleteUser,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [accessFreezes.byEndUser, busy, can, canWrite, capabilities.portalFeatures, ensurePolicyOptions, freezeEnabled, i18n.resolvedLanguage, masked, openEdit, openHistory, profileById, quotaColumnSizing, t, toggleFrozen, viewUsage],
+    [accessFreezes.byEndUser, busy, can, canWrite, capabilities.portalFeatures, capabilities.quotaGrants, ensurePolicyOptions, freezeEnabled, i18n.resolvedLanguage, masked, openEdit, openHistory, profileById, quotaColumnSizing, t, toggleFrozen, viewUsage],
   );
 
   const onCreate = async (event: FormEvent) => {
@@ -469,22 +462,6 @@ export function EndUsersPage() {
     }
   };
 
-  const onResetQuota = async (periods: QuotaResetPeriod[]) => {
-    if (!resetQuotaUser || periods.length === 0) return;
-    setBusy(true);
-    setResetQuotaError("");
-    try {
-      await endUsersApi.resetPeriodSpending(resetQuotaUser.id, periods);
-      notify({ type: "success", message: t("end_users.reset_period_spending_success") });
-      setResetQuotaUser(null);
-      await load();
-    } catch (err) {
-      setResetQuotaError(errorMessage(err, t("end_users.reset_period_spending_failed")));
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const runConfirmed = async (action: () => Promise<void>) => {
     setBusy(true);
     try {
@@ -496,10 +473,6 @@ export function EndUsersPage() {
       setBusy(false);
     }
   };
-
-  const resetWindows = resetQuotaUser
-    ? resettableWindows(effectiveQuotaLimits(resetQuotaUser), resetQuotaUser["model-rules"], resetQuotaUser["quota-usage"])
-    : [];
 
   const hasFreezes = freezeEnabled && accessFreezes.freezes.length > 0;
   const viewSwitch =
@@ -684,7 +657,9 @@ export function EndUsersPage() {
       />
 
       <EndUserKeysModal
-        user={keysUser}
+        // 在里面加了额度以后列表会重读，弹窗里的账号额度也要跟着变。
+        user={keysUser && (users.find((user) => user.id === keysUser.id) ?? keysUser)}
+        onAccountChanged={load}
         catalog={catalog}
         canWrite={canWrite || can("api_keys.write")}
         canReveal={can("api_keys.reveal")}
@@ -734,23 +709,7 @@ export function EndUsersPage() {
           })
         }
       />
-      <PeriodQuotaResetModal
-        open={Boolean(resetQuotaUser)}
-        scope="account"
-        subjectName={resetQuotaUser ? endUserLabel(resetQuotaUser) : ""}
-        configuredLimits={resetQuotaUser?.["period-spending-limits"]}
-        periodSpendingItems={resetQuotaUser?.["period-spending"]}
-        lifetimeLimit={resetQuotaUser?.["spending-limit"]}
-        windows={
-          capabilities.accessPolicy
-            ? resetWindows.map((item) => ({ period: item.window, description: describeWindowParts(t, item.parts) }))
-            : undefined
-        }
-        busy={busy}
-        error={resetQuotaError}
-        onClose={() => setResetQuotaUser(null)}
-        onConfirm={(periods) => void onResetQuota(periods)}
-      />
+      <EndUserQuotaDialogs request={quotaRequest} capabilities={capabilities} onRequest={setQuotaRequest} onDone={load} />
       <EndUserDeleteModal
         user={deleteUser}
         busy={busy}

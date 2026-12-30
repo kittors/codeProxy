@@ -31,6 +31,7 @@ const FULL: AccessPolicyCapabilities = {
   portalFeatures: false,
   billingRates: false,
   portalSubjects: false,
+  quotaGrants: false,
 };
 
 const alice: EndUser = normalizeEndUser({
@@ -303,6 +304,72 @@ describe("end-user dialogs", () => {
     expect(body["model-routes"]).toEqual([]);
     expect(body["allowed-models"]).toEqual([]);
     expect(body["rpm-limit"]).toBe(120);
+  });
+
+  describe("edit: totals of one's own beside a template", () => {
+    const GRANTS = { ...FULL, billingRates: true, quotaGrants: true };
+    const giving = {
+      ...standard,
+      "quota-limits": { ...standardLimits, requests: { ...standardLimits.requests, lifetime: 1000 } },
+    };
+    // 模板给 1,000 次，另外多给过 200 次；接口回的是合起来的 1,200。
+    const bound = normalizeEndUser({
+      ...alice,
+      "permission-profile-id": "standard",
+      "quota-limits": { ...giving["quota-limits"], requests: { ...standardLimits.requests, lifetime: 1200 } },
+      "bonus-quota": { requests: 200 },
+    });
+    const cell = (dialog: HTMLElement, name: string) => within(dialog).getByRole("textbox", { name });
+
+    test("are what is typed, and add to what the template gives", async () => {
+      const onSubmit = vi.fn();
+      const dialog = renderEditor({ user: bound, capabilities: GRANTS, profiles: [giving], onSubmit });
+      await openSection(dialog, "Quota");
+      expect(cell(dialog, "Requests · Total")).toHaveValue("200");
+      expect(cell(dialog, "Tokens · Total")).toHaveValue("");
+      expect(within(dialog).queryByRole("textbox", { name: "Requests · Weekly" })).toBeNull();
+      expect(
+        within(dialog).getByText("Total for Requests: 1,000 from the template plus 200 for this user, 1,200 in all."),
+      ).toBeInTheDocument();
+      await userEvent.clear(cell(dialog, "Requests · Total"));
+      await userEvent.type(cell(dialog, "Tokens · Total"), "5M");
+      await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+      expect(onSubmit).toHaveBeenCalledWith({ "bonus-quota": { requests: 0, tokens: 5_000_000 } });
+    });
+
+    test("are kept with the template's when the user is set individually, and come back with the template", async () => {
+      const onSubmit = vi.fn();
+      const dialog = renderEditor({ user: bound, capabilities: GRANTS, profiles: [giving], onSubmit });
+      await openSection(dialog, "Quota source");
+      await userEvent.click(within(dialog).getByRole("radio", { name: /Set individually/ }));
+      await openSection(dialog, "Quota");
+      expect(cell(dialog, "Requests · Total")).toHaveValue("1200");
+      await openSection(dialog, "Quota source");
+      await userEvent.click(within(dialog).getByRole("radio", { name: /Use a quota template/ }));
+      await openSection(dialog, "Quota");
+      expect(cell(dialog, "Requests · Total")).toHaveValue("200");
+      await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+      expect(onSubmit).toHaveBeenCalledWith({});
+    });
+
+    test("a total typed for a user without a template is not taken along to one", async () => {
+      const own = normalizeEndUser({
+        ...alice,
+        "quota-limits": { ...emptyQuotaMatrix(), requests: { ...emptyQuotaMatrix().requests, lifetime: 500 } },
+      });
+      const onSubmit = vi.fn();
+      const dialog = renderEditor({ user: own, capabilities: GRANTS, profiles: [giving], onSubmit });
+      await openSection(dialog, "Quota source");
+      await userEvent.click(within(dialog).getByRole("radio", { name: /Use a quota template/ }));
+      await openSection(dialog, "Quota");
+      expect(cell(dialog, "Requests · Total")).toHaveValue("");
+      await openSection(dialog, "Quota source");
+      await userEvent.click(within(dialog).getByRole("radio", { name: /Set individually/ }));
+      await openSection(dialog, "Quota");
+      expect(cell(dialog, "Requests · Total")).toHaveValue("500");
+      await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+      expect(onSubmit).toHaveBeenCalledWith({});
+    });
   });
 
   describe("edit: the billing rate", () => {

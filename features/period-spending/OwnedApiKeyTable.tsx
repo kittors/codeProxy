@@ -145,8 +145,8 @@ const buildOwnedApiKeyColumns = ({
     id: "quota",
     header: quotaLabel ?? t("quota.period_spending_column"),
     // 宽屏下按权重 2 吸收剩余宽度；弹窗紧凑模式下给出克制基宽与最小宽，避免大片空白挤出横向滚动条。
-    width: compact ? 216 : 320,
-    minWidth: compact ? 156 : 220,
+    width: compact ? 240 : 320,
+    minWidth: compact ? 184 : 220,
     grow: 2,
     // Keys have no lifetime cap of their own — it lives on the account and is
     // enforced across all of the account's keys — so this column stays periodic.

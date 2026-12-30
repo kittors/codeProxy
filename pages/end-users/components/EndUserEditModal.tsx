@@ -15,6 +15,7 @@ import {
 } from "@code-proxy/ui/icons";
 import {
   LEGACY_ACCOUNT_CELLS,
+  QUOTA_METRICS,
   type AccessPolicyCapabilities,
   type ApiKeyPermissionProfile,
   type EndUser,
@@ -57,10 +58,12 @@ import {
 import { AccessScopeFields } from "@features/api-key-restrictions";
 import { displayNameRules, optionalPasswordRules } from "@features/identity-rules";
 import {
-  ACCOUNT_OWNED_CELLS,
+  accountOwnedCells,
   accountToForm,
   buildAccountUpdate,
   foldProfileAllowance,
+  grantedByProfile,
+  ownBesideProfile,
   pickManagedPolicy,
   pickOwnAllowance,
   profileToManagedPolicy,
@@ -93,8 +96,8 @@ type SectionId = keyof typeof SECTION_GROUP;
  * 编辑门户账号：资料、额度来源、额度矩阵、计费倍率、按模型规则、模型路由、访问范围、速率与提示词。
  *
  * 模板是成批管理的主入口：选「使用权限模板」时其余各段只读、显示模板的值，改模板即同步全部
- * 绑定账号；只有累计消费额度和倍率账号自己也有一份（总额度与模板给的相加，倍率盖过模板的），绑定时
- * 也能单独改。选「单独设置」时全部可改；从模板切过来时以模板当前的值为起点。误点一次模板再切回去，
+ * 绑定账号；只有总额度（「累计」一列）和倍率账号自己也有一份（总额度与模板给的相加，倍率盖过模板的），绑定
+ * 时也能单独改。选「单独设置」时全部可改；从模板切过来时以模板当前的值为起点。误点一次模板再切回去，
  * 之前手填的值会恢复，不会丢。
  * 旧后端（没有声明 access-policy）只显示它能保存的格子，没有规则、路由与访问范围。
  */
@@ -152,7 +155,7 @@ export function EndUserEditModal({
   if (session.open !== open || (open && session.userId !== user?.id)) {
     setSession({ open, userId: user?.id });
     if (open && user) {
-      const next = accountToForm(user);
+      const next = accountToForm(user, capabilities);
       setForm(next);
       setInitial(next);
       setStash(null);
@@ -197,6 +200,7 @@ export function EndUserEditModal({
   }, [open, user?.id, reset]);
 
   const bound = form?.source === "template";
+  const ownCells = useMemo(() => accountOwnedCells(capabilities), [capabilities]);
   const selectedProfile = bound
     ? (profiles.find((profile) => profile.id === form?.permissionProfileId) ?? null)
     : null;
@@ -215,7 +219,7 @@ export function EndUserEditModal({
       form
         ? {
             ...validatePolicyDraft(form.policy, {
-              editableCells: bound ? ACCOUNT_OWNED_CELLS : policyCaps ? undefined : LEGACY_ACCOUNT_CELLS,
+              editableCells: bound ? ownCells : policyCaps ? undefined : LEGACY_ACCOUNT_CELLS,
               allowedModels: bound ? undefined : form.access.allowedModels,
               rules: policyCaps && !bound,
               routes: policyCaps && !bound,
@@ -223,7 +227,7 @@ export function EndUserEditModal({
             ...(rateCaps ? validatePricingDraft(form.pricing) : {}),
           }
         : {},
-    [bound, form, policyCaps, rateCaps],
+    [bound, form, ownCells, policyCaps, rateCaps],
   );
 
   if (!form || !user) {
@@ -247,15 +251,17 @@ export function EndUserEditModal({
     // 第一次从「单独设置」切到模板时记下手填的值，切回去时恢复。
     if (form.source === "custom" && !stash) setStash(pickManagedPolicy(form));
     let current = form;
+    let kept = form.source === "custom" ? ownBesideProfile(form, user, capabilities) : pickOwnAllowance(form).lifetime;
     if (convertsOwn && form.source === "custom" && own.template) {
       setOwn({ ...own, custom: pickOwnAllowance(form) });
       current = withOwnAllowance(form, own.template);
+      kept = own.template.lifetime;
     }
     setForm({
       ...current,
       source: "template",
       permissionProfileId: profileId,
-      ...profileToManagedPolicy(profile, current.policy.limits.cost.lifetime),
+      ...profileToManagedPolicy(profile, kept),
     });
   };
 
@@ -273,7 +279,11 @@ export function EndUserEditModal({
     if (convertsOwn) {
       const untouched = JSON.stringify(own.template) === JSON.stringify(next);
       setOwn({ template: next });
-      next = untouched && own.custom ? own.custom : foldProfileAllowance(next, user);
+      next = untouched && own.custom ? own.custom : foldProfileAllowance(next, user, capabilities);
+    } else if (stash) {
+      // 次数与 Token 在模板下填的只是另给的那份，单独设置时恢复之前填的总数。
+      const { requests, tokens } = stash.policy.limits;
+      next = { ...next, lifetime: { ...next.lifetime, requests: requests.lifetime, tokens: tokens.lifetime } };
     }
     setForm(withOwnAllowance({ ...form, ...stash, source: "custom" }, next));
     setStash(null);
@@ -308,8 +318,7 @@ export function EndUserEditModal({
   };
 
   // 模板另给的总额度：只在绑定模板时有，和账号自己填的那份相加才是能用的。
-  const granted = rateCaps ? (selectedProfile?.["quota-limits"].cost.lifetime ?? 0) : 0;
-  const extra = parseQuotaInput("cost", form.policy.limits.cost.lifetime).value ?? 0;
+  const granted = grantedByProfile(selectedProfile, capabilities);
 
   const readOnlyNote = selectedProfile ? (
     <Callout tone="info" icon={<ShieldCheck />} className="mb-4">
@@ -458,23 +467,29 @@ export function EndUserEditModal({
           <QuotaMatrixEditor
             value={form.policy.limits}
             onChange={(limits) => setPolicy({ limits })}
-            editableCells={bound ? ACCOUNT_OWNED_CELLS : policyCaps ? undefined : LEGACY_ACCOUNT_CELLS}
-            granted={granted > 0 ? new Map([["cost.lifetime", granted]]) : undefined}
+            editableCells={bound ? ownCells : policyCaps ? undefined : LEGACY_ACCOUNT_CELLS}
+            granted={granted}
             usage={user["quota-usage"]?.total}
             inFlight={user["quota-usage"]?.["in-flight"]}
             issues={visiblePolicyIssues}
             idPrefix="account-limits"
             label={t("access_policy.account_limits_title")}
           />
-          {granted > 0 ? (
-            <p className="mt-4 text-xs leading-5 text-sn-label2">
-              {t("access_policy.granted_total", {
-                granted: formatQuotaAmount("cost", granted),
-                extra: formatQuotaAmount("cost", extra),
-                total: formatQuotaAmount("cost", granted + extra),
-              })}
-            </p>
-          ) : null}
+          {QUOTA_METRICS.map((metric) => {
+            const given = granted.get(`${metric}.lifetime`);
+            if (!given) return null;
+            const extra = parseQuotaInput(metric, form.policy.limits[metric].lifetime).value ?? 0;
+            return (
+              <p key={metric} className="mt-2 text-xs leading-5 text-sn-label2 first-of-type:mt-4">
+                {t("access_policy.granted_total", {
+                  metric: t(`access_policy.metric_short.${metric}`),
+                  granted: formatQuotaAmount(metric, given),
+                  extra: formatQuotaAmount(metric, extra),
+                  total: formatQuotaAmount(metric, given + extra),
+                })}
+              </p>
+            );
+          })}
           <p className="mt-4 text-2xs leading-5 text-sn-label3">{t("access_policy.limits_input_hint")}</p>
           {user["quota-usage"]?.["five-hour-resets-at"] ? (
             <p className="mt-1 text-2xs leading-5 text-sn-label3">

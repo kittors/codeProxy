@@ -24,6 +24,7 @@ const FULL: AccessPolicyCapabilities = {
   portalFeatures: false,
   billingRates: false,
   portalSubjects: false,
+  quotaGrants: false,
 };
 
 const NONE: AccessPolicyCapabilities = {
@@ -36,6 +37,7 @@ const NONE: AccessPolicyCapabilities = {
   portalFeatures: false,
   billingRates: false,
   portalSubjects: false,
+  quotaGrants: false,
 };
 
 const PORTAL_SWITCHES = vi.hoisted(() => [
