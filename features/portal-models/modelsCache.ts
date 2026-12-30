@@ -38,6 +38,8 @@ export const samePublicModelArray = (left: PublicModelItem[], right: PublicModel
       item.ownedBy === other.ownedBy &&
       item.supportsVision === other.supportsVision &&
       item.rate === other.rate &&
+      item.rateNext?.at === other.rateNext?.at &&
+      item.rateNext?.rate === other.rateNext?.rate &&
       item.pricing.mode === other.pricing.mode &&
       item.pricing.inputPricePerMillion === other.pricing.inputPricePerMillion &&
       item.pricing.outputPricePerMillion === other.pricing.outputPricePerMillion &&

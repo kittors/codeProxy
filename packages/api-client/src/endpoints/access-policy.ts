@@ -1,3 +1,4 @@
+import { rememberBillingClock } from "../client/billing-clock";
 import { isRecord } from "../client/response";
 import { normalizePeriodSpendingLimits, type PeriodSpendingLimits } from "./period-spending";
 
@@ -133,6 +134,7 @@ export const NO_ACCESS_POLICY_CAPABILITIES: AccessPolicyCapabilities = {
 /** 只认显式 true：旧后端没有这个对象，缺省一律当作不支持。 */
 export const readAccessPolicyCapabilities = (value: unknown): AccessPolicyCapabilities => {
   if (!isRecord(value)) return { ...NO_ACCESS_POLICY_CAPABILITIES };
+  rememberBillingClock(value);
   return {
     accessPolicy: value["access-policy"] === true,
     modelFallback: value["model-fallback"] === true,

@@ -10,7 +10,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { Asterisk, Plus, X } from "@code-proxy/ui/icons";
+import { Asterisk, AudioLines, Eye, ImagePlus, Plus, Video, X } from "@code-proxy/ui/icons";
 import { VendorIcon } from "@code-proxy/assets";
 import {
   CountBadge,
@@ -22,6 +22,7 @@ import {
   resolvePortalContainer,
 } from "@code-proxy/ui";
 import { isWildcardPattern, matchingCatalogModels, modelPatternMatches, normalizeModelPattern } from "../model/modelMatch";
+import { MODEL_SERIES, MODEL_TAGS, modelGroupOf, seriesOf, type ModelGroup, type ModelTag } from "../model/modelGroups";
 import { useAnchoredPopover } from "./useAnchoredPopover";
 
 export interface ModelOption {
@@ -38,6 +39,17 @@ const splitPasted = (text: string): string[] =>
     .map((item) => item.trim())
     .filter(Boolean);
 
+const TAG_ICON: Record<ModelTag, typeof Eye> = { vision: Eye, image: ImagePlus, video: Video, audio: AudioLines };
+
+const groupLabel = (t: (key: string, options?: Record<string, unknown>) => string, group: ModelGroup) =>
+  group.kind === "series" ? t("billing_rate.series", { name: group.name }) : t(`billing_rate.tag.${group.key}`);
+
+function GroupIcon({ group, size }: { group: ModelGroup; size: 12 | 14 }) {
+  if (group.kind === "series") return <VendorIcon modelId={group.key} size={size} />;
+  const Icon = TAG_ICON[group.key];
+  return <Icon size={size} aria-hidden="true" className="shrink-0 text-sn-label3" />;
+}
+
 /** 通配模式用星号图标与品红淡底，具体模型用厂商图标：一眼分得出「一类」和「一个」。 */
 export function ModelPatternChip({
   pattern,
@@ -50,7 +62,9 @@ export function ModelPatternChip({
   onRemove?: () => void;
   removeLabel?: string;
 }) {
+  const { t } = useTranslation();
   const wildcard = isWildcardPattern(pattern);
+  const group = modelGroupOf(pattern);
   return (
     <span
       className={cn(
@@ -61,12 +75,14 @@ export function ModelPatternChip({
       )}
       title={wildcard && typeof matchCount === "number" ? `${pattern} · ${matchCount}` : pattern}
     >
-      {wildcard ? (
+      {group ? (
+        <GroupIcon group={group} size={12} />
+      ) : wildcard ? (
         <Asterisk size={12} aria-hidden="true" className={cn("shrink-0 text-sn-label3", HUE_GLYPH.fuchsia)} />
       ) : (
         <VendorIcon modelId={pattern} size={12} />
       )}
-      <span className="min-w-0 truncate font-mono">{pattern}</span>
+      <span className={cn("min-w-0 truncate", group ? null : "font-mono")}>{group ? groupLabel(t, group) : pattern}</span>
       {wildcard && typeof matchCount === "number" ? (
         <CountBadge className="ml-0 bg-sn-label/[0.06] dark:bg-white/[0.08]">
           {matchCount}
@@ -88,7 +104,7 @@ export function ModelPatternChip({
 
 interface Suggestion {
   value: string;
-  kind: "add" | "model";
+  kind: "add" | "model" | "group";
   icon?: ReactNode;
   hint?: string;
 }
@@ -96,6 +112,8 @@ interface Suggestion {
 /**
  * 模型模式输入：回车、逗号或粘贴一串名字即成标签；支持 claude-opus-* 这样的通配，并实时
  * 预览它在当前模型目录里命中多少个模型。目录里没有的名字也能直接写（新模型上线前就能配规则）。
+ *
+ * groups 打开后，列表最前面还能选一整类：某一家的全部模型、能看图或生图的模型。
  */
 export function ModelPatternInput({
   value,
@@ -106,6 +124,7 @@ export function ModelPatternInput({
   invalid,
   describedBy,
   disabled = false,
+  groups = false,
   id,
 }: {
   value: readonly string[];
@@ -116,6 +135,7 @@ export function ModelPatternInput({
   invalid?: boolean;
   describedBy?: string;
   disabled?: boolean;
+  groups?: boolean;
   id?: string;
 }) {
   const { t } = useTranslation();
@@ -146,6 +166,20 @@ export function ModelPatternInput({
       });
     }
     const lower = query.toLowerCase();
+    if (groups) {
+      // 目录里有的那几家才列出来，别让人从一长串没用过的里面挑。
+      const present = new Set(catalogIds.map(seriesOf));
+      const classes = [
+        ...MODEL_SERIES.filter(({ key }) => present.has(key)).map(({ key }) => `series:${key}`),
+        ...MODEL_TAGS.map((key) => `tag:${key}`),
+      ];
+      for (const pattern of classes) {
+        const group = modelGroupOf(pattern)!;
+        const label = groupLabel(t, group);
+        if (selectedKeys.has(pattern) || (query && !`${label} ${pattern}`.toLowerCase().includes(lower))) continue;
+        out.push({ value: pattern, kind: "group", icon: <GroupIcon group={group} size={14} />, hint: label });
+      }
+    }
     for (const option of catalog) {
       if (out.length > MAX_SUGGESTIONS) break;
       if (selectedKeys.has(normalizeModelPattern(option.value))) continue;
@@ -157,7 +191,7 @@ export function ModelPatternInput({
       if (hit && option.value !== query) out.push({ value: option.value, kind: "model", icon: option.icon });
     }
     return out;
-  }, [catalog, catalogIds, selectedKeys, t, text]);
+  }, [catalog, catalogIds, groups, selectedKeys, t, text]);
 
   const add = (items: string[]) => {
     const next = [...value];
@@ -315,10 +349,14 @@ export function ModelPatternInput({
                   ) : (
                     (item.icon ?? <VendorIcon modelId={item.value} size={14} />)
                   )}
-                  <span className="min-w-0 flex-1 truncate font-mono">
-                    {item.kind === "add" ? t("access_policy.add_pattern", { pattern: item.value }) : item.value}
+                  <span className={cn("min-w-0 flex-1 truncate", item.kind === "group" ? "font-medium" : "font-mono")}>
+                    {item.kind === "add"
+                      ? t("access_policy.add_pattern", { pattern: item.value })
+                      : item.kind === "group"
+                        ? item.hint
+                        : item.value}
                   </span>
-                  {item.hint ? <span className="shrink-0 text-2xs text-sn-label3">{item.hint}</span> : null}
+                  {item.hint && item.kind !== "group" ? <span className="shrink-0 text-2xs text-sn-label3">{item.hint}</span> : null}
                 </div>
               ))}
             </div>,

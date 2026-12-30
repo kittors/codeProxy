@@ -10370,7 +10370,8 @@
       "no_match_hint": "Try another word or another vendor.",
       "need_key": "You need a key first",
       "need_key_hint": "The model list is looked up by key. Usage and requests work without one.",
-      "go_keys": "Create one"
+      "go_keys": "Create one",
+      "rate_next": "{{rate}}x from {{time}}"
     },
     "figures": {
       "today-usage": "Used today",
@@ -10462,7 +10463,50 @@
     "source_template": "the quota template",
     "own_hint": "This key's own rate. Click to change it",
     "follow_hint": "Follows the user's rate. Click to give this key its own",
-    "edit_for": "Set the billing rate of {{name}}"
+    "edit_for": "Set the billing rate of {{name}}",
+    "by_time": "By time",
+    "by_time_all": "Rates by time for all models",
+    "by_time_row": "Rates by time for row {{index}}",
+    "by_time_mark": " (by time)",
+    "by_model_desc_groups": "What is listed here uses its own rate, everything else the one above. Pick all models of a vendor, a kind such as image models, or write a batch like claude-opus-*. The more specific one wins.",
+    "series": "All {{name}} models",
+    "tag": {
+      "vision": "Models that read images",
+      "image": "Image models",
+      "video": "Video models",
+      "audio": "Audio models"
+    },
+    "window": "Time {{index}}",
+    "window_days": "Days of time {{index}}",
+    "window_from": "Start of time {{index}}",
+    "window_to": "End of time {{index}}",
+    "window_rate": "Rate of time {{index}}",
+    "window_remove": "Remove time {{index}}",
+    "window_until": "to",
+    "window_add": "Add another time",
+    "window_zone": "Hours are in the server's time zone ({{zone}})",
+    "window_row": "{{days}} {{from}}–{{to}}: {{rate}}x",
+    "days": {
+      "every": "Every day",
+      "workdays": "Weekdays",
+      "weekend": "Weekend",
+      "some": "Pick days"
+    },
+    "day_short": {
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat",
+      "7": "Sun"
+    },
+    "week_label": "The rate at every hour of the week, {{rate}}x now",
+    "now": "{{rate}}x now. Hours without a colour use the usual rate.",
+    "issue_time": "Enter a time like 09:00",
+    "issue_no_length": "Start and end cannot be the same",
+    "issue_overlap": "Overlaps time {{index}}",
+    "issue_unknown_group": "Unknown kind of model; pick one from the list"
   },
   "portal_subject": {
     "title": "Portal settings of {{name}}",
