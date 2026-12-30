@@ -28,7 +28,7 @@ const LOADING_ITEMS = PORTAL_FEATURE_GROUPS.flatMap((group) =>
 );
 
 /**
- * 「门户里有什么」：一项功能一个开关，对所有用户生效，拨一下就存。
+ * 「门户里有什么」：一项功能一个开关，拨一下就存。门户用户和 Key 查询页各有一套，另一边不一样的会提一句。
  * 某些人要不一样，在额度模板、某个用户或某把 Key 上单独设置；这里只告诉你有几处单独设置了。
  */
 export function PortalSwitches({
@@ -44,7 +44,8 @@ export function PortalSwitches({
 }) {
   const { t } = useTranslation();
   const can = useCan();
-  const { features, words, readWords, wordsFailed, error, isOn } = switches;
+  const { audience, features, words, readWords, wordsFailed, error, isOn, isOnFor } = switches;
+  const forKey = audience === "key";
 
   const [feed, setFeed] = useState<QuotaResetsOverview | null>(null);
   useEffect(() => {
@@ -91,6 +92,7 @@ export function PortalSwitches({
       );
     };
     const users = can("end_users.read") ? "/access/end-users" : undefined;
+    if (forKey) return note("key_exceptions", feature?.keys, users);
     return (
       <>
         {note(
@@ -102,7 +104,7 @@ export function PortalSwitches({
             : undefined,
         )}
         {note("word_exceptions", feature?.accounts, users)}
-        {note("key_exceptions", feature?.keys, users)}
+        {capabilities.portalKeys ? null : note("key_exceptions", feature?.keys, users)}
       </>
     );
   };
@@ -121,8 +123,21 @@ export function PortalSwitches({
     );
   };
 
+  /** 这边关了、那边还开着：不想让人看到的东西，别以为关一次就够了。 */
+  const otherSideNote = (id: KnownPortalFeature) => {
+    if (!features || isOn(id) || byId.get(id)?.key_default === undefined) return null;
+    if (!isOnFor(id, forKey ? "account" : "key")) return null;
+    return (
+      <PortalFeatureNote
+        to={forKey ? "?" : "?for=key"}
+        action={t(`portal_settings.audience.still_on_${forKey ? "account" : "key"}`)}
+      />
+    );
+  };
+
   const notes = (id: KnownPortalFeature) => (
     <>
+      {otherSideNote(id)}
       {id === "billing" ? billingNote() : null}
       {id === SENSITIVE_WORDS_FEATURE && wordsFailed ? (
         <PortalFeatureNote
@@ -159,7 +174,7 @@ export function PortalSwitches({
     <section>
       <SectionHeader
         title={t("portal_settings.features_title")}
-        description={t("portal_settings.features_desc")}
+        description={t(`portal_settings.features_desc_${audience}`)}
       />
       {error && !features ? (
         <Callout
@@ -186,7 +201,9 @@ export function PortalSwitches({
           />
           <p className="mt-5 text-xs leading-5 text-pretty text-sn-label3">
             {t(
-              capabilities.portalSubjects
+              forKey
+                ? "portal_settings.exceptions_hint_key"
+                : capabilities.portalSubjects
                 ? "portal_settings.exceptions_hint"
                 : capabilities.portalFeatures
                   ? "portal_settings.exceptions_hint_templates"

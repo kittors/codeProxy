@@ -17,7 +17,7 @@ import { PortalBoard } from "./PortalBoard";
 import { settingsTabsOf } from "./settingsTabs";
 
 /**
- * 门户设置只管所有人看到什么：有哪些功能、长什么样、挂什么公告，一件事一个标签。
+ * 门户设置管两种门户各给大家看什么（登录的门户用户、拿 Key 来查的人）：有哪些功能、长什么样、挂什么公告，一件事一个标签。
  *
  * 某些人不一样，去他们的额度模板里单独设置；某个人为什么看不到，在门户用户的更多操作里查。看的是
  * 哪个标签写在地址栏里，链接发给别人看到的是同一个。
@@ -31,19 +31,25 @@ export function PortalSettingsPage() {
   const tabs = capabilities && supported ? settingsTabsOf(capabilities) : [];
   const [params, setParams] = useSearchParams();
   const tab = tabs.find((item) => item === params.get("tab")) ?? "features";
-  const openTab = (next: string) =>
+  // 只有「功能」和「外观」分两边；公告和地址说的一直是整个门户。
+  const audience =
+    capabilities?.portalKeys && (tab === "features" || tab === "look") && params.get("for") === "key"
+      ? "key"
+      : "account";
+  /** 等于默认值的不写进地址。 */
+  const show = (name: string, value: string, fallback: string) =>
     setParams(
       (current) => {
         const query = new URLSearchParams(current);
-        if (next === "features") query.delete("tab");
-        else query.set("tab", next);
+        if (value === fallback) query.delete(name);
+        else query.set(name, value);
         return query;
       },
       { replace: true },
     );
 
   return (
-    <Tabs value={tab} onValueChange={openTab}>
+    <Tabs value={tab} onValueChange={(next) => show("tab", next, "features")}>
       <section>
         <PageHeader
           title={t("shell.nav_portal_settings")}
@@ -92,7 +98,13 @@ export function PortalSettingsPage() {
           </div>
         ) : null}
         {capabilities && supported ? (
-          <PortalBoard tab={tab} capabilities={capabilities} canWrite={canWrite} />
+          <PortalBoard
+            tab={tab}
+            audience={audience}
+            onAudience={(next) => show("for", next, "account")}
+            capabilities={capabilities}
+            canWrite={canWrite}
+          />
         ) : null}
       </section>
     </Tabs>

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, test, vi } from "vitest";
@@ -9,6 +9,7 @@ import { Drawer } from "../Drawer";
 import { ImagePreviewOverlay } from "../ImagePreviewOverlay";
 import { Modal } from "../Modal";
 import { Icon } from "satin-ui/react";
+import i18n from "@code-proxy/i18n";
 
 /** 弹窗用原生 `<dialog>` 自身接管 `::backdrop` 点击；抽屉用独立的 `[data-overlay-backdrop]`。 */
 const modalBackdrop = () => document.querySelector<HTMLDialogElement>("dialog[data-modal-dialog]")!;
@@ -32,6 +33,51 @@ describe("Modal keyboard and dismissal", () => {
     fireEvent.keyDown(window, { key: "Escape" });
     expect(innerClose).toHaveBeenCalledTimes(1);
     expect(outerClose).not.toHaveBeenCalled();
+  });
+
+  test("a dialog opened from another one takes its place, and gives it back", async () => {
+    const user = userEvent.setup();
+    function Harness() {
+      const [inner, setInner] = useState(false);
+      const [asking, setAsking] = useState(false);
+      return (
+        <>
+          <Modal open title="Manage keys" onClose={() => {}}>
+            <TextInput aria-label="Search" />
+            <button type="button" onClick={() => setInner(true)}>
+              Edit
+            </button>
+          </Modal>
+          <Modal open={inner} title="Edit key" onClose={() => setInner(false)}>
+            <button type="button" onClick={() => setAsking(true)}>
+              Delete
+            </button>
+          </Modal>
+          <ConfirmModal open={asking} title="Delete it?" description="" confirmText="Delete" onConfirm={() => {}} onClose={() => setAsking(false)} />
+        </>
+      );
+    }
+    render(<Harness />);
+    const dialog = (name: string) => screen.getByRole("dialog", { name });
+    const covered = () => ["Manage keys", "Edit key"].filter((name) => dialog(name).hasAttribute("data-covered"));
+
+    await user.type(within(dialog("Manage keys")).getByRole("textbox", { name: "Search" }), "laptop");
+    expect(dialog("Manage keys")).not.toHaveAttribute("data-nested");
+    await user.click(screen.getByRole("button", { name: "Edit" }));
+    expect(covered()).toEqual(["Manage keys"]);
+    expect(dialog("Edit key")).toHaveAttribute("data-nested");
+
+    // 三层也只露一层；确认框不写「返回」，它有取消。
+    await user.click(screen.getByRole("button", { name: "Delete" }));
+    expect(covered()).toEqual(["Manage keys", "Edit key"]);
+    expect(within(dialog("Delete it?")).queryByRole("button", { name: /Back to/ })).toBeNull();
+    await user.click(within(dialog("Delete it?")).getByRole("button", { name: i18n.t("common.cancel") }));
+    expect(covered()).toEqual(["Manage keys"]);
+
+    await user.click(within(dialog("Edit key")).getByRole("button", { name: i18n.t("common.back_to", { name: "Manage keys" }) }));
+    expect(dialog("Manage keys")).not.toHaveAttribute("data-covered");
+    expect(within(dialog("Manage keys")).getByRole("textbox", { name: "Search" })).toHaveValue("laptop");
+    await waitFor(() => expect(screen.getByRole("button", { name: "Edit" })).toHaveFocus());
   });
 
   test("Escape with a dropdown open only closes the dropdown, and dropdown mounts inside modal Top Layer host", async () => {

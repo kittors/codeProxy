@@ -8,8 +8,15 @@ const STEP_MS = 32;
 const RISE_MS = 300;
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 
-const visible = (element: Element): element is HTMLElement =>
-  element instanceof HTMLElement && element.offsetHeight > 0;
+/**
+ * 现在看得见的内容。平时透明地等在那里的（没选中东西时的批量操作条）有高度但不算：给它播淡入，
+ * 每次打开页面都会闪出来一下。
+ */
+const visible = (element: Element): element is HTMLElement => {
+  if (!(element instanceof HTMLElement) || element.offsetHeight === 0) return false;
+  const style = getComputedStyle(element);
+  return style.opacity !== "0" && style.visibility !== "hidden";
+};
 
 /** 只负责排版的透明包装层：没有底色、边框和影子，里面从上到下放着几块内容。 */
 function isPlainStack(element: HTMLElement) {

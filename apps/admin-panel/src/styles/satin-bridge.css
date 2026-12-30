@@ -673,6 +673,33 @@
   dialog.sn-dlg.cp-modal-panel[data-modal-entering="true"] {
     opacity: 0;
   }
+  /* 弹窗里又开了弹窗：下面那个整个藏起来（内容留着），只露最上面的；遮罩用最底下那层的，不叠着越来越黑。
+     藏的时候淡出，放出来立刻可见，焦点才还得回去。 */
+  dialog.sn-dlg.cp-modal-panel {
+    transition:
+      opacity 140ms var(--sn-ease-out),
+      visibility 0s;
+  }
+  dialog.sn-dlg.cp-modal-panel[data-covered] {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 140ms var(--sn-ease-in),
+      visibility 0s 140ms;
+  }
+  /* 遮罩会跟着弹窗一起隐藏，最底下那层的要单独留住。 */
+  dialog.sn-dlg.cp-modal-panel[data-covered]::backdrop {
+    visibility: visible;
+  }
+  dialog.sn-dlg.cp-modal-panel[data-nested]::backdrop {
+    background: transparent;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    dialog.sn-dlg.cp-modal-panel,
+    dialog.sn-dlg.cp-modal-panel[data-covered] {
+      transition: none;
+    }
+  }
   /* 还原业务弹窗内表单的自然盒模型（覆盖 overlay.css `.sn-dlg form { display: contents }`） */
   dialog.sn-dlg.cp-modal-panel form {
     display: block;

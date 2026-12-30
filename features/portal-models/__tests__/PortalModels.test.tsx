@@ -1,12 +1,12 @@
-import { useState } from "react";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import i18n from "@code-proxy/i18n";
 import { ThemeProvider, ToastProvider } from "@code-proxy/ui";
 import { emptyModelPricing } from "@features/model-availability";
 import type { PublicModelItem } from "@features/portal-desk/data/publicUsageApi";
-import { ModelsTabContent } from "../ModelsTabContent";
+import { PortalModels } from "../PortalModels";
+import { usePublicModels, type PublicModels } from "../usePublicModels";
 
 const model = (id: string, extras?: Partial<PublicModelItem>): PublicModelItem => ({
   id,
@@ -34,19 +34,11 @@ const MODELS = [
   model("deepseek-chat"),
 ];
 
-function Harness({ models = MODELS, onRefresh = () => {} }: { models?: PublicModelItem[]; onRefresh?: () => void }) {
-  const [search, setSearch] = useState("");
+function Harness({ models = MODELS, refresh = async () => true }: { models?: PublicModelItem[]; refresh?: PublicModels["refresh"] }) {
   return (
     <ThemeProvider>
       <ToastProvider>
-        <ModelsTabContent
-          models={models}
-          loading={false}
-          error={null}
-          searchFilter={search}
-          onSearchChange={setSearch}
-          onRefresh={onRefresh}
-        />
+        <PortalModels source={{ models, loading: false, error: null, refresh }} />
       </ToastProvider>
     </ThemeProvider>
   );
@@ -55,7 +47,7 @@ function Harness({ models = MODELS, onRefresh = () => {} }: { models?: PublicMod
 const shownModels = () =>
   screen.getAllByTestId("apikey-lookup-model-card").map((row) => within(row).getAllByRole("button")[0].textContent);
 
-describe("ModelsTabContent", () => {
+describe("PortalModels", () => {
   beforeEach(async () => {
     await i18n.changeLanguage("en");
   });
@@ -98,12 +90,76 @@ describe("ModelsTabContent", () => {
   });
 
   test("a vendor that disappears after a refresh falls back to all models", async () => {
-    const onRefresh = vi.fn();
-    const { rerender } = render(<Harness onRefresh={onRefresh} />);
+    const refresh = vi.fn(async () => true);
+    const { rerender } = render(<Harness refresh={refresh} />);
     await userEvent.click(screen.getByRole("button", { name: /Qwen/ }));
     await userEvent.click(screen.getByRole("button", { name: i18n.t("common.refresh") }));
-    expect(onRefresh).toHaveBeenCalledTimes(1);
-    rerender(<Harness models={[MODELS[0], MODELS[3]]} onRefresh={onRefresh} />);
+    expect(refresh).toHaveBeenCalledTimes(1);
+    rerender(<Harness models={[MODELS[0], MODELS[3]]} refresh={refresh} />);
     await waitFor(() => expect(shownModels()).toEqual(["gpt-5.4", "deepseek-chat"]));
+  });
+
+  test("says at which rate a price is; a backend that does not say has no such column", () => {
+    const { unmount } = render(<Harness />);
+    expect(screen.queryByRole("columnheader", { name: "Rate" })).toBeNull();
+    unmount();
+
+    render(
+      <Harness
+        models={[
+          { ...MODELS[0], rate: 0.6 },
+          { ...MODELS[1], rate: 1 },
+          { ...MODELS[2], pricing: MODELS[0].pricing, rate: 1.5 },
+          MODELS[3],
+        ]}
+      />,
+    );
+    const rate = (name: string) =>
+      screen
+        .getAllByTestId("apikey-lookup-model-card")
+        .find((row) => row.textContent?.includes(name))
+        ?.querySelector(".dk-rate");
+    expect(rate("gpt-5.4")).toHaveTextContent(i18n.t("billing_rate.value", { rate: 0.6 }));
+    expect(rate("gpt-5.4")).toHaveAttribute("data-rate", "less");
+    expect(rate("gpt-image-2")).not.toHaveAttribute("data-rate");
+    expect(rate("qwen3.5-plus")).toHaveAttribute("data-rate", "more");
+    // 没定价的谈不上按几倍算。
+    expect(rate("deepseek-chat")).toBeNull();
+    expect(screen.getByText(/already include the rate/)).toBeInTheDocument();
+  });
+});
+
+describe("usePublicModels", () => {
+  const answer = (id: string) =>
+    new Response(JSON.stringify({ data: [{ id, pricing: { input_price_per_million: 3, billing_rate: 0.6 } }] }));
+
+  beforeEach(() => window.sessionStorage.clear());
+
+  test("reads only while the page is open, and never shows another key's models", async () => {
+    const asked = vi.spyOn(globalThis, "fetch").mockImplementation(async (_url, init) =>
+      answer(new Headers(init?.headers).get("Authorization") === "Bearer sk-one" ? "gpt-one" : "gpt-two"),
+    );
+    const { result, rerender } = renderHook(({ key, open }) => usePublicModels(key, open), {
+      initialProps: { key: "sk-one", open: false },
+    });
+    expect(asked).not.toHaveBeenCalled();
+    rerender({ key: "sk-one", open: true });
+    await waitFor(() => expect(result.current.models).toHaveLength(1));
+    expect(result.current.models[0]).toMatchObject({ id: "gpt-one", rate: 0.6 });
+    rerender({ key: "sk-two", open: true });
+    expect(result.current.models).toHaveLength(0);
+    await waitFor(() => expect(result.current.models[0]?.id).toBe("gpt-two"));
+  });
+
+  test("a failure is told, unless it happened in the background", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("nope", { status: 500 }));
+    const { result } = renderHook(() => usePublicModels("sk-three", true));
+    await waitFor(() => expect(result.current.error).toBeTruthy());
+    let read = true;
+    await act(async () => {
+      read = await result.current.refresh({ quiet: true });
+    });
+    expect(read).toBe(false);
+    expect(result.current.error).toBeNull();
   });
 });

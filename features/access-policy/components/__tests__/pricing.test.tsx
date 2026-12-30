@@ -193,9 +193,9 @@ describe("what the editor's sidebar says next to a section", () => {
 
   test("a total counts what the template gives on top", () => {
     const limits = emptyMatrixDraft();
-    expect(text(<NavLimitsValue limits={limits} granted={3} />)).toMatch(/\$3$/);
+    expect(text(<NavLimitsValue limits={limits} granted={new Map([["cost.lifetime", 3]])} />)).toMatch(/\$3$/);
     limits.cost.lifetime = "10";
-    expect(text(<NavLimitsValue limits={limits} granted={3} />)).toMatch(/\$13$/);
+    expect(text(<NavLimitsValue limits={limits} granted={new Map([["cost.lifetime", 3]])} />)).toMatch(/\$13$/);
   });
 
   test("the rate that applies: one's own, else the one above; at cost it says nothing", () => {

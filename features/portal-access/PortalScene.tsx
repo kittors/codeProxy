@@ -143,6 +143,7 @@ export function PortalScene({
       "manage-keys",
       "key-limits",
       "key-templates",
+      "models",
       "billing",
       "sensitive-words",
       "privacy-masking",
@@ -193,7 +194,9 @@ export function PortalScene({
             {tab(t("portal_desk.nav.usage"), page === "usage")}
             {tab(t("portal_desk.nav.requests_short"), false, true)}
             {forKey ? null : tab(t("portal_desk.nav.keys_short"), page === "keys")}
-            {tab(t("portal_desk.nav.models_short"), false, true)}
+            {stateOf("models") === "none"
+              ? tab(t("portal_desk.nav.models_short"), false, true)
+              : pageTab("models", t("portal_desk.nav.models_short"))}
             {pageTab("billing", t("portal_desk.nav.billing"))}
             {pageTab("sensitive-words", t("portal_desk.nav.words_short"))}
             {pageTab("privacy-masking", t("portal_desk.nav.privacy_short"))}

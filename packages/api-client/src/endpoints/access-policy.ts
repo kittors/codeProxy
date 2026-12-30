@@ -110,6 +110,11 @@ export interface AccessPolicyCapabilities {
    * /api-key-entries/:id/portal-access）。旧后端只能看单个用户的，Key 的接口还没有。
    */
   portalSubjects: boolean;
+  /**
+   * 单独再加总额度（quotaGrantsApi），以及账号的 bonus-quota：绑着模板时另外加的次数与 Token。旧后端
+   * 没有这些接口，不出现「加额度」，要改就去编辑里改上限。
+   */
+  quotaGrants: boolean;
 }
 
 export const NO_ACCESS_POLICY_CAPABILITIES: AccessPolicyCapabilities = {
@@ -122,6 +127,7 @@ export const NO_ACCESS_POLICY_CAPABILITIES: AccessPolicyCapabilities = {
   portalFeatures: false,
   billingRates: false,
   portalSubjects: false,
+  quotaGrants: false,
 };
 
 /** 只认显式 true：旧后端没有这个对象，缺省一律当作不支持。 */
@@ -137,6 +143,7 @@ export const readAccessPolicyCapabilities = (value: unknown): AccessPolicyCapabi
     portalFeatures: value["portal-features"] === true,
     billingRates: value["billing-rates"] === true,
     portalSubjects: value["portal-subjects"] === true,
+    quotaGrants: value["quota-grants"] === true,
   };
 };
 

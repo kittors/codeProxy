@@ -6,6 +6,7 @@ import {
   LayoutGrid,
   Lock,
   Pencil,
+  Plus,
   RotateCcw,
   ShieldAlert,
   ShieldCheck,
@@ -42,6 +43,7 @@ import {
   PolicyBadges,
   QuotaUsageCell,
   RateTag,
+  WithAddQuota,
   formatQuotaAmount,
   formatUsdAmount,
   type QuotaColumnSizing,
@@ -247,6 +249,8 @@ export interface EndUserColumnsParams {
   onManageKeys: (user: EndUser) => void;
   onEdit: (user: EndUser) => void;
   onToggleFrozen: (user: EndUser) => void;
+  /** 再给一些总额度；旧后端没有这个接口、或没有权限时不传。 */
+  onAddQuota?: (user: EndUser) => void;
   onResetQuota: (user: EndUser) => void;
   onViewResetHistory: (user: EndUser) => void;
   onResetPassword: (user: EndUser) => void;
@@ -275,6 +279,7 @@ export function getEndUserColumns({
   onManageKeys,
   onEdit,
   onToggleFrozen,
+  onAddQuota,
   onResetQuota,
   onViewResetHistory,
   onResetPassword,
@@ -351,7 +356,7 @@ export function getEndUserColumns({
       grow: 2,
       overflowTooltip: false,
       cell: (row) => (
-        <div className="flex w-full min-w-0 items-center">
+        <WithAddQuota onAdd={onAddQuota ? () => onAddQuota(row) : undefined}>
           <QuotaUsageCell
             limits={effectiveQuotaLimits(row)}
             usage={row["quota-usage"]?.total}
@@ -360,7 +365,7 @@ export function getEndUserColumns({
             columnSizing={quotaColumnSizing}
             className="w-full"
           />
-        </div>
+        </WithAddQuota>
       ),
     },
     {
@@ -427,6 +432,13 @@ export function getEndUserColumns({
                 icon: <Pencil className="h-4 w-4" />,
                 visible: canWrite,
                 onClick: () => onEdit(row),
+              },
+              {
+                key: "add-quota",
+                label: t("quota_grant.action"),
+                icon: <Plus className="h-4 w-4" />,
+                visible: Boolean(onAddQuota),
+                onClick: () => onAddQuota?.(row),
               },
               {
                 key: "status",

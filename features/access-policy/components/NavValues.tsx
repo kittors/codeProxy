@@ -5,7 +5,9 @@ import {
   QUOTA_WINDOWS,
   isPricingAtCost,
   pricingOver,
+  quotaCellKey,
   type Pricing,
+  type QuotaCellKey,
 } from "@code-proxy/api-client";
 import { parseMatrixDraft, type QuotaMatrixDraft } from "../model/policyDraft";
 import { describeCell } from "../model/policySummary";
@@ -16,13 +18,19 @@ function NavValue({ children }: { children: ReactNode }) {
   return <span className="max-w-28 truncate text-2xs tabular-nums text-sn-label3">{children}</span>;
 }
 
-/** 「累计 $13 +2」：第一格限额，后面跟着还有几格。granted 是模板另给的总额度，和自己填的相加。 */
-export function NavLimitsValue({ limits, granted = 0 }: { limits: QuotaMatrixDraft; granted?: number }) {
+/** 「累计 $13 +2」：第一格限额，后面跟着还有几格。granted 是模板另给的，和自己填的相加。 */
+export function NavLimitsValue({
+  limits,
+  granted,
+}: {
+  limits: QuotaMatrixDraft;
+  granted?: ReadonlyMap<QuotaCellKey, number>;
+}) {
   const { t } = useTranslation();
   const { matrix } = parseMatrixDraft(limits);
   const cells = QUOTA_METRICS.flatMap((metric) =>
     QUOTA_WINDOWS.flatMap((window) => {
-      const value = matrix[metric][window] + (metric === "cost" && window === "lifetime" ? granted : 0);
+      const value = matrix[metric][window] + (granted?.get(quotaCellKey(metric, window)) ?? 0);
       return value > 0 ? [describeCell(t, metric, window, value)] : [];
     }),
   );

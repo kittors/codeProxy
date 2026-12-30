@@ -205,7 +205,8 @@
     "github": "GitHub",
     "docs_link": "使用说明",
     "github_repo_tooltip": "在 GitHub 查看开源项目 (kittors/CliRelay)",
-    "github_open_source": "开源项目"
+    "github_open_source": "开源项目",
+    "back_to": "返回「{{name}}」"
   },
   "title": {
     "main": "CliRelay 管理后台",
@@ -8455,7 +8456,7 @@
     "footer_custom": "保存后对该账号的全部 Key 立即生效",
     "section_limits": "额度",
     "account_limits_title": "账号额度",
-    "account_limits_desc": "账号下全部 Key 共用的额度。花费的「累计」一格是账号自己的总额度，绑定模板时也能单独填，和模板给的加在一起用。",
+    "account_limits_desc": "账号下全部 Key 共用的额度。「累计」一列是总额度，绑定模板时也能单独填，和模板给的加在一起用。",
     "profile_limits_title": "模板额度",
     "profile_limits_desc": "绑定这个模板的每个账号各自拥有一份这样的额度（不是共享）。",
     "profile_lifetime_unavailable": "累计消费是发给每个账号的额度，在账号上单独设置，不属于模板",
@@ -8591,19 +8592,39 @@
     "portal_follow_again": "改回跟随门户设置",
     "portal_words_elsewhere": "「我的敏感词」不跟模板走，要按用户单独给，在「内容审核」里改。",
     "scope_portal": "门户功能 {{count}} 项单独设置",
-    "granted_total": "花费总额度：模板给 {{granted}}，这个用户另外加 {{extra}}，一共 {{total}}。",
+    "granted_total": "{{metric}}总额度：模板给 {{granted}}，这个用户另外加 {{extra}}，一共 {{total}}。",
     "profile_lifetime_hint": "花费的「累计」一格是给每个用户的总额度：各算各的，用完为止，不会自动重置。用户自己另外设的会加在上面。",
-    "top_up": "追加",
-    "top_up_label": "给「{{metric}}」再加多少",
-    "top_up_now": "现在的上限是 {{limit}}，已用 {{used}}。填要再给多少，上限会自动算好。",
-    "top_up_now_unlimited": "现在不限额，已用 {{used}}。填要再给多少，上限会从已经用掉的量往上加。",
-    "top_up_result": "加完上限是 {{limit}}，已用 {{used}}，还能用 {{left}}。",
-    "top_up_short": "加完上限是 {{limit}}，还没有已经用掉的 {{used}} 多，仍然用不了，要再多加一些。",
-    "top_up_over_ceiling": "加完上限是 {{limit}}，超过了账号这一格的 {{ceiling}}。先给账号加，再来加这里。",
-    "top_up_undo": "撤销",
-    "top_up_done": "好了",
     "exhausted_title": "照现在填的上限，下面这些已经用完，请求会被拒绝：",
-    "exhausted_lifetime_hint": "「累计」把以前用掉的也算在内。想再给一些额度，点那一格下面的「追加」，填要加多少就行。"
+    "exhausted_lifetime_hint": "「累计」把以前用掉的也算在内，填得比已经用掉的多才能继续用。"
+  },
+  "quota_grant": {
+    "action": "加额度",
+    "action_account": "给用户加额度",
+    "title": "给「{{name}}」加额度",
+    "what": "加哪一种",
+    "how_much": "加多少",
+    "confirm": "加 {{amount}}",
+    "done": "已给「{{name}}」加 {{amount}}，还能用 {{left}}",
+    "left_now": "现在还能用",
+    "left_after": "加完还能用",
+    "unlimited": "没有总上限",
+    "used": "已用 {{amount}}",
+    "total": "一共 {{amount}}",
+    "separator": "、",
+    "window": {
+      "5h": "每 5 小时",
+      "day": "每天",
+      "week": "每周",
+      "month": "每月"
+    },
+    "period_used_up": "{{window}}的额度已经用完了（{{used}} / {{limit}}）。加总额度不会让它恢复，要重置这一项才能马上继续用。",
+    "period_used_up_account": "用户「{{name}}」{{window}}的额度已经用完了（{{used}} / {{limit}}）。加总额度不会让它恢复，要去重置这个用户的额度。",
+    "go_reset": "去重置",
+    "uses_account": "这把 Key 没有自己的总上限，用的是用户「{{name}}」的，所以会加给「{{name}}」，名下的 Key 都能用。",
+    "with_account": "它所属的用户「{{name}}」也会一起加 {{amount}}，不然还是会被用户的总额度卡住。",
+    "unlimited_note": "现在没有总上限，不加也能一直用。加了以后反而会有上限：只能再用你加的这么多。",
+    "unlimited_with_periods": "现在没有总上限，只按周期限：{{cells}}。加了以后会多一个总上限，周期的限制不变。",
+    "still_short": "加这些还不够：已经用掉的比上限还多 {{over}}，再多加一些才能继续用。"
   },
   "metrics_export": {
     "enable_label": "开启指标接口",
@@ -9747,7 +9768,7 @@
     "open_first": "去「{{name}}」"
   },
   "portal_settings": {
-    "description": "门户有什么、长什么样、挂什么公告，都在这一页定，对所有用户生效。",
+    "description": "门户有什么、长什么样、挂什么公告，都在这一页定。登录的门户用户和拿 Key 来查的人，各有一套功能和外观。",
     "unsupported": "当前后端还没有门户设置，升级后端后再来。",
     "address": {
       "copy": "复制地址",
@@ -9761,7 +9782,7 @@
       "copy_named": "复制「{{name}}」的地址",
       "open_named": "打开「{{name}}」",
       "title": "发给用户的地址",
-      "desc": "两个地址看到的是同一个门户，区别只在用什么登录。"
+      "desc": "两个地址各有一套功能和外观，在「功能」和「外观」里分开设置。"
     },
     "notice": {
       "title": "公告",
@@ -9784,7 +9805,6 @@
       "scheduled_count": "定时 {{count}} 条"
     },
     "features_title": "门户里有什么",
-    "features_desc": "拨一下就生效。",
     "switch_saving": "正在保存…",
     "switch_saved": "已生效，用户刷新页面就能看到",
     "switch_failed": "没存上，已拨回原样：{{message}}",
@@ -9813,7 +9833,6 @@
     },
     "look": {
       "title": "门户长什么样",
-      "desc": "选了就生效，所有用户看到的都一样。",
       "saved": "已生效，开着的门户一两分钟内自己变过来",
       "failed": "没存上，已变回原样：{{message}}",
       "keys_view": {
@@ -9842,14 +9861,27 @@
         "standard": "标准",
         "wide": "加宽",
         "full": "铺满"
-      }
-    }
+      },
+      "desc_account": "登录的门户用户看到的。选了就生效。",
+      "desc_key": "拿 Key 来查的人看到的。选了就生效，不影响门户用户。"
+    },
+    "audience": {
+      "label": "正在配哪一种门户",
+      "account": "门户用户",
+      "key": "Key 查询页",
+      "still_on_key": "Key 查询页还开着这一项",
+      "still_on_account": "门户用户那边还开着这一项"
+    },
+    "features_desc_account": "用户名密码登录的人看到的。拨一下就生效。",
+    "features_desc_key": "手里只有 Key、直接拿它来查的人看到的。拨一下就生效，不影响门户用户。",
+    "exceptions_hint_key": "只想改某一把 Key，去「门户用户」里找到它，点「门户设置」。",
+    "scene_legend_key": "虚线框是拿 Key 来查的人现在看不到的"
   },
   "portal_features": {
     "group": {
       "usage": "用量页",
       "keys": "我的 Key",
-      "pages": "单独的页面",
+      "pages": "菜单里的页面",
       "figures": "自己的用量和余额"
     },
     "name": {
@@ -9866,7 +9898,8 @@
       "balance": "还有多少钱",
       "request-costs": "每次请求花了多少",
       "key-limits": "给 Key 设额度",
-      "key-templates": "Key 模板"
+      "key-templates": "Key 模板",
+      "models": "可用模型"
     },
     "desc": {
       "service-status": "每家上游现在正不正常、过去 24 小时怎么样。不带账号名、渠道名和金额。",
@@ -9882,7 +9915,8 @@
       "balance": "总额度、今天和本月的金额额度还剩多少。关掉后水箱也不写余额。",
       "request-costs": "图表、按模型的花费和请求记录里的金额。模型页的单价一直能看。",
       "key-limits": "给自己的每把 Key 设额度和按模型的规则，不能超过账号的额度。关掉后只能由管理员设。",
-      "key-templates": "把一套额度存成模板，几把 Key 一起用，改一次一起变。"
+      "key-templates": "把一套额度存成模板，几把 Key 一起用，改一次一起变。",
+      "models": "能用哪些模型、每个多少钱、按几倍算。关掉只是不给看，照样能用。"
     },
     "missing": {
       "switch": "还没开通自助充值，用户现在看不到。",
@@ -10236,6 +10270,8 @@
     },
     "models": {
       "hint": "价格按每百万 Token 计，点模型名就能复制。",
+      "hint_rated": "价格按每百万 Token 计，已经按倍率算好。点模型名就能复制。",
+      "rate": "倍率",
       "copy": "复制模型名 {{model}}",
       "no_price": "未定价",
       "per_call": "每次 {{price}}",
@@ -10360,7 +10396,9 @@
     "rest_editable": "点一下「单独设置」，就恢复跟随。",
     "rest_follows": "没写原因的，都跟着门户设置。",
     "change_all": "改所有人的：门户设置",
-    "change_template": "改用同一个模板的人：额度模板"
+    "change_template": "改用同一个模板的人：额度模板",
+    "key_follows_keys": "拿这把 Key 来查的人看到什么。没单独设置的，跟着 Key 查询页的设置。",
+    "change_all_keys": "改所有 Key 的：Key 查询页的设置"
   },
   "announcements": {
     "description": "写给门户用户和 Key 使用者的话，显示在他们页面的最上面。",

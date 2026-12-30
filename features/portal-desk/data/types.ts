@@ -186,7 +186,9 @@ export interface PublicUsageSummaryResponse {
   "quota-scopes"?: PublicQuotaScope[];
   "quota-left"?: PublicQuotaLeft[];
   display?: PortalDisplay;
-  /** 管理员定的门户外观（shell/portalLook.ts）；旧后端没有。 */
+  /** 拿 Key 来查的人有哪几页（登录的用户看 /auth/me 的）；旧后端没有。 */
+  features?: Record<string, boolean>;
+  /** 管理员定的外观（shell/portalLook.ts）；旧后端没有。 */
   appearance?: unknown;
 }
 

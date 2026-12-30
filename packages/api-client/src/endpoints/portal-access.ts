@@ -4,6 +4,7 @@ import { serviceStatusSettingsApi } from "./service-status";
 
 /** 门户里能开关的部分（后端 internal/portalaccess），按用户看到它们的顺序。 */
 export type PortalFeature =
+  | "models"
   | "today-usage"
   | "requests-left"
   | "balance"
@@ -21,6 +22,9 @@ export type PortalFeature =
 /** 用户自己的敏感词：总开关和逐个用户的例外都在「内容审核」那边，只在说明时和上面几项排在一起。 */
 export const SENSITIVE_WORDS_FEATURE = "sensitive-words";
 
+/** 两种门户：登录的门户用户，和拿一把 Key 直接查的人。功能和外观各有一套。 */
+export type PortalAudience = "account" | "key";
+
 /** 后端可能比面板新，会有上面没列出的功能。 */
 export type PortalFeatureId = PortalFeature | typeof SENSITIVE_WORDS_FEATURE | (string & {});
 
@@ -36,6 +40,8 @@ export interface PortalFeatureSwitch {
 }
 
 export interface PortalFeatureAccess extends PortalFeatureSwitch {
+  /** Key 查询页的开关；查询页没有的功能不带，旧后端（没有 portal-keys）全都不带。 */
+  key_default?: boolean;
   /** 租户还没在别处启用它，打开了也看不到东西。 */
   ready: boolean;
   /** 具体差哪一步；旧后端没有。 */
@@ -57,6 +63,7 @@ export interface PortalAccess {
 /** 只写改了的部分；模板那一项写 null 是去掉例外、改回跟随默认。 */
 export interface PortalAccessChange {
   default?: Record<string, boolean>;
+  key_default?: Record<string, boolean>;
   profiles?: Record<string, Record<string, boolean | null>>;
 }
 
@@ -112,7 +119,9 @@ export const portalSwitchesApi = {
     capabilities: SwitchCapabilities,
     id: string,
     on: boolean,
+    audience: PortalAudience = "account",
   ): Promise<PortalFeatureAccess[]> {
+    if (audience === "key") return (await portalAccessApi.update({ key_default: { [id]: on } })).features;
     const viaStatus =
       !capabilities.portalFeatures && (id === "service-status" || id === "account-pools");
     if (!viaStatus) {
@@ -135,8 +144,11 @@ export const portalSwitchesApi = {
   },
 };
 
-/** 决定一项功能的那一层：门户设置、额度模板、这个用户自己、这把 Key 自己。越往后越优先。 */
-export type PortalAccessSource = "tenant" | "profile" | "account" | "key";
+/**
+ * 决定一项功能的那一层。用户：门户设置、额度模板、这个用户自己；Key：门户设置里 Key 查询页那一套（keys）、
+ * 这把 Key 自己。越往后越优先。旧后端的 Key 跟着它的用户，会是 account、profile 或 tenant。
+ */
+export type PortalAccessSource = "tenant" | "profile" | "account" | "keys" | "key";
 
 /** 某个用户（或拿某把 Key 查用量的人）能不能用一项功能，由谁决定。 */
 export interface SubjectPortalFeature {

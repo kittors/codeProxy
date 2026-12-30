@@ -50,10 +50,12 @@ const CURRENT = {
 type Feature = {
   id: string;
   default: boolean;
+  key_default?: boolean;
   requires?: string;
   ready: boolean;
   missing?: string;
   exceptions: Record<string, boolean>;
+  keys?: number;
 };
 let features: Feature[] = [];
 const feature = (id: string, on: boolean, more: Partial<Feature> = {}): Feature => ({
@@ -131,7 +133,7 @@ describe("PortalSettingsPage", () => {
       "Codex quota resets",
     ]);
     expect(names("My keys")).toEqual(["Manage their own keys"]);
-    expect(names("Pages of their own")).toEqual([
+    expect(names("Pages in the menu")).toEqual([
       "My sensitive words",
       "Privacy masking",
       "Top up and renew",
@@ -153,7 +155,7 @@ describe("PortalSettingsPage", () => {
     expect(picture()).toHaveAccessibleName(/do not see: Service status, /);
 
     await userEvent.click(status);
-    expect(mocks.setSwitch).toHaveBeenCalledWith(expect.anything(), "service-status", true);
+    expect(mocks.setSwitch).toHaveBeenCalledWith(expect.anything(), "service-status", true, "account");
     expect(status).toBeChecked();
     expect(pools.closest("[inert]")).toBeNull();
     expect(pools).toBeChecked();
@@ -163,6 +165,38 @@ describe("PortalSettingsPage", () => {
     );
     expect(await screen.findByText(/In effect/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument();
+  });
+
+  test("the key lookup has switches of its own, and says what the other side still shows", async () => {
+    mocks.getConfig.mockResolvedValue({ capabilities: { ...CURRENT, "portal-keys": true } });
+    features = [
+      feature("models", true, { key_default: false }),
+      feature("balance", false, { key_default: true, keys: 2 }),
+      feature("manage-keys", true),
+    ];
+    mocks.setSwitch.mockImplementation(async (_capabilities: unknown, id: string, on: boolean, audience: string) => {
+      const field = audience === "key" ? "key_default" : "default";
+      features = features.map((item) => (item.id === id ? { ...item, [field]: on } : item));
+      return features;
+    });
+    renderPage();
+    // 用户那边关了余额，查询页还开着：说一声，点过去就能一起关。
+    expect(await toggle("How much money is left")).not.toBeChecked();
+    const other = within(await row("How much money is left")).getByRole("link", { name: "Still shown in the key lookup" });
+    expect(screen.queryByText(/keys set this one/)).toBeNull();
+    await userEvent.click(other);
+    expect(screen.getByRole("radio", { name: "Key lookup" })).toBeChecked();
+    expect(await toggle("How much money is left")).toBeChecked();
+    // 自己管理 Key、敏感词要登录才有。
+    expect(screen.queryByRole("switch", { name: "Manage their own keys" })).toBeNull();
+    expect(screen.queryByRole("switch", { name: "My sensitive words" })).toBeNull();
+
+    await userEvent.click(await toggle("Available models"));
+    expect(mocks.setSwitch).toHaveBeenCalledWith(expect.anything(), "models", true, "key");
+    await userEvent.click(await toggle("How much money is left"));
+    await waitFor(() => expect(mocks.setSwitch).toHaveBeenLastCalledWith(expect.anything(), "balance", false, "key"));
+    await userEvent.click(screen.getByRole("radio", { name: "Portal users" }));
+    expect(await toggle("Available models")).toBeChecked();
   });
 
   test("one that could not be saved goes back and says why", async () => {

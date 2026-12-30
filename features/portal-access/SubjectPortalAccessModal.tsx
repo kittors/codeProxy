@@ -260,6 +260,10 @@ export function SubjectPortalAccessModal({
 
   const follows = () => {
     if (!access) return undefined;
+    // 跟着哪一层看后端怎么说：旧后端的 Key 跟着它的用户。
+    if (kind === "key" && access.features.some((feature) => feature.inherited_from === "keys")) {
+      return t("portal_subject.key_follows_keys");
+    }
     if (kind === "key" && access.account_id) {
       return t("portal_subject.key_follows_account", { name: access.account_name });
     }
@@ -346,8 +350,8 @@ export function SubjectPortalAccessModal({
               {t(editable ? "portal_subject.rest_editable" : "portal_subject.rest_follows")}
             </span>
             {can("tenant_settings.read") ? (
-              <Link className="sn-link" to="/access/portal-settings">
-                {t("portal_subject.change_all")}
+              <Link className="sn-link" to={kind === "key" ? "/access/portal-settings?for=key" : "/access/portal-settings"}>
+                {t(kind === "key" ? "portal_subject.change_all_keys" : "portal_subject.change_all")}
               </Link>
             ) : null}
             {access?.profile_id && can("api_key_profiles.read") ? (

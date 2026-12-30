@@ -27,14 +27,17 @@ import {
 } from "@code-proxy/ui";
 import {
   PolicyBadges,
+  QuotaGrantModal,
   QuotaUsageCell,
   RateTag,
+  WithAddQuota,
   describeWindowParts,
   measureQuotaColumnWidths,
   resettableWindows,
   samePricing,
   type KeyPolicyValue,
   type ModelOption,
+  type QuotaGrantTarget,
 } from "@features/access-policy";
 import {
   OwnedApiKeysTable,
@@ -67,6 +70,7 @@ export function EndUserKeysModal({
   usageById,
   onViewKeyUsage,
   onConfigureKeyBilling,
+  onAccountChanged,
   onClose,
 }: {
   user: EndUser | null;
@@ -80,6 +84,8 @@ export function EndUserKeysModal({
   onViewKeyUsage: (key: EndUserAPIKey, secret: string | null) => void;
   /** 可选：跳转到支付与收款页为单把 Key 配置付费套餐/收款码。 */
   onConfigureKeyBilling?: (key: EndUserAPIKey) => void;
+  /** 加额度也会加到账号上：让列表重读这个账号。 */
+  onAccountChanged?: () => Promise<void>;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -97,6 +103,7 @@ export function EndUserKeysModal({
   const [resetTarget, setResetTarget] = useState<EndUserAPIKey | null>(null);
   const [resetError, setResetError] = useState("");
   const [portalKey, setPortalKey] = useState<PortalSubject | null>(null);
+  const [grantTarget, setGrantTarget] = useState<QuotaGrantTarget | null>(null);
   const edit = useCallback((key: EndUserAPIKey, section?: string) => {
     setServerError("");
     setEditor({ mode: "edit", key, section });
@@ -109,6 +116,9 @@ export function EndUserKeysModal({
   const policyCaps = capabilities.accessPolicy;
   const billingRates = capabilities.billingRates;
   const userId = user?.id ?? "";
+  // 加给一把 Key，它的账号也会跟着加，所以要能改账号才行。
+  const canAddQuota = capabilities.quotaGrants && can("end_users.write") && canWrite;
+  const grantKey = keys.find((key) => key.id === grantTarget?.id);
   const accountLimits = user ? effectiveQuotaLimits(user) : undefined;
   // Key 没设到的模型用账号的倍率：账号自己的盖过模板的。
   const accountPricing = useMemo(
@@ -381,6 +391,15 @@ export function EndUserKeysModal({
               <div className="flex-1" />
             )}
             <div className="flex shrink-0 items-center gap-2">
+              {canAddQuota && user ? (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setGrantTarget({ kind: "account", id: user.id, name: endUserLabel(user) })}
+                >
+                  {t("quota_grant.action_account")}
+                </Button>
+              ) : null}
               <Button variant="secondary" size="sm" onClick={() => void load()} disabled={loading}>
                 <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
                 {t("api_keys_page.refresh")}
@@ -430,13 +449,26 @@ export function EndUserKeysModal({
               renderQuota={
                 policyCaps
                   ? (row) => (
-                      <QuotaUsageCell
-                        limits={row["quota-limits"]}
-                        usage={row["quota-usage"]?.total}
-                        inFlight={row["quota-usage"]?.["in-flight"]}
-                        adaptiveColumns
-                        columnSizing={quotaColumnSizing}
-                      />
+                      <WithAddQuota
+                        onAdd={
+                          canAddQuota
+                            ? () =>
+                                setGrantTarget({
+                                  kind: "key",
+                                  id: row.id,
+                                  name: row.name || t("api_keys_page.unnamed"),
+                                })
+                            : undefined
+                        }
+                      >
+                        <QuotaUsageCell
+                          limits={row["quota-limits"]}
+                          usage={row["quota-usage"]?.total}
+                          inFlight={row["quota-usage"]?.["in-flight"]}
+                          adaptiveColumns
+                          columnSizing={quotaColumnSizing}
+                        />
+                      </WithAddQuota>
                     )
                   : undefined
               }
@@ -570,6 +602,20 @@ export function EndUserKeysModal({
       />
 
       <SubjectPortalAccessModal subject={portalKey} can={can} onClose={() => setPortalKey(null)} />
+      <QuotaGrantModal
+        target={grantTarget}
+        onClose={() => setGrantTarget(null)}
+        onGranted={() => void Promise.all([load(), onAccountChanged?.()])}
+        onReset={
+          grantKey
+            ? () => {
+                setGrantTarget(null);
+                setResetError("");
+                setResetTarget(grantKey);
+              }
+            : undefined
+        }
+      />
 
       <SecretRevealModal
         open={Boolean(secret)}

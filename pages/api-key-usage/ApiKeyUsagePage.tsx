@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { Gauge, Wallet } from "@code-proxy/ui/icons";
+import { Gauge, Layers, Wallet } from "@code-proxy/ui/icons";
 import { apiKeyBillingApi, type APIKeyBillingOverview } from "@code-proxy/api-client";
 import { Button, Callout, SkeletonSection } from "@code-proxy/ui";
 import type { TimeRange } from "@features/monitor-widgets/monitor-constants";
@@ -47,6 +47,7 @@ import type {
 } from "@features/portal-desk/data/types";
 import { usePublicLogFilters } from "@features/portal-desk/data/usePublicLogFilters";
 import { PORTAL_PATH } from "@features/portal-links";
+import { PortalModels, usePublicModels } from "@features/portal-models";
 import { ApiKeyUsageKeyModal } from "./ApiKeyUsageKeyModal";
 import { KeyEntry } from "./KeyEntry";
 import { KeyMenu } from "./KeyMenu";
@@ -60,7 +61,7 @@ const NO_STATS = { total: 0, success_rate: 0, total_tokens: 0, total_cost: 0 };
 // ponytail: plain localStorage key; no multi-account until users ask
 const LAST_API_KEY_STORAGE_KEY = "apiKeyUsage.lastApiKey.v1";
 
-type UsageTab = "usage" | "billing";
+type UsageTab = "usage" | "models" | "billing";
 
 type StoredUsageKey = {
   apiKey: string;
@@ -411,6 +412,15 @@ export function ApiKeyUsagePage() {
   // 水箱要等查到结果才出现，所以要把它算进去，否则量不到，顶栏那格读数会一直挂着。
   useDeckInView(deckRef, `${activeTab}|${queriedKey}|${hasResult}`);
 
+  // 管理员能把模型那一页关掉；停用的 Key 问不到模型。旧后端没说，照样给看。
+  const showModels = summary?.features?.models !== false && keyFound !== false;
+  const models = usePublicModels(queriedKey, hasResult && activeTab === "models");
+  const available: Record<UsageTab, boolean> = { usage: true, models: showModels, billing: showBillingTab };
+  const lost = hasResult && quotaReady && !available[activeTab];
+  useEffect(() => {
+    if (lost) setActiveTab("usage");
+  }, [lost]);
+
   const billingRef = useRef<{ refresh: () => Promise<boolean> } | null>(null);
   const readDeck = async () =>
     (await Promise.all([fetchQuotaLimits(queriedKey, true), fetchChart(queriedKey, timeRange, true)])).every(Boolean);
@@ -421,16 +431,19 @@ export function ApiKeyUsagePage() {
   const pullRefresh = async () => {
     readNow();
     if (activeTab === "billing") return (await billingRef.current?.refresh()) ?? true;
+    if (activeTab === "models") return models.refresh({ quiet: true });
     return (await Promise.all([readDeck(), readLedger()])).every(Boolean);
   };
 
   const displayName = apiKeyName || (queriedKey ? t("apikey_lookup.unnamed_key") : "");
-  const nav: DeskNavItem<UsageTab>[] = [
+  const pages: DeskNavItem<UsageTab>[] = [
     { id: "usage", label: t("portal_desk.nav.usage"), icon: Gauge },
+    { id: "models", label: t("portal_desk.nav.models"), short: t("portal_desk.nav.models_short"), icon: Layers },
     { id: "billing", label: t("apikey_lookup.billing_tab"), icon: Wallet },
   ];
+  const nav = pages.filter(({ id }) => available[id]);
   const navProps = { label: t("apikey_usage.title"), items: nav, active: activeTab, onChange: setActiveTab };
-  const showNav = hasResult && showBillingTab;
+  const showNav = hasResult && nav.length > 1;
   const goHome = () => {
     setActiveTab("usage");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -555,6 +568,8 @@ export function ApiKeyUsagePage() {
               />
             </>
           ) : null}
+
+          {activeTab === "models" && showModels ? <PortalModels key={queriedKey} source={models} /> : null}
 
           {activeTab === "billing" && showBillingTab ? (
             <Suspense fallback={<SkeletonSection rows={4} label={t("common.loading")} />}>

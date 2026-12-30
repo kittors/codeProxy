@@ -23,6 +23,7 @@ import {
   SkeletonGroup,
 } from "@code-proxy/ui";
 import {
+  ModelCapabilityBadges,
   addAvailabilityModel,
   emptyModelPricing,
   formatModelPriceAmount,
@@ -40,7 +41,6 @@ import {
   ModelVendorTile,
   type ModelVendorKey,
 } from "@features/model-tags";
-import { ModelCapabilityBadges } from "../models/components/ModelCapabilityBadges";
 
 type PlazaModel = {
   id: string;

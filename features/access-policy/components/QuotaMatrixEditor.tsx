@@ -1,4 +1,4 @@
-import { Fragment, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
   QUOTA_METRICS,
@@ -10,9 +10,8 @@ import {
   type QuotaMetric,
   type QuotaWindow,
 } from "@code-proxy/api-client";
-import { Button, Callout, HoverTooltip, TextInput, cn } from "@code-proxy/ui";
-import { Plus } from "@code-proxy/ui/icons";
-import { formatDraftValue, parseQuotaInput, type QuotaMatrixDraft } from "../model/policyDraft";
+import { Callout, HoverTooltip, TextInput, cn } from "@code-proxy/ui";
+import { parseQuotaInput, type QuotaMatrixDraft } from "../model/policyDraft";
 import type { PolicyIssues } from "../model/policyValidation";
 import {
   formatQuotaAmount,
@@ -22,9 +21,7 @@ import {
   usageTone,
   USAGE_TEXT,
 } from "../model/quotaFormat";
-import { toppedUpLimit } from "../model/topUp";
 import { MetricTile } from "./metricMeta";
-import { QuotaTopUp } from "./QuotaTopUp";
 import { useIssueText } from "./useIssueText";
 
 export interface QuotaMatrixEditorProps {
@@ -62,8 +59,8 @@ export interface QuotaMatrixEditorProps {
  * 一套输入框同时服务宽窄两种布局：宽屏是整齐的表格，窄屏每个度量一块、每格自带窗口名，
  * 不渲染两份控件（读屏与测试都只会找到一个「花费 · 每日」）。
  *
- * 有用量的时候，「累计」一格可以「追加」：只填再给多少，上限自己算（见 toppedUpLimit）。
- * 上限填得比已经用掉的还少时，矩阵下面会写明保存后请求会被拒绝，免得加额度加成了停用。
+ * 上限填得比已经用掉的还少时，矩阵下面会写明保存后请求会被拒绝。只是想再给一些的，用「加额度」
+ * （QuotaGrantModal），不用自己算上限。
  */
 export function QuotaMatrixEditor({
   value,
@@ -89,9 +86,6 @@ export function QuotaMatrixEditor({
     ? "sm:grid-cols-[7rem_repeat(5,minmax(0,1fr))]"
     : "sm:grid-cols-[7.5rem_repeat(5,minmax(0,1fr))]";
 
-  /** 正在追加的度量：base 是打开时那一格的原文，撤销就写回它。 */
-  const [topUp, setTopUp] = useState<{ metric: QuotaMetric; base: string; add: string } | null>(null);
-
   const setCell = (metric: QuotaMetric, window: QuotaWindow, raw: string) => {
     if (!onChange) return;
     onChange({ ...value, [metric]: { ...value[metric], [window]: raw } });
@@ -99,19 +93,6 @@ export function QuotaMatrixEditor({
   const amountIn = (metric: QuotaMetric, raw: string) => parseQuotaInput(metric, raw).value ?? 0;
   const isEditable = (cell: QuotaCellKey) =>
     !readOnly && Boolean(onChange) && !unavailableCells?.has(cell) && (!editableCells || editableCells.has(cell));
-
-  const changeTopUp = (add: string) => {
-    if (!topUp) return;
-    const { metric, base } = topUp;
-    setTopUp({ metric, base, add });
-    const next = toppedUpLimit(metric, {
-      limit: amountIn(metric, base),
-      granted: granted?.get(quotaCellKey(metric, "lifetime")) ?? 0,
-      used: usage?.[metric].lifetime ?? 0,
-      add: amountIn(metric, add),
-    });
-    setCell(metric, "lifetime", amountIn(metric, add) > 0 ? formatDraftValue(metric, next) : base);
-  };
 
   // 照现在填的上限已经用完的格子：只看这里能改的，来自模板的只读格改不了，提醒也没用。
   const exhausted = usage
@@ -136,9 +117,8 @@ export function QuotaMatrixEditor({
         ))}
       </div>
       {metrics.map((metric) => (
-        <Fragment key={metric}>
-          {/* 顶端对齐：格子下方的「已用 / ≤ 上限」提示只往下长，同一行的输入框始终在一条线上。 */}
-          <div className={cn("grid grid-cols-2 items-start gap-2", gridTemplate)}>
+        // 顶端对齐：格子下方的「已用 / ≤ 上限」提示只往下长，同一行的输入框始终在一条线上。
+          <div key={metric} className={cn("grid grid-cols-2 items-start gap-2", gridTemplate)}>
             <div className="col-span-2 flex min-w-0 items-center gap-2 sm:col-span-1 sm:min-h-8">
               <MetricTile metric={metric} />
               <div className="min-w-0 leading-tight">
@@ -214,11 +194,7 @@ export function QuotaMatrixEditor({
                       autoComplete="off"
                       spellCheck={false}
                       className="text-center tabular-nums"
-                      onChange={(event) => {
-                        // 手改了总数，正在算的追加就不作数了。
-                        if (window === "lifetime" && topUp?.metric === metric) setTopUp(null);
-                        setCell(metric, window, event.target.value);
-                      }}
+                      onChange={(event) => setCell(metric, window, event.target.value)}
                     />
                   ) : (
                     <span
@@ -239,44 +215,10 @@ export function QuotaMatrixEditor({
                       {hint}
                     </div>
                   ) : null}
-                  {editable && window === "lifetime" && typeof used === "number" && (limit > 0 || used > 0) ? (
-                    <div className="mt-0.5 flex justify-center">
-                      <Button
-                        size="xs"
-                        variant="ghost"
-                        aria-expanded={topUp?.metric === metric}
-                        aria-label={t("access_policy.top_up_label", { metric: t(`access_policy.metric.${metric}`) })}
-                        onClick={() =>
-                          setTopUp(topUp?.metric === metric ? null : { metric, base: raw, add: "" })
-                        }
-                      >
-                        <Plus size={12} aria-hidden="true" />
-                        {t("access_policy.top_up")}
-                      </Button>
-                    </div>
-                  ) : null}
                 </div>
               );
             })}
           </div>
-          {topUp?.metric === metric ? (
-            <QuotaTopUp
-              id={`${idPrefix}-${metric}-top-up`}
-              metric={metric}
-              add={topUp.add}
-              base={amountIn(metric, topUp.base)}
-              granted={granted?.get(quotaCellKey(metric, "lifetime")) ?? 0}
-              used={usage?.[metric].lifetime ?? 0}
-              ceiling={ceiling?.[metric].lifetime ?? 0}
-              onAdd={changeTopUp}
-              onUndo={() => {
-                setCell(metric, "lifetime", topUp.base);
-                setTopUp(null);
-              }}
-              onDone={() => setTopUp(null)}
-            />
-          ) : null}
-        </Fragment>
       ))}
       {exhausted.length > 0 ? (
         <Callout tone="warning">
