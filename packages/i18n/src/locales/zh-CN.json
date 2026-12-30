@@ -2707,7 +2707,8 @@
     "cmdk_empty": "没有找到匹配项",
     "nav_group_portal": "门户与用户",
     "nav_portal_settings": "门户设置",
-    "nav_announcements": "公告"
+    "nav_announcements": "公告",
+    "nav_tutorials": "使用教程"
   },
   "proxies": {
     "latency_untested": "未测",
@@ -9899,7 +9900,8 @@
       "request-costs": "每次请求花了多少",
       "key-limits": "给 Key 设额度",
       "key-templates": "Key 模板",
-      "models": "可用模型"
+      "models": "可用模型",
+      "setup-guide": "使用教程"
     },
     "desc": {
       "service-status": "每家上游现在正不正常、过去 24 小时怎么样。不带账号名、渠道名和金额。",
@@ -9916,7 +9918,8 @@
       "request-costs": "图表、按模型的花费和请求记录里的金额。模型页的单价一直能看。",
       "key-limits": "给自己的每把 Key 设额度和按模型的规则，不能超过账号的额度。关掉后只能由管理员设。",
       "key-templates": "把一套额度存成模板，几把 Key 一起用，改一次一起变。",
-      "models": "能用哪些模型、每个多少钱、按几倍算。关掉只是不给看，照样能用。"
+      "models": "能用哪些模型、每个多少钱、按几倍算。关掉只是不给看，照样能用。",
+      "setup-guide": "怎么在自己电脑上用起来，图文一步步教，命令已经填好他的 Key。"
     },
     "missing": {
       "switch": "还没开通自助充值，用户现在看不到。",
@@ -9935,7 +9938,8 @@
     "opens": "打开后，还能选择公开：{{names}}。",
     "scene_label": "用户看到的门户。能用：{{on}}。看不到：{{off}}。",
     "scene_new_key": "新建 Key",
-    "scene_set_limit": "额度"
+    "scene_set_limit": "额度",
+    "choose_guides": "选哪几篇"
   },
   "portal_desk": {
     "deck_label": "剩余额度",
@@ -10211,7 +10215,9 @@
       "models_short": "模型",
       "keys_short": "Key",
       "words_short": "敏感词",
-      "privacy_short": "脱敏"
+      "privacy_short": "脱敏",
+      "guide": "使用教程",
+      "guide_short": "教程"
     },
     "to_portal": "账号登录",
     "entry": {
@@ -10566,5 +10572,113 @@
     "error_name": "已经有同名的模板。",
     "error_limit": "模板数量已经到上限。",
     "error_conflict": "模板刚在别处改过。再点一次保存，会用这里的内容覆盖。"
+  },
+  "tutorials": {
+    "copy": "复制",
+    "copied": "已复制",
+    "copy_value": "复制{{label}}",
+    "image_missing": "图片打不开：{{name}}",
+    "zoom": "放大：{{name}}",
+    "import_magpie": "一键添加到 magpie",
+    "import_magpie_hint": "地址和 Key 会自动填好",
+    "import_needs_key": "有了 Key 才能一键添加。先去新建一把。",
+    "steps": "步骤",
+    "portal_title": "使用教程",
+    "portal_hint": "在自己的电脑上用起来",
+    "load_failed": "教程没读出来",
+    "loading": "正在读取教程",
+    "none": "还没有教程",
+    "none_hint": "管理员还没有放教程，可以直接问他怎么接入。",
+    "choose": "选一种接法",
+    "filled": "下面的命令和配置已经填好你的信息，复制就能用。",
+    "no_key": "你还没有 Key，先新建一把，下面的命令会自动填好。",
+    "address": "地址",
+    "key": "Key",
+    "create_key": "去新建 Key",
+    "which_key": "用哪一把 Key",
+    "your_key": "你的 Key",
+    "a_model": "模型名",
+    "key_failed": "没能换成这把 Key，再试一次"
+  },
+  "tutorials_page": {
+    "description": "教用户怎么在自己电脑上用起来。选好哪几篇给谁看，也可以自己写。",
+    "to_settings": "要不要显示这一页，在门户设置里开关",
+    "create": "新建教程",
+    "from_blank": "从空白开始",
+    "from_builtin": "复制「{{title}}」来改",
+    "untitled": "还没起标题",
+    "copy_of": "{{title}}（副本）",
+    "starter": "## 第一步\n\n写清楚要做什么。\n\n## 第二步\n\n",
+    "unsupported": "后端还不支持使用教程",
+    "unsupported_hint": "升级后端后，这里就能选教程、写教程。",
+    "edit": "编辑",
+    "copy_to_edit": "复制一份来改",
+    "more": "更多操作",
+    "move_up": "上移",
+    "move_down": "下移",
+    "duplicate": "再复制一份",
+    "remove": "删除",
+    "removed": "已删除",
+    "remove_title": "删除「{{title}}」？",
+    "remove_desc": "正在显示它的页面会一起去掉，删了找不回来。",
+    "saved": "已保存",
+    "preview_as": "按什么设备预览",
+    "desktop": "电脑",
+    "phone": "手机",
+    "shown_on": "教程",
+    "builtin": "自带",
+    "show_on": "在{{page}}显示「{{title}}」",
+    "audience": {
+      "account": "门户用户",
+      "key": "Key 查询页"
+    },
+    "nothing_on": {
+      "account": "门户用户那边一篇都没选，他们打开会看到「还没有教程」。",
+      "key": "Key 查询页一篇都没选，打开会看到「还没有教程」。"
+    },
+    "back": "返回",
+    "edit_title": "编辑教程",
+    "create_title": "新建教程",
+    "side": "看哪一边",
+    "write": "编写",
+    "preview": "预览",
+    "save": "保存",
+    "title": "标题",
+    "title_placeholder": "比如：用 magpie 接入 Codex",
+    "summary": "简介",
+    "summary_placeholder": "一句话说清适合谁",
+    "body": "正文",
+    "body_placeholder": "用 ## 开始一个新步骤，图片可以直接粘贴进来",
+    "body_hint": "图片可以直接粘贴或拖进来。用 ## 开头的一行就是一个新步骤。",
+    "body_too_long": "正文太长了，最多 {{max}} 个字",
+    "leave_title": "不保存就离开？",
+    "leave_desc": "刚才写的内容会丢掉。",
+    "leave": "不保存，离开",
+    "conflict": "这篇教程刚被 {{name}} 改过。再按一次保存，会用你的内容盖掉对方的。",
+    "caption": "图片说明",
+    "image_failed": "{{name}} 没传上去：{{reason}}",
+    "toolbar": "插入",
+    "insert": {
+      "step": "步骤",
+      "step_text": "步骤标题",
+      "code": "命令",
+      "code_text": "粘贴命令或配置",
+      "tip": "提示",
+      "tip_title": "注意",
+      "tip_text": "写要提醒的话",
+      "tabs": "分系统",
+      "tab_text": "这个系统怎么做",
+      "links": "下载",
+      "link_name": "名字",
+      "link_note": "一句说明",
+      "image": "图片",
+      "details": "读者的信息",
+      "base_url": "接口地址",
+      "site_url": "网站地址",
+      "site_name": "网站名字",
+      "key": "他的 Key",
+      "model": "能用的模型",
+      "import_magpie": "「一键添加到 magpie」按钮"
+    }
   }
 }

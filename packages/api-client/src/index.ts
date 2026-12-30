@@ -204,6 +204,8 @@ export type * from "./endpoints/privacy-masking-portal";
 export type * from "./endpoints/alerts";
 export { announcementsApi } from "./endpoints/announcements";
 export type * from "./endpoints/announcements";
+export { tutorialsApi } from "./endpoints/tutorials";
+export type * from "./endpoints/tutorials";
 export { keyTemplatesApi } from "./endpoints/key-templates";
 export type * from "./endpoints/key-templates";
 export { serviceStatusSettingsApi } from "./endpoints/service-status";

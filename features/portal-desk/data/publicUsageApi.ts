@@ -4,6 +4,7 @@ import {
   detectApiBaseFromLocation,
   portalClient,
   publicApiClient,
+  type PublicTutorial,
 } from "@code-proxy/api-client";
 import {
   emptyModelPricing,
@@ -274,6 +275,23 @@ export async function fetchPortalLogRoute(params: {
     return null;
   }
 }
+
+/** 管理员给这个页面选的教程；enabled 是「使用教程」有没有对这个人开着。 */
+export const fetchPublicTutorials = (params: {
+  apiKey: string;
+  portalAccount?: boolean;
+  signal?: AbortSignal;
+}): Promise<{ enabled: boolean; items: PublicTutorial[] }> =>
+  postPublicUsage({
+    path: "/tutorials",
+    portalAccount: params.portalAccount,
+    body: params.portalAccount ? {} : { api_key: params.apiKey },
+    signal: params.signal,
+  });
+
+/** 教程里的图。<img> 带不了登录信息，编号本身就是凭证。 */
+export const publicTutorialImageUrl = (id: string): string =>
+  `${detectApiBaseFromLocation()}${MANAGEMENT_API_PREFIX}/public/tutorial-images/${encodeURIComponent(id)}`;
 
 export async function fetchAvailableModels(apiKey: string): Promise<PublicModelItem[]> {
   const base = detectApiBaseFromLocation();

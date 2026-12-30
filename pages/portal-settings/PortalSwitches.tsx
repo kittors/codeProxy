@@ -139,6 +139,9 @@ export function PortalSwitches({
     <>
       {otherSideNote(id)}
       {id === "billing" ? billingNote() : null}
+      {id === "setup-guide" && capabilities.tutorials && isOn(id) ? (
+        <PortalFeatureNote to="/access/tutorials" action={t("portal_features.choose_guides")} />
+      ) : null}
       {id === SENSITIVE_WORDS_FEATURE && wordsFailed ? (
         <PortalFeatureNote
           tone="warn"

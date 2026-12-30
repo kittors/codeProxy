@@ -27,6 +27,9 @@ const FEATURE_IMPORT_ALLOWLIST = new Set([
   "features/portal-models->features/model-tags",
   "features/portal-models->features/portal-desk",
   "features/request-log-viewer->features/model-tags",
+  // A guide is read in the portal and previewed in the panel. Both draw it in the
+  // portal's colours and fetch it the way the portal fetches everything else.
+  "features/tutorials->features/portal-desk",
   "features/request-log-viewer->features/monitor-widgets",
   "features/routing-config-editor->features/model-availability",
   "features/routing-config-editor->features/visual-config-editor",

@@ -2707,7 +2707,8 @@
     "cmdk_empty": "No matching results",
     "nav_group_portal": "Portal & Users",
     "nav_portal_settings": "Portal Settings",
-    "nav_announcements": "Announcements"
+    "nav_announcements": "Announcements",
+    "nav_tutorials": "Guides"
   },
   "proxies": {
     "latency_untested": "Untested",
@@ -9985,7 +9986,8 @@
       "request-costs": "What each request cost",
       "key-limits": "Set limits on their keys",
       "key-templates": "Key templates",
-      "models": "Available models"
+      "models": "Available models",
+      "setup-guide": "Guides"
     },
     "desc": {
       "service-status": "Whether each upstream works now and how the last 24 hours went. No account names, channel names or amounts.",
@@ -10002,7 +10004,8 @@
       "request-costs": "Amounts in the charts, by model and in the request log. Prices on the models page stay visible.",
       "key-limits": "Set limits and per-model rules on each of their keys, within the account's own. When off, only an administrator can.",
       "key-templates": "Save a set of limits as a template that several keys share and follow.",
-      "models": "Which models can be used, what each costs and at which rate. Turning it off only hides the page; the models keep working."
+      "models": "Which models can be used, what each costs and at which rate. Turning it off only hides the page; the models keep working.",
+      "setup-guide": "Step by step with pictures, how to use it on their own computer. Commands already contain their key."
     },
     "missing": {
       "switch": "Self-service payment is not turned on yet, so nobody sees it.",
@@ -10021,7 +10024,8 @@
     "opens": "Once on, you can also publish: {{names}}.",
     "scene_label": "The portal as users see it. They have: {{on}}. They do not see: {{off}}.",
     "scene_new_key": "New key",
-    "scene_set_limit": "Limit"
+    "scene_set_limit": "Limit",
+    "choose_guides": "Choose guides"
   },
   "portal_desk": {
     "deck_label": "Remaining quota",
@@ -10302,7 +10306,9 @@
       "models_short": "Models",
       "keys_short": "Keys",
       "words_short": "Words",
-      "privacy_short": "Privacy"
+      "privacy_short": "Privacy",
+      "guide": "Guide",
+      "guide_short": "Guide"
     },
     "to_portal": "Sign in",
     "entry": {
@@ -10659,5 +10665,113 @@
     "error_name": "There is already a template with this name.",
     "error_limit": "You cannot have more templates.",
     "error_conflict": "The template has just been changed elsewhere. Save again to overwrite it with what is here."
+  },
+  "tutorials": {
+    "copy": "Copy",
+    "copied": "Copied",
+    "copy_value": "Copy {{label}}",
+    "image_missing": "This picture cannot be shown: {{name}}",
+    "zoom": "Enlarge: {{name}}",
+    "import_magpie": "Add to magpie",
+    "import_magpie_hint": "The address and the key are filled in for you",
+    "import_needs_key": "You need a key before you can add it in one step. Create one first.",
+    "steps": "Steps",
+    "portal_title": "Guide",
+    "portal_hint": "Get it working on your own computer",
+    "load_failed": "The guides could not be loaded",
+    "loading": "Loading guides",
+    "none": "No guides yet",
+    "none_hint": "Your administrator has not added any. You can ask them how to connect.",
+    "choose": "Choose a way to connect",
+    "filled": "The commands and settings below already have your details in them. Copy and use them as they are.",
+    "no_key": "You have no key yet. Create one and the commands below fill themselves in.",
+    "address": "Address",
+    "key": "Key",
+    "create_key": "Create a key",
+    "which_key": "Which key to use",
+    "your_key": "your key",
+    "a_model": "model name",
+    "key_failed": "Could not switch to that key. Try again"
+  },
+  "tutorials_page": {
+    "description": "Show your users how to get started on their own computer. Pick which guides each page shows, or write your own.",
+    "to_settings": "Turn the page on or off in Portal settings",
+    "create": "New guide",
+    "from_blank": "Start from scratch",
+    "from_builtin": "Copy \"{{title}}\"",
+    "untitled": "Untitled",
+    "copy_of": "{{title}} (copy)",
+    "starter": "## First step\n\nSay what to do.\n\n## Second step\n\n",
+    "unsupported": "This backend has no guides yet",
+    "unsupported_hint": "Update the backend to choose and write guides here.",
+    "edit": "Edit",
+    "copy_to_edit": "Copy to edit",
+    "more": "More actions",
+    "move_up": "Move up",
+    "move_down": "Move down",
+    "duplicate": "Duplicate",
+    "remove": "Delete",
+    "removed": "Deleted",
+    "remove_title": "Delete \"{{title}}\"?",
+    "remove_desc": "It also disappears from the pages that show it. This cannot be undone.",
+    "saved": "Saved",
+    "preview_as": "Preview device",
+    "desktop": "Desktop",
+    "phone": "Phone",
+    "shown_on": "Guide",
+    "builtin": "Built-in",
+    "show_on": "Show \"{{title}}\" on {{page}}",
+    "audience": {
+      "account": "Portal",
+      "key": "Key lookup"
+    },
+    "nothing_on": {
+      "account": "The portal shows none. Users will see \"No guides yet\".",
+      "key": "The key lookup shows none. Visitors will see \"No guides yet\"."
+    },
+    "back": "Back",
+    "edit_title": "Edit guide",
+    "create_title": "New guide",
+    "side": "Pane",
+    "write": "Write",
+    "preview": "Preview",
+    "save": "Save",
+    "title": "Title",
+    "title_placeholder": "For example: Codex through magpie",
+    "summary": "Summary",
+    "summary_placeholder": "Who it is for, in one sentence",
+    "body": "Text",
+    "body_placeholder": "Start a step with ##. You can paste pictures here.",
+    "body_hint": "Paste or drop pictures straight in. A line starting with ## begins a new step.",
+    "body_too_long": "Too long: {{max}} characters at most",
+    "leave_title": "Leave without saving?",
+    "leave_desc": "What you just wrote will be lost.",
+    "leave": "Leave without saving",
+    "conflict": "{{name}} has just changed this guide. Save again to replace their version with yours.",
+    "caption": "Caption",
+    "image_failed": "{{name}} was not uploaded: {{reason}}",
+    "toolbar": "Insert",
+    "insert": {
+      "step": "Step",
+      "step_text": "Step title",
+      "code": "Command",
+      "code_text": "Paste a command or settings",
+      "tip": "Note",
+      "tip_title": "Note",
+      "tip_text": "What to watch out for",
+      "tabs": "Per system",
+      "tab_text": "How to do it on this system",
+      "links": "Downloads",
+      "link_name": "Name",
+      "link_note": "A short note",
+      "image": "Picture",
+      "details": "Reader's details",
+      "base_url": "API address",
+      "site_url": "Site address",
+      "site_name": "Site name",
+      "key": "Their key",
+      "model": "A model they can use",
+      "import_magpie": "\"Add to magpie\" button"
+    }
   }
 }

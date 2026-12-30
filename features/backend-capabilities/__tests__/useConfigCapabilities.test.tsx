@@ -76,6 +76,7 @@ describe("useConfigCapabilities", () => {
       portalKeys: false,
       quotaResets: false,
       announcements: false,
+      tutorials: false,
     });
   });
 
