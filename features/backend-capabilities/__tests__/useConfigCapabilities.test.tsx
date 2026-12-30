@@ -73,6 +73,7 @@ describe("useConfigCapabilities", () => {
       portalFeatures: false,
       portalSubjects: false,
       portalAppearance: false,
+      portalKeys: false,
       quotaResets: false,
       announcements: false,
     });
