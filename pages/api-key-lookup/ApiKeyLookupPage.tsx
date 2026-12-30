@@ -45,10 +45,9 @@ import type {
   PublicUsageSummaryResponse,
 } from "@features/portal-desk/data/types";
 import { usePublicLogFilters } from "@features/portal-desk/data/usePublicLogFilters";
-import { PortalModels, usePublicModels } from "@features/portal-models";
+import { usePublicModels } from "@features/portal-models";
 import { AccountMenu } from "./components/AccountMenu";
 import { ManageKeysTabContent } from "./components/ManageKeysTabContent";
-import { ModelsNeedKey } from "./components/ModelsNeedKey";
 import { PortalChangePasswordModal } from "./components/PortalChangePasswordModal";
 import { PortalDeleteKeyModal } from "./components/PortalDeleteKeyModal";
 import { PortalKeyEditor, type PortalKeyEditorState } from "./components/PortalKeyEditor";
@@ -57,6 +56,7 @@ import { PortalLanding } from "./components/PortalLanding";
 import { PortalLoginForm } from "./components/PortalLoginForm";
 import { PortalRouteTimeline } from "./components/PortalRouteTimeline";
 import { PortalSelfServiceTabs } from "./components/PortalSelfServiceTabs";
+import { ReadingTabs } from "./components/ReadingTabs";
 import { UsageTab } from "./components/UsageTab";
 import { NO_PORTAL_GRANTS, keyGrantsOf, portalGrantsOf, portalTabAvailable, publicSubjectOf, type PortalGrants } from "./portalGrants";
 import { portalNav } from "./portalNav";
@@ -164,7 +164,7 @@ export function ApiKeyLookupPage() {
   const summaryFetchIdRef = useRef(0);
 
   // 模型要用一把 Key 去问；用量和请求记录认登录的账号。
-  const models = usePublicModels(queriedKey, activeTab === "models");
+  const models = usePublicModels(queriedKey, activeTab === "models" || activeTab === "guide");
   const portalModelCatalog = useMemo(() => models.models.map((model) => ({ value: model.id })), [models.models]);
 
   // ── Filters ──
@@ -950,14 +950,14 @@ export function ApiKeyLookupPage() {
               />
             ) : null}
 
-            {activeTab === "models" ? (
-              queriedKey ? (
-                <PortalModels source={models} />
-              ) : portalUser && !portalSessionPending ? (
-                // 模型列表要用一把可用的 Key 去问；用量和请求记录不用。
-                <ModelsNeedKey onOpenKeys={() => openTab("keys")} />
-              ) : null
-            ) : null}
+            <ReadingTabs
+              tab={activeTab}
+              account={{ user: portalUser, pending: portalSessionPending, keys: portalKeys }}
+              queried={queriedKey ? { id: operationalKeyId, name: apiKeyName, key: queriedKey } : null}
+              models={models}
+              onPickKey={activateOwnedKey}
+              onOpenKeys={() => openTab("keys")}
+            />
 
             {portalUser ? (
               <PortalSelfServiceTabs

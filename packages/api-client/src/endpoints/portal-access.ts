@@ -5,6 +5,7 @@ import { serviceStatusSettingsApi } from "./service-status";
 /** 门户里能开关的部分（后端 internal/portalaccess），按用户看到它们的顺序。 */
 export type PortalFeature =
   | "models"
+  | "setup-guide"
   | "today-usage"
   | "requests-left"
   | "balance"

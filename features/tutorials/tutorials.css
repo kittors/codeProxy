@@ -1,0 +1,533 @@
+/*
+ * 使用教程。颜色和圆角用门户那套（portal-desk/styles/tokens.css）；宽窄看自己这一块有多宽，不看屏幕：
+ * 后台的预览只有半个屏幕宽，手机样子的预览更窄。
+ */
+.tu {
+  --tu-num: 2rem;
+  container: tutorial / inline-size;
+  color: var(--dk-ink);
+  font-size: calc(0.9375rem * var(--sn-pref-text-scale, 1));
+  line-height: 1.75;
+}
+.tu-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 48rem);
+}
+.tu-head {
+  margin-bottom: 1.75rem;
+}
+.tu-head h4 {
+  font-size: calc(1.5rem * var(--sn-pref-text-scale, 1));
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+.tu-head p {
+  margin-top: 0.5rem;
+  color: var(--dk-ink2);
+  text-wrap: pretty;
+}
+
+/* ── 一步 ── */
+
+/* 用 gap 而不是外边距：Markdown 组件最外层是 display: contents，外边距加不上去。 */
+.tu-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+.tu-flow > .tu-import {
+  justify-self: start;
+}
+.tu-intro {
+  margin-bottom: 2rem;
+}
+.tu-step {
+  position: relative;
+  padding: 0 0 2.75rem calc(var(--tu-num) + 1rem);
+  scroll-margin-top: 5rem;
+}
+/* 把一步一步串起来的线，从数字下面走到下一个数字。 */
+.tu-step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--tu-num) + 0.5rem);
+  bottom: 0.5rem;
+  left: calc(var(--tu-num) / 2 - 1px);
+  width: 2px;
+  border-radius: 1px;
+  background: var(--dk-line);
+}
+.tu-number {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: var(--tu-num);
+  height: var(--tu-num);
+  border-radius: 50%;
+  background: var(--dk-blue-soft);
+  color: var(--dk-blue-ink);
+  font-size: calc(0.9375rem * var(--sn-pref-text-scale, 1));
+  font-weight: 700;
+  line-height: 1;
+}
+.tu-step > h5 {
+  min-height: var(--tu-num);
+  margin-bottom: 0.75rem;
+  font-size: calc(1.1875rem * var(--sn-pref-text-scale, 1));
+  font-weight: 700;
+  line-height: var(--tu-num);
+  letter-spacing: -0.015em;
+}
+
+/* ── 正文 ── */
+
+.tu .tu-text .sn-md {
+  max-width: none;
+  color: var(--dk-ink2);
+  font-size: inherit;
+  line-height: inherit;
+}
+.tu .tu-text .sn-md :is(strong, b) {
+  color: var(--dk-ink);
+}
+.tu .tu-text .sn-md a {
+  color: var(--dk-blue-ink);
+}
+.tu .tu-text .sn-md :not(pre) > code {
+  padding: 0.125rem 0.375rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: var(--dk-sunk);
+  color: var(--dk-ink);
+  font-size: 0.9em;
+}
+
+/* 提示块：去掉描边，用底色分开；挨着的两块之间留空。 */
+.tu .tu-text .sn-md-callout {
+  margin: 0;
+  padding: 0.875rem 1.125rem;
+  border-radius: var(--dk-r-item);
+  background: var(--dk-sunk);
+  box-shadow: none;
+  font-size: 0.9333em;
+}
+.tu .tu-text .sn-md > * + .sn-md-callout,
+.tu .tu-text .sn-md > .sn-md-callout + * {
+  margin-top: 0.75rem;
+}
+.tu .tu-text .sn-md-callout:is(.sn-tip, .sn-important) {
+  background: var(--dk-blue-soft);
+}
+.tu .tu-text .sn-md-callout:is(.sn-warning, .sn-caution) {
+  background: var(--dk-amber-soft);
+}
+
+/* ── 命令和配置 ── */
+
+.tu-code {
+  overflow: hidden;
+  border-radius: var(--dk-r-item);
+  background: #14171f;
+}
+.tu-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0.5rem 0 1rem;
+  color: #8b93a5;
+  font-size: calc(0.75rem * var(--sn-pref-text-scale, 1));
+  line-height: 1.75rem;
+}
+.tu-code-head button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 1.75rem;
+  padding-inline: 0.625rem;
+  border-radius: var(--dk-r-pill);
+  color: #c3c9d6;
+  font-weight: 600;
+  transition: background-color 0.2s ease;
+}
+.tu-code-head button:hover {
+  background: rgb(255 255 255 / 0.1);
+}
+.tu-code-head button[data-done] {
+  color: #5be3a8;
+}
+.tu-code pre {
+  overflow-x: auto;
+  padding: 0.25rem 1rem 0.875rem;
+  color: #e3e7ef;
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
+  line-height: 1.7;
+}
+
+/* ── 图 ── */
+
+.tu-figure button {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--dk-r-block);
+  background: var(--dk-sunk);
+  cursor: zoom-in;
+}
+.tu-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* 还没读到时先占住地方，读到了页面不会跳一大截。 */
+  min-height: 10rem;
+  transition: scale 0.5s var(--dk-ease);
+}
+.tu-figure button:hover img {
+  scale: 1.012;
+}
+.tu-figure figcaption {
+  margin-top: 0.625rem;
+  color: var(--dk-ink3);
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+}
+.dark .tu-figure img {
+  filter: brightness(0.9);
+}
+.tu-missing {
+  padding: 0.875rem 1rem;
+  border-radius: var(--dk-r-item);
+  background: var(--dk-amber-soft);
+  color: var(--dk-amber-ink);
+  font-size: calc(0.875rem * var(--sn-pref-text-scale, 1));
+  line-height: 1.6;
+}
+
+/* ── 几个系统的写法 ── */
+
+.tu-tablist {
+  display: inline-flex;
+  vertical-align: top;
+  flex-wrap: wrap;
+  gap: 2px;
+  max-width: 100%;
+  padding: 3px;
+  border-radius: 1.25rem;
+  background: var(--dk-sunk);
+}
+.tu-tablist button {
+  height: 2rem;
+  padding-inline: 0.875rem;
+  border-radius: var(--dk-r-pill);
+  color: var(--dk-ink2);
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
+  font-weight: 600;
+  line-height: 2rem;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+.tu-tablist button:hover {
+  color: var(--dk-ink);
+}
+.tu-tablist button[aria-selected="true"] {
+  background: var(--dk-paper);
+  box-shadow: var(--dk-pill);
+  color: var(--dk-ink);
+}
+.tu-tabs > [role="tabpanel"] {
+  margin-top: 1rem;
+  animation: tu-in 0.28s var(--dk-ease);
+}
+@keyframes tu-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+/* ── 下载入口 ── */
+
+.tu-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+  gap: 0.75rem;
+}
+.tu-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  height: 100%;
+  padding: 0.75rem 0.875rem 0.75rem 1rem;
+  border-radius: var(--dk-r-item);
+  background: var(--dk-paper);
+  box-shadow: var(--dk-lift);
+  line-height: 1.45;
+  transition:
+    box-shadow 0.2s ease,
+    translate 0.4s var(--dk-spring);
+}
+.tu-links a:hover {
+  translate: 0 -2px;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--dk-blue) 28%, transparent),
+    0 14px 26px -18px color-mix(in srgb, var(--dk-blue) 70%, transparent);
+}
+.tu-links b {
+  display: block;
+  color: var(--dk-ink);
+  font-size: calc(0.875rem * var(--sn-pref-text-scale, 1));
+  font-weight: 600;
+}
+.tu-links small {
+  display: block;
+  color: var(--dk-ink3);
+  font-size: calc(0.75rem * var(--sn-pref-text-scale, 1));
+}
+.tu-links svg {
+  flex: none;
+  color: var(--dk-blue);
+}
+
+/* ── 一键导入 ── */
+
+.tu-import {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.875rem;
+  max-width: 100%;
+  padding: 0.75rem 1.25rem 0.75rem 1rem;
+  border-radius: 1.25rem;
+  background: var(--dk-blue);
+  box-shadow: 0 14px 28px -14px color-mix(in srgb, var(--dk-blue) 85%, transparent);
+  color: #ffffff;
+  line-height: 1.4;
+  transition:
+    background-color 0.2s ease,
+    scale 0.4s var(--dk-spring);
+}
+.dark .tu-import {
+  background: #2f6df0;
+}
+.tu-import:hover {
+  background: color-mix(in srgb, var(--dk-blue) 90%, #000000);
+}
+.tu-import:active {
+  scale: 0.975;
+}
+.tu-import b {
+  display: block;
+  font-size: calc(0.9375rem * var(--sn-pref-text-scale, 1));
+  font-weight: 650;
+}
+.tu-import small {
+  display: block;
+  color: rgb(255 255 255 / 0.8);
+  font-size: calc(0.75rem * var(--sn-pref-text-scale, 1));
+}
+.tu-import > :is(svg, img) {
+  flex: none;
+}
+.tu-import .tu-mark-mono {
+  filter: invert(1);
+}
+.dark .tu-pick-mark .tu-mark-mono,
+.dark .tu-mark-tile .tu-mark-mono {
+  filter: invert(1);
+}
+
+/* ── 旁边的步骤 ── */
+
+.tu-rail {
+  display: none;
+}
+@container tutorial (min-width: 60rem) {
+  .tu-grid {
+    grid-template-columns: minmax(0, 48rem) 14rem;
+    column-gap: 3rem;
+    justify-content: space-between;
+  }
+  .tu-rail {
+    display: block;
+  }
+  .tu-rail ol {
+    position: sticky;
+    top: 5rem;
+    display: grid;
+    gap: 2px;
+  }
+  .tu-rail button {
+    display: flex;
+    gap: 0.625rem;
+    width: 100%;
+    padding: 0.4375rem 0.75rem;
+    border-radius: var(--dk-r-item);
+    color: var(--dk-ink3);
+    font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
+    line-height: 1.5;
+    text-align: left;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+  .tu-rail button > span {
+    flex: none;
+    width: 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .tu-rail button:hover {
+    color: var(--dk-ink);
+  }
+  .tu-rail button[aria-current] {
+    background: var(--dk-blue-soft);
+    color: var(--dk-blue-ink);
+    font-weight: 600;
+  }
+}
+@container tutorial (max-width: 34rem) {
+  .tu-step {
+    padding-left: 0;
+  }
+  .tu-step:not(:last-child)::before {
+    display: none;
+  }
+  .tu-step > h5 {
+    padding-left: calc(var(--tu-num) + 0.75rem);
+    min-height: var(--tu-num);
+    line-height: 1.45;
+    padding-top: 0.125rem;
+  }
+  .tu-flow > .tu-import {
+    justify-self: stretch;
+  }
+  .tu-import > svg {
+    margin-left: auto;
+  }
+}
+
+/* ── 门户里：选哪一篇、自己的地址和 Key ── */
+
+.tu-picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+  gap: 0.875rem;
+  margin-bottom: 1.25rem;
+}
+.tu-picks button {
+  display: flex;
+  gap: 0.875rem;
+  align-items: flex-start;
+  padding: 1.125rem 1.25rem;
+  border-radius: var(--dk-r-block);
+  background: var(--dk-paper);
+  box-shadow: var(--dk-lift);
+  text-align: left;
+  transition:
+    background-color 0.25s ease,
+    box-shadow 0.25s ease,
+    scale 0.4s var(--dk-spring);
+}
+.tu-picks button:hover {
+  background: var(--dk-hover);
+}
+.tu-picks button:active {
+  scale: 0.985;
+}
+.tu-picks button[aria-pressed="true"] {
+  background: var(--dk-blue-soft);
+  box-shadow: inset 0 0 0 2px var(--dk-blue);
+}
+.tu-pick-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--dk-r-item);
+  background: var(--dk-sunk);
+  color: var(--dk-ink2);
+}
+.tu-picks button[aria-pressed="true"] .tu-pick-mark {
+  background: var(--dk-paper);
+}
+.tu-picks b {
+  display: block;
+  font-size: calc(1rem * var(--sn-pref-text-scale, 1));
+  font-weight: 650;
+  line-height: 1.5;
+}
+.tu-picks small {
+  display: block;
+  margin-top: 0.125rem;
+  color: var(--dk-ink2);
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.tu-mine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 2.5rem;
+  color: var(--dk-ink2);
+  font-size: calc(0.875rem * var(--sn-pref-text-scale, 1));
+  line-height: 1.6;
+}
+.tu-mine > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.tu-mine .sn-select-trigger {
+  width: 11rem;
+}
+.tu-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.875rem;
+  border-radius: 1.125rem;
+  background: var(--dk-paper);
+  box-shadow: var(--dk-pill);
+  color: var(--dk-ink);
+  text-align: left;
+  transition: scale 0.4s var(--dk-spring);
+}
+.tu-value:active {
+  scale: 0.975;
+}
+.tu-value small {
+  flex: none;
+  color: var(--dk-ink3);
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
+}
+.tu-value code {
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.tu-value svg {
+  flex: none;
+  color: var(--dk-blue);
+}
+.tu-value[data-done] svg {
+  color: var(--dk-green);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tu-tabs > [role="tabpanel"] {
+    animation: none;
+  }
+}

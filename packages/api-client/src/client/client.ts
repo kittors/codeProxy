@@ -560,6 +560,18 @@ export class ApiClient {
     });
   }
 
+  /** 文件原样当请求体发，类型照它自己的。 */
+  postBlob<T>(path: string, blob: Blob, options?: RequestOptions): Promise<T> {
+    return this.request<T>(path, {
+      init: {
+        method: "POST",
+        body: blob,
+        headers: { "Content-Type": blob.type || "application/octet-stream" },
+      },
+      options,
+    });
+  }
+
   putRawText(path: string, bodyText: string, options?: RequestOptions): Promise<void> {
     return this.request<void>(path, {
       init: {

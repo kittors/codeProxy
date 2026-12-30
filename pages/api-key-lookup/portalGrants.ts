@@ -30,6 +30,8 @@ export const figuredLimits = (limits: QuotaMatrix, figures: PortalFigures): Quot
 export interface PortalGrants {
   /** 看可用模型和价格的那一页。关了只是不给看。 */
   models: boolean;
+  /** 看怎么在自己电脑上用起来的那一页。旧后端没有教程，不出现。 */
+  guide: boolean;
   words: boolean;
   /** 后端有门户脱敏。 */
   privacyMasking: boolean;
@@ -50,6 +52,7 @@ export interface PortalGrants {
 
 export const NO_PORTAL_GRANTS: PortalGrants = {
   models: true,
+  guide: false,
   words: false,
   privacyMasking: false,
   billing: false,
@@ -69,6 +72,7 @@ export const portalGrantsOf = (me: {
   features?: Record<string, boolean> | null;
 }): PortalGrants => ({
   models: me.features?.models !== false,
+  guide: me.features?.["setup-guide"] === true,
   words: me.wordPolicyAllowed === true,
   privacyMasking: me.privacyMasking === true && me.features?.["privacy-masking"] !== false,
   billing: me.billingEnabled === true,
@@ -88,6 +92,7 @@ export const portalGrantsOf = (me: {
 export const keyGrantsOf = (features: Record<string, boolean> | undefined): PortalGrants => ({
   ...NO_PORTAL_GRANTS,
   models: features?.models !== false,
+  guide: features?.["setup-guide"] === true,
 });
 
 /**
@@ -109,6 +114,7 @@ export function portalTabAvailable(
   grants: PortalGrants,
 ): boolean {
   if (tab === "models") return grants.models;
+  if (tab === "guide") return grants.guide;
   if (tab === "words") return signedIn && grants.words;
   if (tab === "privacy") return signedIn && grants.privacyMasking;
   if (tab === "billing") return signedIn && grants.billing;

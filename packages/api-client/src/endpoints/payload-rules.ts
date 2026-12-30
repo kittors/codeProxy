@@ -100,6 +100,8 @@ export interface ConfigCapabilities {
   quotaResets: boolean;
   /** 公告能定时、能选发给谁、有历史（/announcements）。之前只有 /service-status 里的一条。 */
   announcements: boolean;
+  /** 使用教程：自己写几篇、门户和 Key 查询页各显示哪几篇（/tutorials）。 */
+  tutorials: boolean;
 }
 
 export function readConfigCapabilities(
@@ -125,5 +127,6 @@ export function readConfigCapabilities(
     portalKeys: capabilities["portal-keys"] === true,
     quotaResets: capabilities["quota-resets"] === true,
     announcements: capabilities["announcements"] === true,
+    tutorials: capabilities["tutorials"] === true,
   };
 }
