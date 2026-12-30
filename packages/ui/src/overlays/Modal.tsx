@@ -34,6 +34,7 @@ import {
   showTopLayerPopover,
 } from "./portalContainer";
 import {
+  showTopDialogOnly,
   useDialogBehavior,
   useInteractionGuard,
   type DialogInitialFocus,
@@ -290,8 +291,9 @@ export function Modal({
     onClose();
   }, [closable, dirty, nudge, onClose]);
 
-  useDialogBehavior({
+  const under = useDialogBehavior({
     open,
+    title,
     visible,
     panelRef: dialogRef,
     onEscape: handleEscape,
@@ -330,6 +332,8 @@ export function Modal({
         }
         showTopLayerPopover(portalHostRef.current);
         notifyTopLayerDialogOpened();
+        // 登记时面板可能还没挂载，这里才有元素可以标记。
+        showTopDialogOnly();
       } else {
         // 退场中途再次打开：确保浮层宿主重新处于 Top Layer 之上。
         showTopLayerPopover(portalHostRef.current);
@@ -656,6 +660,18 @@ export function Modal({
               </span>
             ) : null}
             <div className="min-w-0 flex-1">
+              {/* 下面还藏着一个弹窗：写明关掉这个会回到哪里。确认框只有是和否，取消就是回去。 */}
+              {under && closable && !showSemanticIcon ? (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  disabled={!open}
+                  className="mb-1 -ml-1 flex max-w-full min-w-0 items-center gap-0.5 rounded-md pr-1.5 text-xs leading-5 text-sn-label3 transition-colors hover:text-sn-label"
+                >
+                  <Icon name="chevron-left" size={14} />
+                  <span className="truncate">{t("common.back_to", { name: under })}</span>
+                </button>
+              ) : null}
               <div className="flex min-w-0 items-center justify-between gap-3">
                 <h2 className="flex min-w-0 flex-1 items-center gap-2 text-base leading-6 font-semibold tracking-tight text-sn-label">
                   {showInlineIcon ? (

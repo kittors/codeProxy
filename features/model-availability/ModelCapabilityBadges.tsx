@@ -6,7 +6,7 @@ import {
   resolveModelCapabilities,
   type ModelCapabilityKey,
   type ModelCapabilitySource,
-} from "@features/model-availability";
+} from "./modelCapabilities";
 
 type BadgeItem = {
   key: string;

@@ -12,7 +12,6 @@ import {
 import type { LoginFailure } from "@features/login-lock";
 import { describeLoginFailure, describePasswordChangeFailure } from "../login/loginErrors";
 import { Button, Callout, GitHubRepoLink, Modal, SecretRevealModal, useToast } from "@code-proxy/ui";
-import { FileText, Gauge, Key, Layers, ShieldAlert, ShieldCheck, Wallet } from "@code-proxy/ui/icons";
 import { PortalAccessFreezes } from "@features/access-freeze";
 import type { TimeRange } from "@features/monitor-widgets/monitor-constants";
 import {
@@ -33,14 +32,11 @@ import {
   useQuietRefresh,
   useScrubKeyFromUrl,
   usePublicPanels,
-  type DeskNavItem,
 } from "@features/portal-desk";
 import {
-  fetchAvailableModels,
   fetchPublicChartData,
   fetchPublicLogs,
   fetchPublicUsageSummary,
-  type PublicModelItem,
 } from "@features/portal-desk/data/publicUsageApi";
 import { toLogRow } from "@features/portal-desk/data/toLogRow";
 import type {
@@ -49,10 +45,10 @@ import type {
   PublicUsageSummaryResponse,
 } from "@features/portal-desk/data/types";
 import { usePublicLogFilters } from "@features/portal-desk/data/usePublicLogFilters";
+import { PortalModels, usePublicModels } from "@features/portal-models";
 import { AccountMenu } from "./components/AccountMenu";
 import { ManageKeysTabContent } from "./components/ManageKeysTabContent";
 import { ModelsNeedKey } from "./components/ModelsNeedKey";
-import { ModelsTabContent } from "./components/ModelsTabContent";
 import { PortalChangePasswordModal } from "./components/PortalChangePasswordModal";
 import { PortalDeleteKeyModal } from "./components/PortalDeleteKeyModal";
 import { PortalKeyEditor, type PortalKeyEditorState } from "./components/PortalKeyEditor";
@@ -62,17 +58,15 @@ import { PortalLoginForm } from "./components/PortalLoginForm";
 import { PortalRouteTimeline } from "./components/PortalRouteTimeline";
 import { PortalSelfServiceTabs } from "./components/PortalSelfServiceTabs";
 import { UsageTab } from "./components/UsageTab";
-import { NO_PORTAL_GRANTS, portalGrantsOf, portalTabAvailable, publicSubjectOf, type PortalGrants } from "./portalGrants";
+import { NO_PORTAL_GRANTS, keyGrantsOf, portalGrantsOf, portalTabAvailable, publicSubjectOf, type PortalGrants } from "./portalGrants";
+import { portalNav } from "./portalNav";
 import { switchableAccounts } from "./switchableAccounts";
 import { isPinnedLookupTab, type ApiKeyLookupTab } from "./tabs";
 import "./styles/portal.css";
 import {
   clearStoredChartCache,
   readStoredChartCache,
-  readStoredModelsCache,
-  samePublicModelArray,
   writeStoredChartCache,
-  writeStoredModelsCache,
 } from "./lookupCache";
 
 const DEFAULT_PAGE_SIZE = 20;
@@ -136,10 +130,6 @@ export function ApiKeyLookupPage() {
 
   // ── Tab state ──
   const [activeTab, setActiveTab] = useState<ApiKeyLookupTab>("usage");
-  // 敏感词、隐私脱敏标签只给有权限（后端支持）的账号：退出、切换账号或权限被收回后不再停在它上面。
-  useEffect(() => {
-    if (!portalTabAvailable(activeTab, Boolean(portalUser), portalGrants)) setActiveTab("usage");
-  }, [activeTab, portalUser, portalGrants]);
 
   // ── Logs state (server-side pagination) ──
   const [rawItems, setRawItems] = useState<PublicLogItem[]>([]);
@@ -155,6 +145,15 @@ export function ApiKeyLookupPage() {
   const [chartLoading, setChartLoading] = useState(false);
   const [summary, setSummary] = useState<PublicUsageSummaryResponse | null>(null);
   const [quotaReady, setQuotaReady] = useState(false);
+  // 用户的权限在账号上，拿 Key 来查的人的随用量概要来。有的页只给有权限的人：退出、换账号或权限被收回后
+  // 不再停在它上面。
+  const grants = useMemo(
+    () => (portalUser ? portalGrants : keyGrantsOf(summary?.features)),
+    [portalGrants, portalUser, summary?.features],
+  );
+  useEffect(() => {
+    if (!portalTabAvailable(activeTab, Boolean(portalUser), grants)) setActiveTab("usage");
+  }, [activeTab, grants, portalUser]);
   // 额度、节奏、到期都按上次读到数据的时刻算；用渲染时刻的话每次重绘都会变。
   const [readAt, setReadAt] = useState(() => Date.now());
   const chartCacheRef = useRef<Record<string, ChartDataResponse>>({});
@@ -164,13 +163,9 @@ export function ApiKeyLookupPage() {
   const summaryAbortControllerRef = useRef<AbortController | null>(null);
   const summaryFetchIdRef = useRef(0);
 
-  // ── Models state ──
-  const [availableModels, setAvailableModels] = useState<PublicModelItem[]>([]);
-  const portalModelCatalog = useMemo(() => availableModels.map((model) => ({ value: model.id })), [availableModels]);
-  const [modelsLoading, setModelsLoading] = useState(false);
-  const [modelsError, setModelsError] = useState<string | null>(null);
-  const [modelsSearchFilter, setModelsSearchFilter] = useState("");
-  const modelsCacheRef = useRef<Record<string, PublicModelItem[]>>({});
+  // 模型要用一把 Key 去问；用量和请求记录认登录的账号。
+  const models = usePublicModels(queriedKey, activeTab === "models");
+  const portalModelCatalog = useMemo(() => models.models.map((model) => ({ value: model.id })), [models.models]);
 
   // ── Filters ──
   const [timeRange, setTimeRange] = useState<TimeRange>(7);
@@ -375,47 +370,10 @@ export function ApiKeyLookupPage() {
     }
   }, [timeRange, logFilters.filters]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ── Models fetching ──
-  const fetchModelsFn = useCallback(
-    async (key: string, options?: { force?: boolean; quiet?: boolean }): Promise<boolean> => {
-      const trimmedKey = key.trim();
-      if (!trimmedKey) return false;
-
-      const cached = options?.force
-        ? null
-        : modelsCacheRef.current[trimmedKey] || readStoredModelsCache(trimmedKey);
-      if (cached) {
-        modelsCacheRef.current[trimmedKey] = cached;
-        setAvailableModels((prev) => (samePublicModelArray(prev, cached) ? prev : cached));
-      }
-
-      setModelsLoading(true);
-      setModelsError(null);
-      try {
-        const models = await fetchAvailableModels(trimmedKey);
-        modelsCacheRef.current[trimmedKey] = models;
-        writeStoredModelsCache(trimmedKey, models);
-        setAvailableModels((prev) => (samePublicModelArray(prev, models) ? prev : models));
-        return true;
-      } catch (err: unknown) {
-        if (!cached && !options?.quiet) {
-          setModelsError(localizeLookupError(t, err, "apikey_lookup.load_models_failed"));
-        }
-        return false;
-      } finally {
-        setModelsLoading(false);
-      }
-    },
-    [t],
-  );
-
-  // Account usage is bound to portal authentication; models still use an operational key.
   useEffect(() => {
     if (initialLookupKey && !portalUser && !restoredLookupFetchedRef.current) return;
     if (activeTab === "usage" && usageSubject) {
       void fetchChartDataFn(usageSubject, timeRange);
-    } else if (activeTab === "models" && queriedKey) {
-      void fetchModelsFn(queriedKey);
     } else if (activeTab === "logs" && usageSubject) {
       void fetchQuotaLimits(usageSubject);
       fetchLogs(usageSubject, 1);
@@ -451,10 +409,6 @@ export function ApiKeyLookupPage() {
 
     setError(null);
     setChartLoading(false);
-    setModelsError(null);
-    setModelsSearchFilter("");
-    modelsCacheRef.current = {};
-    setAvailableModels([]);
     setChartData(null);
     setSummary(null);
     setQuotaReady(false);
@@ -644,10 +598,6 @@ export function ApiKeyLookupPage() {
       setApiKeyName("");
       setPortalKeys([]);
       setError(null);
-      setModelsError(null);
-      setModelsSearchFilter("");
-      modelsCacheRef.current = {};
-      setAvailableModels([]);
       setRawItems([]);
       setTotalCount(0);
       setCurrentPage(1);
@@ -795,20 +745,16 @@ export function ApiKeyLookupPage() {
     }
     if (activeTab === "usage" && usageSubject) {
       void fetchChartDataFn(usageSubject, timeRange, { force: true });
-    } else if (activeTab === "models" && queriedKey) {
-      void fetchModelsFn(queriedKey, { force: true });
     } else if (activeTab === "logs" && usageSubject) {
       void fetchQuotaLimits(usageSubject);
       fetchLogs(usageSubject, 1);
     }
   }, [
-    queriedKey,
     activeTab,
     timeRange,
     fetchLogs,
     fetchChartDataFn,
     fetchQuotaLimits,
-    fetchModelsFn,
     syncPortalKeys,
     usageSubject,
   ]);
@@ -838,7 +784,7 @@ export function ApiKeyLookupPage() {
   const readQuietly = async (): Promise<boolean> => {
     if (activeTab === "keys") return syncPortalKeys();
     if (activeTab === "billing") return (await billingRef.current?.refresh()) ?? true;
-    if (activeTab === "models") return queriedKey ? fetchModelsFn(queriedKey, { force: true, quiet: true }) : true;
+    if (activeTab === "models") return queriedKey ? models.refresh({ quiet: true }) : true;
     if (!usageSubject) return true;
     if (activeTab === "usage") return fetchChartDataFn(usageSubject, timeRange, { force: true, quiet: true });
     const read = await Promise.all([
@@ -863,21 +809,7 @@ export function ApiKeyLookupPage() {
   );
 
   const account = Boolean(portalUser) || portalSessionPending;
-  const nav: DeskNavItem<ApiKeyLookupTab>[] = [
-    { id: "usage", label: t("portal_desk.nav.usage"), icon: Gauge },
-    { id: "logs", label: t("portal_desk.nav.requests"), short: t("portal_desk.nav.requests_short"), icon: FileText },
-  ];
-  if (account) nav.push({ id: "keys", label: t("portal_desk.nav.keys"), short: t("portal_desk.nav.keys_short"), icon: Key });
-  nav.push({ id: "models", label: t("portal_desk.nav.models"), short: t("portal_desk.nav.models_short"), icon: Layers });
-  if (portalUser && portalGrants.billing) {
-    nav.push({ id: "billing", label: t("portal_desk.nav.billing_full"), short: t("portal_desk.nav.billing"), icon: Wallet });
-  }
-  if (portalUser && portalGrants.words) {
-    nav.push({ id: "words", label: t("apikey_lookup.words_tab"), short: t("portal_desk.nav.words_short"), icon: ShieldAlert });
-  }
-  if (portalUser && portalGrants.privacyMasking) {
-    nav.push({ id: "privacy", label: t("apikey_lookup.privacy_tab"), short: t("portal_desk.nav.privacy_short"), icon: ShieldCheck });
-  }
+  const nav = portalNav(t, portalUser ? "account" : portalSessionPending ? "pending" : "key", grants);
   const navProps = { label: t("apikey_lookup.title"), items: nav, active: activeTab, onChange: openTab };
 
   const loginForm = (inDialog: boolean) => (
@@ -1020,14 +952,7 @@ export function ApiKeyLookupPage() {
 
             {activeTab === "models" ? (
               queriedKey ? (
-                <ModelsTabContent
-                  models={availableModels}
-                  loading={modelsLoading}
-                  error={modelsError}
-                  searchFilter={modelsSearchFilter}
-                  onSearchChange={setModelsSearchFilter}
-                  onRefresh={handleRefresh}
-                />
+                <PortalModels source={models} />
               ) : portalUser && !portalSessionPending ? (
                 // 模型列表要用一把可用的 Key 去问；用量和请求记录不用。
                 <ModelsNeedKey onOpenKeys={() => openTab("keys")} />

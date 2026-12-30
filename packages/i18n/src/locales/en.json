@@ -203,7 +203,8 @@
     "github": "GitHub",
     "docs_link": "Guide",
     "github_repo_tooltip": "View open-source project on GitHub (kittors/CliRelay)",
-    "github_open_source": "Open Source"
+    "github_open_source": "Open Source",
+    "back_to": "Back to \"{{name}}\""
   },
   "title": {
     "main": "CliRelay Admin Dashboard",
@@ -10360,6 +10361,8 @@
     },
     "models": {
       "hint": "Prices are per million tokens. Click a model name to copy it.",
+      "hint_rated": "Prices are per million tokens and already include the rate. Click a model name to copy it.",
+      "rate": "Rate",
       "copy": "Copy model name {{model}}",
       "no_price": "No price set",
       "per_call": "{{price}} per request",

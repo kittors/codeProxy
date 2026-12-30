@@ -1,23 +1,53 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 
+interface OpenOverlay {
+  id: symbol;
+  panel: RefObject<HTMLElement | null>;
+  /** 居中弹窗的标题；抽屉和大图预览没有，它们不参与「只露一层」。 */
+  title?: RefObject<string>;
+}
+
 /**
  * 打开中的弹窗 / 抽屉，按打开顺序排列。
  *
  * 嵌套时（编辑弹窗里再弹一个确认框）Esc、Tab 循环、快捷键只该由最上层处理——以前每层
  * 各自在 window 上监听 Esc，按一下就把两层一起关掉，外层表单里填的内容也跟着丢了。
  */
-const overlayStack: symbol[] = [];
+const overlayStack: OpenOverlay[] = [];
 
-function pushOverlay(id: symbol): () => void {
-  overlayStack.push(id);
-  return () => {
-    const index = overlayStack.lastIndexOf(id);
-    if (index >= 0) overlayStack.splice(index, 1);
+/**
+ * 弹窗里再开弹窗时只露最上面那个：两个框叠着，后面那个被切掉半边，看不清也点不到。下面的先藏起来，
+ * 内容和填了一半的字都还在，上面的关掉它就回来。遮罩也只压暗一次。
+ *
+ * 直接写在元素上而不走 React 状态：上层一关就要把下层放出来，焦点才还得回去。
+ */
+export function showTopDialogOnly() {
+  const dialogs = overlayStack.filter((overlay) => overlay.title);
+  dialogs.forEach(({ panel }, index) => {
+    panel.current?.toggleAttribute("data-covered", index < dialogs.length - 1);
+    panel.current?.toggleAttribute("data-nested", index > 0);
+  });
+}
+
+/** 登记一层；返回被它盖住的那个弹窗的标题，和关闭时的注销。 */
+function pushOverlay(overlay: OpenOverlay): { under?: string; pop: () => void } {
+  const under = overlay.title
+    ? overlayStack.filter((below) => below.title).at(-1)?.title?.current
+    : undefined;
+  overlayStack.push(overlay);
+  showTopDialogOnly();
+  return {
+    under,
+    pop: () => {
+      const index = overlayStack.indexOf(overlay);
+      if (index >= 0) overlayStack.splice(index, 1);
+      showTopDialogOnly();
+    },
   };
 }
 
 export function isTopOverlay(id: symbol): boolean {
-  return overlayStack[overlayStack.length - 1] === id;
+  return overlayStack[overlayStack.length - 1]?.id === id;
 }
 
 const FOCUSABLE = [
@@ -68,6 +98,8 @@ export interface DialogBehaviorOptions {
   onEscape: () => void;
   onSubmitShortcut?: () => void;
   initialFocus?: DialogInitialFocus;
+  /** 居中弹窗传标题：和别的弹窗叠在一起时只露最上面那个。 */
+  title?: string;
 }
 
 /**
@@ -80,6 +112,8 @@ export interface DialogBehaviorOptions {
  * - Tab / Shift+Tab 在面板内循环，不会跑到背后的页面；
  * - ⌘ / Ctrl + Enter 触发主操作（传了 onSubmitShortcut 时）；
  * - 关闭后焦点回到打开它的那个按钮，键盘用户不用从页面顶部重新找。
+ *
+ * 返回它盖住的那个弹窗的标题，关掉就回到那里；下面没有弹窗时是 undefined。
  */
 export function useDialogBehavior({
   open,
@@ -88,12 +122,17 @@ export function useDialogBehavior({
   onEscape,
   onSubmitShortcut,
   initialFocus = "auto",
-}: DialogBehaviorOptions) {
+  title,
+}: DialogBehaviorOptions): string | undefined {
   const idRef = useRef<symbol>(Symbol("dialog"));
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const wasOpenRef = useRef(false);
   const handlersRef = useRef({ onEscape, onSubmitShortcut });
   handlersRef.current = { onEscape, onSubmitShortcut };
+  const titleRef = useRef(title ?? "");
+  if (open) titleRef.current = title ?? "";
+  const isDialog = title !== undefined;
+  const [under, setUnder] = useState<string>();
 
   // 记下「是谁打开了我」必须赶在面板里的子组件 autoFocus 之前：渲染阶段读一次焦点。
   // 以 `<Modal open />` 直接挂载时，子组件会在同一次提交里抢走焦点，effect 里再读就晚了。
@@ -107,8 +146,14 @@ export function useDialogBehavior({
   // 叠层登记用 layout effect：嵌套时外层先登记、内层后登记，Esc 的归属从第一帧起就是对的。
   useLayoutEffect(() => {
     if (!open) return;
-    return pushOverlay(idRef.current);
-  }, [open]);
+    const overlay = pushOverlay({
+      id: idRef.current,
+      panel: panelRef,
+      ...(isDialog ? { title: titleRef } : {}),
+    });
+    setUnder(overlay.under);
+    return overlay.pop;
+  }, [isDialog, open, panelRef]);
 
   // 归还焦点放在 passive effect 的清理里：React 提交后会把焦点恢复到提交前的元素，
   // 在 layout 阶段 focus() 会被它立刻改回去（弹窗还没卸载、输入框还在）。
@@ -193,6 +238,8 @@ export function useDialogBehavior({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, panelRef]);
+
+  return under;
 }
 
 /**

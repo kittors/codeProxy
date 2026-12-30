@@ -205,7 +205,8 @@
     "github": "GitHub",
     "docs_link": "使用说明",
     "github_repo_tooltip": "在 GitHub 查看开源项目 (kittors/CliRelay)",
-    "github_open_source": "开源项目"
+    "github_open_source": "开源项目",
+    "back_to": "返回「{{name}}」"
   },
   "title": {
     "main": "CliRelay 管理后台",
@@ -10269,6 +10270,8 @@
     },
     "models": {
       "hint": "价格按每百万 Token 计，点模型名就能复制。",
+      "hint_rated": "价格按每百万 Token 计，已经按倍率算好。点模型名就能复制。",
+      "rate": "倍率",
       "copy": "复制模型名 {{model}}",
       "no_price": "未定价",
       "per_call": "每次 {{price}}",

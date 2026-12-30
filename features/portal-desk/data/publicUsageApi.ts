@@ -24,7 +24,10 @@ export type PublicModelItem = {
   id: string;
   description: string;
   ownedBy: string;
+  /** 价格已经乘好倍率。 */
   pricing: ModelPricing;
+  /** 按几倍算；没定价的、旧后端没说的不带。 */
+  rate?: number;
   inputModalities: string[];
   outputModalities: string[];
   supportsVision: boolean;
@@ -49,6 +52,7 @@ export const normalizePublicModelItem = (item: unknown): PublicModelItem | null 
   const outputModalities = normalizeModelModalities(
     item.output_modalities ?? item.outputModalities,
   );
+  const rate = isRecord(item.pricing) ? item.pricing.billing_rate : undefined;
   const explicitVision = item.supports_vision ?? item.supportsVision;
   const supportsVision =
     typeof explicitVision === "boolean"
@@ -60,6 +64,7 @@ export const normalizePublicModelItem = (item: unknown): PublicModelItem | null 
     description: String(item.description ?? "").trim(),
     ownedBy: String(item.owned_by ?? item.ownedBy ?? "").trim(),
     pricing: isRecord(item.pricing) ? normalizeModelPricing(item) : emptyModelPricing(),
+    ...(typeof rate === "number" && rate >= 0 ? { rate } : {}),
     inputModalities,
     outputModalities,
     supportsVision,
