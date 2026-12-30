@@ -89,6 +89,8 @@ export interface ConfigCapabilities {
   portalFeatures: boolean;
   /** 单个用户、单把 Key 也能单独设置，门户设置里多出用量和余额的开关。 */
   portalSubjects: boolean;
+  /** 门户长什么样（Key 用卡片还是表格、疏密、文字大小、宽度，/portal-appearance）。 */
+  portalAppearance: boolean;
   /** Codex 额度重置情况（/quota-resets）。 */
   quotaResets: boolean;
   /** 公告能定时、能选发给谁、有历史（/announcements）。之前只有 /service-status 里的一条。 */
@@ -114,6 +116,7 @@ export function readConfigCapabilities(
     portalAccess: capabilities["portal-access"] === true,
     portalFeatures: capabilities["portal-features"] === true,
     portalSubjects: capabilities["portal-subjects"] === true,
+    portalAppearance: capabilities["portal-appearance"] === true,
     quotaResets: capabilities["quota-resets"] === true,
     announcements: capabilities["announcements"] === true,
   };

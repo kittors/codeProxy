@@ -1,0 +1,214 @@
+/* ── 「我的 Key」的表格样子 ── */
+
+.dk-kt-frame {
+  container-type: inline-size;
+  padding: 0.5rem 0.75rem;
+}
+.dk-kt {
+  display: grid;
+  grid-template-columns: var(--cols);
+}
+/* 每一行都用表格的列线，几行的数字对得齐。 */
+.dk-kt > [role="row"] {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  column-gap: 1.5rem;
+  padding: 0.875rem 0.75rem;
+}
+.dk-kt > .dk-kt-head {
+  padding-block: 0.625rem;
+  color: var(--dk-ink3);
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
+  line-height: calc(1.25rem * var(--sn-pref-text-scale, 1));
+}
+.dk-kt-head > [data-num] {
+  text-align: right;
+}
+.dk-kt-row {
+  position: relative;
+  border-radius: var(--dk-r-block);
+  transition: background-color 0.15s ease;
+}
+/* 行与行之间一道细线，指着某一行时换成一整块底色。 */
+.dk-kt-row::before {
+  content: "";
+  position: absolute;
+  inset: 0 0.75rem auto;
+  height: 1px;
+  background: var(--dk-line);
+}
+.dk-kt-row:hover {
+  background: var(--dk-hover);
+}
+.dk-kt-row:hover::before,
+.dk-kt-row:hover + .dk-kt-row::before {
+  opacity: 0;
+}
+.dk-kt-name {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+/* 和钥匙牌挂头同一种颜色，中间一样打个孔。 */
+.dk-kt-name > i {
+  flex: none;
+  width: 0.75rem;
+  height: 2.25rem;
+  border-radius: var(--dk-r-pill);
+  background:
+    radial-gradient(circle at 50% 0.5rem, var(--dk-paper) 0.125rem, transparent 0.1875rem),
+    var(--brand);
+}
+.dk-kt-name p {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.dk-kt-name strong {
+  overflow: hidden;
+  font-size: calc(0.9375rem * var(--sn-pref-text-scale, 1));
+  font-weight: 700;
+  line-height: calc(1.375rem * var(--sn-pref-text-scale, 1));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dk-kt-name code {
+  display: block;
+  overflow: hidden;
+  color: var(--dk-ink3);
+  font-size: calc(0.75rem * var(--sn-pref-text-scale, 1));
+  line-height: calc(1.125rem * var(--sn-pref-text-scale, 1));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dk-kt-off {
+  flex: none;
+  padding: 0.0625rem 0.5rem;
+  border-radius: var(--dk-r-pill);
+  background: var(--dk-sunk);
+  color: var(--dk-ink3);
+  font-size: calc(0.75rem * var(--sn-pref-text-scale, 1));
+  font-weight: 600;
+  line-height: calc(1.125rem * var(--sn-pref-text-scale, 1));
+}
+.dk-kt-num {
+  font-size: calc(1rem * var(--sn-pref-text-scale, 1));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: calc(1.375rem * var(--sn-pref-text-scale, 1));
+  letter-spacing: -0.01em;
+  text-align: right;
+}
+/* 摞起来时表头没了，数字前面自己带上名字。 */
+.dk-kt-num > small {
+  display: none;
+  color: var(--dk-ink3);
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.dk-kt-quota {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.dk-kt-quota > p {
+  color: var(--dk-ink3);
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
+  line-height: calc(1.25rem * var(--sn-pref-text-scale, 1));
+}
+.dk-kt-quota > .dk-tag-tpl {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: var(--dk-ink2);
+  font-weight: 600;
+}
+.dk-kt-since {
+  display: grid;
+  color: var(--dk-ink3);
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
+  line-height: calc(1.25rem * var(--sn-pref-text-scale, 1));
+}
+/* 表头写着「新建和到期」，摞起来以后日期自己说是哪天新建的。 */
+.dk-kt-since [data-stacked] {
+  display: none;
+}
+.dk-kt-since > [data-tone="warn"] {
+  color: var(--dk-amber-ink);
+  font-weight: 600;
+}
+.dk-kt-since > [data-tone="bad"] {
+  color: var(--dk-red-ink);
+  font-weight: 600;
+}
+.dk-kt-acts {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+}
+.dark .dk-kt-row[data-off],
+.dk-kt-row[data-off] {
+  --brand: var(--dk-idle);
+}
+.dk-kt-row[data-off] :is(strong, .dk-kt-num) {
+  color: var(--dk-ink3);
+}
+
+/* 放不下时一把 Key 摞成一块：名字和按钮一行，花费一行，额度一行，日期一行。 */
+@container (max-width: 52rem) {
+  .dk-kt {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dk-kt > .dk-kt-head {
+    display: none;
+  }
+  .dk-kt > .dk-kt-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.625rem 1.5rem;
+    padding: 1rem 0.5rem;
+  }
+  .dk-kt-row::before {
+    inset-inline: 0.5rem;
+  }
+  .dk-kt-head + .dk-kt-row::before {
+    display: none;
+  }
+  .dk-kt-name {
+    grid-column: 1 / span 2;
+  }
+  .dk-kt-acts {
+    grid-row: 1;
+    grid-column: 3;
+  }
+  .dk-kt-num {
+    text-align: left;
+    white-space: nowrap;
+  }
+  .dk-kt-num > small {
+    display: block;
+    line-height: calc(1.125rem * var(--sn-pref-text-scale, 1));
+  }
+  .dk-kt-quota {
+    grid-column: 1 / -1;
+  }
+  .dk-kt-since {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+    gap: 0 1rem;
+  }
+  .dk-kt-since [data-stacked] {
+    display: inline;
+  }
+  .dk-kt-since [data-inline] {
+    display: none;
+  }
+}

@@ -19,9 +19,9 @@
   background: var(--dk-paper);
 }
 .dk-main [data-tab-title] {
-  font-size: 1.5rem;
+  font-size: calc(1.5rem * var(--sn-pref-text-scale, 1));
   font-weight: 700;
-  line-height: 2rem;
+  line-height: calc(2rem * var(--sn-pref-text-scale, 1));
   letter-spacing: -0.025em;
 }
 /* 吸顶的子标签栏带着控制台的实底，压在天光上是一条白边：在这里跟着内容走，不吸顶也不铺底。 */
@@ -53,9 +53,9 @@
   scale: 0.985;
 }
 .dk-main .billing-plan .text-2xl {
-  font-size: 2rem;
+  font-size: calc(2rem * var(--sn-pref-text-scale, 1));
   font-weight: 750;
-  line-height: 2.5rem;
+  line-height: calc(2.5rem * var(--sn-pref-text-scale, 1));
   letter-spacing: -0.04em;
 }
 /* 选中的那张整张变蓝，和用量页选中的数字块是同一个样子。 */

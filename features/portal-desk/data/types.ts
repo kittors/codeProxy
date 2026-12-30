@@ -186,6 +186,8 @@ export interface PublicUsageSummaryResponse {
   "quota-scopes"?: PublicQuotaScope[];
   "quota-left"?: PublicQuotaLeft[];
   display?: PortalDisplay;
+  /** 管理员定的门户外观（shell/portalLook.ts）；旧后端没有。 */
+  appearance?: unknown;
 }
 
 export interface TableColumn<T> {

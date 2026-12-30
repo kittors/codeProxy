@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SENSITIVE_WORDS_FEATURE, type ConfigCapabilities } from "@code-proxy/api-client";
 import { useToast } from "@code-proxy/ui";
@@ -13,19 +13,25 @@ import {
 } from "@features/portal-access";
 import { AnnouncementsNow } from "./AnnouncementsNow";
 import { PortalAddresses } from "./PortalAddresses";
+import { PortalLook } from "./PortalLook";
 import { PortalNoticeCard } from "./PortalNoticeCard";
 import { PortalSwitches } from "./PortalSwitches";
+import type { SettingsTab } from "./settingsTabs";
+import { usePortalLookSettings } from "./usePortalLookSettings";
 import { billingMissing, usePortalSwitches } from "./usePortalSwitches";
 
 /**
- * 左边是能动的：公告和开关。右边是动了以后的样子：用户看到的门户，拨到哪亮到哪。
+ * 左边是当前标签里能动的，右边是动了以后的样子：用户看到的门户，拨到哪亮到哪、选了什么变成什么。
+ * 换标签时画面不动。手机上只有「功能」把画面放在上面，别的标签先给要办的事。
  *
- * 手机上画面在最上面，地址在最下面，中间是公告和开关。
+ * 各个标签的内容都一直挂着，只是藏起来：写了一半的公告切走再回来还在，画面里的公告也一直是真的。
  */
 export function PortalBoard({
+  tab,
   capabilities,
   canWrite,
 }: {
+  tab: SettingsTab;
   capabilities: ConfigCapabilities;
   canWrite: boolean;
 }) {
@@ -33,12 +39,27 @@ export function PortalBoard({
   const { notify } = useToast();
   const can = useCan();
   const readWords = capabilities.portalAccess && can("content_moderation.read");
-  const switches = usePortalSwitches(capabilities, readWords, (message) =>
-    notify({ type: "error", message: t("portal_settings.switch_failed", { message }) }),
+  const failed = (key: string) => (message: string) =>
+    notify({ type: "error", message: t(key, { message }) });
+  const switches = usePortalSwitches(
+    capabilities,
+    readWords,
+    failed("portal_settings.switch_failed"),
   );
-  const { features, words, status, isOn } = switches;
+  const look = usePortalLookSettings(
+    capabilities.portalAppearance,
+    failed("portal_settings.look.failed"),
+  );
+  const { features, words, isOn } = switches;
   const scene = useSceneFocus();
+  const { turnTo } = scene;
   const [notice, setNotice] = useState({ text: "", draft: false });
+  const hasNotice = capabilities.announcements || capabilities.serviceStatus;
+
+  // 「外观」第一件事就是「我的 Key」怎么摆，打开它就翻到那一页。
+  useEffect(() => {
+    if (tab === "look") turnTo("keys");
+  }, [tab, turnTo]);
 
   const stateOf = (id: KnownPortalFeature): SceneState => {
     if (id === SENSITIVE_WORDS_FEATURE) return words ? (words.allowed ? "on" : "off") : "none";
@@ -49,51 +70,71 @@ export function PortalBoard({
     return blocked || (id === "billing" && billingMissing(features)) ? "off" : "on";
   };
 
+  const pictureFirst = tab === "features";
+  const status = tab === "look" ? look.status : tab === "features" ? switches.status : "idle";
+  const saved = tab === "look" ? "portal_settings.look.saved" : "portal_settings.switch_saved";
+
   return (
     <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(20rem,3fr)_minmax(0,5fr)]">
-      <div className="space-y-8 max-lg:order-2">
-        {capabilities.announcements ? (
-          <AnnouncementsNow canWrite={canWrite} onPreview={setNotice} />
-        ) : capabilities.serviceStatus ? (
-          <PortalNoticeCard canWrite={canWrite} onPreview={setNotice} />
-        ) : null}
-        <PortalSwitches
-          capabilities={capabilities}
-          canWrite={canWrite}
-          switches={{
-            ...switches,
-            set: (id, on) => {
-              if (isKnownPortalFeature(id)) scene.show(id);
-              switches.set(id, on);
-            },
-          }}
-          onLook={scene.look}
-        />
-      </div>
-      <aside className="max-lg:contents">
-        <div className="space-y-4 max-lg:contents lg:sticky lg:top-4">
-          <div className="space-y-2 max-lg:order-1">
-            <PortalScene
-              stateOf={stateOf}
-              page={scene.page}
-              lit={scene.lit}
-              notice={capabilities.announcements || capabilities.serviceStatus ? notice.text : undefined}
-              noticeDraft={notice.draft}
+      <div className={pictureFirst ? "min-w-0 max-lg:order-2" : "min-w-0"}>
+        <div hidden={tab !== "features"}>
+          <PortalSwitches
+            capabilities={capabilities}
+            canWrite={canWrite}
+            switches={{
+              ...switches,
+              set: (id, on) => {
+                if (isKnownPortalFeature(id)) scene.show(id);
+                switches.set(id, on);
+              },
+            }}
+            onLook={scene.look}
+          />
+        </div>
+        {capabilities.portalAppearance ? (
+          <div hidden={tab !== "look"}>
+            <PortalLook
+              canWrite={canWrite}
+              settings={look}
+              onChoose={(question) => {
+                if (question === "keys_view") turnTo("keys");
+              }}
             />
-            <p className="flex min-h-5 flex-wrap justify-between gap-x-4 text-xs leading-5 text-sn-label3">
-              <span>{t("portal_settings.scene_legend")}</span>
-              <span role="status">
-                {status === "saving"
-                  ? t("portal_settings.switch_saving")
-                  : status === "saved"
-                    ? t("portal_settings.switch_saved")
-                    : null}
-              </span>
-            </p>
           </div>
-          <div className="max-lg:order-3">
-            <PortalAddresses />
+        ) : null}
+        {hasNotice ? (
+          <div hidden={tab !== "notice"}>
+            {capabilities.announcements ? (
+              <AnnouncementsNow canWrite={canWrite} onPreview={setNotice} />
+            ) : (
+              <PortalNoticeCard canWrite={canWrite} onPreview={setNotice} />
+            )}
           </div>
+        ) : null}
+        <div hidden={tab !== "address"}>
+          <PortalAddresses />
+        </div>
+      </div>
+      <aside className="min-w-0">
+        <div className="space-y-2 lg:sticky lg:top-4">
+          <PortalScene
+            stateOf={stateOf}
+            page={scene.page}
+            lit={scene.lit}
+            notice={hasNotice ? notice.text : undefined}
+            noticeDraft={notice.draft}
+            look={look.look ?? undefined}
+          />
+          <p className="flex min-h-5 flex-wrap justify-between gap-x-4 text-xs leading-5 text-sn-label3">
+            <span>{t("portal_settings.scene_legend")}</span>
+            <span role="status">
+              {status === "saving"
+                ? t("portal_settings.switch_saving")
+                : status === "saved"
+                  ? t(saved)
+                  : null}
+            </span>
+          </p>
         </div>
       </aside>
     </div>

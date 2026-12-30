@@ -218,6 +218,13 @@ export {
   SENSITIVE_WORDS_FEATURE,
 } from "./endpoints/portal-access";
 export type * from "./endpoints/portal-access";
+export {
+  DEFAULT_PORTAL_APPEARANCE,
+  PORTAL_APPEARANCE_CHOICES,
+  portalAppearanceApi,
+  readPortalAppearance,
+} from "./endpoints/portal-appearance";
+export type * from "./endpoints/portal-appearance";
 export { poolCapacityApi } from "./endpoints/poolCapacity";
 export type * from "./endpoints/poolCapacity";
 export { usageBoardApi } from "./endpoints/usage-board";

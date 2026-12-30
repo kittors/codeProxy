@@ -70,9 +70,9 @@ button.dk-stat[aria-pressed="true"] {
   box-shadow: 0 18px 30px -18px color-mix(in srgb, var(--metric-fill) 85%, transparent);
 }
 .dk-stat-label {
-  font-size: 0.875rem;
+  font-size: calc(0.875rem * var(--sn-pref-text-scale, 1));
   font-weight: 600;
-  line-height: 1.25rem;
+  line-height: calc(1.25rem * var(--sn-pref-text-scale, 1));
 }
 .dk-stat strong {
   position: relative;
@@ -136,14 +136,14 @@ button.dk-stat:hover .dk-stat-trend {
   align-items: baseline;
   gap: 0 0.75rem;
   min-height: 2.5rem;
-  font-size: 0.9375rem;
+  font-size: calc(0.9375rem * var(--sn-pref-text-scale, 1));
   font-weight: 550;
-  line-height: 1.375rem;
+  line-height: calc(1.375rem * var(--sn-pref-text-scale, 1));
 }
 .dk-days-read strong {
-  font-size: 2rem;
+  font-size: calc(2rem * var(--sn-pref-text-scale, 1));
   font-weight: 750;
-  line-height: 2.5rem;
+  line-height: calc(2.5rem * var(--sn-pref-text-scale, 1));
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
 }
@@ -209,9 +209,9 @@ button.dk-stat:hover .dk-stat-trend {
   margin-top: 0.5rem;
   overflow: visible;
   color: var(--dk-ink3);
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--sn-pref-text-scale, 1));
   font-weight: 550;
-  line-height: 1.125rem;
+  line-height: calc(1.125rem * var(--sn-pref-text-scale, 1));
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -237,9 +237,9 @@ button.dk-stat:hover .dk-stat-trend {
 }
 .dk-rank h4 {
   margin-bottom: 0.875rem;
-  font-size: 1.0625rem;
+  font-size: calc(1.0625rem * var(--sn-pref-text-scale, 1));
   font-weight: 700;
-  line-height: 1.5rem;
+  line-height: calc(1.5rem * var(--sn-pref-text-scale, 1));
   letter-spacing: -0.015em;
 }
 .dk-rank ol {
@@ -257,8 +257,8 @@ button.dk-stat:hover .dk-stat-trend {
   padding-inline: 0.875rem;
   overflow: hidden;
   border-radius: var(--dk-r-item);
-  font-size: 0.875rem;
-  line-height: 1.25rem;
+  font-size: calc(0.875rem * var(--sn-pref-text-scale, 1));
+  line-height: calc(1.25rem * var(--sn-pref-text-scale, 1));
 }
 /* 有图标的行，条从图标右边开始算长度：占比再小，图标也有一块完整的底色。 */
 .dk-rank li[data-icon] {
@@ -316,7 +316,7 @@ button.dk-stat:hover .dk-stat-trend {
   display: inline-block;
   min-width: 2.75rem;
   color: var(--dk-ink2);
-  font-size: 0.8125rem;
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
   font-weight: 550;
   text-align: right;
 }
@@ -327,7 +327,7 @@ button.dk-stat:hover .dk-stat-trend {
   border-radius: var(--dk-r-pill);
   background: var(--dk-sunk);
   color: var(--dk-ink2);
-  font-size: 0.8125rem;
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
   font-weight: 600;
   transition:
     background-color 0.15s ease,
@@ -354,13 +354,13 @@ button.dk-stat:hover .dk-stat-trend {
   gap: 0 0.75rem;
   margin-bottom: 0.875rem;
   color: var(--dk-ink2);
-  font-size: 0.875rem;
-  line-height: 1.375rem;
+  font-size: calc(0.875rem * var(--sn-pref-text-scale, 1));
+  line-height: calc(1.375rem * var(--sn-pref-text-scale, 1));
   font-variant-numeric: tabular-nums;
 }
 .dk-year-read strong {
   color: var(--dk-ink);
-  font-size: 1.0625rem;
+  font-size: calc(1.0625rem * var(--sn-pref-text-scale, 1));
   font-weight: 700;
   letter-spacing: -0.015em;
 }
@@ -386,8 +386,8 @@ button.dk-stat:hover .dk-stat-trend {
   width: 0;
   height: 1.25rem;
   color: var(--dk-ink3);
-  font-size: 0.75rem;
-  line-height: 1rem;
+  font-size: calc(0.75rem * var(--sn-pref-text-scale, 1));
+  line-height: calc(1rem * var(--sn-pref-text-scale, 1));
   white-space: nowrap;
 }
 .dk-year-grid {
@@ -456,7 +456,7 @@ button.dk-stat:hover .dk-stat-trend {
     grid-column: span 3;
   }
   .dk-stat strong {
-    font-size: 1.25rem;
+    font-size: calc(1.25rem * var(--sn-pref-text-scale, 1));
   }
   .dk-stat:is([data-metric="rate"], [data-metric="sessions"]) {
     grid-column: span 3;
@@ -470,7 +470,7 @@ button.dk-stat:hover .dk-stat-trend {
     grid-column: 1 / -1;
   }
   .dk-stat-label {
-    font-size: 0.8125rem;
+    font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
   }
   /* 一年折成两行：上面是前半年，下面是到今天为止的后半年。 */
   .dk-year-map {

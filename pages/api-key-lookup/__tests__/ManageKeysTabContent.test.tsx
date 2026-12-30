@@ -1,8 +1,10 @@
-import { render, screen, within } from "@testing-library/react";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { act, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { ThemeProvider, ToastProvider } from "@code-proxy/ui";
 import i18n from "@code-proxy/i18n";
 import { emptyQuotaMatrix, normalizeEndUser, normalizeEndUserAPIKey } from "@code-proxy/api-client";
+import { rememberPortalLook } from "@features/portal-desk";
 import { ManageKeysTabContent } from "../components/ManageKeysTabContent";
 import { NO_PORTAL_GRANTS } from "../portalGrants";
 
@@ -193,5 +195,98 @@ describe("ManageKeysTabContent", () => {
     expect(screen.queryByText(t("apikey_lookup.create_key"))).not.toBeInTheDocument();
     expect(names().length).toBeLessThan(all.length);
     expect(names().some((name) => /copy/i.test(name ?? ""))).toBe(true);
+  });
+
+  describe("as a table, when the administrator chose that", () => {
+    const key = (id: string, disabled = false) =>
+      normalizeEndUserAPIKey({
+        id,
+        tenant_id: "t1",
+        end_user_id: "user-1",
+        name: id,
+        key_masked: `sk-****${id}`,
+        disabled,
+        is_default: false,
+        "quota-limits": emptyQuotaMatrix(),
+        "daily-spending-used": 1.5,
+        "lifetime-spending-used": 42,
+        "model-rules": [],
+      });
+    const view = (props: Partial<Parameters<typeof ManageKeysTabContent>[0]> = {}) => (
+      <ThemeProvider>
+        <ToastProvider>
+          <ManageKeysTabContent
+            t={t}
+            keys={[key("laptop"), key("old-box", true)]}
+            account={null}
+            capabilities={{ accessPolicy: true, modelFallback: true }}
+            onRefresh={vi.fn()}
+            onCreate={vi.fn()}
+            onRotate={vi.fn()}
+            onDelete={vi.fn()}
+            onEdit={vi.fn()}
+            onResetPeriodSpending={vi.fn()}
+            {...props}
+          />
+        </ToastProvider>
+      </ThemeProvider>
+    );
+    const row = (name: string) => screen.getByText(name).closest<HTMLElement>('[role="row"]')!;
+
+    beforeEach(() => rememberPortalLook({ keys_view: "table" }));
+    afterEach(() => act(() => rememberPortalLook({ keys_view: "cards" })));
+
+    test("every key is a row with the same facts and actions as its card", async () => {
+      const onEdit = vi.fn();
+      const onRotate = vi.fn();
+      render(view({ onEdit, onRotate }));
+      expect(screen.getByRole("table", { name: "My keys" })).toBeInTheDocument();
+      expect(screen.queryByTestId("portal-key-tag")).toBeNull();
+      expect(screen.queryByRole("button", { name: t("portal_desk.keys.fold") })).toBeNull();
+      expect(row("laptop")).toHaveTextContent("sk-****laptop");
+      expect(row("laptop")).toHaveTextContent("$1.5");
+      expect(row("laptop")).toHaveTextContent("$42");
+      expect(row("old-box")).toHaveTextContent(t("common.disabled"));
+
+      await userEvent.click(
+        within(row("laptop")).getByRole("button", { name: t("api_keys_page.edit_key_quota") }),
+      );
+      expect(onEdit).toHaveBeenCalledWith(expect.objectContaining({ id: "laptop" }));
+      await userEvent.click(
+        within(row("laptop")).getByRole("button", { name: t("common.more_actions") }),
+      );
+      await userEvent.click(
+        await screen.findByRole("menuitem", { name: t("end_users.rotate_key") }),
+      );
+      expect(onRotate).toHaveBeenCalledWith(expect.objectContaining({ id: "laptop" }));
+    });
+
+    test("it switches back to cards by itself when the administrator changes it", () => {
+      render(view());
+      act(() => rememberPortalLook({ keys_view: "cards" }));
+      expect(screen.queryByRole("table")).toBeNull();
+      expect(screen.getAllByTestId("portal-key-tag")).toHaveLength(2);
+      // 没带外观的回答（旧后端、没读到）不改样子。
+      act(() => rememberPortalLook(undefined));
+      expect(screen.getAllByTestId("portal-key-tag")).toHaveLength(2);
+    });
+
+    test("figures the administrator withholds have no column", () => {
+      render(
+        view({
+          grants: {
+            ...NO_PORTAL_GRANTS,
+            manageKeys: false,
+            figures: { today: true, requests: true, balance: false },
+          },
+        }),
+      );
+      const headers = screen.getAllByRole("columnheader").map((cell) => cell.textContent);
+      expect(headers).toContain(t("portal_desk.keys.today"));
+      expect(headers).not.toContain(t("portal_desk.keys.total"));
+      expect(row("laptop")).not.toHaveTextContent("$42");
+      // 不能自己管理时，也没有放按钮的那一列。
+      expect(within(row("laptop")).queryByRole("button")).toBeNull();
+    });
   });
 });

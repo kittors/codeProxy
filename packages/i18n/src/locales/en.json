@@ -8667,7 +8667,18 @@
     "scope_portal_one": "{{count}} portal feature set here",
     "scope_portal_other": "{{count}} portal features set here",
     "granted_total": "Total spending allowance: {{granted}} from the template plus {{extra}} of the user's own, {{total}} in all.",
-    "profile_lifetime_hint": "The Total cell of Spending is each user's total allowance: counted separately, spent once, never reset on its own. What a user has of their own is added on top."
+    "profile_lifetime_hint": "The Total cell of Spending is each user's total allowance: counted separately, spent once, never reset on its own. What a user has of their own is added on top.",
+    "top_up": "Add",
+    "top_up_label": "Add to {{metric}}",
+    "top_up_now": "The limit is {{limit}} now, with {{used}} used. Enter how much more to give and the limit is worked out for you.",
+    "top_up_now_unlimited": "There is no limit now, with {{used}} used. Enter how much more to give: the limit starts from what is already used.",
+    "top_up_result": "The limit becomes {{limit}}: {{used}} used, {{left}} left.",
+    "top_up_short": "The limit becomes {{limit}}, still no more than the {{used}} already used, so requests stay blocked. Add more.",
+    "top_up_over_ceiling": "The limit becomes {{limit}}, above the account's {{ceiling}} for the same cell. Raise the account first.",
+    "top_up_undo": "Undo",
+    "top_up_done": "Done",
+    "exhausted_title": "With the limits entered here, these are used up and requests are refused:",
+    "exhausted_lifetime_hint": "Total counts everything used so far. To give more, choose Add below that cell and enter how much."
   },
   "metrics_export": {
     "enable_label": "Enable the metrics endpoint",
@@ -9817,7 +9828,7 @@
     "open_first": "Go to {{name}}"
   },
   "portal_settings": {
-    "description": "What every user sees in the portal is decided here.",
+    "description": "What the portal has, how it looks and what notice it carries are decided here, for every user.",
     "unsupported": "This backend has no portal settings yet. Upgrade it first.",
     "address": {
       "copy": "Copy address",
@@ -9829,7 +9840,9 @@
       "copied": "Copied the {{name}} address. You can share it now",
       "copy_failed": "Could not copy. The address is {{url}}",
       "copy_named": "Copy the address of {{name}}",
-      "open_named": "Open {{name}}"
+      "open_named": "Open {{name}}",
+      "title": "Addresses to share",
+      "desc": "Both open the same portal. Only the way of signing in differs."
     },
     "notice": {
       "title": "Notice",
@@ -9877,7 +9890,46 @@
     "scene_legend": "Dashed boxes are what users do not see now",
     "exceptions_hint_templates": "To treat some people differently, set Portal features in the quota template they use.",
     "key_exceptions_one": "{{count}} key has a setting of its own here",
-    "key_exceptions_other": "{{count}} keys have settings of their own here"
+    "key_exceptions_other": "{{count}} keys have settings of their own here",
+    "tab": {
+      "features": "Features",
+      "look": "Appearance",
+      "notice": "Notice",
+      "address": "Addresses"
+    },
+    "look": {
+      "title": "How the portal looks",
+      "desc": "Takes effect as soon as you choose, the same for every user.",
+      "saved": "In effect. Portals that are open change within a minute or two",
+      "failed": "Not saved, so it is back to what it was: {{message}}",
+      "keys_view": {
+        "title": "My keys",
+        "hint": "Cards are easy to recognize when there are few keys. A table makes many keys easy to compare.",
+        "cards": "Cards",
+        "table": "Table"
+      },
+      "density": {
+        "title": "Spacing",
+        "hint": "Compact fits more on one screen. Phones always stay comfortable, so buttons are big enough to tap.",
+        "comfortable": "Comfortable",
+        "compact": "Compact"
+      },
+      "text_size": {
+        "title": "Text size",
+        "hint": "Only the text changes. Pictures and spacing stay as they are.",
+        "small": "Small",
+        "standard": "Standard",
+        "large": "Large",
+        "larger": "Extra large"
+      },
+      "width": {
+        "title": "Page width",
+        "hint": "The difference only shows on a wide screen.",
+        "standard": "Standard",
+        "wide": "Wide",
+        "full": "Full width"
+      }
+    }
   },
   "portal_features": {
     "group": {
@@ -10268,7 +10320,10 @@
       "limit_private": "Has a limit of its own; its usage is not shown.",
       "rename": "Rename key",
       "rename_short": "Rename",
-      "limits_managed": "Your administrator sets the limits of your keys. Only the name is yours to choose."
+      "limits_managed": "Your administrator sets the limits of your keys. Only the name is yours to choose.",
+      "col_name": "Key",
+      "col_quota": "Quota",
+      "col_since": "Created and expires"
     },
     "models": {
       "hint": "Prices are per million tokens. Click a model name to copy it.",
@@ -10368,7 +10423,10 @@
     "issue_repeated": "{{model}} is already in another entry",
     "saved": "Rate saved",
     "title_for": "Billing rate of {{name}}",
-    "source_template": "the quota template"
+    "source_template": "the quota template",
+    "own_hint": "This key's own rate. Click to change it",
+    "follow_hint": "Follows the user's rate. Click to give this key its own",
+    "edit_for": "Set the billing rate of {{name}}"
   },
   "portal_subject": {
     "title": "Portal settings of {{name}}",

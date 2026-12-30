@@ -50,6 +50,82 @@ describe("access policy editors", () => {
     );
   });
 
+  function TopUpHarness({ lifetime, granted = 0, ceiling = 0 }: { lifetime: string; granted?: number; ceiling?: number }) {
+    const [draft, setDraft] = useState(() => {
+      const initial = emptyMatrixDraft();
+      initial.cost.lifetime = lifetime;
+      return initial;
+    });
+    const usage = emptyQuotaMatrix();
+    usage.cost.lifetime = 120.55;
+    const limits = emptyQuotaMatrix();
+    limits.cost.lifetime = ceiling;
+    return (
+      <QuotaMatrixEditor
+        value={draft}
+        onChange={setDraft}
+        usage={usage}
+        ceiling={limits}
+        granted={new Map<QuotaCellKey, number>([["cost.lifetime", granted]])}
+        idPrefix="t"
+        label="Quota"
+      />
+    );
+  }
+  const total = () => screen.getByRole("textbox", { name: "Spend · Total" });
+  const openTopUp = () => userEvent.click(screen.getByRole("button", { name: "Add to Spend" }));
+
+  test("adding quota works out the total, from what is used where there was no limit", async () => {
+    const { unmount } = render(<TopUpHarness lifetime="" />);
+    await openTopUp();
+    await userEvent.type(screen.getByRole("textbox", { name: "Add to Spend" }), "50");
+    // 只写 50 的话，用了 $120.55 的人保存后立刻被拒绝。
+    expect(total()).toHaveValue("171");
+    expect(screen.getByText("The limit becomes $171: $120.55 used, $50.45 left.")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect(total()).toHaveValue("");
+    unmount();
+
+    render(<TopUpHarness lifetime="200" />);
+    await openTopUp();
+    await userEvent.click(screen.getByRole("button", { name: "+$50" }));
+    expect(total()).toHaveValue("250");
+    // 改了主意换一个数：从原来的 200 起算，不是在 250 上再加。
+    await userEvent.click(screen.getByRole("button", { name: "+$100" }));
+    expect(total()).toHaveValue("300");
+    await userEvent.click(screen.getByRole("button", { name: "Done" }));
+    expect(total()).toHaveValue("300");
+    expect(screen.queryByRole("textbox", { name: "Add to Spend" })).toBeNull();
+  });
+
+  test("what a template gives counts, and the account's own cell is the ceiling of a key", async () => {
+    const { unmount } = render(<TopUpHarness lifetime="" granted={125} />);
+    await openTopUp();
+    await userEvent.type(screen.getByRole("textbox", { name: "Add to Spend" }), "50");
+    expect(total()).toHaveValue("50");
+    expect(screen.getByText("The limit becomes $175: $120.55 used, $54.45 left.")).toBeInTheDocument();
+    unmount();
+
+    render(<TopUpHarness lifetime="150" ceiling={180} />);
+    await openTopUp();
+    await userEvent.type(screen.getByRole("textbox", { name: "Add to Spend" }), "50");
+    expect(screen.getByText(/above the account's \$180/)).toBeInTheDocument();
+  });
+
+  test("a limit below what is already used is called out before it is saved", async () => {
+    render(<TopUpHarness lifetime="" />);
+    expect(screen.queryByText(/requests are refused/)).toBeNull();
+    await userEvent.type(total(), "100");
+    expect(screen.getByText(/requests are refused/)).toBeInTheDocument();
+    expect(screen.getByText("Spend · Total: $120.55 used of $100")).toBeInTheDocument();
+    await openTopUp();
+    await userEvent.type(screen.getByRole("textbox", { name: "Add to Spend" }), "10");
+    expect(screen.getByText(/still no more than the \$120.55 already used/)).toBeInTheDocument();
+    await userEvent.type(screen.getByRole("textbox", { name: "Add to Spend" }), "0");
+    expect(total()).toHaveValue("200");
+    expect(screen.queryByText(/requests are refused/)).toBeNull();
+  });
+
   test("model patterns become chips; wildcards preview how many models they match", async () => {
     function Harness() {
       const [value, setValue] = useState<string[]>([]);

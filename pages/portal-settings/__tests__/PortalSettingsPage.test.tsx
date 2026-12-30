@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { DEFAULT_PORTAL_APPEARANCE, type PortalAppearance } from "@code-proxy/api-client";
 import i18n from "@code-proxy/i18n";
 import { ThemeProvider, ToastProvider } from "@code-proxy/ui";
 import { PortalSettingsPage } from "../PortalSettingsPage";
@@ -15,6 +16,8 @@ const mocks = vi.hoisted(() => ({
   setWords: vi.fn(),
   feed: vi.fn(),
   announcements: vi.fn(),
+  look: vi.fn(),
+  setLook: vi.fn(),
   auth: { current: { can: (_permission: string): boolean => true } },
 }));
 
@@ -33,6 +36,7 @@ vi.mock("@code-proxy/api-client", async (importOriginal) => {
     },
     quotaResetsApi: { get: mocks.feed },
     announcementsApi: { ...actual.announcementsApi, list: mocks.announcements },
+    portalAppearanceApi: { get: mocks.look, update: mocks.setLook },
   };
 });
 
@@ -60,9 +64,9 @@ const feature = (id: string, on: boolean, more: Partial<Feature> = {}): Feature 
   ...more,
 });
 
-const renderPage = () =>
+const renderPage = (address = "/access/portal-settings") =>
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[address]}>
       <ThemeProvider>
         <ToastProvider>
           <PortalSettingsPage />
@@ -71,9 +75,12 @@ const renderPage = () =>
     </MemoryRouter>,
   );
 
-const toggle = (name: string) => screen.findByRole("switch", { name });
+// 整套测试一起跑时机器很忙，第一次渲染就可能超过默认的 1 秒。
+const toggle = (name: string) => screen.findByRole("switch", { name }, { timeout: 5000 });
 const row = async (name: string) =>
   (await toggle(name)).closest<HTMLElement>("[data-portal-feature]")!;
+
+const openTab = async (name: string) => userEvent.click(await screen.findByRole("tab", { name }));
 
 const picture = () => screen.getByRole("img", { name: /The portal as users see it/ });
 
@@ -257,12 +264,17 @@ describe("PortalSettingsPage", () => {
   });
 
   test("a notice shows in the picture while it is being written", async () => {
-    renderPage();
+    renderPage("/access/portal-settings?tab=notice");
     const box = await screen.findByRole("textbox", { name: "Notice" });
     await userEvent.type(box, "Back at 23:10");
     const letter = document.querySelector(".ps-letter .ps-real")!;
     expect(letter).toHaveTextContent("Back at 23:10");
     expect(letter).toHaveAttribute("data-draft");
+    // 切去别的标签再回来，写了一半的还在。
+    await openTab("Features");
+    expect(screen.queryByRole("textbox", { name: "Notice" })).toBeNull();
+    await openTab("Notice");
+    expect(screen.getByRole("textbox", { name: "Notice" })).toHaveValue("Back at 23:10");
   });
 
   test("with the announcements page the settings only say how many are up and lead there", async () => {
@@ -276,7 +288,7 @@ describe("PortalSettingsPage", () => {
         { ...item, id: "4", body: "Last week", status: "over" },
       ],
     });
-    renderPage();
+    renderPage("/access/portal-settings?tab=notice");
     expect(await screen.findByText("2 showing")).toBeInTheDocument();
     expect(screen.getByText("1 scheduled")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Write one" })).toHaveAttribute("href", "/access/announcements");
@@ -298,10 +310,11 @@ describe("PortalSettingsPage", () => {
     expect(document.querySelector(".ps-keys")).toHaveAttribute("data-show");
   });
 
-  test("the two addresses are next to the picture, each with who it is for", async () => {
+  test("the two addresses have a tab of their own, each with who it is for", async () => {
     const user = userEvent.setup();
     const open = vi.spyOn(window, "open").mockReturnValue(null);
     renderPage();
+    await openTab("Addresses");
     await user.click(
       await screen.findByRole("button", { name: "Copy the address of User portal" }),
     );
@@ -323,7 +336,8 @@ describe("PortalSettingsPage", () => {
     expect(await screen.findByText(/no portal settings yet/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Copy the address of User portal/ })).toBeVisible();
     expect(screen.queryByRole("switch")).not.toBeInTheDocument();
-    for (const call of [mocks.status, mocks.switches, mocks.words, mocks.feed])
+    expect(screen.queryByRole("tab")).not.toBeInTheDocument();
+    for (const call of [mocks.status, mocks.switches, mocks.words, mocks.feed, mocks.look])
       expect(call).not.toHaveBeenCalled();
   });
 
@@ -350,5 +364,77 @@ describe("PortalSettingsPage", () => {
     await toggle("Service status");
     for (const item of screen.getAllByRole("switch")) expect(item).toBeDisabled();
     expect(screen.queryByRole("button", { name: "Publish" })).not.toBeInTheDocument();
+  });
+
+  describe("appearance", () => {
+    let look: PortalAppearance;
+    const choice = (question: string, name: string) =>
+      within(screen.getByRole("group", { name: question })).getByRole("radio", { name });
+
+    beforeEach(() => {
+      look = DEFAULT_PORTAL_APPEARANCE;
+      mocks.getConfig.mockResolvedValue({ capabilities: { ...CURRENT, "portal-appearance": true } });
+      mocks.look.mockImplementation(async () => look);
+      mocks.setLook.mockImplementation(async (change: Partial<PortalAppearance>) => {
+        look = { ...look, ...change };
+        return look;
+      });
+    });
+
+    test("a choice saves only itself and the picture changes at once", async () => {
+      renderPage();
+      await openTab("Appearance");
+      await waitFor(() => expect(choice("My keys", "Cards")).toBeChecked());
+      // 「我的 Key」怎么摆，要看得到那一页。
+      expect(document.querySelector(".ps-keys")).toHaveAttribute("data-show");
+      expect(document.querySelector('[data-scene-view="cards"]')).toBeInTheDocument();
+
+      await userEvent.click(choice("My keys", "Table"));
+      expect(document.querySelector('[data-scene-view="table"]')).toBeInTheDocument();
+      expect(await screen.findByText(/Portals that are open change/)).toBeInTheDocument();
+      await userEvent.click(choice("Spacing", "Compact"));
+      await userEvent.click(choice("Text size", "Large"));
+      await userEvent.click(choice("Page width", "Wide"));
+      await waitFor(() =>
+        expect(mocks.setLook.mock.calls.map(([change]) => change)).toEqual([
+          { keys_view: "table" },
+          { density: "compact" },
+          { text_size: "large" },
+          { width: "wide" },
+        ]),
+      );
+      const scene = picture();
+      expect(scene).toHaveAttribute("data-density", "compact");
+      expect(scene).toHaveAttribute("data-text", "large");
+      expect(scene).toHaveAttribute("data-width", "wide");
+    });
+
+    test("one that could not be saved goes back and says why", async () => {
+      renderPage("/access/portal-settings?tab=look");
+      await waitFor(() => expect(choice("My keys", "Cards")).toBeChecked());
+      mocks.setLook.mockRejectedValueOnce(new Error("storage is down"));
+      await userEvent.click(choice("My keys", "Table"));
+      expect(await screen.findByText(/back to what it was: storage is down/)).toBeInTheDocument();
+      expect(choice("My keys", "Cards")).toBeChecked();
+    });
+
+    test("somebody who may only read sees the choices and cannot change them", async () => {
+      mocks.auth.current = { can: (permission) => permission.endsWith(".read") };
+      renderPage("/access/portal-settings?tab=look");
+      await waitFor(() => expect(choice("Page width", "Standard")).toBeChecked());
+      for (const radio of screen.getAllByRole("radio")) expect(radio).toBeDisabled();
+    });
+
+    test("an older backend has no such tab, and an address that asks for it opens the first one", async () => {
+      mocks.getConfig.mockResolvedValue({ capabilities: CURRENT });
+      renderPage("/access/portal-settings?tab=look");
+      expect(await toggle("Service status")).toBeInTheDocument();
+      expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
+        "Features",
+        "Notice",
+        "Addresses",
+      ]);
+      expect(mocks.look).not.toHaveBeenCalled();
+    });
   });
 });

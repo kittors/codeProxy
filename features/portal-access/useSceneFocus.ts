@@ -25,5 +25,11 @@ export function useSceneFocus() {
     },
     [show],
   );
-  return { lit, page, look, show };
+  /** 直接翻到某一页，不描哪一项。 */
+  const turnTo = useCallback((next: ScenePage) => {
+    window.clearTimeout(timer.current);
+    setLit(null);
+    setPage(next);
+  }, []);
+  return { lit, page, look, show, turnTo };
 }

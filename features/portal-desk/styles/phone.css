@@ -47,9 +47,9 @@
 .dk-side h2 > span:not([aria-hidden]) {
   grid-column: 2;
   color: var(--dk-ink);
-  font-size: 1.1875rem;
+  font-size: calc(1.1875rem * var(--sn-pref-text-scale, 1));
   font-weight: 700;
-  line-height: 1.625rem;
+  line-height: calc(1.625rem * var(--sn-pref-text-scale, 1));
   letter-spacing: -0.02em;
 }
 .dk-side h2 > span[aria-hidden] {
@@ -60,7 +60,7 @@
   grid-column: 2;
   overflow: hidden;
   color: var(--dk-ink3);
-  font-size: 0.875rem;
+  font-size: calc(0.875rem * var(--sn-pref-text-scale, 1));
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -105,7 +105,7 @@
   padding-inline: 0.5rem 0.75rem;
   border-radius: var(--dk-r-item);
   color: var(--dk-ink);
-  font-size: 1rem;
+  font-size: calc(1rem * var(--sn-pref-text-scale, 1));
   font-weight: 500;
   text-align: left;
   transition:
@@ -144,7 +144,7 @@
 }
 .dk-side-pref > p {
   color: var(--dk-ink3);
-  font-size: 0.8125rem;
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
   font-weight: 600;
 }
 .dk-side-pref > .dk-seg-switch {
@@ -157,7 +157,7 @@
   place-items: center;
   min-width: 0;
   padding: 0;
-  font-size: 0.875rem;
+  font-size: calc(0.875rem * var(--sn-pref-text-scale, 1));
 }
 .dk-side-pref > .dk-seg-switch button[aria-pressed="true"] {
   color: var(--dk-blue-ink);

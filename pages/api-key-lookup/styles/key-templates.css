@@ -11,14 +11,14 @@
   margin-bottom: 1rem;
 }
 .dk-tpls h4 {
-  font-size: 1.125rem;
+  font-size: calc(1.125rem * var(--sn-pref-text-scale, 1));
   font-weight: 700;
-  line-height: 1.75rem;
+  line-height: calc(1.75rem * var(--sn-pref-text-scale, 1));
   letter-spacing: -0.015em;
 }
 .dk-tpls p {
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
+  line-height: calc(1.25rem * var(--sn-pref-text-scale, 1));
 }
 .dk-tpls > ul {
   display: grid;
@@ -46,8 +46,8 @@
 .dk-tpl-head > strong {
   min-width: 0;
   overflow-wrap: anywhere;
-  font-size: 1rem;
-  line-height: 1.5rem;
+  font-size: calc(1rem * var(--sn-pref-text-scale, 1));
+  line-height: calc(1.5rem * var(--sn-pref-text-scale, 1));
 }
 .dk-tpl-head > span {
   display: flex;

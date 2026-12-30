@@ -1,7 +1,7 @@
 import {
   QUOTA_METRICS,
   QUOTA_WINDOWS,
-  quotaMatrixEquals,
+  quotaMatrixChanges,
   quotaMatrixToPatch,
   type AccessPolicyCapabilities,
   type ApiKeyPermissionProfile,
@@ -239,7 +239,7 @@ export const buildAccountUpdate = (
   }
 
   if (nextProfile) {
-    if (next.cost.lifetime !== prev.cost.lifetime) {
+    if (quotaMatrixChanges(next, prev).cost?.lifetime !== undefined) {
       if (capabilities.accessPolicy) body["quota-limits"] = { cost: { lifetime: next.cost.lifetime } };
       else body["spending-limit"] = next.cost.lifetime;
     }
@@ -252,7 +252,8 @@ export const buildAccountUpdate = (
 
   const unbinding = prevProfile !== "";
   if (capabilities.accessPolicy) {
-    if (unbinding || !quotaMatrixEquals(next, prev)) body["quota-limits"] = quotaMatrixToPatch(next);
+    const limits = unbinding ? quotaMatrixToPatch(next) : quotaMatrixChanges(next, prev);
+    if (Object.keys(limits).length > 0) body["quota-limits"] = limits;
     const rules = draftToRules(form.policy.rules);
     if (unbinding || canonicalRules(rules) !== canonicalRules(user["model-rules"])) body["model-rules"] = rules;
     const routes = draftToRoutes(form.policy.routes);

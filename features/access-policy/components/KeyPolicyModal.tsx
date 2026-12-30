@@ -75,6 +75,7 @@ export function KeyPolicyModal({
   purpose = "key",
   subtitle,
   initial,
+  initialSection = "basics",
   templates,
   limitsNote,
   ceiling,
@@ -98,6 +99,8 @@ export function KeyPolicyModal({
   /** 写在标题下面的对象（Key 所属的账号、正在编辑的 Key）。 */
   subtitle?: ReactNode;
   initial?: KeyPolicyValue;
+  /** 打开时先翻到哪一段（例如从「计费倍率」点进来）。 */
+  initialSection?: string;
   /** 可以跟随的模板；一个都没有时不出现这一项。 */
   templates?: readonly PickableProfile[];
   /** 写在额度和规则上面的一句提醒（例如改了会影响哪些 Key）。 */
@@ -140,7 +143,7 @@ export function KeyPolicyModal({
     setWasOpen(open);
     if (open) {
       setForm(toForm(initial));
-      setSection("basics");
+      setSection(initialSection);
       setSubmitted(false);
     }
   }
