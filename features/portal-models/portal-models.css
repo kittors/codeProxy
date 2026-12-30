@@ -1,0 +1,328 @@
+/* 可用模型：厂商筛选和按厂商分组的价目表。颜色和圆角用门户那一套（portal-desk/styles/tokens.css）。 */
+.dk-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 17rem;
+  height: var(--dk-ctl);
+  padding-inline: 1rem;
+  border-radius: var(--dk-r-pill);
+  background: var(--dk-paper);
+  box-shadow: var(--dk-pill);
+  color: var(--dk-ink3);
+  font-size: calc(0.875rem * var(--sn-pref-text-scale, 1));
+  transition: box-shadow 0.2s ease;
+}
+.dk-search:focus-within {
+  color: var(--dk-blue-ink);
+  box-shadow:
+    0 0 0 2px var(--dk-blue),
+    0 0 0 6px color-mix(in srgb, var(--dk-blue) 16%, transparent);
+}
+.dk-search input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  color: var(--dk-ink);
+  outline: none !important;
+}
+.dk-makers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.dk-makers button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.25rem;
+  padding: 0 0.875rem 0 0.1875rem;
+  border-radius: var(--dk-r-pill);
+  background: color-mix(in srgb, var(--brand) 9%, var(--dk-paper));
+  color: var(--dk-ink);
+  font-size: calc(0.875rem * var(--sn-pref-text-scale, 1));
+  font-weight: 600;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.25s ease,
+    scale 0.4s var(--dk-spring);
+}
+.dk-makers button[data-all] {
+  padding-left: 1rem;
+  background: var(--dk-sunk);
+}
+.dk-makers .dk-tile {
+  width: 1.875rem;
+  height: 1.875rem;
+  border-radius: 50%;
+}
+.dk-makers button:hover {
+  background: color-mix(in srgb, var(--brand, var(--dk-ink2)) 18%, var(--dk-paper));
+}
+.dk-makers button:hover .dk-tile {
+  scale: 1.12;
+}
+.dk-makers button:active {
+  scale: 0.94;
+}
+.dk-makers button[aria-pressed="true"] {
+  background: var(--dk-blue);
+  box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--dk-blue) 80%, transparent);
+  color: #ffffff;
+}
+.dark .dk-makers button[aria-pressed="true"] {
+  background: #2f6df0;
+}
+.dk-makers button[aria-pressed="true"] .dk-tile {
+  background: #ffffff;
+}
+.dark .dk-makers button[aria-pressed="true"] .dk-tile {
+  background: var(--dk-paper);
+}
+.dk-makers small {
+  color: inherit;
+  font-size: calc(0.75rem * var(--sn-pref-text-scale, 1));
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+.dk-menu {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+.dk-menu-group {
+  /* 圆角交给卡片去裁：表头自己是方的，吸到顶栏下面时两边和卡片齐平，圆角外不会露出卡片的描边。
+     用 clip 不用 hidden，后者会变成滚动容器，表头就吸不住了。 */
+  overflow: clip;
+  padding-bottom: 0.5rem;
+}
+.dk-menu-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(3, 6rem);
+  gap: 0 1.25rem;
+  margin-inline: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--dk-r-block);
+  transition: background-color 0.15s ease;
+}
+.dk-menu[data-rated] .dk-menu-row {
+  grid-template-columns: minmax(0, 1fr) 4.5rem repeat(3, 6rem);
+}
+.dk-menu[data-changes] .dk-menu-row {
+  grid-template-columns: minmax(0, 1fr) 8rem repeat(3, 5.5rem);
+}
+.dk-menu-row:not(.dk-menu-head):hover {
+  background: color-mix(in srgb, var(--brand) 6%, transparent);
+}
+/* 表头是这家厂商的颜色，滚动时停在顶栏下面，一直看得到是谁家的价。 */
+.dk-menu-head {
+  position: sticky;
+  top: var(--dk-stick);
+  z-index: 2;
+  align-items: center;
+  margin: 0 0 0.375rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0;
+  background: color-mix(in srgb, var(--brand) 9%, var(--dk-paper));
+  color: var(--dk-ink2);
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
+}
+.dk-menu-head::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 0.875rem;
+  background: linear-gradient(var(--dk-paper), transparent);
+  pointer-events: none;
+}
+.dk-menu-head > :not(.dk-menu-vendor) {
+  text-align: right;
+}
+.dk-menu-vendor {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--dk-ink);
+  font-size: calc(1.125rem * var(--sn-pref-text-scale, 1));
+  font-weight: 700;
+  line-height: calc(1.625rem * var(--sn-pref-text-scale, 1));
+  letter-spacing: -0.02em;
+}
+.dk-menu-vendor .dk-tile {
+  background: var(--dk-paper);
+}
+.dk-menu-what {
+  min-width: 0;
+}
+.dk-menu-what > p {
+  max-width: 40rem;
+  margin-top: 0.1875rem;
+  color: var(--dk-ink3);
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
+  line-height: calc(1.25rem * var(--sn-pref-text-scale, 1));
+}
+.dk-menu-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.125rem 1rem;
+  min-height: 1.5rem;
+}
+/* 能力是附注，不是标签墙：去掉胶囊底色，和名字拉开主次。 */
+.dk-menu-name .dk-can {
+  padding-inline: 0;
+  background: transparent;
+  color: var(--dk-ink3);
+  font-weight: 400;
+}
+.dk-menu-name > div {
+  column-gap: 0.625rem;
+}
+.dk-menu-name > button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  font-size: calc(0.9375rem * var(--sn-pref-text-scale, 1));
+  font-weight: 600;
+  line-height: calc(1.5rem * var(--sn-pref-text-scale, 1));
+  text-align: left;
+}
+.dk-menu-name > button > span {
+  overflow-wrap: anywhere;
+}
+.dk-menu-name > button > svg {
+  flex: none;
+  color: var(--dk-ink3);
+  opacity: 0.45;
+  transition: opacity 0.12s ease;
+}
+.dk-menu-row:hover .dk-menu-name > button > svg,
+.dk-menu-name > button:focus-visible > svg {
+  opacity: 1;
+}
+.dk-menu-name > button[data-done] > svg {
+  color: var(--dk-green);
+  opacity: 1;
+  animation: dk-pop 0.5s var(--dk-spring);
+}
+.dk-menu-name small {
+  color: var(--dk-green-ink);
+  font-size: calc(0.75rem * var(--sn-pref-text-scale, 1));
+  font-weight: 600;
+}
+.dk-price {
+  font-size: calc(0.9375rem * var(--sn-pref-text-scale, 1));
+  font-weight: 650;
+  line-height: calc(1.5rem * var(--sn-pref-text-scale, 1));
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.dk-price[data-none] {
+  color: var(--dk-ink3);
+  font-weight: 400;
+}
+.dk-price-wide {
+  grid-column: span 3;
+}
+.dk-price-wide[data-whole] {
+  grid-column: span 4;
+}
+.dk-price .dk-cap {
+  display: none;
+}
+/* 倍率不是价钱：放进小色块里，和右边的数字分开。 */
+.dk-rate > span:not(.dk-cap) {
+  display: inline-block;
+  padding-inline: 0.5rem;
+  border-radius: 999px;
+  background: var(--dk-hover);
+  color: var(--dk-ink2);
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
+  font-weight: 600;
+  white-space: nowrap;
+}
+.dk-rate[data-rate="less"] > span:not(.dk-cap) {
+  background: var(--dk-green-soft);
+  color: var(--dk-green-ink);
+}
+.dk-rate > small {
+  display: block;
+  white-space: nowrap;
+  color: var(--dk-ink3);
+  font-size: calc(0.75rem * var(--sn-pref-text-scale, 1));
+  font-weight: 400;
+  line-height: calc(1.125rem * var(--sn-pref-text-scale, 1));
+}
+.dk-rate[data-rate="more"] > span:not(.dk-cap) {
+  background: var(--dk-amber-soft);
+  color: var(--dk-amber-ink);
+}
+
+@media (max-width: 64rem) {
+  .dk-search {
+    flex: 1;
+  }
+  .dk-search input {
+    /* 小于 16px 时 iPhone 一点就把整页放大。 */
+    font-size: max(1rem, calc(1rem * var(--sn-pref-text-scale, 1)));
+  }
+  /* 一行放不下就换行，每颗收小一点：厂商全在眼前，不用横着找。 */
+  .dk-makers {
+    gap: 0.4375rem;
+  }
+  .dk-makers button {
+    gap: 0.375rem;
+    height: 2.25rem;
+    padding: 0 0.6875rem 0 0.25rem;
+    font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
+  }
+  .dk-makers button[data-all] {
+    padding-left: 0.75rem;
+  }
+  .dk-makers .dk-tile {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+  .dk-menu {
+    margin-top: 1.25rem;
+  }
+  .dk-menu-head {
+    padding: 0.75rem 1rem;
+  }
+  .dk-menu-head > :not(.dk-menu-vendor) {
+    display: none;
+  }
+  .dk-menu[data-rated] .dk-menu-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .dk-menu[data-changes] .dk-menu-row {
+    grid-template-columns: minmax(7rem, 1.4fr) repeat(3, minmax(0, 1fr));
+  }
+  .dk-menu-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem 1rem;
+    margin-inline: 0;
+  }
+  .dk-menu-head,
+  .dk-menu-what {
+    grid-column: 1 / -1;
+  }
+  .dk-price {
+    text-align: left;
+  }
+  .dk-rate > span:not(.dk-cap) {
+    margin-left: -0.125rem;
+  }
+  .dk-price .dk-cap {
+    display: block;
+    color: var(--dk-ink3);
+    font-size: calc(0.75rem * var(--sn-pref-text-scale, 1));
+    font-weight: 400;
+    line-height: calc(1rem * var(--sn-pref-text-scale, 1));
+  }
+}

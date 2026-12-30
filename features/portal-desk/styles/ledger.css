@@ -2,8 +2,8 @@
 
 .dk-ledger-sum {
   color: var(--dk-ink3);
-  font-size: 0.875rem;
-  line-height: 1.375rem;
+  font-size: calc(0.875rem * var(--sn-pref-text-scale, 1));
+  line-height: calc(1.375rem * var(--sn-pref-text-scale, 1));
   font-variant-numeric: tabular-nums;
 }
 .dk-filters {
@@ -36,8 +36,8 @@
   border-collapse: separate;
   border-spacing: 0;
   table-layout: fixed;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
+  font-size: calc(0.875rem * var(--sn-pref-text-scale, 1));
+  line-height: calc(1.25rem * var(--sn-pref-text-scale, 1));
   transition: opacity 0.2s ease;
 }
 .dk-table[aria-busy="true"] {
@@ -52,7 +52,7 @@
   background: var(--dk-paper);
   border-bottom: 1px solid var(--dk-line);
   color: var(--dk-ink3);
-  font-size: 0.8125rem;
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
   font-weight: 550;
   text-align: left;
   white-space: nowrap;
@@ -75,9 +75,9 @@
   display: block;
   overflow: hidden;
   color: var(--dk-ink3);
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--sn-pref-text-scale, 1));
   font-weight: 450;
-  line-height: 1.125rem;
+  line-height: calc(1.125rem * var(--sn-pref-text-scale, 1));
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -121,7 +121,7 @@
   width: 5.75rem;
 }
 .dk-table td.dk-c-cost {
-  font-size: 0.9375rem;
+  font-size: calc(0.9375rem * var(--sn-pref-text-scale, 1));
   font-weight: 700;
 }
 .dk-c-more {
@@ -137,7 +137,7 @@
 
 .dk-day th {
   padding: 1.5rem 0.75rem 0.5rem;
-  font-size: 1rem;
+  font-size: calc(1rem * var(--sn-pref-text-scale, 1));
   font-weight: 700;
   letter-spacing: -0.01em;
   text-align: left;
@@ -299,8 +299,8 @@
   display: grid;
   grid-template-columns: 7rem minmax(0, 1fr);
   gap: 1rem;
-  font-size: 0.875rem;
-  line-height: 1.375rem;
+  font-size: calc(0.875rem * var(--sn-pref-text-scale, 1));
+  line-height: calc(1.375rem * var(--sn-pref-text-scale, 1));
 }
 .dk-facts > dl dt {
   color: var(--dk-ink3);
@@ -310,7 +310,7 @@
 }
 .dk-facts code {
   color: var(--dk-ink2);
-  font-size: 0.8125rem;
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
 }
 .dk-facts [data-mismatch] {
   color: var(--dk-red-ink);
@@ -322,9 +322,9 @@
   border-radius: var(--dk-r-block);
   background: var(--dk-red-soft);
   color: var(--dk-red-ink);
-  font-size: 0.875rem;
+  font-size: calc(0.875rem * var(--sn-pref-text-scale, 1));
   font-weight: 550;
-  line-height: 1.375rem;
+  line-height: calc(1.375rem * var(--sn-pref-text-scale, 1));
 }
 /* 重试过程要另外查，晚一点才到：慢慢展开，不把下面的行猛地顶下去。 */
 .dk-facts > :last-child:not(dl) {
@@ -386,8 +386,8 @@
   padding: 1rem 0.75rem 0.375rem;
   border-top: 1px solid var(--dk-line);
   color: var(--dk-ink2);
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
+  line-height: calc(1.25rem * var(--sn-pref-text-scale, 1));
   font-variant-numeric: tabular-nums;
 }
 .dk-pager-size,
@@ -442,9 +442,9 @@
     border-radius: var(--dk-r-pill);
     background: var(--dk-blue);
     color: #ffffff;
-    font-size: 0.6875rem;
+    font-size: calc(0.6875rem * var(--sn-pref-text-scale, 1));
     font-weight: 700;
-    line-height: 1rem;
+    line-height: calc(1rem * var(--sn-pref-text-scale, 1));
     text-align: center;
   }
   .dk-facets {
@@ -533,8 +533,8 @@
     align-items: baseline;
     gap: 0.5rem;
     margin-right: 4.75rem;
-    font-size: 0.9375rem;
-    line-height: 1.375rem;
+    font-size: calc(0.9375rem * var(--sn-pref-text-scale, 1));
+    line-height: calc(1.375rem * var(--sn-pref-text-scale, 1));
   }
   .dk-row .dk-model-name > span {
     flex: 0 1 auto;
@@ -550,15 +550,15 @@
   .dk-table .dk-row .dk-c-cost {
     grid-area: 1 / 2 / 2 / 6;
     justify-self: end;
-    font-size: 0.9375rem;
-    line-height: 1.375rem;
+    font-size: calc(0.9375rem * var(--sn-pref-text-scale, 1));
+    line-height: calc(1.375rem * var(--sn-pref-text-scale, 1));
   }
   /* 第二行：时间、输入、输出、用时在一行里，列宽固定，上下几条能对着看。 */
   .dk-row :is(.dk-c-time, .dk-c-in, .dk-c-out, .dk-c-took) {
     grid-row: 2;
     color: var(--dk-ink3);
-    font-size: 0.8125rem;
-    line-height: 1.25rem;
+    font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
+    line-height: calc(1.25rem * var(--sn-pref-text-scale, 1));
     white-space: nowrap;
   }
   .dk-row .dk-c-time {
@@ -567,7 +567,7 @@
   .dk-row .dk-cap {
     display: inline;
     margin-right: 0.25rem;
-    font-size: 0.75rem;
+    font-size: calc(0.75rem * var(--sn-pref-text-scale, 1));
   }
   .dk-table .dk-row .dk-c-took {
     grid-column: 5;

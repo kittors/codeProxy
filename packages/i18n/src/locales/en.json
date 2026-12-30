@@ -203,7 +203,8 @@
     "github": "GitHub",
     "docs_link": "Guide",
     "github_repo_tooltip": "View open-source project on GitHub (kittors/CliRelay)",
-    "github_open_source": "Open Source"
+    "github_open_source": "Open Source",
+    "back_to": "Back to \"{{name}}\""
   },
   "title": {
     "main": "CliRelay Admin Dashboard",
@@ -2706,7 +2707,8 @@
     "cmdk_empty": "No matching results",
     "nav_group_portal": "Portal & Users",
     "nav_portal_settings": "Portal Settings",
-    "nav_announcements": "Announcements"
+    "nav_announcements": "Announcements",
+    "nav_tutorials": "Guides"
   },
   "proxies": {
     "latency_untested": "Untested",
@@ -8513,7 +8515,7 @@
     "footer_custom": "Applies to every key of this account as soon as you save",
     "section_limits": "Quota",
     "account_limits_title": "Account quota",
-    "account_limits_desc": "Shared by every key of the account. The Total cell of Spending is the account's own allowance: it can be set even when bound to a template, and adds to what the template gives.",
+    "account_limits_desc": "Shared by every key of the account. The Total column can be set even when bound to a template: it adds to what the template gives.",
     "profile_limits_title": "Template quota",
     "profile_limits_desc": "Every account bound to this template gets its own copy of this quota; it is not shared.",
     "profile_lifetime_unavailable": "Total spend is the credit issued to each account and is set on the account, not in the template",
@@ -8666,8 +8668,39 @@
     "portal_words_elsewhere": "“My sensitive words” does not come with the template. Give it per user, on the Content Moderation page.",
     "scope_portal_one": "{{count}} portal feature set here",
     "scope_portal_other": "{{count}} portal features set here",
-    "granted_total": "Total spending allowance: {{granted}} from the template plus {{extra}} of the user's own, {{total}} in all.",
-    "profile_lifetime_hint": "The Total cell of Spending is each user's total allowance: counted separately, spent once, never reset on its own. What a user has of their own is added on top."
+    "granted_total": "Total for {{metric}}: {{granted}} from the template plus {{extra}} for this user, {{total}} in all.",
+    "profile_lifetime_hint": "The Total cell of Spending is each user's total allowance: counted separately, spent once, never reset on its own. What a user has of their own is added on top.",
+    "exhausted_title": "With the limits entered here, these are used up and requests are refused:",
+    "exhausted_lifetime_hint": "The total counts everything used so far, so it has to be higher than that to continue."
+  },
+  "quota_grant": {
+    "action": "Add quota",
+    "action_account": "Add quota for the user",
+    "title": "Add quota for \"{{name}}\"",
+    "what": "Which kind",
+    "how_much": "How much to add",
+    "confirm": "Add {{amount}}",
+    "done": "Added {{amount}} for \"{{name}}\", {{left}} left to use",
+    "left_now": "Left now",
+    "left_after": "Left after this",
+    "unlimited": "No total limit",
+    "used": "{{amount}} used",
+    "total": "{{amount}} in total",
+    "separator": ", ",
+    "window": {
+      "5h": "every 5 hours",
+      "day": "daily",
+      "week": "weekly",
+      "month": "monthly"
+    },
+    "period_used_up": "The {{window}} quota is used up ({{used}} / {{limit}}). Adding to the total does not bring it back; reset it to continue right away.",
+    "period_used_up_account": "The {{window}} quota of the user \"{{name}}\" is used up ({{used}} / {{limit}}). Adding to the total does not bring it back; reset that user's quota.",
+    "go_reset": "Reset it",
+    "uses_account": "This key has no total limit of its own and draws on the user \"{{name}}\", so this is added to \"{{name}}\", for all of their keys.",
+    "with_account": "{{amount}} is also added to the user \"{{name}}\" it belongs to. Otherwise the user's total would still stop it.",
+    "unlimited_note": "There is no total limit now, so nothing needs adding. Adding sets one: only what you add can be used from here on.",
+    "unlimited_with_periods": "There is no total limit now, only recurring ones: {{cells}}. Adding sets a total as well; the recurring limits stay.",
+    "still_short": "This is not enough: {{over}} more than the limit has already been used. Add more to continue."
   },
   "metrics_export": {
     "enable_label": "Enable the metrics endpoint",
@@ -9817,7 +9850,7 @@
     "open_first": "Go to {{name}}"
   },
   "portal_settings": {
-    "description": "What every user sees in the portal is decided here.",
+    "description": "What the portal has, how it looks and what it announces are all decided here. Portal users who sign in and people who look up a key each have their own features and appearance.",
     "unsupported": "This backend has no portal settings yet. Upgrade it first.",
     "address": {
       "copy": "Copy address",
@@ -9829,7 +9862,9 @@
       "copied": "Copied the {{name}} address. You can share it now",
       "copy_failed": "Could not copy. The address is {{url}}",
       "copy_named": "Copy the address of {{name}}",
-      "open_named": "Open {{name}}"
+      "open_named": "Open {{name}}",
+      "title": "Addresses to share",
+      "desc": "Each address has its own features and appearance, set separately under \"Features\" and \"Appearance\"."
     },
     "notice": {
       "title": "Notice",
@@ -9852,7 +9887,6 @@
       "scheduled_count": "{{count}} scheduled"
     },
     "features_title": "What the portal has",
-    "features_desc": "Takes effect as soon as you flip it.",
     "switch_saving": "Saving…",
     "switch_saved": "In effect. Users see it when they reload the page",
     "switch_failed": "Not saved, so the switch is back where it was: {{message}}",
@@ -9877,13 +9911,64 @@
     "scene_legend": "Dashed boxes are what users do not see now",
     "exceptions_hint_templates": "To treat some people differently, set Portal features in the quota template they use.",
     "key_exceptions_one": "{{count}} key has a setting of its own here",
-    "key_exceptions_other": "{{count}} keys have settings of their own here"
+    "key_exceptions_other": "{{count}} keys have settings of their own here",
+    "tab": {
+      "features": "Features",
+      "look": "Appearance",
+      "notice": "Notice",
+      "address": "Addresses"
+    },
+    "look": {
+      "title": "How the portal looks",
+      "saved": "In effect. Portals that are open change within a minute or two",
+      "failed": "Not saved, so it is back to what it was: {{message}}",
+      "keys_view": {
+        "title": "My keys",
+        "hint": "Cards are easy to recognize when there are few keys. A table makes many keys easy to compare.",
+        "cards": "Cards",
+        "table": "Table"
+      },
+      "density": {
+        "title": "Spacing",
+        "hint": "Compact fits more on one screen. Phones always stay comfortable, so buttons are big enough to tap.",
+        "comfortable": "Comfortable",
+        "compact": "Compact"
+      },
+      "text_size": {
+        "title": "Text size",
+        "hint": "Only the text changes. Pictures and spacing stay as they are.",
+        "small": "Small",
+        "standard": "Standard",
+        "large": "Large",
+        "larger": "Extra large"
+      },
+      "width": {
+        "title": "Page width",
+        "hint": "The difference only shows on a wide screen.",
+        "standard": "Standard",
+        "wide": "Wide",
+        "full": "Full width"
+      },
+      "desc_account": "What people who sign in see. A choice takes effect at once.",
+      "desc_key": "What people who look up a key see. A choice takes effect at once and leaves portal users alone."
+    },
+    "audience": {
+      "label": "Which portal to set up",
+      "account": "Portal users",
+      "key": "Key lookup",
+      "still_on_key": "Still shown in the key lookup",
+      "still_on_account": "Still shown to portal users"
+    },
+    "features_desc_account": "What people who sign in with a username see. A switch takes effect at once.",
+    "features_desc_key": "What people who only hold a key see when they look it up. A switch takes effect at once and leaves portal users alone.",
+    "exceptions_hint_key": "To change a single key, find it under \"Portal users\" and open its \"Portal settings\".",
+    "scene_legend_key": "Dashed boxes are what people who look up a key cannot see now"
   },
   "portal_features": {
     "group": {
       "usage": "Usage page",
       "keys": "My keys",
-      "pages": "Pages of their own",
+      "pages": "Pages in the menu",
       "figures": "Their own use and balance"
     },
     "name": {
@@ -9900,7 +9985,9 @@
       "balance": "How much money is left",
       "request-costs": "What each request cost",
       "key-limits": "Set limits on their keys",
-      "key-templates": "Key templates"
+      "key-templates": "Key templates",
+      "models": "Available models",
+      "setup-guide": "Guides"
     },
     "desc": {
       "service-status": "Whether each upstream works now and how the last 24 hours went. No account names, channel names or amounts.",
@@ -9916,7 +10003,9 @@
       "balance": "What is left of the total budget and of the daily and monthly ones. When off, the tank shows no balance either.",
       "request-costs": "Amounts in the charts, by model and in the request log. Prices on the models page stay visible.",
       "key-limits": "Set limits and per-model rules on each of their keys, within the account's own. When off, only an administrator can.",
-      "key-templates": "Save a set of limits as a template that several keys share and follow."
+      "key-templates": "Save a set of limits as a template that several keys share and follow.",
+      "models": "Which models can be used, what each costs and at which rate. Turning it off only hides the page; the models keep working.",
+      "setup-guide": "Step by step with pictures, how to use it on their own computer. Commands already contain their key."
     },
     "missing": {
       "switch": "Self-service payment is not turned on yet, so nobody sees it.",
@@ -9935,7 +10024,8 @@
     "opens": "Once on, you can also publish: {{names}}.",
     "scene_label": "The portal as users see it. They have: {{on}}. They do not see: {{off}}.",
     "scene_new_key": "New key",
-    "scene_set_limit": "Limit"
+    "scene_set_limit": "Limit",
+    "choose_guides": "Choose guides"
   },
   "portal_desk": {
     "deck_label": "Remaining quota",
@@ -10216,7 +10306,9 @@
       "models_short": "Models",
       "keys_short": "Keys",
       "words_short": "Words",
-      "privacy_short": "Privacy"
+      "privacy_short": "Privacy",
+      "guide": "Guide",
+      "guide_short": "Guide"
     },
     "to_portal": "Sign in",
     "entry": {
@@ -10268,10 +10360,15 @@
       "limit_private": "Has a limit of its own; its usage is not shown.",
       "rename": "Rename key",
       "rename_short": "Rename",
-      "limits_managed": "Your administrator sets the limits of your keys. Only the name is yours to choose."
+      "limits_managed": "Your administrator sets the limits of your keys. Only the name is yours to choose.",
+      "col_name": "Key",
+      "col_quota": "Quota",
+      "col_since": "Created and expires"
     },
     "models": {
       "hint": "Prices are per million tokens. Click a model name to copy it.",
+      "hint_rated": "Prices are per million tokens and already include the rate. Click a model name to copy it.",
+      "rate": "Rate",
       "copy": "Copy model name {{model}}",
       "no_price": "No price set",
       "per_call": "{{price}} per request",
@@ -10279,7 +10376,8 @@
       "no_match_hint": "Try another word or another vendor.",
       "need_key": "You need a key first",
       "need_key_hint": "The model list is looked up by key. Usage and requests work without one.",
-      "go_keys": "Create one"
+      "go_keys": "Create one",
+      "rate_next": "{{rate}}x from {{time}}"
     },
     "figures": {
       "today-usage": "Used today",
@@ -10368,7 +10466,53 @@
     "issue_repeated": "{{model}} is already in another entry",
     "saved": "Rate saved",
     "title_for": "Billing rate of {{name}}",
-    "source_template": "the quota template"
+    "source_template": "the quota template",
+    "own_hint": "This key's own rate. Click to change it",
+    "follow_hint": "Follows the user's rate. Click to give this key its own",
+    "edit_for": "Set the billing rate of {{name}}",
+    "by_time": "By time",
+    "by_time_all": "Rates by time for all models",
+    "by_time_row": "Rates by time for row {{index}}",
+    "by_time_mark": " (by time)",
+    "by_model_desc_groups": "What is listed here uses its own rate, everything else the one above. Pick all models of a vendor, a kind such as image models, or write a batch like claude-opus-*. The more specific one wins.",
+    "series": "All {{name}} models",
+    "tag": {
+      "vision": "Models that read images",
+      "image": "Image models",
+      "video": "Video models",
+      "audio": "Audio models"
+    },
+    "window": "Time {{index}}",
+    "window_days": "Days of time {{index}}",
+    "window_from": "Start of time {{index}}",
+    "window_to": "End of time {{index}}",
+    "window_rate": "Rate of time {{index}}",
+    "window_remove": "Remove time {{index}}",
+    "window_until": "to",
+    "window_add": "Add another time",
+    "window_zone": "Hours are in the server's time zone ({{zone}})",
+    "window_row": "{{days}} {{from}}–{{to}}: {{rate}}x",
+    "days": {
+      "every": "Every day",
+      "workdays": "Weekdays",
+      "weekend": "Weekend",
+      "some": "Pick days"
+    },
+    "day_short": {
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat",
+      "7": "Sun"
+    },
+    "week_label": "The rate at every hour of the week, {{rate}}x now",
+    "now": "{{rate}}x now. Hours without a colour use the usual rate.",
+    "issue_time": "Enter a time like 09:00",
+    "issue_no_length": "Start and end cannot be the same",
+    "issue_overlap": "Overlaps time {{index}}",
+    "issue_unknown_group": "Unknown kind of model; pick one from the list"
   },
   "portal_subject": {
     "title": "Portal settings of {{name}}",
@@ -10393,7 +10537,9 @@
     "rest_editable": "Click “Set here” to follow along again.",
     "rest_follows": "Where no reason is given, the portal settings decide.",
     "change_all": "Change it for everybody: Portal Settings",
-    "change_template": "Change it for people on the same template: Quota Templates"
+    "change_template": "Change it for people on the same template: Quota Templates",
+    "key_follows_keys": "What people who look up this key see. Whatever is not set here follows the key lookup settings.",
+    "change_all_keys": "Change it for all keys: key lookup settings"
   },
   "announcements": {
     "description": "What you tell portal users and key holders, shown at the top of their page.",
@@ -10519,5 +10665,113 @@
     "error_name": "There is already a template with this name.",
     "error_limit": "You cannot have more templates.",
     "error_conflict": "The template has just been changed elsewhere. Save again to overwrite it with what is here."
+  },
+  "tutorials": {
+    "copy": "Copy",
+    "copied": "Copied",
+    "copy_value": "Copy {{label}}",
+    "image_missing": "This picture cannot be shown: {{name}}",
+    "zoom": "Enlarge: {{name}}",
+    "import_magpie": "Add to magpie",
+    "import_magpie_hint": "The address and the key are filled in for you",
+    "import_needs_key": "You need a key before you can add it in one step. Create one first.",
+    "steps": "Steps",
+    "portal_title": "Guide",
+    "portal_hint": "Get it working on your own computer",
+    "load_failed": "The guides could not be loaded",
+    "loading": "Loading guides",
+    "none": "No guides yet",
+    "none_hint": "Your administrator has not added any. You can ask them how to connect.",
+    "choose": "Choose a way to connect",
+    "filled": "The commands and settings below already have your details in them. Copy and use them as they are.",
+    "no_key": "You have no key yet. Create one and the commands below fill themselves in.",
+    "address": "Address",
+    "key": "Key",
+    "create_key": "Create a key",
+    "which_key": "Which key to use",
+    "your_key": "your key",
+    "a_model": "model name",
+    "key_failed": "Could not switch to that key. Try again"
+  },
+  "tutorials_page": {
+    "description": "Show your users how to get started on their own computer. Pick which guides each page shows, or write your own.",
+    "to_settings": "Turn the page on or off in Portal settings",
+    "create": "New guide",
+    "from_blank": "Start from scratch",
+    "from_builtin": "Copy \"{{title}}\"",
+    "untitled": "Untitled",
+    "copy_of": "{{title}} (copy)",
+    "starter": "## First step\n\nSay what to do.\n\n## Second step\n\n",
+    "unsupported": "This backend has no guides yet",
+    "unsupported_hint": "Update the backend to choose and write guides here.",
+    "edit": "Edit",
+    "copy_to_edit": "Copy to edit",
+    "more": "More actions",
+    "move_up": "Move up",
+    "move_down": "Move down",
+    "duplicate": "Duplicate",
+    "remove": "Delete",
+    "removed": "Deleted",
+    "remove_title": "Delete \"{{title}}\"?",
+    "remove_desc": "It also disappears from the pages that show it. This cannot be undone.",
+    "saved": "Saved",
+    "preview_as": "Preview device",
+    "desktop": "Desktop",
+    "phone": "Phone",
+    "shown_on": "Guide",
+    "builtin": "Built-in",
+    "show_on": "Show \"{{title}}\" on {{page}}",
+    "audience": {
+      "account": "Portal",
+      "key": "Key lookup"
+    },
+    "nothing_on": {
+      "account": "The portal shows none. Users will see \"No guides yet\".",
+      "key": "The key lookup shows none. Visitors will see \"No guides yet\"."
+    },
+    "back": "Back",
+    "edit_title": "Edit guide",
+    "create_title": "New guide",
+    "side": "Pane",
+    "write": "Write",
+    "preview": "Preview",
+    "save": "Save",
+    "title": "Title",
+    "title_placeholder": "For example: Codex through magpie",
+    "summary": "Summary",
+    "summary_placeholder": "Who it is for, in one sentence",
+    "body": "Text",
+    "body_placeholder": "Start a step with ##. You can paste pictures here.",
+    "body_hint": "Paste or drop pictures straight in. A line starting with ## begins a new step.",
+    "body_too_long": "Too long: {{max}} characters at most",
+    "leave_title": "Leave without saving?",
+    "leave_desc": "What you just wrote will be lost.",
+    "leave": "Leave without saving",
+    "conflict": "{{name}} has just changed this guide. Save again to replace their version with yours.",
+    "caption": "Caption",
+    "image_failed": "{{name}} was not uploaded: {{reason}}",
+    "toolbar": "Insert",
+    "insert": {
+      "step": "Step",
+      "step_text": "Step title",
+      "code": "Command",
+      "code_text": "Paste a command or settings",
+      "tip": "Note",
+      "tip_title": "Note",
+      "tip_text": "What to watch out for",
+      "tabs": "Per system",
+      "tab_text": "How to do it on this system",
+      "links": "Downloads",
+      "link_name": "Name",
+      "link_note": "A short note",
+      "image": "Picture",
+      "details": "Reader's details",
+      "base_url": "API address",
+      "site_url": "Site address",
+      "site_name": "Site name",
+      "key": "Their key",
+      "model": "A model they can use",
+      "import_magpie": "\"Add to magpie\" button"
+    }
   }
 }

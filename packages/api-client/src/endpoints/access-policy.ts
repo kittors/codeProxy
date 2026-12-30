@@ -1,3 +1,4 @@
+import { rememberBillingClock } from "../client/billing-clock";
 import { isRecord } from "../client/response";
 import { normalizePeriodSpendingLimits, type PeriodSpendingLimits } from "./period-spending";
 
@@ -110,6 +111,11 @@ export interface AccessPolicyCapabilities {
    * /api-key-entries/:id/portal-access）。旧后端只能看单个用户的，Key 的接口还没有。
    */
   portalSubjects: boolean;
+  /**
+   * 单独再加总额度（quotaGrantsApi），以及账号的 bonus-quota：绑着模板时另外加的次数与 Token。旧后端
+   * 没有这些接口，不出现「加额度」，要改就去编辑里改上限。
+   */
+  quotaGrants: boolean;
 }
 
 export const NO_ACCESS_POLICY_CAPABILITIES: AccessPolicyCapabilities = {
@@ -122,11 +128,13 @@ export const NO_ACCESS_POLICY_CAPABILITIES: AccessPolicyCapabilities = {
   portalFeatures: false,
   billingRates: false,
   portalSubjects: false,
+  quotaGrants: false,
 };
 
 /** 只认显式 true：旧后端没有这个对象，缺省一律当作不支持。 */
 export const readAccessPolicyCapabilities = (value: unknown): AccessPolicyCapabilities => {
   if (!isRecord(value)) return { ...NO_ACCESS_POLICY_CAPABILITIES };
+  rememberBillingClock(value);
   return {
     accessPolicy: value["access-policy"] === true,
     modelFallback: value["model-fallback"] === true,
@@ -137,6 +145,7 @@ export const readAccessPolicyCapabilities = (value: unknown): AccessPolicyCapabi
     portalFeatures: value["portal-features"] === true,
     billingRates: value["billing-rates"] === true,
     portalSubjects: value["portal-subjects"] === true,
+    quotaGrants: value["quota-grants"] === true,
   };
 };
 
@@ -197,6 +206,24 @@ export const quotaMatrixToPatch = (matrix: QuotaMatrix): QuotaMatrixPatch => ({
   requests: { ...matrix.requests },
   tokens: { ...matrix.tokens },
 });
+
+/**
+ * 只带改动过的格子。表单开着的时候额度可能已经变了（用户刚买了套餐），把没动过的格子也交上去
+ * 会用旧值盖掉它。花费只能填整美元，买出来的上限却可能带小数（$170.55）：没动过的话表单里读成
+ * 进位后的数，不算改动。
+ */
+export const quotaMatrixChanges = (next: QuotaMatrix, prev: QuotaMatrix): QuotaMatrixPatch => {
+  const patch: QuotaMatrixPatch = {};
+  for (const metric of QUOTA_METRICS) {
+    for (const window of QUOTA_WINDOWS) {
+      const value = next[metric][window];
+      const before = prev[metric][window];
+      if (value === before || (metric === "cost" && value === Math.ceil(before))) continue;
+      patch[metric] = { ...patch[metric], [window]: value };
+    }
+  }
+  return patch;
+};
 
 const normalizeString = (value: unknown): string => String(value ?? "").trim();
 

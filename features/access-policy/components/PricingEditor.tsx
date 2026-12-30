@@ -1,18 +1,23 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { formatUsd } from "@code-proxy/domain";
-import { isPricingEmpty, type Pricing } from "@code-proxy/api-client";
-import { ArrowRight, Plus, Trash2 } from "@code-proxy/ui/icons";
-import { Button, HUE_GLYPH, TextInput, cn } from "@code-proxy/ui";
+import { billingClockNow, isPricingEmpty, supportsRateSchedules, type Pricing } from "@code-proxy/api-client";
+import { ArrowRight, Clock, Plus, Trash2 } from "@code-proxy/ui/icons";
+import { Button, HUE_GLYPH, cn } from "@code-proxy/ui";
 import {
   MAX_MODEL_RATES,
+  draftToSchedule,
   emptyModelRateDraft,
+  emptyRateWindowDraft,
   parseRate,
   type ModelRateDraft,
   type PricingDraft,
 } from "../model/pricingDraft";
 import type { PolicyIssues } from "../model/policyValidation";
 import { ModelPatternChip, ModelPatternInput, type ModelOption } from "./ModelPatternInput";
+import { rateAt } from "../model/rateSchedule";
+import { RateInput } from "./RateInput";
+import { RateWindows } from "./RateWindows";
 import { useIssueText } from "./useIssueText";
 
 /** 没设的模型用谁的倍率：账号看模板，Key 看账号。 */
@@ -20,44 +25,6 @@ export interface PricingBase {
   /** 写进句子里的来源，例如「模板「Pro」」「这个用户」。 */
   label: string;
   pricing: Pricing | undefined;
-}
-
-function RateInput({
-  id,
-  value,
-  placeholder,
-  label,
-  invalid,
-  describedBy,
-  onChange,
-}: {
-  id: string;
-  value: string;
-  placeholder?: string;
-  label: string;
-  invalid: boolean;
-  describedBy?: string;
-  onChange: (next: string) => void;
-}) {
-  const { t } = useTranslation();
-  return (
-    <div className="flex items-center gap-2">
-      <TextInput
-        id={id}
-        size="sm"
-        inputMode="decimal"
-        value={value}
-        placeholder={placeholder}
-        aria-label={label}
-        aria-invalid={invalid ? true : undefined}
-        aria-describedby={describedBy}
-        autoComplete="off"
-        className="!w-24 text-center tabular-nums"
-        onChange={(event) => onChange(event.target.value)}
-      />
-      <span className="shrink-0 text-xs text-sn-label3">{t("billing_rate.unit")}</span>
-    </div>
-  );
 }
 
 /** 「真实花费 $1 → 扣 $0.6」：倍率乘在哪、乘出来是什么，一眼看清。 */
@@ -82,7 +49,8 @@ function RateExample({ rate }: { rate: number }) {
 const CARD = "rounded-xl border border-sn-line bg-sn-raised p-4";
 
 /**
- * 计费倍率：所有模型一个倍率，需要时再给个别模型单独设。模板、账号、Key 都用它。
+ * 计费倍率：所有模型一个倍率，需要时再给个别模型、一家的模型或能生图这类模型单独设；每个倍率都能
+ * 分时段。模板、账号、Key 都用它。
  *
  * 留空就跟随上一层（Key 跟账号，账号跟模板），所以占位里写的是实际会用的那个数，继承来的按模型
  * 倍率也列在下面，不必去翻模板。
@@ -113,6 +81,14 @@ export function PricingEditor({
   const addRow = () => onChange({ ...value, rates: [...value.rates, emptyModelRateDraft()] });
   // 自己设了默认倍率，上一层的就都用不到了。
   const inheritedRates = value.rate.trim() ? [] : (base?.pricing?.["model-rates"] ?? []);
+  // 旧后端不认时段，会静默丢掉，所以不给加。
+  const byTheClock = supportsRateSchedules();
+  const scheduleButton = (label: string, onClick: () => void) => (
+    <Button size="sm" variant="ghost" aria-label={label} title={label} onClick={onClick}>
+      <Clock size={14} />
+      <span className="max-sm:sr-only">{t("billing_rate.by_time")}</span>
+    </Button>
+  );
   const hint = (id: string, node: ReactNode, bad: boolean) => (
     <p id={id} className={cn("mt-2 text-2xs leading-5", bad ? "text-rose-600 dark:text-rose-400" : "text-sn-label3")}>
       {node}
@@ -136,8 +112,14 @@ export function PricingEditor({
               describedBy={`${idPrefix}-rate-hint`}
               onChange={(rate) => onChange({ ...value, rate })}
             />
+            {byTheClock && value.windows.length === 0
+              ? scheduleButton(t("billing_rate.by_time_all"), () =>
+                  // 分时段要先有平时的倍率：没填就把正在用的那个写上。
+                  onChange({ ...value, rate: value.rate.trim() ? value.rate : String(fallback), windows: [emptyRateWindowDraft()] }),
+                )
+              : null}
           </div>
-          <RateExample rate={ownRate ?? fallback} />
+          <RateExample rate={rateAt(ownRate ?? fallback, draftToSchedule(value.windows), billingClockNow())} />
         </div>
         {hint(
           `${idPrefix}-rate-hint`,
@@ -148,13 +130,21 @@ export function PricingEditor({
               : t("billing_rate.follow_cost"),
           Boolean(rateIssue),
         )}
+        <RateWindows
+          usual={ownRate ?? fallback}
+          value={value.windows}
+          onChange={(windows) => onChange({ ...value, windows })}
+          issues={issues}
+          issuePrefix="pricing"
+          idPrefix={`${idPrefix}-all`}
+        />
       </section>
 
       <section className={CARD}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <h4 className="text-sm font-medium text-sn-label">{t("billing_rate.by_model")}</h4>
-            <p className="mt-0.5 text-2xs leading-5 text-sn-label3">{t("billing_rate.by_model_desc")}</p>
+            <p className="mt-0.5 text-2xs leading-5 text-sn-label3">{t(byTheClock ? "billing_rate.by_model_desc_groups" : "billing_rate.by_model_desc")}</p>
           </div>
           <Button size="sm" variant="secondary" onClick={addRow} disabled={value.rates.length >= MAX_MODEL_RATES}>
             <Plus size={14} />
@@ -183,6 +173,7 @@ export function PricingEditor({
                         placeholder={t("access_policy.route_from_placeholder")}
                         invalid={Boolean(modelsIssue)}
                         describedBy={issue ? issueId : undefined}
+                        groups={byTheClock}
                       />
                     </div>
                     <RateInput
@@ -193,6 +184,11 @@ export function PricingEditor({
                       describedBy={issue ? issueId : undefined}
                       onChange={(rate) => setRow(item.key, { rate })}
                     />
+                    {byTheClock && item.windows.length === 0
+                      ? scheduleButton(t("billing_rate.by_time_row", { index: position }), () =>
+                          setRow(item.key, { windows: [emptyRateWindowDraft()] }),
+                        )
+                      : null}
                     <Button
                       size="sm"
                       variant="ghost"
@@ -203,6 +199,14 @@ export function PricingEditor({
                     </Button>
                   </div>
                   {issue ? hint(issueId, issueText(issue), true) : null}
+                  <RateWindows
+                    usual={parseRate(item.rate) ?? 1}
+                    value={item.windows}
+                    onChange={(windows) => setRow(item.key, { windows })}
+                    issues={issues}
+                    issuePrefix={`pricing.${item.key}`}
+                    idPrefix={`${idPrefix}-rate-${index}`}
+                  />
                 </li>
               );
             })}
@@ -221,6 +225,7 @@ export function PricingEditor({
                   </span>
                   <span className="shrink-0 pt-0.5 tabular-nums text-sn-label2">
                     {t("billing_rate.value", { rate: item.rate })}
+                    {item.schedule ? t("billing_rate.by_time_mark") : null}
                   </span>
                 </li>
               ))}

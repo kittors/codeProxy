@@ -1,4 +1,5 @@
 export { useDeskSkin, useIsPhone } from "./shell/useDeskSkin";
+export { rememberPortalLook, usePortalLook } from "./shell/portalLook";
 export { DeskTop } from "./shell/DeskTop";
 export { DeskMain } from "./shell/DeskMain";
 export { DeskAvatar } from "./shell/DeskAvatar";

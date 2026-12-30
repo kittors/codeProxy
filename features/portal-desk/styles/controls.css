@@ -21,7 +21,7 @@
   padding-inline: 0.875rem;
   border-radius: var(--dk-r-pill);
   color: var(--dk-ink2);
-  font-size: 0.8125rem;
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
   font-weight: 600;
   white-space: nowrap;
   transition:
@@ -59,7 +59,7 @@
 .dk-main .sn-seg button {
   padding-inline: 0.875rem;
   border-radius: var(--dk-r-pill);
-  font-size: 0.8125rem;
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
   font-weight: 600;
 }
 
@@ -74,7 +74,7 @@
 .dk-head-end .sn-btn,
 .dk-main header:has([data-tab-title]) .sn-btn {
   padding-inline: 0.875rem;
-  font-size: 0.8125rem;
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
 }
 .dk-main :is(input, textarea).sn-input,
 .dk-main .sn-select-trigger {

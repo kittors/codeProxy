@@ -2,11 +2,12 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Callout, EmptyState, SectionLoader, copyTextToClipboard, useToast } from "@code-proxy/ui";
 import { Check, Copy, Search } from "@code-proxy/ui/icons";
-import { formatModelPriceAmount, hasModelPricing } from "@features/model-availability";
+import { formatModelPriceAmount, hasModelPricing, ModelCapabilityBadges } from "@features/model-availability";
 import { buildModelVendorStats, getModelVendorKey, type ModelVendorKey } from "@features/model-tags";
 import { RefreshButton, vendorTint, VendorMark } from "@features/portal-desk";
 import type { PublicModelItem } from "@features/portal-desk/data/publicUsageApi";
-import { ModelCapabilityBadges } from "../../models/components/ModelCapabilityBadges";
+import type { PublicModels } from "./usePublicModels";
+import "./portal-models.css";
 
 type VendorFilter = "all" | ModelVendorKey;
 
@@ -41,8 +42,29 @@ function Price({ label, amount }: { label: string; amount: number }) {
   );
 }
 
-/** 价目表里的一行：名字（点一下就复制）、能力、说明，右边三档价格。 */
-function ModelRow({ model }: { model: PublicModelItem }) {
+/** 今天就变的只写钟点，隔天的带上星期。 */
+const whenText = (at: number, locale: string) => {
+  const date = new Date(at);
+  const today = date.toDateString() === new Date().toDateString();
+  return date.toLocaleString(locale, { ...(today ? {} : { weekday: "short" }), hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+};
+
+/** 按几倍算：便宜了、贵了、按原价，颜色各不一样；分时段的写下次什么时候变成多少。 */
+function Rate({ value, next }: { value: number; next?: PublicModelItem["rateNext"] }) {
+  const { t, i18n } = useTranslation();
+  return (
+    <span role="cell" className="dk-price dk-rate" data-rate={value < 1 ? "less" : value > 1 ? "more" : undefined}>
+      <span className="dk-cap">{t("portal_desk.models.rate")}</span>
+      <span>{t("billing_rate.value", { rate: value })}</span>
+      {next ? (
+        <small>{t("portal_desk.models.rate_next", { time: whenText(next.at, i18n.language), rate: next.rate })}</small>
+      ) : null}
+    </span>
+  );
+}
+
+/** 价目表里的一行：名字（点一下就复制）、能力、说明，右边是倍率（rated）和三档价格。 */
+function ModelRow({ model, rated }: { model: PublicModelItem; rated: boolean }) {
   const { t } = useTranslation();
   const { notify } = useToast();
   const [copied, setCopied] = useState(false);
@@ -92,8 +114,9 @@ function ModelRow({ model }: { model: PublicModelItem }) {
           </p>
         ) : null}
       </div>
+      {model.rate === undefined ? null : <Rate value={model.rate} next={model.rateNext} />}
       {!hasModelPricing(pricing) ? (
-        <span role="cell" className="dk-price dk-price-wide" data-none="">
+        <span role="cell" className="dk-price dk-price-wide" data-none="" data-whole={rated && model.rate === undefined ? "" : undefined}>
           {t("portal_desk.models.no_price")}
         </span>
       ) : pricing.mode === "call" ? (
@@ -112,25 +135,12 @@ function ModelRow({ model }: { model: PublicModelItem }) {
 }
 
 /**
- * 可用模型：一张按厂商分组的价目表。用户来这里只为两件事——找到要填的模型名、比一比价格，
+ * 可用模型：一张按厂商分组的价目表。价格已经乘好倍率，倍率单独一列写明按几倍算。用户来这里只为两件事——找到要填的模型名、比一比价格，
  * 所以名字能直接复制，价格上下对齐。
  */
-export function ModelsTabContent({
-  models,
-  loading,
-  error,
-  searchFilter,
-  onSearchChange,
-  onRefresh,
-}: {
-  models: PublicModelItem[];
-  loading: boolean;
-  error: string | null;
-  searchFilter: string;
-  onSearchChange: (value: string) => void;
-  onRefresh: () => void;
-}) {
+export function PortalModels({ source: { models, loading, error, refresh } }: { source: PublicModels }) {
   const { t } = useTranslation();
+  const [search, setSearch] = useState("");
   const [vendor, setVendor] = useState<VendorFilter>("all");
   const vendors = useMemo(
     () =>
@@ -143,8 +153,9 @@ export function ModelsTabContent({
   // 刷新或换账号后选中的厂商可能没了。
   const picked = vendors.some((item) => item.key === vendor) ? vendor : "all";
 
+  const rated = models.some((model) => model.rate !== undefined);
   const groups = useMemo(() => {
-    const needle = searchFilter.trim().toLowerCase();
+    const needle = search.trim().toLowerCase();
     const matches = models.filter(
       (model) =>
         !needle ||
@@ -154,25 +165,25 @@ export function ModelsTabContent({
       .filter((item) => picked === "all" || item.key === picked)
       .map((item) => ({ ...item, models: matches.filter((model) => getModelVendorKey(model.id) === item.key) }))
       .filter((item) => item.models.length > 0);
-  }, [models, picked, searchFilter, vendors]);
+  }, [models, picked, search, vendors]);
 
   return (
     <section data-testid="apikey-lookup-models-scroll-area">
       <header className="dk-head">
         <h3 className="dk-title">{t("portal_desk.nav.models")}</h3>
-        <p className="dk-dim text-sm">{t("portal_desk.models.hint")}</p>
+        <p className="dk-dim text-sm">{t(rated ? "portal_desk.models.hint_rated" : "portal_desk.models.hint")}</p>
         <div className="dk-head-end">
           <label className="dk-search">
             <Search size={16} aria-hidden="true" />
             <input
               type="search"
-              value={searchFilter}
-              onChange={(event) => onSearchChange(event.target.value)}
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
               placeholder={t("model_plaza.search")}
               aria-label={t("model_plaza.search")}
             />
           </label>
-          <RefreshButton busy={loading} onClick={onRefresh} />
+          <RefreshButton busy={loading} onClick={() => void refresh()} />
         </div>
       </header>
 
@@ -210,7 +221,7 @@ export function ModelsTabContent({
       {loading && models.length === 0 ? (
         <SectionLoader text={t("model_plaza.loading")} />
       ) : groups.length > 0 ? (
-        <div role="table" aria-label={t("portal_desk.nav.models")} className="dk-menu" data-testid="apikey-lookup-model-grid">
+        <div role="table" aria-label={t("portal_desk.nav.models")} className="dk-menu" data-rated={rated ? "" : undefined} data-changes={models.some((model) => model.rateNext) ? "" : undefined} data-testid="apikey-lookup-model-grid">
           {groups.map((group) => (
             <div role="rowgroup" key={group.key} className="dk-card dk-branded dk-menu-group" style={vendorTint(group.key)}>
               <div role="row" className="dk-menu-row dk-menu-head">
@@ -220,12 +231,13 @@ export function ModelsTabContent({
                   </span>
                   {group.label}
                 </span>
+                {rated ? <span role="columnheader">{t("portal_desk.models.rate")}</span> : null}
                 <span role="columnheader">{t("model_plaza.input_price")}</span>
                 <span role="columnheader">{t("model_plaza.output_price")}</span>
                 <span role="columnheader">{t("model_plaza.cache_price")}</span>
               </div>
               {group.models.map((model) => (
-                <ModelRow key={model.id} model={model} />
+                <ModelRow key={model.id} model={model} rated={rated} />
               ))}
             </div>
           ))}

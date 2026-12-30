@@ -89,10 +89,19 @@ export interface ConfigCapabilities {
   portalFeatures: boolean;
   /** 单个用户、单把 Key 也能单独设置，门户设置里多出用量和余额的开关。 */
   portalSubjects: boolean;
+  /** 门户长什么样（Key 用卡片还是表格、疏密、文字大小、宽度，/portal-appearance）。 */
+  portalAppearance: boolean;
+  /**
+   * Key 查询页有自己的一套功能开关和外观，不再跟着门户用户的（/portal-access 的 key_default、
+   * /portal-appearance 的 key）；「可用模型」也能开关。旧后端两边共用一套，不出现切换。
+   */
+  portalKeys: boolean;
   /** Codex 额度重置情况（/quota-resets）。 */
   quotaResets: boolean;
   /** 公告能定时、能选发给谁、有历史（/announcements）。之前只有 /service-status 里的一条。 */
   announcements: boolean;
+  /** 使用教程：自己写几篇、门户和 Key 查询页各显示哪几篇（/tutorials）。 */
+  tutorials: boolean;
 }
 
 export function readConfigCapabilities(
@@ -114,7 +123,10 @@ export function readConfigCapabilities(
     portalAccess: capabilities["portal-access"] === true,
     portalFeatures: capabilities["portal-features"] === true,
     portalSubjects: capabilities["portal-subjects"] === true,
+    portalAppearance: capabilities["portal-appearance"] === true,
+    portalKeys: capabilities["portal-keys"] === true,
     quotaResets: capabilities["quota-resets"] === true,
     announcements: capabilities["announcements"] === true,
+    tutorials: capabilities["tutorials"] === true,
   };
 }

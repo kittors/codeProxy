@@ -35,6 +35,7 @@ function makeSatinMenuIcon(name: SatinIconName, displayName: string): MenuIconCo
 const ActivityIcon = makeSatinMenuIcon("activity", "Activity");
 const ArrowDownToLineIcon = makeSatinMenuIcon("download", "ArrowDownToLine");
 const BellIcon = makeSatinMenuIcon("bell", "Bell");
+const BookOpenIcon = makeSatinMenuIcon("book-open", "BookOpen");
 const BotIcon = makeSatinMenuIcon("component", "Bot");
 const Building2Icon = makeSatinMenuIcon("house", "Building2");
 const ChartColumnIcon = makeSatinMenuIcon("chart-column", "ChartColumn");
@@ -71,6 +72,7 @@ const ICON_MAP: Record<string, MenuIconComponent> = {
   activity: ActivityIcon,
   "arrow-down-to-line": ArrowDownToLineIcon,
   bell: BellIcon,
+  "book-open": BookOpenIcon,
   bot: BotIcon,
   "building-2": Building2Icon,
   "chart-column": ChartColumnIcon,

@@ -42,8 +42,8 @@
   position: relative;
   padding: 2.25rem 1.5rem 2rem;
   color: var(--rc-ink);
-  font-size: 0.8125rem;
-  line-height: 1.5rem;
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
+  line-height: calc(1.5rem * var(--sn-pref-text-scale, 1));
   font-variant-numeric: tabular-nums;
   background: rgb(var(--rc-paper));
 }
@@ -86,7 +86,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  font-size: 1.0625rem;
+  font-size: calc(1.0625rem * var(--sn-pref-text-scale, 1));
   font-weight: 750;
   letter-spacing: -0.01em;
 }
@@ -130,11 +130,11 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  font-size: 0.875rem;
+  font-size: calc(0.875rem * var(--sn-pref-text-scale, 1));
   font-weight: 700;
 }
 .dk-receipt-total strong {
-  font-size: 1.5rem;
+  font-size: calc(1.5rem * var(--sn-pref-text-scale, 1));
   font-weight: 800;
   letter-spacing: -0.03em;
 }
@@ -174,9 +174,9 @@
   outline: 1px solid currentcolor;
   outline-offset: 2px;
   color: #d2222f;
-  font-size: 1rem;
+  font-size: calc(1rem * var(--sn-pref-text-scale, 1));
   font-weight: 750;
-  line-height: 1.5rem;
+  line-height: calc(1.5rem * var(--sn-pref-text-scale, 1));
   white-space: nowrap;
   rotate: -11deg;
   /* 不用 mix-blend-mode：它会让这一行在摆动时按一倍精度画，字发糊。 */

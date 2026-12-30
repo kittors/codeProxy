@@ -1,9 +1,11 @@
 import { useId, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import type { PortalAppearance } from "@code-proxy/api-client";
 import { LogoMark, VendorIcon } from "@code-proxy/assets";
 import type { KnownPortalFeature } from "./model";
 import "./portal-scene.css";
 import "./portal-scene-keys.css";
+import "./portal-scene-look.css";
 
 /** 画面里的一块：用户看得到、看不到，或者这个后端根本没有这一项。 */
 export type SceneState = "on" | "off" | "none";
@@ -24,6 +26,12 @@ const SPENT = [
   { name: "claude", share: 92, cost: "$1.42" },
   { name: "openai", share: 58, cost: "$0.71" },
   { name: "gemini", share: 26, cost: "$0.23" },
+] as const;
+
+const KEYS = [
+  { name: "MacBook", spent: "$4.31", used: 42 },
+  { name: "Server", spent: "$2.11", used: 64 },
+  { name: "Codex", spent: "$0.86", used: 18 },
 ] as const;
 
 const PAGE_OF: Partial<Record<KnownPortalFeature, ScenePage>> = {
@@ -58,6 +66,7 @@ export function PortalScene({
   notice,
   noticeDraft = false,
   forKey = false,
+  look,
 }: {
   stateOf: (id: KnownPortalFeature) => SceneState;
   page?: ScenePage;
@@ -69,6 +78,8 @@ export function PortalScene({
   noticeDraft?: boolean;
   /** 画的是拿一把 Key 打开的查询页：没有「我的 Key」那一页。 */
   forKey?: boolean;
+  /** 管理员定的外观；不传就按默认的样子画，也不留出屏幕两边的空。 */
+  look?: PortalAppearance;
 }) {
   const { t } = useTranslation();
   const water = useId();
@@ -132,6 +143,8 @@ export function PortalScene({
       "manage-keys",
       "key-limits",
       "key-templates",
+      "models",
+      "setup-guide",
       "billing",
       "sensitive-words",
       "privacy-masking",
@@ -143,9 +156,32 @@ export function PortalScene({
       .map(name)
       .join(t("portal_features.separator"));
 
+  const spendBar = (used: number) => (
+    <span className="ps-limit">
+      <span className="ps-quota">
+        <i style={{ width: `${used}%` }} />
+      </span>
+      {slot("key-limits", "ps-set", <span className="ps-w">{t("portal_features.scene_set_limit")}</span>, "")}
+    </span>
+  );
+  const keyTools = slot(
+    "manage-keys",
+    "ps-tools",
+    <>
+      <i />
+      <i />
+      <i />
+    </>,
+    "",
+  );
+
   return (
     <div
       className="ps"
+      data-look={look ? "" : undefined}
+      data-density={look?.density}
+      data-text={look?.text_size}
+      data-width={look?.width}
       role="img"
       aria-label={t("portal_features.scene_label", {
         on: names("on") || t("portal_features.nothing"),
@@ -159,7 +195,10 @@ export function PortalScene({
             {tab(t("portal_desk.nav.usage"), page === "usage")}
             {tab(t("portal_desk.nav.requests_short"), false, true)}
             {forKey ? null : tab(t("portal_desk.nav.keys_short"), page === "keys")}
-            {tab(t("portal_desk.nav.models_short"), false, true)}
+            {stateOf("models") === "none"
+              ? tab(t("portal_desk.nav.models_short"), false, true)
+              : pageTab("models", t("portal_desk.nav.models_short"))}
+            {pageTab("setup-guide", t("portal_desk.nav.guide_short"))}
             {pageTab("billing", t("portal_desk.nav.billing"))}
             {pageTab("sensitive-words", t("portal_desk.nav.words_short"))}
             {pageTab("privacy-masking", t("portal_desk.nav.privacy_short"))}
@@ -308,43 +347,46 @@ export function PortalScene({
                 t("portal_features.scene_new_key"),
               )}
             </header>
-            <div className="ps-tags">
-              {(["MacBook", "Server", "Codex"] as const).map((key, index) => (
-                <div key={key} className="ps-key" data-hue={index}>
-                  <i />
-                  <span>
-                    <b className="ps-w">{key}</b>
-                    <small className="ps-w">sk-9fK2••••a81f</small>
-                    <em>${["4.31", "2.11", "0.86"][index]}</em>
-                    <span className="ps-limit">
-                      <span className="ps-quota">
-                        <i style={{ width: `${[42, 64, 18][index]}%` }} />
-                      </span>
-                      {slot("key-limits", "ps-set", <span className="ps-w">{t("portal_features.scene_set_limit")}</span>, "")}
+            {look?.keys_view === "table" ? (
+              <div className="ps-table" data-scene-view="table">
+                {KEYS.map((key, index) => (
+                  <div key={key.name} className="ps-row" data-hue={index}>
+                    <i />
+                    <span>
+                      <b className="ps-w">{key.name}</b>
+                      <small className="ps-w">sk-9fK2••••a81f</small>
                     </span>
-                  </span>
-                  {slot(
-                    "manage-keys",
-                    "ps-tools",
-                    <>
-                      <i />
-                      <i />
-                      <i />
-                    </>,
-                    "",
-                  )}
-                </div>
-              ))}
-              {slot(
-                "manage-keys",
-                "ps-more",
-                <>
-                  <i>+</i>
-                  <span className="ps-w">{t("portal_features.scene_new_key")}</span>
-                </>,
-                "",
-              )}
-            </div>
+                    <em>{key.spent}</em>
+                    {spendBar(key.used)}
+                    {keyTools}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="ps-tags" data-scene-view="cards">
+                {KEYS.map((key, index) => (
+                  <div key={key.name} className="ps-key" data-hue={index}>
+                    <i />
+                    <span>
+                      <b className="ps-w">{key.name}</b>
+                      <small className="ps-w">sk-9fK2••••a81f</small>
+                      <em>{key.spent}</em>
+                      {spendBar(key.used)}
+                    </span>
+                    {keyTools}
+                  </div>
+                ))}
+                {slot(
+                  "manage-keys",
+                  "ps-more",
+                  <>
+                    <i>+</i>
+                    <span className="ps-w">{t("portal_features.scene_new_key")}</span>
+                  </>,
+                  "",
+                )}
+              </div>
+            )}
             {slot(
               "key-templates",
               "ps-tpls",

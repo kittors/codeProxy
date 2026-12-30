@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BarChart3, Copy, History, LayoutGrid, Pencil, Power, RotateCcw, Trash2 } from "@code-proxy/ui/icons";
+import { BarChart3, Coins, Copy, History, LayoutGrid, Pencil, Power, RotateCcw, Trash2 } from "@code-proxy/ui/icons";
 import {
   hasPeriodSpendingLimits,
   normalizePeriodSpendingLimits,
@@ -23,6 +23,8 @@ export interface OwnedApiKeyActions {
   onCopy?: (key: EndUserAPIKey) => void;
   onRotate?: (key: EndUserAPIKey) => void;
   onEdit?: (key: EndUserAPIKey) => void;
+  /** 单把 Key 的计费倍率（管理端、后端支持时才给）。 */
+  onEditPricing?: (key: EndUserAPIKey) => void;
   onResetPeriodSpending?: (key: EndUserAPIKey) => void;
   onViewResetHistory?: (key: EndUserAPIKey) => void;
   /** 单把 Key 的门户设置：拿它打开查询页的人看到什么。 */
@@ -143,8 +145,8 @@ const buildOwnedApiKeyColumns = ({
     id: "quota",
     header: quotaLabel ?? t("quota.period_spending_column"),
     // 宽屏下按权重 2 吸收剩余宽度；弹窗紧凑模式下给出克制基宽与最小宽，避免大片空白挤出横向滚动条。
-    width: compact ? 216 : 320,
-    minWidth: compact ? 156 : 220,
+    width: compact ? 236 : 320,
+    minWidth: compact ? 184 : 220,
     grow: 2,
     // Keys have no lifetime cap of their own — it lives on the account and is
     // enforced across all of the account's keys — so this column stays periodic.
@@ -250,6 +252,15 @@ const buildOwnedApiKeyColumns = ({
               visible: Boolean(actions.onCopy),
               disabled: busy || (!row.key && !copyOnDemand),
               onClick: () => actions.onCopy?.(row),
+            },
+            {
+              key: "pricing",
+              label: t("billing_rate.section"),
+              icon: <Coins size={16} />,
+              visible: Boolean(actions.onEditPricing),
+              disabled: busy,
+              className: "icon-hue:hover:text-amber-600 icon-hue:dark:hover:text-amber-400",
+              onClick: () => actions.onEditPricing?.(row),
             },
             {
               key: "rotate",

@@ -10,11 +10,20 @@ import {
   normalizeQuotaMatrix,
   normalizeQuotaUsageView,
   quotaMatrixEquals,
+  quotaMatrixChanges,
   quotaMatrixToPatch,
   readAccessPolicyCapabilities,
 } from "@code-proxy/api-client/endpoints/access-policy";
 
 describe("access policy normalization", () => {
+  test("a change carries only the cells that changed", () => {
+    const prev = normalizeQuotaMatrix({ cost: { day: 10, lifetime: 170.55 }, tokens: { month: 5 } });
+    // 花费只能填整美元：没动过的 $170.55 在表单里读成 171，不算改动。
+    const next = normalizeQuotaMatrix({ cost: { day: 12, lifetime: 171 } });
+    expect(quotaMatrixChanges(next, prev)).toEqual({ cost: { day: 12 }, tokens: { month: 0 } });
+    expect(quotaMatrixChanges(prev, prev)).toEqual({});
+  });
+
   test("only an explicit true counts as a capability", () => {
     expect(readAccessPolicyCapabilities({ "access-policy": true, "owned-key-admin": "true" })).toMatchObject({
       accessPolicy: true,

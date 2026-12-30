@@ -4,6 +4,7 @@ import {
   detectApiBaseFromLocation,
   portalClient,
   publicApiClient,
+  type PublicTutorial,
 } from "@code-proxy/api-client";
 import {
   emptyModelPricing,
@@ -11,6 +12,7 @@ import {
   normalizeModelPricing,
   type ModelPricing,
 } from "@features/model-availability";
+import { rememberPortalLook } from "../shell/portalLook";
 import type { ChartDataResponse, PublicLogsResponse, PublicUsageSummaryResponse } from "./types";
 
 type LogContentBodyPart = "input" | "output";
@@ -23,7 +25,12 @@ export type PublicModelItem = {
   id: string;
   description: string;
   ownedBy: string;
+  /** 价格已经乘好倍率。 */
   pricing: ModelPricing;
+  /** 按几倍算；没定价的、旧后端没说的不带。 */
+  rate?: number;
+  /** 倍率分时段的：什么时候（毫秒时间戳）变成多少。 */
+  rateNext?: { rate: number; at: number };
   inputModalities: string[];
   outputModalities: string[];
   supportsVision: boolean;
@@ -48,6 +55,9 @@ export const normalizePublicModelItem = (item: unknown): PublicModelItem | null 
   const outputModalities = normalizeModelModalities(
     item.output_modalities ?? item.outputModalities,
   );
+  const rate = isRecord(item.pricing) ? item.pricing.billing_rate : undefined;
+  const next = isRecord(item.pricing) ? item.pricing.billing_rate_next : undefined;
+  const nextAt = isRecord(next) ? Date.parse(String(next.at)) : Number.NaN;
   const explicitVision = item.supports_vision ?? item.supportsVision;
   const supportsVision =
     typeof explicitVision === "boolean"
@@ -59,6 +69,10 @@ export const normalizePublicModelItem = (item: unknown): PublicModelItem | null 
     description: String(item.description ?? "").trim(),
     ownedBy: String(item.owned_by ?? item.ownedBy ?? "").trim(),
     pricing: isRecord(item.pricing) ? normalizeModelPricing(item) : emptyModelPricing(),
+    ...(typeof rate === "number" && rate >= 0 ? { rate } : {}),
+    ...(isRecord(next) && typeof next.rate === "number" && Number.isFinite(nextAt)
+      ? { rateNext: { rate: next.rate, at: nextAt } }
+      : {}),
     inputModalities,
     outputModalities,
     supportsVision,
@@ -153,12 +167,14 @@ export async function fetchPublicUsageSummary(params: {
   portalAccount?: boolean;
   signal?: AbortSignal;
 }): Promise<PublicUsageSummaryResponse> {
-  return postPublicUsage<PublicUsageSummaryResponse>({
+  const summary = await postPublicUsage<PublicUsageSummaryResponse>({
     path: "/usage/summary",
     portalAccount: params.portalAccount,
     body: params.portalAccount ? {} : { api_key: params.apiKey },
     signal: params.signal,
   });
+  rememberPortalLook(summary?.appearance);
+  return summary;
 }
 
 export async function fetchPublicLogContent(params: {
@@ -259,6 +275,23 @@ export async function fetchPortalLogRoute(params: {
     return null;
   }
 }
+
+/** 管理员给这个页面选的教程；enabled 是「使用教程」有没有对这个人开着。 */
+export const fetchPublicTutorials = (params: {
+  apiKey: string;
+  portalAccount?: boolean;
+  signal?: AbortSignal;
+}): Promise<{ enabled: boolean; items: PublicTutorial[] }> =>
+  postPublicUsage({
+    path: "/tutorials",
+    portalAccount: params.portalAccount,
+    body: params.portalAccount ? {} : { api_key: params.apiKey },
+    signal: params.signal,
+  });
+
+/** 教程里的图。<img> 带不了登录信息，编号本身就是凭证。 */
+export const publicTutorialImageUrl = (id: string): string =>
+  `${detectApiBaseFromLocation()}${MANAGEMENT_API_PREFIX}/public/tutorial-images/${encodeURIComponent(id)}`;
 
 export async function fetchAvailableModels(apiKey: string): Promise<PublicModelItem[]> {
   const base = detectApiBaseFromLocation();

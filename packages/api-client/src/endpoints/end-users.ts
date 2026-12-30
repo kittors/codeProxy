@@ -26,6 +26,7 @@ import {
   type QuotaMatrixPatch,
   type QuotaUsageView,
 } from "./access-policy";
+import { readPortalAppearance, type PortalAppearance } from "./portal-appearance";
 import { normalizePricing, normalizeRealSpending, type Pricing, type RealSpending } from "./pricing";
 import { isRecord } from "../client/response";
 import {
@@ -66,6 +67,11 @@ export interface EndUser {
   /** 账号自己的花费总额度；模板另外给的那份见下一项，两份加起来才是能用的。 */
   "spending-limit"?: number;
   "profile-spending-limit"?: number;
+  /**
+   * 单独多给的请求次数与 Token，已经算在 quota-limits 的累计格里；绑着模板时它是模板之外的那一份。
+   * 后端声明 quota-grants 才有，没多给过就不带。
+   */
+  "bonus-quota"?: { requests?: number; tokens?: number };
   "daily-spending-limit"?: number;
   "concurrency-limit"?: number;
   "rpm-limit"?: number;
@@ -113,6 +119,8 @@ export type EndUserUpdateBody = {
   "allowed-channel-groups"?: string[];
   "system-prompt"?: string;
   "quota-limits"?: QuotaMatrixPatch;
+  /** 绑着模板时另外给多少（不是加多少）；没绑模板的直接改 quota-limits 的累计格。 */
+  "bonus-quota"?: { requests?: number; tokens?: number };
   "model-rules"?: ModelRule[];
   "model-routes"?: ModelRoute[];
   /** 整体替换；空对象表示清掉。只在后端声明 billing-rates 时提交，下同。 */
@@ -454,6 +462,8 @@ export const portalApi = {
      * backend, which has no such switches: whatever it offers is on.
      */
     features: Record<string, boolean> | null;
+    /** How the tenant wants the portal to look; null from an older backend. */
+    appearance: PortalAppearance | null;
   }> => {
     const raw = await portalClient.get<unknown>("/v0/portal/auth/me");
     const record = isRecord(raw) ? raw : {};
@@ -464,6 +474,7 @@ export const portalApi = {
       privacyMasking: isRecord(record.capabilities) && record.capabilities["privacy-masking"] === true,
       billingEnabled: record.billing_enabled === true,
       features: isRecord(record.portal_features) ? (record.portal_features as Record<string, boolean>) : null,
+      appearance: readPortalAppearance(record.portal_appearance),
     };
   },
   /**

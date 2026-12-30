@@ -28,6 +28,10 @@ export const figuredLimits = (limits: QuotaMatrix, figures: PortalFigures): Quot
  * - 其余按管理员给权限模板设的开关（features）。旧后端没有这些开关，原有的功能一律可用。
  */
 export interface PortalGrants {
+  /** 看可用模型和价格的那一页。关了只是不给看。 */
+  models: boolean;
+  /** 看怎么在自己电脑上用起来的那一页。旧后端没有教程，不出现。 */
+  guide: boolean;
   words: boolean;
   /** 后端有门户脱敏。 */
   privacyMasking: boolean;
@@ -47,6 +51,8 @@ export interface PortalGrants {
 }
 
 export const NO_PORTAL_GRANTS: PortalGrants = {
+  models: true,
+  guide: false,
   words: false,
   privacyMasking: false,
   billing: false,
@@ -65,6 +71,8 @@ export const portalGrantsOf = (me: {
   billingEnabled?: boolean;
   features?: Record<string, boolean> | null;
 }): PortalGrants => ({
+  models: me.features?.models !== false,
+  guide: me.features?.["setup-guide"] === true,
   words: me.wordPolicyAllowed === true,
   privacyMasking: me.privacyMasking === true && me.features?.["privacy-masking"] !== false,
   billing: me.billingEnabled === true,
@@ -78,6 +86,13 @@ export const portalGrantsOf = (me: {
     requests: me.features?.["requests-left"] !== false,
     balance: me.features?.balance !== false,
   },
+});
+
+/** 只拿着一把 Key 的人：查询页有自己的一套开关，随用量概要一起来。旧后端没有，原有的页都在。 */
+export const keyGrantsOf = (features: Record<string, boolean> | undefined): PortalGrants => ({
+  ...NO_PORTAL_GRANTS,
+  models: features?.models !== false,
+  guide: features?.["setup-guide"] === true,
 });
 
 /**
@@ -98,6 +113,8 @@ export function portalTabAvailable(
   signedIn: boolean,
   grants: PortalGrants,
 ): boolean {
+  if (tab === "models") return grants.models;
+  if (tab === "guide") return grants.guide;
   if (tab === "words") return signedIn && grants.words;
   if (tab === "privacy") return signedIn && grants.privacyMasking;
   if (tab === "billing") return signedIn && grants.billing;

@@ -32,8 +32,11 @@ describe("payload rules dry-run", () => {
       portalAccess: false,
       portalFeatures: false,
       portalSubjects: false,
+      portalAppearance: false,
+      portalKeys: false,
       quotaResets: false,
       announcements: false,
+      tutorials: false,
     });
     for (const config of [
       { capabilities: { "payload-rules-dry-run": "true" } },
@@ -54,8 +57,11 @@ describe("payload rules dry-run", () => {
         portalAccess: false,
       portalFeatures: false,
       portalSubjects: false,
+      portalAppearance: false,
+      portalKeys: false,
         quotaResets: false,
         announcements: false,
+        tutorials: false,
       });
     }
   });
@@ -75,8 +81,11 @@ describe("payload rules dry-run", () => {
       portalAccess: false,
       portalFeatures: false,
       portalSubjects: false,
+      portalAppearance: false,
+      portalKeys: false,
       quotaResets: false,
       announcements: false,
+      tutorials: false,
     });
     // Only an explicit true unlocks a page: a truthy string or a camelCase key is not a declaration.
     expect(
@@ -92,8 +101,11 @@ describe("payload rules dry-run", () => {
       portalAccess: false,
       portalFeatures: false,
       portalSubjects: false,
+      portalAppearance: false,
+      portalKeys: false,
       quotaResets: false,
       announcements: false,
+      tutorials: false,
     });
   });
 
@@ -104,7 +116,10 @@ describe("payload rules dry-run", () => {
     ).toMatchObject({ portalAccess: true, quotaResets: true });
     expect(
       readConfigCapabilities({ capabilities: { "portal-subjects": true, announcements: true } }),
-    ).toMatchObject({ portalSubjects: true, announcements: true });
+    ).toMatchObject({ portalSubjects: true, announcements: true, portalAppearance: false });
+    expect(
+      readConfigCapabilities({ capabilities: { "portal-appearance": true } }),
+    ).toMatchObject({ portalAppearance: true });
     expect(
       readConfigCapabilities({ capabilities: { portalAccess: true, "quota-resets": "true" } }),
     ).toMatchObject({ portalAccess: false, quotaResets: false });

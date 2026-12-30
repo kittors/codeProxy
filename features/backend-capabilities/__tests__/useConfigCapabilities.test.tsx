@@ -72,8 +72,11 @@ describe("useConfigCapabilities", () => {
       portalAccess: false,
       portalFeatures: false,
       portalSubjects: false,
+      portalAppearance: false,
+      portalKeys: false,
       quotaResets: false,
       announcements: false,
+      tutorials: false,
     });
   });
 

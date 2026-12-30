@@ -1,13 +1,12 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useCan } from "@app/providers/useCan";
 import { CalendarClock, Layers, Plus, QrCode, RefreshCw, RotateCw, Trash2 } from "@code-proxy/ui/icons";
 import {
   effectiveQuotaLimits,
   endUsersApi,
-  isPricingEmpty,
   pricingOver,
-  quotaMatrixEquals,
+  quotaMatrixChanges,
   quotaMatrixToPatch,
   type ApiKeyDailySpendingResetEvent,
   type EndUser,
@@ -22,18 +21,23 @@ import {
   SecretRevealModal,
   Tag,
   copyTextToClipboard,
+  useAppearance,
   useToast,
   type DataGridColumn,
 } from "@code-proxy/ui";
 import {
   PolicyBadges,
+  QuotaGrantModal,
   QuotaUsageCell,
   RateTag,
+  WithAddQuota,
   describeWindowParts,
+  measureQuotaColumnWidths,
   resettableWindows,
   samePricing,
   type KeyPolicyValue,
   type ModelOption,
+  type QuotaGrantTarget,
 } from "@features/access-policy";
 import {
   OwnedApiKeysTable,
@@ -45,8 +49,10 @@ import { SubjectPortalAccessModal, type PortalSubject } from "@features/portal-a
 import { useOwnedKeys } from "../hooks/useOwnedKeys";
 import { endUserLabel } from "../endUserForm";
 import { EndUserKeyPolicyModal } from "./EndUserKeyPolicyModal";
+import { KeyRateCell } from "./KeyRateCell";
 
-type EditorState = { mode: "create" } | { mode: "edit"; key: EndUserAPIKey } | null;
+/** section 是打开编辑器时直接翻到的那一段。 */
+type EditorState = { mode: "create" } | { mode: "edit"; key: EndUserAPIKey; section?: string } | null;
 
 const sameRules = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -64,6 +70,7 @@ export function EndUserKeysModal({
   usageById,
   onViewKeyUsage,
   onConfigureKeyBilling,
+  onAccountChanged,
   onClose,
 }: {
   user: EndUser | null;
@@ -77,11 +84,14 @@ export function EndUserKeysModal({
   onViewKeyUsage: (key: EndUserAPIKey, secret: string | null) => void;
   /** 可选：跳转到支付与收款页为单把 Key 配置付费套餐/收款码。 */
   onConfigureKeyBilling?: (key: EndUserAPIKey) => void;
+  /** 加额度也会加到账号上：让列表重读这个账号。 */
+  onAccountChanged?: () => Promise<void>;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
   const { notify } = useToast();
   const can = useCan();
+  const { settings: appearance } = useAppearance();
   const owned = useOwnedKeys(user?.id ?? null);
   const { keys, capabilities, loading, busyKeyId, setBusyKeyId, load, resolveSecret } = owned;
   const [editor, setEditor] = useState<EditorState>(null);
@@ -93,16 +103,43 @@ export function EndUserKeysModal({
   const [resetTarget, setResetTarget] = useState<EndUserAPIKey | null>(null);
   const [resetError, setResetError] = useState("");
   const [portalKey, setPortalKey] = useState<PortalSubject | null>(null);
+  const [grantTarget, setGrantTarget] = useState<QuotaGrantTarget | null>(null);
+  const edit = useCallback((key: EndUserAPIKey, section?: string) => {
+    setServerError("");
+    setEditor({ mode: "edit", key, section });
+  }, []);
   const openPortalAccess = (key: EndUserAPIKey) =>
     setPortalKey({ kind: "key", id: key.id, name: key.name || t("api_keys_page.unnamed") });
   const [historyTarget, setHistoryTarget] = useState<EndUserAPIKey | null>(null);
   const [historyEvents, setHistoryEvents] = useState<ApiKeyDailySpendingResetEvent[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
   const policyCaps = capabilities.accessPolicy;
+  const billingRates = capabilities.billingRates;
   const userId = user?.id ?? "";
+  // 加给一把 Key，它的账号也会跟着加，所以要能改账号才行。
+  const canAddQuota = capabilities.quotaGrants && can("end_users.write") && canWrite;
+  const grantKey = keys.find((key) => key.id === grantTarget?.id);
   const accountLimits = user ? effectiveQuotaLimits(user) : undefined;
   // Key 没设到的模型用账号的倍率：账号自己的盖过模板的。
-  const accountPricing = user ? pricingOver(user.pricing, user["profile-pricing"]) : undefined;
+  const accountPricing = useMemo(
+    () => (user ? pricingOver(user.pricing, user["profile-pricing"]) : undefined),
+    [user],
+  );
+
+  // 弹窗里这一列很窄：按最长的那条额度文字定宽，金额不会被截断。
+  const quotaColumnSizing = useMemo(
+    () =>
+      measureQuotaColumnWidths(
+        keys.map((key) => ({
+          limits: key["quota-limits"],
+          usage: key["quota-usage"]?.total,
+          inFlight: key["quota-usage"]?.["in-flight"],
+        })),
+        t,
+        appearance,
+      ),
+    [appearance, keys, t],
+  );
 
   const showSecret = (plain: string | undefined) => {
     if (!plain) return;
@@ -121,6 +158,18 @@ export function EndUserKeysModal({
         grow: 1,
         overflowTooltip: false,
         cell: (row) => <PolicyBadges rules={row["model-rules"]} usage={row["quota-usage"]} />,
+      });
+    }
+    if (billingRates) {
+      cols.push({
+        id: "rate",
+        header: t("billing_rate.section"),
+        width: 96,
+        minWidth: 88,
+        overflowTooltip: false,
+        cell: (row) => (
+          <KeyRateCell apiKey={row} account={accountPricing} onEdit={canWrite ? () => edit(row, "pricing") : undefined} />
+        ),
       });
     }
     if (onConfigureKeyBilling) {
@@ -166,7 +215,7 @@ export function EndUserKeysModal({
       });
     }
     return cols;
-  }, [onClose, onConfigureKeyBilling, policyCaps, t]);
+  }, [accountPricing, billingRates, canWrite, edit, onClose, onConfigureKeyBilling, policyCaps, t]);
 
   const submitKey = async (value: KeyPolicyValue) => {
     if (!user || !editor) return;
@@ -177,9 +226,10 @@ export function EndUserKeysModal({
       const previous = editor.mode === "edit" ? editor.key : null;
       if (!previous || value.name !== previous.name) body.name = value.name;
       if (policyCaps) {
-        if (!previous || !quotaMatrixEquals(value.limits, previous["quota-limits"])) {
-          body["quota-limits"] = quotaMatrixToPatch(value.limits);
-        }
+        const limits = previous
+          ? quotaMatrixChanges(value.limits, previous["quota-limits"])
+          : quotaMatrixToPatch(value.limits);
+        if (Object.keys(limits).length > 0) body["quota-limits"] = limits;
         if (!previous || !sameRules(value.rules, previous["model-rules"])) body["model-rules"] = value.rules;
         if (value.pricing && !samePricing(value.pricing, previous?.pricing)) body.pricing = value.pricing;
       } else {
@@ -341,6 +391,15 @@ export function EndUserKeysModal({
               <div className="flex-1" />
             )}
             <div className="flex shrink-0 items-center gap-2">
+              {canAddQuota && user ? (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setGrantTarget({ kind: "account", id: user.id, name: endUserLabel(user) })}
+                >
+                  {t("quota_grant.action_account")}
+                </Button>
+              ) : null}
               <Button variant="secondary" size="sm" onClick={() => void load()} disabled={loading}>
                 <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
                 {t("api_keys_page.refresh")}
@@ -384,18 +443,32 @@ export function EndUserKeysModal({
                       <span className="max-w-32 truncate">{row.template_name}</span>
                     </Tag>
                   ) : null}
-                  {isPricingEmpty(row.pricing) ? null : <RateTag pricing={row.pricing} explicit />}
                 </>
               )}
               copyOnDemand
               renderQuota={
                 policyCaps
                   ? (row) => (
-                      <QuotaUsageCell
-                        limits={row["quota-limits"]}
-                        usage={row["quota-usage"]?.total}
-                        inFlight={row["quota-usage"]?.["in-flight"]}
-                      />
+                      <WithAddQuota
+                        onAdd={
+                          canAddQuota
+                            ? () =>
+                                setGrantTarget({
+                                  kind: "key",
+                                  id: row.id,
+                                  name: row.name || t("api_keys_page.unnamed"),
+                                })
+                            : undefined
+                        }
+                      >
+                        <QuotaUsageCell
+                          limits={row["quota-limits"]}
+                          usage={row["quota-usage"]?.total}
+                          inFlight={row["quota-usage"]?.["in-flight"]}
+                          adaptiveColumns
+                          columnSizing={quotaColumnSizing}
+                        />
+                      </WithAddQuota>
                     )
                   : undefined
               }
@@ -410,10 +483,10 @@ export function EndUserKeysModal({
                   ? {
                       onToggleDisabled: (key: EndUserAPIKey) => void owned.toggleDisabled(key),
                       onRotate: setRotateTarget,
-                      onEdit: (key: EndUserAPIKey) => {
-                        setServerError("");
-                        setEditor({ mode: "edit", key });
-                      },
+                      onEdit: (key: EndUserAPIKey) => edit(key),
+                      ...(billingRates
+                        ? { onEditPricing: (key: EndUserAPIKey) => edit(key, "pricing") }
+                        : {}),
                       onResetPeriodSpending: (key: EndUserAPIKey) => {
                         setResetError("");
                         setResetTarget(key);
@@ -434,6 +507,7 @@ export function EndUserKeysModal({
           open={editor !== null}
           mode={editor?.mode ?? "create"}
           keyId={editing?.id}
+          initialSection={editor?.mode === "edit" ? editor.section : undefined}
           // 外层弹窗已写明账号：编辑时只标出是哪把 Key，新建时标出 Key 建在哪个账号下。
           subtitle={editing ? editing.name || t("api_keys_page.unnamed") : endUserLabel(user)}
           initial={
@@ -451,7 +525,7 @@ export function EndUserKeysModal({
           }
           ceiling={effectiveQuotaLimits(user)}
           pricingBase={
-            capabilities.billingRates ? { label: t("billing_rate.source_account"), pricing: accountPricing } : undefined
+            billingRates ? { label: t("billing_rate.source_account"), pricing: accountPricing } : undefined
           }
           allowedModels={user["allowed-models"]}
           capabilities={{ accessPolicy: policyCaps, modelFallback: capabilities.modelFallback }}
@@ -528,6 +602,20 @@ export function EndUserKeysModal({
       />
 
       <SubjectPortalAccessModal subject={portalKey} can={can} onClose={() => setPortalKey(null)} />
+      <QuotaGrantModal
+        target={grantTarget}
+        onClose={() => setGrantTarget(null)}
+        onGranted={() => void Promise.all([load(), onAccountChanged?.()])}
+        onReset={
+          grantKey
+            ? () => {
+                setGrantTarget(null);
+                setResetError("");
+                setResetTarget(grantKey);
+              }
+            : undefined
+        }
+      />
 
       <SecretRevealModal
         open={Boolean(secret)}

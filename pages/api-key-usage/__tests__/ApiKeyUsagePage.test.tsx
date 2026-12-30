@@ -410,7 +410,7 @@ describe("ApiKeyUsagePage", () => {
     // The expiry date sits on the quota deck, with the way to renew right next to it.
     expect(await screen.findByTestId("portal-expiry")).toHaveTextContent(/34 天/);
     const nav = screen.getByTestId("portal-nav");
-    expect(within(nav).getAllByRole("tab").map((el) => el.textContent)).toEqual(["用量", "充值续费"]);
+    expect(within(nav).getAllByRole("tab").map((el) => el.textContent)).toEqual(["用量", "可用模型", "充值续费"]);
 
     await userEvent.click(screen.getByTestId("apikey-usage-renew"));
     expect(await screen.findByText("codex 套餐1")).toBeInTheDocument();

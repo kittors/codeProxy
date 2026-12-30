@@ -8,7 +8,7 @@ import {
 } from "@code-proxy/api-client";
 import { Button, Skeleton } from "@code-proxy/ui";
 import { PolicyBadges, QuotaUsageCell, type ModelOption } from "@features/access-policy";
-import { RefreshButton } from "@features/portal-desk";
+import { RefreshButton, usePortalLook } from "@features/portal-desk";
 import { resolveApiBaseUrl } from "../apiBaseUrl";
 import { fanRoom } from "../keys/deckMotion";
 import { DeckLoop } from "../keys/DeckLoop";
@@ -17,6 +17,7 @@ import { FoldButton } from "../keys/FoldButton";
 import { useFoldedKeys } from "../keys/useFoldedKeys";
 import { NO_PORTAL_GRANTS, type PortalGrants } from "../portalGrants";
 import { CopyLine } from "./CopyLine";
+import { KeyTable } from "./KeyTable";
 import { KeyTag } from "./KeyTag";
 import { KeyTemplates } from "./KeyTemplates";
 import { PortalRecentSignIns } from "./PortalRecentSignIns";
@@ -68,12 +69,14 @@ export function ManageKeysTabContent({
   const unknownQuota = Boolean(
     account && !(figures.balance && figures.requests) && isQuotaMatrixEmpty(account["quota-limits"]),
   );
-  const ids = useMemo(() => keys.map((row) => row.id), [keys]);
+  // 管理员选的摆法：钥匙牌，或者一张表。一把都没有时都是那张「新建第一把」的空牌。
+  const table = usePortalLook().keys_view === "table";
+  const ids = useMemo(() => (table ? [] : keys.map((row) => row.id)), [keys, table]);
   const { list, deck, folded, wanted, toggle } = useFoldedKeys(ids);
   // 收起、展开只换摆法，牌子里的内容不用重画；Key 有几百把时，重画一遍要停顿一下才动得起来。
   const tags = useMemo(
     () =>
-      keys.map((row) => (
+      (table ? [] : keys).map((row) => (
         <KeyTag
           key={row.id}
           row={row}
@@ -89,7 +92,7 @@ export function ManageKeysTabContent({
           onDelete={() => onDelete(row)}
         />
       )),
-    [accessPolicy, busy, figures, grants.keyLimits, keys, manageable, onDelete, onEdit, onResetPeriodSpending, onRotate],
+    [accessPolicy, busy, figures, grants.keyLimits, keys, manageable, onDelete, onEdit, onResetPeriodSpending, onRotate, table],
   );
   return (
     <>
@@ -98,7 +101,7 @@ export function ManageKeysTabContent({
           <h3 className="dk-title">{t("portal_desk.nav.keys")}</h3>
           <div className="dk-head-end">
             <RefreshButton busy={loading || busy} onClick={onRefresh} />
-            {keys.length > 1 ? <FoldButton folded={folded} onClick={toggle} /> : null}
+            {keys.length > 1 && !table ? <FoldButton folded={folded} onClick={toggle} /> : null}
             {manageable ? (
               <Button size="sm" variant="primary" onClick={onCreate} disabled={busy}>
                 <Plus size={14} />
@@ -130,7 +133,24 @@ export function ManageKeysTabContent({
             ) : null}
           </div>
         ) : null}
-        {loading && keys.length === 0 ? (
+        {table && keys.length > 0 ? (
+          <KeyTable
+            keys={keys}
+            accessPolicy={accessPolicy}
+            manageable={manageable}
+            limitable={grants.keyLimits}
+            figures={figures}
+            busy={busy}
+            onEdit={onEdit}
+            onRotate={onRotate}
+            onReset={onResetPeriodSpending}
+            onDelete={onDelete}
+          />
+        ) : table && loading ? (
+          <div role="status" aria-label={t("common.loading")}>
+            <Skeleton className="block h-60 rounded-[var(--dk-r-card)]" />
+          </div>
+        ) : loading && keys.length === 0 ? (
           <div
             className="dk-tags"
             role="status"

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useCan } from "@app/providers/useCan";
-import { Coins, LayoutGrid, Trash2 } from "@code-proxy/ui/icons";
+import { Coins, LayoutGrid, Plus, Trash2 } from "@code-proxy/ui/icons";
 import {
   apiKeyEntriesApi,
   isPricingEmpty,
@@ -18,7 +18,7 @@ import {
   useToast,
   type DataGridColumn,
 } from "@code-proxy/ui";
-import { RateTag, type ModelOption } from "@features/access-policy";
+import { QuotaGrantModal, RateTag, type ModelOption, type QuotaGrantTarget } from "@features/access-policy";
 import { SubjectPortalAccessModal, type PortalSubject } from "@features/portal-access";
 import { KeyPricingModal } from "./KeyPricingModal";
 
@@ -112,7 +112,7 @@ export function UnassignedApiKeysSection({
   rows: readonly UnassignedApiKeyRow[];
   loading: boolean;
   canWrite: boolean;
-  capabilities: Pick<AccessPolicyCapabilities, "billingRates" | "portalSubjects">;
+  capabilities: Pick<AccessPolicyCapabilities, "billingRates" | "portalSubjects" | "quotaGrants">;
   /** 按模型设倍率时可选的模型；打开编辑前由 onOpenEditor 去取。 */
   catalog: readonly ModelOption[];
   onOpenEditor: () => void;
@@ -124,6 +124,7 @@ export function UnassignedApiKeysSection({
   const can = useCan();
   const [pricingTarget, setPricingTarget] = useState<ApiKeyEntry | null>(null);
   const [portalTarget, setPortalTarget] = useState<PortalSubject | null>(null);
+  const [grantTarget, setGrantTarget] = useState<QuotaGrantTarget | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<UnassignedApiKeyRow | null>(null);
   const [deleteLogs, setDeleteLogs] = useState(true);
   const [deleting, setDeleting] = useState(false);
@@ -221,13 +222,23 @@ export function UnassignedApiKeysSection({
             {
               id: "actions",
               header: t("common.action"),
-              ...gridRowActionsColumn(3),
+              ...gridRowActionsColumn(4),
               cell: (row: UnassignedApiKeyRow) => {
                 const { entry } = row;
                 const display = entry.name?.trim() || maskUnassignedApiKey(entry.key);
                 return (
                   <GridRowActions
+                    maxInline={4}
                     actions={[
+                      {
+                        key: "add-quota",
+                        label: t("quota_grant.title", { name: display }),
+                        tooltip: t("quota_grant.action"),
+                        icon: <Plus />,
+                        visible: canWrite && capabilities.quotaGrants,
+                        unavailable: !entry.id,
+                        onClick: () => setGrantTarget({ kind: "key", id: entry.id ?? "", name: display }),
+                      },
                       {
                         key: "pricing",
                         label: t("billing_rate.title_for", { name: display }),
@@ -271,7 +282,7 @@ export function UnassignedApiKeysSection({
           ]
         : []),
     ],
-    [canWrite, capabilities.billingRates, capabilities.portalSubjects, language, onOpenEditor, t],
+    [canWrite, capabilities.billingRates, capabilities.portalSubjects, capabilities.quotaGrants, language, onOpenEditor, t],
   );
 
   return (
@@ -301,6 +312,11 @@ export function UnassignedApiKeysSection({
         subject={portalTarget}
         can={can}
         onClose={() => setPortalTarget(null)}
+      />
+      <QuotaGrantModal
+        target={grantTarget}
+        onClose={() => setGrantTarget(null)}
+        onGranted={() => void onReload()}
       />
       <ConfirmModal
         open={deleteTarget !== null}

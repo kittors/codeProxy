@@ -13,9 +13,8 @@ import {
   gridRowActionsColumn,
   type DataGridColumn,
 } from "@code-proxy/ui";
-import { formatModelPriceAmount, hasModelPricing } from "@features/model-availability";
+import { ModelCapabilityBadges, formatModelPriceAmount, hasModelPricing } from "@features/model-availability";
 import { getModelVendorKey } from "@features/model-tags";
-import { ModelCapabilityBadges } from "../components/ModelCapabilityBadges";
 import type { ModelItem } from "../types";
 
 /**

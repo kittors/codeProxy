@@ -50,6 +50,38 @@ describe("access policy editors", () => {
     );
   });
 
+  test("a limit below what is already used is called out before it is saved", async () => {
+    const usage = emptyQuotaMatrix();
+    usage.cost.lifetime = 120.55;
+    function Harness({ granted }: { granted: number }) {
+      const [draft, setDraft] = useState(emptyMatrixDraft);
+      return (
+        <QuotaMatrixEditor
+          value={draft}
+          onChange={setDraft}
+          usage={usage}
+          granted={new Map<QuotaCellKey, number>([["cost.lifetime", granted]])}
+          idPrefix="t"
+          label="Quota"
+        />
+      );
+    }
+    const total = () => screen.getByRole("textbox", { name: "Spend · Total" });
+    const { unmount } = render(<Harness granted={0} />);
+    expect(screen.queryByText(/requests are refused/)).toBeNull();
+    await userEvent.type(total(), "100");
+    expect(screen.getByText(/requests are refused/)).toBeInTheDocument();
+    expect(screen.getByText("Spend · Total: $120.55 used of $100")).toBeInTheDocument();
+    await userEvent.type(total(), "0");
+    expect(screen.queryByText(/requests are refused/)).toBeNull();
+    unmount();
+
+    // 模板给的那份也算在上限里。
+    render(<Harness granted={125} />);
+    await userEvent.type(total(), "1");
+    expect(screen.queryByText(/requests are refused/)).toBeNull();
+  });
+
   test("model patterns become chips; wildcards preview how many models they match", async () => {
     function Harness() {
       const [value, setValue] = useState<string[]>([]);

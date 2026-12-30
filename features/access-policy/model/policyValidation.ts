@@ -49,7 +49,8 @@ export interface PolicyValidationOptions {
   routes?: boolean;
 }
 
-const inputIssue = (metric: QuotaMetric, issue: QuotaInputIssue): PolicyIssue => {
+/** 一格填错时的提示：美元、整数、超出范围各说各的。 */
+export const quotaInputIssue = (metric: QuotaMetric, issue: QuotaInputIssue): PolicyIssue => {
   switch (issue) {
     case "too_large":
       return {
@@ -76,7 +77,7 @@ const validateMatrixDraft = (
       const result = parseQuotaInput(metric, draft[metric][window]);
       const path = `${prefix}.${cell}`;
       if (result.issue) {
-        issues[path] = inputIssue(metric, result.issue);
+        issues[path] = quotaInputIssue(metric, result.issue);
         continue;
       }
       const limit = options.ceiling?.[metric][window] ?? 0;

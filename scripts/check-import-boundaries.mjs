@@ -21,7 +21,15 @@ const FEATURE_IMPORT_ALLOWLIST = new Set([
   // second copy of either would let the two disagree about one request.
   "features/portal-desk->features/model-availability",
   "features/portal-desk->features/request-log-viewer",
+  // The price list of the portal and of the key lookup is one component. It is
+  // drawn with the portal's own parts and reads what the panel knows of a model.
+  "features/portal-models->features/model-availability",
+  "features/portal-models->features/model-tags",
+  "features/portal-models->features/portal-desk",
   "features/request-log-viewer->features/model-tags",
+  // A guide is read in the portal and previewed in the panel. Both draw it in the
+  // portal's colours and fetch it the way the portal fetches everything else.
+  "features/tutorials->features/portal-desk",
   "features/request-log-viewer->features/monitor-widgets",
   "features/routing-config-editor->features/model-availability",
   "features/routing-config-editor->features/visual-config-editor",

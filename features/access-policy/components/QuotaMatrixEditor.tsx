@@ -10,7 +10,7 @@ import {
   type QuotaMetric,
   type QuotaWindow,
 } from "@code-proxy/api-client";
-import { HoverTooltip, TextInput, cn } from "@code-proxy/ui";
+import { Callout, HoverTooltip, TextInput, cn } from "@code-proxy/ui";
 import { parseQuotaInput, type QuotaMatrixDraft } from "../model/policyDraft";
 import type { PolicyIssues } from "../model/policyValidation";
 import {
@@ -58,6 +58,9 @@ export interface QuotaMatrixEditorProps {
  *
  * 一套输入框同时服务宽窄两种布局：宽屏是整齐的表格，窄屏每个度量一块、每格自带窗口名，
  * 不渲染两份控件（读屏与测试都只会找到一个「花费 · 每日」）。
+ *
+ * 上限填得比已经用掉的还少时，矩阵下面会写明保存后请求会被拒绝。只是想再给一些的，用「加额度」
+ * （QuotaGrantModal），不用自己算上限。
  */
 export function QuotaMatrixEditor({
   value,
@@ -87,6 +90,21 @@ export function QuotaMatrixEditor({
     if (!onChange) return;
     onChange({ ...value, [metric]: { ...value[metric], [window]: raw } });
   };
+  const amountIn = (metric: QuotaMetric, raw: string) => parseQuotaInput(metric, raw).value ?? 0;
+  const isEditable = (cell: QuotaCellKey) =>
+    !readOnly && Boolean(onChange) && !unavailableCells?.has(cell) && (!editableCells || editableCells.has(cell));
+
+  // 照现在填的上限已经用完的格子：只看这里能改的，来自模板的只读格改不了，提醒也没用。
+  const exhausted = usage
+    ? metrics.flatMap((metric) =>
+        QUOTA_WINDOWS.flatMap((window) => {
+          const cell = quotaCellKey(metric, window);
+          const limit = amountIn(metric, value[metric][window]) + (granted?.get(cell) ?? 0);
+          const used = usage[metric][window];
+          return isEditable(cell) && limit > 0 && used >= limit ? [{ metric, window, limit, used }] : [];
+        }),
+      )
+    : [];
 
   return (
     <div role="group" aria-label={label} className="space-y-2 sm:space-y-1.5">
@@ -100,108 +118,128 @@ export function QuotaMatrixEditor({
       </div>
       {metrics.map((metric) => (
         // 顶端对齐：格子下方的「已用 / ≤ 上限」提示只往下长，同一行的输入框始终在一条线上。
-        <div key={metric} className={cn("grid grid-cols-2 items-start gap-2", gridTemplate)}>
-          <div className="col-span-2 flex min-w-0 items-center gap-2 sm:col-span-1 sm:min-h-8">
-            <MetricTile metric={metric} />
-            <div className="min-w-0 leading-tight">
-              <div className="truncate text-xs font-semibold text-sn-label">
-                {t(dense ? `access_policy.metric_short.${metric}` : `access_policy.metric.${metric}`)}
+          <div key={metric} className={cn("grid grid-cols-2 items-start gap-2", gridTemplate)}>
+            <div className="col-span-2 flex min-w-0 items-center gap-2 sm:col-span-1 sm:min-h-8">
+              <MetricTile metric={metric} />
+              <div className="min-w-0 leading-tight">
+                <div className="truncate text-xs font-semibold text-sn-label">
+                  {t(dense ? `access_policy.metric_short.${metric}` : `access_policy.metric.${metric}`)}
+                </div>
+                {dense ? null : (
+                  <div className="truncate text-2xs text-sn-label3">{t(`access_policy.metric_unit.${metric}`)}</div>
+                )}
               </div>
-              {dense ? null : (
-                <div className="truncate text-2xs text-sn-label3">{t(`access_policy.metric_unit.${metric}`)}</div>
-              )}
             </div>
-          </div>
-          {QUOTA_WINDOWS.map((window) => {
-            const cell = quotaCellKey(metric, window);
-            const raw = value[metric][window];
-            const unavailable = unavailableCells?.get(cell);
-            const editable = !readOnly && !unavailable && (!editableCells || editableCells.has(cell));
-            const issue = issues?.[`${issuePrefix}.${cell}`];
-            const inputId = `${idPrefix}-${metric}-${window}`;
-            const hintId = `${inputId}-hint`;
-            const cellLabel = `${t(`access_policy.metric.${metric}`)} · ${t(`access_policy.window.${window}`)}`;
-            const parsed = parseQuotaInput(metric, raw);
-            const extra = granted?.get(cell) ?? 0;
-            const limit = (parsed.value ?? 0) + extra;
-            const used = usage?.[metric][window];
-            const ceilingValue = ceiling?.[metric][window] ?? 0;
-            let hint: ReactNode = null;
-            if (issue) {
-              hint = <span className="text-rose-600 dark:text-rose-400">{issueText(issue)}</span>;
-            } else if (typeof used === "number" && (limit > 0 || used > 0)) {
-              const held = inFlightAmount(inFlight, metric);
-              const tone = usageTone(usageRatio(used + held, limit));
-              const withHeld = showsInFlight(metric, held);
-              const text = withHeld
-                ? t("access_policy.cell_used_in_flight", {
-                    used: formatQuotaAmount(metric, used),
-                    held: formatQuotaAmount(metric, held),
-                  })
-                : t("access_policy.cell_used", { used: formatQuotaAmount(metric, used) });
-              // 带在途的那句更长，窄格子里会被截断：title 留一份完整的。
-              hint = (
-                <span className={limit > 0 ? USAGE_TEXT[tone] : "text-sn-label3"} title={withHeld ? text : undefined}>
-                  {text}
-                </span>
-              );
-            } else if (ceilingValue > 0 && editable) {
-              hint = t("access_policy.cell_ceiling", { limit: formatQuotaAmount(metric, ceilingValue) });
-            }
-            return (
-              <div key={window} className="min-w-0">
-                <label htmlFor={inputId} className="mb-1 block text-2xs font-medium text-sn-label3 sm:hidden">
-                  {t(`access_policy.window.${window}`)}
-                </label>
-                {unavailable ? (
-                  <HoverTooltip content={unavailable} className="!flex w-full">
+            {QUOTA_WINDOWS.map((window) => {
+              const cell = quotaCellKey(metric, window);
+              const raw = value[metric][window];
+              const unavailable = unavailableCells?.get(cell);
+              const editable = isEditable(cell);
+              const issue = issues?.[`${issuePrefix}.${cell}`];
+              const inputId = `${idPrefix}-${metric}-${window}`;
+              const hintId = `${inputId}-hint`;
+              const cellLabel = `${t(`access_policy.metric.${metric}`)} · ${t(`access_policy.window.${window}`)}`;
+              const parsed = parseQuotaInput(metric, raw);
+              const extra = granted?.get(cell) ?? 0;
+              const limit = (parsed.value ?? 0) + extra;
+              const used = usage?.[metric][window];
+              const ceilingValue = ceiling?.[metric][window] ?? 0;
+              let hint: ReactNode = null;
+              if (issue) {
+                hint = <span className="text-rose-600 dark:text-rose-400">{issueText(issue)}</span>;
+              } else if (typeof used === "number" && (limit > 0 || used > 0)) {
+                const held = inFlightAmount(inFlight, metric);
+                const tone = usageTone(usageRatio(used + held, limit));
+                const withHeld = showsInFlight(metric, held);
+                const text = withHeld
+                  ? t("access_policy.cell_used_in_flight", {
+                      used: formatQuotaAmount(metric, used),
+                      held: formatQuotaAmount(metric, held),
+                    })
+                  : t("access_policy.cell_used", { used: formatQuotaAmount(metric, used) });
+                // 带在途的那句更长，窄格子里会被截断：title 留一份完整的。
+                hint = (
+                  <span className={limit > 0 ? USAGE_TEXT[tone] : "text-sn-label3"} title={withHeld ? text : undefined}>
+                    {text}
+                  </span>
+                );
+              } else if (ceilingValue > 0 && editable) {
+                hint = t("access_policy.cell_ceiling", { limit: formatQuotaAmount(metric, ceilingValue) });
+              }
+              return (
+                <div key={window} className="min-w-0">
+                  <label htmlFor={inputId} className="mb-1 block text-2xs font-medium text-sn-label3 sm:hidden">
+                    {t(`access_policy.window.${window}`)}
+                  </label>
+                  {unavailable ? (
+                    <HoverTooltip content={unavailable} className="!flex w-full">
+                      <span
+                        id={inputId}
+                        aria-label={`${cellLabel}: ${unavailable}`}
+                        className="flex h-8 w-full items-center justify-center rounded-full bg-sn-label/[0.03] text-xs text-sn-label-off dark:bg-white/[0.04]"
+                      >
+                        —
+                      </span>
+                    </HoverTooltip>
+                  ) : editable ? (
+                    <TextInput
+                      id={inputId}
+                      size="sm"
+                      inputMode={metric === "cost" ? "decimal" : "text"}
+                      value={raw}
+                      placeholder={extra > 0 ? "0" : t("access_policy.unlimited_short")}
+                      aria-label={cellLabel}
+                      aria-invalid={issue ? true : undefined}
+                      aria-describedby={hint ? hintId : undefined}
+                      autoComplete="off"
+                      spellCheck={false}
+                      className="text-center tabular-nums"
+                      onChange={(event) => setCell(metric, window, event.target.value)}
+                    />
+                  ) : (
                     <span
                       id={inputId}
-                      aria-label={`${cellLabel}: ${unavailable}`}
-                      className="flex h-8 w-full items-center justify-center rounded-full bg-sn-label/[0.03] text-xs text-sn-label-off dark:bg-white/[0.04]"
+                      aria-label={`${cellLabel}: ${limit > 0 ? formatQuotaAmount(metric, limit) : t("access_policy.unlimited_short")}`}
+                      className={cn(
+                        "flex h-8 w-full items-center justify-center rounded-full px-2 text-xs tabular-nums",
+                        limit > 0
+                          ? "bg-sn-label/[0.05] font-semibold text-sn-label dark:bg-white/[0.07]"
+                          : "bg-sn-label/[0.03] text-sn-label-off dark:bg-white/[0.04]",
+                      )}
                     >
-                      —
+                      {limit > 0 ? formatQuotaAmount(metric, limit) : t("access_policy.unlimited_short")}
                     </span>
-                  </HoverTooltip>
-                ) : editable ? (
-                  <TextInput
-                    id={inputId}
-                    size="sm"
-                    inputMode={metric === "cost" ? "decimal" : "text"}
-                    value={raw}
-                    placeholder={extra > 0 ? "0" : t("access_policy.unlimited_short")}
-                    aria-label={cellLabel}
-                    aria-invalid={issue ? true : undefined}
-                    aria-describedby={hint ? hintId : undefined}
-                    autoComplete="off"
-                    spellCheck={false}
-                    className="text-center tabular-nums"
-                    onChange={(event) => setCell(metric, window, event.target.value)}
-                  />
-                ) : (
-                  <span
-                    id={inputId}
-                    aria-label={`${cellLabel}: ${limit > 0 ? formatQuotaAmount(metric, limit) : t("access_policy.unlimited_short")}`}
-                    className={cn(
-                      "flex h-8 w-full items-center justify-center rounded-full px-2 text-xs tabular-nums",
-                      limit > 0
-                        ? "bg-sn-label/[0.05] font-semibold text-sn-label dark:bg-white/[0.07]"
-                        : "bg-sn-label/[0.03] text-sn-label-off dark:bg-white/[0.04]",
-                    )}
-                  >
-                    {limit > 0 ? formatQuotaAmount(metric, limit) : t("access_policy.unlimited_short")}
-                  </span>
-                )}
-                {hint ? (
-                  <div id={hintId} className="mt-1 truncate text-center text-2xs tabular-nums text-sn-label3">
-                    {hint}
-                  </div>
-                ) : null}
-              </div>
-            );
-          })}
-        </div>
+                  )}
+                  {hint ? (
+                    <div id={hintId} className="mt-1 truncate text-center text-2xs tabular-nums text-sn-label3">
+                      {hint}
+                    </div>
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
       ))}
+      {exhausted.length > 0 ? (
+        <Callout tone="warning">
+          <p>{t("access_policy.exhausted_title")}</p>
+          <ul className="mt-1 space-y-0.5">
+            {exhausted.map(({ metric, window, limit, used }) => (
+              <li key={quotaCellKey(metric, window)} className="tabular-nums">
+                {t("access_policy.cell_usage_detail", {
+                  metric: t(`access_policy.metric.${metric}`),
+                  window: t(`access_policy.window.${window}`),
+                  used: formatQuotaAmount(metric, used),
+                  limit: formatQuotaAmount(metric, limit),
+                })}
+              </li>
+            ))}
+          </ul>
+          {exhausted.some(({ window }) => window === "lifetime") ? (
+            <p className="mt-1">{t("access_policy.exhausted_lifetime_hint")}</p>
+          ) : null}
+        </Callout>
+      ) : null}
     </div>
   );
 }

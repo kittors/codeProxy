@@ -204,10 +204,21 @@ export type * from "./endpoints/privacy-masking-portal";
 export type * from "./endpoints/alerts";
 export { announcementsApi } from "./endpoints/announcements";
 export type * from "./endpoints/announcements";
+export { tutorialsApi } from "./endpoints/tutorials";
+export type * from "./endpoints/tutorials";
 export { keyTemplatesApi } from "./endpoints/key-templates";
 export type * from "./endpoints/key-templates";
 export { serviceStatusSettingsApi } from "./endpoints/service-status";
 export type * from "./endpoints/service-status";
+export {
+  billingClockNow,
+  billingClockZone,
+  forgetBillingClock,
+  rememberBillingClock,
+  supportsRateSchedules,
+} from "./client/billing-clock";
+export { quotaGrantsApi } from "./endpoints/quota-grants";
+export type * from "./endpoints/quota-grants";
 export { quotaResetsApi } from "./endpoints/quota-resets";
 export type * from "./endpoints/quota-resets";
 export {
@@ -218,6 +229,13 @@ export {
   SENSITIVE_WORDS_FEATURE,
 } from "./endpoints/portal-access";
 export type * from "./endpoints/portal-access";
+export {
+  DEFAULT_PORTAL_APPEARANCE,
+  PORTAL_APPEARANCE_CHOICES,
+  portalAppearanceApi,
+  readPortalAppearance,
+} from "./endpoints/portal-appearance";
+export type * from "./endpoints/portal-appearance";
 export { poolCapacityApi } from "./endpoints/poolCapacity";
 export type * from "./endpoints/poolCapacity";
 export { usageBoardApi } from "./endpoints/usage-board";
