@@ -14,14 +14,14 @@
   gap: 1em;
 }
 .ps-keys header > strong {
-  font-size: 2em;
+  font-size: calc(2em * var(--ps-t, 1));
 }
 .ps-new {
   --r: 99em;
 }
 .ps-new > * {
   padding: 0.5em 1.2em;
-  font-size: 1.15em;
+  font-size: calc(1.15em * var(--ps-t, 1));
   font-weight: 600;
   white-space: nowrap;
 }
@@ -60,16 +60,16 @@
   padding: 1.2em 1.4em;
 }
 .ps-key b {
-  font-size: 1.4em;
+  font-size: calc(1.4em * var(--ps-t, 1));
 }
 .ps-key small {
   color: var(--ps-ink3);
-  font-size: 1em;
+  font-size: calc(1em * var(--ps-t, 1));
   white-space: nowrap;
 }
 .ps-key em {
   margin-top: 0.5em;
-  font-size: 2em;
+  font-size: calc(2em * var(--ps-t, 1));
   font-style: normal;
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -115,7 +115,7 @@
 }
 .ps-tpls strong {
   flex: 1;
-  font-size: 1.15em;
+  font-size: calc(1.15em * var(--ps-t, 1));
 }
 .ps-tpls .ps-real > span {
   display: flex;
@@ -132,7 +132,7 @@
   background: var(--ps-blue);
 }
 .ps-tpls em {
-  font-size: 1.15em;
+  font-size: calc(1.15em * var(--ps-t, 1));
   font-style: normal;
   font-weight: 700;
 }
@@ -181,12 +181,12 @@
   height: 1.5em;
   border-radius: 50%;
   background: var(--ps-paper);
-  font-size: 1.9em;
+  font-size: calc(1.9em * var(--ps-t, 1));
   font-style: normal;
   line-height: 1;
 }
 .ps-more .ps-real span {
-  font-size: 1.15em;
+  font-size: calc(1.15em * var(--ps-t, 1));
 }
 
 @container (max-width: 30rem) {

@@ -32,6 +32,7 @@ describe("payload rules dry-run", () => {
       portalAccess: false,
       portalFeatures: false,
       portalSubjects: false,
+      portalAppearance: false,
       quotaResets: false,
       announcements: false,
     });
@@ -54,6 +55,7 @@ describe("payload rules dry-run", () => {
         portalAccess: false,
       portalFeatures: false,
       portalSubjects: false,
+      portalAppearance: false,
         quotaResets: false,
         announcements: false,
       });
@@ -75,6 +77,7 @@ describe("payload rules dry-run", () => {
       portalAccess: false,
       portalFeatures: false,
       portalSubjects: false,
+      portalAppearance: false,
       quotaResets: false,
       announcements: false,
     });
@@ -92,6 +95,7 @@ describe("payload rules dry-run", () => {
       portalAccess: false,
       portalFeatures: false,
       portalSubjects: false,
+      portalAppearance: false,
       quotaResets: false,
       announcements: false,
     });
@@ -104,7 +108,10 @@ describe("payload rules dry-run", () => {
     ).toMatchObject({ portalAccess: true, quotaResets: true });
     expect(
       readConfigCapabilities({ capabilities: { "portal-subjects": true, announcements: true } }),
-    ).toMatchObject({ portalSubjects: true, announcements: true });
+    ).toMatchObject({ portalSubjects: true, announcements: true, portalAppearance: false });
+    expect(
+      readConfigCapabilities({ capabilities: { "portal-appearance": true } }),
+    ).toMatchObject({ portalAppearance: true });
     expect(
       readConfigCapabilities({ capabilities: { portalAccess: true, "quota-resets": "true" } }),
     ).toMatchObject({ portalAccess: false, quotaResets: false });

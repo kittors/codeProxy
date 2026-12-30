@@ -41,6 +41,7 @@ class FakePortal {
   own: Record<string, boolean> = {};
   words = true;
   notice = "";
+  look = { keys_view: "cards", density: "comfortable", text_size: "standard", width: "standard" };
   writes: Array<{ path: string; body: Record<string, unknown> }> = [];
 
   inherited(profile: string, id: string): boolean {
@@ -150,8 +151,13 @@ async function mockBackend(page: Page, portal: FakePortal) {
           "portal-features": true,
           "quota-resets": true,
           "portal-subjects": portal.subjects,
+          "portal-appearance": true,
         },
       });
+    }
+    if (path === "/portal-appearance") {
+      if (write) Object.assign(portal.look, body);
+      return json(route, portal.look);
     }
     if (path === "/portal-access") {
       if (write) Object.assign(portal.defaults, body.default);
@@ -266,6 +272,7 @@ test("one switch for everybody, an exception in a template, and why one user doe
 
   // 公告边写边出现在画面里，发布前是虚线边。
   const letter = page.locator(".ps-letter .ps-real");
+  await page.getByRole("tab", { name: "公告" }).click();
   await page.getByRole("textbox", { name: "公告" }).fill("今晚 23:00 维护 10 分钟");
   await expect(letter).toHaveText("今晚 23:00 维护 10 分钟");
   await expect(letter).toHaveAttribute("data-draft");
@@ -273,11 +280,13 @@ test("one switch for everybody, an exception in a template, and why one user doe
   await expect(page.getByText(/^正在显示/)).toBeVisible();
   await expect(letter).not.toHaveAttribute("data-draft");
   await shot(page, "settings-on");
+  await page.getByRole("tab", { name: "功能" }).click();
   // 看哪一项，画面就翻到它所在的那一页，并描一圈。
   await page.locator('[data-portal-feature="manage-keys"]').hover();
   await expect(page.locator(".ps-keys")).toHaveAttribute("data-show");
   await expect(inScene("manage-keys")).toHaveAttribute("data-lit");
   await shot(page, "settings-keys");
+  await page.getByRole("tab", { name: "公告" }).click();
   await page.getByRole("button", { name: "撤下" }).click();
   await expect(page.getByText("现在没有公告")).toBeVisible();
 
@@ -312,6 +321,39 @@ test("one switch for everybody, an exception in a template, and why one user doe
   await expect(row("manage-keys")).toContainText("能用");
   await expect(inScene("service-status")).not.toHaveAttribute("data-on");
   await shot(page, "user");
+});
+
+test("how the portal looks is one tab, and each choice shows in the picture at once", async ({
+  page,
+}) => {
+  if (SHOTS_DIR) await page.setViewportSize({ width: 1470, height: 900 });
+  const portal = new FakePortal();
+  await mockBackend(page, portal);
+  await page.goto("/#/access/portal-settings");
+  await page.getByRole("tab", { name: "外观" }).click();
+  await expect(page).toHaveURL(/tab=look/);
+  const scene = page.locator(".ps");
+  const pick = (name: string) => page.getByRole("radio", { name, exact: true });
+  await expect(pick("卡片")).toBeChecked();
+  await expect(scene.locator('[data-scene-view="cards"]')).toBeVisible();
+  await shot(page, "look-cards");
+  await pick("表格").click();
+  await expect(scene.locator('[data-scene-view="table"]')).toBeVisible();
+  await expect(page.getByText(/一两分钟内自己变过来/)).toBeVisible();
+  await shot(page, "look-table");
+  await pick("紧凑").click();
+  await pick("大").click();
+  await pick("加宽").click();
+  await expect
+    .poll(() => portal.look)
+    .toEqual({ keys_view: "table", density: "compact", text_size: "large", width: "wide" });
+  await shot(page, "look-all");
+  // 刷新以后还在这个标签，选的都在。
+  await page.reload();
+  await expect(pick("表格")).toBeChecked();
+  await page.getByRole("tab", { name: "地址" }).click();
+  await expect(page.getByRole("button", { name: "复制「用户门户」的地址" })).toBeVisible();
+  await shot(page, "addresses");
 });
 
 test("one user gets settings of their own, and can go back to following", async ({ page }) => {
@@ -356,12 +398,20 @@ test("the page fits a phone", async ({ page }) => {
   await mockBackend(page, new FakePortal());
   await page.goto("/#/access/portal-settings");
   await expect(page.getByRole("switch", { name: "服务状态", exact: true })).toBeVisible();
-  const overflow = await page.evaluate(() => {
-    const wide = [...document.querySelectorAll("main *")].filter(
-      (node) => node.getBoundingClientRect().right > 390.5,
-    );
-    return wide.map((node) => node.className).slice(0, 3);
-  });
-  expect(overflow).toEqual([]);
-  await shot(page, "phone");
+  for (const [tab, name] of [
+    ["功能", "phone"],
+    ["外观", "phone-look"],
+    ["公告", "phone-notice"],
+    ["地址", "phone-address"],
+  ] as const) {
+    await page.getByRole("tab", { name: tab }).click();
+    const overflow = await page.evaluate(() => {
+      const wide = [...document.querySelectorAll("main *")].filter(
+        (node) => node.getBoundingClientRect().right > 390.5,
+      );
+      return wide.map((node) => node.className).slice(0, 3);
+    });
+    expect(overflow).toEqual([]);
+    await shot(page, name);
+  }
 });

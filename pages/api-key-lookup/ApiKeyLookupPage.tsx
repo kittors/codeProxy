@@ -27,6 +27,7 @@ import {
   buildQuotaReadings,
   localizeLookupError,
   readKeyFromUrl,
+  rememberPortalLook,
   useDeskSkin,
   useIsPhone,
   useQuietRefresh,
@@ -114,6 +115,14 @@ export function ApiKeyLookupPage() {
   const [portalKeysBusy, setPortalKeysBusy] = useState(false);
   const { notify } = useToast();
   const [portalKeysLoading, setPortalKeysLoading] = useState(false);
+  /** 换上 /auth/me 说的账号、能力、权限和外观；旧后端没有的那几样按它的来。 */
+  const applyMe = useCallback((me: Awaited<ReturnType<typeof portalApi.me>>) => {
+    setPortalUser(me.user);
+    setPortalCaps(me.capabilities ?? NO_ACCESS_POLICY_CAPABILITIES);
+    setPortalGrants(portalGrantsOf(me));
+    rememberPortalLook(me.appearance);
+    setSavedPortalAccounts(portalApi.listSavedAccounts());
+  }, []);
 
   const usageSubject = useMemo<UsageLookupSubject | null>(() => {
     if (portalUser) {
@@ -498,11 +507,8 @@ export function ApiKeyLookupPage() {
       .me()
       .then(async (res) => {
         if (cancelled) return;
-        setPortalUser(res.user);
         // 刷新页面恢复会话时同样要带上能力声明和敏感词授权，否则要重新登录才显示。
-        setPortalCaps(res.capabilities ?? NO_ACCESS_POLICY_CAPABILITIES);
-        setPortalGrants(portalGrantsOf(res));
-        setSavedPortalAccounts(portalApi.listSavedAccounts());
+        applyMe(res);
         if (res.user.must_change_password) {
           setChangePasswordOpen(true);
           setPortalKeys([]);
@@ -529,10 +535,7 @@ export function ApiKeyLookupPage() {
 
   const hydratePortalSession = useCallback(async () => {
     const res = await portalApi.me();
-    setPortalUser(res.user);
-    setPortalCaps(res.capabilities ?? NO_ACCESS_POLICY_CAPABILITIES);
-    setPortalGrants(portalGrantsOf(res));
-    setSavedPortalAccounts(portalApi.listSavedAccounts());
+    applyMe(res);
     if (res.user.must_change_password) {
       setChangePasswordOpen(true);
       setPortalKeys([]);
@@ -543,7 +546,7 @@ export function ApiKeyLookupPage() {
     } catch {
       setPortalKeys([]);
     }
-  }, [adoptKeys]);
+  }, [adoptKeys, applyMe]);
 
   const handlePortalLogin = useCallback(async () => {
     setLoginBusy(true);
@@ -561,10 +564,7 @@ export function ApiKeyLookupPage() {
         // 登录响应里的账号没有模板覆盖后的额度与用量，也没有能力声明：再取一次 /auth/me，
         // 否则刚登录时 Key 的子额度天花板和「我的账号额度」都是空的，要刷新页面才对。
         try {
-          const me = await portalApi.me();
-          setPortalUser(me.user);
-          setPortalCaps(me.capabilities ?? NO_ACCESS_POLICY_CAPABILITIES);
-          setPortalGrants(portalGrantsOf(me));
+          applyMe(await portalApi.me());
         } catch {
           // 拿不到时保持登录响应里的账号，按旧后端的能力显示。
         }
@@ -576,7 +576,7 @@ export function ApiKeyLookupPage() {
     } finally {
       setLoginBusy(false);
     }
-  }, [adoptKeys, loginPassword, loginUsername, t]);
+  }, [adoptKeys, applyMe, loginPassword, loginUsername, t]);
 
   // Owns the session state the dialog has to update on success, so it stays on
   // the page rather than moving into the presentational modal.

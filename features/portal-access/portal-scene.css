@@ -98,7 +98,7 @@
   place-items: center;
   border: max(1px, 0.14em) dashed var(--ps-dash);
   color: var(--ps-ink3);
-  font-size: 1.15em;
+  font-size: calc(1.15em * var(--ps-t, 1));
   text-align: center;
   transition: opacity 0.2s ease;
 }
@@ -144,7 +144,7 @@
   min-width: 0;
   overflow: hidden;
   padding: 0.35em 0.9em;
-  font-size: 1.15em;
+  font-size: calc(1.15em * var(--ps-t, 1));
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -196,7 +196,7 @@
 .ps-letter .ps-real span {
   display: -webkit-box;
   overflow: hidden;
-  font-size: 1.2em;
+  font-size: calc(1.2em * var(--ps-t, 1));
   font-weight: 500;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
@@ -265,9 +265,11 @@
 }
 .ps-left {
   --r: 0.4em;
+  top: 1.1em;
+  left: 1.5em;
 }
 .ps-tank b {
-  font-size: 3.6em;
+  font-size: calc(3.6em * var(--ps-t, 1));
   font-weight: 750;
   letter-spacing: -0.045em;
 }
@@ -346,7 +348,7 @@
 }
 .ps-service p strong {
   overflow: hidden;
-  font-size: 1.5em;
+  font-size: calc(1.5em * var(--ps-t, 1));
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -383,7 +385,7 @@
 }
 .ps-vendor {
   overflow: hidden;
-  font-size: 1.15em;
+  font-size: calc(1.15em * var(--ps-t, 1));
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -417,7 +419,7 @@
   position: absolute;
   inset: 0 auto 0 0.6em;
   color: #fff;
-  font-size: 1em;
+  font-size: calc(1em * var(--ps-t, 1));
   font-weight: 650;
   line-height: 1.7em;
 }
@@ -449,12 +451,12 @@
   max-width: 100%;
   overflow: hidden;
   color: var(--ps-ink3);
-  font-size: 1.05em;
+  font-size: calc(1.05em * var(--ps-t, 1));
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .ps-figure b {
-  font-size: 1.9em;
+  font-size: calc(1.9em * var(--ps-t, 1));
   font-weight: 700;
   letter-spacing: -0.03em;
   color: var(--ps-blue);
@@ -479,7 +481,7 @@
 .ps-spend > strong {
   grid-column: 1 / -1;
   justify-self: start;
-  font-size: 1.3em;
+  font-size: calc(1.3em * var(--ps-t, 1));
 }
 .ps-bars {
   display: grid;
@@ -504,7 +506,7 @@
   gap: 0.6em;
 }
 .ps-costs span {
-  font-size: 1.1em;
+  font-size: calc(1.1em * var(--ps-t, 1));
   line-height: 1.09;
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -526,7 +528,7 @@
   justify-self: start;
   max-width: 100%;
   overflow: hidden;
-  font-size: 1.3em;
+  font-size: calc(1.3em * var(--ps-t, 1));
   text-overflow: ellipsis;
   white-space: nowrap;
 }

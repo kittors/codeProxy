@@ -1,0 +1,118 @@
+/* 「外观」里的选项：一张小图加一个名字，选中的描一圈强调色。颜色和旁边的门户画面是同一套。 */
+.pl-choices {
+  --pl-blue: #2b6ff6;
+  --pl-violet: #7b5cff;
+  --pl-teal: #06b3a4;
+  --pl-amber: #ff9f1a;
+  --pl-well: linear-gradient(180deg, #dbeaff, #eef4ff);
+  --pl-paper: #ffffff;
+  --pl-ink: #3d4557;
+  --pl-soft: #cbd6ea;
+
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+.dark .pl-choices {
+  --pl-blue: #4d8bff;
+  --pl-violet: #9a83ff;
+  --pl-teal: #2dd4c4;
+  --pl-amber: #ffb340;
+  --pl-well: linear-gradient(180deg, #14284f, #131c31);
+  --pl-paper: #1e2536;
+  --pl-ink: #dfe5f2;
+  --pl-soft: #46536f;
+}
+/* 几个选项都排成一行，不留一个单独掉到下一行；两个选项的图大一些。 */
+.pl-choices[data-count="2"] {
+  grid-template-columns: repeat(2, minmax(0, 12rem));
+}
+.pl-choices[data-count="4"] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.pl-choice {
+  position: relative;
+  display: grid;
+  gap: 0.375rem;
+  min-width: 0;
+  cursor: pointer;
+}
+.pl-choice input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.pl-frame {
+  display: block;
+  overflow: hidden;
+  border-radius: 0.875rem;
+  background: var(--pl-well);
+  transition:
+    box-shadow 0.18s ease,
+    scale 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pl-sample {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pl-paper {
+  fill: var(--pl-paper);
+}
+.pl-ink {
+  fill: var(--pl-ink);
+}
+.pl-soft {
+  fill: var(--pl-soft);
+}
+.pl-letter {
+  fill: var(--pl-blue);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.pl-name {
+  overflow-wrap: anywhere;
+  color: var(--sn-label2);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  text-align: center;
+}
+
+@media (hover: hover) {
+  .pl-choice:hover input:enabled:not(:checked) ~ .pl-frame {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--sn-accent) 30%, transparent);
+  }
+}
+.pl-choice:active input:enabled ~ .pl-frame {
+  scale: 0.98;
+}
+.pl-choice input:checked ~ .pl-frame {
+  box-shadow: 0 0 0 2px var(--sn-accent);
+}
+.pl-choice input:checked ~ .pl-name {
+  color: var(--sn-label);
+  font-weight: 600;
+}
+.pl-choice input:focus-visible ~ .pl-frame {
+  outline: 2px solid var(--sn-accent);
+  outline-offset: 4px;
+}
+fieldset:disabled .pl-choice {
+  cursor: default;
+}
+fieldset:disabled .pl-choice input:not(:checked) ~ * {
+  opacity: 0.55;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pl-frame {
+    transition: none;
+  }
+}

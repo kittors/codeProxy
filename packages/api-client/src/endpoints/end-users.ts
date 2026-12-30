@@ -26,6 +26,7 @@ import {
   type QuotaMatrixPatch,
   type QuotaUsageView,
 } from "./access-policy";
+import { readPortalAppearance, type PortalAppearance } from "./portal-appearance";
 import { normalizePricing, normalizeRealSpending, type Pricing, type RealSpending } from "./pricing";
 import { isRecord } from "../client/response";
 import {
@@ -454,6 +455,8 @@ export const portalApi = {
      * backend, which has no such switches: whatever it offers is on.
      */
     features: Record<string, boolean> | null;
+    /** How the tenant wants the portal to look; null from an older backend. */
+    appearance: PortalAppearance | null;
   }> => {
     const raw = await portalClient.get<unknown>("/v0/portal/auth/me");
     const record = isRecord(raw) ? raw : {};
@@ -464,6 +467,7 @@ export const portalApi = {
       privacyMasking: isRecord(record.capabilities) && record.capabilities["privacy-masking"] === true,
       billingEnabled: record.billing_enabled === true,
       features: isRecord(record.portal_features) ? (record.portal_features as Record<string, boolean>) : null,
+      appearance: readPortalAppearance(record.portal_appearance),
     };
   },
   /**

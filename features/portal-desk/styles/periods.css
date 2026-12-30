@@ -25,17 +25,17 @@
   border-radius: var(--dk-r-item);
 }
 .dk-per-say h3 {
-  font-size: 1.375rem;
+  font-size: calc(1.375rem * var(--sn-pref-text-scale, 1));
   font-weight: 700;
-  line-height: 1.875rem;
+  line-height: calc(1.875rem * var(--sn-pref-text-scale, 1));
   letter-spacing: -0.025em;
   text-wrap: balance;
 }
 .dk-per-say p {
   margin-top: 0.125rem;
   color: var(--dk-ink2);
-  font-size: 0.875rem;
-  line-height: 1.375rem;
+  font-size: calc(0.875rem * var(--sn-pref-text-scale, 1));
+  line-height: calc(1.375rem * var(--sn-pref-text-scale, 1));
 }
 .dk-per-vendor {
   display: inline-flex;
@@ -57,9 +57,9 @@
   background: var(--dk-sunk);
 }
 .dk-per-read > p {
-  font-size: 0.9375rem;
+  font-size: calc(0.9375rem * var(--sn-pref-text-scale, 1));
   font-weight: 650;
-  line-height: 1.375rem;
+  line-height: calc(1.375rem * var(--sn-pref-text-scale, 1));
 }
 .dk-per-read dl {
   display: grid;
@@ -74,14 +74,14 @@
   align-items: center;
   gap: 0.5rem;
   color: var(--dk-ink3);
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
+  line-height: calc(1.25rem * var(--sn-pref-text-scale, 1));
 }
 .dk-per-read dd {
   overflow: hidden;
-  font-size: 0.9375rem;
+  font-size: calc(0.9375rem * var(--sn-pref-text-scale, 1));
   font-weight: 650;
-  line-height: 1.375rem;
+  line-height: calc(1.375rem * var(--sn-pref-text-scale, 1));
   text-overflow: ellipsis;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -89,7 +89,7 @@
 .dk-per-read dd small {
   margin-left: 0.5rem;
   color: var(--dk-ink3);
-  font-size: 0.8125rem;
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
   font-weight: 500;
 }
 .dk-per-read [data-none] dd {
@@ -273,9 +273,9 @@
   justify-content: space-between;
   margin-top: 0.5rem;
   color: var(--dk-ink3);
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--sn-pref-text-scale, 1));
   font-weight: 500;
-  line-height: 1.125rem;
+  line-height: calc(1.125rem * var(--sn-pref-text-scale, 1));
 }
 .dk-per-axis [data-today] {
   position: absolute;
@@ -287,8 +287,8 @@
 .dk-per-foot {
   margin-top: 1rem;
   color: var(--dk-ink3);
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
+  line-height: calc(1.25rem * var(--sn-pref-text-scale, 1));
 }
 
 @media (max-width: 47.99rem) {
@@ -318,8 +318,8 @@
     font-size: 0;
   }
   .dk-per-say h3 {
-    font-size: 1.1875rem;
-    line-height: 1.625rem;
+    font-size: calc(1.1875rem * var(--sn-pref-text-scale, 1));
+    line-height: calc(1.625rem * var(--sn-pref-text-scale, 1));
   }
   .dk-per-read {
     grid-template-columns: minmax(0, 1fr);

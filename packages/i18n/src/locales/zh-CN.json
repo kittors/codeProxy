@@ -8592,7 +8592,18 @@
     "portal_words_elsewhere": "「我的敏感词」不跟模板走，要按用户单独给，在「内容审核」里改。",
     "scope_portal": "门户功能 {{count}} 项单独设置",
     "granted_total": "花费总额度：模板给 {{granted}}，这个用户另外加 {{extra}}，一共 {{total}}。",
-    "profile_lifetime_hint": "花费的「累计」一格是给每个用户的总额度：各算各的，用完为止，不会自动重置。用户自己另外设的会加在上面。"
+    "profile_lifetime_hint": "花费的「累计」一格是给每个用户的总额度：各算各的，用完为止，不会自动重置。用户自己另外设的会加在上面。",
+    "top_up": "追加",
+    "top_up_label": "给「{{metric}}」再加多少",
+    "top_up_now": "现在的上限是 {{limit}}，已用 {{used}}。填要再给多少，上限会自动算好。",
+    "top_up_now_unlimited": "现在不限额，已用 {{used}}。填要再给多少，上限会从已经用掉的量往上加。",
+    "top_up_result": "加完上限是 {{limit}}，已用 {{used}}，还能用 {{left}}。",
+    "top_up_short": "加完上限是 {{limit}}，还没有已经用掉的 {{used}} 多，仍然用不了，要再多加一些。",
+    "top_up_over_ceiling": "加完上限是 {{limit}}，超过了账号这一格的 {{ceiling}}。先给账号加，再来加这里。",
+    "top_up_undo": "撤销",
+    "top_up_done": "好了",
+    "exhausted_title": "照现在填的上限，下面这些已经用完，请求会被拒绝：",
+    "exhausted_lifetime_hint": "「累计」把以前用掉的也算在内。想再给一些额度，点那一格下面的「追加」，填要加多少就行。"
   },
   "metrics_export": {
     "enable_label": "开启指标接口",
@@ -9736,7 +9747,7 @@
     "open_first": "去「{{name}}」"
   },
   "portal_settings": {
-    "description": "所有用户在门户里看到什么，都在这一页定。",
+    "description": "门户有什么、长什么样、挂什么公告，都在这一页定，对所有用户生效。",
     "unsupported": "当前后端还没有门户设置，升级后端后再来。",
     "address": {
       "copy": "复制地址",
@@ -9748,7 +9759,9 @@
       "copied": "已复制「{{name}}」的地址，可以发给用户了",
       "copy_failed": "没复制成功，地址是 {{url}}",
       "copy_named": "复制「{{name}}」的地址",
-      "open_named": "打开「{{name}}」"
+      "open_named": "打开「{{name}}」",
+      "title": "发给用户的地址",
+      "desc": "两个地址看到的是同一个门户，区别只在用什么登录。"
     },
     "notice": {
       "title": "公告",
@@ -9791,7 +9804,46 @@
     },
     "scene_legend": "虚线框是用户现在看不到的",
     "exceptions_hint_templates": "想让一部分人不一样，在他们用的额度模板里设置「门户功能」。",
-    "key_exceptions": "{{count}} 把 Key 单独设置了这一项"
+    "key_exceptions": "{{count}} 把 Key 单独设置了这一项",
+    "tab": {
+      "features": "功能",
+      "look": "外观",
+      "notice": "公告",
+      "address": "地址"
+    },
+    "look": {
+      "title": "门户长什么样",
+      "desc": "选了就生效，所有用户看到的都一样。",
+      "saved": "已生效，开着的门户一两分钟内自己变过来",
+      "failed": "没存上，已变回原样：{{message}}",
+      "keys_view": {
+        "title": "「我的 Key」怎么摆",
+        "hint": "Key 不多用卡片好认，Key 多了用表格好比较。",
+        "cards": "卡片",
+        "table": "表格"
+      },
+      "density": {
+        "title": "疏密",
+        "hint": "紧凑一屏能放下更多。手机上一直是宽松的，不然按钮太小不好点。",
+        "comfortable": "宽松",
+        "compact": "紧凑"
+      },
+      "text_size": {
+        "title": "文字大小",
+        "hint": "只放大文字，图和间距不变。",
+        "small": "小",
+        "standard": "标准",
+        "large": "大",
+        "larger": "特大"
+      },
+      "width": {
+        "title": "页面宽度",
+        "hint": "屏幕够宽才看得出差别。",
+        "standard": "标准",
+        "wide": "加宽",
+        "full": "铺满"
+      }
+    }
   },
   "portal_features": {
     "group": {
@@ -10177,7 +10229,10 @@
       "limit_private": "单独设了额度，用了多少没有公开。",
       "rename": "改名",
       "rename_short": "改名",
-      "limits_managed": "Key 的额度由管理员定，这里只填名称。"
+      "limits_managed": "Key 的额度由管理员定，这里只填名称。",
+      "col_name": "Key",
+      "col_quota": "额度",
+      "col_since": "新建和到期"
     },
     "models": {
       "hint": "价格按每百万 Token 计，点模型名就能复制。",
@@ -10277,7 +10332,10 @@
     "issue_repeated": "{{model}} 已经在另一条里了",
     "saved": "倍率已保存",
     "title_for": "{{name}} 的计费倍率",
-    "source_template": "额度模板"
+    "source_template": "额度模板",
+    "own_hint": "这把 Key 单独设的倍率，点一下修改",
+    "follow_hint": "跟随用户的倍率，点一下给这把 Key 单独设",
+    "edit_for": "设置「{{name}}」的计费倍率"
   },
   "portal_subject": {
     "title": "{{name}} 的门户设置",

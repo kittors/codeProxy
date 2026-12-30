@@ -13,7 +13,7 @@
   padding-inline: 0.75rem;
   border-radius: var(--dk-r-pill);
   color: var(--dk-ink3);
-  font-size: 0.8125rem;
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
   transition:
     color 0.18s ease,
     background-color 0.18s ease;
@@ -35,9 +35,9 @@
   border-radius: var(--dk-r-block);
   background: var(--tone-soft);
   color: var(--dk-ink);
-  font-size: 0.9375rem;
+  font-size: calc(0.9375rem * var(--sn-pref-text-scale, 1));
   font-weight: 500;
-  line-height: 1.5rem;
+  line-height: calc(1.5rem * var(--sn-pref-text-scale, 1));
   outline: none;
   transition:
     padding 0.4s var(--dk-ease),
@@ -88,7 +88,7 @@
 .dk-letter time {
   margin-right: 0.5rem;
   color: var(--tone-ink);
-  font-size: 0.8125rem;
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -97,7 +97,7 @@
   padding-inline: 0.75rem;
   border-radius: var(--dk-r-pill);
   color: var(--tone-ink);
-  font-size: 0.8125rem;
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
   font-weight: 600;
   white-space: nowrap;
   transition:
@@ -131,8 +131,8 @@
   animation: none;
   background: var(--dk-sunk);
   color: var(--dk-ink2);
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
+  line-height: calc(1.25rem * var(--sn-pref-text-scale, 1));
 }
 .dk-letter[data-read] svg {
   width: 1.25rem;

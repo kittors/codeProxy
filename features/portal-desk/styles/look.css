@@ -1,0 +1,47 @@
+/*
+ * 管理员在「门户设置 → 外观」里定的疏密、文字大小和内容宽度（useDeskSkin 写在 <html> 上）。
+ *
+ * 门户对谁都是一个样：控制台「外观」里各人自己调的缩放写在行内样式上，这里用 !important 盖过去。
+ * 旧后端没有这几项，属性就不在，什么都不改。
+ */
+
+:root[data-skin="desk"][data-portal-text] {
+  --sn-pref-ui-scale: 1 !important;
+  --sn-pref-text-scale: 1 !important;
+}
+:root[data-skin="desk"][data-portal-text="small"] {
+  --sn-pref-text-scale: 0.93 !important;
+}
+:root[data-skin="desk"][data-portal-text="large"] {
+  --sn-pref-text-scale: 1.1 !important;
+}
+:root[data-skin="desk"][data-portal-text="larger"] {
+  --sn-pref-text-scale: 1.2 !important;
+}
+
+/*
+ * 紧凑：间距、控件、图标一起收到 0.875，文字再按 1/0.875 补回来，字不变小。这里只能写算好的数：
+ * 有的组件要在 JS 里读它来量宽度，calc() 读不成数字。手机上不收，按钮再小手指就点不准了。
+ */
+@media (min-width: 48rem) {
+  :root[data-skin="desk"][data-portal-density="compact"] {
+    --sn-pref-ui-scale: 0.875 !important;
+    --sn-pref-text-scale: 1.1429 !important;
+  }
+  :root[data-skin="desk"][data-portal-density="compact"][data-portal-text="small"] {
+    --sn-pref-text-scale: 1.0629 !important;
+  }
+  :root[data-skin="desk"][data-portal-density="compact"][data-portal-text="large"] {
+    --sn-pref-text-scale: 1.2571 !important;
+  }
+  :root[data-skin="desk"][data-portal-density="compact"][data-portal-text="larger"] {
+    --sn-pref-text-scale: 1.3714 !important;
+  }
+}
+
+:root[data-portal-width="wide"] {
+  --dk-width: 96rem;
+}
+:root[data-portal-width="full"] {
+  --dk-width: 100vw;
+}

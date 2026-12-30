@@ -11,6 +11,7 @@ import {
   normalizeModelPricing,
   type ModelPricing,
 } from "@features/model-availability";
+import { rememberPortalLook } from "../shell/portalLook";
 import type { ChartDataResponse, PublicLogsResponse, PublicUsageSummaryResponse } from "./types";
 
 type LogContentBodyPart = "input" | "output";
@@ -153,12 +154,14 @@ export async function fetchPublicUsageSummary(params: {
   portalAccount?: boolean;
   signal?: AbortSignal;
 }): Promise<PublicUsageSummaryResponse> {
-  return postPublicUsage<PublicUsageSummaryResponse>({
+  const summary = await postPublicUsage<PublicUsageSummaryResponse>({
     path: "/usage/summary",
     portalAccount: params.portalAccount,
     body: params.portalAccount ? {} : { api_key: params.apiKey },
     signal: params.signal,
   });
+  rememberPortalLook(summary?.appearance);
+  return summary;
 }
 
 export async function fetchPublicLogContent(params: {

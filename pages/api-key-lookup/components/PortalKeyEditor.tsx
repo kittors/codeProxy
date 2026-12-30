@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import {
   emptyQuotaMatrix,
   portalApi,
-  quotaMatrixEquals,
+  quotaMatrixChanges,
   quotaMatrixToPatch,
   type AccessPolicyCapabilities,
   type EndUser,
@@ -63,9 +63,10 @@ export function PortalKeyEditor({
     if (!grants.keyLimits || value.templateId) {
       // 额度不归自己定，或者来自模板：只交名称和跟随哪个模板。
     } else if (policyCaps) {
-      if (!editing || !quotaMatrixEquals(value.limits, editing["quota-limits"])) {
-        body["quota-limits"] = quotaMatrixToPatch(value.limits);
-      }
+      const limits = editing
+        ? quotaMatrixChanges(value.limits, editing["quota-limits"])
+        : quotaMatrixToPatch(value.limits);
+      if (Object.keys(limits).length > 0) body["quota-limits"] = limits;
       if (!editing || JSON.stringify(value.rules) !== JSON.stringify(editing["model-rules"])) {
         body["model-rules"] = value.rules;
       }

@@ -1,0 +1,104 @@
+/*
+ * 画面跟着「门户设置 → 外观」变。排在另外两份之后引入。
+ *
+ * 和门户自己的做法一致：紧凑是整体缩小、文字补回原来的大小；文字大小只动文字；页面宽度动的是两边
+ * 留多少空。画面假装是一块宽屏幕，留得出空才看得出三种宽度的差别。
+ */
+.ps[data-look] {
+  --ps-s: 1;
+  --ps-text: 1;
+  --ps-gutter: 8em;
+  --ps-screen: 70;
+}
+.ps[data-look] .ps-in {
+  --ps-t: calc(var(--ps-text) / var(--ps-s));
+  max-width: none;
+  padding-inline: calc(var(--ps-gutter) / var(--ps-s));
+  font-size: calc(clamp(4.5px, 100cqw / var(--ps-screen), 15px) * var(--ps-s));
+}
+.ps[data-density="compact"] {
+  --ps-s: 0.84;
+}
+.ps[data-text="small"] {
+  --ps-text: 0.9;
+}
+.ps[data-text="large"] {
+  --ps-text: 1.12;
+}
+.ps[data-text="larger"] {
+  --ps-text: 1.26;
+}
+.ps[data-width="wide"] {
+  --ps-gutter: 4.4em;
+}
+.ps[data-width="full"] {
+  --ps-gutter: 1.4em;
+}
+@container (max-width: 30rem) {
+  .ps[data-look] .ps-in {
+    --ps-screen: 52;
+    padding-inline: calc(var(--ps-gutter) * 0.5 / var(--ps-s));
+  }
+}
+
+/* ── 我的 Key：表格 ── */
+
+.ps-table {
+  display: grid;
+  overflow: hidden;
+  border-radius: 1.6em;
+  background: var(--ps-paper);
+  box-shadow: var(--ps-lift);
+}
+.ps-row {
+  --hue: var(--ps-blue);
+  position: relative;
+  display: grid;
+  grid-template-columns: 1em minmax(0, 1.2fr) 5em minmax(0, 1.4fr) 4.4em;
+  align-items: center;
+  gap: 1.2em;
+  padding: 1.15em 1.5em;
+}
+.ps-row[data-hue="1"] {
+  --hue: var(--ps-violet);
+}
+.ps-row[data-hue="2"] {
+  --hue: var(--ps-teal);
+}
+.ps-row + .ps-row {
+  box-shadow: 0 max(1px, 0.1em) var(--ps-sunk) inset;
+}
+.ps-row > i {
+  width: 0.9em;
+  height: 2.8em;
+  border-radius: 99em;
+  background: var(--hue);
+}
+.ps-row > span:not(.ps-limit) {
+  display: grid;
+  justify-items: start;
+  overflow: hidden;
+}
+.ps-row b {
+  font-size: calc(1.3em * var(--ps-t, 1));
+}
+.ps-row small {
+  color: var(--ps-ink3);
+  font-size: calc(0.95em * var(--ps-t, 1));
+  white-space: nowrap;
+}
+.ps-row em {
+  font-size: calc(1.4em * var(--ps-t, 1));
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-align: right;
+}
+.ps-row > .ps-limit {
+  align-self: center;
+}
+.ps-row > .ps-tools {
+  position: relative;
+  top: auto;
+  right: auto;
+}

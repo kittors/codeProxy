@@ -248,8 +248,8 @@
 .dk-rail-count {
   grid-column: 1 / -1;
   color: var(--dk-ink3);
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
+  line-height: calc(1.25rem * var(--sn-pref-text-scale, 1));
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
@@ -265,9 +265,9 @@
   background: linear-gradient(90deg, var(--brand) 0.75rem, var(--dk-paper) 0.75rem);
   box-shadow: var(--dk-pill);
   color: var(--dk-ink);
-  font-size: 0.8125rem;
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
   font-weight: 600;
-  line-height: 1.25rem;
+  line-height: calc(1.25rem * var(--sn-pref-text-scale, 1));
   text-overflow: ellipsis;
   white-space: nowrap;
   pointer-events: none;

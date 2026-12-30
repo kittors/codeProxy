@@ -242,9 +242,9 @@
 }
 .dk-tag-name {
   overflow: hidden;
-  font-size: 1.1875rem;
+  font-size: calc(1.1875rem * var(--sn-pref-text-scale, 1));
   font-weight: 700;
-  line-height: 1.625rem;
+  line-height: calc(1.625rem * var(--sn-pref-text-scale, 1));
   letter-spacing: -0.02em;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -255,8 +255,8 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--dk-ink3);
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
+  line-height: calc(1.25rem * var(--sn-pref-text-scale, 1));
 }
 .dk-tag-acts {
   display: flex;
@@ -273,13 +273,13 @@
 }
 .dk-tag-spent dt {
   color: var(--dk-ink3);
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
+  line-height: calc(1.25rem * var(--sn-pref-text-scale, 1));
 }
 .dk-tag-spent dd {
-  font-size: 1.5rem;
+  font-size: calc(1.5rem * var(--sn-pref-text-scale, 1));
   font-weight: 700;
-  line-height: 1.875rem;
+  line-height: calc(1.875rem * var(--sn-pref-text-scale, 1));
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
@@ -299,8 +299,8 @@
 }
 .dk-tag-quota > p {
   color: var(--dk-ink3);
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
+  line-height: calc(1.25rem * var(--sn-pref-text-scale, 1));
 }
 .dk-tag-quota > .dk-tag-tpl {
   display: flex;
@@ -321,8 +321,8 @@
   gap: 0.25rem 1.25rem;
   margin-top: auto;
   color: var(--dk-ink3);
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
+  line-height: calc(1.25rem * var(--sn-pref-text-scale, 1));
 }
 .dk-tag-foot [data-tone="warn"] {
   color: var(--dk-amber-ink);
@@ -345,7 +345,7 @@
   padding: 0.0625rem 0.625rem;
   border: 2px solid currentcolor;
   border-radius: var(--sn-r-md);
-  font-size: 0.875rem;
+  font-size: calc(0.875rem * var(--sn-pref-text-scale, 1));
   font-weight: 700;
   rotate: -8deg;
 }
@@ -361,8 +361,8 @@
   border: 2px dashed var(--dk-line2);
   border-radius: var(--dk-r-card);
   color: var(--dk-ink3);
-  font-size: 0.875rem;
-  line-height: 1.375rem;
+  font-size: calc(0.875rem * var(--sn-pref-text-scale, 1));
+  line-height: calc(1.375rem * var(--sn-pref-text-scale, 1));
   text-align: left;
   transition:
     border-color 0.2s ease,
@@ -377,9 +377,9 @@
 }
 .dk-tag[data-blank] strong {
   color: var(--dk-ink);
-  font-size: 1.0625rem;
+  font-size: calc(1.0625rem * var(--sn-pref-text-scale, 1));
   font-weight: 700;
-  line-height: 1.625rem;
+  line-height: calc(1.625rem * var(--sn-pref-text-scale, 1));
 }
 .dk-tag-plus {
   display: grid;

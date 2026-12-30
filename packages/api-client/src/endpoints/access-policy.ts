@@ -198,6 +198,24 @@ export const quotaMatrixToPatch = (matrix: QuotaMatrix): QuotaMatrixPatch => ({
   tokens: { ...matrix.tokens },
 });
 
+/**
+ * 只带改动过的格子。表单开着的时候额度可能已经变了（用户刚买了套餐），把没动过的格子也交上去
+ * 会用旧值盖掉它。花费只能填整美元，买出来的上限却可能带小数（$170.55）：没动过的话表单里读成
+ * 进位后的数，不算改动。
+ */
+export const quotaMatrixChanges = (next: QuotaMatrix, prev: QuotaMatrix): QuotaMatrixPatch => {
+  const patch: QuotaMatrixPatch = {};
+  for (const metric of QUOTA_METRICS) {
+    for (const window of QUOTA_WINDOWS) {
+      const value = next[metric][window];
+      const before = prev[metric][window];
+      if (value === before || (metric === "cost" && value === Math.ceil(before))) continue;
+      patch[metric] = { ...patch[metric], [window]: value };
+    }
+  }
+  return patch;
+};
+
 const normalizeString = (value: unknown): string => String(value ?? "").trim();
 
 const normalizeStringList = (value: unknown): string[] => {

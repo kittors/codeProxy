@@ -250,8 +250,9 @@ describe("EndUserKeysModal", () => {
     mocks.listKeys.mockResolvedValue({ items: [cheap, keys[1]], capabilities: { ...FULL, billingRates: true } });
     renderModal(vi.fn(), normalizeEndUser({ ...account, pricing: { rate: 0.8 } }));
     await screen.findByText("primary");
+    // 自己设过的写自己的，没设的写跟着账号的那个。
     expect(within(rowOf("primary")).getByText("0.5x")).toBeInTheDocument();
-    expect(within(rowOf("spare")).queryByText(/x$/)).toBeNull();
+    expect(within(rowOf("spare")).getByText("0.8x")).toBeInTheDocument();
 
     await user.click(within(rowOf("spare")).getByRole("button", { name: /Edit/ }));
     const editor = await screen.findByRole("dialog", { name: /Edit/ });
@@ -262,6 +263,17 @@ describe("EndUserKeysModal", () => {
     await user.click(within(editor).getByRole("button", { name: "Save" }));
     await waitFor(() => expect(mocks.updateKey).toHaveBeenCalled());
     expect(mocks.updateKey.mock.calls[0]![2]).toMatchObject({ pricing: { rate: 1 } });
+  });
+
+  test("a key's rate in the list opens the editor right at the billing rate", async () => {
+    const user = userEvent.setup();
+    mocks.listKeys.mockResolvedValue({ items: keys, capabilities: { ...FULL, billingRates: true } });
+    renderModal();
+    await screen.findByText("primary");
+    await user.click(within(rowOf("spare")).getByRole("button", { name: /billing rate of spare/i }));
+    const editor = await screen.findByRole("dialog", { name: /Edit/ });
+    expect(within(editor).getByRole("tab", { name: /Billing rate/ })).toHaveAttribute("aria-selected", "true");
+    expect(within(editor).getByRole("textbox", { name: "Rate for all models" })).toBeInTheDocument();
   });
 
   test("an older backend has no rate section and no portal settings for a key", async () => {

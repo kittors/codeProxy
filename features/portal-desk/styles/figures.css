@@ -21,15 +21,15 @@
 }
 .dk-figures dt {
   color: var(--dk-ink2);
-  font-size: 0.875rem;
+  font-size: calc(0.875rem * var(--sn-pref-text-scale, 1));
   font-weight: 600;
-  line-height: 1.25rem;
+  line-height: calc(1.25rem * var(--sn-pref-text-scale, 1));
 }
 .dk-figures dd:not(.dk-figure-notes) {
   color: var(--dk-blue-ink);
-  font-size: 1.75rem;
+  font-size: calc(1.75rem * var(--sn-pref-text-scale, 1));
   font-weight: 750;
-  line-height: 2.375rem;
+  line-height: calc(2.375rem * var(--sn-pref-text-scale, 1));
   letter-spacing: -0.035em;
   font-variant-numeric: tabular-nums;
 }
@@ -44,7 +44,7 @@
 }
 .dk-figures dd small {
   margin-left: 0.25rem;
-  font-size: 0.875rem;
+  font-size: calc(0.875rem * var(--sn-pref-text-scale, 1));
   font-weight: 600;
   letter-spacing: 0;
 }
@@ -53,8 +53,8 @@
   flex-wrap: wrap;
   gap: 0 0.75rem;
   color: var(--dk-ink3);
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
+  line-height: calc(1.25rem * var(--sn-pref-text-scale, 1));
   font-variant-numeric: tabular-nums;
 }
 
@@ -76,7 +76,7 @@
   }
   .dk-figures dd:not(.dk-figure-notes) {
     grid-area: 1 / 2 / 3 / 3;
-    font-size: 1.5rem;
-    line-height: 2rem;
+    font-size: calc(1.5rem * var(--sn-pref-text-scale, 1));
+    line-height: calc(2rem * var(--sn-pref-text-scale, 1));
   }
 }
