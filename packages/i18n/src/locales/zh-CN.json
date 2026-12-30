@@ -9767,7 +9767,7 @@
     "open_first": "去「{{name}}」"
   },
   "portal_settings": {
-    "description": "门户有什么、长什么样、挂什么公告，都在这一页定，对所有用户生效。",
+    "description": "门户有什么、长什么样、挂什么公告，都在这一页定。登录的门户用户和拿 Key 来查的人，各有一套功能和外观。",
     "unsupported": "当前后端还没有门户设置，升级后端后再来。",
     "address": {
       "copy": "复制地址",
@@ -9781,7 +9781,7 @@
       "copy_named": "复制「{{name}}」的地址",
       "open_named": "打开「{{name}}」",
       "title": "发给用户的地址",
-      "desc": "两个地址看到的是同一个门户，区别只在用什么登录。"
+      "desc": "两个地址各有一套功能和外观，在「功能」和「外观」里分开设置。"
     },
     "notice": {
       "title": "公告",
@@ -9804,7 +9804,6 @@
       "scheduled_count": "定时 {{count}} 条"
     },
     "features_title": "门户里有什么",
-    "features_desc": "拨一下就生效。",
     "switch_saving": "正在保存…",
     "switch_saved": "已生效，用户刷新页面就能看到",
     "switch_failed": "没存上，已拨回原样：{{message}}",
@@ -9833,7 +9832,6 @@
     },
     "look": {
       "title": "门户长什么样",
-      "desc": "选了就生效，所有用户看到的都一样。",
       "saved": "已生效，开着的门户一两分钟内自己变过来",
       "failed": "没存上，已变回原样：{{message}}",
       "keys_view": {
@@ -9862,14 +9860,27 @@
         "standard": "标准",
         "wide": "加宽",
         "full": "铺满"
-      }
-    }
+      },
+      "desc_account": "登录的门户用户看到的。选了就生效。",
+      "desc_key": "拿 Key 来查的人看到的。选了就生效，不影响门户用户。"
+    },
+    "audience": {
+      "label": "正在配哪一种门户",
+      "account": "门户用户",
+      "key": "Key 查询页",
+      "still_on_key": "Key 查询页还开着这一项",
+      "still_on_account": "门户用户那边还开着这一项"
+    },
+    "features_desc_account": "用户名密码登录的人看到的。拨一下就生效。",
+    "features_desc_key": "手里只有 Key、直接拿它来查的人看到的。拨一下就生效，不影响门户用户。",
+    "exceptions_hint_key": "只想改某一把 Key，去「门户用户」里找到它，点「门户设置」。",
+    "scene_legend_key": "虚线框是拿 Key 来查的人现在看不到的"
   },
   "portal_features": {
     "group": {
       "usage": "用量页",
       "keys": "我的 Key",
-      "pages": "单独的页面",
+      "pages": "菜单里的页面",
       "figures": "自己的用量和余额"
     },
     "name": {
@@ -9886,7 +9897,8 @@
       "balance": "还有多少钱",
       "request-costs": "每次请求花了多少",
       "key-limits": "给 Key 设额度",
-      "key-templates": "Key 模板"
+      "key-templates": "Key 模板",
+      "models": "可用模型"
     },
     "desc": {
       "service-status": "每家上游现在正不正常、过去 24 小时怎么样。不带账号名、渠道名和金额。",
@@ -9902,7 +9914,8 @@
       "balance": "总额度、今天和本月的金额额度还剩多少。关掉后水箱也不写余额。",
       "request-costs": "图表、按模型的花费和请求记录里的金额。模型页的单价一直能看。",
       "key-limits": "给自己的每把 Key 设额度和按模型的规则，不能超过账号的额度。关掉后只能由管理员设。",
-      "key-templates": "把一套额度存成模板，几把 Key 一起用，改一次一起变。"
+      "key-templates": "把一套额度存成模板，几把 Key 一起用，改一次一起变。",
+      "models": "能用哪些模型、每个多少钱、按几倍算。关掉只是不给看，照样能用。"
     },
     "missing": {
       "switch": "还没开通自助充值，用户现在看不到。",
@@ -10380,7 +10393,9 @@
     "rest_editable": "点一下「单独设置」，就恢复跟随。",
     "rest_follows": "没写原因的，都跟着门户设置。",
     "change_all": "改所有人的：门户设置",
-    "change_template": "改用同一个模板的人：额度模板"
+    "change_template": "改用同一个模板的人：额度模板",
+    "key_follows_keys": "拿这把 Key 来查的人看到什么。没单独设置的，跟着 Key 查询页的设置。",
+    "change_all_keys": "改所有 Key 的：Key 查询页的设置"
   },
   "announcements": {
     "description": "写给门户用户和 Key 使用者的话，显示在他们页面的最上面。",

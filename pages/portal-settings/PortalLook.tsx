@@ -6,9 +6,13 @@ import { LookSample } from "./LookSamples";
 import type { PortalLookSettings } from "./usePortalLookSettings";
 import "./portal-look.css";
 
-const QUESTIONS = ["keys_view", "density", "text_size", "width"] as const;
+const QUESTIONS = {
+  account: ["keys_view", "density", "text_size", "width"],
+  // 查询页没有「我的 Key」那一页，不用选怎么摆。
+  key: ["density", "text_size", "width"],
+} as const;
 
-/** 「外观」：门户长什么样，四件事各选一个，选了就生效，旁边的画面当场变。 */
+/** 「外观」：长什么样，几件事各选一个，选了就生效，旁边的画面当场变。门户和 Key 查询页各选各的。 */
 export function PortalLook({
   canWrite,
   settings,
@@ -19,12 +23,12 @@ export function PortalLook({
   onChoose: (question: keyof PortalAppearance) => void;
 }) {
   const { t } = useTranslation();
-  const { look, error, choose, reload } = settings;
+  const { audience, look, error, choose, reload } = settings;
   return (
     <section>
       <SectionHeader
         title={t("portal_settings.look.title")}
-        description={t("portal_settings.look.desc")}
+        description={t(`portal_settings.look.desc_${audience}`)}
       />
       {error && !look ? (
         <Callout
@@ -41,7 +45,7 @@ export function PortalLook({
         </Callout>
       ) : (
         <div className="mt-5 grid gap-7" aria-busy={!look || undefined}>
-          {QUESTIONS.map((question) => (
+          {QUESTIONS[audience].map((question) => (
             <LookQuestion
               key={question}
               question={question}

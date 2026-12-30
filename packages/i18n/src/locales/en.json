@@ -9848,7 +9848,7 @@
     "open_first": "Go to {{name}}"
   },
   "portal_settings": {
-    "description": "What the portal has, how it looks and what notice it carries are decided here, for every user.",
+    "description": "What the portal has, how it looks and what it announces are all decided here. Portal users who sign in and people who look up a key each have their own features and appearance.",
     "unsupported": "This backend has no portal settings yet. Upgrade it first.",
     "address": {
       "copy": "Copy address",
@@ -9862,7 +9862,7 @@
       "copy_named": "Copy the address of {{name}}",
       "open_named": "Open {{name}}",
       "title": "Addresses to share",
-      "desc": "Both open the same portal. Only the way of signing in differs."
+      "desc": "Each address has its own features and appearance, set separately under \"Features\" and \"Appearance\"."
     },
     "notice": {
       "title": "Notice",
@@ -9885,7 +9885,6 @@
       "scheduled_count": "{{count}} scheduled"
     },
     "features_title": "What the portal has",
-    "features_desc": "Takes effect as soon as you flip it.",
     "switch_saving": "Saving…",
     "switch_saved": "In effect. Users see it when they reload the page",
     "switch_failed": "Not saved, so the switch is back where it was: {{message}}",
@@ -9919,7 +9918,6 @@
     },
     "look": {
       "title": "How the portal looks",
-      "desc": "Takes effect as soon as you choose, the same for every user.",
       "saved": "In effect. Portals that are open change within a minute or two",
       "failed": "Not saved, so it is back to what it was: {{message}}",
       "keys_view": {
@@ -9948,14 +9946,27 @@
         "standard": "Standard",
         "wide": "Wide",
         "full": "Full width"
-      }
-    }
+      },
+      "desc_account": "What people who sign in see. A choice takes effect at once.",
+      "desc_key": "What people who look up a key see. A choice takes effect at once and leaves portal users alone."
+    },
+    "audience": {
+      "label": "Which portal to set up",
+      "account": "Portal users",
+      "key": "Key lookup",
+      "still_on_key": "Still shown in the key lookup",
+      "still_on_account": "Still shown to portal users"
+    },
+    "features_desc_account": "What people who sign in with a username see. A switch takes effect at once.",
+    "features_desc_key": "What people who only hold a key see when they look it up. A switch takes effect at once and leaves portal users alone.",
+    "exceptions_hint_key": "To change a single key, find it under \"Portal users\" and open its \"Portal settings\".",
+    "scene_legend_key": "Dashed boxes are what people who look up a key cannot see now"
   },
   "portal_features": {
     "group": {
       "usage": "Usage page",
       "keys": "My keys",
-      "pages": "Pages of their own",
+      "pages": "Pages in the menu",
       "figures": "Their own use and balance"
     },
     "name": {
@@ -9972,7 +9983,8 @@
       "balance": "How much money is left",
       "request-costs": "What each request cost",
       "key-limits": "Set limits on their keys",
-      "key-templates": "Key templates"
+      "key-templates": "Key templates",
+      "models": "Available models"
     },
     "desc": {
       "service-status": "Whether each upstream works now and how the last 24 hours went. No account names, channel names or amounts.",
@@ -9988,7 +10000,8 @@
       "balance": "What is left of the total budget and of the daily and monthly ones. When off, the tank shows no balance either.",
       "request-costs": "Amounts in the charts, by model and in the request log. Prices on the models page stay visible.",
       "key-limits": "Set limits and per-model rules on each of their keys, within the account's own. When off, only an administrator can.",
-      "key-templates": "Save a set of limits as a template that several keys share and follow."
+      "key-templates": "Save a set of limits as a template that several keys share and follow.",
+      "models": "Which models can be used, what each costs and at which rate. Turning it off only hides the page; the models keep working."
     },
     "missing": {
       "switch": "Self-service payment is not turned on yet, so nobody sees it.",
@@ -10471,7 +10484,9 @@
     "rest_editable": "Click “Set here” to follow along again.",
     "rest_follows": "Where no reason is given, the portal settings decide.",
     "change_all": "Change it for everybody: Portal Settings",
-    "change_template": "Change it for people on the same template: Quota Templates"
+    "change_template": "Change it for people on the same template: Quota Templates",
+    "key_follows_keys": "What people who look up this key see. Whatever is not set here follows the key lookup settings.",
+    "change_all_keys": "Change it for all keys: key lookup settings"
   },
   "announcements": {
     "description": "What you tell portal users and key holders, shown at the top of their page.",
