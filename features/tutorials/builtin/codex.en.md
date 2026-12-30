@@ -1,6 +1,6 @@
 # Codex on its own
 
-Nothing else to install: you change one configuration file. Good if you only use Codex and rarely switch models.
+Nothing else to install: you change one configuration file. When the models you can use change, you fetch the list again yourself.
 
 ---
 
@@ -38,24 +38,46 @@ npm install -g @openai/codex
 ```
 :::
 
-## Open the configuration file
+## Fetch the list of models
 
-It is called `config.toml` and lives in the `.codex` folder of your home directory. These commands create it if it is not there yet.
+This saves the models you can use to a file, so that Codex knows what it can offer. The command already contains your address and key. If it prints nothing, it worked.
 
 ::: tabs
 == macOS
 ```bash
-mkdir -p ~/.codex && touch ~/.codex/config.toml && open -e ~/.codex/config.toml
+mkdir -p ~/.codex && curl -fsSL "{{base_url}}/codex/model-catalog" -H "Authorization: Bearer {{key}}" -o ~/.codex/relay-models.json
 ```
 == Windows
-Run this in PowerShell and answer Yes if it offers to create the file:
+Run this in PowerShell:
 
 ```powershell
-mkdir -Force "$env:USERPROFILE\.codex" | Out-Null; notepad "$env:USERPROFILE\.codex\config.toml"
+mkdir -Force "$env:USERPROFILE\.codex" | Out-Null
+Invoke-WebRequest -UseBasicParsing "{{base_url}}/codex/model-catalog" -Headers @{Authorization="Bearer {{key}}"} -OutFile "$env:USERPROFILE\.codex\relay-models.json"
 ```
 == Linux
 ```bash
-mkdir -p ~/.codex && nano ~/.codex/config.toml
+mkdir -p ~/.codex && curl -fsSL "{{base_url}}/codex/model-catalog" -H "Authorization: Bearer {{key}}" -o ~/.codex/relay-models.json
+```
+:::
+
+## Open the configuration file
+
+It is called `config.toml` and lives in the same `.codex` folder as the list.
+
+::: tabs
+== macOS
+```bash
+touch ~/.codex/config.toml && open -e ~/.codex/config.toml
+```
+== Windows
+Answer Yes if it offers to create the file:
+
+```powershell
+notepad "$env:USERPROFILE\.codex\config.toml"
+```
+== Linux
+```bash
+nano ~/.codex/config.toml
 ```
 :::
 
@@ -66,16 +88,19 @@ The address, the key and the model are already filled in for you. Copy it with t
 ```toml config.toml
 model_provider = "relay"
 model = "{{model}}"
+model_catalog_json = "relay-models.json"
 
 [model_providers.relay]
 name = "{{site_name}}"
 base_url = "{{base_url}}"
 wire_api = "responses"
 experimental_bearer_token = "{{key}}"
+# Stay connected and send only what is new each turn, so long chats stay fast
+supports_websockets = true
 ```
 
 > [!NOTE] Is there something in the file already?
-> The first two lines belong at the very top, before any `[section]`. If `model` or `model_provider` is already there, change its value instead of adding a second one. Put the `[model_providers.relay]` part at the end.
+> The first three lines belong at the very top, before any `[section]`. If one of them is already there, change its value instead of adding a second one. Put the `[model_providers.relay]` part at the end.
 
 > [!WARNING] This file holds your key
 > Do not send it to anyone or commit it to a repository.
@@ -86,9 +111,9 @@ Codex reads its settings only when it starts, so quit it completely first.
 
 ::: tabs
 == Desktop app
-The name you entered at the bottom left and the model at the bottom right mean it is connected. You do not need to sign in to ChatGPT.
+The name you entered at the bottom left means it is connected. You do not need to sign in to ChatGPT. Press the model name at the bottom right to see every model you can use.
 
-![The name at the bottom left, the model at the bottom right](builtin:direct-app)
+![Your name for it at the bottom left, the models at the bottom right](builtin:direct-app)
 == Command line
 Go to your project folder, run `codex` and say what you want:
 
@@ -98,18 +123,16 @@ codex
 ```
 
 ![It reads the code, edits the files and runs the tests](builtin:direct-cli)
+
+Type `/model` to change the model:
+
+![/model lists the models you can use](builtin:direct-models)
 :::
-
-## Change the model
-
-`/model` and the menu in the app show the list that comes with Codex, which is not the list of models you can use. To change it, copy a name from Models on this site, put it in the `model` line of the file and open Codex again.
-
-If you switch often, "Codex through magpie" saves you the trouble: there you pick models inside Codex.
 
 ## If something goes wrong
 
+**A new model is missing, or one you pick does not work.** The list is a copy from when you saved it. Run the command in step 2 again, then open Codex again.
+
 **It says 401 or that the key is invalid.** Check that the `experimental_bearer_token` line is complete and has both quotation marks.
 
-**It says the model does not exist.** Your key cannot use that model. Take one from Models on this site.
-
-**You want your own ChatGPT account back.** Remove the `model_provider` and `model` lines, save the file and open Codex again.
+**You want your own ChatGPT account back.** Remove the first three lines, save the file and open Codex again.
