@@ -26,7 +26,7 @@ export function RateWeek({ rate, schedule }: { rate: number; schedule: readonly 
             <span className={cn("w-6 text-right", day === now.day && "font-semibold text-sn-label")}>
               {t(`billing_rate.day_short.${day}`)}
             </span>
-            <div className="relative flex h-4 gap-px overflow-hidden rounded-[5px]">
+            <div className="relative flex h-4 gap-px overflow-hidden rounded-sm">
               {daySegments(rate, schedule, day).map((segment) => (
                 <span
                   key={segment.from}
