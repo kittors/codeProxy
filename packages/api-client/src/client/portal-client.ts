@@ -281,6 +281,16 @@ export class PortalApiClient {
     return this.accessToken;
   }
 
+  /**
+   * 给不走 request() 的请求用（/v1/models 的 X-Portal-Token）：快过期就先换一张新的。那个接口只把
+   * 失效的凭证当成没带，不会回 401，等不到失败了再换。没登录是空串。
+   */
+  async freshAccessToken(): Promise<string> {
+    const saved = this.accessToken ? readPortalAuth() : this.loadFromStorage();
+    if (saved && saved.expiresAt <= Date.now() + 30_000) await this.tryRefresh();
+    return this.accessToken;
+  }
+
   private url(path: string): string {
     const base = this.apiBase || detectApiBaseFromLocation();
     const p = path.startsWith("/") ? path : `/${path}`;

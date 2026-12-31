@@ -10,7 +10,13 @@ import {
   type EndUserAPIKey,
   type EndUserAPIKeyMutationBody,
 } from "@code-proxy/api-client";
-import { KeyPolicyModal, formatAccessPolicyError, type KeyPolicyValue, type ModelOption } from "@features/access-policy";
+import {
+  KeyPolicyModal,
+  formatAccessPolicyError,
+  samePricing,
+  type KeyPolicyValue,
+  type ModelOption,
+} from "@features/access-policy";
 import { formatQuotaValidationError } from "@features/period-spending";
 import { useKeyTemplates } from "../keys/useKeyTemplates";
 import type { PortalGrants } from "../portalGrants";
@@ -21,6 +27,7 @@ export type PortalKeyEditorState = { mode: "create" } | { mode: "edit"; key: End
 /**
  * 门户里新建 / 编辑自己的 Key：名称、子额度矩阵与 Key 自己的按模型规则（后端支持时）。
  * 子额度每格不能超过账号同一格；账号的额度与路由由管理员在账号或模板上配置。
+ * 后端支持时还能给这把 Key 定计费倍率，从原价算起，和账号自己的倍率无关。
  *
  * 管理员不让自己设额度的账号只能填名称；开放了 Key 模板的，可以让 Key 跟随一个模板。
  */
@@ -61,7 +68,7 @@ export function PortalKeyEditor({
     const followed = editing?.template_id ?? "";
     if (value.templateId !== undefined && value.templateId !== followed) body.template_id = value.templateId;
     if (!grants.keyLimits || value.templateId) {
-      // 额度不归自己定，或者来自模板：只交名称和跟随哪个模板。
+      // 额度不归自己定，或者来自模板：只交名称和跟随哪个模板。倍率也一样。
     } else if (policyCaps) {
       const limits = editing
         ? quotaMatrixChanges(value.limits, editing["quota-limits"])
@@ -70,6 +77,7 @@ export function PortalKeyEditor({
       if (!editing || JSON.stringify(value.rules) !== JSON.stringify(editing["model-rules"])) {
         body["model-rules"] = value.rules;
       }
+      if (value.pricing && !samePricing(value.pricing, editing?.pricing)) body.pricing = value.pricing;
     } else {
       body["daily-spending-limit"] = value.limits.cost.day;
       body["period-spending-limits"] = {
@@ -128,11 +136,13 @@ export function PortalKeyEditor({
               name: editing.name,
               limits: editing["quota-limits"],
               rules: editing["model-rules"],
+              pricing: editing.pricing,
               templateId: editing.template_id,
             }
           : undefined
       }
       templates={templates}
+      ownRates={capabilities.ownedKeyRates}
       ceiling={account?.["quota-limits"] ?? emptyQuotaMatrix()}
       allowedModels={account?.["allowed-models"]}
       capabilities={{ accessPolicy: policyCaps, modelFallback: capabilities.modelFallback }}

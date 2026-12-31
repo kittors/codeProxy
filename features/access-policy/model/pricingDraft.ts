@@ -158,9 +158,12 @@ const windowIssues = (windows: readonly RateWindowDraft[], prefix: string): Poli
   return issues;
 };
 
-export const validatePricingDraft = (draft: PricingDraft): PolicyIssues => {
+/** rateRequired：所有模型的倍率一定要填，没有上一层可以跟随（OwnRateEditor）。 */
+export const validatePricingDraft = (draft: PricingDraft, { rateRequired = false } = {}): PolicyIssues => {
   const issues: PolicyIssues = windowIssues(draft.windows, "pricing");
-  if (draft.rate.trim() ? parseRate(draft.rate) === null : draft.windows.length > 0) issues["pricing.rate"] = RATE_ISSUE;
+  if (draft.rate.trim() ? parseRate(draft.rate) === null : rateRequired || draft.windows.length > 0) {
+    issues["pricing.rate"] = RATE_ISSUE;
+  }
   if (draft.rates.length > MAX_MODEL_RATES) {
     issues.pricing = { key: "billing_rate.issue_too_many", params: { max: MAX_MODEL_RATES } };
   }

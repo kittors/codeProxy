@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { EndUserAPIKey } from "@code-proxy/api-client";
 import { Button } from "@code-proxy/ui";
 import { Pencil } from "@code-proxy/ui/icons";
+import { RateTag } from "@features/access-policy";
 import { formatQuotaUsdAmount } from "@features/period-spending";
 import { paletteTint } from "@features/portal-desk";
 import { useKeyFacts } from "../keys/useKeyFacts";
@@ -15,7 +16,7 @@ import "../styles/key-tag.css";
 
 /**
  * 一把 Key 一张钥匙牌：彩色挂头上打个孔，穿一圈织带。用户是按「哪台电脑、哪个工具」认它的，所以名字
- * 最醒目，挂头的颜色也按 Key 固定；往下是花了多少和子额度。停用的整张褪色，盖一个「已停用」的戳。
+ * 最醒目，挂头的颜色也按 Key 固定，单独定过倍率的跟在名字后面；往下是花了多少和子额度。停用的整张褪色，盖一个「已停用」的戳。
  */
 export function KeyTag({
   row,
@@ -49,7 +50,7 @@ export function KeyTag({
 }) {
   const { t } = useTranslation();
   const uid = useId();
-  const { expiry, created, resettable, noLimit } = useKeyFacts(row, accessPolicy);
+  const { expiry, created, resettable, noLimit, ownRate, chargedToday, chargedTotal } = useKeyFacts(row, accessPolicy);
   const showsToday = figures.today || figures.balance;
 
   return (
@@ -69,9 +70,12 @@ export function KeyTag({
         <span className="dk-tag-hole" aria-hidden="true" />
         <div className="dk-tag-head">
           <div className="min-w-0">
-            <p role="heading" aria-level={4} className="dk-tag-name" title={row.name}>
-              {row.name || t("api_keys_page.unnamed")}
-            </p>
+            <div className="dk-tag-title">
+              <p role="heading" aria-level={4} className="dk-tag-name" title={row.name}>
+                {row.name || t("api_keys_page.unnamed")}
+              </p>
+              {ownRate ? <RateTag pricing={ownRate} explicit /> : null}
+            </div>
             <code>{row.key_masked || row.id}</code>
           </div>
           {manageable ? (
@@ -103,11 +107,13 @@ export function KeyTag({
             <div>
               <dt>{t("portal_desk.keys.today")}</dt>
               <dd>{formatQuotaUsdAmount(row["daily-spending-used"])}</dd>
+              {chargedToday ? <dd data-charged="">{chargedToday}</dd> : null}
             </div>
             {figures.balance ? (
               <div>
                 <dt>{t("portal_desk.keys.total")}</dt>
                 <dd>{formatQuotaUsdAmount(row["lifetime-spending-used"])}</dd>
+                {chargedTotal ? <dd data-charged="">{chargedTotal}</dd> : null}
               </div>
             ) : null}
           </dl>

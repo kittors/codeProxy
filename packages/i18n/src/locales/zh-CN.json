@@ -9916,7 +9916,7 @@
       "requests-left": "次数和 Token 的限额还剩多少、什么时候恢复。",
       "balance": "总额度、今天和本月的金额额度还剩多少。关掉后水箱也不写余额。",
       "request-costs": "图表、按模型的花费和请求记录里的金额。模型页的单价一直能看。",
-      "key-limits": "给自己的每把 Key 设额度和按模型的规则，不能超过账号的额度。关掉后只能由管理员设。",
+      "key-limits": "给自己的每把 Key 设额度、倍率和按模型的规则。额度不能超过账号的；倍率只影响这把 Key 自己记多少，账号照原来的扣。关掉后只能由管理员设。",
       "key-templates": "把一套额度存成模板，几把 Key 一起用，改一次一起变。",
       "models": "能用哪些模型、每个多少钱、按几倍算。关掉只是不给看，照样能用。",
       "setup-guide": "怎么在自己电脑上用起来，图文一步步教，命令已经填好他的 Key。"
@@ -10286,7 +10286,8 @@
       "need_key": "先要有一把 Key",
       "need_key_hint": "模型列表按 Key 查询。用量和请求记录不受影响。",
       "go_keys": "去新建",
-      "rate_next": "{{time}} 起 {{rate}} 倍"
+      "rate_next": "{{time}} 起 {{rate}} 倍",
+      "hint_account": "价格按每百万 Token 计，已经按你账号的倍率算好。点模型名就能复制。"
     },
     "figures": {
       "today-usage": "今天用了",
@@ -10421,7 +10422,9 @@
     "issue_time": "请填 09:00 这样的时间",
     "issue_no_length": "开始和结束不能一样",
     "issue_overlap": "和第 {{index}} 段重叠了",
-    "issue_unknown_group": "不认得这一类模型，请从列表里选"
+    "issue_unknown_group": "不认得这一类模型，请从列表里选",
+    "owner_rate": "用户定 {{rate}}",
+    "owner_hint": "用户自己给这把 Key 定的倍率，从原价算起。只影响这把 Key 自己的额度，和拿它的人看到的金额；账号额度仍按你设的倍率扣。"
   },
   "portal_subject": {
     "title": "{{name}} 的门户设置",
@@ -10538,7 +10541,7 @@
   },
   "key_templates": {
     "title": "Key 模板",
-    "desc": "几把 Key 用同一套额度和规则，改一次一起变。",
+    "desc": "几把 Key 共用一套设置，改一次一起变。",
     "create": "新建模板",
     "edit": "编辑模板",
     "name": "模板名称",
@@ -10546,8 +10549,8 @@
     "name_placeholder": "例如：实习生",
     "limits_desc": "跟着它的每把 Key 各用这么多，每格不能超过账号同一格；留空表示只受账号额度约束。",
     "rules_desc": "给某些模型单独设的额度，每把 Key 各算各的。",
-    "choose": "额度怎么定",
-    "choose_hint": "跟随模板的 Key，额度和规则都由模板定，模板改了它也跟着变。",
+    "choose": "用哪套设置",
+    "choose_hint": "跟随模板的 Key，设置都由模板定，模板改了它也跟着变。",
     "own": "单独设置",
     "own_hint": "只给这一把 Key 设",
     "follows": "跟随模板「{{name}}」",
@@ -10568,10 +10571,25 @@
     "deleted": "模板已删除",
     "delete_named": "删除模板「{{name}}」",
     "delete_title": "删除模板",
-    "delete_desc": "跟随它的 Key 保留现在的额度，以后各改各的。",
+    "delete_desc": "跟随它的 Key 保留现在的设置，以后各改各的。",
     "error_name": "已经有同名的模板。",
     "error_limit": "模板数量已经到上限。",
     "error_conflict": "模板刚在别处改过。再点一次保存，会用这里的内容覆盖。"
+  },
+  "key_rate": {
+    "desc": "拿这把 Key 的人看到多少花费、从这把 Key 的额度里扣多少，都按倍率算。",
+    "template_desc": "跟随它的每把 Key 都按这个倍率记花费、扣自己的额度。",
+    "choose": "倍率怎么定",
+    "same": "跟账号一样",
+    "same_hint": "账号记多少，Key 就记多少。",
+    "own": "单独定",
+    "own_hint": "从原价算起，和账号的倍率无关。",
+    "example_price": "原价",
+    "example_this_key": "这把 Key 记",
+    "example_each_key": "每把 Key 记",
+    "rate_hint": "1 倍就是原价，0.8 倍就是打八折。",
+    "note": "你的账号额度不受影响，仍按账号自己的倍率扣。改了只影响之后的请求。",
+    "account_charged": "账号实扣 {{amount}}"
   },
   "tutorials": {
     "copy": "复制",

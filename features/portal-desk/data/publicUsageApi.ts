@@ -293,10 +293,18 @@ export const fetchPublicTutorials = (params: {
 export const publicTutorialImageUrl = (id: string): string =>
   `${detectApiBaseFromLocation()}${MANAGEMENT_API_PREFIX}/public/tutorial-images/${encodeURIComponent(id)}`;
 
-export async function fetchAvailableModels(apiKey: string): Promise<PublicModelItem[]> {
+/**
+ * 一把 Key 能用的模型和价格。价格按这把 Key 的倍率算；portalAccount 是登录了的主人在看，按他账号的
+ * 倍率算（后端声明 owned-key-rates 才能带）。
+ */
+export async function fetchAvailableModels(
+  apiKey: string,
+  { portalAccount = false }: { portalAccount?: boolean } = {},
+): Promise<PublicModelItem[]> {
   const base = detectApiBaseFromLocation();
+  const token = portalAccount ? await portalClient.freshAccessToken() : "";
   const resp = await fetch(`${base}/v1/models`, {
-    headers: { Authorization: `Bearer ${apiKey.trim()}` },
+    headers: { Authorization: `Bearer ${apiKey.trim()}`, ...(token ? { "X-Portal-Token": token } : {}) },
   });
   if (!resp.ok) {
     const text = await resp.text().catch(() => "");

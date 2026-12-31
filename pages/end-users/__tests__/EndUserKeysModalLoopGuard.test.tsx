@@ -28,6 +28,7 @@ const FULL: AccessPolicyCapabilities = {
   billingRates: false,
   portalSubjects: false,
   quotaGrants: false,
+  ownedKeyRates: false,
 };
 
 const mocks = vi.hoisted(() => ({

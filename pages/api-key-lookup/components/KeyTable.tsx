@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import type { EndUserAPIKey } from "@code-proxy/api-client";
 import { Pencil } from "@code-proxy/ui/icons";
+import { RateTag } from "@features/access-policy";
 import { formatQuotaUsdAmount } from "@features/period-spending";
 import { paletteTint } from "@features/portal-desk";
 import { useKeyFacts } from "../keys/useKeyFacts";
@@ -100,7 +101,7 @@ function KeyRow({
   onDelete,
 }: Omit<KeyTableProps, "keys"> & { row: EndUserAPIKey; showsToday: boolean; deletable: boolean }) {
   const { t } = useTranslation();
-  const { expiry, created, resettable, noLimit } = useKeyFacts(row, accessPolicy);
+  const { expiry, created, resettable, noLimit, ownRate, chargedToday, chargedTotal } = useKeyFacts(row, accessPolicy);
   const edit = t(limitable ? "api_keys_page.edit_key_quota" : "portal_desk.keys.rename");
   return (
     <div
@@ -116,6 +117,7 @@ function KeyRow({
         <div className="min-w-0">
           <p>
             <strong title={row.name}>{row.name || t("api_keys_page.unnamed")}</strong>
+            {ownRate ? <RateTag pricing={ownRate} explicit /> : null}
             {row.disabled ? <span className="dk-kt-off">{t("common.disabled")}</span> : null}
           </p>
           <code>{row.key_masked || row.id}</code>
@@ -125,12 +127,14 @@ function KeyRow({
         <div role="cell" className="dk-kt-num">
           <small aria-hidden="true">{t("portal_desk.keys.today")}</small>
           {formatQuotaUsdAmount(row["daily-spending-used"])}
+          {chargedToday ? <span>{chargedToday}</span> : null}
         </div>
       ) : null}
       {figures.balance ? (
         <div role="cell" className="dk-kt-num">
           <small aria-hidden="true">{t("portal_desk.keys.total")}</small>
           {formatQuotaUsdAmount(row["lifetime-spending-used"])}
+          {chargedTotal ? <span>{chargedTotal}</span> : null}
         </div>
       ) : null}
       <div role="cell" className="dk-kt-quota">
