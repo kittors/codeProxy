@@ -6083,6 +6083,7 @@
         "exhausted": "没有别的账号能接。",
         "not_retried_pinned": "没有换号重试：这个请求绑定在该账号上。",
         "not_retried_request": "没有换号重试：上游拒绝的是请求本身。",
+        "not_retried_gateway": "没有换号重试：请求被网关拦下，没有发往上游。",
         "member": "请求换到了 {{name}} 的第 {{member}} 个成员（共 {{members}} 个）：{{route}}。"
       },
       "exhausted_detail": {
@@ -6092,6 +6093,7 @@
       "cause": {
         "request_invalid": "请求无效被拒",
         "content_policy": "被内容策略拦截",
+        "content_unsupported": "模型收不了请求里的内容",
         "upstream_content_refusal": "上游以内容安全为由拒绝",
         "first_token_timeout": "首 token 超时",
         "stream_incomplete": "流没有正常结束",
@@ -6182,6 +6184,7 @@
       "content_moderation": "内容审核拦截了请求",
       "access_frozen": "这个账号对该上游的使用权限已冻结",
       "session_safety_blocked": "会话因连续安全拦截已暂停重试",
+      "unsupported_content": "这个模型收不了请求里的内容",
       "virtual_model": "虚拟模型没有成员能接这个请求",
       "context_length": "对话超出了模型的上下文窗口",
       "no_account": "没有账号能接这个请求",
@@ -6219,6 +6222,7 @@
       "content_moderation": "请求没有发往上游。确属误判时，到内容审核设置里调整规则。",
       "access_frozen": "请求没有发往上游。冻结原因与解冻在「门户用户」页。",
       "session_safety_blocked": "请求在网关本地被拦截，没有发往上游。请引导用户在客户端新建会话后重新提问，原会话会在冷却后自动解除限制。",
+      "unsupported_content": "请求没有发往上游，也不算这个账号的失败。错误摘要写明了是哪条消息里的什么内容：换用能接收它的模型，或去掉它再试。",
       "virtual_model": "检查成员的模型，以及这个 Key 能用的渠道分组。",
       "context_length": "换账号也一样会失败：压缩对话或新开会话后再试。",
       "no_account": "账号恢复后新请求会自动接上；等不了时，到账号页对冷却中的模型用「立即重试模型」。",

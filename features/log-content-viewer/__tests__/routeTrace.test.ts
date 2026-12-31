@@ -164,10 +164,16 @@ describe("routeTraceVerdict", () => {
     });
     // An upstream's safety refusal is the sender's content, not the account: another account would
     // refuse it the same way, and the scheduler does not try one.
-    for (const cause of ["request_invalid", "content_policy", "upstream_content_refusal"]) {
+    for (const cause of ["request_invalid", "upstream_content_refusal"]) {
       expect(
         routeTraceVerdict(trace({ steps: [{ ...failedOnA, status: 400, cause }] })).next,
       ).toEqual({ kind: "not_retried", why: "request" });
+    }
+    // The gateway's own refusals never reached an upstream, so none may be blamed for them.
+    for (const cause of ["content_policy", "content_unsupported"]) {
+      expect(
+        routeTraceVerdict(trace({ steps: [{ ...failedOnA, status: 400, cause }] })).next,
+      ).toEqual({ kind: "not_retried", why: "gateway" });
     }
     // A failure the scheduler simply did not follow up names no reason it cannot know.
     expect(routeTraceVerdict(trace({ steps: [failedOnA] }))).toMatchObject({

@@ -5899,6 +5899,7 @@
         "exhausted": "No other account could take the request.",
         "not_retried_pinned": "It was not tried on another account: the request is bound to this one.",
         "not_retried_request": "It was not tried on another account: the upstream refused the request itself.",
+        "not_retried_gateway": "It was not tried on another account: the gateway stopped the request before it reached the upstream.",
         "member": "The request moved on to member {{member}} of {{members}} of {{name}}: {{route}}."
       },
       "exhausted_detail": {
@@ -5908,6 +5909,7 @@
       "cause": {
         "request_invalid": "Request rejected as invalid",
         "content_policy": "Blocked by content policy",
+        "content_unsupported": "The model cannot receive content in the request",
         "upstream_content_refusal": "Refused by the upstream for content safety",
         "first_token_timeout": "No first token in time",
         "stream_incomplete": "Stream ended before completing",
@@ -6001,6 +6003,7 @@
       "content_moderation": "Content moderation blocked the request",
       "access_frozen": "Access to this upstream is frozen for this account",
       "session_safety_blocked": "Session paused after repeated safety blocks",
+      "unsupported_content": "This model cannot receive content in the request",
       "virtual_model": "No member of the virtual model could take the request",
       "context_length": "The conversation is longer than the model's context window",
       "no_account": "No account could take the request",
@@ -6038,6 +6041,7 @@
       "content_moderation": "The request was not sent upstream. If it should pass, adjust the rules in the content moderation settings.",
       "access_frozen": "The request was not sent upstream. The reason for the freeze, and how to lift it, are on the Portal Users page.",
       "session_safety_blocked": "The gateway stopped this request locally without calling upstream. Ask the user to start a new session to continue; the old session resets automatically after cooldown.",
+      "unsupported_content": "The request was not sent upstream and does not count against the account. The error names the message and the content: switch to a model that accepts it, or remove it and try again.",
       "virtual_model": "Check the members' models and the channel groups this key may use.",
       "context_length": "Another account would fail the same way: compact the conversation or start a new one, then try again.",
       "no_account": "New requests go through once an account recovers. If that is too long, use “Retry a model now” on the cooling account in the accounts page.",

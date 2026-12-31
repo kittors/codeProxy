@@ -330,6 +330,62 @@ describe("ErrorDetailModal", () => {
       expect(screen.getByText("上游 API 错误响应")).toBeInTheDocument();
     });
 
+    // What the gateway stores when it will not send a recording to a model that cannot hear one. It
+    // used to be filed as the upstream's error and shown as the upstream refusing the request.
+    const unsupportedContent = {
+      output:
+        '{"error":{"code":"unsupported_content","message":"unsupported content part \\"input_audio\\" in message 2: the gateway did not send this request, because the model\'s upstream (claude) cannot receive it","type":"invalid_request_error"}}',
+      details: {
+        diagnostic: {
+          response: {
+            status: 400,
+            error_code: "unsupported_content",
+            error_type: "invalid_request_error",
+          },
+          route_trace: {
+            steps: [
+              {
+                kind: "attempt",
+                at: at(0),
+                attempt: 1,
+                auth_id: "a",
+                auth_label: "acc-a",
+                outcome: "failed",
+                status: 400,
+                cause: "content_unsupported",
+              },
+            ],
+          },
+        },
+      },
+    };
+
+    test("content the model cannot receive is the gateway's own refusal, not the upstream's", async () => {
+      await i18n.changeLanguage("zh-CN");
+      renderFor(61008, unsupportedContent.output, unsupportedContent.details);
+
+      expect(await screen.findByText("这个模型收不了请求里的内容")).toBeInTheDocument();
+      expect(screen.queryByText("上游拒绝了这个请求")).not.toBeInTheDocument();
+      expect(screen.getByText(/^unsupported content part "input_audio" in message 2/)).toBeInTheDocument();
+      const next = await screen.findByRole("region", { name: "接下来会怎样" });
+      expect(next).toHaveTextContent("没有换号重试：请求被网关拦下，没有发往上游。");
+      expect(next).toHaveTextContent("也不算这个账号的失败");
+      expect(next).not.toHaveTextContent("上游拒绝的是请求本身");
+      expect(screen.getByText("网关的错误响应")).toBeInTheDocument();
+      expect(screen.queryByText("上游 API 错误响应")).not.toBeInTheDocument();
+    });
+
+    test.each([
+      ["en", "This model cannot receive content in the request", "the gateway stopped the request"],
+      ["ru", "Эта модель не принимает содержимое запроса", "шлюз остановил запрос"],
+    ])("says so in %s", async (language, label, next) => {
+      await i18n.changeLanguage(language);
+      renderFor(61009, unsupportedContent.output, unsupportedContent.details);
+
+      expect(await screen.findByText(label)).toBeInTheDocument();
+      expect(await screen.findByText(new RegExp(next))).toBeInTheDocument();
+    });
+
     test("a request stopped by a freeze is the gateway's own 403, not an upstream asking for payment", async () => {
       await i18n.changeLanguage("zh-CN");
       renderFor(
