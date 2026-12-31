@@ -208,7 +208,7 @@ describe("PortalKeyEditor", () => {
     const user = userEvent.setup();
     editor({ mode: "edit", key: laptop }, { keyTemplates: true });
     await waitFor(() => expect(screen.getByRole("radio", { name: /Interns/ })).toBeChecked());
-    await user.click(screen.getByRole("radio", { name: /Its own limits/ }));
+    await user.click(screen.getByRole("radio", { name: /Its own settings/ }));
     expect(screen.getByRole("tab", { name: /Quota/ })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(mocks.updateKey).toHaveBeenCalledWith("k1", { template_id: "" }));

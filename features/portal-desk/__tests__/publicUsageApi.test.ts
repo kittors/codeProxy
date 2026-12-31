@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { portalClient } from "@code-proxy/api-client";
-import { fetchPublicChartData, normalizePublicModelItem } from "../data/publicUsageApi";
+import { fetchAvailableModels, fetchPublicChartData, normalizePublicModelItem } from "../data/publicUsageApi";
 
 describe("normalizePublicModelItem", () => {
   test("maps description and pricing fields from /v1/models payload", () => {
@@ -87,5 +87,47 @@ describe("public usage subject", () => {
     expect(url).toBe("http://relay.test/v0/management/public/usage/chart-data");
     expect(new Headers(init.headers).get("Authorization")).toBe("Bearer cpt_account_token");
     expect(JSON.parse(String(init.body))).toEqual({ days: 7 });
+  });
+});
+
+describe("the prices of the models a key may use", () => {
+  afterEach(() => {
+    portalClient.clearSession();
+    vi.unstubAllGlobals();
+  });
+  const session = (expiresAt: number) =>
+    portalClient.setSession({ apiBase: "http://relay.test", accessToken: "cpt_old", refreshToken: "cpr_1", remember: false, expiresAt });
+  const answers = () => {
+    const fetchMock = vi.fn(async (url: string) =>
+      String(url).endsWith("/auth/refresh")
+        ? new Response(JSON.stringify({ access_token: "cpt_new", expires_at: new Date(Date.now() + 3_600_000).toISOString() }))
+        : new Response(JSON.stringify({ data: [{ id: "gpt-5.4" }] })),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    return () => {
+      const asked = fetchMock.mock.calls as unknown as [string, RequestInit][];
+      return new Headers(asked.find(([url]) => url.endsWith("/v1/models"))![1].headers);
+    };
+  };
+
+  test("are the key's own unless its owner is looking", async () => {
+    session(Date.now() + 600_000);
+    const headers = answers();
+    await fetchAvailableModels("sk-one");
+    expect(headers().get("Authorization")).toBe("Bearer sk-one");
+    expect(headers().has("X-Portal-Token")).toBe(false);
+  });
+
+  test("are the account's for the owner, whose token is renewed first when it has run out", async () => {
+    session(Date.now() + 600_000);
+    let headers = answers();
+    await fetchAvailableModels("sk-one", { portalAccount: true });
+    expect(headers().get("Authorization")).toBe("Bearer sk-one");
+    expect(headers().get("X-Portal-Token")).toBe("cpt_old");
+
+    session(Date.now() - 1000);
+    headers = answers();
+    await fetchAvailableModels("sk-one", { portalAccount: true });
+    expect(headers().get("X-Portal-Token")).toBe("cpt_new");
   });
 });

@@ -2,6 +2,7 @@ import { act, render, renderHook, screen, waitFor, within } from "@testing-libra
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import i18n from "@code-proxy/i18n";
+import { portalClient } from "@code-proxy/api-client";
 import { ThemeProvider, ToastProvider } from "@code-proxy/ui";
 import { emptyModelPricing } from "@features/model-availability";
 import type { PublicModelItem } from "@features/portal-desk/data/publicUsageApi";
@@ -149,6 +150,23 @@ describe("usePublicModels", () => {
     rerender({ key: "sk-two", open: true });
     expect(result.current.models).toHaveLength(0);
     await waitFor(() => expect(result.current.models[0]?.id).toBe("gpt-two"));
+  });
+
+  test("the owner's prices and the key's own are asked for and kept apart", async () => {
+    portalClient.setSession({ apiBase: "http://relay.test", accessToken: "cpt_1", refreshToken: "", remember: false, expiresAt: Date.now() + 600_000 });
+    const asked = vi.spyOn(globalThis, "fetch").mockImplementation(async (_url, init) =>
+      answer(new Headers(init?.headers).has("X-Portal-Token") ? "at-account-rate" : "at-key-rate"),
+    );
+    const { result, rerender } = renderHook(({ forAccount }) => usePublicModels("sk-four", true, forAccount), {
+      initialProps: { forAccount: false },
+    });
+    await waitFor(() => expect(result.current.models[0]?.id).toBe("at-key-rate"));
+    rerender({ forAccount: true });
+    // 换成账号的价格时，不能先拿这把 Key 的顶着。
+    expect(result.current.models).toHaveLength(0);
+    await waitFor(() => expect(result.current.models[0]?.id).toBe("at-account-rate"));
+    expect(new Headers(asked.mock.calls.at(-1)![1]?.headers).get("Authorization")).toBe("Bearer sk-four");
+    portalClient.clearSession();
   });
 
   test("a failure is told, unless it happened in the background", async () => {

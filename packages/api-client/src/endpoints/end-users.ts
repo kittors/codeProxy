@@ -181,9 +181,19 @@ export interface EndUserAPIKey {
   /** 它跟着的 Key 权限模板（门户用户自己建的，见 key-templates.ts）；没跟随或旧后端都没有。 */
   template_id?: string;
   template_name?: string;
-  /** Key 自己的倍率，没设到的模型看账号的。门户接口不下发。 */
+  /**
+   * 管理端：管理员给这把 Key 设的倍率，决定从账号额度里扣多少，没设到的模型看账号的。
+   * 门户：用户自己给这把 Key 定的倍率（管理端里叫 owner-pricing），没定就是跟账号一样。
+   */
   pricing?: Pricing;
+  /**
+   * 门户用户自己给这把 Key 定的倍率，从原价算起：只决定这把 Key 自己的额度扣多少、拿它的人看到
+   * 多少，账号额度不受影响。只有管理端接口用这个名字下发。
+   */
+  "owner-pricing"?: Pricing;
   "real-spending"?: RealSpending;
+  /** 门户：这把 Key 实际从账号额度里扣了多少，和 Key 上显示的花费不同时才有。 */
+  "account-spending"?: RealSpending;
   expires_at?: string | null;
 }
 
@@ -195,7 +205,7 @@ export interface EndUserAPIKeyMutationBody {
   "model-rules"?: ModelRule[];
   /** 跟随一个 Key 权限模板，不能和额度、规则一起提交；空串是不再跟随、保留现在的值。 */
   template_id?: string;
-  /** 仅管理端。 */
+  /** 整体替换，`{}` 是回到跟账号一样。门户要后端声明 owned-key-rates 才能带，也不能和非空的 template_id 一起。 */
   pricing?: Pricing;
   /** 暂停 / 恢复（仅管理端）。 */
   disabled?: boolean;
@@ -267,7 +277,9 @@ export const normalizeEndUserAPIKey = (raw: unknown): EndUserAPIKey => {
     "model-rules": normalizeModelRules(record["model-rules"]),
     "quota-usage": normalizeQuotaUsageView(record["quota-usage"]),
     pricing: normalizePricing(record.pricing),
+    "owner-pricing": normalizePricing(record["owner-pricing"]),
     "real-spending": normalizeRealSpending(record["real-spending"]),
+    "account-spending": normalizeRealSpending(record["account-spending"]),
   };
 };
 

@@ -24,6 +24,7 @@ const FULL: AccessPolicyCapabilities = {
   billingRates: false,
   portalSubjects: false,
   quotaGrants: false,
+  ownedKeyRates: false,
 };
 
 const mocks = vi.hoisted(() => ({
@@ -264,6 +265,18 @@ describe("EndUserKeysModal", () => {
     await user.click(within(editor).getByRole("button", { name: "Save" }));
     await waitFor(() => expect(mocks.updateKey).toHaveBeenCalled());
     expect(mocks.updateKey.mock.calls[0]![2]).toMatchObject({ pricing: { rate: 1 } });
+  });
+
+  test("a rate the user gave the key is named as theirs, next to the one the account is charged at", async () => {
+    const user = userEvent.setup();
+    const theirs = normalizeEndUserAPIKey({ ...keys[0], "owner-pricing": { rate: 0.9 } });
+    mocks.listKeys.mockResolvedValue({ items: [theirs, keys[1]], capabilities: { ...FULL, billingRates: true } });
+    renderModal(vi.fn(), normalizeEndUser({ ...account, pricing: { rate: 0.8 } }));
+    await screen.findByText("primary");
+    expect(within(rowOf("primary")).getByText("0.8x")).toBeInTheDocument();
+    expect(within(rowOf("spare")).queryByText(/User set/)).toBeNull();
+    await user.hover(within(rowOf("primary")).getByText("User set 0.9x"));
+    expect(await screen.findByText(/still charged at the rate you set/)).toBeInTheDocument();
   });
 
   test("a key's rate in the list opens the editor right at the billing rate", async () => {

@@ -96,6 +96,7 @@ const fullCaps = {
   billingRates: false,
   portalSubjects: false,
   quotaGrants: false,
+  ownedKeyRates: false,
 };
 
 function makeEntries(): ApiKeyEntry[] {

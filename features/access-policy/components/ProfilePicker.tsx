@@ -1,7 +1,7 @@
 import { useRef, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Check, ShieldCheck, SlidersHorizontal } from "@code-proxy/ui/icons";
-import type { ModelRoute, ModelRule, Pricing, QuotaMatrix } from "@code-proxy/api-client";
+import { isPricingEmpty, type ModelRoute, type ModelRule, type Pricing, type QuotaMatrix } from "@code-proxy/api-client";
 import { HUE_SOLID, HUE_TILE, cn } from "@code-proxy/ui";
 import { summarizePolicy } from "../model/policySummary";
 import { RateTag } from "./RateTag";
@@ -107,7 +107,8 @@ export function ProfilePicker({
             <span className="min-w-0 flex-1">
               <span className="flex min-w-0 items-center gap-1.5">
                 <span className="truncate text-sm font-semibold text-sn-label">{profile.name}</span>
-                <RateTag pricing={profile.pricing} />
+                {/* own 是在挑 Key 模板：它的倍率从原价算起，定成 1 倍和没定（跟账号一样）是两回事。 */}
+                <RateTag pricing={profile.pricing} explicit={Boolean(own) && !isPricingEmpty(profile.pricing)} />
               </span>
               <span className="mt-0.5 block truncate text-xs text-sn-label3">{profile.hint}</span>
             </span>
