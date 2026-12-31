@@ -21,6 +21,7 @@ export type FailureCategory =
   | "content_moderation"
   | "access_frozen"
   | "session_safety_blocked"
+  | "unsupported_content"
   | "virtual_model"
   | "context_length"
   | "no_account"
@@ -137,6 +138,8 @@ function attemptCategory(step: Pick<RouteTraceStep, "cause" | "status">): Failur
     // 网关自己的内容审核和敏感词拦截（CliRelay `request_moderator.go`、`request_guard.go`）。
     case "content_policy":
       return "content_moderation";
+    case "content_unsupported":
+      return "unsupported_content";
     // 上游的安全检查以内容为由拒绝（CliRelay `upstream_content_refusal.go`）。别和上面的内容审核
     // 混了：那是网关自己拦的，这个是上游拒的，状态码还是 400，不写出来会被当成普通的无效请求。
     case "upstream_content_refusal":
@@ -196,6 +199,11 @@ export function explainFailure(facts: FailureFacts): FailureExplanation | null {
   // 错误码 session_safety_blocked，没有发往上游，需要提示用户新建会话。
   if (facts.code === "session_safety_blocked" && facts.upstreamStatus === 0) {
     return { category: "session_safety_blocked" };
+  }
+  // 请求里带了这个模型的上游收不了的内容（音频、文件等），网关没有发出去（CliRelay
+  // `attachment_validation.go`），状态码也是 400：不认这个码就会被写成「上游拒绝了这个请求」。
+  if (facts.code === "unsupported_content" && facts.upstreamStatus === 0) {
+    return { category: "unsupported_content" };
   }
   // 网关在调度之前就拒绝的：没有路由轨迹。上游的错误码可能恰好同名，所以额度错误码只在请求根本
   // 没到上游时才认。
@@ -278,6 +286,7 @@ const GATEWAY_CATEGORIES: ReadonlySet<FailureCategory> = new Set([
   "content_moderation",
   "access_frozen",
   "session_safety_blocked",
+  "unsupported_content",
   "virtual_model",
   "no_account",
 ]);

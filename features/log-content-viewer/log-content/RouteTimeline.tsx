@@ -30,6 +30,7 @@ type TFunction = ReturnType<typeof useTranslation>["t"];
 const TRACE_CAUSES = new Set([
   "request_invalid",
   "content_policy",
+  "content_unsupported",
   "upstream_content_refusal",
   "first_token_timeout",
   "stream_incomplete",
@@ -227,8 +228,9 @@ function nextSentence(t: TFunction, next: NonNullable<RouteTraceVerdict["next"]>
     case "member":
       return t("log_content.route_trace.next.member", memberParams(next.member));
     case "not_retried":
-      return next.why === "pinned"
-        ? t("log_content.route_trace.next.not_retried_pinned")
+      if (next.why === "pinned") return t("log_content.route_trace.next.not_retried_pinned");
+      return next.why === "gateway"
+        ? t("log_content.route_trace.next.not_retried_gateway")
         : t("log_content.route_trace.next.not_retried_request");
   }
 }

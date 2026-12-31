@@ -187,9 +187,17 @@ export const routeTraceAccountName = (step: Pick<RouteTraceStep, "authLabel" | "
  */
 export const REQUEST_FAULT_CAUSES: ReadonlySet<string> = new Set([
   "request_invalid",
-  "content_policy",
   "upstream_content_refusal",
   "safety_block",
+]);
+
+/**
+ * 网关自己拦下的请求：内容审核没过，或带了这个模型的上游收不了的内容。没有发往上游，换个账号也一样，
+ * 调度器同样不换号重试，但不能说成是上游拒绝的。
+ */
+export const GATEWAY_REFUSAL_CAUSES: ReadonlySet<string> = new Set([
+  "content_policy",
+  "content_unsupported",
 ]);
 
 /**
@@ -227,7 +235,7 @@ export type RouteTraceNext =
   | { kind: "exhausted"; exhausted: RouteTraceStep }
   /** 换到了虚拟模型的下一个成员；exhausted：换之前，上一个成员已经没有别的账号能接了。 */
   | { kind: "member"; member: RouteTraceStep; exhausted: RouteTraceStep | null }
-  | { kind: "not_retried"; why: "pinned" | "request" };
+  | { kind: "not_retried"; why: "pinned" | "request" | "gateway" };
 
 export interface RouteTraceVerdict {
   /** 轨迹的结尾说明不了什么时（比如只剩一次跳过）为 null，界面只显示时间线。 */
@@ -295,7 +303,9 @@ export function routeTraceVerdict(trace: RouteTrace): RouteTraceVerdict {
           ? { kind: "not_retried", why: "pinned" }
           : REQUEST_FAULT_CAUSES.has(last.cause)
             ? { kind: "not_retried", why: "request" }
-            : null;
+            : GATEWAY_REFUSAL_CAUSES.has(last.cause)
+              ? { kind: "not_retried", why: "gateway" }
+              : null;
         return { lead: { kind: "failed", attempt: last }, next };
       }
       if (last.outcome === "canceled") {
