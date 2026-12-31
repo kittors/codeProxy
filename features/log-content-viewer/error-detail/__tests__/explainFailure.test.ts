@@ -105,6 +105,7 @@ describe("explainFailure", () => {
     expect(failedWith({ status: 502, cause: "upstream_error" })).toBe("upstream_server");
     expect(failedWith({ status: 400, cause: "request_invalid" })).toBe("upstream_request");
     expect(failedWith({ status: 403, cause: "content_policy" })).toBe("content_moderation");
+    expect(failedWith({ status: 400, cause: "content_unsupported" })).toBe("unsupported_content");
     expect(failedWith({ status: 400, cause: "upstream_content_refusal" })).toBe(
       "upstream_content_refusal",
     );
