@@ -110,6 +110,15 @@
   font-weight: 400;
   letter-spacing: 0;
 }
+/* 账号实际扣了多少，写在花费下面。列窄时自己折行，不把别的列挤没。 */
+.dk-kt-num > span {
+  display: block;
+  color: var(--dk-ink3);
+  font-size: calc(0.75rem * var(--sn-pref-text-scale, 1));
+  font-weight: 400;
+  line-height: calc(1.125rem * var(--sn-pref-text-scale, 1));
+  letter-spacing: 0;
+}
 .dk-kt-quota {
   display: flex;
   flex-direction: column;

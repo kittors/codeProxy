@@ -12,16 +12,21 @@ export interface PublicModels {
   models: PublicModelItem[];
   loading: boolean;
   error: string | null;
+  /** 价格按登录账号的倍率算，不是按这把 Key 的。 */
+  forAccount?: boolean;
   /** 重读一遍，返回读成没有。quiet 是后台更新：读不到就留着上一份，不报错。 */
   refresh: (options?: { quiet?: boolean }) => Promise<boolean>;
 }
 
 /**
  * 一把 Key 能用哪些模型、多少钱。看着这一页（active）才去读；先显示上次读到的，换了 Key 绝不留着上一把的。
+ * forAccount 是登录了的主人在看：主人给 Key 单独定了倍率时，他要看的是自己账号的价格。
  */
-export function usePublicModels(apiKey: string, active: boolean): PublicModels {
+export function usePublicModels(apiKey: string, active: boolean, forAccount = false): PublicModels {
   const { t } = useTranslation();
-  const key = apiKey.trim();
+  const secret = apiKey.trim();
+  // 同一把 Key 有两种价格，缓存分开放，不能串。
+  const key = secret && forAccount ? `${secret}|account` : secret;
   const [held, setHeld] = useState({ key: "", models: NONE });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -36,7 +41,7 @@ export function usePublicModels(apiKey: string, active: boolean): PublicModels {
       setLoading(true);
       setError(null);
       try {
-        const models = await fetchAvailableModels(key);
+        const models = await fetchAvailableModels(secret, { portalAccount: forAccount });
         if (mine !== latest.current) return true;
         writeStoredModelsCache(key, models);
         setHeld((prev) => (prev.key === key && samePublicModelArray(prev.models, models) ? prev : { key, models }));
@@ -49,7 +54,7 @@ export function usePublicModels(apiKey: string, active: boolean): PublicModels {
         if (mine === latest.current) setLoading(false);
       }
     },
-    [key, t],
+    [forAccount, key, secret, t],
   );
 
   useEffect(() => {
@@ -66,5 +71,5 @@ export function usePublicModels(apiKey: string, active: boolean): PublicModels {
     return () => window.clearTimeout(timer);
   }, [active, changesAt, refresh]);
 
-  return { models, loading, error, refresh };
+  return { models, loading, error, forAccount, refresh };
 }

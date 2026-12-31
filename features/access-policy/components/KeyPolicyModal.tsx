@@ -4,6 +4,7 @@ import { Boxes, Coins, Gauge, KeyRound, Layers, LayoutGrid, Tag } from "@code-pr
 import {
   LEGACY_KEY_CELLS,
   emptyQuotaMatrix,
+  isPricingEmpty,
   type ModelRule,
   type Pricing,
   type QuotaMatrix,
@@ -23,6 +24,7 @@ import type { ModelOption } from "./ModelPatternInput";
 import { ProfilePicker, type PickableProfile } from "./ProfilePicker";
 import { ModelRulesEditor } from "./ModelRulesEditor";
 import { NavLimitsValue, NavRateValue } from "./NavValues";
+import { OwnRateEditor } from "./OwnRateEditor";
 import { NavCountBadge, PolicyEditorLayout, type PolicyEditorSection } from "./PolicyEditorLayout";
 import { PricingEditor, type PricingBase } from "./PricingEditor";
 import { QuotaMatrixEditor } from "./QuotaMatrixEditor";
@@ -31,7 +33,7 @@ export interface KeyPolicyValue {
   name: string;
   limits: QuotaMatrix;
   rules: ModelRule[];
-  /** Key 自己的倍率；没有给 pricingBase 时始终缺省。 */
+  /** Key 自己的倍率；没有给 pricingBase 或 ownRates，或者跟随模板时缺省。 */
   pricing?: Pricing;
   /** 跟随的模板，空串是单独设置；没有给 templates 时始终缺省。跟随时 limits 和 rules 不作数。 */
   templateId?: string;
@@ -41,6 +43,8 @@ interface KeyForm {
   name: string;
   policy: AccessPolicyDraft;
   pricing: PricingDraft;
+  /** ownRates 时：单独定了倍率，而不是跟账号一样。 */
+  ownRate: boolean;
   templateId: string;
 }
 
@@ -52,6 +56,7 @@ const toForm = (initial?: KeyPolicyValue): KeyForm => ({
     routes: [],
   },
   pricing: pricingToDraft(initial?.pricing),
+  ownRate: !isPricingEmpty(initial?.pricing),
   templateId: initial?.templateId ?? "",
 });
 
@@ -60,11 +65,13 @@ const toForm = (initial?: KeyPolicyValue): KeyForm => ({
  *
  * 子额度每格都不能超过账号同一格（账号该格不限制时随意），格子下方常驻「≤ 账号上限」；
  * 留空表示这一格不单独限制，只受账号额度约束。路由只在账号 / 模板上配置，Key 上没有。
- * 旧后端只认识美元四周期，其余格子与规则都不显示。给了 pricingBase 才有「计费倍率」：门户用户给自己
- * 建 Key 时没有这一段，也看不到倍率。
+ * 旧后端只认识美元四周期，其余格子与规则都不显示。
  *
- * 给了 templates（门户用户自己的 Key 权限模板）时，先选跟随哪个模板还是单独设置；跟随时额度和规则
- * 都来自模板，那两段不出现。purpose 为 template 时编辑的就是这样一个模板：内容一样，只是不属于某把 Key。
+ * 「计费倍率」有两种：给了 pricingBase 是管理端的，留空跟随账号；给了 ownRates 是门户用户给自己的 Key
+ * 和模板定的，先选跟账号一样还是单独定（OwnRateEditor）。都没给就没有这一段。
+ *
+ * 给了 templates（门户用户自己的 Key 权限模板）时，先选跟随哪个模板还是单独设置；跟随时额度、规则和
+ * 倍率都来自模板，那几段不出现。purpose 为 template 时编辑的就是这样一个模板：内容一样，只是不属于某把 Key。
  *
  * 页面可以在「策略」组末尾追加别的功能的一段（extraSection，例如循环保护），并在校验通过后、
  * 提交前先保存它（beforeSubmit）：那些段属于别的功能，由页面组装，这里不认识它们。
@@ -81,6 +88,7 @@ export function KeyPolicyModal({
   ceiling,
   allowedModels,
   pricingBase,
+  ownRates = false,
   capabilities,
   catalog,
   usage,
@@ -111,6 +119,8 @@ export function KeyPolicyModal({
   allowedModels?: readonly string[];
   /** 这把 Key 没设倍率时跟随谁（管理端才给）。 */
   pricingBase?: PricingBase;
+  /** 门户用户能给自己的 Key 和模板定倍率（后端声明 owned-key-rates 才给）。 */
+  ownRates?: boolean;
   capabilities: { accessPolicy: boolean; modelFallback: boolean };
   catalog: readonly ModelOption[];
   usage?: QuotaUsageView;
@@ -167,8 +177,9 @@ export function KeyPolicyModal({
         routes: false,
       }),
       ...(pricingBase ? validatePricingDraft(form.pricing) : {}),
+      ...(ownRates && form.ownRate ? validatePricingDraft(form.pricing, { rateRequired: true }) : {}),
     }),
-    [allowedModels, capabilities.accessPolicy, ceiling, form.policy, form.pricing, pricingBase],
+    [allowedModels, capabilities.accessPolicy, ceiling, form.ownRate, form.policy, form.pricing, ownRates, pricingBase],
   );
   const following = Boolean(templates?.some((template) => template.id === form.templateId));
   const visibleIssues = submitted && !following ? issues : {};
@@ -191,6 +202,7 @@ export function KeyPolicyModal({
       limits: parseMatrixDraft(form.policy.limits).matrix,
       rules: capabilities.accessPolicy ? draftToRules(form.policy.rules) : [],
       ...(pricingBase ? { pricing: draftToPricing(form.pricing) } : {}),
+      ...(ownRates && !following ? { pricing: form.ownRate ? draftToPricing(form.pricing) : {} } : {}),
       ...(templates ? { templateId: following ? form.templateId : "" } : {}),
     };
     if (!beforeSubmit) {
@@ -303,6 +315,37 @@ export function KeyPolicyModal({
           issues={visibleIssues}
           idPrefix={`key-${mode}-pricing`}
         />
+      ),
+    });
+  }
+  if (ownRates && !following) {
+    sections.push({
+      id: "pricing",
+      group: "policy",
+      label: t("billing_rate.section"),
+      icon: <Coins />,
+      badge: form.ownRate ? <NavRateValue pricing={form.pricing} /> : null,
+      invalid: invalidSections.has("pricing"),
+      title: t("billing_rate.section"),
+      description: t(isTemplate ? "key_rate.template_desc" : "key_rate.desc"),
+      content: withNote(
+        <OwnRateEditor
+          own={form.ownRate}
+          // 单独定就一定有个数，从 1 倍（原价）改起。
+          onOwnChange={(ownRate) =>
+            setForm((current) => ({
+              ...current,
+              ownRate,
+              pricing: ownRate && !current.pricing.rate.trim() ? { ...current.pricing, rate: "1" } : current.pricing,
+            }))
+          }
+          value={form.pricing}
+          onChange={(pricing) => setForm((current) => ({ ...current, pricing }))}
+          forTemplate={isTemplate}
+          catalog={catalog}
+          issues={visibleIssues}
+          idPrefix={`key-${mode}-own-rate`}
+        />,
       ),
     });
   }

@@ -163,8 +163,8 @@ export function ApiKeyLookupPage() {
   const summaryAbortControllerRef = useRef<AbortController | null>(null);
   const summaryFetchIdRef = useRef(0);
 
-  // 模型要用一把 Key 去问；用量和请求记录认登录的账号。
-  const models = usePublicModels(queriedKey, activeTab === "models" || activeTab === "guide");
+  // 模型要用一把 Key 去问；用量和请求记录认登录的账号。给 Key 设规则和倍率时也要挑模型。
+  const models = usePublicModels(queriedKey, ["models", "guide", "keys"].includes(activeTab), Boolean(portalUser) && portalCaps.ownedKeyRates);
   const portalModelCatalog = useMemo(() => models.models.map((model) => ({ value: model.id })), [models.models]);
 
   // ── Filters ──

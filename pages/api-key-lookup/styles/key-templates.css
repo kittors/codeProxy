@@ -39,12 +39,20 @@
 .dk-tpl-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 0.75rem;
   width: 100%;
 }
-.dk-tpl-head > strong {
+/* 名字和倍率标签：放不下时标签换到名字下面，名字不会被挤成一字一行。 */
+.dk-tpl-head > div {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.125rem 0.5rem;
   min-width: 0;
+}
+.dk-tpl-head strong {
+  max-width: 100%;
   overflow-wrap: anywhere;
   font-size: calc(1rem * var(--sn-pref-text-scale, 1));
   line-height: calc(1.5rem * var(--sn-pref-text-scale, 1));

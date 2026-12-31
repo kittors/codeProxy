@@ -6,6 +6,7 @@ import {
   type ModelRule,
   type QuotaMatrix,
 } from "./access-policy";
+import { normalizePricing, type Pricing } from "./pricing";
 
 /**
  * 门户用户给自己的 Key 建的权限模板：几把 Key 共用一套子额度与按模型规则，改模板它们一起变。
@@ -16,6 +17,8 @@ export interface KeyTemplate {
   name: string;
   "quota-limits": QuotaMatrix;
   "model-rules": ModelRule[];
+  /** 跟着它的 Key 按几倍记花费，从原价算起；没定就是跟账号一样。 */
+  pricing?: Pricing;
   /** 跟着它的 Key。 */
   key_ids: string[];
   version: number;
@@ -25,6 +28,8 @@ export interface KeyTemplateInput {
   name: string;
   limits: QuotaMatrix;
   rules: ModelRule[];
+  /** 后端声明 owned-key-rates 才带；不带就保持原样，`{}` 是跟账号一样。 */
+  pricing?: Pricing;
 }
 
 const PATH = "/v0/portal/key-templates";
@@ -36,6 +41,7 @@ const normalize = (raw: unknown): KeyTemplate => {
     name: String(record.name ?? ""),
     "quota-limits": normalizeQuotaMatrix(record["quota-limits"]),
     "model-rules": normalizeModelRules(record["model-rules"]),
+    pricing: normalizePricing(record.pricing),
     key_ids: Array.isArray(record.key_ids) ? record.key_ids.map(String) : [],
     version: Number(record.version) || 0,
   };
@@ -45,6 +51,7 @@ const bodyOf = (input: KeyTemplateInput) => ({
   name: input.name,
   "quota-limits": quotaMatrixToPatch(input.limits),
   "model-rules": input.rules,
+  ...(input.pricing ? { pricing: input.pricing } : {}),
 });
 
 export const keyTemplatesApi = {

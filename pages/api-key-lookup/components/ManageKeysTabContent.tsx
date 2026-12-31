@@ -47,7 +47,7 @@ export function ManageKeysTabContent({
   /** 当前登录的账号：先写它的额度（Key 的子额度不能超过它）。 */
   account?: EndUser | null;
   /** 后端支持访问策略时显示完整矩阵、按模型规则。 */
-  capabilities?: Pick<AccessPolicyCapabilities, "accessPolicy" | "modelFallback">;
+  capabilities?: Pick<AccessPolicyCapabilities, "accessPolicy" | "modelFallback" | "ownedKeyRates">;
   catalog?: readonly ModelOption[];
   /** 能不能自己增删改 Key、设额度、建模板，自己的哪几样数字给看。 */
   grants?: PortalGrants;

@@ -10002,7 +10002,7 @@
       "requests-left": "What is left of the limits on requests and tokens, and when they refill.",
       "balance": "What is left of the total budget and of the daily and monthly ones. When off, the tank shows no balance either.",
       "request-costs": "Amounts in the charts, by model and in the request log. Prices on the models page stay visible.",
-      "key-limits": "Set limits and per-model rules on each of their keys, within the account's own. When off, only an administrator can.",
+      "key-limits": "Set limits, a billing rate and per-model rules on each of their keys. Limits stay within the account's own; the rate only changes what the key itself records, not what the account is charged. When off, only an administrator can.",
       "key-templates": "Save a set of limits as a template that several keys share and follow.",
       "models": "Which models can be used, what each costs and at which rate. Turning it off only hides the page; the models keep working.",
       "setup-guide": "Step by step with pictures, how to use it on their own computer. Commands already contain their key."
@@ -10377,7 +10377,8 @@
       "need_key": "You need a key first",
       "need_key_hint": "The model list is looked up by key. Usage and requests work without one.",
       "go_keys": "Create one",
-      "rate_next": "{{rate}}x from {{time}}"
+      "rate_next": "{{rate}}x from {{time}}",
+      "hint_account": "Prices are per million tokens at your account's rate. Click a model name to copy it."
     },
     "figures": {
       "today-usage": "Used today",
@@ -10512,7 +10513,9 @@
     "issue_time": "Enter a time like 09:00",
     "issue_no_length": "Start and end cannot be the same",
     "issue_overlap": "Overlaps time {{index}}",
-    "issue_unknown_group": "Unknown kind of model; pick one from the list"
+    "issue_unknown_group": "Unknown kind of model; pick one from the list",
+    "owner_rate": "User set {{rate}}",
+    "owner_hint": "The user set this rate for the key, counted from the list price. It only affects this key's own quota and the amounts its holders see; the account is still charged at the rate you set."
   },
   "portal_subject": {
     "title": "Portal settings of {{name}}",
@@ -10631,7 +10634,7 @@
   },
   "key_templates": {
     "title": "Key templates",
-    "desc": "Several keys share one set of limits and rules. Change it once and they all follow.",
+    "desc": "Several keys share one set of settings. Change it once and they all follow.",
     "create": "New template",
     "edit": "Edit template",
     "name": "Template name",
@@ -10639,9 +10642,9 @@
     "name_placeholder": "e.g. Interns",
     "limits_desc": "Each key that follows it gets this much. No cell can exceed the account's; leave one empty to be bound by the account only.",
     "rules_desc": "Limits for particular models, counted separately for each key.",
-    "choose": "Limits",
-    "choose_hint": "A key on a template takes its limits and rules from it, and changes with it.",
-    "own": "Its own limits",
+    "choose": "Settings",
+    "choose_hint": "A key on a template takes its settings from it, and changes with it.",
+    "own": "Its own settings",
     "own_hint": "Set for this key only",
     "follows": "On template {{name}}",
     "follows_user": "On the user's own template {{name}}",
@@ -10661,10 +10664,25 @@
     "deleted": "Template deleted",
     "delete_named": "Delete template {{name}}",
     "delete_title": "Delete template",
-    "delete_desc": "The keys that follow it keep their current limits and are changed one by one from then on.",
+    "delete_desc": "The keys that follow it keep their current settings and are changed one by one from then on.",
     "error_name": "There is already a template with this name.",
     "error_limit": "You cannot have more templates.",
     "error_conflict": "The template has just been changed elsewhere. Save again to overwrite it with what is here."
+  },
+  "key_rate": {
+    "desc": "What holders of this key see as spent, and what is taken off this key's quota, both follow the rate.",
+    "template_desc": "Every key that follows it records its spending, and uses up its own quota, at this rate.",
+    "choose": "How the rate is set",
+    "same": "Same as the account",
+    "same_hint": "The key records whatever the account does.",
+    "own": "A rate of its own",
+    "own_hint": "Counted from the list price, whatever the account's rate is.",
+    "example_price": "List price",
+    "example_this_key": "This key records",
+    "example_each_key": "Each key records",
+    "rate_hint": "1x is the list price, 0.8x is 20% off.",
+    "note": "Your account quota is not affected: it is still charged at the account's own rate. A change applies to later requests only.",
+    "account_charged": "Account: {{amount}}"
   },
   "tutorials": {
     "copy": "Copy",

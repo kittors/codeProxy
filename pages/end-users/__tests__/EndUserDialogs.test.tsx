@@ -32,6 +32,7 @@ const FULL: AccessPolicyCapabilities = {
   billingRates: false,
   portalSubjects: false,
   quotaGrants: false,
+  ownedKeyRates: false,
 };
 
 const alice: EndUser = normalizeEndUser({

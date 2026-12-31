@@ -27,19 +27,31 @@ export interface PricingBase {
   pricing: Pricing | undefined;
 }
 
+/**
+ * 换一套说法：门户用户给自己的 Key 定倍率（OwnRateEditor）时没有上一层可跟随，后台怎么统计也和他无关。
+ */
+export interface PricingWording {
+  /** 例子里乘之前和乘之后的两个数叫什么。 */
+  price: string;
+  charged: string;
+  /** 所有模型那个框下面的一句。 */
+  hint: string;
+  /** 最底下的说明。 */
+  note: string;
+}
+
 /** 「真实花费 $1 → 扣 $0.6」：倍率乘在哪、乘出来是什么，一眼看清。 */
-function RateExample({ rate }: { rate: number }) {
-  const { t } = useTranslation();
+function RateExample({ rate, price, charged }: { rate: number; price: string; charged: string }) {
   const money = (value: number) => formatUsd(value, { minimumFractionDigits: 0, maximumFractionDigits: 4 });
   return (
     <div className="flex items-center gap-3 text-xs text-sn-label3">
       <span>
-        {t("billing_rate.example_real")}
+        {price}
         <b className="ml-1.5 font-semibold tabular-nums text-sn-label2">{money(1)}</b>
       </span>
       <ArrowRight size={14} aria-hidden="true" className={cn("shrink-0 text-sn-label3", HUE_GLYPH.teal)} />
       <span>
-        {t("billing_rate.example_charged")}
+        {charged}
         <b className="ml-1.5 font-semibold tabular-nums text-sn-label">{money(rate)}</b>
       </span>
     </div>
@@ -62,6 +74,7 @@ export function PricingEditor({
   catalog,
   issues = {},
   idPrefix,
+  wording,
 }: {
   value: PricingDraft;
   onChange: (next: PricingDraft) => void;
@@ -69,6 +82,7 @@ export function PricingEditor({
   catalog: readonly ModelOption[];
   issues?: PolicyIssues;
   idPrefix: string;
+  wording?: PricingWording;
 }) {
   const { t } = useTranslation();
   const issueText = useIssueText();
@@ -119,15 +133,21 @@ export function PricingEditor({
                 )
               : null}
           </div>
-          <RateExample rate={rateAt(ownRate ?? fallback, draftToSchedule(value.windows), billingClockNow())} />
+          <RateExample
+            rate={rateAt(ownRate ?? fallback, draftToSchedule(value.windows), billingClockNow())}
+            price={wording?.price ?? t("billing_rate.example_real")}
+            charged={wording?.charged ?? t("billing_rate.example_charged")}
+          />
         </div>
         {hint(
           `${idPrefix}-rate-hint`,
           rateIssue
             ? issueText(rateIssue)
-            : base && !isPricingEmpty(base.pricing)
-              ? t("billing_rate.follow", { source: base.label, rate: fallback })
-              : t("billing_rate.follow_cost"),
+            : wording
+              ? wording.hint
+              : base && !isPricingEmpty(base.pricing)
+                ? t("billing_rate.follow", { source: base.label, rate: fallback })
+                : t("billing_rate.follow_cost"),
           Boolean(rateIssue),
         )}
         <RateWindows
@@ -234,7 +254,7 @@ export function PricingEditor({
         ) : null}
       </section>
 
-      <p className="text-2xs leading-5 text-sn-label3">{t("billing_rate.note")}</p>
+      <p className="text-2xs leading-5 text-sn-label3">{wording?.note ?? t("billing_rate.note")}</p>
     </div>
   );
 }

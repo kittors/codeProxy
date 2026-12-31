@@ -1,4 +1,4 @@
-import type { RateWindow } from "@code-proxy/api-client";
+import { billingClockNow, type Pricing, type RateWindow } from "@code-proxy/api-client";
 
 /** 分时段的倍率怎么算，和后端 internal/quota/rate_schedule.go 一一对应。 */
 
@@ -86,3 +86,9 @@ export const dayPresetOf = (days: readonly number[]): DayPreset => {
   if (key === "" || key === "1234567") return "every";
   return key === "12345" ? "workdays" : key === "67" ? "weekend" : "some";
 };
+
+/** 「0.6 倍」；只给个别模型设过的写「按模型计费」，分时段的写此刻是几倍。 */
+export const rateText = (t: (key: string, options?: Record<string, unknown>) => string, pricing: Pricing | undefined): string =>
+  pricing?.["model-rates"]?.length && pricing.rate === undefined
+    ? t("billing_rate.tag_by_model")
+    : t("billing_rate.value", { rate: rateAt(pricing?.rate ?? 1, pricing?.schedule ?? [], billingClockNow()) });

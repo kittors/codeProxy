@@ -4,6 +4,7 @@ import {
   emptyQuotaMatrix,
   extractApiErrorCode,
   isApiClientError,
+  isPricingEmpty,
   isQuotaMatrixEmpty,
   keyTemplatesApi,
   type AccessPolicyCapabilities,
@@ -17,6 +18,7 @@ import {
   KeyPolicyModal,
   PolicyBadges,
   QuotaUsageCell,
+  RateTag,
   formatAccessPolicyError,
   type KeyPolicyValue,
   type ModelOption,
@@ -33,7 +35,7 @@ const MESSAGES: Record<string, string> = {
 };
 
 /**
- * 「Key 模板」：几把 Key 用同一套额度和规则，改一次一起变。
+ * 「Key 模板」：几把 Key 用同一套额度、规则和倍率，改一次一起变。
  *
  * 管理员开了这项才有。每个模板写明限了什么、哪几把 Key 在用（色点和上面钥匙牌的颜色对得上），
  * 所以改之前就看得见会影响谁。
@@ -47,7 +49,7 @@ export function KeyTemplates({
 }: {
   account: EndUser;
   keys: EndUserAPIKey[];
-  capabilities: Pick<AccessPolicyCapabilities, "modelFallback">;
+  capabilities: Pick<AccessPolicyCapabilities, "modelFallback" | "ownedKeyRates">;
   catalog: readonly ModelOption[];
   /** 改模板会改到跟着它的 Key。 */
   onKeysChanged: () => void;
@@ -83,14 +85,15 @@ export function KeyTemplates({
       setBusy(false);
     }
   };
-  const save = ({ name, limits, rules }: KeyPolicyValue) => {
+  const save = ({ name, limits, rules, pricing }: KeyPolicyValue) => {
+    const input = { name, limits, rules, ...(pricing ? { pricing } : {}) };
     // 冲突后列表已经重读：按最新的版本再存，内容以正在编辑的为准。
     const latest = items?.find((item) => item.id === editing?.id)?.version ?? editing?.version ?? 0;
     void run(
       () =>
         editing
-          ? keyTemplatesApi.update(editing.id, latest, { name, limits, rules })
-          : keyTemplatesApi.create({ name, limits, rules }),
+          ? keyTemplatesApi.update(editing.id, latest, input)
+          : keyTemplatesApi.create(input),
       t(editing ? "key_templates.saved" : "key_templates.created"),
     );
   };
@@ -120,7 +123,10 @@ export function KeyTemplates({
               return (
                 <li key={template.id} className="dk-card">
                   <div className="dk-tpl-head">
-                    <strong>{template.name}</strong>
+                    <div>
+                      <strong>{template.name}</strong>
+                      {isPricingEmpty(template.pricing) ? null : <RateTag pricing={template.pricing} explicit />}
+                    </div>
                     <span>
                       <Button size="sm" variant="ghost" onClick={() => open(template)}>
                         <Pencil size={14} />
@@ -185,7 +191,12 @@ export function KeyTemplates({
         subtitle={editing?.name}
         initial={
           editing
-            ? { name: editing.name, limits: editing["quota-limits"], rules: editing["model-rules"] }
+            ? {
+                name: editing.name,
+                limits: editing["quota-limits"],
+                rules: editing["model-rules"],
+                pricing: editing.pricing,
+              }
             : undefined
         }
         limitsNote={
@@ -195,6 +206,7 @@ export function KeyTemplates({
         }
         ceiling={account["quota-limits"] ?? emptyQuotaMatrix()}
         allowedModels={account["allowed-models"]}
+        ownRates={capabilities.ownedKeyRates}
         capabilities={{ accessPolicy: true, modelFallback: capabilities.modelFallback }}
         catalog={catalog}
         existingNames={(items ?? []).filter((item) => item.id !== editing?.id).map((item) => item.name)}

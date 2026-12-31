@@ -240,7 +240,15 @@
   align-items: flex-start;
   gap: 0.75rem;
 }
+/* 用户靠名字认 Key，所以放不下时是倍率标签换到下一行，不截名字。 */
+.dk-tag-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.125rem 0.5rem;
+}
 .dk-tag-name {
+  max-width: 100%;
   overflow: hidden;
   font-size: calc(1.1875rem * var(--sn-pref-text-scale, 1));
   font-weight: 700;
@@ -282,6 +290,14 @@
   line-height: calc(1.875rem * var(--sn-pref-text-scale, 1));
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
+}
+/* 花费下面的一行小字：单独定了倍率的 Key，账号实际扣的是另一个数。 */
+.dk-tag-spent dd[data-charged] {
+  color: var(--dk-ink3);
+  font-size: calc(0.75rem * var(--sn-pref-text-scale, 1));
+  font-weight: 400;
+  line-height: calc(1.125rem * var(--sn-pref-text-scale, 1));
+  letter-spacing: 0;
 }
 .dk-tag-quota {
   display: flex;

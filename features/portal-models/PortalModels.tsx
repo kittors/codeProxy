@@ -138,7 +138,7 @@ function ModelRow({ model, rated }: { model: PublicModelItem; rated: boolean }) 
  * 可用模型：一张按厂商分组的价目表。价格已经乘好倍率，倍率单独一列写明按几倍算。用户来这里只为两件事——找到要填的模型名、比一比价格，
  * 所以名字能直接复制，价格上下对齐。
  */
-export function PortalModels({ source: { models, loading, error, refresh } }: { source: PublicModels }) {
+export function PortalModels({ source: { models, loading, error, forAccount, refresh } }: { source: PublicModels }) {
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [vendor, setVendor] = useState<VendorFilter>("all");
@@ -171,7 +171,7 @@ export function PortalModels({ source: { models, loading, error, refresh } }: { 
     <section data-testid="apikey-lookup-models-scroll-area">
       <header className="dk-head">
         <h3 className="dk-title">{t("portal_desk.nav.models")}</h3>
-        <p className="dk-dim text-sm">{t(rated ? "portal_desk.models.hint_rated" : "portal_desk.models.hint")}</p>
+        <p className="dk-dim text-sm">{t(!rated ? "portal_desk.models.hint" : forAccount ? "portal_desk.models.hint_account" : "portal_desk.models.hint_rated")}</p>
         <div className="dk-head-end">
           <label className="dk-search">
             <Search size={16} aria-hidden="true" />

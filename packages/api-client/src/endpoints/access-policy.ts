@@ -116,6 +116,11 @@ export interface AccessPolicyCapabilities {
    * 没有这些接口，不出现「加额度」，要改就去编辑里改上限。
    */
   quotaGrants: boolean;
+  /**
+   * 门户用户能给自己的 Key 和 Key 模板定计费倍率（pricing），/v1/models 认 X-Portal-Token。旧后端会拒绝
+   * 门户带来的 pricing，所以不出现、也不提交。
+   */
+  ownedKeyRates: boolean;
 }
 
 export const NO_ACCESS_POLICY_CAPABILITIES: AccessPolicyCapabilities = {
@@ -129,6 +134,7 @@ export const NO_ACCESS_POLICY_CAPABILITIES: AccessPolicyCapabilities = {
   billingRates: false,
   portalSubjects: false,
   quotaGrants: false,
+  ownedKeyRates: false,
 };
 
 /** 只认显式 true：旧后端没有这个对象，缺省一律当作不支持。 */
@@ -146,6 +152,7 @@ export const readAccessPolicyCapabilities = (value: unknown): AccessPolicyCapabi
     billingRates: value["billing-rates"] === true,
     portalSubjects: value["portal-subjects"] === true,
     quotaGrants: value["quota-grants"] === true,
+    ownedKeyRates: value["owned-key-rates"] === true,
   };
 };
 

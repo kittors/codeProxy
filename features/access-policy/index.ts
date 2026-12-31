@@ -66,7 +66,8 @@ export {
 export type { ModelRateDraft, PricingDraft } from "./model/pricingDraft";
 export { PricingEditor } from "./components/PricingEditor";
 export type { PricingBase } from "./components/PricingEditor";
-export { RateTag } from "./components/RateTag";
+export { RateDetails, RateTag } from "./components/RateTag";
+export { rateText } from "./model/rateSchedule";
 export { QuotaMatrixEditor } from "./components/QuotaMatrixEditor";
 export type { QuotaMatrixEditorProps } from "./components/QuotaMatrixEditor";
 export { ModelPatternChip, ModelPatternInput } from "./components/ModelPatternInput";
