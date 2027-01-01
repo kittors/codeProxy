@@ -6,7 +6,6 @@ import {
   type ApiKeyPermissionProfile,
   type BillingPlan,
   type RegistrationDomainMode,
-  type RegistrationSettings,
 } from "@code-proxy/api-client";
 import { Button, copyTextToClipboard, MultiSelect, SectionHeader, SegmentedControl, Select, useToast } from "@code-proxy/ui";
 import { Copy, ExternalLink } from "@code-proxy/ui/icons";
@@ -76,12 +75,14 @@ export function SettingsTab({
   const { notify } = useToast();
   const can = useCan();
   const id = useId();
-  const { overview, settings } = state;
+  const { overview, settings, home } = state;
   const [profiles, setProfiles] = useState<ApiKeyPermissionProfile[] | null>(null);
   const [plans, setPlans] = useState<BillingPlan[]>([]);
   const [wrong, setWrong] = useState<{ field: string; message: string } | null>(null);
   /** 选了「只许这些」但一个域名都还没填：先在这里等着，填了才一起存。 */
   const [waitingMode, setWaitingMode] = useState<RegistrationDomainMode | null>(null);
+  /** 系统租户把首页拿回来以后就没什么可选了，但刚拨过的那一行先留着，不在手底下消失。 */
+  const [homeTouched, setHomeTouched] = useState(false);
 
   const mayReadProfiles = can("api_key_profiles.read");
   const mayReadPlans = billing && can("billing.read");
@@ -107,7 +108,7 @@ export function SettingsTab({
 
   if (!overview || !settings) return null;
 
-  const change = async (next: Partial<RegistrationSettings>): Promise<boolean> => {
+  const change = async (next: Parameters<RegistrationState["save"]>[0]): Promise<boolean> => {
     setWrong(null);
     try {
       await state.save(next);
@@ -159,6 +160,9 @@ export function SettingsTab({
   }
   const lacks = settings.enabled ? overview.missing : [];
   const invites = overview.stats.active_invites;
+  // 首页归谁由平台管理员定。系统租户本来就在首页，没有「不在」可选。
+  const homeFixed = home && !overview.tenant_slug;
+  const homeChoice = can("platform.tenants.update") && (homeTouched || !homeFixed);
 
   return (
     <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(20rem,3fr)_minmax(0,5fr)]">
@@ -166,7 +170,7 @@ export function SettingsTab({
         <section>
           <SwitchLine
             label={t("registration.settings.enabled")}
-            description={t("registration.settings.enabled_desc")}
+            description={t(home && !homeChoice ? "registration.settings.enabled_desc" : "registration.settings.enabled_desc_link")}
             checked={settings.enabled}
             disabled={!canWrite}
             onChange={(enabled) => void change({ enabled })}
@@ -191,6 +195,22 @@ export function SettingsTab({
               <SignupAddress tenantSlug={overview.tenant_slug} />
             </Reveal>
           </SwitchLine>
+          <Reveal open={settings.enabled && homeChoice}>
+            <SwitchLine
+              label={t("registration.settings.home")}
+              description={t("registration.settings.home_desc")}
+              checked={home}
+              disabled={!canWrite || homeFixed}
+              onChange={(next) => {
+                setHomeTouched(true);
+                void change({ home: next });
+              }}
+            >
+              <Reveal open={Boolean(overview.home_tenant) && !home}>
+                <LineNote tone="muted">{t("registration.settings.home_taken", { name: overview.home_tenant })}</LineNote>
+              </Reveal>
+            </SwitchLine>
+          </Reveal>
         </section>
 
         <section>

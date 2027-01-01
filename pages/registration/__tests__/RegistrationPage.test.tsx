@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   api: {
     get: vi.fn(),
     updateSettings: vi.fn(),
+    setHome: vi.fn(),
     updateMail: vi.fn(),
     testMail: vi.fn(),
     invites: vi.fn(),
@@ -82,6 +83,8 @@ const overview = (change: Partial<RegistrationOverview> = {}): RegistrationOverv
   mail: MAIL,
   stats: { today: 1, total: 3, with_invite: 2, reward_usd: 20, credit_usd: 15, active_invites: 0 },
   tenant_slug: "",
+  home: true,
+  home_tenant: "",
   ...change,
 });
 const invite = (code: string, change: Partial<InviteCode> = {}): InviteCode => ({
@@ -179,6 +182,36 @@ describe("注册设置", () => {
     renderPage();
     await user.click(await screen.findByRole("button", { name: "复制注册地址" }, WAIT));
     expect(mocks.copy).toHaveBeenCalledWith(`${window.location.origin}/manage/portal?signup=1&tenant=acme`);
+  });
+
+  test("业务租户：只有地址能注册，平台管理员能让门户登录页也注册到这里", async () => {
+    const user = userEvent.setup();
+    const acme = { settings: { ...SETTINGS, enabled: true }, open: true, tenant_slug: "acme" };
+    current = overview({ ...acme, home: false, home_tenant: "Globex" });
+    mocks.api.setHome.mockImplementation(async (on: boolean) => (current = overview({ ...acme, home: on })));
+    renderPage();
+    const home = await toggle("门户登录页直接能注册");
+    expect(home).not.toBeChecked();
+    expect(screen.getByText(/别人用注册地址就能自己开账号/)).toBeInTheDocument();
+    expect(screen.getByText("现在归「Globex」，打开后换到这里。")).toBeInTheDocument();
+    await user.click(home);
+    expect(mocks.api.setHome).toHaveBeenCalledWith(true);
+    await waitFor(() => expect(home).toBeChecked());
+    expect(screen.getByText("现在归「Globex」，打开后换到这里。").closest("[inert]")).not.toBeNull();
+    expect(mocks.api.updateSettings).not.toHaveBeenCalled();
+  });
+
+  test("登录页的归属：租户自己的管理员看不到，系统租户本来就在也不问", async () => {
+    current = overview({ settings: { ...SETTINGS, enabled: true }, open: true });
+    const { unmount } = renderPage();
+    await screen.findByRole("button", { name: "复制注册地址" }, WAIT);
+    expect(screen.queryByRole("switch", { name: "门户登录页直接能注册" })).toBeNull();
+    unmount();
+    mocks.can.current = (permission) => permission !== "platform.tenants.update";
+    current = overview({ settings: { ...SETTINGS, enabled: true }, open: true, tenant_slug: "acme", home: false });
+    renderPage();
+    await screen.findByRole("button", { name: "复制注册地址" }, WAIT);
+    expect(screen.queryByRole("switch", { name: "门户登录页直接能注册" })).toBeNull();
   });
 
   test("「只收这些」要先填域名，和域名一起存", async () => {

@@ -199,8 +199,12 @@ export interface RegistrationOverview {
   reward_applies: boolean;
   mail: MailSettings;
   stats: RegistrationStats;
-  /** 业务租户的注册地址要带上它；系统租户是空串。 */
+  /** 注册地址要带上它；不带就是门户首页本来的归属，是空串。 */
   tenant_slug: string;
+  /** 门户登录页上的注册归这个租户。 */
+  home: boolean;
+  /** 归了别的业务租户时是它的名字，只有能改的人看得到。 */
+  home_tenant: string;
 }
 
 export type InviteStatus = "active" | "disabled" | "expired" | "used_up";
@@ -271,6 +275,7 @@ export const registrationApi = {
   get: () => apiClient.get<RegistrationOverview>("/registration"),
   updateSettings: (change: Partial<RegistrationSettings>) =>
     apiClient.put<RegistrationOverview>("/registration/settings", change),
+  setHome: (home: boolean) => apiClient.put<RegistrationOverview>("/registration/home", { home }),
   updateMail: (mail: MailInput) => apiClient.put<RegistrationOverview>("/registration/mail", mail),
   testMail: (to: string, locale: string) =>
     apiClient.post<RegistrationOverview>("/registration/mail/test", { to, locale }, { timeoutMs: MAIL_TEST_TIMEOUT_MS }),
