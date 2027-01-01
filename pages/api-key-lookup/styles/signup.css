@@ -153,7 +153,7 @@
   display: grid;
   place-items: center;
   height: 3.5rem;
-  border-radius: 1.125rem;
+  border-radius: var(--dk-r-block);
   background: var(--dk-paper);
   color: var(--dk-ink);
   box-shadow: 0 10px 22px -12px rgb(6 24 80 / 0.55);
@@ -437,7 +437,7 @@
     gap: 0.375rem;
   }
   .dk-code-cell {
-    border-radius: 1rem;
+    border-radius: var(--dk-r-item);
     font-size: 1.5rem;
   }
   .dk-credited {
