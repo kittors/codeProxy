@@ -10903,6 +10903,10 @@
     "settings": {
       "enabled": "Open sign-up",
       "enabled_desc": "Adds “Create an account” to the portal sign-in page. When off, the entry disappears; existing accounts are not affected.",
+      "enabled_desc_link": "People open an account from the sign-up address. When off, the address stops working; existing accounts are not affected.",
+      "home": "Sign up from the portal's sign-in page",
+      "home_desc": "Adds “Create an account” to the sign-in page, too. Accounts opened there belong to this tenant. Only one tenant can have it at a time.",
+      "home_taken": "“{{name}}” has it now. Turning this on moves it here.",
       "not_yet": "Not open yet. Still missing:",
       "lacks_mail": "No working mailbox, so codes cannot be sent.",
       "go_mail": "Set up email",

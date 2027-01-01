@@ -5,7 +5,8 @@ import {
   type RegistrationSettings,
 } from "@code-proxy/api-client";
 
-type Change = Partial<RegistrationSettings>;
+/** home 不是这个租户自己的设置，走另一个接口，但一样排队、一样先显示。 */
+type Change = Partial<RegistrationSettings> & { home?: boolean };
 
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -39,7 +40,8 @@ export function useRegistration() {
     setPending((list) => [...list, mine]);
     const run = queue.current.then(async () => {
       try {
-        setOverview(await registrationApi.updateSettings(change));
+        const { home, ...settings } = change;
+        setOverview(await (home === undefined ? registrationApi.updateSettings(settings) : registrationApi.setHome(home)));
         if (turn.current === mine.turn) setSaved(true);
       } finally {
         setPending((list) => list.filter((item) => item !== mine));
@@ -52,9 +54,10 @@ export function useRegistration() {
   const settings = overview
     ? pending.reduce<RegistrationSettings>((all, item) => ({ ...all, ...item.change }), overview.settings)
     : null;
+  const home = pending.reduce((is, item) => item.change.home ?? is, overview?.home ?? false);
   const status: "idle" | "saving" | "saved" = pending.length ? "saving" : saved ? "saved" : "idle";
 
-  return { overview, settings, error, status, load, save, replace: setOverview };
+  return { overview, settings, home, error, status, load, save, replace: setOverview };
 }
 
 export type RegistrationState = ReturnType<typeof useRegistration>;
