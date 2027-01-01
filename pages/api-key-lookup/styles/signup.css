@@ -3,11 +3,14 @@
  * 收起来时边距跟着一起收，不用 gap（收成零高的那一格还会占一份间隔）。
  */
 
-/* 登录变注册、一步步往下走时箱子会长高：顶边钉住，往下长，第一个输入框在屏幕上不动。 */
+/*
+ * 登录变注册、一步步往下走时箱子会长高：顶边钉住，往下长，第一个输入框在屏幕上不动。
+ * 26.375rem 是只有登录时箱子的高度：不开放注册时它正好居中，开放以后顶边还在原处。
+ */
 @media (min-width: 64.01rem) {
   .dk-entry[data-growing] > .dk-entry-tank {
     align-self: start;
-    margin-top: clamp(0rem, calc((min(40rem, 100dvh - 7rem) - 28rem) / 2), 6rem);
+    margin-top: max(0rem, calc((min(40rem, 100dvh - 7rem) - 26.375rem) / 2));
   }
   /* 左边的话按固定的高度居中，不跟着箱子的高矮上下挪。 */
   .dk-entry[data-growing] > .dk-entry-copy {
