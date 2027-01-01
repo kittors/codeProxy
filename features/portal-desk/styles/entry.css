@@ -12,7 +12,8 @@
   justify-content: center;
 }
 /* 只在空格处断行：中文按字断会断出「还 / 能用多少」。 */
-.dk-entry-copy > [role="heading"] {
+.dk-entry-copy > [role="heading"],
+.dk-entry-say > [role="heading"] {
   max-width: none;
   margin-top: 0;
   color: var(--dk-ink);
@@ -24,7 +25,8 @@
   letter-spacing: -0.045em;
   text-wrap: balance;
 }
-.dk-entry-copy > p:not([role]) {
+.dk-entry-copy > p:not([role]),
+.dk-entry-say > p:not([role]) {
   max-width: 30rem;
   margin-top: 1.5rem;
   color: var(--dk-ink2);
@@ -63,9 +65,12 @@
   left: 80%;
   width: 7.5rem;
 }
+.dk-entry-words {
+  width: 62%;
+}
 .dk-entry-head,
 .dk-entry-error {
-  max-width: 62%;
+  display: grid;
 }
 .dk-entry-title {
   font-size: calc(1.625rem * var(--sn-pref-text-scale, 1));
@@ -82,7 +87,7 @@
   font-weight: 650;
   line-height: calc(1.4375rem * var(--sn-pref-text-scale, 1));
 }
-[data-wet] > .dk-entry-error {
+[data-wet] .dk-entry-error {
   color: inherit;
 }
 .dk-entry-tank[data-error] {
@@ -182,8 +187,9 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 0.375rem;
 }
-.dk-field > .dk-field-error {
+.dk-field-error {
   justify-self: start;
+  width: fit-content;
   margin-left: 0.75rem;
   padding: 0.125rem 0.625rem;
   border-radius: var(--dk-r-item);
@@ -220,6 +226,7 @@
   box-shadow: 0 14px 26px -14px rgb(4 14 50 / 0.9);
   transition:
     scale 0.4s var(--dk-spring),
+    opacity 0.25s ease,
     background-color 0.2s ease,
     box-shadow 0.25s ease;
 }
@@ -263,7 +270,8 @@
     gap: 1.75rem;
     padding-top: 0.75rem;
   }
-  .dk-entry-copy > p:not([role]) {
+  .dk-entry-copy > p:not([role]),
+  .dk-entry-say > p:not([role]) {
     margin-top: 0.875rem;
     font-size: calc(1rem * var(--sn-pref-text-scale, 1));
     line-height: calc(1.6875rem * var(--sn-pref-text-scale, 1));

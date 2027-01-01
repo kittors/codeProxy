@@ -7,6 +7,7 @@ import {
   type AccessPolicyCapabilities,
   type EndUser,
   type EndUserAPIKey,
+  type PortalLoginResult,
   type SavedPortalAccount,
 } from "@code-proxy/api-client";
 import type { LoginFailure } from "@features/login-lock";
@@ -46,13 +47,13 @@ import type {
 } from "@features/portal-desk/data/types";
 import { usePublicLogFilters } from "@features/portal-desk/data/usePublicLogFilters";
 import { usePublicModels } from "@features/portal-models";
+import { PortalEntry } from "./entry/PortalEntry";
 import { AccountMenu } from "./components/AccountMenu";
 import { ManageKeysTabContent } from "./components/ManageKeysTabContent";
 import { PortalChangePasswordModal } from "./components/PortalChangePasswordModal";
 import { PortalDeleteKeyModal } from "./components/PortalDeleteKeyModal";
 import { PortalKeyEditor, type PortalKeyEditorState } from "./components/PortalKeyEditor";
 import { PortalKeyPeriodQuotaResetModal } from "./components/PortalKeyPeriodQuotaResetModal";
-import { PortalLanding } from "./components/PortalLanding";
 import { PortalLoginForm } from "./components/PortalLoginForm";
 import { PortalRouteTimeline } from "./components/PortalRouteTimeline";
 import { PortalSelfServiceTabs } from "./components/PortalSelfServiceTabs";
@@ -502,35 +503,34 @@ export function ApiKeyLookupPage() {
     }
   }, [adoptKeys, applyMe]);
 
+  const enterPortal = useCallback(async (result: PortalLoginResult) => {
+    setPortalUser(result.user);
+    setSavedPortalAccounts(portalApi.listSavedAccounts());
+    setLoginModalOpen(false);
+    setLoginPassword("");
+    if (result.must_change_password || result.user.must_change_password) {
+      setChangePasswordOpen(true);
+      setPortalKeys([]);
+      return;
+    }
+    // 登录响应里的账号没有模板覆盖后的额度与用量，也没有能力声明：再取一次 /auth/me，
+    // 否则 Key 的子额度天花板和「我的账号额度」要刷新页面才有。拿不到时按旧后端的能力显示。
+    await portalApi.me().then(applyMe, () => undefined);
+    await adoptKeys();
+  }, [adoptKeys, applyMe]);
+
   const handlePortalLogin = useCallback(async () => {
     setLoginBusy(true);
     setLoginError(null);
     try {
-      const result = await portalApi.login(loginUsername.trim(), loginPassword, true);
-      setPortalUser(result.user);
-      setSavedPortalAccounts(portalApi.listSavedAccounts());
-      setLoginModalOpen(false);
-      setLoginPassword("");
-      if (result.must_change_password || result.user.must_change_password) {
-        setChangePasswordOpen(true);
-        setPortalKeys([]);
-      } else {
-        // 登录响应里的账号没有模板覆盖后的额度与用量，也没有能力声明：再取一次 /auth/me，
-        // 否则刚登录时 Key 的子额度天花板和「我的账号额度」都是空的，要刷新页面才对。
-        try {
-          applyMe(await portalApi.me());
-        } catch {
-          // 拿不到时保持登录响应里的账号，按旧后端的能力显示。
-        }
-        await adoptKeys();
-      }
+      await enterPortal(await portalApi.login(loginUsername.trim(), loginPassword, true));
     } catch (err) {
       // 结构化保存：表单据此显示剩余次数、锁定倒计时，并在锁定期间禁用登录按钮。
       setLoginError(describeLoginFailure(t, err, { username: loginUsername }));
     } finally {
       setLoginBusy(false);
     }
-  }, [adoptKeys, applyMe, loginPassword, loginUsername, t]);
+  }, [enterPortal, loginPassword, loginUsername, t]);
 
   // Owns the session state the dialog has to update on success, so it stays on
   // the page rather than moving into the presentational modal.
@@ -812,21 +812,18 @@ export function ApiKeyLookupPage() {
   const nav = portalNav(t, portalUser ? "account" : portalSessionPending ? "pending" : "key", grants);
   const navProps = { label: t("apikey_lookup.title"), items: nav, active: activeTab, onChange: openTab };
 
-  const loginForm = (inDialog: boolean) => (
-    <PortalLoginForm
-      t={t}
-      username={loginUsername}
-      password={loginPassword}
-      showPassword={showLoginPassword}
-      error={loginError}
-      busy={loginBusy}
-      autoFocus={inDialog}
-      onUsernameChange={setLoginUsername}
-      onPasswordChange={setLoginPassword}
-      onTogglePassword={() => setShowLoginPassword((value) => !value)}
-      onSubmit={() => void handlePortalLogin()}
-    />
-  );
+  const loginFields = {
+    t,
+    username: loginUsername,
+    password: loginPassword,
+    showPassword: showLoginPassword,
+    error: loginError,
+    busy: loginBusy,
+    onUsernameChange: setLoginUsername,
+    onPasswordChange: setLoginPassword,
+    onTogglePassword: () => setShowLoginPassword((value) => !value),
+    onSubmit: () => void handlePortalLogin(),
+  };
 
   return (
     <div
@@ -973,7 +970,7 @@ export function ApiKeyLookupPage() {
             ) : null}
           </>
         ) : (
-          <PortalLanding>{loginForm(false)}</PortalLanding>
+          <PortalEntry {...loginFields} onRegistered={(session) => void enterPortal(session).catch(() => undefined)} />
         )}
       </DeskMain>
 
@@ -989,7 +986,7 @@ export function ApiKeyLookupPage() {
         bodyHeightClassName="max-h-none"
         onClose={closeLoginModal}
       >
-        {loginForm(true)}
+        <PortalLoginForm {...loginFields} autoFocus />
       </Modal>
 
       <PortalChangePasswordModal
