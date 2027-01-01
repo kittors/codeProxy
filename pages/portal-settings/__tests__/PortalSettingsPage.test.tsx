@@ -18,7 +18,12 @@ const mocks = vi.hoisted(() => ({
   announcements: vi.fn(),
   look: vi.fn(),
   setLook: vi.fn(),
-  auth: { current: { can: (_permission: string): boolean => true } },
+  auth: {
+    current: { can: (_permission: string): boolean => true } as {
+      can: (permission: string) => boolean;
+      state?: { principal: { effective_tenant: { slug: string } } };
+    },
+  },
 }));
 
 vi.mock("@app/providers/AuthProvider", () => ({ useOptionalAuth: () => mocks.auth.current }));
@@ -362,6 +367,21 @@ describe("PortalSettingsPage", () => {
       "noopener,noreferrer",
     );
     open.mockRestore();
+  });
+
+  test("sign-up needs the address that names the tenant, so that one comes first", async () => {
+    mocks.getConfig.mockResolvedValue({ capabilities: { ...CURRENT, registration: true } });
+    mocks.auth.current = { can: () => true, state: { principal: { effective_tenant: { slug: "acme" } } } };
+    renderPage("/access/portal-settings?tab=address");
+    await screen.findByRole("button", { name: "Copy the address of This tenant's portal" });
+    const shown = screen.getAllByRole("button", { name: /^Copy the address of/ }).map((button) => button.getAttribute("aria-label"));
+    expect(shown).toEqual([
+      "Copy the address of This tenant's portal",
+      "Copy the address of User portal",
+      "Copy the address of Key lookup",
+    ]);
+    expect(screen.getByText(/\/manage\/portal\?tenant=acme$/)).toBeInTheDocument();
+    expect(screen.getByText(/nobody can sign up/)).toBeInTheDocument();
   });
 
   test("a backend without the settings gets the addresses and no request", async () => {

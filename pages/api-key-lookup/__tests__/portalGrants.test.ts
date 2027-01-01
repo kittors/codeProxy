@@ -6,6 +6,7 @@ import {
   portalGrantsOf,
   portalTabAvailable,
   publicSubjectOf,
+  usageSubjectOf,
   type PortalGrants,
 } from "../portalGrants";
 
@@ -19,6 +20,14 @@ describe("portal grants", () => {
       grants({ words: true, billing: true }),
     );
     expect(portalGrantsOf({ privacyMasking: true })).toEqual(grants({ privacyMasking: true }));
+  });
+
+  test("inviting is there only when the tenant says so, and only for an account", () => {
+    expect(portalGrantsOf({ invitesEnabled: true })).toEqual(grants({ invites: true }));
+    expect(portalGrantsOf({ invitesEnabled: false }).invites).toBe(false);
+    expect(portalTabAvailable("invites", true, grants({ invites: true }))).toBe(true);
+    expect(portalTabAvailable("invites", false, grants({ invites: true }))).toBe(false);
+    expect(portalTabAvailable("invites", true, NO_PORTAL_GRANTS)).toBe(false);
   });
 
   test("what the administrator switched off for this account is gone", () => {
@@ -53,6 +62,12 @@ describe("portal grants", () => {
     expect(publicSubjectOf({ id: "u1" }, "sk-test")).toEqual({ apiKey: "", portal: true, accountId: "u1" });
     // 还没改初始密码时后端什么都不给，先不问
     expect(publicSubjectOf({ id: "u1", must_change_password: true }, "")).toBeNull();
+  });
+
+  test("usage is read and cached per account, else per key", () => {
+    expect(usageSubjectOf(null, "  ")).toBeNull();
+    expect(usageSubjectOf(null, " sk-test ")).toEqual({ mode: "legacy", apiKey: "sk-test", cacheKey: "sk-test" });
+    expect(usageSubjectOf({ id: "u1" }, "sk-test")).toEqual({ mode: "portal", apiKey: "", cacheKey: "account:u1" });
   });
 
   test("the privacy masking and billing tabs go on an older backend or once signed out", () => {

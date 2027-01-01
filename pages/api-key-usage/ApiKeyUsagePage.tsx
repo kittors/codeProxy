@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { BookOpen, Gauge, Layers, Wallet } from "@code-proxy/ui/icons";
 import { apiKeyBillingApi, type APIKeyBillingOverview } from "@code-proxy/api-client";
 import { Button, Callout, SkeletonSection } from "@code-proxy/ui";
@@ -46,7 +46,7 @@ import type {
   PublicUsageSummaryResponse,
 } from "@features/portal-desk/data/types";
 import { usePublicLogFilters } from "@features/portal-desk/data/usePublicLogFilters";
-import { PORTAL_PATH } from "@features/portal-links";
+import { keepTenant, PORTAL_PATH } from "@features/portal-links";
 import { PortalModels, usePublicModels } from "@features/portal-models";
 import { ApiKeyUsageKeyModal } from "./ApiKeyUsageKeyModal";
 import { KeyEntry } from "./KeyEntry";
@@ -108,6 +108,7 @@ const writeStoredUsageKey = (value: StoredUsageKey | null): void => {
 
 export function ApiKeyUsagePage() {
   const { t, i18n } = useTranslation();
+  const { search } = useLocation();
   useDeskSkin();
   const isPhone = useIsPhone();
 
@@ -483,7 +484,7 @@ export function ApiKeyUsagePage() {
             onLogout={handleLogout}
           />
         ) : (
-          <Link to={PORTAL_PATH} className="dk-who">
+          <Link to={keepTenant(PORTAL_PATH, search)} className="dk-who">
             <span>{t("portal_desk.to_portal")}</span>
           </Link>
         )}

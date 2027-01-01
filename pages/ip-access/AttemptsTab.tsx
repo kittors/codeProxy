@@ -22,7 +22,7 @@ import { WindowSelect } from "./WindowSelect";
 
 const PAGE_SIZE_OPTIONS = [20, 50, 100];
 const OUTCOMES = ["", "failure", "throttled", "blocked", "success", "auto_banned", "would_ban"];
-const SURFACES = ["", "admin_login", "portal_login", "management_key", "refresh", "request"];
+const SURFACES = ["", "admin_login", "portal_login", "portal_signup", "management_key", "refresh", "request"];
 
 const OUTCOME_STATUS_TONE: Record<string, StatusTagTone> = {
   failure: "bad",

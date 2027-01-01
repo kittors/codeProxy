@@ -147,6 +147,7 @@ vi.mock("@code-proxy/api-client", async (importOriginal) => {
       preview: vi.fn(),
     },
     portalAccessFreezesApi: { list: vi.fn() },
+    portalInvitesApi: { get: vi.fn() },
   };
 });
 
@@ -393,6 +394,98 @@ describe("ApiKeyLookupPage", () => {
     await act(() => vi.dynamicImportSettled());
     expect(screen.getByRole("tab", { name: /rules in effect|生效的规则/i })).toBeVisible();
     await waitFor(() => expect(privacyMaskingPortalApi.listRecords).toHaveBeenCalled());
+  });
+
+  // 管理员建的账号第一次登录要先改密码，改完就该看到全部标签，不用刷新
+  test("shows what the account may use right after a forced password change", async () => {
+    const { portalApi, portalInvitesApi } = await import("@code-proxy/api-client");
+    const user = (must_change_password: boolean) => ({
+      id: "u-new",
+      tenant_id: "t1",
+      username: "alice",
+      display_name: "Alice",
+      status: "active",
+      must_change_password,
+      created_at: "",
+      updated_at: "",
+      version: 1,
+    });
+    vi.mocked(portalApi.login).mockResolvedValue({ user: user(true), must_change_password: true, access_token: "cpt_x", refresh_token: "cpr_x" } as never);
+    vi.mocked(portalApi.changePassword).mockResolvedValue({ status: "ok" } as never);
+    vi.mocked(portalApi.me).mockResolvedValue({ user: user(false), invitesEnabled: true } as never);
+    vi.mocked(portalApi.listKeys).mockResolvedValue({ items: [] } as never);
+    vi.mocked(portalInvitesApi.get).mockReturnValue(new Promise(() => {}));
+
+    renderPage();
+    await signIn();
+    const dialog = await screen.findByRole("dialog", { name: "Change password" });
+    expect(screen.queryByRole("tab", { name: i18n.t("portal_desk.nav.invites"), hidden: true })).toBeNull();
+    await userEvent.click(within(dialog).getByLabelText(/Current password/));
+    await userEvent.type(within(dialog).getByLabelText(/Current password/), "Given-Passw0rd");
+    await userEvent.type(within(dialog).getByLabelText(/^New password/), "Chosen-Passw0rd");
+    await userEvent.type(within(dialog).getByLabelText(/Confirm new password/), "Chosen-Passw0rd");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save new password" }));
+
+    expect(await screen.findByRole("tab", { name: i18n.t("portal_desk.nav.invites") })).toBeInTheDocument();
+  });
+
+  // 每个账号的租户开没开邀请各不相同：换到没开的那个账号，标签要走，人也不能停在上面
+  test("the invite tab follows the account, and is never left standing on", async () => {
+    const { portalApi, portalInvitesApi } = await import("@code-proxy/api-client");
+    const saved = (id: string, name: string) => ({
+      accountKey: `http://relay.test\0${id}`,
+      apiBase: "http://relay.test",
+      accessToken: `cpt_${id}`,
+      refreshToken: `cpr_${id}`,
+      remember: true,
+      expiresAt: Date.now() + 60_000,
+      lastUsedAt: Date.now(),
+      user: { id, username: name.toLowerCase(), display_name: name },
+    });
+    const accounts = [saved("u-a", "Alice"), saved("u-b", "Bob")];
+    let current = accounts[0]!;
+    vi.mocked(portalApi.loadSession).mockImplementation(() => current as never);
+    vi.mocked(portalApi.listSavedAccounts).mockReturnValue(accounts as never);
+    vi.mocked(portalApi.switchAccount).mockImplementation((key: string) => {
+      current = accounts.find((account) => account.accountKey === key)!;
+      return current as never;
+    });
+    vi.mocked(portalApi.me).mockImplementation(
+      async () =>
+        ({
+          user: { ...current.user, tenant_id: "t1", status: "active", must_change_password: false, created_at: "", updated_at: "", version: 1 },
+          // 旧后端没有这一项，和没开一样。
+          ...(current.user.id === "u-a" ? { invitesEnabled: true } : {}),
+        }) as never,
+    );
+    vi.mocked(portalApi.listKeys).mockResolvedValue({ items: [] } as never);
+    vi.mocked(portalInvitesApi.get).mockResolvedValue({
+      code: "K7WQ3M9T",
+      tenant_slug: "acme",
+      enabled: true,
+      terms: { rules: [], max_people: 0, max_usd: 0 },
+      reward_applies: true,
+      summary: { people: 0, earned_usd: 0, pending_usd: 0 },
+      people: [],
+      total: 0,
+    });
+
+    renderPage();
+    const name = i18n.t("portal_desk.nav.invites");
+    await screen.findByRole("tab", { name });
+    // 没点开之前不去问。
+    expect(portalInvitesApi.get).not.toHaveBeenCalled();
+    await openTab(name);
+    expect(await screen.findByText("K7WQ3M9T")).toBeVisible();
+
+    await userEvent.click(await screen.findByTestId("apikey-lookup-account-menu"));
+    await userEvent.click(await screen.findByTestId("apikey-lookup-switch-account-trigger"));
+    await userEvent.click(await screen.findByTestId("apikey-lookup-switch-u-b"));
+
+    await waitFor(() => expect(screen.queryByRole("tab", { name })).not.toBeInTheDocument());
+    expect(screen.queryByTestId("portal-invites")).not.toBeInTheDocument();
+    expect(screen.getByRole("tab", { selected: true })).toHaveAccessibleName(i18n.t("portal_desk.nav.usage"));
+    expect(portalInvitesApi.get).toHaveBeenCalledOnce();
   });
 
   // 被上游冻结的账号在门户里看到说明：后端在 capabilities 里声明了才去请求，旧后端没有这个接口

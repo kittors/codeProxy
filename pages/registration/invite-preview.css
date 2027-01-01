@@ -1,0 +1,71 @@
+/* 后台里那张「用户在门户看到的邀请页」：券就是门户那张（ticket.css），这里只管它在边栏里多大、规则那几句怎么排。 */
+.rg-invite {
+  padding: 1.5rem;
+  border-radius: var(--dk-r-card);
+  background: linear-gradient(180deg, var(--dk-blue-soft), var(--dk-page));
+  color: var(--dk-ink);
+  user-select: none;
+}
+/* 边栏窄，尺寸照手机上那张券来。 */
+.rg-invite .dk-ticket {
+  /* 票根按字留宽，不按比例：边栏窄到 20rem 时，俄语那个词也放得下。 */
+  --stub: calc(6.5rem * var(--sn-pref-text-scale, 1));
+  --pad: 1.25rem;
+  --bite: 0.625rem;
+  --code-max: 2.5rem;
+}
+.rg-invite .dk-ticket-paper {
+  height: 9rem;
+}
+.rg-invite .dk-ticket-body {
+  gap: 0.375rem;
+}
+.rg-invite .dk-ticket-stub {
+  gap: 0.5rem;
+  padding-inline: 0.375rem;
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
+  line-height: calc(1.125rem * var(--sn-pref-text-scale, 1));
+}
+.rg-invite .dk-ticket-label {
+  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
+  line-height: calc(1.125rem * var(--sn-pref-text-scale, 1));
+}
+.rg-invite .dk-ticket-dot {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+.rg-invite-lines {
+  display: grid;
+  gap: 0.375rem;
+  margin-top: 1.25rem;
+  font-size: calc(0.9375rem * var(--sn-pref-text-scale, 1));
+  font-weight: 600;
+  line-height: calc(1.4375rem * var(--sn-pref-text-scale, 1));
+  opacity: 0.55;
+  transition: opacity 0.5s ease;
+}
+.rg-invite[data-on] .rg-invite-lines {
+  opacity: 1;
+}
+@media (max-width: 47.99rem) {
+  .rg-invite .dk-ticket-paper {
+    height: 11rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rg-invite :is(.rg-invite-lines, .dk-ticket-paper, .dk-ticket-body, .dk-ticket-stub)::before,
+  .rg-invite :is(.rg-invite-lines, .dk-ticket-paper) {
+    transition: none;
+  }
+}
+
+/* 收放、换字用的是门户那套，门户的「减少动态」只管到它自己的页面里，后台这页要自己关。 */
+@media (prefers-reduced-motion: reduce) {
+  .rg-body .dk-reveal,
+  .rg-body .dk-reveal[data-open] {
+    transition: none;
+  }
+  .rg-body .dk-swap-layer[data-entering] {
+    animation: none;
+  }
+}

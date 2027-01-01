@@ -35,6 +35,7 @@ describe("payload rules dry-run", () => {
       portalAppearance: false,
       portalKeys: false,
       quotaResets: false,
+      registration: false,
       announcements: false,
       tutorials: false,
     });
@@ -60,6 +61,7 @@ describe("payload rules dry-run", () => {
       portalAppearance: false,
       portalKeys: false,
         quotaResets: false,
+      registration: false,
         announcements: false,
         tutorials: false,
       });
@@ -84,6 +86,7 @@ describe("payload rules dry-run", () => {
       portalAppearance: false,
       portalKeys: false,
       quotaResets: false,
+      registration: false,
       announcements: false,
       tutorials: false,
     });
@@ -104,6 +107,7 @@ describe("payload rules dry-run", () => {
       portalAppearance: false,
       portalKeys: false,
       quotaResets: false,
+      registration: false,
       announcements: false,
       tutorials: false,
     });

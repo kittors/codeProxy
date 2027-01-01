@@ -1,4 +1,14 @@
-import { useEffect, useRef, useState, type FormEventHandler, type ReactNode, type RefObject } from "react";
+import {
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type FormEventHandler,
+  type ReactNode,
+  type Ref,
+  type RefObject,
+} from "react";
+import { Swap } from "../shell/Swap";
 import type { RouterMood } from "./RouterFace";
 import { WaterTank, type WaterTankHandle } from "./WaterTank";
 import "../styles/entry.css";
@@ -7,6 +17,9 @@ import "../styles/entry.css";
 const LOW = 132;
 const HIGH = 74;
 const FULL_AT = 24;
+/** 指定了水位时，水面离字底至少这么多，但不低到输入框上。 */
+const CLEAR = 16;
+const LOWEST = 156;
 
 /**
  * 还没登录、还没输入 Key 时的水箱：输入框和按钮浮在水里，机器人睡在水面上。查到之后同一箱水
@@ -21,17 +34,31 @@ export function EntryTank({
   error,
   busy,
   filled,
+  headId = "",
+  head,
+  level,
+  mood,
+  tankRef,
   formRef,
   onSubmit,
   testId,
   children,
 }: {
   title: string;
-  hint: string;
+  hint: ReactNode;
   error?: ReactNode;
   busy: boolean;
   /** 已输入的长度。 */
   filled: number;
+  /** 水箱上写的是哪一步的话：变了就换一段，不变就原地更新。 */
+  headId?: string;
+  /** 代替 title 和 hint；submerged 为 true 的是水下那份。 */
+  head?: (submerged: boolean) => ReactNode;
+  /** 水面涨到哪里，不给就跟着已输入的长度走：0 是空着，1 是字打满，更大就漫过水箱上的字。 */
+  level?: number;
+  /** 不给就看状态：出错皱眉，输入时盯着看。 */
+  mood?: RouterMood;
+  tankRef?: Ref<WaterTankHandle>;
   formRef?: RefObject<HTMLFormElement | null>;
   onSubmit: () => void;
   testId?: string;
@@ -40,13 +67,33 @@ export function EntryTank({
   const tank = useRef<WaterTankHandle | null>(null);
   const [near, setNear] = useState(false);
   const [focused, setFocused] = useState(false);
-  const mood: RouterMood = error
+  const shownMood: RouterMood = mood ?? (error
     ? "worried"
     : busy || filled > 0
       ? "reading"
       : near || focused
         ? "calm"
-        : "asleep";
+        : "asleep");
+  const rise = level ?? Math.min(1, filled / FULL_AT);
+
+  useImperativeHandle(tankRef, () => ({ splash: (at, force) => tank.current?.splash(at, force) }));
+
+  // 字多时会折行，手机上、俄语里尤其常见。水面停在字上就看不清，所以按字实际有多高往下让。
+  const words = useRef<HTMLSpanElement | null>(null);
+  const [wordsBottom, setWordsBottom] = useState(0);
+  const settles = level !== undefined && level <= 1;
+  useEffect(() => {
+    const node = words.current;
+    if (!node || !settles || typeof ResizeObserver === "undefined") return undefined;
+    const observer = new ResizeObserver(() => {
+      const box = node.closest(".dk-tank");
+      if (box) setWordsBottom(node.getBoundingClientRect().bottom - box.getBoundingClientRect().top);
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [settles]);
+  const surface = LOW - (LOW - HIGH) * rise;
+  const clear = settles ? Math.min(LOWEST, Math.max(surface, wordsBottom + CLEAR)) : surface;
 
   const typed = useRef(filled);
   useEffect(() => {
@@ -84,23 +131,31 @@ export function EntryTank({
       <WaterTank
         ref={tank}
         level={0.5}
-        top={busy ? HIGH - 14 : LOW - (LOW - HIGH) * Math.min(1, filled / FULL_AT)}
-        mood={mood}
+        top={busy && !settles ? HIGH - 14 : clear}
+        mood={shownMood}
         busy={busy}
         overlay={<div className="dk-entry-panel">{children}</div>}
       >
-        {(submerged) =>
-          error ? (
-            <div role={submerged ? undefined : "alert"} className="dk-entry-error">
-              {error}
-            </div>
-          ) : (
-            <div className="dk-entry-head">
-              <p className="dk-entry-title">{title}</p>
-              <p className="dk-tank-sub">{hint}</p>
-            </div>
-          )
-        }
+        {(submerged) => (
+          <Swap
+            id={error ? "error" : `head-${headId}`}
+            className="dk-entry-words"
+            ref={submerged ? undefined : words}
+          >
+            {error ? (
+              <span role={submerged ? undefined : "alert"} className="dk-entry-error">
+                {error}
+              </span>
+            ) : head ? (
+              head(submerged)
+            ) : (
+              <span className="dk-entry-head">
+                <span className="dk-entry-title">{title}</span>
+                <span className="dk-tank-sub">{hint}</span>
+              </span>
+            )}
+          </Swap>
+        )}
       </WaterTank>
     </form>
   );

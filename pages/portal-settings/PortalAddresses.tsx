@@ -1,16 +1,26 @@
 import { useTranslation } from "react-i18next";
+import { useOptionalAuth } from "@app/providers/AuthProvider";
 import { Button, copyTextToClipboard, SectionHeader, useToast } from "@code-proxy/ui";
 import { Copy, ExternalLink } from "@code-proxy/ui/icons";
-import { keyUsageUrl, portalUrl } from "@features/portal-links";
+import { useConfigCapabilities } from "@features/backend-capabilities";
+import { keyUsageUrl, portalUrl, tenantPortalUrl } from "@features/portal-links";
 
-const ADDRESSES = [
-  { id: "portal", url: portalUrl },
-  { id: "key", url: keyUsageUrl },
-] as const;
-
-/** 发给用户的两个地址：每条写清给谁用，后面直接是复制和打开，不用先点开菜单。 */
+/**
+ * 发给用户的地址：每条写清给谁用，后面直接是复制和打开，不用先点开菜单。
+ *
+ * 开放注册只认带租户的那个地址，所以它排在最前面，切换租户就跟着变；不带租户的谁家的用户都能登录，但
+ * 注册不了。旧后端不认租户，还是原来的两个。
+ */
 export function PortalAddresses() {
   const { t } = useTranslation();
+  const backend = useConfigCapabilities();
+  const slug = useOptionalAuth()?.state?.principal?.effective_tenant?.slug ?? "";
+  const byTenant = backend.status === "ready" && backend.capabilities.registration && slug !== "";
+  const addresses = [
+    ...(byTenant ? [{ id: "tenant", address: tenantPortalUrl(slug) }] : []),
+    { id: byTenant ? "any_tenant" : "portal", address: portalUrl() },
+    { id: "key", address: keyUsageUrl() },
+  ];
   const { notify } = useToast();
 
   const copy = async (name: string, url: string) => {
@@ -29,9 +39,8 @@ export function PortalAddresses() {
         description={t("portal_settings.address.desc")}
       />
       <ul className="mt-4 grid gap-5">
-        {ADDRESSES.map(({ id, url }) => {
+        {addresses.map(({ id, address }) => {
           const name = t(`portal_settings.address.${id}`);
-          const address = url();
           return (
             <li key={id} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-2">
               <div className="min-w-0">
@@ -61,7 +70,7 @@ export function PortalAddresses() {
                 </Button>
               </div>
               <p
-                className="col-span-2 truncate font-mono text-xs leading-5 text-sn-label2"
+                className="col-span-2 wrap-anywhere font-mono text-xs leading-5 text-sn-label2"
                 title={address}
               >
                 {address.replace(/^https?:\/\//, "")}

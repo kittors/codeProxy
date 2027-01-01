@@ -1,0 +1,54 @@
+/* 后台里那张「访客看到的注册页」（SignupPreview）：底色是门户的天光，水箱照门户的真实大小。 */
+
+.dk-signup-preview {
+  padding: 2.5rem 1.5rem 2.5rem;
+  border-radius: var(--dk-r-card);
+  background: linear-gradient(180deg, var(--dk-blue-soft), var(--dk-page));
+  color: var(--dk-ink);
+  user-select: none;
+}
+.dk-signup-preview > .dk-entry-tank {
+  max-width: 28rem;
+  margin-inline: auto;
+}
+.dk-signup-preview-form {
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.dk-signup-preview-row {
+  padding-bottom: 0.75rem;
+}
+.dk-signup-preview .dk-slot {
+  color: var(--dk-ink3);
+  font-weight: 450;
+}
+.dk-signup-preview .dk-slot > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 名字多长都只占一行，和真的注册页一样。 */
+.dk-signup-preview-host {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dk-signup-preview > .dk-entry-tank {
+  opacity: 0.6;
+  filter: saturate(0.25);
+  transition:
+    opacity 0.45s ease,
+    filter 0.45s ease;
+}
+.dk-signup-preview[data-open] > .dk-entry-tank {
+  opacity: 1;
+  filter: none;
+}
+@media (max-width: 47.99rem) {
+  .dk-signup-preview {
+    padding-inline: 1rem;
+  }
+}

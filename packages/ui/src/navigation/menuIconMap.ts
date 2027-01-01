@@ -63,6 +63,7 @@ const ShieldCheckIcon = makeSatinMenuIcon("shield", "ShieldCheck");
 const SparklesIcon = makeSatinMenuIcon("sparkles", "Sparkles");
 const StoreIcon = makeSatinMenuIcon("layout-grid", "Store");
 const UserRoundIcon = makeSatinMenuIcon("user", "UserRound");
+const UserRoundPlusIcon = makeSatinMenuIcon("user-plus", "UserRoundPlus");
 const UsersRoundIcon = makeSatinMenuIcon("users", "UsersRound");
 const VideoIcon = makeSatinMenuIcon("clapperboard", "Video");
 const WalletIcon = makeSatinMenuIcon("credit-card", "Wallet");
@@ -102,6 +103,7 @@ const ICON_MAP: Record<string, MenuIconComponent> = {
   sparkles: SparklesIcon,
   store: StoreIcon,
   "user-round": UserRoundIcon,
+  "user-round-plus": UserRoundPlusIcon,
   "users-round": UsersRoundIcon,
   video: VideoIcon,
   wallet: WalletIcon,

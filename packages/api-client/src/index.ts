@@ -219,6 +219,15 @@ export {
 } from "./client/billing-clock";
 export { quotaGrantsApi } from "./endpoints/quota-grants";
 export type * from "./endpoints/quota-grants";
+export {
+  portalRegistrationApi,
+  readRegistrationOffer,
+  registrationApi,
+  REGISTRATION_CLOSED,
+} from "./endpoints/registration";
+export type * from "./endpoints/registration";
+export { inviteRulesApi, portalInvitesApi } from "./endpoints/invite-rules";
+export type * from "./endpoints/invite-rules";
 export { quotaResetsApi } from "./endpoints/quota-resets";
 export type * from "./endpoints/quota-resets";
 export {

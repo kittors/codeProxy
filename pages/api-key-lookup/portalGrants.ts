@@ -35,6 +35,8 @@ export interface PortalGrants {
   words: boolean;
   /** 后端有门户脱敏。 */
   privacyMasking: boolean;
+  /** 租户让用户用自己的邀请码邀请别人。旧后端没有这回事，不出现。 */
+  invites: boolean;
   /** 后端与当前租户开放了自助支付充值。 */
   billing: boolean;
   /** 新建、修改、更换、删除自己的 Key。没有时仍能看到和复制。 */
@@ -55,6 +57,7 @@ export const NO_PORTAL_GRANTS: PortalGrants = {
   guide: false,
   words: false,
   privacyMasking: false,
+  invites: false,
   billing: false,
   manageKeys: true,
   keyLimits: true,
@@ -68,6 +71,7 @@ export const NO_PORTAL_GRANTS: PortalGrants = {
 export const portalGrantsOf = (me: {
   wordPolicyAllowed?: boolean;
   privacyMasking?: boolean;
+  invitesEnabled?: boolean;
   billingEnabled?: boolean;
   features?: Record<string, boolean> | null;
 }): PortalGrants => ({
@@ -75,6 +79,7 @@ export const portalGrantsOf = (me: {
   guide: me.features?.["setup-guide"] === true,
   words: me.wordPolicyAllowed === true,
   privacyMasking: me.privacyMasking === true && me.features?.["privacy-masking"] !== false,
+  invites: me.invitesEnabled === true,
   billing: me.billingEnabled === true,
   manageKeys: me.features?.["manage-keys"] !== false,
   keyLimits: me.features?.["key-limits"] !== false,
@@ -107,6 +112,17 @@ export function publicSubjectOf(
   return queriedKey ? { apiKey: queriedKey, portal: false } : null;
 }
 
+/** 用量、请求记录按谁去查：登录了就是账号，没登录就是查询的那把 Key。cacheKey 也拿来分开各人的缓存。 */
+export type UsageLookupSubject =
+  | { mode: "portal"; apiKey: ""; cacheKey: string }
+  | { mode: "legacy"; apiKey: string; cacheKey: string };
+
+export function usageSubjectOf(user: { id: string } | null, queriedKey: string): UsageLookupSubject | null {
+  if (user) return { mode: "portal", apiKey: "", cacheKey: `account:${user.id}` };
+  const apiKey = queriedKey.trim();
+  return apiKey ? { mode: "legacy", apiKey, cacheKey: apiKey } : null;
+}
+
 /** 当前账号还有没有这个标签：退出、切换账号、权限被收回后不再停在没有的标签上。 */
 export function portalTabAvailable(
   tab: ApiKeyLookupTab,
@@ -117,6 +133,7 @@ export function portalTabAvailable(
   if (tab === "guide") return grants.guide;
   if (tab === "words") return signedIn && grants.words;
   if (tab === "privacy") return signedIn && grants.privacyMasking;
+  if (tab === "invites") return signedIn && grants.invites;
   if (tab === "billing") return signedIn && grants.billing;
   return true;
 }

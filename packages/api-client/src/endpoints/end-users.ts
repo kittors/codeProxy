@@ -410,6 +410,24 @@ export interface PortalAttemptsResponse {
   size: number;
 }
 
+/** 服务端发来的新会话记到这台浏览器里：登录和注册都从这里进来。 */
+export function adoptPortalLogin(result: PortalLoginResult, remember: boolean): PortalLoginResult {
+  const snap: PortalAuthSnapshot = {
+    apiBase: detectApiBaseFromLocation(),
+    accessToken: result.access_token,
+    refreshToken: result.refresh_token,
+    remember,
+    expiresAt: Date.parse(result.expires_at) || Date.now() + 12 * 3600 * 1000,
+    user: {
+      id: result.user.id,
+      username: result.user.username,
+      display_name: result.user.display_name,
+    },
+  };
+  portalClient.setSession(snap);
+  return { ...result, user: normalizeEndUser(result.user) };
+}
+
 export const portalApi = {
   client: portalClient,
   loadSession: () => portalClient.loadFromStorage(),
@@ -426,20 +444,7 @@ export const portalApi = {
       username,
       password,
     });
-    const snap: PortalAuthSnapshot = {
-      apiBase: detectApiBaseFromLocation(),
-      accessToken: result.access_token,
-      refreshToken: result.refresh_token,
-      remember,
-      expiresAt: Date.parse(result.expires_at) || Date.now() + 12 * 3600 * 1000,
-      user: {
-        id: result.user.id,
-        username: result.user.username,
-        display_name: result.user.display_name,
-      },
-    };
-    portalClient.setSession(snap);
-    return { ...result, user: normalizeEndUser(result.user) };
+    return adoptPortalLogin(result, remember);
   },
   logout: async () => {
     const current = portalClient.loadFromStorage();
@@ -469,6 +474,8 @@ export const portalApi = {
     privacyMasking: boolean;
     /** True when tenant billing is enabled and this account or one of its keys has an active plan binding. */
     billingEnabled: boolean;
+    /** The tenant lets its users invite others (portalInvitesApi). An older backend does not say. */
+    invitesEnabled: boolean;
     /**
      * Which parts of the portal this account gets, by its permission profile. Null from an older
      * backend, which has no such switches: whatever it offers is on.
@@ -485,6 +492,7 @@ export const portalApi = {
       wordPolicyAllowed: record.word_policy_allowed === true,
       privacyMasking: isRecord(record.capabilities) && record.capabilities["privacy-masking"] === true,
       billingEnabled: record.billing_enabled === true,
+      invitesEnabled: record.invites_enabled === true,
       features: isRecord(record.portal_features) ? (record.portal_features as Record<string, boolean>) : null,
       appearance: readPortalAppearance(record.portal_appearance),
     };

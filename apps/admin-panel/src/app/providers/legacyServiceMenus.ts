@@ -150,6 +150,17 @@ export const LEGACY_SERVICE_MENUS: MenuIdentity[] = [
     sort_order: 10,
   }),
   menu({
+    code: "access.registration",
+    parent_code: "group.portal",
+    type: "menu",
+    path: "/access/registration",
+    component: "registration",
+    label_key: "shell.nav_registration",
+    icon: "user-round-plus",
+    permission_code: "end_users.read",
+    sort_order: 15,
+  }),
+  menu({
     code: "system.api-key-permissions",
     parent_code: "group.portal",
     type: "menu",

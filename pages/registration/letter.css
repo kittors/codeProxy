@@ -1,0 +1,86 @@
+/* 验证码邮件的样子。信里的颜色是写死在信里的，深色界面下也不变，这里照着画。 */
+.rg-letter {
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background: #ffffff;
+  color: #33415f;
+  box-shadow:
+    0 0 0 1px rgb(20 40 90 / 0.06),
+    0 1.5rem 2.75rem -1.75rem rgb(20 50 120 / 0.35);
+}
+.rg-letter-bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.875rem;
+  padding: 1rem 1.25rem;
+}
+.rg-letter-face {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: #2b6ff6;
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.rg-letter-from {
+  overflow: hidden;
+  color: #0d1a38;
+  font-size: 0.875rem;
+  font-weight: 650;
+  line-height: 1.25rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rg-letter-from span {
+  color: #6b7894;
+  font-weight: 400;
+}
+.rg-letter-subject {
+  overflow: hidden;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rg-letter-page {
+  padding: 2rem 1rem;
+  background: #eef3fb;
+}
+.rg-letter-card {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 27.5rem;
+  margin-inline: auto;
+  padding: 2.25rem 2rem;
+  border-radius: 1.25rem;
+  background: #ffffff;
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+}
+.rg-letter-title {
+  color: #0d1a38;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.875rem;
+}
+.rg-letter-code {
+  margin-block: 0.5rem;
+  padding-block: 1.125rem;
+  border-radius: 0.875rem;
+  background: #e6f0ff;
+  color: #0b4fd6;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 2.125rem;
+  font-weight: 700;
+  letter-spacing: 0.5rem;
+  line-height: 2.5rem;
+  text-align: center;
+  text-indent: 0.5rem;
+}
+.rg-letter-muted {
+  color: #6b7894;
+}
