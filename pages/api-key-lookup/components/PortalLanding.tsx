@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { GITHUB_PROJECT_URL } from "@code-proxy/ui";
-import { KEY_USAGE_PATH } from "@features/portal-links";
+import { keepTenant, KEY_USAGE_PATH } from "@features/portal-links";
 import { QuickStart } from "./QuickStart";
 
 /**
@@ -11,6 +11,7 @@ import { QuickStart } from "./QuickStart";
  */
 export function PortalLanding({ joining, children }: { joining: boolean; children: ReactNode }) {
   const { t } = useTranslation();
+  const { search } = useLocation();
   return (
     <div data-testid="apikey-lookup-landing" className="dk-landing">
       <section className="dk-entry" data-growing="">
@@ -24,7 +25,7 @@ export function PortalLanding({ joining, children }: { joining: boolean; childre
                   </p>
                   <p>{t(`portal_desk.entry.${say}_lead`)}</p>
                   <div className="dk-entry-links">
-                    <Link to={KEY_USAGE_PATH} className="dk-link">
+                    <Link to={keepTenant(KEY_USAGE_PATH, search)} className="dk-link">
                       {t("portal_desk.entry.only_key")}
                     </Link>
                   </div>

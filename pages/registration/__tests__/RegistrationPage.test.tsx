@@ -1,138 +1,73 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { ApiClientError, type InviteCode, type RegistrationOverview, type RegistrationSettings } from "@code-proxy/api-client";
+import type { MailSettings } from "@code-proxy/api-client";
 import i18n from "@code-proxy/i18n";
-import { ThemeProvider, ToastProvider } from "@code-proxy/ui";
-import { RegistrationPage } from "../RegistrationPage";
+import { mocks, overview, resetBackend, SETTINGS, stored, withSettings } from "./backend";
+import { refused, renderPage, toggle, WAIT } from "./page";
 
-const mocks = vi.hoisted(() => ({
-  getConfig: vi.fn(),
-  api: {
-    get: vi.fn(),
-    updateSettings: vi.fn(),
-    setHome: vi.fn(),
-    updateMail: vi.fn(),
-    testMail: vi.fn(),
-    invites: vi.fn(),
-    createInvites: vi.fn(),
-    updateInvite: vi.fn(),
-    deleteInvite: vi.fn(),
-    batchInvites: vi.fn(),
-    records: vi.fn(),
-  },
-  profiles: vi.fn(),
-  plans: vi.fn(),
-  copy: vi.fn(),
-  can: { current: (_permission: string): boolean => true },
+vi.mock("@app/providers/AuthProvider", async () => (await import("./backend")).authModule);
+vi.mock("@code-proxy/api-client", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@code-proxy/api-client")>()),
+  ...(await import("./backend")).apiModule,
 }));
-
-vi.mock("@app/providers/AuthProvider", () => ({
-  useOptionalAuth: () => ({ can: (permission: string) => mocks.can.current(permission) }),
-}));
-vi.mock("@code-proxy/api-client", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@code-proxy/api-client")>();
-  return {
-    ...actual,
-    configApi: { getConfig: mocks.getConfig },
-    registrationApi: mocks.api,
-    apiKeyPermissionProfilesApi: { list: mocks.profiles },
-    billingAdminApi: { listPlans: mocks.plans },
-  };
-});
 vi.mock("@code-proxy/ui", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@code-proxy/ui")>()),
-  copyTextToClipboard: mocks.copy,
+  ...(await import("./backend")).uiModule,
 }));
-
-const SETTINGS: RegistrationSettings = {
-  enabled: false,
-  email_verification: true,
-  invite_codes: false,
-  invite_required: false,
-  email_domain_mode: "any",
-  email_domains: [],
-  permission_profile_id: "",
-  initial_credit_usd: 0,
-  plan_ids: [],
-  daily_limit: 100,
-};
-const MAIL: RegistrationOverview["mail"] = {
-  provider: "smtp",
-  from_address: "noreply@example.com",
-  from_name: "Relay",
-  smtp_host: "smtp.example.com",
-  smtp_port: 465,
-  smtp_security: "tls",
-  smtp_username: "relay",
-  smtp_password: "********",
-  cloudflare_account_id: "",
-  cloudflare_api_token: "",
-  configured: true,
-  ready: true,
-  tested_at: "2027-01-01T08:00:00Z",
-  last_error: "",
-};
-let current: RegistrationOverview;
-const overview = (change: Partial<RegistrationOverview> = {}): RegistrationOverview => ({
-  settings: SETTINGS,
-  open: false,
-  missing: [],
-  reward_applies: true,
-  mail: MAIL,
-  stats: { today: 1, total: 3, with_invite: 2, reward_usd: 20, credit_usd: 15, active_invites: 0 },
-  tenant_slug: "",
-  home: true,
-  home_tenant: "",
-  ...change,
-});
-const invite = (code: string, change: Partial<InviteCode> = {}): InviteCode => ({
-  id: `id-${code}`,
-  code,
-  note: "",
-  reward_usd: 10,
-  max_uses: 0,
-  used_count: 0,
-  enabled: true,
-  status: "active",
-  created_by: "admin",
-  created_at: "2027-01-01T08:00:00Z",
-  updated_at: "2027-01-01T08:00:00Z",
-  ...change,
-});
-const refused = (status: number, code: string, details: Record<string, unknown> = {}) =>
-  new ApiClientError({ message: code, status, payload: { error: { code, message: code, details } } });
-
-const renderPage = (query = "") =>
-  render(
-    <MemoryRouter initialEntries={[`/access/registration${query}`]}>
-      <ThemeProvider>
-        <ToastProvider>
-          <RegistrationPage />
-        </ToastProvider>
-      </ThemeProvider>
-    </MemoryRouter>,
-  );
-const WAIT = { timeout: 5000 };
-const toggle = (name: string) => screen.findByRole("switch", { name }, WAIT);
 
 beforeEach(async () => {
   await i18n.changeLanguage("zh-CN");
-  vi.clearAllMocks();
-  mocks.can.current = () => true;
-  mocks.copy.mockResolvedValue(true);
-  mocks.getConfig.mockResolvedValue({ capabilities: { registration: true } });
-  mocks.profiles.mockResolvedValue([]);
-  mocks.plans.mockResolvedValue([]);
-  current = overview();
-  mocks.api.get.mockImplementation(async () => current);
-  mocks.api.updateSettings.mockImplementation(async (change: Partial<RegistrationSettings>) => {
-    current = { ...current, settings: { ...current.settings, ...change } };
-    return current;
+  resetBackend();
+});
+
+const PORTAL = `${window.location.origin}/manage/portal`;
+
+describe("页头：管的是哪一家", () => {
+  test("写着租户名、注册链接，开放了就说正在开放", async () => {
+    const user = userEvent.setup();
+    withSettings({ enabled: true }, { open: true });
+    renderPage();
+    expect((await screen.findAllByText("Acme Labs", {}, WAIT))[0]).toBeInTheDocument();
+    // 旁边「访客看到的样子」里也写着；水箱上的字画两层，所以不止一份。
+    expect(within(screen.getByTestId("signup-preview")).getAllByText("Acme Labs")[0]).toBeInTheDocument();
+    expect(screen.getByText("正在开放注册")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /tenant=acme-labs$/ })).toHaveAttribute("href", `${PORTAL}?tenant=acme-labs`);
+    await user.click(screen.getByRole("button", { name: "复制注册链接" }));
+    expect(mocks.copy).toHaveBeenCalledWith(`${PORTAL}?tenant=acme-labs`);
   });
-  mocks.api.invites.mockResolvedValue({ items: [], total: 0 });
-  mocks.api.records.mockResolvedValue({ items: [], total: 0 });
+
+  test("打开了但条件不全：页头说差几项，设置里逐条列出，带着去补的入口", async () => {
+    withSettings({ enabled: true }, { missing: ["mail", "limits"] });
+    renderPage();
+    expect(await screen.findByText("还不能注册，差 2 项", {}, WAIT)).toBeInTheDocument();
+    expect(screen.getByText("还没真正开放，差下面这些：")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "去配发信" })).toHaveAttribute("href", expect.stringContaining("tab=mail"));
+    expect(screen.getByText(/新账号没有任何限额/)).toBeInTheDocument();
+  });
+
+  test("没打开时不催着补条件，只说没开放", async () => {
+    withSettings({}, { missing: ["limits"] });
+    renderPage();
+    expect(await screen.findByText("没开放注册", {}, WAIT)).toBeInTheDocument();
+    expect(screen.queryByText("还没真正开放，差下面这些：")).toBeNull();
+  });
+
+  test("系统租户按界面语言叫，访客那边不报名字", async () => {
+    stored.overview = overview({ tenant_slug: "system", tenant_name: "System Administration" });
+    renderPage();
+    expect(await screen.findByText("系统管理", {}, WAIT)).toBeInTheDocument();
+    expect(screen.getByText(/就能在「系统管理」开账号/)).toBeInTheDocument();
+    expect(screen.queryByText("System Administration")).toBeNull();
+    expect(within(screen.getByTestId("signup-preview")).queryByText("系统管理")).toBeNull();
+  });
+
+  test("换一家租户，名字和链接跟着变；每个页签上都在", async () => {
+    stored.overview = overview({ tenant_slug: "globex", tenant_name: "Globex" });
+    renderPage("?tab=records");
+    expect(await screen.findByText("Globex", {}, WAIT)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /tenant=globex$/ })).toBeInTheDocument();
+  });
 });
 
 describe("注册设置", () => {
@@ -141,20 +76,31 @@ describe("注册设置", () => {
     renderPage();
     expect(await screen.findByText("当前后端还不支持自助注册", {}, WAIT)).toBeInTheDocument();
     expect(mocks.api.get).not.toHaveBeenCalled();
+    expect(mocks.rules.get).not.toHaveBeenCalled();
     expect(screen.queryByRole("tab")).toBeNull();
   });
 
-  test("拨一下就存；没开邀请码时看不到「必须填」", async () => {
+  test("拨一下就存，写明在哪一家开账号、普通门户地址不能注册", async () => {
     const user = userEvent.setup();
     renderPage();
-    const invites = await toggle("邀请码");
-    expect(screen.queryByRole("switch", { name: "必须填邀请码" })).toBeNull();
-    await user.click(invites);
-    expect(mocks.api.updateSettings).toHaveBeenCalledWith({ invite_codes: true });
-    expect(await toggle("必须填邀请码")).not.toBeChecked();
+    await user.click(await toggle("开放注册"));
+    expect(mocks.api.updateSettings).toHaveBeenCalledWith({ enabled: true });
     expect(await screen.findByText("已保存，立即生效")).toBeInTheDocument();
-    expect(screen.getByText(/还没有能用的邀请码。/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "去新建" })).toHaveAttribute("href", expect.stringContaining("tab=invites"));
+    expect(screen.getByText(/就能在「Acme Labs」开账号。普通门户地址只能登录，不能注册。/)).toBeInTheDocument();
+    expect(screen.queryByRole("switch", { name: "门户登录页直接能注册" })).toBeNull();
+  });
+
+  test.each([
+    [{ invite_codes: false }, /不用填，注册页上没有这一格/],
+    [{ invite_codes: true }, /选填，没有也能注册/],
+    [{ invite_codes: true, invite_required: true }, /必填，没有就注册不了/],
+  ])("邀请码在这里只说明现在怎样，去「邀请规则」改：%o", async (change, text) => {
+    const user = userEvent.setup();
+    withSettings(change);
+    renderPage();
+    expect(await screen.findByText(text, {}, WAIT)).toBeInTheDocument();
+    await user.click(screen.getByRole("link", { name: "去改" }));
+    expect(await toggle("邀请码")).toBeInTheDocument();
   });
 
   test("没存上就拨回来，并说明原因", async () => {
@@ -167,51 +113,10 @@ describe("注册设置", () => {
     expect(verify).toBeChecked();
   });
 
-  test("开了但条件不全：列出差什么，带着去补的入口，不给注册地址", async () => {
-    current = overview({ settings: { ...SETTINGS, enabled: true }, missing: ["mail", "limits"] });
+  test("开着邀请码、新账号又没有总额度上限：说清楚额度没处加", async () => {
+    withSettings({ invite_codes: true }, { reward_applies: false });
     renderPage();
-    expect(await screen.findByText("还没真正开放，差下面这些：", {}, WAIT)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "去配发信" })).toHaveAttribute("href", expect.stringContaining("tab=mail"));
-    expect(screen.getByText(/新账号没有任何限额/)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "复制注册地址" })).toBeNull();
-  });
-
-  test("真的开放了才给注册地址，业务租户的带着租户标识", async () => {
-    const user = userEvent.setup();
-    current = overview({ settings: { ...SETTINGS, enabled: true }, open: true, tenant_slug: "acme" });
-    renderPage();
-    await user.click(await screen.findByRole("button", { name: "复制注册地址" }, WAIT));
-    expect(mocks.copy).toHaveBeenCalledWith(`${window.location.origin}/manage/portal?signup=1&tenant=acme`);
-  });
-
-  test("业务租户：只有地址能注册，平台管理员能让门户登录页也注册到这里", async () => {
-    const user = userEvent.setup();
-    const acme = { settings: { ...SETTINGS, enabled: true }, open: true, tenant_slug: "acme" };
-    current = overview({ ...acme, home: false, home_tenant: "Globex" });
-    mocks.api.setHome.mockImplementation(async (on: boolean) => (current = overview({ ...acme, home: on })));
-    renderPage();
-    const home = await toggle("门户登录页直接能注册");
-    expect(home).not.toBeChecked();
-    expect(screen.getByText(/别人用注册地址就能自己开账号/)).toBeInTheDocument();
-    expect(screen.getByText("现在归「Globex」，打开后换到这里。")).toBeInTheDocument();
-    await user.click(home);
-    expect(mocks.api.setHome).toHaveBeenCalledWith(true);
-    await waitFor(() => expect(home).toBeChecked());
-    expect(screen.getByText("现在归「Globex」，打开后换到这里。").closest("[inert]")).not.toBeNull();
-    expect(mocks.api.updateSettings).not.toHaveBeenCalled();
-  });
-
-  test("登录页的归属：租户自己的管理员看不到，系统租户本来就在也不问", async () => {
-    current = overview({ settings: { ...SETTINGS, enabled: true }, open: true });
-    const { unmount } = renderPage();
-    await screen.findByRole("button", { name: "复制注册地址" }, WAIT);
-    expect(screen.queryByRole("switch", { name: "门户登录页直接能注册" })).toBeNull();
-    unmount();
-    mocks.can.current = (permission) => permission !== "platform.tenants.update";
-    current = overview({ settings: { ...SETTINGS, enabled: true }, open: true, tenant_slug: "acme", home: false });
-    renderPage();
-    await screen.findByRole("button", { name: "复制注册地址" }, WAIT);
-    expect(screen.queryByRole("switch", { name: "门户登录页直接能注册" })).toBeNull();
+    expect(await screen.findByText(/邀请送给新用户的额度没处加/, {}, WAIT)).toBeInTheDocument();
   });
 
   test("「只收这些」要先填域名，和域名一起存", async () => {
@@ -245,6 +150,11 @@ describe("注册设置", () => {
     expect(await screen.findByText("填 0 到 100000 的整数")).toBeInTheDocument();
     expect(daily).toHaveValue("abc");
     expect(mocks.api.updateSettings).toHaveBeenCalledTimes(1);
+    // 改回原来的数不用再存，报错也跟着收起来。
+    await user.clear(daily);
+    await user.type(daily, `${SETTINGS.daily_limit}{Enter}`);
+    expect(screen.queryByText("填 0 到 100000 的整数")).toBeNull();
+    expect(mocks.api.updateSettings).toHaveBeenCalledTimes(1);
   });
 
   test("只能看的人：开关拨不动，没有新建和保存", async () => {
@@ -262,114 +172,12 @@ describe("注册设置", () => {
   });
 });
 
-describe("邀请码", () => {
-  const openModal = async (user: ReturnType<typeof userEvent.setup>) => {
-    await user.click((await screen.findAllByRole("button", { name: "新建邀请码" }, WAIT))[0]);
-    return screen.findByRole("dialog");
-  };
-
-  test("功能没开时提醒，点一下就打开", async () => {
-    const user = userEvent.setup();
-    renderPage("?tab=invites");
-    await user.click(await screen.findByRole("button", { name: "打开" }, WAIT));
-    expect(mocks.api.updateSettings).toHaveBeenCalledWith({ invite_codes: true });
-    await waitFor(() => expect(screen.queryByText(/邀请码还没打开/)).toBeNull());
-  });
-
-  test("随机生成默认一码一次；建完直接给码和链接", async () => {
-    const user = userEvent.setup();
-    mocks.api.createInvites.mockResolvedValue([invite("AAAA-1111"), invite("BBBB-2222")]);
-    renderPage("?tab=invites");
-    const dialog = await openModal(user);
-    await user.clear(within(dialog).getByLabelText("生成几个"));
-    await user.type(within(dialog).getByLabelText("生成几个"), "2");
-    await user.type(within(dialog).getByLabelText("奖励额度"), "10");
-    await user.click(within(dialog).getByRole("button", { name: "新建" }));
-    expect(mocks.api.createInvites).toHaveBeenCalledWith({
-      code: "",
-      count: 2,
-      note: "",
-      reward_usd: 10,
-      max_uses: 1,
-      expires_at: null,
-    });
-    expect(await within(dialog).findByText("建好了 2 个邀请码")).toBeInTheDocument();
-    await user.click(within(dialog).getByRole("button", { name: "复制邀请链接" }));
-    const base = `${window.location.origin}/manage/portal?invite=`;
-    expect(mocks.copy).toHaveBeenCalledWith(`${base}AAAA-1111\n${base}BBBB-2222`);
-  });
-
-  test("自己起的码默认不限次；重名写在那一格下面，窗口不关", async () => {
-    const user = userEvent.setup();
-    mocks.api.createInvites.mockRejectedValue(refused(409, "invite_taken"));
-    renderPage("?tab=invites");
-    const dialog = await openModal(user);
-    await user.click(within(dialog).getByRole("radio", { name: "自己起一个" }));
-    await user.click(within(dialog).getByRole("button", { name: "新建" }));
-    expect(mocks.api.createInvites).not.toHaveBeenCalled();
-    expect(within(dialog).getByText("4 到 32 个字母或数字，可以加连字符")).toBeInTheDocument();
-    await user.type(within(dialog).getByLabelText("邀请码"), "friends");
-    await user.click(within(dialog).getByRole("button", { name: "新建" }));
-    expect(mocks.api.createInvites).toHaveBeenCalledWith(expect.objectContaining({ code: "friends", count: 1, max_uses: 0 }));
-    expect(await within(dialog).findByText("已经有这个邀请码了，换一个")).toBeInTheDocument();
-  });
-
-  test("新账号没有总额度时，奖励填不了", async () => {
-    const user = userEvent.setup();
-    current = overview({ reward_applies: false });
-    renderPage("?tab=invites");
-    const dialog = await openModal(user);
-    expect(within(dialog).getByLabelText("奖励额度")).toBeDisabled();
-    expect(within(dialog).getByText(/奖励没处加/)).toBeInTheDocument();
-  });
-
-  test("改过期的码：没动到期时间就不带上，不会被拦", async () => {
-    const user = userEvent.setup();
-    const old = invite("OLDCODE", { status: "expired", expires_at: "2026-12-01T00:00:00Z", used_count: 2, max_uses: 5 });
-    mocks.api.invites.mockResolvedValue({ items: [old], total: 1 });
-    mocks.api.updateInvite.mockResolvedValue(old);
-    renderPage("?tab=invites");
-    await user.click(await screen.findByRole("button", { name: "编辑" }, WAIT));
-    const dialog = await screen.findByRole("dialog");
-    await user.type(within(dialog).getByLabelText(/备注/), "给老张");
-    await user.click(within(dialog).getByRole("button", { name: "保存" }));
-    await waitFor(() =>
-      expect(mocks.api.updateInvite).toHaveBeenCalledWith("id-OLDCODE", { note: "给老张", reward_usd: 10, max_uses: 5 }),
-    );
-  });
-
-  test("用过的次数点过去，只看这个码的注册记录", async () => {
-    const user = userEvent.setup();
-    mocks.api.invites.mockResolvedValue({ items: [invite("FRIEND88", { used_count: 3 })], total: 1 });
-    renderPage("?tab=invites");
-    await user.click(await screen.findByRole("link", { name: "FRIEND88 用了 3 次，看是谁用的" }, WAIT));
-    await waitFor(() =>
-      expect(mocks.api.records).toHaveBeenLastCalledWith(expect.objectContaining({ inviteCodeId: "id-FRIEND88" })),
-    );
-    await user.click(await screen.findByRole("button", { name: /只看一个邀请码/ }));
-    await waitFor(() => expect(mocks.api.records).toHaveBeenLastCalledWith(expect.objectContaining({ inviteCodeId: "" })));
-  });
-
-  test("删除要确认，说清楚什么会失效", async () => {
-    const user = userEvent.setup();
-    mocks.api.invites.mockResolvedValue({ items: [invite("FRIEND88")], total: 1 });
-    mocks.api.deleteInvite.mockResolvedValue(undefined);
-    renderPage("?tab=invites");
-    await user.click(await screen.findByRole("button", { name: "删除" }, WAIT));
-    const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByText(/马上失效/)).toBeInTheDocument();
-    expect(mocks.api.deleteInvite).not.toHaveBeenCalled();
-    await user.click(within(dialog).getByRole("button", { name: "删除" }));
-    await waitFor(() => expect(mocks.api.deleteInvite).toHaveBeenCalledWith("id-FRIEND88"));
-  });
-});
-
 describe("发信", () => {
   const field = (name: string) => screen.findByLabelText(name, {}, WAIT);
 
   test("选常用服务填好服务器，原来的密码不带过去", async () => {
     const user = userEvent.setup();
-    mocks.api.updateMail.mockImplementation(async () => current);
+    mocks.api.updateMail.mockImplementation(async () => stored.overview);
     renderPage("?tab=mail");
     await user.click(await screen.findByRole("combobox", { name: "邮件服务" }, WAIT));
     await user.click(await screen.findByRole("option", { name: "Resend" }));
@@ -399,12 +207,12 @@ describe("发信", () => {
 
   test("改了没保存就测：先存再发；发不出去写明原因和对方的原话", async () => {
     const user = userEvent.setup();
-    mocks.api.updateMail.mockImplementation(async (mail) => {
-      current = { ...current, mail: { ...current.mail, ...mail, ready: false } };
-      return current;
+    mocks.api.updateMail.mockImplementation(async (mail: Partial<MailSettings>) => {
+      stored.overview = { ...stored.overview, mail: { ...stored.overview.mail, ...mail, ready: false } };
+      return stored.overview;
     });
     mocks.api.testMail.mockImplementation(async () => {
-      current = { ...current, mail: { ...current.mail, last_error: "auth_failed: 535 bad credentials" } };
+      stored.overview = { ...stored.overview, mail: { ...stored.overview.mail, last_error: "auth_failed: 535 bad credentials" } };
       throw refused(424, "mail_send_failed", { reason: "auth_failed", detail: "535 bad credentials" });
     });
     renderPage("?tab=mail");

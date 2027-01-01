@@ -2,6 +2,7 @@ import { apiClient } from "../client/client";
 import { portalClient } from "../client/portal-client";
 import { isRecord } from "./helpers";
 import { adoptPortalLogin, type PortalLoginResult } from "./end-users";
+import type { InviteReward, InviteRule, InviteTerms } from "./invite-rules";
 
 /**
  * 用户自己注册门户账号。
@@ -16,6 +17,8 @@ import { adoptPortalLogin, type PortalLoginResult } from "./end-users";
 /** 注册页要问什么。 */
 export interface RegistrationOffer {
   open: boolean;
+  /** 在谁家注册。没开放时不说，也就看不出这个租户在不在。 */
+  tenantName: string;
   emailVerification: boolean;
   inviteCodes: boolean;
   inviteRequired: boolean;
@@ -26,6 +29,7 @@ export interface RegistrationOffer {
 
 export const REGISTRATION_CLOSED: RegistrationOffer = {
   open: false,
+  tenantName: "",
   emailVerification: true,
   inviteCodes: false,
   inviteRequired: false,
@@ -43,6 +47,7 @@ export function readRegistrationOffer(payload: unknown): RegistrationOffer {
   if (!isRecord(payload) || payload.open !== true) return REGISTRATION_CLOSED;
   return {
     open: true,
+    tenantName: typeof payload.tenant_name === "string" ? payload.tenant_name : "",
     emailVerification: payload.email_verification !== false,
     inviteCodes: payload.invite_codes === true,
     inviteRequired: payload.invite_required === true,
@@ -52,7 +57,7 @@ export function readRegistrationOffer(payload: unknown): RegistrationOffer {
 }
 
 export interface RegistrationRequest {
-  /** 哪个租户的门户，用它的标识（slug）；空着是系统租户。 */
+  /** 在哪个租户注册，用注册地址里带的标识（slug）。没有标识就注册不了，系统租户也一样。 */
   tenant: string;
   email: string;
   /** 验证码换来的凭据；没开邮箱验证时空着。 */
@@ -68,11 +73,20 @@ export interface RegistrationResult {
   rewardUsd: number;
 }
 
+/** 一个邀请码给新用户什么。 */
+export interface InvitePreview {
+  /** 注册成功当场到账的额度。 */
+  rewardUsd: number;
+  /** 给新用户的全部规则，含以后才到账的。 */
+  rules: InviteRule[];
+}
+
 export const portalRegistrationApi = {
   offer: async (tenant: string): Promise<RegistrationOffer> => {
     portalClient.loadFromStorage();
-    const query = tenant ? `?tenant=${encodeURIComponent(tenant)}` : "";
-    return readRegistrationOffer(await portalClient.get<unknown>(`/v0/portal/registration${query}`));
+    return readRegistrationOffer(
+      await portalClient.get<unknown>(`/v0/portal/registration?tenant=${encodeURIComponent(tenant)}`),
+    );
   },
   /** 发验证码。返回隔多久能再发、这个码多久有效，都是秒。 */
   sendCode: async (
@@ -100,7 +114,7 @@ export const portalRegistrationApi = {
     };
   },
   /** 邀请码值多少；用不了时抛错，错误码说明原因。 */
-  previewInvite: async (tenant: string, inviteCode: string, signal?: AbortSignal): Promise<number> => {
+  previewInvite: async (tenant: string, inviteCode: string, signal?: AbortSignal): Promise<InvitePreview> => {
     const raw = await portalClient.request<unknown>(
       "POST",
       "/v0/portal/registration/invite",
@@ -108,7 +122,11 @@ export const portalRegistrationApi = {
       false,
       { signal },
     );
-    return isRecord(raw) ? readNumber(raw.reward_usd) : 0;
+    const body = isRecord(raw) ? raw : {};
+    return {
+      rewardUsd: readNumber(body.reward_usd),
+      rules: Array.isArray(body.rules) ? (body.rules as InviteRule[]) : [],
+    };
   },
   /** 开户并登录：成功后这台浏览器里就是新账号。 */
   register: async (request: RegistrationRequest): Promise<RegistrationResult> => {
@@ -138,6 +156,10 @@ export interface RegistrationSettings {
   email_verification: boolean;
   invite_codes: boolean;
   invite_required: boolean;
+  /** 用户能拿自己的邀请码邀请别人；关着就只剩后台发的码。 */
+  user_invites: boolean;
+  /** 用户的邀请码用哪一套规则，见 inviteRulesApi。 */
+  invite_template: string;
   email_domain_mode: RegistrationDomainMode;
   email_domains: string[];
   /** 新账号绑定的额度模板，空着是不绑定。 */
@@ -199,21 +221,31 @@ export interface RegistrationOverview {
   reward_applies: boolean;
   mail: MailSettings;
   stats: RegistrationStats;
-  /** 注册地址要带上它；不带就是门户首页本来的归属，是空串。 */
+  /** 注册地址一定要带上它，系统租户也一样。 */
   tenant_slug: string;
-  /** 门户登录页上的注册归这个租户。 */
-  home: boolean;
-  /** 归了别的业务租户时是它的名字，只有能改的人看得到。 */
-  home_tenant: string;
+  /** 现在看的是哪个租户；访客在注册页上看到的也是这个名字。 */
+  tenant_name: string;
 }
 
+/** 后台发的，还是用户自己的。 */
+export type InviteKind = "issued" | "personal";
 export type InviteStatus = "active" | "disabled" | "expired" | "used_up";
+
+export interface InviteUser {
+  id: string;
+  username: string;
+  /** active、disabled；删掉了是 deleted。 */
+  status: string;
+}
 
 export interface InviteCode {
   id: string;
   code: string;
   note: string;
-  reward_usd: number;
+  /** 给新用户什么。用户自己的码没有单独的规则，这里是现在选中的那一套。 */
+  terms: InviteTerms;
+  /** 用户自己的码才有；后台发的是 null。 */
+  owner: InviteUser | null;
   /** 0 是不限次数。 */
   max_uses: number;
   used_count: number;
@@ -230,14 +262,16 @@ export interface InviteCodeDraft {
   code: string;
   count: number;
   note: string;
-  reward_usd: number;
+  /** 只留给新用户的那几条：后台发的码没有邀请人。 */
+  terms: InviteTerms;
   max_uses: number;
   expires_at: string | null;
 }
 
+/** 用户自己的码只能改备注、停用和启用。 */
 export interface InviteCodePatch {
   note?: string;
-  reward_usd?: number;
+  terms?: InviteTerms;
   max_uses?: number;
   expires_at?: string;
   no_expiry?: boolean;
@@ -252,7 +286,10 @@ export interface RegistrationRecord {
   invite_code_id: string;
   invite_code: string;
   initial_credit_usd: number;
-  reward_usd: number;
+  /** 用了别人的邀请码时是那个人；用后台发的码，或没用码，是 null。 */
+  inviter: InviteUser | null;
+  /** 这次注册带来的每一份奖励，给谁看 rule.to。 */
+  rewards: InviteReward[];
   created_at: string;
   /** 账号现在的状态；删掉了是 deleted。 */
   account_status: string;
@@ -275,14 +312,13 @@ export const registrationApi = {
   get: () => apiClient.get<RegistrationOverview>("/registration"),
   updateSettings: (change: Partial<RegistrationSettings>) =>
     apiClient.put<RegistrationOverview>("/registration/settings", change),
-  setHome: (home: boolean) => apiClient.put<RegistrationOverview>("/registration/home", { home }),
   updateMail: (mail: MailInput) => apiClient.put<RegistrationOverview>("/registration/mail", mail),
   testMail: (to: string, locale: string) =>
     apiClient.post<RegistrationOverview>("/registration/mail/test", { to, locale }, { timeoutMs: MAIL_TEST_TIMEOUT_MS }),
-  invites: async (query: { status?: InviteStatus | ""; search?: string; page?: number; size?: number }) =>
+  invites: async (query: { kind?: InviteKind | ""; status?: InviteStatus | ""; search?: string; page?: number; size?: number }) =>
     page(
       await apiClient.get<RegistrationPage<InviteCode>>("/registration/invite-codes", {
-        params: { status: query.status || undefined, search: query.search || undefined, page: query.page ?? 1, size: query.size ?? 20 },
+        params: { kind: query.kind || undefined, status: query.status || undefined, search: query.search || undefined, page: query.page ?? 1, size: query.size ?? 20 },
       }),
     ),
   createInvites: async (draft: InviteCodeDraft): Promise<InviteCode[]> =>

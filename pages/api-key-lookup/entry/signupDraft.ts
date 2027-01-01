@@ -3,7 +3,6 @@
  * 没有这一份就得从邮箱地址重填，验证码也白收了。
  */
 export interface SignupDraft {
-  tenant: string;
   step: "code" | "details";
   email: string;
   /** 什么时候能再发一封，毫秒时刻。 */
@@ -14,12 +13,14 @@ export interface SignupDraft {
   invite: string;
 }
 
-const KEY = "code-proxy-portal-signup";
+/** 每个租户各存各的：在甲家填到一半，打开普通门户或乙家的链接都看不到它，回到甲家还在。 */
+const keyOf = (tenant: string) => `code-proxy-portal-signup:${tenant}`;
 
 export function readSignupDraft(tenant: string): SignupDraft | null {
+  if (!tenant) return null;
   try {
-    const draft = JSON.parse(window.sessionStorage.getItem(KEY) ?? "null") as SignupDraft | null;
-    if (!draft || draft.tenant !== tenant || !(draft.expiresAt > Date.now()) || !draft.email) return null;
+    const draft = JSON.parse(window.sessionStorage.getItem(keyOf(tenant)) ?? "null") as SignupDraft | null;
+    if (!draft || !(draft.expiresAt > Date.now()) || !draft.email) return null;
     if (draft.step === "details" ? !draft.ticket : draft.step !== "code") return null;
     return draft;
   } catch {
@@ -27,10 +28,11 @@ export function readSignupDraft(tenant: string): SignupDraft | null {
   }
 }
 
-export function writeSignupDraft(draft: SignupDraft | null): void {
+export function writeSignupDraft(tenant: string, draft: SignupDraft | null): void {
+  if (!tenant) return;
   try {
-    if (draft) window.sessionStorage.setItem(KEY, JSON.stringify(draft));
-    else window.sessionStorage.removeItem(KEY);
+    if (draft) window.sessionStorage.setItem(keyOf(tenant), JSON.stringify(draft));
+    else window.sessionStorage.removeItem(keyOf(tenant));
   } catch {
     /* 存不了就只是刷新后要重填。 */
   }

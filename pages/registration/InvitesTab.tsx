@@ -1,53 +1,47 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
-import {
-  registrationApi,
-  type InviteCode,
-  type InviteStatus,
-} from "@code-proxy/api-client";
+import { useSearchParams } from "react-router-dom";
+import { registrationApi, type InviteCode, type InviteKind, type InviteStatus } from "@code-proxy/api-client";
 import {
   Button,
   Callout,
   confirmDialog,
   copyTextToClipboard,
-  CopyButton,
   DataGrid,
   DataGridPagination,
   FilterBar,
-  GridRowActions,
-  gridRowActionsColumn,
-  GridTwoLineCell,
   RefreshButton,
-  StatusTag,
+  SegmentedControl,
   useToast,
-  type DataGridColumn,
-  type StatusTagTone,
 } from "@code-proxy/ui";
-import { Ban, CircleCheck, Link2, Pencil, Plus, Trash2 } from "@code-proxy/ui/icons";
+import { Plus } from "@code-proxy/ui/icons";
+import { tenantPortalUrl } from "@features/portal-links";
 import { describeFailure } from "./failures";
+import { inviteColumns } from "./inviteColumns";
 import { InviteModal } from "./InviteModal";
-import { inviteUrl } from "./links";
-import { minuteOf, TIME_WIDTH, usd } from "./cells";
 import type { RegistrationState } from "./useRegistration";
 
-const STATUSES: readonly InviteStatus[] = ["active", "disabled", "expired", "used_up"];
-const TONE: Record<InviteStatus, StatusTagTone> = {
-  active: "ok",
-  disabled: "neutral",
-  expired: "warn",
-  used_up: "neutral",
+const KINDS: readonly InviteKind[] = ["issued", "personal"];
+/** 用户自己的码不限次、不过期，只有这两种状态。 */
+const STATUSES: Record<InviteKind, readonly InviteStatus[]> = {
+  issued: ["active", "disabled", "expired", "used_up"],
+  personal: ["active", "disabled"],
 };
 const SEARCH_DELAY_MS = 250;
 
-/** 邀请码：一张表，建、改、停用、删都在这里；点用掉的次数就看到是谁用的。 */
+/**
+ * 邀请码：后台发的和用户自己的分开看，要办的事不一样：后台发的建、改、停用、删都在这里；用户的码跟着
+ * 人走，只能停用、启用、写备注。看的是哪一种写在地址栏里，点进注册记录再退回来还在原处。
+ */
 export function InvitesTab({ state, canWrite }: { state: RegistrationState; canWrite: boolean }) {
   const { t } = useTranslation();
   const { notify } = useToast();
   const { overview, settings, load: reloadOverview } = state;
   const tenantSlug = overview?.tenant_slug ?? "";
-  const [rows, setRows] = useState<InviteCode[]>([]);
-  const [total, setTotal] = useState(0);
+  const [params, setParams] = useSearchParams();
+  const kind: InviteKind = params.get("kind") === "personal" ? "personal" : "issued";
+  /** 和读到它的那一种一起换：换了一种先留着旧表，读到了再整张换，列和行不会对不上。 */
+  const [list, setList] = useState<{ kind: InviteKind; rows: InviteCode[]; total: number }>({ kind, rows: [], total: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<InviteStatus | "">("");
@@ -74,23 +68,37 @@ export function InvitesTab({ state, canWrite }: { state: RegistrationState; canW
     setLoading(true);
     setError(null);
     try {
-      const next = await registrationApi.invites({ status, search: query, page, size: pageSize });
+      const next = await registrationApi.invites({ kind, status, search: query, page, size: pageSize });
       if (asked.current !== mine) return;
       // 这一页的码刚好删光了，退到还有东西的那一页。
       if (!next.items.length && next.total > 0 && page > 1) {
         setPage(Math.ceil(next.total / pageSize));
         return;
       }
-      setRows(next.items);
-      setTotal(next.total);
+      setList({ kind, rows: next.items, total: next.total });
       setSelected((keys) => new Set(next.items.filter((item) => keys.has(item.id)).map((item) => item.id)));
     } catch (reason) {
       if (asked.current === mine) setError(describeFailure(t, reason).message);
     } finally {
       if (asked.current === mine) setLoading(false);
     }
-  }, [page, pageSize, query, status, t]);
+  }, [kind, page, pageSize, query, status, t]);
   useEffect(() => void load(), [load]);
+
+  const showKind = (next: InviteKind) => {
+    setParams(
+      (current) => {
+        const all = new URLSearchParams(current);
+        if (next === "personal") all.set("kind", next);
+        else all.delete("kind");
+        return all;
+      },
+      { replace: true },
+    );
+    setSelected(new Set());
+    setPage(1);
+    if (!STATUSES[next].some((item) => item === status)) setStatus("");
+  };
 
   const refresh = useCallback(async () => {
     await Promise.all([load(), reloadOverview()]);
@@ -114,7 +122,7 @@ export function InvitesTab({ state, canWrite }: { state: RegistrationState; canW
 
   const copyLink = useCallback(
     async (code: string) => {
-      const url = inviteUrl(code, tenantSlug);
+      const url = tenantPortalUrl(tenantSlug, code);
       const ok = await copyTextToClipboard(url);
       notify(
         ok
@@ -151,145 +159,22 @@ export function InvitesTab({ state, canWrite }: { state: RegistrationState; canW
     [act, t],
   );
 
-  const columns = useMemo<DataGridColumn<InviteCode>[]>(() => {
-    const list: DataGridColumn<InviteCode>[] = [
-      {
-        id: "code",
-        header: t("registration.invites.code"),
-        pin: "start",
-        width: 184,
-        grow: 1,
-        skeleton: "two-line",
-        overflowTooltip: (item) => (item.note ? `${item.code} / ${item.note}` : item.code),
-        cell: (item) => (
-          <span className="flex min-w-0 items-center gap-1">
-            <GridTwoLineCell
-              className="min-w-0"
-              primary={<span className="truncate font-mono font-medium text-sn-label">{item.code}</span>}
-              secondary={item.note ? <span className="truncate text-xs text-sn-label3">{item.note}</span> : undefined}
-            />
-            <CopyButton value={item.code} label={t("registration.invites.copy_code", { code: item.code })} />
-          </span>
-        ),
-      },
-      {
-        id: "status",
-        header: t("registration.invites.status"),
-        width: 108,
-        skeleton: "pill",
-        cell: (item) => <StatusTag tone={TONE[item.status]}>{t(`registration.invites.status_${item.status}`)}</StatusTag>,
-      },
-      {
-        id: "reward",
-        header: t("registration.invites.reward"),
-        align: "end",
-        width: 104,
-        skeleton: "number",
-        cell: (item) =>
-          item.reward_usd > 0 ? (
-            <span className="font-mono font-medium text-sn-label tabular-nums">{usd(item.reward_usd)}</span>
-          ) : (
-            <span className="text-sn-label3">{t("registration.invites.no_reward")}</span>
-          ),
-      },
-      {
-        id: "uses",
-        header: t("registration.invites.uses"),
-        headerHint: t("registration.invites.uses_hint"),
-        align: "end",
-        width: 128,
-        skeleton: "number",
-        overflowTooltip: false,
-        cell: (item) => {
-          const text = (
-            <span className="whitespace-nowrap">
-              <span className="font-mono tabular-nums">{`${item.used_count} / ${item.max_uses || ""}`}</span>
-              {item.max_uses ? null : t("registration.invites.unlimited_short")}
-            </span>
-          );
-          return item.used_count > 0 ? (
-            <Link
-              to={`?tab=records&invite=${item.id}`}
-              className="sn-link"
-              aria-label={t("registration.invites.see_users", { code: item.code, count: item.used_count })}
-            >
-              {text}
-            </Link>
-          ) : (
-            <span className="text-sn-label2">{text}</span>
-          );
-        },
-      },
-      {
-        id: "expires",
-        header: t("registration.invites.expires"),
-        width: TIME_WIDTH,
-        cell: (item) =>
-          item.expires_at ? (
-            <span className="whitespace-nowrap text-sn-label2 tabular-nums">{minuteOf(item.expires_at)}</span>
-          ) : (
-            <span className="text-sn-label3">{t("registration.invites.never")}</span>
-          ),
-      },
-      {
-        id: "created",
-        header: t("registration.invites.created"),
-        width: TIME_WIDTH,
-        skeleton: "two-line",
-        cell: (item) => (
-          <GridTwoLineCell
-            primary={<span className="whitespace-nowrap text-sn-label2 tabular-nums">{minuteOf(item.created_at)}</span>}
-            secondary={item.created_by ? <span className="truncate text-xs text-sn-label3">{item.created_by}</span> : undefined}
-          />
-        ),
-      },
-      {
-        id: "actions",
-        header: t("common.actions"),
-        ...gridRowActionsColumn(canWrite ? 4 : 1),
-        cell: (item) => (
-          <GridRowActions
-            maxInline={4}
-            actions={[
-              {
-                key: "link",
-                label: t("registration.invites.copy_link"),
-                icon: <Link2 size={16} />,
-                onClick: () => void copyLink(item.code),
-              },
-              {
-                key: "edit",
-                label: t("common.edit"),
-                icon: <Pencil size={16} />,
-                visible: canWrite,
-                onClick: () => setEditing(item),
-              },
-              {
-                key: "toggle",
-                label: t(item.enabled ? "registration.invites.disable" : "registration.invites.enable"),
-                icon: item.enabled ? <Ban size={16} /> : <CircleCheck size={16} />,
-                visible: canWrite,
-                disabled: busy,
-                onClick: () => void setEnabled([item.id], !item.enabled),
-              },
-              {
-                key: "delete",
-                label: t("common.delete"),
-                icon: <Trash2 size={16} />,
-                destructive: true,
-                visible: canWrite,
-                disabled: busy,
-                onClick: () => void remove([item.id], item.code),
-              },
-            ]}
-          />
-        ),
-      },
-    ];
-    return list;
-  }, [busy, canWrite, copyLink, remove, setEnabled, t]);
+  const columns = useMemo(
+    () =>
+      inviteColumns(t, list.kind, {
+        canWrite,
+        busy,
+        onCopyLink: (code) => void copyLink(code),
+        onEdit: setEditing,
+        onToggle: (item) => void setEnabled([item.id], !item.enabled),
+        onRemove: (item) => void remove([item.id], item.code),
+      }),
+    [busy, canWrite, copyLink, list.kind, remove, setEnabled, t],
+  );
 
   const filtered = Boolean(query || status);
+  /** 哪个开关关着，这些码现在才用不了。 */
+  const closed = !settings || (settings.invite_codes && (kind === "issued" || settings.user_invites)) ? null : settings.invite_codes ? "users" : "codes";
   const create = canWrite ? (
     <Button variant="primary" onClick={() => setEditing("new")}>
       <Plus size={16} aria-hidden="true" />
@@ -299,7 +184,7 @@ export function InvitesTab({ state, canWrite }: { state: RegistrationState; canW
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
-      {settings && !settings.invite_codes ? (
+      {closed ? (
         <Callout
           tone="warning"
           className="shrink-0"
@@ -308,9 +193,9 @@ export function InvitesTab({ state, canWrite }: { state: RegistrationState; canW
               <Button
                 size="sm"
                 onClick={() =>
-                  void state.save({ invite_codes: true }).catch((reason: unknown) =>
-                    notify({ type: "error", message: describeFailure(t, reason).message }),
-                  )
+                  void state
+                    .save(closed === "codes" ? { invite_codes: true } : { user_invites: true })
+                    .catch((reason: unknown) => notify({ type: "error", message: describeFailure(t, reason).message }))
                 }
               >
                 {t("registration.invites.turn_on")}
@@ -318,12 +203,24 @@ export function InvitesTab({ state, canWrite }: { state: RegistrationState; canW
             ) : undefined
           }
         >
-          {t("registration.invites.off")}
+          {t(closed === "codes" ? "registration.invites.off" : "registration.invites.users_off")}
         </Callout>
       ) : null}
       <FilterBar
         className="shrink-0"
-        search={{ value: search, onChange: setSearch, placeholder: t("registration.invites.search") }}
+        leading={
+          <SegmentedControl
+            ariaLabel={t("registration.invites.whose")}
+            value={kind}
+            onChange={showKind}
+            options={KINDS.map((value) => ({ value, label: t(`registration.invites.whose_${value}`) }))}
+          />
+        }
+        search={{
+          value: search,
+          onChange: setSearch,
+          placeholder: t(kind === "issued" ? "registration.invites.search" : "registration.invites.search_users"),
+        }}
         filters={[
           {
             id: "status",
@@ -333,23 +230,24 @@ export function InvitesTab({ state, canWrite }: { state: RegistrationState; canW
               setStatus(next as InviteStatus | "");
               setPage(1);
             },
-            options: STATUSES.map((value) => ({ value, label: t(`registration.invites.status_${value}`) })),
+            options: STATUSES[kind].map((value) => ({ value, label: t(`registration.invites.status_${value}`) })),
           },
         ]}
         end={
           <>
             <RefreshButton busy={loading} onClick={() => void refresh()} />
-            {create}
+            {kind === "issued" ? create : null}
           </>
         }
       />
       <DataGrid<InviteCode>
-        id="registration-invites"
+        key={list.kind}
+        id={list.kind === "issued" ? "registration-invites" : "registration-invites-personal"}
         fill
         fitColumns
         label={t("registration.tab.invites")}
         columns={columns}
-        rows={rows}
+        rows={list.rows}
         rowKey={(item) => item.id}
         rowTone={(item) => (item.status === "active" ? undefined : "muted")}
         loading={loading}
@@ -367,9 +265,11 @@ export function InvitesTab({ state, canWrite }: { state: RegistrationState; canW
             <Button size="xs" disabled={busy} onClick={() => void setEnabled([...selected], false)}>
               {t("registration.invites.disable")}
             </Button>
-            <Button size="xs" variant="secondary-danger" disabled={busy} onClick={() => void remove([...selected])}>
-              {t("common.delete")}
-            </Button>
+            {kind === "issued" ? (
+              <Button size="xs" variant="secondary-danger" disabled={busy} onClick={() => void remove([...selected])}>
+                {t("common.delete")}
+              </Button>
+            ) : null}
           </>
         )}
         resetScrollKey={`${page}|${pageSize}|${query}|${status}`}
@@ -391,18 +291,16 @@ export function InvitesTab({ state, canWrite }: { state: RegistrationState; canW
                   </Button>
                 ),
               }
-            : {
-                title: t("registration.invites.empty"),
-                description: t("registration.invites.empty_desc"),
-                action: create,
-              }
+            : list.kind === "personal"
+              ? { title: t("registration.invites.empty_users"), description: t("registration.invites.empty_users_desc") }
+              : { title: t("registration.invites.empty"), description: t("registration.invites.empty_desc"), action: create }
         }
         footer={
-          total > 0 ? (
+          list.total > 0 ? (
             <DataGridPagination
               page={page}
               pageSize={pageSize}
-              total={total}
+              total={list.total}
               onPageChange={setPage}
               onPageSizeChange={(size) => {
                 setPageSize(size);
@@ -414,8 +312,7 @@ export function InvitesTab({ state, canWrite }: { state: RegistrationState; canW
       />
       <InviteModal
         target={editing}
-        rewardApplies={overview?.reward_applies ?? true}
-        tenantSlug={tenantSlug}
+        state={state}
         onClose={() => setEditing(null)}
         onSaved={() => void refresh()}
       />

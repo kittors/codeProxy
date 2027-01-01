@@ -23,8 +23,9 @@ import {
   copyTextToClipboard,
   useToast,
 } from "@code-proxy/ui";
+import { useConfigCapabilities } from "@features/backend-capabilities";
 import { SystemUpdateCard } from "@features/online-update";
-import { keyUsageUrl, portalUrl } from "@features/portal-links";
+import { keyUsageUrl, portalUrl, tenantPortalUrl } from "@features/portal-links";
 
 /* ═══════════════════════════════════════════════════════════
    InfoCard — compact grid card with icon
@@ -111,7 +112,7 @@ function InfoCard({
             href={value}
             target="_blank"
             rel="noopener noreferrer"
-            className="min-w-0 truncate text-sm font-medium tabular-nums text-sn-label underline decoration-sn-label-off underline-offset-2 hover:decoration-sn-label2"
+            className="min-w-0 wrap-anywhere text-sm font-medium tabular-nums text-sn-label underline decoration-sn-label-off underline-offset-2 hover:decoration-sn-label2"
           >
             {mono ? <span className="font-mono leading-none">{value}</span> : value}
           </a>
@@ -135,7 +136,12 @@ function InfoCard({
 export function SystemPage() {
   const { t } = useTranslation();
   const auth = useAuth();
-  const apiKeyPortalUrl = portalUrl();
+  const backend = useConfigCapabilities();
+  // 旧后端的门户不认租户，只有一个地址。
+  const tenantSlug =
+    backend.status === "ready" && backend.capabilities.registration
+      ? (auth.state.principal?.effective_tenant?.slug ?? "")
+      : "";
   const apiKeyUsageUrl = keyUsageUrl();
 
   return (
@@ -177,10 +183,18 @@ export function SystemPage() {
           label={t("system_page.ui_version")}
           value={__APP_VERSION__ || "—"}
         />
+        {tenantSlug ? (
+          <InfoCard
+            icon={KeyRound}
+            label={t("system_page.tenant_portal")}
+            value={tenantPortalUrl(tenantSlug)}
+            link
+          />
+        ) : null}
         <InfoCard
           icon={KeyRound}
-          label={t("system_page.api_key_portal")}
-          value={apiKeyPortalUrl}
+          label={t(tenantSlug ? "system_page.any_tenant_portal" : "system_page.api_key_portal")}
+          value={portalUrl()}
           link
         />
         <InfoCard

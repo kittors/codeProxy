@@ -6,11 +6,6 @@
   display: grid;
   gap: 6rem;
 }
-.dk-field-error {
-  color: var(--dk-red-ink);
-  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
-  line-height: calc(1.125rem * var(--sn-pref-text-scale, 1));
-}
 .dk-start {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);

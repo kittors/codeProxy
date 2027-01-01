@@ -3,13 +3,14 @@ import { CheckCircle2, Eye, EyeOff, KeyRound, Mail, UserRound } from "@code-prox
 import { BusyIcon, rules, useFormValidation } from "@code-proxy/ui";
 import { EntryTank, gift, Reveal, Swap, prefersReducedMotion, type WaterTankHandle } from "@features/portal-desk";
 import {
-  formatLockCountdown,
   isFailureForUsername,
   LoginLockMessage,
   useLoginLockCountdown,
   type LoginFailure,
 } from "@features/login-lock";
 import { CodeCells } from "../entry/CodeCells";
+import { FieldLine } from "../entry/FieldLine";
+import { ResendLine } from "../entry/ResendLine";
 import { SignupDetails } from "../entry/SignupFields";
 import { SignupHead, useCredited } from "../entry/SignupHead";
 import { CODE_LENGTH, type SignupFlow } from "../entry/useSignup";
@@ -29,8 +30,8 @@ const CREDITED_RISE = [1.7, 2.05, 2.25] as const;
  * 被锁定时那句话改成倒计时，倒计时结束前登录键不可按：只写「请 1 分钟后重试」时，用户仍会隔几秒
  * 点一次，每次都以为是自己又输错了。
  *
- * 开放注册时（signup），注册也在这一箱水里：第一个输入框和主按钮从头到尾是同一个，中间的东西一步步
- * 换，不跳页、不换表单。
+ * 开放注册时（signup），注册也在这一箱水里：第一个输入框从头到尾是同一个，中间的东西一步步换，不跳页、
+ * 不换表单。每一步最多是输入框、一个主按钮、每个框下面一行小字，和最底下一行去登录或去注册的文字。
  */
 export function PortalLoginForm({
   t,
@@ -107,8 +108,8 @@ export function PortalLoginForm({
     if (flow?.emailError) identityRef.current?.focus();
   }, [flow?.emailError]);
   useEffect(() => {
-    if (flow?.passwordError) newPasswordRef.current?.focus();
-  }, [flow?.passwordError]);
+    if (flow?.passwordRefused) newPasswordRef.current?.focus();
+  }, [flow?.passwordRefused]);
 
   // 每填一位数字，水就从那一格下面溅起来；对了、到账时溅得大一点。
   const digits = flow?.code.length ?? 0;
@@ -119,7 +120,7 @@ export function PortalLoginForm({
   }, [digits]);
   const good = step === "details" ? flow?.inviteCheck.state === "ok" : flow?.codeState === "ok";
   const refused = Boolean(
-    step === "email" ? flow?.emailError : step === "details" && (flow?.passwordError || flow?.inviteError),
+    step === "email" ? flow?.emailError : step === "details" && (flow?.passwordRefused || flow?.inviteError),
   );
   useEffect(() => {
     if (good) tankRef.current?.splash(0.5, 5);
@@ -128,30 +129,30 @@ export function PortalLoginForm({
     if (credited > 0) tankRef.current?.splash(0.28, 9);
   }, [credited]);
 
-  const label = flow
-    ? step === "email"
-      ? t(flow.offer.emailVerification ? "portal_desk.signup.send_code" : "portal_desk.signup.next")
-      : step === "code"
-        ? flow.resendIn > 0
-          ? t("portal_desk.signup.resend_in", { time: formatLockCountdown(flow.resendIn) })
-          : t("portal_desk.signup.resend")
-        : t(step === "done" ? "portal_desk.signup.start" : "portal_desk.signup.finish")
-    : t("portal_desk.entry.login_action");
-  const labelId = flow ? (step === "code" ? (flow.resendIn > 0 ? "wait" : "resend") : `signup-${step}`) : "login";
+  const label = t(
+    !flow
+      ? "portal_desk.entry.login_action"
+      : step === "email"
+        ? flow.offer.emailVerification
+          ? "portal_desk.signup.send_code"
+          : "portal_desk.signup.next"
+        : step === "done"
+          ? "portal_desk.signup.start"
+          : "portal_desk.signup.finish",
+  );
   const waiting = flow ? flow.busy : busy;
-  const blocked = flow ? step === "code" && flow.resendIn > 0 && !flow.busy : locked;
+  const suggestion = usernameError ? "" : (flow?.suggestion ?? "");
+  // 从某个租户的链接来：登录时写上是谁家的。能自己注册的地方账号不全是管理员给的，没有名字可写就空着。
+  const host = signup?.offer.tenantName ?? "";
+  const hint = signup?.turnedAway
+    ? t("portal_desk.signup.turned_away")
+    : host || (signup?.available || signup?.asking ? "" : t("portal_desk.entry.login_prompt_hint"));
   const settled = step === "code" || step === "details";
 
   return (
     <EntryTank
       title={t("portal_desk.entry.login_prompt")}
-      hint={t(
-        signup?.turnedAway
-          ? "portal_desk.signup.turned_away"
-          : signup?.available
-            ? "portal_desk.entry.login_prompt_hint_open"
-            : "portal_desk.entry.login_prompt_hint",
-      )}
+      hint={<Swap id={hint}>{hint}</Swap>}
       headId={flow ? `signup-${step}` : "login"}
       head={flow ? () => <SignupHead flow={flow} stage={credited} /> : undefined}
       error={
@@ -229,16 +230,16 @@ export function PortalLoginForm({
               </button>
             </span>
           </div>
-          <Reveal open={Boolean(usernameError)}>
-            <p id={`${fieldId}-username`} className="dk-field-error">
-              {usernameError}
-            </p>
-          </Reveal>
-          <Reveal open={Boolean(flow?.suggestion) && !usernameError}>
-            <button type="button" className="dk-suggest" onClick={() => flow?.applySuggestion()}>
-              {t("portal_desk.signup.suggest", { email: flow?.suggestion })}
-            </button>
-          </Reveal>
+          <FieldLine
+            id={`${fieldId}-username`}
+            says={usernameError || (suggestion && t("portal_desk.signup.suggest", { email: suggestion }))}
+          >
+            {suggestion ? (
+              <button type="button" className="dk-line-act" onClick={() => flow?.applySuggestion()}>
+                {t("portal_desk.signup.suggest", { email: suggestion })}
+              </button>
+            ) : undefined}
+          </FieldLine>
         </Reveal>
 
         <Reveal open={!flow}>
@@ -264,11 +265,7 @@ export function PortalLoginForm({
                 {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
             </div>
-            <Reveal open={Boolean(passwordError)}>
-              <p id={`${fieldId}-password`} className="dk-field-error">
-                {passwordError}
-              </p>
-            </Reveal>
+            <FieldLine id={`${fieldId}-password`} says={passwordError ?? ""} />
           </div>
         </Reveal>
 
@@ -281,6 +278,7 @@ export function PortalLoginForm({
               inputRef={codeRef}
               onChange={(value) => signup?.setCode(value)}
             />
+            {signup ? <ResendLine flow={signup} codeRef={codeRef} /> : null}
           </div>
         </Reveal>
         <Reveal open={step === "details"}>
@@ -289,53 +287,53 @@ export function PortalLoginForm({
           </div>
         </Reveal>
 
-        <div className="dk-entry-row">
-          <button
-            ref={submitRef}
-            type="submit"
-            className="dk-go"
-            disabled={waiting || blocked}
-            data-busy={waiting ? "" : undefined}
-            data-testid="portal-entry-submit"
-          >
-            <span className="dk-widen dk-go-wait" data-shown={waiting ? "" : undefined}>
-              <span>{waiting ? <BusyIcon /> : null}</span>
-            </span>
-            <Swap id={labelId} className="dk-go-label">
-              {label}
-            </Swap>
-          </button>
-        </div>
-
-        {/*
-          门户没有自助找回密码，忘了只能请管理员重置。失败提示只说「用户名或密码错误」，用户看不出该
-          找谁，只会接着试到被锁，所以这里常驻一句出路；它不加 live region，免得和上面的错误重复播报。
-        */}
-        <Reveal open={!flow || step === "code"}>
-          <p className="dk-entry-note">
-            <Swap id={flow ? "code" : "login"}>
-              {t(flow ? "portal_desk.signup.code_missing" : "apikey_lookup.forgot_password_hint")}
-            </Swap>
-          </p>
+        {/* 验证码填满自动往下走，那一步不需要按钮。 */}
+        <Reveal open={step !== "code"} className="dk-entry-act">
+          <div className="dk-entry-row">
+            <button
+              ref={submitRef}
+              type="submit"
+              className="dk-go"
+              disabled={waiting || (!flow && locked)}
+              data-busy={waiting ? "" : undefined}
+              data-testid="portal-entry-submit"
+            >
+              <span className="dk-widen dk-go-wait" data-shown={waiting ? "" : undefined}>
+                <span>{waiting ? <BusyIcon /> : null}</span>
+              </span>
+              <Swap id={label} className="dk-go-label">
+                {label}
+              </Swap>
+            </button>
+          </div>
         </Reveal>
 
         <Reveal open={Boolean(signup?.available) && step !== "done"}>
-          <div className="dk-entry-row">
-            <button
-              type="button"
-              className="dk-go-alt"
-              data-testid="portal-entry-switch"
-              onClick={() => (signup?.on ? signup.leave() : signup?.enter())}
-            >
-              <Swap id={flow ? "login" : "signup"}>
+          <button
+            type="button"
+            className="dk-entry-switch"
+            data-testid="portal-entry-switch"
+            onClick={() => (signup?.on ? signup.leave() : signup?.enter())}
+          >
+            <Swap id={flow ? "login" : "signup"}>
+              {t(flow ? "portal_desk.signup.have_account" : "portal_desk.signup.no_account")}{" "}
+              <span className="dk-line-act">
                 {flow
                   ? t("portal_desk.signup.to_login")
                   : signup && signup.offer.initialCreditUsd > 0
                     ? t("portal_desk.signup.to_signup_credit", { amount: gift(signup.offer.initialCreditUsd) })
                     : t("portal_desk.signup.to_signup")}
-              </Swap>
-            </button>
-          </div>
+              </span>
+            </Swap>
+          </button>
+        </Reveal>
+
+        {/*
+          门户没有自助找回密码，忘了只能请管理员重置。失败提示只说「用户名或密码错误」，用户看不出该
+          找谁，只会接着试到被锁，所以这里常驻一句出路；它不加 live region，免得和上面的错误重复播报。
+        */}
+        <Reveal open={!flow}>
+          <p className="dk-entry-note">{t("apikey_lookup.forgot_password_hint")}</p>
         </Reveal>
       </div>
     </EntryTank>

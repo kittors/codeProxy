@@ -21,12 +21,15 @@ export function SignupPreview({
   inviteCodes,
   inviteRequired,
   creditUsd,
+  tenantName = "",
 }: {
   open: boolean;
   emailVerification: boolean;
   inviteCodes: boolean;
   inviteRequired: boolean;
   creditUsd: number;
+  /** 访客会看到自己在谁家注册。 */
+  tenantName?: string;
 }) {
   const { t } = useTranslation();
   const tank = useRef<WaterTankHandle | null>(null);
@@ -42,6 +45,7 @@ export function SignupPreview({
     <span className="dk-entry-head">
       <span className="dk-entry-title">{t("portal_desk.signup.title")}</span>
       <span className="dk-tank-sub">
+        {tenantName ? <span className="dk-signup-preview-host">{tenantName}</span> : null}
         {creditUsd > 0 ? (
           <>
             {t("portal_desk.signup.gain")} <b className="dk-gain">{gift(creditUsd)}</b>
@@ -58,7 +62,7 @@ export function SignupPreview({
       <EntryTank
         title=""
         hint=""
-        headId={String(creditUsd)}
+        headId={`${creditUsd}-${tenantName}`}
         head={() => head}
         busy={false}
         filled={0}
@@ -84,7 +88,10 @@ export function SignupPreview({
             />
           </Reveal>
           <div className="dk-go">{t("portal_desk.signup.finish")}</div>
-          <p className="dk-signup-preview-alt">{t("portal_desk.signup.to_login")}</p>
+          <p className="dk-entry-switch">
+            {t("portal_desk.signup.have_account")}&nbsp;
+            <span className="dk-line-act">{t("portal_desk.signup.to_login")}</span>
+          </p>
         </div>
       </EntryTank>
     </div>
