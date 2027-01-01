@@ -77,6 +77,7 @@ describe("useConfigCapabilities", () => {
       quotaResets: false,
       announcements: false,
       tutorials: false,
+      registration: false,
     });
   });
 

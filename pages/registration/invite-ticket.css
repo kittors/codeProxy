@@ -1,0 +1,52 @@
+/* 刚建好的邀请码：一张蓝色的票，中间打了一排孔，右边是票根。 */
+.rg-ticket {
+  --rg-notch: 0.625rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 8.5rem;
+  border-radius: 1.25rem;
+  background: linear-gradient(135deg, #4d8bff, #1f5fe0);
+  color: #ffffff;
+  mask:
+    radial-gradient(circle var(--rg-notch) at calc(100% - 8.5rem) 0, transparent 98%, #000) 0 0 / 100% 51% no-repeat,
+    radial-gradient(circle var(--rg-notch) at calc(100% - 8.5rem) 100%, transparent 98%, #000) 0 100% / 100% 51% no-repeat;
+  animation: rg-ticket-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes rg-ticket-in {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+    rotate: -1.5deg;
+  }
+}
+.rg-ticket-code {
+  align-self: center;
+  padding: 1.75rem 1.25rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 2rem;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.rg-ticket-stub {
+  display: grid;
+  align-content: center;
+  gap: 0.125rem;
+  padding: 1rem;
+  border-inline-start: 2px dashed rgb(255 255 255 / 0.45);
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  text-align: center;
+}
+.rg-ticket-worth {
+  font-size: 1.25rem;
+  font-weight: 750;
+  line-height: 1.625rem;
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rg-ticket {
+    animation: none;
+  }
+}

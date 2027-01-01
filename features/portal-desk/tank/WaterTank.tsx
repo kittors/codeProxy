@@ -280,8 +280,13 @@ export function WaterTank({
     };
 
     const measure = () => {
+      const before = state.height;
       state.width = node.clientWidth;
       state.height = node.clientHeight;
+      // 水面按离箱顶的像素定时，箱子一高一矮水面就该停在原处：fill 是比例，不换算会先跟着跑再慢慢追回来。
+      if (state.top !== undefined && before > 0 && state.height > 0 && before !== state.height) {
+        state.fill = Math.max(0, 1 - ((1 - state.fill) * before) / state.height);
+      }
       botHeight = bot.current?.offsetHeight ?? 0;
       if (!state.width || !state.height) return;
       const scale = Math.min(MAX_DPR, window.devicePixelRatio || 1);

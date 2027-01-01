@@ -13,6 +13,7 @@ import { apiKeysRoute } from "./api-keys/route";
 import { endUsersRoute } from "./end-users/route";
 import { apiKeyPermissionsRoute } from "./api-key-permissions/route";
 import { portalSettingsRoute } from "./portal-settings/route";
+import { registrationRoute } from "./registration/route";
 import { announcementsRoute } from "./announcements/route";
 import { tutorialsRoute } from "./tutorials/route";
 import { modelsRoute } from "./models/route";
@@ -77,6 +78,7 @@ export const pageRoutes: PageRoute[] = [
   accountSecurityRoute,
   apiKeysRoute,
   endUsersRoute,
+  registrationRoute,
   apiKeyPermissionsRoute,
   portalSettingsRoute,
   announcementsRoute,

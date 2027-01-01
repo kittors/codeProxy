@@ -1,0 +1,81 @@
+/* 原地换内容（Swap）和原地出现、收走（Reveal）。出现慢一点、看得清来处；离开约七成时间，不拖住人。 */
+
+.dk-swap {
+  display: inline-grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.dk-swap-layer {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+/* 新的晚一点进来：两段字同时半透明叠着，哪一段都看不清。 */
+.dk-swap-layer[data-entering] {
+  animation: dk-swap-in 0.36s var(--dk-ease) 0.07s both;
+}
+.dk-swap-layer[data-leaving] {
+  pointer-events: none;
+  animation: dk-swap-out 0.13s ease-out both;
+}
+@keyframes dk-swap-in {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+@keyframes dk-swap-out {
+  to {
+    opacity: 0;
+    translate: 0 -0.375rem;
+  }
+}
+
+.dk-reveal {
+  --dk-reveal-out: 0.34s;
+  /* 带着下面一大片一起走，起步要比 --dk-ease 柔和，不然第一帧就蹿出去一截。 */
+  --dk-reveal-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 0fr;
+  opacity: 0;
+  translate: 0 -0.625rem;
+  /* 垫在底下：收起、展开时后面的按钮从它上面滑过去，不会隔着一层半透明。外层要 isolation: isolate。 */
+  z-index: -1;
+  transition:
+    grid-template-rows var(--dk-reveal-out) var(--dk-reveal-ease),
+    translate var(--dk-reveal-out) var(--dk-reveal-ease),
+    opacity 0.1s ease-out;
+}
+.dk-reveal[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    grid-template-rows 0.46s var(--dk-reveal-ease),
+    translate 0.46s var(--dk-reveal-ease),
+    opacity 0.26s ease-out 0.06s;
+}
+/* min-height 归零，行高才能收到 0；内容照样画全，不裁。 */
+.dk-reveal-body {
+  min-height: 0;
+}
+
+/* 横着长出来的一小块（按钮里的转圈、输入框里的「修改」）：旁边的字平着让开，不会一下子挪位。 */
+.dk-widen {
+  display: grid;
+  grid-template-columns: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-columns 0.34s var(--dk-ease),
+    opacity 0.14s ease-out;
+}
+.dk-widen[data-shown] {
+  grid-template-columns: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-columns 0.46s var(--dk-ease),
+    opacity 0.3s ease-out 0.06s;
+}
+.dk-widen > * {
+  min-width: 0;
+}
