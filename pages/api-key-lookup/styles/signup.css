@@ -1,16 +1,16 @@
 /*
- * 登录、注册共用的那一箱水。第一个输入框和主按钮一直在，中间的东西用 Reveal 换；每块自己带上边距，
- * 收起来时边距跟着一起收，不用 gap（收成零高的那一格还会占一份间隔）。
+ * 登录、注册共用的那一箱水。第一个输入框一直在，别的都用 Reveal 换；每块自己带上边距，收起来时边距
+ * 跟着一起收，不用 gap（收成零高的那一格还会占一份间隔）。
  */
 
 /*
  * 登录变注册、一步步往下走时箱子会长高：顶边钉住，往下长，第一个输入框在屏幕上不动。
- * 26.375rem 是只有登录时箱子的高度：不开放注册时它正好居中，开放以后顶边还在原处。
+ * 26.875rem 是只有登录时箱子的高度：不开放注册时它正好居中，开放以后顶边还在原处。
  */
 @media (min-width: 64.01rem) {
   .dk-entry[data-growing] > .dk-entry-tank {
     align-self: start;
-    margin-top: max(0rem, calc((min(40rem, 100dvh - 7rem) - 26.375rem) / 2));
+    margin-top: max(0rem, calc((min(40rem, 100dvh - 7rem) - 26.875rem) / 2));
   }
   /* 左边的话按固定的高度居中，不跟着箱子的高矮上下挪。 */
   .dk-entry[data-growing] > .dk-entry-copy {
@@ -55,9 +55,6 @@
 .dk-entry-row {
   padding-top: 0.75rem;
 }
-.dk-entry-form > .dk-entry-row > .dk-go {
-  margin-top: 0.25rem;
-}
 .dk-entry-rows {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -66,13 +63,38 @@
 .dk-entry-form .dk-field {
   gap: 0;
 }
-.dk-entry-form .dk-field-error {
-  margin-top: 0.375rem;
-  animation: none;
-}
 .dk-entry-form .dk-entry-note {
   padding-top: 0.75rem;
   margin-top: 0;
+}
+.dk-entry-switch > .dk-swap {
+  justify-items: center;
+}
+/* 主按钮走得更早、来得更晚：上下的字正在让位，一块颜色半透明地压在字底下，两样都看不清。 */
+.dk-reveal.dk-entry-act {
+  transition:
+    grid-template-rows var(--dk-reveal-out) var(--dk-reveal-ease),
+    translate var(--dk-reveal-out) var(--dk-reveal-ease),
+    opacity 0.05s linear;
+}
+.dk-reveal.dk-entry-act[data-open] {
+  transition:
+    grid-template-rows 0.46s var(--dk-reveal-ease),
+    translate 0.46s var(--dk-reveal-ease),
+    opacity 0.22s ease-out 0.18s;
+}
+/* 全站把过渡压到 0.01ms，但那样还是会先画一帧收起的样子，换步时箱子会缩一下再撑开。 */
+@media (prefers-reduced-motion: reduce) {
+  .dk-entry-form .dk-reveal {
+    transition: none !important;
+  }
+}
+/* 在谁家注册：名字多长都只占一行。 */
+.dk-entry-host {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* ── 第一个输入框：用户名 / 邮箱 ── */
@@ -124,22 +146,6 @@
 .dk-slot[data-settled] input {
   text-overflow: ellipsis;
   cursor: default;
-}
-.dk-suggest {
-  margin: 0.375rem 0 0 0.75rem;
-  padding: 0.25rem 0.75rem;
-  border-radius: var(--dk-r-pill);
-  background: var(--dk-paper);
-  color: var(--dk-blue-ink);
-  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
-  font-weight: 650;
-  line-height: calc(1.25rem * var(--sn-pref-text-scale, 1));
-  overflow-wrap: anywhere;
-  text-align: start;
-  transition: scale 0.35s var(--dk-spring);
-}
-.dk-suggest:active {
-  scale: 0.95;
 }
 
 /* ── 六格验证码 ── */
@@ -251,78 +257,12 @@
   }
 }
 
-/* ── 密码规则 ── */
-
-.dk-rules {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3125rem;
-  margin: 0.5rem 0 0;
-  padding: 0 0.25rem;
-  list-style: none;
-}
-.dk-rules li {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.125rem 0.5rem 0.125rem 0.3125rem;
-  border-radius: var(--dk-r-pill);
-  background: rgb(255 255 255 / 0.18);
-  color: #ffffff;
-  font-size: calc(0.8125rem * var(--sn-pref-text-scale, 1));
-  font-weight: 600;
-  line-height: calc(1.25rem * var(--sn-pref-text-scale, 1));
-  transition:
-    background-color 0.25s ease,
-    color 0.25s ease;
-}
-.dk-rules li > span {
-  display: grid;
-  place-items: center;
-  width: 1rem;
-  height: 1rem;
-}
-.dk-rules li > span::before {
-  content: "";
-  grid-area: 1 / 1;
-  width: 0.375rem;
-  height: 0.375rem;
-  border-radius: 50%;
-  background: currentcolor;
-  opacity: 0.7;
-  transition: scale 0.2s ease;
-}
-.dk-rules li svg {
-  grid-area: 1 / 1;
-  scale: 0;
-  transition: scale 0.4s var(--dk-spring);
-}
-.dk-rules li[data-met] {
-  background: var(--dk-paper);
-  color: var(--dk-green-ink);
-}
-.dk-rules li[data-met] > span::before {
-  scale: 0;
-}
-.dk-rules li[data-met] svg {
-  scale: 1;
-}
-.dk-rules li[data-failed] {
-  background: var(--dk-red-soft);
-  color: var(--dk-red-ink);
-}
-
-/* ── 邀请码 ── */
+/* ── 填对了：框的右边一小块绿的。框本身只在出错时变红，不再另外变绿 ── */
 
 .dk-invite-input:not(:placeholder-shown) {
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-}
-.dk-slot[data-good] {
-  box-shadow:
-    0 0 0 3px var(--dk-green),
-    0 10px 22px -12px rgb(6 24 80 / 0.55);
 }
 .dk-invite-state > .dk-swap-layer {
   display: grid;
@@ -330,15 +270,13 @@
   justify-self: end;
   min-width: 2.5rem;
 }
-.dk-slot[data-good] > .dk-swap,
-.dk-slot[data-good]:focus-within > .dk-swap {
-  color: var(--dk-green-ink);
-}
-.dk-invite-worth {
+.dk-slot-good {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   height: 2.25rem;
-  padding-inline: 0.875rem;
+  min-width: 2.75rem;
+  padding-inline: 0.75rem;
   border-radius: var(--dk-r-pill);
   background: var(--dk-green-soft);
   color: var(--dk-green-ink);
@@ -346,7 +284,19 @@
   font-weight: 750;
   font-variant-numeric: tabular-nums;
 }
-.dk-invite-state > .dk-swap-layer[data-entering] > .dk-invite-worth {
+/* 没露面时不占那道间隔，露面时左边的眼睛图标平着让开。 */
+.dk-slot-end {
+  margin-inline-start: -0.75rem;
+  transition:
+    grid-template-columns 0.46s var(--dk-ease),
+    margin 0.46s var(--dk-ease),
+    opacity 0.3s ease-out;
+}
+.dk-slot-end[data-shown] {
+  margin-inline-start: -0.5rem;
+}
+.dk-slot-end[data-shown] .dk-slot-good,
+.dk-invite-state > .dk-swap-layer[data-entering] > .dk-slot-good {
   animation: dk-worth-in 0.5s var(--dk-spring) both;
 }
 @keyframes dk-worth-in {
@@ -354,13 +304,8 @@
     scale: 0.4;
   }
 }
-.dk-invite .dk-field-error button {
-  margin-inline-start: 0.5rem;
-  color: var(--dk-blue-ink);
-  font-weight: 700;
-}
 
-/* ── 主按钮和切换 ── */
+/* ── 主按钮 ── */
 
 .dk-entry-form .dk-go {
   gap: 0;
@@ -376,33 +321,6 @@
   justify-items: center;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
-}
-.dk-go-alt {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 3rem;
-  border-radius: var(--dk-r-card);
-  background: rgb(255 255 255 / 0.16);
-  color: #ffffff;
-  font-size: calc(1rem * var(--sn-pref-text-scale, 1));
-  font-weight: 650;
-  transition:
-    background-color 0.2s ease,
-    scale 0.4s var(--dk-spring);
-}
-.dk-go-alt > .dk-swap {
-  justify-items: center;
-}
-.dk-go-alt:hover {
-  background: rgb(255 255 255 / 0.26);
-}
-.dk-go-alt:active {
-  scale: 0.97;
-}
-.dk-page .dk-go-alt:focus-visible {
-  outline: 3px solid #ffffff;
 }
 
 /* ── 到账 ── */

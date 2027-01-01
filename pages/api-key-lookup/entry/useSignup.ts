@@ -7,10 +7,10 @@ import {
   type PortalLoginResult,
   type RegistrationOffer,
 } from "@code-proxy/api-client";
-import { passwordRuleStatus } from "@code-proxy/domain";
 import { useLoginLockCountdown } from "@features/login-lock";
 import { resolvePasswordApiError } from "@features/password-policy";
 import { emailDomain, looksLikeEmail, suggestEmail } from "./emailAddress";
+import { passwordLine } from "./passwordLine";
 import { readSignupDraft, writeSignupDraft } from "./signupDraft";
 import { describeSignupFailure, type SignupFailure } from "./signupErrors";
 import { inviteKey, useInviteCheck, type InviteCheck } from "./useInviteCheck";
@@ -31,9 +31,11 @@ const NOTICE_MS = 3_200;
 export interface SignupFlow {
   /** 开放注册，或者还没问到但地址栏说要注册。 */
   available: boolean;
+  /** 还没问到这一家开不开放，先别下结论。 */
+  asking: boolean;
   /** 现在显示的是注册，不是登录。 */
   on: boolean;
-  /** 点着邀请链接来，却没有开放注册。 */
+  /** 点着某个租户的邀请链接来，那里却注册不了。是写错了还是关着，不说。 */
   turnedAway: boolean;
   offer: RegistrationOffer;
   step: SignupStep;
@@ -42,7 +44,8 @@ export interface SignupFlow {
   code: string;
   codeState: CodeState;
   password: string;
-  passwordOk: boolean;
+  /** 密码还差什么，满足了是空串；提交后被服务端退回时是它的原因。 */
+  passwordLine: string;
   invite: string;
   inviteCheck: InviteCheck;
   /** 注册后一共到账多少：自带的加邀请奖励。 */
@@ -51,7 +54,8 @@ export interface SignupFlow {
   busy: boolean;
   error: string | null;
   emailError: string;
-  passwordError: string;
+  /** 提交时密码没过关。边填边提示的不算，那时还没做错什么。 */
+  passwordRefused: boolean;
   inviteError: string;
   /** 提交时被邀请码拦下来的，不是边填边查出来的：这时才把光标送回那个框。 */
   inviteRefused: boolean;
@@ -73,17 +77,23 @@ export interface SignupFlow {
   submit: () => void;
 }
 
-/** 注册从填邮箱到到账的全过程。画面只管按这里的状态画。 */
+/**
+ * 注册从填邮箱到到账的全过程。画面只管按这里的状态画。
+ *
+ * 注册到哪一家只由地址里的 tenant 决定。没有它就当没开放，什么都不问服务器：邀请码只在一个租户里唯一，
+ * 光凭邀请码猜不出是谁家的。
+ */
 export function useSignup(onRegistered: (session: PortalLoginResult) => void): SignupFlow {
   const { t, i18n } = useTranslation();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   // 只认打开页面时的地址：之后点别处改了查询串，填到一半的注册不该跟着变。
   const [tenant] = useState(() => params.get("tenant")?.trim() ?? "");
-  const [linkInvite] = useState(() => params.get("invite")?.trim() ?? "");
+  const [linkInvite] = useState(() => (tenant ? (params.get("invite")?.trim() ?? "") : ""));
   const [draft] = useState(() => readSignupDraft(tenant));
-  const wanted = Boolean(linkInvite || draft || params.has("signup"));
+  // 只带租户的链接老用户也会用，先给登录；带着邀请码来的是来注册的。
+  const wanted = Boolean(linkInvite || draft);
 
-  const [offer, setOffer] = useState<RegistrationOffer | null>(null);
+  const [offer, setOffer] = useState<RegistrationOffer | null>(tenant ? null : REGISTRATION_CLOSED);
   const [on, setOn] = useState(wanted);
   const [step, setStep] = useState<SignupStep>(draft?.step ?? "email");
   const [email, setEmailValue] = useState(draft?.email ?? "");
@@ -122,6 +132,7 @@ export function useSignup(onRegistered: (session: PortalLoginResult) => void): S
   }, []);
 
   useEffect(() => {
+    if (!tenant) return undefined;
     let current = true;
     portalRegistrationApi.offer(tenant).then(
       (next) => current && setOffer(next),
@@ -144,9 +155,9 @@ export function useSignup(onRegistered: (session: PortalLoginResult) => void): S
 
   useEffect(() => {
     if (step === "code" || (step === "details" && ticket)) {
-      writeSignupDraft({ tenant, step, email, resendAt, expiresAt, ticket, invite });
+      writeSignupDraft(tenant, { step, email, resendAt, expiresAt, ticket, invite });
     } else {
-      writeSignupDraft(null);
+      writeSignupDraft(tenant, null);
     }
   }, [email, expiresAt, invite, resendAt, step, tenant, ticket]);
 
@@ -266,11 +277,8 @@ export function useSignup(onRegistered: (session: PortalLoginResult) => void): S
   };
 
   const register = async () => {
-    const rules = passwordRuleStatus(password);
-    const missing = !password || !Object.values(rules).every(Boolean);
-    setPasswordError(
-      missing ? t(rules.maxBytes ? "portal_desk.signup.password_needed" : "identity_admin.password_too_long") : "",
-    );
+    const missing = passwordLine(t, password);
+    setPasswordError(missing);
     const typed = known.inviteCodes ? inviteKey(invite) : "";
     const inviteProblem =
       check.state === "bad"
@@ -299,6 +307,14 @@ export function useSignup(onRegistered: (session: PortalLoginResult) => void): S
       setPasswordValue("");
       setTicket("");
       setStep("done");
+      // 码已经用掉了。留在地址里的话，以后退出登录又会打开注册；租户要留着。
+      setParams(
+        (now) => {
+          now.delete("invite");
+          return now;
+        },
+        { replace: true },
+      );
     } catch (cause) {
       if (mine !== turn.current) return;
       const weak = resolvePasswordApiError(cause, t);
@@ -330,6 +346,7 @@ export function useSignup(onRegistered: (session: PortalLoginResult) => void): S
 
   return {
     available: offer === null ? wanted : offer.open,
+    asking: offer === null,
     on: showing,
     turnedAway: closed && Boolean(linkInvite),
     offer: known,
@@ -339,14 +356,14 @@ export function useSignup(onRegistered: (session: PortalLoginResult) => void): S
     code,
     codeState,
     password,
-    passwordOk: Object.values(passwordRuleStatus(password)).every(Boolean),
+    passwordLine: passwordError || passwordLine(t, password),
     invite,
     inviteCheck: check,
     totalUsd: known.initialCreditUsd + rewardUsd,
     busy,
     error,
     emailError,
-    passwordError,
+    passwordRefused: Boolean(passwordError),
     inviteError: inviteError || (check.state === "bad" ? check.reason : ""),
     inviteRefused: Boolean(inviteError),
     resendIn,

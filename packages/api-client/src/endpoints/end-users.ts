@@ -474,6 +474,8 @@ export const portalApi = {
     privacyMasking: boolean;
     /** True when tenant billing is enabled and this account or one of its keys has an active plan binding. */
     billingEnabled: boolean;
+    /** The tenant lets its users invite others (portalInvitesApi). An older backend does not say. */
+    invitesEnabled: boolean;
     /**
      * Which parts of the portal this account gets, by its permission profile. Null from an older
      * backend, which has no such switches: whatever it offers is on.
@@ -490,6 +492,7 @@ export const portalApi = {
       wordPolicyAllowed: record.word_policy_allowed === true,
       privacyMasking: isRecord(record.capabilities) && record.capabilities["privacy-masking"] === true,
       billingEnabled: record.billing_enabled === true,
+      invitesEnabled: record.invites_enabled === true,
       features: isRecord(record.portal_features) ? (record.portal_features as Record<string, boolean>) : null,
       appearance: readPortalAppearance(record.portal_appearance),
     };

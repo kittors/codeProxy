@@ -7,15 +7,13 @@ import {
   type BillingPlan,
   type RegistrationDomainMode,
 } from "@code-proxy/api-client";
-import { Button, copyTextToClipboard, MultiSelect, SectionHeader, SegmentedControl, Select, useToast } from "@code-proxy/ui";
-import { Copy, ExternalLink } from "@code-proxy/ui/icons";
+import { MultiSelect, SectionHeader, SegmentedControl, Select } from "@code-proxy/ui";
 import { useCan } from "@app/providers/useCan";
 import { Reveal } from "@features/portal-desk/shell/Reveal";
 import { SignupPreview } from "@features/portal-desk/tank/SignupPreview";
-import { describeFailure } from "./failures";
-import { signupUrl } from "./links";
-import { CommitInput, FieldLine, LineNote, SwitchLine } from "./SettingLine";
-import type { RegistrationState } from "./useRegistration";
+import { CommitInput, FieldLine, LineNote, SwitchLine, TextLine } from "./SettingLine";
+import { useAttempt } from "./useAttempt";
+import { publicTenantName, tenantLabel, type RegistrationState } from "./useRegistration";
 
 const MODES: readonly RegistrationDomainMode[] = ["any", "allow", "deny"];
 
@@ -23,43 +21,9 @@ const MODES: readonly RegistrationDomainMode[] = ["any", "allow", "deny"];
 const readDomains = (text: string): string[] =>
   [...new Set(text.split(/[\s,，;；、]+/).map((item) => item.replace(/^@/, "").toLowerCase()).filter(Boolean))];
 
-/** 开放注册以后，发给别人的就是这个地址。 */
-function SignupAddress({ tenantSlug }: { tenantSlug: string }) {
-  const { t } = useTranslation();
-  const { notify } = useToast();
-  const url = signupUrl(tenantSlug);
-  const copy = async () => {
-    const ok = await copyTextToClipboard(url);
-    notify(
-      ok
-        ? { type: "success", message: t("registration.address.copied") }
-        : { type: "error", message: t("registration.copy_failed", { text: url }) },
-    );
-  };
-  return (
-    <div className="mt-2 flex items-center gap-1">
-      <span className="min-w-0 truncate font-mono text-xs leading-5 text-sn-label2" title={url}>
-        {url.replace(/^https?:\/\//, "")}
-      </span>
-      <Button variant="ghost" size="sm" aria-label={t("registration.address.copy")} title={t("registration.address.copy")} onClick={() => void copy()}>
-        <Copy size={16} aria-hidden="true" />
-      </Button>
-      <Button
-        variant="ghost"
-        size="sm"
-        aria-label={t("registration.address.open")}
-        title={t("registration.address.open")}
-        onClick={() => window.open(url, "_blank", "noopener,noreferrer")}
-      >
-        <ExternalLink size={16} aria-hidden="true" />
-      </Button>
-    </div>
-  );
-}
-
 /**
  * 左边是能不能注册、注册要填什么、注册了有什么，改一项存一项；右边是访客看到的那一页，跟着变。
- * 上一级没开时下一级收起来：没开邀请码，就没有「必须填」这回事。
+ * 邀请码的几个开关和规则在「邀请规则」里一起定，这里只说明注册页上有没有那一格。
  */
 export function SettingsTab({
   state,
@@ -72,17 +36,14 @@ export function SettingsTab({
   billing: boolean;
 }) {
   const { t } = useTranslation();
-  const { notify } = useToast();
   const can = useCan();
   const id = useId();
-  const { overview, settings, home } = state;
+  const { overview, settings } = state;
+  const { attempt, reject, clear, errorOf } = useAttempt();
   const [profiles, setProfiles] = useState<ApiKeyPermissionProfile[] | null>(null);
   const [plans, setPlans] = useState<BillingPlan[]>([]);
-  const [wrong, setWrong] = useState<{ field: string; message: string } | null>(null);
   /** 选了「只许这些」但一个域名都还没填：先在这里等着，填了才一起存。 */
   const [waitingMode, setWaitingMode] = useState<RegistrationDomainMode | null>(null);
-  /** 系统租户把首页拿回来以后就没什么可选了，但刚拨过的那一行先留着，不在手底下消失。 */
-  const [homeTouched, setHomeTouched] = useState(false);
 
   const mayReadProfiles = can("api_key_profiles.read");
   const mayReadPlans = billing && can("billing.read");
@@ -108,23 +69,11 @@ export function SettingsTab({
 
   if (!overview || !settings) return null;
 
-  const change = async (next: Parameters<RegistrationState["save"]>[0]): Promise<boolean> => {
-    setWrong(null);
-    try {
-      await state.save(next);
-      return true;
-    } catch (error) {
-      const failure = describeFailure(t, error);
-      if (failure.field) setWrong({ field: failure.field, message: failure.message });
-      else notify({ type: "error", message: t("registration.save_failed", { message: failure.message }) });
-      return false;
-    }
-  };
-  const errorOf = (field: string) => (wrong?.field === field ? wrong.message : undefined);
+  const change = (next: Parameters<RegistrationState["save"]>[0]) => attempt(() => state.save(next));
   const commitNumber = (field: "initial_credit_usd" | "daily_limit") => async (text: string) => {
     const value = text === "" ? 0 : Number(text.replace(/^\$/, ""));
     if (!Number.isFinite(value) || value < 0 || (field === "daily_limit" && !Number.isInteger(value))) {
-      setWrong({ field, message: t(`registration.error.${field}`) });
+      reject(field, t(`registration.error.${field}`));
       return false;
     }
     return change({ [field]: value });
@@ -159,18 +108,13 @@ export function SettingsTab({
     });
   }
   const lacks = settings.enabled ? overview.missing : [];
-  const invites = overview.stats.active_invites;
-  // 首页归谁由平台管理员定。系统租户本来就在首页，没有「不在」可选。
-  const homeFixed = home && !overview.tenant_slug;
-  const homeChoice = can("platform.tenants.update") && (homeTouched || !homeFixed);
-
   return (
     <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(20rem,3fr)_minmax(0,5fr)]">
       <div className="min-w-0 space-y-8">
         <section>
           <SwitchLine
             label={t("registration.settings.enabled")}
-            description={t(home && !homeChoice ? "registration.settings.enabled_desc" : "registration.settings.enabled_desc_link")}
+            description={t("registration.settings.enabled_desc", { tenant: tenantLabel(t, overview) })}
             checked={settings.enabled}
             disabled={!canWrite}
             onChange={(enabled) => void change({ enabled })}
@@ -191,26 +135,7 @@ export function SettingsTab({
                 ) : null}
               </div>
             </Reveal>
-            <Reveal open={settings.enabled && overview.open}>
-              <SignupAddress tenantSlug={overview.tenant_slug} />
-            </Reveal>
           </SwitchLine>
-          <Reveal open={settings.enabled && homeChoice}>
-            <SwitchLine
-              label={t("registration.settings.home")}
-              description={t("registration.settings.home_desc")}
-              checked={home}
-              disabled={!canWrite || homeFixed}
-              onChange={(next) => {
-                setHomeTouched(true);
-                void change({ home: next });
-              }}
-            >
-              <Reveal open={Boolean(overview.home_tenant) && !home}>
-                <LineNote tone="muted">{t("registration.settings.home_taken", { name: overview.home_tenant })}</LineNote>
-              </Reveal>
-            </SwitchLine>
-          </Reveal>
         </section>
 
         <section>
@@ -247,38 +172,22 @@ export function SettingsTab({
                     placeholder={t("registration.settings.domains_placeholder")}
                     disabled={!canWrite}
                     invalid={Boolean(errorOf("email_domains"))}
+                    onEdit={clear}
                     onCommit={commitDomains}
                   />
                   {waitingMode ? <LineNote tone="warn">{t("registration.settings.domains_waiting")}</LineNote> : null}
                 </div>
               </Reveal>
             </FieldLine>
-            <SwitchLine
-              label={t("registration.settings.invites")}
-              description={t("registration.settings.invites_desc")}
-              checked={settings.invite_codes}
-              disabled={!canWrite}
-              onChange={(invite_codes) => void change({ invite_codes })}
-            >
-              <Reveal open={settings.invite_codes}>
-                <LineNote
-                  tone={invites === 0 && settings.invite_required ? "warn" : "muted"}
-                  to="?tab=invites"
-                  action={invites ? t("registration.settings.invites_ready", { count: invites }) : t("registration.settings.invites_create")}
-                >
-                  {invites ? null : t(settings.invite_required ? "registration.settings.invites_none_required" : "registration.settings.invites_none")}
-                </LineNote>
-              </Reveal>
-            </SwitchLine>
-            <Reveal open={settings.invite_codes}>
-              <SwitchLine
-                label={t("registration.settings.invite_required")}
-                description={t("registration.settings.invite_required_desc")}
-                checked={settings.invite_required}
-                disabled={!canWrite}
-                onChange={(invite_required) => void change({ invite_required })}
-              />
-            </Reveal>
+            <TextLine label={t("registration.settings.invite")} to="?tab=rules" action={t("registration.settings.invite_go")}>
+              {t(
+                !settings.invite_codes
+                  ? "registration.settings.invite_off"
+                  : settings.invite_required
+                    ? "registration.settings.invite_must"
+                    : "registration.settings.invite_optional",
+              )}
+            </TextLine>
           </div>
         </section>
 
@@ -314,6 +223,7 @@ export function SettingsTab({
                 numeric
                 disabled={!canWrite}
                 invalid={Boolean(errorOf("initial_credit_usd"))}
+                onEdit={clear}
                 onCommit={commitNumber("initial_credit_usd")}
               />
               {settings.invite_codes && !overview.reward_applies ? (
@@ -349,6 +259,7 @@ export function SettingsTab({
                 numeric
                 disabled={!canWrite}
                 invalid={Boolean(errorOf("daily_limit"))}
+                onEdit={clear}
                 onCommit={commitNumber("daily_limit")}
               />
             </FieldLine>
@@ -364,6 +275,7 @@ export function SettingsTab({
             inviteCodes={settings.invite_codes}
             inviteRequired={settings.invite_codes && settings.invite_required}
             creditUsd={overview.reward_applies ? settings.initial_credit_usd : 0}
+            tenantName={publicTenantName(overview)}
           />
           <p className="flex min-h-5 flex-wrap justify-between gap-x-4 text-xs leading-5 text-sn-label3">
             <span>{t(settings.enabled && overview.open ? "registration.settings.preview" : "registration.settings.preview_closed")}</span>

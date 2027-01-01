@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NumberFlow } from "@code-proxy/ui";
+import { inviteSentences, NO_TERMS } from "@features/invite-rules";
 import { gift, giftFormat, prefersReducedMotion, Swap } from "@features/portal-desk";
 import type { SignupFlow } from "./useSignup";
+
+const NBSP = String.fromCharCode(160);
 
 /** 自带的额度先落进去，停一下，邀请奖励再加上来：两笔分开看得见。 */
 const REWARD_AFTER_MS = 900;
@@ -75,22 +78,32 @@ export function SignupHead({ flow, stage }: { flow: SignupFlow; stage: number })
   const title = t(
     step === "code" ? "portal_desk.signup.code_title" : step === "details" ? "portal_desk.signup.details_title" : "portal_desk.signup.title",
   );
-  const withInvite = flow.inviteCheck.state === "ok" && flow.inviteCheck.rewardUsd > 0;
-  // 点着邀请链接来的人，码不能用要一开始就说，不等填到最后一步。
-  const badInvite = step === "email" && flow.inviteCheck.state === "bad" ? flow.inviteCheck.reason : "";
+  const { inviteCheck: check } = flow;
+  const withInvite = check.state === "ok" && check.rewardUsd > 0;
+  // 点着邀请链接来的人，填邮箱时还看不到邀请码那一栏：码不能用、或者奖励要以后才到，都在这里先说。
+  const aboutInvite =
+    step !== "email"
+      ? ""
+      : check.state === "bad"
+        ? check.reason
+        : check.state === "ok" && flow.totalUsd === 0 && check.later.length > 0
+          ? inviteSentences(t, { ...NO_TERMS, rules: check.later }, "invitee").join(" ")
+          : "";
   const gain =
-    badInvite ? (
-      badInvite
+    aboutInvite ? (
+      aboutInvite
     ) : flow.totalUsd > 0 ? (
+      // 金额跟着前面最后一个词走，折行时不单独掉下去。
       <>
-        {t(withInvite ? "portal_desk.signup.gain_invited" : "portal_desk.signup.gain")}{" "}
+        {t(withInvite ? "portal_desk.signup.gain_invited" : "portal_desk.signup.gain")}
+        {NBSP}
         <b className="dk-gain">
           <NumberFlow value={flow.totalUsd} format={giftFormat(offer.initialCreditUsd, flow.totalUsd)} />
         </b>
       </>
     ) : null;
   // 同一步里换一句话（重新发过、过期了）也要看得见是换了。
-  const hintId = step === "code" ? (flow.expired ? "expired" : flow.resent ? "resent" : "sent") : badInvite ? "refused" : withInvite ? "invited" : "plain";
+  const hintId = step === "code" ? (flow.expired ? "expired" : flow.resent ? "resent" : "sent") : aboutInvite ? "about-invite" : withInvite ? "invited" : "plain";
   const hint =
     step === "code"
       ? flow.expired
@@ -102,10 +115,13 @@ export function SignupHead({ flow, stage }: { flow: SignupFlow; stage: number })
         (step === "email" && offer.emailDomains.length > 0
           ? t("portal_desk.signup.domains_hint", { domains: offer.emailDomains.map((domain) => `@${domain}`).join(" ") })
           : t(step === "details" ? "portal_desk.signup.details_hint" : "portal_desk.signup.hint")));
+  // 在谁家注册，开头说一次就够。和下面那句一起换上来，标题不挪位。
+  const host = step === "email" ? offer.tenantName : "";
   return (
     <span className="dk-entry-head">
       <span className="dk-entry-title">{title}</span>
-      <Swap id={hintId} className="dk-tank-sub">
+      <Swap id={`${hintId}-${host}`} className="dk-tank-sub">
+        {host ? <span className="dk-entry-host">{host}</span> : null}
         {hint}
       </Swap>
     </span>

@@ -2,33 +2,10 @@ import { useEffect, useId, useRef, useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { BusyIcon } from "@code-proxy/ui";
 import { Check, Eye, EyeOff, KeyRound, X } from "@code-proxy/ui/icons";
-import { IDENTITY_PASSWORD_MIN_LENGTH, passwordRuleStatus } from "@code-proxy/domain";
-import { gift, Reveal, Swap, TicketIcon } from "@features/portal-desk";
+import { inviteSentences, NO_TERMS } from "@features/invite-rules";
+import { gift, Swap, TicketIcon } from "@features/portal-desk";
+import { FieldLine } from "./FieldLine";
 import type { SignupFlow } from "./useSignup";
-
-/** 密码要满足的四条，写成四粒小胶囊，满足一条亮一粒。 */
-function PasswordRules({ id, password, failed }: { id: string; password: string; failed: boolean }) {
-  const { t } = useTranslation();
-  const rules = passwordRuleStatus(password);
-  const items = [
-    { key: "length", met: rules.minLength, label: t("portal_desk.signup.rule_length", { count: IDENTITY_PASSWORD_MIN_LENGTH }) },
-    { key: "upper", met: rules.upper, label: t("portal_desk.signup.rule_upper") },
-    { key: "lower", met: rules.lower, label: t("portal_desk.signup.rule_lower") },
-    { key: "special", met: rules.special, label: t("portal_desk.signup.rule_special") },
-  ];
-  return (
-    <ul id={id} className="dk-rules" aria-label={t("portal_desk.signup.rules")}>
-      {items.map((item) => (
-        <li key={item.key} data-met={item.met ? "" : undefined} data-failed={failed && !item.met ? "" : undefined}>
-          <span aria-hidden="true">
-            <Check size={12} />
-          </span>
-          {item.label}
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 /** 设密码、填邀请码：注册的最后一步。 */
 export function SignupDetails({ flow, passwordRef }: { flow: SignupFlow; passwordRef: RefObject<HTMLInputElement | null> }) {
@@ -36,10 +13,16 @@ export function SignupDetails({ flow, passwordRef }: { flow: SignupFlow; passwor
   const id = useId();
   const [visible, setVisible] = useState(false);
   const inviteRef = useRef<HTMLInputElement | null>(null);
-  const { inviteCheck: check } = flow;
+  const { inviteCheck: check, passwordLine } = flow;
   const optional = !flow.offer.inviteRequired;
+  const passwordGood = Boolean(flow.password) && !passwordLine;
+  // 以后才到账的奖励要说出来，不然只看见一个勾，像是没有奖励。
+  const later =
+    check.state === "ok" && check.later.length > 0
+      ? inviteSentences(t, { ...NO_TERMS, rules: check.later }, "invitee").join(" ")
+      : "";
 
-  const refused = flow.inviteRefused && !flow.passwordError;
+  const refused = flow.inviteRefused && !flow.passwordRefused;
   useEffect(() => {
     if (refused) inviteRef.current?.focus();
   }, [refused]);
@@ -47,7 +30,7 @@ export function SignupDetails({ flow, passwordRef }: { flow: SignupFlow; passwor
   return (
     <>
       <div className="dk-field">
-        <div className="dk-slot" data-invalid={flow.passwordError ? "" : undefined}>
+        <div className="dk-slot" data-invalid={flow.passwordRefused ? "" : undefined}>
           <KeyRound size={16} aria-hidden="true" />
           <input
             ref={passwordRef}
@@ -57,8 +40,8 @@ export function SignupDetails({ flow, passwordRef }: { flow: SignupFlow; passwor
             autoComplete="new-password"
             aria-label={t("portal_desk.signup.password")}
             placeholder={t("portal_desk.signup.password_placeholder")}
-            aria-invalid={flow.passwordError ? true : undefined}
-            aria-describedby={`${id}-rules`}
+            aria-invalid={flow.passwordRefused ? true : undefined}
+            aria-describedby={`${id}-password`}
           />
           <button
             type="button"
@@ -67,20 +50,27 @@ export function SignupDetails({ flow, passwordRef }: { flow: SignupFlow; passwor
           >
             {visible ? <EyeOff size={16} /> : <Eye size={16} />}
           </button>
+          <span className="dk-widen dk-slot-end" data-shown={passwordGood ? "" : undefined} aria-hidden="true">
+            <span>
+              <span className="dk-slot-good" data-testid="password-good">
+                <Check size={16} />
+              </span>
+            </span>
+          </span>
         </div>
-        <PasswordRules id={`${id}-rules`} password={flow.password} failed={Boolean(flow.passwordError)} />
+        <FieldLine says={passwordLine} />
+        {/* 读屏听这一份：满足一条就报一次还差什么。看得见的那行收走以后，它还在说「可以用」。 */}
+        <span id={`${id}-password`} role="status" className="sr-only">
+          {passwordLine || (passwordGood ? t("portal_desk.signup.password_good") : "")}
+        </span>
         <span role="alert" className="sr-only">
-          {flow.passwordError}
+          {flow.passwordRefused ? passwordLine : ""}
         </span>
       </div>
 
       {flow.offer.inviteCodes ? (
-        <div className="dk-field dk-invite">
-          <div
-            className="dk-slot"
-            data-invalid={flow.inviteError ? "" : undefined}
-            data-good={check.state === "ok" ? "" : undefined}
-          >
+        <div className="dk-field">
+          <div className="dk-slot" data-invalid={flow.inviteError ? "" : undefined}>
             <TicketIcon />
             <input
               ref={inviteRef}
@@ -99,7 +89,7 @@ export function SignupDetails({ flow, passwordRef }: { flow: SignupFlow; passwor
             <Swap id={check.state} className="dk-invite-state">
               {check.state === "checking" ? <BusyIcon /> : null}
               {check.state === "ok" ? (
-                <span className="dk-invite-worth">
+                <span className="dk-slot-good">
                   {check.rewardUsd > 0 ? `+${gift(check.rewardUsd)}` : <Check size={16} aria-hidden="true" />}
                 </span>
               ) : null}
@@ -117,22 +107,18 @@ export function SignupDetails({ flow, passwordRef }: { flow: SignupFlow; passwor
               ) : null}
             </Swap>
           </div>
-          <Reveal open={Boolean(flow.inviteError)}>
-            <p className="dk-field-error">
-              {flow.inviteError}
-              {optional && check.state === "bad" ? (
-                <button type="button" onClick={() => flow.setInvite("")}>
-                  {t("portal_desk.signup.invite_skip")}
-                </button>
-              ) : null}
-            </p>
-          </Reveal>
+          <FieldLine says={flow.inviteError || later} />
           <span id={`${id}-invite`} role="status" className="sr-only">
             {flow.inviteError ||
               (check.state === "ok"
-                ? check.rewardUsd > 0
-                  ? t("portal_desk.signup.invite_worth", { amount: gift(check.rewardUsd) })
-                  : t("portal_desk.signup.invite_good")
+                ? [
+                    check.rewardUsd > 0
+                      ? t("portal_desk.signup.invite_worth", { amount: gift(check.rewardUsd) })
+                      : t("portal_desk.signup.invite_good"),
+                    later,
+                  ]
+                    .filter(Boolean)
+                    .join(" ")
                 : "")}
           </span>
         </div>

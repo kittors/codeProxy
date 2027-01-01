@@ -15,6 +15,15 @@ const mocks = vi.hoisted(() => ({
   progress: vi.fn(),
   events: vi.fn(),
   eventCallback: null as null | ((progress: Record<string, unknown>) => void),
+  registration: false,
+  tenant: "acme",
+}));
+
+vi.mock("@features/backend-capabilities", () => ({
+  useConfigCapabilities: () => ({
+    status: "ready",
+    capabilities: { registration: mocks.registration },
+  }),
 }));
 
 vi.mock("@code-proxy/api-client", () => ({
@@ -39,6 +48,7 @@ vi.mock("@app/providers/AuthProvider", () => ({
       apiBase: "http://localhost:8317",
       serverVersion: "main-1111111",
       serverBuildDate: "2026-04-16T08:00:00Z",
+      principal: { effective_tenant: { slug: mocks.tenant } },
     },
     meta: {
       managementEndpoint: "/v0/management",
@@ -65,6 +75,8 @@ describe("SystemPage", () => {
   beforeEach(async () => {
     await i18n.changeLanguage("en");
     window.localStorage.clear();
+    mocks.registration = false;
+    mocks.tenant = "acme";
     mocks.apiGet.mockImplementation((path: string) => {
       if (path === "/system-stats") return Promise.resolve({ uptime: 10 });
       return Promise.resolve({});
@@ -126,6 +138,26 @@ describe("SystemPage", () => {
     expect(screen.getByText("main-1111111")).toBeInTheDocument();
     expect(screen.queryByText("Available Models")).not.toBeInTheDocument();
     expect(screen.queryByTestId("system-models-scroll-area")).not.toBeInTheDocument();
+  });
+
+  test("links to the portal of whichever tenant is being looked at", async () => {
+    mocks.registration = true;
+    const { unmount } = renderPage();
+    const portal = `${window.location.origin}/manage/portal`;
+    expect(await screen.findByRole("link", { name: `${portal}?tenant=acme` })).toBeInTheDocument();
+    expect(screen.getByText("User portal (sign-in only)")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: portal })).toBeInTheDocument();
+    unmount();
+
+    mocks.tenant = "globex";
+    renderPage();
+    expect(await screen.findByRole("link", { name: `${portal}?tenant=globex` })).toBeInTheDocument();
+  });
+
+  test("keeps the single portal address on a backend without sign-up", async () => {
+    renderPage();
+    expect(await screen.findByText("User portal")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /tenant=/ })).not.toBeInTheDocument();
   });
 
   test("checks update details and applies updates from system info", async () => {

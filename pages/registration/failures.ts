@@ -24,8 +24,12 @@ const FIELDS = new Set([
   "initial_credit_usd",
   "code",
   "count",
-  "reward_usd",
   "max_uses",
+  "max_people",
+  "max_usd",
+  "name",
+  "rules",
+  "templates",
   "note",
   "expires_at",
   "provider",
@@ -71,9 +75,14 @@ export function describeFailure(t: Translate, error: unknown): AdminFailure {
   }
   if (code === "invite_taken") return { message: t("registration.error.invite_taken"), field: "code", detail: "" };
   if (code === "invite_reward_without_limit") {
-    return { message: t("registration.error.no_total"), field: "reward_usd", detail: "" };
+    return { message: t("registration.error.no_total"), field: "terms", detail: "" };
   }
+  if (code === "invite_rules_in_use") return { message: t("registration.error.rules_in_use"), field: "", detail: "" };
   const field = text("field");
+  // 规则里的哪一格由后端按位置说，例如 rules[0].give_params.usd；种类会变多，这里不逐个认。
+  if (code === "invalid_field" && field.startsWith("rules[")) {
+    return { message: t("registration.error.rule"), field, detail: "" };
+  }
   if (code === "invalid_field" && FIELDS.has(field)) {
     const required = text("reason") === "required";
     return { message: t(required ? "registration.error.required" : `registration.error.${field}`), field, detail: "" };

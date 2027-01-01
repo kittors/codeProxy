@@ -40,9 +40,9 @@ vi.mock("@features/portal-desk/data/serviceStatusApi", () => ({
   fetchServiceStatus: mocks.fetchServiceStatus,
 }));
 
-function renderPage() {
+function renderPage(at = "/key") {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[at]}>
       <ThemeProvider>
         <ToastProvider>
           <ApiKeyUsagePage />
@@ -117,6 +117,15 @@ describe("ApiKeyUsagePage", () => {
       },
       "quota-scopes": [],
     });
+  });
+
+  test("keeps the tenant on every way back to sign-in", async () => {
+    renderPage("/key?tenant=acme-labs&invite=FRIEND88&api_key=sk-secret");
+
+    const back = (await screen.findAllByRole("link")).map((link) => link.getAttribute("href"));
+    const portal = back.filter((href) => href?.startsWith("/portal"));
+    expect(portal).toHaveLength(2);
+    expect(new Set(portal)).toEqual(new Set(["/portal?tenant=acme-labs&invite=FRIEND88"]));
   });
 
   test("shows the figures the administrator lets this key's holder see, and no costs otherwise", async () => {

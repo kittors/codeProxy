@@ -45,6 +45,21 @@ export function SwitchLine({
   );
 }
 
+/** 在别处改的一项：这里只说现在是什么样，后面跟着去改的入口。 */
+export function TextLine({ label, to, action, children }: { label: string; to: string; action: string; children: ReactNode }) {
+  return (
+    <div className={ROW}>
+      <p className={NAME}>{label}</p>
+      <p className={DESC}>
+        {children}{" "}
+        <Link to={to} className="sn-link">
+          {action}
+        </Link>
+      </p>
+    </div>
+  );
+}
+
 /** 要填、要选的一项：名字和说明在上，控件在下。 */
 export function FieldLine({
   label,
@@ -113,6 +128,7 @@ export function CommitInput({
   placeholder,
   numeric = false,
   className,
+  onEdit,
   onCommit,
 }: {
   id: string;
@@ -123,6 +139,8 @@ export function CommitInput({
   placeholder?: string;
   numeric?: boolean;
   className?: string;
+  /** 又开始改，或者按 Esc 不改了：上一次的报错该收起来。 */
+  onEdit: () => void;
   onCommit: (value: string) => Promise<boolean>;
 }) {
   const [draft, setDraft] = useState<string | null>(null);
@@ -145,7 +163,10 @@ export function CommitInput({
       autoComplete="off"
       spellCheck={false}
       startAdornment={prefix ? <span className="text-sm text-sn-label3">{prefix}</span> : undefined}
-      onChange={(event) => setDraft(event.target.value)}
+      onChange={(event) => {
+        setDraft(event.target.value);
+        onEdit();
+      }}
       onBlur={() => void commit()}
       onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
         if (event.nativeEvent.isComposing) return;
@@ -155,6 +176,7 @@ export function CommitInput({
         } else if (event.key === "Escape" && draft !== null) {
           event.stopPropagation();
           setDraft(null);
+          onEdit();
         }
       }}
     />

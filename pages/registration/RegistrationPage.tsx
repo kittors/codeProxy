@@ -19,15 +19,17 @@ import { useConfigCapabilities } from "@features/backend-capabilities";
 import { InvitesTab } from "./InvitesTab";
 import { MailTab } from "./MailTab";
 import { RecordsTab } from "./RecordsTab";
+import { RulesTab } from "./RulesTab";
 import { SettingsTab } from "./SettingsTab";
-import { useRegistration } from "./useRegistration";
+import { TenantLine } from "./TenantLine";
+import { useRegistration, type RegistrationState } from "./useRegistration";
 
-const TABS = ["settings", "invites", "records", "mail"] as const;
+const TABS = ["settings", "rules", "invites", "records", "mail"] as const;
 type TabKey = (typeof TABS)[number];
 
 /**
- * 注册与邀请码：用户能不能自己开账号、要不要邀请码、开好了给什么，验证码用什么邮箱发，都在这一页。
- * 看的是哪个页签写在地址栏里，别处可以直接链过来。
+ * 注册与邀请码：用户能不能自己开账号、要不要邀请码、邀请来人给什么，验证码用什么邮箱发，都在这一页。
+ * 每个租户各管各的，页头写着现在管的是哪一家。看的是哪个页签写在地址栏里，别处可以直接链过来。
  */
 export function RegistrationPage() {
   const { t } = useTranslation();
@@ -36,6 +38,7 @@ export function RegistrationPage() {
   const tab: TabKey = TABS.find((item) => item === params.get("tab")) ?? "settings";
   const supported = capabilities.status === "ready" && capabilities.capabilities.registration;
   const unsupported = capabilities.status === "ready" && !supported;
+  const state = useRegistration(supported);
   const show = (next: TabKey) =>
     setParams(
       (current) => {
@@ -43,10 +46,12 @@ export function RegistrationPage() {
         if (next === "settings") query.delete("tab");
         else query.set("tab", next);
         query.delete("invite");
+        query.delete("kind");
         return query;
       },
       { replace: true },
     );
+  const lost = unsupported || capabilities.status === "error" || (!state.overview && state.error !== "");
 
   return (
     <section data-page-fill="always" className="flex min-h-0 flex-1 flex-col">
@@ -54,7 +59,7 @@ export function RegistrationPage() {
         <PageHeader
           title={t("shell.nav_registration")}
           meta={<DocsLink page="admin/registration" />}
-          description={t("registration.description")}
+          description={lost ? t("registration.description") : <TenantLine state={state} />}
         >
           {unsupported ? null : (
             <TabsList aria-label={t("shell.nav_registration")} className="max-w-full">
@@ -79,6 +84,7 @@ export function RegistrationPage() {
         ) : null}
         {supported ? (
           <Workspace
+            state={state}
             billing={capabilities.capabilities.billing}
             inviteId={params.get("invite") ?? ""}
             onClearInvite={() =>
@@ -98,15 +104,29 @@ export function RegistrationPage() {
   );
 }
 
-function Workspace({ billing, inviteId, onClearInvite }: { billing: boolean; inviteId: string; onClearInvite: () => void }) {
+function Workspace({
+  state,
+  billing,
+  inviteId,
+  onClearInvite,
+}: {
+  state: RegistrationState;
+  billing: boolean;
+  inviteId: string;
+  onClearInvite: () => void;
+}) {
   const canWrite = useCan()("end_users.write");
-  const state = useRegistration();
   if (!state.overview) return state.error ? <Failed message={state.error} onRetry={() => void state.load()} /> : <Loading />;
   return (
     <>
       <TabsContent value="settings" className="mt-0 flex min-h-0 flex-1 flex-col">
         <Scroll>
           <SettingsTab state={state} canWrite={canWrite} billing={billing} />
+        </Scroll>
+      </TabsContent>
+      <TabsContent value="rules" className="mt-0 flex min-h-0 flex-1 flex-col">
+        <Scroll>
+          <RulesTab state={state} canWrite={canWrite} />
         </Scroll>
       </TabsContent>
       <TabsContent value="invites" className="mt-0 flex min-h-0 flex-1 flex-col">
@@ -128,7 +148,7 @@ function Workspace({ billing, inviteId, onClearInvite }: { billing: boolean; inv
 function Scroll({ children }: { children: ReactNode }) {
   return (
     <ScrollFade className="-mx-3 min-h-0 flex-1 overflow-y-auto pointer-fine:overscroll-y-none">
-      <div className="px-3 pb-6">{children}</div>
+      <div className="rg-body px-3 pb-6">{children}</div>
     </ScrollFade>
   );
 }

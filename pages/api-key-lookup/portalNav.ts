@@ -1,6 +1,6 @@
 import type { TFunction } from "i18next";
 import { BookOpen, FileText, Gauge, Key, Layers, ShieldAlert, ShieldCheck, Wallet } from "@code-proxy/ui/icons";
-import type { DeskNavItem } from "@features/portal-desk";
+import { TicketIcon, type DeskNavItem } from "@features/portal-desk";
 import { portalTabAvailable, type PortalGrants } from "./portalGrants";
 import type { ApiKeyLookupTab } from "./tabs";
 
@@ -19,6 +19,7 @@ export function portalNav(
     { id: "keys", label: t("portal_desk.nav.keys"), short: t("portal_desk.nav.keys_short"), icon: Key },
     { id: "models", label: t("portal_desk.nav.models"), short: t("portal_desk.nav.models_short"), icon: Layers },
     { id: "guide", label: t("portal_desk.nav.guide"), short: t("portal_desk.nav.guide_short"), icon: BookOpen },
+    { id: "invites", label: t("portal_desk.nav.invites"), short: t("portal_desk.nav.invites_short"), icon: TicketIcon },
     { id: "billing", label: t("portal_desk.nav.billing_full"), short: t("portal_desk.nav.billing"), icon: Wallet },
     { id: "words", label: t("apikey_lookup.words_tab"), short: t("portal_desk.nav.words_short"), icon: ShieldAlert },
     { id: "privacy", label: t("apikey_lookup.privacy_tab"), short: t("portal_desk.nav.privacy_short"), icon: ShieldCheck },

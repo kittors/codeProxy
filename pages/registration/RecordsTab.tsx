@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { registrationApi, type RegistrationRecord, type RegistrationStats } from "@code-proxy/api-client";
+import type { TFunction } from "i18next";
+import {
+  registrationApi,
+  type InviteReward,
+  type InviteRewardStatus,
+  type InviteUser,
+  type RegistrationRecord,
+  type RegistrationStats,
+} from "@code-proxy/api-client";
 import {
   Button,
   CopyButton,
@@ -8,6 +16,7 @@ import {
   DataGridPagination,
   FilterBar,
   formatInteger,
+  GridTwoLineCell,
   NumberFlow,
   RefreshButton,
   StatusTag,
@@ -15,8 +24,10 @@ import {
   type StatusTagTone,
 } from "@code-proxy/ui";
 import { X } from "@code-proxy/ui/icons";
-import { describeFailure } from "./failures";
+import { gift } from "@features/portal-desk/shell/gift";
 import { minuteOf, TIME_WIDTH, usd } from "./cells";
+import { describeFailure } from "./failures";
+import { RecordDetail } from "./RecordDetail";
 import type { RegistrationState } from "./useRegistration";
 
 const SEARCH_DELAY_MS = 250;
@@ -29,7 +40,10 @@ const TOTALS: readonly { key: string; of: (stats: RegistrationStats) => number; 
   { key: "given", of: (stats) => stats.credit_usd + stats.reward_usd, format: usd },
 ];
 
-/** 谁注册了、用的哪个码、拿到多少。从邀请码那边点过来时只看那一个码的。 */
+/**
+ * 谁注册了、谁邀请的、拿到多少。从邀请码那边点过来时只看那一个码的。
+ * 一行只写到账了多少、还有多少没到；每份奖励给谁、卡在哪，点开那一行看。
+ */
 export function RecordsTab({
   state,
   inviteId,
@@ -49,6 +63,7 @@ export function RecordsTab({
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
+  const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   const asked = useRef(0);
 
   useEffect(() => setPage(1), [inviteId]);
@@ -78,6 +93,10 @@ export function RecordsTab({
   }, [inviteId, page, pageSize, query, t]);
   useEffect(() => void load(), [load]);
 
+  const nameOf = useCallback(
+    (user: InviteUser) => user.username || t("registration.invites.owner_deleted"),
+    [t],
+  );
   const columns = useMemo<DataGridColumn<RegistrationRecord>[]>(
     () => [
       {
@@ -88,9 +107,14 @@ export function RecordsTab({
         minWidth: 180,
         grow: 1,
         overflowTooltip: (item) => item.email,
+        skeleton: "two-line",
         cell: (item) => (
           <span className="flex min-w-0 items-center gap-1">
-            <span className="truncate font-medium text-sn-label">{item.email}</span>
+            <GridTwoLineCell
+              className="min-w-0"
+              primary={<span className="truncate font-medium text-sn-label">{item.email}</span>}
+              secondary={item.email_verified ? undefined : <span className="text-xs text-sn-label3">{t("registration.records.unverified")}</span>}
+            />
             <CopyButton value={item.email} label={t("registration.records.copy_email", { email: item.email })} />
           </span>
         ),
@@ -107,23 +131,24 @@ export function RecordsTab({
         ),
       },
       {
-        id: "verified",
-        header: t("registration.records.verified"),
-        width: 116,
-        cell: (item) => (
-          <span className={item.email_verified ? "text-sn-label2" : "text-sn-label3"}>
-            {t(item.email_verified ? "registration.records.verified_yes" : "registration.records.verified_no")}
-          </span>
-        ),
-      },
-      {
         id: "invite",
         header: t("registration.records.invite"),
-        width: 148,
-        minWidth: 112,
+        width: 208,
+        minWidth: 140,
+        grow: 0.6,
+        skeleton: "two-line",
+        overflowTooltip: (item) =>
+          item.inviter ? `${item.invite_code} / ${t("registration.records.invited_by", { name: nameOf(item.inviter) })}` : item.invite_code,
         cell: (item) =>
           item.invite_code ? (
-            <span className="truncate font-mono text-sn-label2">{item.invite_code}</span>
+            <GridTwoLineCell
+              primary={<span className="truncate font-mono text-sn-label">{item.invite_code}</span>}
+              secondary={
+                <span className="truncate text-xs text-sn-label3">
+                  {item.inviter ? t("registration.records.invited_by", { name: nameOf(item.inviter) }) : t("registration.records.issued")}
+                </span>
+              }
+            />
           ) : (
             <span className="text-sn-label3">{t("registration.records.no_invite")}</span>
           ),
@@ -139,10 +164,11 @@ export function RecordsTab({
       {
         id: "reward",
         header: t("registration.records.reward"),
+        headerHint: t("registration.records.reward_hint"),
         align: "end",
-        width: 104,
-        skeleton: "number",
-        cell: (item) => <Amount value={item.reward_usd} />,
+        width: 128,
+        skeleton: "two-line",
+        cell: (item) => <Rewards t={t} rewards={item.rewards} />,
       },
       {
         id: "created",
@@ -154,7 +180,7 @@ export function RecordsTab({
         ),
       },
     ],
-    [t],
+    [nameOf, t],
   );
 
   const stats = overview?.stats;
@@ -201,6 +227,9 @@ export function RecordsTab({
         loading={loading}
         error={error}
         onRetry={() => void load()}
+        renderExpanded={(item) => <RecordDetail record={item} triggers={state.book?.triggers ?? []} />}
+        expandedKeys={expanded}
+        onExpandedKeysChange={setExpanded}
         resetScrollKey={`${page}|${pageSize}|${query}|${inviteId}`}
         empty={
           query || inviteId
@@ -246,5 +275,27 @@ function Amount({ value }: { value: number }) {
     <span className={`font-mono tabular-nums ${value > 0 ? "font-medium text-sn-label" : "text-sn-label3"}`}>
       {usd(value)}
     </span>
+  );
+}
+
+/** 两边加起来到账了多少；没到账的写在下面，先说还等得到的。 */
+function Rewards({ t, rewards }: { t: TFunction; rewards: readonly InviteReward[] }) {
+  if (!rewards.length) return <span className="text-sn-label3">{t("registration.records.no_reward")}</span>;
+  const sum = (...statuses: InviteRewardStatus[]) =>
+    rewards.reduce((all, item) => all + (statuses.includes(item.status) ? item.amount_usd : 0), 0);
+  const waiting = sum("pending");
+  const lost = sum("skipped", "cancelled");
+  return (
+    <GridTwoLineCell
+      align="end"
+      primary={<Amount value={sum("granted")} />}
+      secondary={
+        waiting > 0 || lost > 0 ? (
+          <span className="truncate text-xs text-sn-label3 tabular-nums">
+            {waiting > 0 ? t("registration.records.waiting", { usd: gift(waiting) }) : t("registration.records.lost", { usd: gift(lost) })}
+          </span>
+        ) : undefined
+      }
+    />
   );
 }

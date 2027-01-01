@@ -1,0 +1,197 @@
+/* 邀请券的票面。门户的邀请页和后台「邀请规则」旁边的预览用的是同一张。 */
+
+/*
+ * 两片纸拼成一张：正面和票根。中间一列齿孔，上下各一个缺口，都是真的挖空，透出来的是页面。
+ * 正面和票根各挖半个孔，合上是圆孔，撕开就是一排齿。
+ */
+.dk-ticket {
+  /* 票根占整张券的多宽；字号里也要用，写百分比会按字号算。 */
+  --stub: 28cqi;
+  --bite: 0.75rem;
+  --pad: 2rem;
+  --code-max: 4rem;
+  --gold: linear-gradient(118deg, #ffd766, #ffbe3b 62%, #ffb02b);
+  --gold-stub: linear-gradient(118deg, #ffb02b, #ff9c14);
+  --gold-ink: #4a2600;
+  --gold-glow: rgb(255 160 30 / 0.34);
+  --blank: color-mix(in srgb, var(--dk-ink) 7%, var(--dk-paper));
+  --hole: transparent 2px, #000 2.4px;
+  container-type: inline-size;
+  min-width: 0;
+}
+.dark .dk-ticket {
+  --gold: linear-gradient(118deg, #ffcf5c, #ffb534 62%, #fba421);
+  --gold-stub: linear-gradient(118deg, #fba421, #f0900f);
+  --gold-glow: rgb(255 150 20 / 0.2);
+}
+.dk-ticket-paper {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--stub);
+  width: 100%;
+  height: 14rem;
+  border-radius: var(--dk-r-card);
+  color: var(--gold-ink);
+  text-align: left;
+  filter: drop-shadow(0 1rem 1.25rem transparent);
+  transition:
+    scale 0.4s var(--dk-spring),
+    filter 0.5s ease;
+}
+.dk-ticket[data-state="on"] .dk-ticket-paper {
+  filter: drop-shadow(0 1rem 1.25rem var(--gold-glow));
+}
+button.dk-ticket-paper:active:not(:disabled) {
+  scale: 0.985;
+}
+.dk-ticket-body,
+.dk-ticket-stub {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  background: var(--blank);
+}
+/* 颜色单独一层：读到码的时候漫上来，底下那张灰的一直在，不会闪。 */
+.dk-ticket-body::before,
+.dk-ticket-stub::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.dk-ticket-body::before {
+  background: var(--gold);
+}
+.dk-ticket-stub::before {
+  background: var(--gold-stub);
+}
+.dk-ticket[data-state="on"] :is(.dk-ticket-body, .dk-ticket-stub)::before {
+  opacity: 1;
+}
+.dk-ticket-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0 var(--pad);
+  border-radius: var(--dk-r-card) 0 0 var(--dk-r-card);
+  mask:
+    radial-gradient(circle at 100% 0, transparent var(--bite), #000 calc(var(--bite) + 0.5px)),
+    radial-gradient(circle at 100% 100%, transparent var(--bite), #000 calc(var(--bite) + 0.5px)),
+    radial-gradient(circle at 100% 50%, var(--hole)) 0 50% / 100% 0.75rem repeat-y;
+  mask-composite: intersect;
+}
+.dk-ticket-stub {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.75rem;
+  padding-inline: 0.75rem;
+  border-radius: 0 var(--dk-r-card) var(--dk-r-card) 0;
+  font-size: calc(0.9375rem * var(--sn-pref-text-scale, 1));
+  font-weight: 700;
+  line-height: calc(1.375rem * var(--sn-pref-text-scale, 1));
+  text-align: center;
+  mask:
+    radial-gradient(circle at 0 0, transparent var(--bite), #000 calc(var(--bite) + 0.5px)),
+    radial-gradient(circle at 0 100%, transparent var(--bite), #000 calc(var(--bite) + 0.5px)),
+    radial-gradient(circle at 0 50%, var(--hole)) 0 50% / 100% 0.75rem repeat-y;
+  mask-composite: intersect;
+  /* 下面那个缺口当铰链，上边先撕开。 */
+  transform-origin: 0 100%;
+  transition: rotate 0.55s var(--dk-ease);
+}
+.dk-ticket[data-done] .dk-ticket-stub {
+  rotate: 6deg;
+  transition: rotate 0.6s var(--dk-spring);
+}
+.dk-ticket-label {
+  font-size: calc(0.9375rem * var(--sn-pref-text-scale, 1));
+  font-weight: 600;
+  line-height: calc(1.375rem * var(--sn-pref-text-scale, 1));
+}
+/* 字号按券的宽度和码的长短算，长码也在一行里；--w 是这串码有几个字宽。 */
+.dk-ticket-code {
+  font-size: min(var(--code-max), calc((100cqi - var(--stub) - 2 * var(--pad)) / var(--w, 1)));
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.dk-ticket-dot {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: #fff;
+  color: #b35c00;
+  transition: color 0.2s ease;
+}
+.dk-ticket[data-done] .dk-ticket-dot {
+  color: #0a7d4c;
+}
+/* 还没读到时只有形状，没有字。 */
+.dk-ticket :is(.dk-ticket-label, .dk-ticket-code, .dk-ticket-stub > *) {
+  transition: opacity 0.4s ease 0.1s;
+}
+.dk-ticket[data-state="wait"] :is(.dk-ticket-label, .dk-ticket-code, .dk-ticket-stub > *) {
+  opacity: 0;
+}
+/* 停用了：一张没有颜色的券。 */
+.dk-ticket[data-state="off"] .dk-ticket-paper {
+  color: var(--dk-ink3);
+}
+@media (hover: hover) {
+  /* 手指着就先翘起一点，看得出票根能撕。 */
+  .dk-ticket[data-state="on"]:not([data-done]) .dk-ticket-paper:hover .dk-ticket-stub {
+    rotate: 1.1deg;
+  }
+}
+
+/* 手机：券竖过来，票根在下面整条都好点。 */
+@media (max-width: 47.99rem) {
+  .dk-ticket {
+    --pad: 1.5rem;
+    --bite: 0.625rem;
+    --code-max: 3.25rem;
+  }
+  .dk-ticket-paper {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) 4rem;
+    height: 13.5rem;
+  }
+  .dk-ticket-body {
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: var(--dk-r-card) var(--dk-r-card) 0 0;
+    mask:
+      radial-gradient(circle at 0 100%, transparent var(--bite), #000 calc(var(--bite) + 0.5px)),
+      radial-gradient(circle at 100% 100%, transparent var(--bite), #000 calc(var(--bite) + 0.5px)),
+      radial-gradient(circle at 50% 100%, var(--hole)) 50% 0 / 0.75rem 100% repeat-x;
+    mask-composite: intersect;
+  }
+  .dk-ticket-stub {
+    grid-auto-flow: column;
+    justify-content: center;
+    gap: 0.625rem;
+    border-radius: 0 0 var(--dk-r-card) var(--dk-r-card);
+    mask:
+      radial-gradient(circle at 0 0, transparent var(--bite), #000 calc(var(--bite) + 0.5px)),
+      radial-gradient(circle at 100% 0, transparent var(--bite), #000 calc(var(--bite) + 0.5px)),
+      radial-gradient(circle at 50% 0, var(--hole)) 50% 0 / 0.75rem 100% repeat-x;
+    mask-composite: intersect;
+    transform-origin: 0 0;
+  }
+  .dk-ticket[data-done] .dk-ticket-stub {
+    rotate: 2.4deg;
+  }
+  .dk-ticket-code {
+    font-size: min(var(--code-max), calc((100cqi - 2 * var(--pad)) / var(--w, 1)));
+  }
+  .dk-ticket-dot {
+    width: 2rem;
+    height: 2rem;
+  }
+}
