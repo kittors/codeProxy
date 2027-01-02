@@ -65,16 +65,19 @@ export function TipFacts({
   note?: ReactNode;
 }) {
   return (
-    <span className="block min-w-40 text-xs leading-5">
-      <span className="block font-semibold">{title}</span>
-      {subtitle ? <span className="mb-1 block leading-4 opacity-70">{subtitle}</span> : null}
+    // 每一行行高都是 16px，行距用 gap：首行和末行的行高不同（原来标题 20、说明 16），上下留白就会差出半行距。
+    <span className="flex min-w-40 flex-col gap-1 text-xs leading-4">
+      <span className="flex flex-col gap-0.5">
+        <span className="font-semibold">{title}</span>
+        {subtitle ? <span className="mb-0.5 opacity-70">{subtitle}</span> : null}
+      </span>
       {rows.map((row) => (
         <span key={row.label} className="flex items-baseline justify-between gap-5">
           <span className="opacity-70">{row.label}</span>
           <span className="font-medium tabular-nums">{row.value}</span>
         </span>
       ))}
-      {note ? <span className="mt-1 block max-w-56 leading-4 opacity-70">{note}</span> : null}
+      {note ? <span className="mt-0.5 max-w-56 opacity-70">{note}</span> : null}
     </span>
   );
 }

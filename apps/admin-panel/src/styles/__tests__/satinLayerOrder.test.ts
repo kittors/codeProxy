@@ -121,4 +121,19 @@ describe("Satin CSS cascade layer production guard", () => {
     );
     expect(stray).toEqual([]);
   });
+
+  // 居中的实际效果由 e2e/tooltip-vertical-centering.spec.ts 在真浏览器里量；那条不在每次 CI 里跑，这里先拦住写法。
+  test("tooltip content stays vertically centred when the wrap style is on", () => {
+    const css = fs.readFileSync(
+      path.resolve(adminPanelRoot, "../../vendor/satin-ui/css/action/buttons.css"),
+      "utf8",
+    );
+    const rule = (selector: string) => {
+      const start = css.indexOf(`${selector} {`);
+      expect(start).toBeGreaterThan(-1);
+      return css.slice(start, css.indexOf("}", start));
+    };
+    expect(rule(".sn-tip:not(.sn-md-callout)")).toContain("align-items: center;");
+    expect(rule(".sn-tip:not(.sn-md-callout).sn-wrap")).not.toMatch(/align-items|align-content|align-self/);
+  });
 });
